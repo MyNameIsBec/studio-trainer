@@ -7,6 +7,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -38,6 +39,7 @@ import javax.crypto.spec.SecretKeySpec;
  */
 public abstract class Harness {
     private static final int MAX_OUTPUT = 65536;
+    private static final int MARGINE_OUTPUT = 4;
     private static final long INATTIVITA_MS = 2000;
     private static final long SCADENZA_TOTALE_MS = 15000;
     private static final long ATTESA_TERMINE_MS = 10000;
@@ -187,7 +189,8 @@ public abstract class Harness {
                     throw new Stallo(true, "Nessun progresso per " + INATTIVITA_MS / 1000 + " s con thread ancora in attesa", dump());
                 }
                 if (ora >= fine) {
-                    throw new Stallo(false, "I thread non terminano entro " + timeoutMs + " ms (eventi ancora in corso: livelock?)", dump());
+                    String limite = fine == scadenza ? "il limite complessivo di " + SCADENZA_TOTALE_MS / 1000 + " s" : timeoutMs + " ms";
+                    throw new Stallo(false, "I thread non terminano entro " + limite + " (eventi ancora in corso: livelock?)", dump());
                 }
                 dormi(5);
             }
@@ -267,6 +270,7 @@ public abstract class Harness {
      * niente campi raggiungibili per riflessione) e quindi non può firmare un risultato falso.
      */
     public final void esegui(String[] args) {
+        precaricaLibreria();
         byte[] chiave = leggiChiave(System.in);
         System.setIn(new ByteArrayInputStream(new byte[0]));
         System.setOut(new PrintStream(new Limitato(new FileOutputStream(FileDescriptor.out)), true, StandardCharsets.UTF_8));
@@ -375,6 +379,28 @@ public abstract class Harness {
         return new ArrayList<>(out.subList(Math.max(0, out.size() - EVENTI_MOSTRATI), out.size()));
     }
 
+    /**
+     * Carica (senza inizializzarle, quindi senza eseguire codice) tutte le classi della cartella di Harness.class:
+     * il codice dello studente non può poi sostituire o cancellare un .class della libreria o del test prima che
+     * la JVM lo carichi pigramente. Al meglio: una classe che non si carica resta a caricamento pigro.
+     */
+    private static void precaricaLibreria() {
+        ClassLoader cl = Harness.class.getClassLoader();
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(
+                Paths.get(Harness.class.getProtectionDomain().getCodeSource().getLocation().toURI()), "*.class")) {
+            for (Path p : ds) {
+                String n = p.getFileName().toString();
+                try {
+                    Class.forName(n.substring(0, n.length() - ".class".length()), false, cl);
+                } catch (ClassNotFoundException | LinkageError e) {
+                    // resta a caricamento pigro
+                }
+            }
+        } catch (Exception e) {
+            // cartella non elencabile: caricamento pigro
+        }
+    }
+
     /** Prima riga dello stdin (la chiave), letta byte per byte senza bufferizzare oltre il fine riga. */
     private static byte[] leggiChiave(InputStream in) {
         ByteArrayOutputStream b = new ByteArrayOutputStream();
@@ -437,7 +463,10 @@ public abstract class Harness {
         return sb.append('"').toString();
     }
 
-    /** Scrive i primi 64 KB e scarta il resto: l'output del monitor non può crescere senza limite. */
+    /**
+     * Lascia passare i primi 64 KB (più qualche byte) e scarta il resto: l'output del monitor non cresce senza limite.
+     * I byte in più servono al runner, che tronca a 64 KB e segnala il troncamento solo se riceve più di 64 KB.
+     */
     private static final class Limitato extends OutputStream {
         private final OutputStream out;
         private long scritti = 0;
@@ -448,7 +477,7 @@ public abstract class Harness {
 
         @Override
         public synchronized void write(int b) throws IOException {
-            if (scritti < MAX_OUTPUT) {
+            if (scritti < MAX_OUTPUT + MARGINE_OUTPUT) {
                 out.write(b);
                 scritti++;
             }
@@ -456,7 +485,7 @@ public abstract class Harness {
 
         @Override
         public synchronized void write(byte[] b, int off, int len) throws IOException {
-            long spazio = MAX_OUTPUT - scritti;
+            long spazio = MAX_OUTPUT + MARGINE_OUTPUT - scritti;
             if (spazio <= 0) return;
             int n = (int) Math.min(spazio, len);
             out.write(b, off, n);

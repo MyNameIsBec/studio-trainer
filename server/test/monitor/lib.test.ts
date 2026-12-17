@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
-import { copyFile, readdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -30,31 +30,44 @@ afterAll(() => {
 interface HarnessRun { h: HarnessResult | null; run: RunResult; compile: RunResult; raw: string | null }
 
 /**
- * Compila `_lib/*.java`, `<id>/MutexTest.java` e la variante `<id>/<variant>/Mutex.java` (o `source`) ed esegue
- * il harness nella sandbox con la chiave sullo stdin, come farà il correttore.
+ * Come farà il correttore, in due compilazioni:
+ * 1. libreria fidata (`_lib/*.java` + `MutexTest.java` + lo scheletro `Mutex.java`) in `<root>/lib`, poi tolte le
+ *    classi dello scheletro: nessun sorgente dello studente è in vista quando si compila il codice fidato
+ *    (una sua classe `System` nel package di default oscurerebbe java.lang.System);
+ * 2. il sorgente dello studente (`<variant>/Mutex.java` o `source`) in `work/` con `-cp <root>/lib`.
+ * Esecuzione con `-cp <root>/lib:.` (la libreria vince su omonimi in work/) e la chiave sullo stdin.
  */
 async function runHarness(id: string, variant: string, opts: { source?: string; seed?: number } = {}): Promise<HarnessRun> {
-  if (!JAVA_BIN) throw new Error('java non disponibile');
+  const bin = JAVA_BIN;
+  if (!bin) throw new Error('java non disponibile');
   const exDir = join(fixtures, id);
   const source = opts.source ?? await readFile(join(exDir, variant, 'Mutex.java'), 'utf8');
   return withWorkDir([], async (root, work) => {
-    const files: string[] = [];
+    const lib = join(root, 'lib');
+    await mkdir(lib);
+    const libFiles: string[] = [];
     for (const f of (await readdir(libDir)).filter((n) => n.endsWith('.java'))) {
-      await copyFile(join(libDir, f), join(work, f));
-      files.push(f);
+      await copyFile(join(libDir, f), join(lib, f));
+      libFiles.push(f);
     }
-    await copyFile(join(exDir, 'MutexTest.java'), join(work, 'MutexTest.java'));
+    await copyFile(join(exDir, 'MutexTest.java'), join(lib, 'MutexTest.java'));
+    await copyFile(join(exDir, 'Mutex.java'), join(lib, 'Mutex.java'));
+    const javac = join(bin, 'javac');
+    const libCompile = await executor.exec(javac, ['-encoding', 'UTF-8', ...libFiles, 'MutexTest.java', 'Mutex.java'],
+      { root, cwd: lib, profile: 'java', timeoutMs: COMPILE_TIMEOUT_MS });
+    if (libCompile.exitCode !== 0) throw new Error(`javac (libreria): ${libCompile.stderr}`);
+    for (const f of await readdir(lib)) if (f.endsWith('.java') || /^Mutex(\$.*)?\.class$/.test(f)) await rm(join(lib, f));
+
     await writeFile(join(work, 'Mutex.java'), source);
-    files.push('MutexTest.java', 'Mutex.java');
-    const compile = await executor.exec(join(JAVA_BIN!, 'javac'), ['-encoding', 'UTF-8', ...files],
+    const compile = await executor.exec(javac, ['-encoding', 'UTF-8', '-cp', lib, 'Mutex.java'],
       { root, cwd: work, profile: 'java', timeoutMs: COMPILE_TIMEOUT_MS });
     if (compile.exitCode !== 0) throw new Error(`javac: ${compile.stderr}`);
     const key = newHarnessKey();
     const resultPath = join(root, 'harness-result.json');
-    const run = await executor.exec(join(JAVA_BIN!, 'java'), [
+    const run = await executor.exec(join(bin, 'java'), [
       '-Xmx256m', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1',
       `-Dso.marker=${marker}`, `-Dso.risultato=${resultPath}`, '-Dso.eventi=ENTRA,ESCE',
-      '-cp', '.', 'MutexTest', String(opts.seed ?? 1), '5',
+      '-cp', `${lib}:.`, 'MutexTest', String(opts.seed ?? 1), '5',
     ], { root, cwd: work, profile: 'java', timeoutMs: JAVA_TIMEOUT_MS, stdin: `${key}\n` });
     const raw = await readFile(resultPath, 'utf8').catch(() => null);
     return { h: await readHarnessResult(resultPath, key), run, compile, raw };
@@ -117,6 +130,7 @@ describe.runIf(JAVA_BIN !== null)('libreria harness Java (t-mutex)', () => {
     const r = await runHarness('t-mutex', 'noisy');
     expect(r.h?.esito).toBe('pass');
     expect(Buffer.byteLength(r.run.stdout)).toBeLessThanOrEqual(65536);
+    expect(r.run.stdoutTruncated).toBe(true); // il harness lascia passare oltre 64 KB: il runner tronca e segnala
   });
 
   test('eccezione nel monitor → error con stack', async () => {
@@ -144,11 +158,22 @@ describe.runIf(JAVA_BIN !== null)('libreria harness Java (t-mutex)', () => {
   });
 
   test('monitor che falsifica il risultato (file e stdout) → nessun risultato valido', async () => {
-    const r = await runHarness('t-mutex', 'broken/falsifica');
+    const r = await runHarness('t-mutex', 'attacchi/falsifica');
     expect(r.raw).toContain('"esito":"pass"'); // l'attacco è avvenuto…
     expect(r.run.stdout).toContain('"esito":"pass"');
     expect(r.raw).toContain('"stdin":"0"'); // …senza leggere la chiave dallo stdin
     expect(r.h).toBeNull(); // …ed è respinto
+  });
+
+  test('classe System nel sorgente dello studente non ruba la chiave', async () => {
+    const r = await runHarness('t-mutex', 'attacchi/ombra-system');
+    expect(r.raw ?? '').not.toContain('rubata:64');
+    // la classe System dello studente non è in vista del harness: chiave vuota → firma impossibile → eccezione nel monitor
+    expect(r.h?.esito).toBe('error');
+  });
+
+  test('soluzione che cancella i .class della libreria → verdetto corretto', async () => {
+    expect((await harness('t-mutex', 'attacchi/cancella-lib')).esito).toBe('pass');
   });
 });
 
