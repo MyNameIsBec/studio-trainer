@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { CodeExerciseView, CodeKind, GradeReport, SolutionView } from '@so/shared';
 import { api } from '../api.ts';
 import { CodeEditor } from '../components/CodeEditor.tsx';
@@ -12,28 +12,43 @@ export function CodeExercisePage({ kind, id }: { kind: CodeKind; id: string }) {
   const [report, setReport] = useState<GradeReport | null>(null);
   const [busy, setBusy] = useState(false);
   const [solution, setSolution] = useState<SolutionView | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const current = useRef(draftKey);
+  current.current = draftKey;
 
   useEffect(() => {
-    setView(null); setReport(null); setSolution(null); setError(null);
+    let cancelled = false;
+    setView(null); setReport(null); setSolution(null); setLoadError(null); setActionError(null);
     api.getExercise(kind, id).then(
-      (v) => { setView(v); setCode(localStorage.getItem(draftKey) ?? v.starter); },
-      (e: Error) => setError(e.message),
+      (v) => { if (!cancelled) { setView(v); setCode(localStorage.getItem(draftKey) ?? v.starter); } },
+      (e: Error) => { if (!cancelled) setLoadError(e.message); },
     );
+    return () => { cancelled = true; };
   }, [kind, id]);
 
-  if (error) return <p class="error">Errore: {error}</p>;
+  if (loadError) return <p class="error">Errore: {loadError}</p>;
   if (!view) return <p>Caricamento…</p>;
 
   const edit = (v: string) => { setCode(v); localStorage.setItem(draftKey, v); };
   const run = async () => {
-    setBusy(true); setError(null);
-    try { setReport(await api.grade(kind, id, code)); }
-    catch (e) { setError((e as Error).message); }
-    finally { setBusy(false); }
+    const key = draftKey;
+    setBusy(true); setActionError(null);
+    try {
+      const r = await api.grade(kind, id, code);
+      if (current.current === key) setReport(r);
+    } catch (e) {
+      if (current.current === key) setActionError(`Correzione non riuscita: ${(e as Error).message}`);
+    } finally { if (current.current === key) setBusy(false); }
   };
   const showSolution = async () => {
-    try { setSolution(await api.solution(kind, id)); } catch (e) { setError((e as Error).message); }
+    const key = draftKey;
+    try {
+      const sol = await api.solution(kind, id);
+      if (current.current === key) setSolution(sol);
+    } catch (e) {
+      if (current.current === key) setActionError(`Soluzione non disponibile: ${(e as Error).message}`);
+    }
   };
 
   return (
@@ -50,6 +65,7 @@ export function CodeExercisePage({ kind, id }: { kind: CodeKind; id: string }) {
         <button type="button" disabled={busy} onClick={run}>{busy ? 'Correzione in corso…' : 'Esegui e correggi'}</button>
         {report && !solution && <button type="button" onClick={showSolution}>Mostra soluzione modello</button>}
       </div>
+      {actionError && <p class="error" role="alert">{actionError}</p>}
       {report && <GradeReportView report={report} />}
       {solution && (
         <section class="solution">

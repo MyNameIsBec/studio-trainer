@@ -6,8 +6,6 @@ const OUTCOME = {
   error: { label: 'Errore', cls: 'error' },
 } as const;
 
-const STDOUT_LIMIT = 65536;
-
 function Check({ c }: { c: CheckResult }) {
   return (
     <li class={`check ${c.passed ? 'ok' : 'ko'} ${c.severity}`}>
@@ -27,7 +25,6 @@ export function GradeReportView({ report }: { report: GradeReport }) {
   const o = OUTCOME[report.outcome];
   const failed = report.checks.filter((c) => !c.passed);
   const passed = report.checks.filter((c) => c.passed);
-  const truncated = report.stdout !== undefined && new TextEncoder().encode(report.stdout).length >= STDOUT_LIMIT;
   return (
     <section class="report">
       <span class={`badge ${o.cls}`}>{o.label}</span>
@@ -40,7 +37,7 @@ export function GradeReportView({ report }: { report: GradeReport }) {
         <div class="stdout">
           <h4>Output del programma</h4>
           <pre>{report.stdout}</pre>
-          {truncated && <small>(output troncato a 64 KB)</small>}
+          {report.stdoutTruncated && <small>(output troncato a 64 KB)</small>}
         </div>
       )}
     </section>

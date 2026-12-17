@@ -122,7 +122,7 @@ async function readProcsAfter(root: string): Promise<Set<string> | null> {
 const substitute = (text: string, pids: Map<string, string>): string =>
   text.replace(/\{\{pid:([^}]+)\}\}/g, (m, name: string) => pids.get(name) ?? m);
 
-interface CaseResult { checks: CheckResult[]; warnings: string[]; stdout?: string; error?: true }
+interface CaseResult { checks: CheckResult[]; warnings: string[]; stdout?: string; stdoutTruncated?: boolean; error?: true }
 
 async function runCase(c: ScriptCase, exDir: string, source: string, executor: Executor): Promise<CaseResult> {
   const fixtureDirs = c.fixture === undefined ? [] : [join(exDir, 'fixtures', c.fixture)];
@@ -153,7 +153,7 @@ async function runCase(c: ScriptCase, exDir: string, source: string, executor: E
     if (r.status === 'timeout') {
       return {
         checks: [check(`${c.name}: tempo scaduto (${TIMEOUT_S} s)`, false, `Lo script non è terminato entro ${TIMEOUT_S} s (loop infinito o attesa di input?)`)],
-        warnings: [], stdout: r.stdout,
+        warnings: [], stdout: r.stdout, stdoutTruncated: r.stdoutTruncated,
       };
     }
 
@@ -214,7 +214,7 @@ async function runCase(c: ScriptCase, exDir: string, source: string, executor: E
         checks.push(check(`${c.name}: processi`, ok, ok ? 'Processi corretti' : parts.join('; ')));
       }
     }
-    return { checks, warnings, stdout: r.stdout };
+    return { checks, warnings, stdout: r.stdout, stdoutTruncated: r.stdoutTruncated };
   });
 }
 
@@ -234,17 +234,18 @@ export async function gradeScript(ex: ScriptExercise, exDir: string, source: str
   const checks: CheckResult[] = [];
   const warnings: string[] = [];
   let stdout: string | undefined;
+  let stdoutTruncated = false;
   let error = false;
   for (const c of ex.cases) {
     const res = await runCase(c, exDir, norm.source, executor);
     checks.push(...res.checks);
     warnings.push(...res.warnings);
     if (res.error) error = true;
-    if (stdout === undefined && res.checks.some((k) => !k.passed)) stdout = res.stdout;
+    if (stdout === undefined && res.checks.some((k) => !k.passed)) { stdout = res.stdout; stdoutTruncated = res.stdoutTruncated === true; }
   }
   const failed = checks.some((k) => !k.passed && k.severity === 'error');
   return {
     ...base, outcome: error ? 'error' : failed ? 'fail' : 'pass', checks, warnings,
-    ...(stdout !== undefined && { stdout }), durationMs: Date.now() - started,
+    ...(stdout !== undefined && { stdout, ...(stdoutTruncated && { stdoutTruncated }) }), durationMs: Date.now() - started,
   };
 }

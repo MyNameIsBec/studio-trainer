@@ -153,3 +153,19 @@ test.runIf(caps.bwrap)('kill -9 -1 con processi finti: controllo processi fallit
   expect(r.checks.find((c) => c.name === 'caso: processi')).toMatchObject({ passed: false });
   expect(r.checks.find((c) => c.name === 'caso: processi')!.message).toContain('wrapper');
 });
+
+const BIG = 'head -c 70000 /dev/zero | tr "\\0" a';
+
+test('stdoutTruncated segue il caso di cui si riporta lo stdout', async () => {
+  const grossoFalso = await gradeScript(withCase({ expect: { exit: 0, stdout: 'x' } }), exDir, BIG, executor);
+  expect(grossoFalso.stdoutTruncated).toBe(true);
+  expect(grossoFalso.stdout!.length).toBeLessThanOrEqual(65536);
+  // due casi falliti: si riporta lo stdout del primo, e il flag deve riguardare quello
+  const caso = (name: string, arg: string): ScriptCase => ({ name, args: [arg], fixture: 'base', expect: { exit: 0, stdout: 'atteso' } });
+  const src = `if [ "$1" = g ]; then ${BIG}; else echo poco; fi`;
+  const piccoloPrima = await gradeScript({ ...ex, cases: [caso('uno', 'p'), caso('due', 'g')] }, exDir, src, executor);
+  expect(piccoloPrima.stdout).toBe('poco\n');
+  expect(piccoloPrima.stdoutTruncated).toBeUndefined();
+  const grossoPrima = await gradeScript({ ...ex, cases: [caso('uno', 'g'), caso('due', 'p')] }, exDir, src, executor);
+  expect(grossoPrima.stdoutTruncated).toBe(true);
+});

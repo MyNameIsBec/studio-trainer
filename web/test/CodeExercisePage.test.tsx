@@ -112,3 +112,39 @@ test('elenco raggruppato per famiglia con badge', async () => {
   expect(screen.getByText('solo thread function')).toBeTruthy();
   expect(screen.getByRole('link', { name: /Uno/ }).getAttribute('href')).toBe('/script/a');
 });
+
+test('errore di correzione: messaggio inline, editor e report precedente restano', async () => {
+  render(<CodeExercisePage kind="script" id="s01-conteggio-match" />);
+  await screen.findByText(/match\(es\)/);
+  fireEvent.input(screen.getByRole('textbox'), { target: { value: 'echo mio' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Esegui e correggi' }));
+  await waitFor(() => expect(gradeResolve).not.toBeNull());
+  gradeResolve!(json(report));
+  await screen.findByText('Non superato');
+  fireEvent.click(screen.getByRole('button', { name: 'Esegui e correggi' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Correzione in corso…' })).toBeTruthy());
+  gradeResolve!(new Response('boom', { status: 500 }));
+  expect((await screen.findByRole('alert')).textContent).toContain('500');
+  expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('echo mio');
+  expect(screen.getByText('Non superato')).toBeTruthy();
+  expect((screen.getByRole('button', { name: 'Esegui e correggi' }) as HTMLButtonElement).disabled).toBe(false);
+});
+
+test('navigazione A→B con la risposta di A in ritardo: B e la sua bozza restano intatti', async () => {
+  const viewB: CodeExerciseView = { ...view, id: 'b', title: 'Esercizio B', trace: 'Traccia di B', starter: 'starter B' };
+  let resolveA: ((r: Response) => void) | null = null;
+  vi.stubGlobal('fetch', vi.fn((url: string) => {
+    if (url.endsWith('/script/a')) return new Promise<Response>((res) => { resolveA = res; });
+    return Promise.resolve(json(viewB));
+  }));
+  localStorage.setItem('draft:script:b', 'bozza di B');
+  const r = render(<CodeExercisePage kind="script" id="a" />);
+  r.rerender(<CodeExercisePage kind="script" id="b" />);
+  await screen.findByText('Traccia di B');
+  resolveA!(json({ ...view, id: 'a', trace: 'Traccia di A' }));
+  await new Promise((res) => setTimeout(res, 20));
+  expect(screen.queryByText('Traccia di A')).toBeNull();
+  expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('bozza di B');
+  expect(localStorage.getItem('draft:script:a')).toBeNull();
+  expect(localStorage.getItem('draft:script:b')).toBe('bozza di B');
+});

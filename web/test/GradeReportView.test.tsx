@@ -40,9 +40,9 @@ test('badge per i tre esiti', () => {
   expect(screen.getByText('Errore')).toBeTruthy();
 });
 
-test('stdout troncato mostra la nota a 64 KB', () => {
-  const stdout = 'a'.repeat(65536);
-  render(<GradeReportView report={{ ...base, stdout }} />);
+test('stdout troncato mostra la nota a 64 KB (flag, anche con 65534 byte)', () => {
+  const stdout = 'a'.repeat(65534);
+  render(<GradeReportView report={{ ...base, stdout, stdoutTruncated: true }} />);
   expect(screen.getByText('(output troncato a 64 KB)')).toBeTruthy();
 });
 
@@ -50,4 +50,9 @@ test('stdout breve non mostra la nota', () => {
   render(<GradeReportView report={{ ...base, stdout: 'ciao\n' }} />);
   expect(screen.queryByText('(output troncato a 64 KB)')).toBeNull();
   expect(screen.getByText('ciao', { exact: false })).toBeTruthy();
+});
+
+test('65536 byte senza flag: nessuna nota', () => {
+  render(<GradeReportView report={{ ...base, stdout: 'a'.repeat(65536) }} />);
+  expect(screen.queryByText('(output troncato a 64 KB)')).toBeNull();
 });

@@ -30,6 +30,8 @@ export interface GradeReport {
   notices: string[];
   compileOutput?: string;
   stdout?: string;
+  /** Vero se `stdout` è stato troncato a 64 KB. */
+  stdoutTruncated?: boolean;
   durationMs: number;
 }
 
