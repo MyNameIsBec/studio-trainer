@@ -4,7 +4,7 @@ import { chk, exitZero, outLines, withFixed } from '../_lib/checks.ts';
 const make = (n: number) => ({ name: `N = ${n}`, args: [String(n)] });
 
 const checker: ProgramChecker = {
-  cases: (rng, count) => withFixed(rng, count, make(10), () => make(randInt(rng, 1, 200))),
+  cases: (rng, count) => withFixed(count, make(10), () => make(randInt(rng, 1, 200))),
   check(c, run) {
     const n = Number(c.args[0]);
     const ls = outLines(run).map((l) => l.trim());

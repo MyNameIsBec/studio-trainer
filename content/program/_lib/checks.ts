@@ -29,9 +29,9 @@ export function expectOutput(c: ProgramCase, run: ProgramRun, what: string, expe
     { expected, actual: run.stdout.trim() });
 }
 
-/** Prima l'eventuale caso fisso (dalle note), poi casi casuali; ogni tanto il caso fisso torna anche tra i casuali. */
-export function withFixed(rng: () => number, count: number, fixed: ProgramCase, gen: () => ProgramCase): ProgramCase[] {
-  return Array.from({ length: count }, (_, i) => ((count > 1 && i === 0) || rng() < 0.12 ? fixed : gen()));
+/** Il caso 0 (ripetizione 0) è sempre il caso fisso dalle note; gli altri sono casuali. */
+export function withFixed(count: number, fixed: ProgramCase, gen: () => ProgramCase): ProgramCase[] {
+  return Array.from({ length: count }, (_, i) => (i === 0 ? fixed : gen()));
 }
 
 /** PID del programma (evento `start` con exe `prog`, il primo: il processo può poi fare exec). */

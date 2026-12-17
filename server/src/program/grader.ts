@@ -204,7 +204,7 @@ async function compile(ex: ProgramExercise, source: string, root: string, build:
 
 /**
  * Correttore programmi: controlli strutturali → compilazione → `repeat` esecuzioni su casi nuovi
- * (seed + i), ognuna in una directory nuova; si ferma alla prima esecuzione con un controllo error fallito.
+ * (un'unica chiamata a cases(), caso i alla ripetizione i), ognuna in una directory nuova; si ferma alla prima esecuzione con un controllo error fallito.
  */
 export async function gradeProgram(ex: ProgramExercise, checker: ProgramChecker, source: string, deps: ProgramDeps): Promise<GradeReport> {
   const started = Date.now();
@@ -242,9 +242,11 @@ export async function gradeProgram(ex: ProgramExercise, checker: ProgramChecker,
     const warnings = [...comp.warnings];
     let last: RunOutcome | null = null;
     let failedAt: number | null = null;
+    // una sola chiamata, seed fisso: la ripetizione i usa il caso i (il caso 0 è il caso fisso dalle note, se l'esercizio ne ha uno)
+    const cases = checker.cases(mulberry32(deps.seed), ex.repeat);
     const earlierWarnings: CheckResult[] = [];
     for (let i = 0; i < ex.repeat; i++) {
-      const [c] = checker.cases(mulberry32(deps.seed + i), 1);
+      const c = cases[i];
       if (!c) throw new Error(`${ex.id}: il checker non ha prodotto casi`);
       if (last) earlierWarnings.push(...last.checks.filter((k) => !k.passed && k.severity === 'warning'));
       last = await runOnce(ex, checker, c, build, comp.artifacts, deps, javaBin ?? '');

@@ -5,7 +5,7 @@ const make = (nums: number[]) => ({ name: `array [${nums.join(', ')}]`, args: nu
 
 const checker: ProgramChecker = {
   cases(rng, count) {
-    return withFixed(rng, count, make([30, 9, 7, 0, -45, 6, 10, 15, -3, 1]), () => {
+    return withFixed(count, make([30, 9, 7, 0, -45, 6, 10, 15, -3, 1]), () => {
       const v = Array.from({ length: randInt(rng, 1, 60) }, () => randInt(rng, -100, 100));
       v[0] = 3 * randInt(rng, -33, 33); // almeno un multiplo di 3: lo scheletro (che non modifica nulla) fallisce sempre
       return make(v);

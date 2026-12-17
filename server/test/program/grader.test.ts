@@ -340,3 +340,18 @@ describe('modulo program', () => {
     } finally { rmSync(empty, { recursive: true, force: true }); }
   });
 });
+
+describe('casi: una sola chiamata, ripetizione i = caso i', () => {
+  test('cases() riceve count = repeat e il caso 0 è la prima ripetizione eseguita', async () => {
+    const calls: number[] = [];
+    const seen: string[][] = [];
+    const c: ProgramChecker = {
+      cases: (_r, n) => { calls.push(n); return Array.from({ length: n }, (_, i) => ({ name: `caso ${i}`, args: [String(i)] })); },
+      check: (k, run) => { seen.push(k.args); return [{ name: 'ok', passed: run.exitCode === 0, severity: 'error', message: 'exit 0' }]; },
+    };
+    const r = await gradeProgram({ ...ex, repeat: 3 }, c, solution, deps);
+    expect(calls).toEqual([3]);
+    expect(seen).toEqual([['0'], ['1'], ['2']]);
+    expect(r.checks.some((k) => k.name === 'ripetizioni')).toBe(true);
+  });
+});

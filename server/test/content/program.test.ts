@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import type { ProcEvent, ProgramRun } from '@so/shared';
+import { mulberry32, type ProcEvent, type ProgramRun } from '@so/shared';
 import { gradeProgram } from '../../src/program/grader.ts';
 import { createProgramModule, loadProgramExercise } from '../../src/program/module.ts';
 import { ensureNativeHelpers } from '../../src/program/native.ts';
@@ -65,7 +65,24 @@ const gradeWithSeed = async (id: string, source: string, seed: number) => {
 const errorChecks = (r: { checks: { passed: boolean; severity: string; name: string }[] }) =>
   r.checks.filter((c) => !c.passed && c.severity === 'error').map((c) => c.name);
 
+const FIXED: Record<string, string[]> = {
+  'f01-ls-wc': ['docs'], 'f02-somma-figlio': ['1', '2', '3', '4'], 'f03-pari-dispari-processi': ['1', '2', '3', '4', '5', '6', '7', '8'],
+  'f04-exit-status': ['3'], 'f05-ridirezione': ['out.txt', 'echo', 'ciao'],
+  't01-somme-pari-dispari': ['1', '2', '3', '4', '5', '6', '7', '8'], 't02-stringa-alternata': ['10'],
+  't03-sarrus': ['1', '2', '3', '4', '5', '6', '7', '8', '9'], 't05-produttore-consumatore': ['10'],
+  't06-maiuscole-minuscole': ['Hello_World42'], 't08-lettere-numeri': ['abc123def45'], 't09-tf-maiuscole': ['Hello_World42'],
+  't07-tf-multipli': ['30', '9', '7', '0', '-45', '6', '10', '15', '-3', '1'],
+};
+
 describe('catalogo', () => {
+  test.each(Object.keys(FIXED))('%s: la ripetizione 0 è il caso fisso dalle note', async (id) => {
+    const { checker } = await loadProgramExercise(dirOf(id));
+    for (const seed of [1, 99, 12345]) expect(checker.cases(mulberry32(seed), 5)[0]!.args, `seed ${seed}`).toEqual(FIXED[id]);
+  });
+  test('f06 e f07: il caso 0 usa lo script della traccia (./saluta, saluta.sh)', async () => {
+    expect((await loadProgramExercise(dirOf('f06-itinere-f2-f1-exec'))).checker.cases(mulberry32(5), 3)[0]!.stdin).toBe('./saluta\n');
+    expect((await loadProgramExercise(dirOf('f07-f1-p-f2'))).checker.cases(mulberry32(5), 3)[0]!.stdin).toBe('saluta.sh\n');
+  });
   test('≥ 9 fork-pipe, ≥ 10 pthread (≥ 3 thread function), ≥ 3 java-thread, ≥ 7 d\'esame', () => {
     const all = mod.list();
     const by = (f: string) => all.filter((e) => e.family === f);
@@ -86,7 +103,9 @@ describe('catalogo', () => {
     }
   });
   test('ERRATA.md: ogni voce ha un esercizio program, il formato richiesto, e viceversa', async () => {
-    const sections = ERRATA.split(/^## /m).slice(1).filter((s) => /^[ftj]\d\d-/.test(s));
+    const all = ERRATA.split(/^## /m).slice(1);
+    for (const s of all) expect(s.slice(0, 40), 'intestazione ERRATA non riconosciuta (né s\\d\\d- né [ftj]\\d\\d-)').toMatch(/^([sftj])\d\d-/);
+    const sections = all.filter((s) => /^[ftj]\d\d-/.test(s));
     const heads = sections.map((s) => /^([ftj]\d\d-[a-z0-9-]+) — (.+?) § (.+)$/m.exec(s));
     expect(sections.length).toBeGreaterThan(0);
     for (const [i, h] of heads.entries()) expect(h, sections[i]!.slice(0, 40)).not.toBeNull();
@@ -376,4 +395,55 @@ int main(void) {
     const r = await gradeWithSeed('f06-itinere-f2-f1-exec', src, 1);
     expect(r.outcome).toBe('fail');
   });
+  test('f08: variante con fork + execlp("rm") in un secondo figlio + waitpid passa', async () => {
+    const src = `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/wait.h>
+int main(void) {
+    int fd[2];
+    if (pipe(fd) == -1) { perror("pipe"); return 1; }
+    pid_t f1 = fork();
+    if (f1 == 0) {
+        close(fd[0]);
+        const char *nome = "mydirectory";
+        if (write(fd[1], nome, strlen(nome)) == -1) perror("write");
+        close(fd[1]);
+        exit(0);
+    }
+    close(fd[1]);
+    char nome[256];
+    ssize_t n = read(fd[0], nome, sizeof nome - 1);
+    close(fd[0]);
+    waitpid(f1, NULL, 0);
+    if (n <= 0) return 1;
+    nome[n] = '\\0';
+    pid_t f2 = fork();
+    if (f2 == 0) {
+        execlp("rm", "rm", "-r", nome, (char *)NULL);
+        perror("execlp");
+        exit(1);
+    }
+    waitpid(f2, NULL, 0);
+    return 0;
+}
+`;
+    const r = await gradeWithSeed('f08-mydirectory', src, 3);
+    expect(r.checks.filter((c) => !c.passed)).toEqual([]);
+    expect(r.outcome).toBe('pass');
+  });
+  test.each([
+    ['t07-tf-multipli', 'int *modificati = malloc(sizeof *modificati);', 'int locale; int *modificati = &locale;'],
+    ['t09-tf-maiuscole', 'int *cambiati = malloc(sizeof *cambiati);', 'int locale; int *cambiati = &locale;'],
+    ['t10-tf-lettere-numeri', 'int *n = malloc(sizeof *n);', 'int locale; int *n = &locale;'],
+  ])('%s: restituire l\'indirizzo di una variabile locale fallisce un controllo', async (id, from, to) => {
+    const src = solutionOf(id);
+    expect(src).toContain(from);
+    // l'harness fa free() sul risultato: con un puntatore allo stack il programma non può risultare corretto
+    const r = await gradeWithSeed(id, src.replace(from, to), 1);
+    expect(r.outcome).not.toBe('pass');
+    expect(errorChecks(r).length).toBeGreaterThan(0);
+  });
 });
+

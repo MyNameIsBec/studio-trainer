@@ -15,7 +15,7 @@ const CMDS: Cmd[] = [
 const checker: ProgramChecker = {
   cases(rng, count) {
     return Array.from({ length: count }, (_, i) => {
-      const k = i === 0 && count > 1 ? CMDS[0]! : pick(rng, CMDS);
+      const k = i === 0 ? CMDS[0]! : pick(rng, CMDS);
       return { name: `${k.cmd.join(' ')}`, args: ['out.txt', ...k.cmd] };
     });
   },

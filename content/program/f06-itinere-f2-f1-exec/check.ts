@@ -14,7 +14,7 @@ function pidOf(run: ProgramRun, re: RegExp): number | null {
 const checker: ProgramChecker = {
   cases(rng, count) {
     return Array.from({ length: count }, (_, i) => {
-      const s = i === 0 && count > 1 ? SCRIPTS[0]! : pick(rng, SCRIPTS);
+      const s = i === 0 ? SCRIPTS[0]! : pick(rng, SCRIPTS);
       return { name: `path ${s}`, args: [], stdin: `${s}\n` };
     });
   },

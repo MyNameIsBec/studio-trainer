@@ -4,7 +4,7 @@ import { childCount, chk, exitZero, outLines, withFixed } from '../_lib/checks.t
 const make = (n: number) => ({ name: `N = ${n}`, args: [String(n)] });
 
 const checker: ProgramChecker = {
-  cases: (rng, count) => withFixed(rng, count, make(3), () => make(randInt(rng, 1, 10))),
+  cases: (rng, count) => withFixed(count, make(3), () => make(randInt(rng, 1, 10))),
   check(c, run) {
     const n = Number(c.args[0]);
     const expected = Array.from({ length: n }, (_, i) => `Figlio ${i + 1} terminato con stato ${i + 1}`);

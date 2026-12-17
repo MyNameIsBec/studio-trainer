@@ -5,7 +5,7 @@ const make = (nums: number[]) => ({ name: `array [${nums.join(', ')}]`, args: nu
 
 const checker: ProgramChecker = {
   cases(rng, count) {
-    return withFixed(rng, count, make([1, 2, 3, 4, 5, 6, 7, 8]),
+    return withFixed(count, make([1, 2, 3, 4, 5, 6, 7, 8]),
       () => make(Array.from({ length: randInt(rng, 1, 50) }, () => randInt(rng, -100, 100))));
   },
   check(c, run) {

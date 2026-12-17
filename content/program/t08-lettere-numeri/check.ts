@@ -6,7 +6,7 @@ const make = (s: string) => ({ name: `stringa ${s}`, args: [s] });
 
 const checker: ProgramChecker = {
   cases(rng, count) {
-    return withFixed(rng, count, make('abc123def45'), () => make(Array.from({ length: randInt(rng, 1, 40) }, () => pick(rng, ALPHANUM)).join('')));
+    return withFixed(count, make('abc123def45'), () => make(Array.from({ length: randInt(rng, 1, 40) }, () => pick(rng, ALPHANUM)).join('')));
   },
   check(c, run) {
     const s = c.args[0]!;

@@ -18,6 +18,7 @@ export interface ProgramRun {
 }
 
 export interface ProgramChecker {
+  /** Chiamata una volta per correzione con count = repeat: il caso i serve la ripetizione i; il caso 0 è il caso fisso dalle note, se c'è. */
   cases(rng: () => number, count: number): ProgramCase[];
   check(c: ProgramCase, run: ProgramRun): CheckResult[];
 }

@@ -7,7 +7,7 @@ const make = (s: string) => ({ name: `stringa ${s}`, args: [s] });
 
 const checker: ProgramChecker = {
   cases(rng, count) {
-    return withFixed(rng, count, make('Hello_World42'), () =>
+    return withFixed(count, make('Hello_World42'), () =>
       make(`a${Array.from({ length: randInt(rng, 1, 40) }, () => pick(rng, ALPHABET)).join('')}`)); // 'a' iniziale: c'è sempre almeno un carattere da cambiare
   },
   check(c, run) {

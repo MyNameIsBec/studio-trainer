@@ -6,7 +6,7 @@ import { childCount, chk, exitZero, expectOutput, withFixed } from '../_lib/chec
 // fixtures/: docs (file, una sottocartella, un file nascosto) e vuota (solo .keep, nascosto)
 const checker: ProgramChecker = {
   cases(rng, count) {
-    return withFixed(rng, count, { name: 'DIR docs', args: ['docs'] }, () => {
+    return withFixed(count, { name: 'DIR docs', args: ['docs'] }, () => {
       const dir = pick(rng, ['docs', 'vuota', 'docs']);
       return { name: `DIR ${dir}`, args: [dir] };
     });

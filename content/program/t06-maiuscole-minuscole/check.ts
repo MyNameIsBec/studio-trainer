@@ -9,7 +9,7 @@ export const trasforma = (s: string): string =>
 
 const checker: ProgramChecker = {
   cases(rng, count) {
-    return withFixed(rng, count, make('Hello_World42'), () => {
+    return withFixed(count, make('Hello_World42'), () => {
       const s = Array.from({ length: randInt(rng, 1, 40) }, () => pick(rng, ALPHABET)).join('');
       return make(`x${s}`); // prefisso: la stringa non inizia mai con '-' ed è sempre non vuota
     });

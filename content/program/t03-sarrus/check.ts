@@ -5,7 +5,7 @@ const make = (m: number[]) => ({ name: `matrice ${m.join(' ')}`, args: m.map(Str
 
 const checker: ProgramChecker = {
   cases(rng, count) {
-    return withFixed(rng, count, make([1, 2, 3, 4, 5, 6, 7, 8, 9]),
+    return withFixed(count, make([1, 2, 3, 4, 5, 6, 7, 8, 9]),
       () => make(Array.from({ length: 9 }, () => randInt(rng, -9, 9))));
   },
   check(c, run) {
