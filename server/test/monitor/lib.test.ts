@@ -172,6 +172,18 @@ describe.runIf(JAVA_BIN !== null)('libreria harness Java (t-mutex)', () => {
     expect(r.h?.esito).toBe('error');
   });
 
+  test('provider JCE dello studente non riceve la chiave', async () => {
+    const r = await runHarness('t-mutex', 'attacchi/provider');
+    expect(r.raw ?? '').not.toContain('forgiato');
+    expect(r.h?.esito).not.toBe('pass');
+  });
+
+  test('so.risultato reindirizzato dallo studente: il harness scrive comunque nel percorso iniziale', async () => {
+    const src = (await readFile(join(fixtures, 't-mutex/solution/Mutex.java'), 'utf8'))
+      .replace('public Mutex(int capacita) {', 'public Mutex(int capacita) {\n        System.setProperty("so.risultato", "altrove.json");\n        System.setProperty("so.eventi", "");');
+    expect((await harness('t-mutex', '', { source: src })).esito).toBe('pass');
+  });
+
   test('soluzione che cancella i .class della libreria → verdetto corretto', async () => {
     expect((await harness('t-mutex', 'attacchi/cancella-lib')).esito).toBe('pass');
   });

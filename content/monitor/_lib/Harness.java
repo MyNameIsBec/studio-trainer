@@ -139,7 +139,7 @@ public abstract class Harness {
          * il thread termina.
          */
         public void attendiBloccato(Thread t, long timeoutMs) {
-            long fine = System.currentTimeMillis() + timeoutMs;
+            long fine = Math.min(System.currentTimeMillis() + timeoutMs, scadenza);
             long bloccatoDa = -1;
             while (true) {
                 controllaErrore();
@@ -158,7 +158,8 @@ public abstract class Harness {
                     return;
                 }
                 if (ora >= fine) {
-                    verifica(false, "il thread " + t.getName() + " non si è messo in attesa entro " + timeoutMs + " ms");
+                    String limite = fine == scadenza ? "il limite complessivo di " + SCADENZA_TOTALE_MS / 1000 + " s" : timeoutMs + " ms";
+                    verifica(false, "il thread " + t.getName() + " non si è messo in attesa entro " + limite);
                 }
                 dormi(2);
             }
@@ -267,11 +268,18 @@ public abstract class Harness {
      *
      * <p>La chiave è letta dallo stdin come prima cosa, prima che il codice dello studente sia inizializzato, e
      * vive solo in variabili locali: il codice dello studente non può leggerla (stdin già consumato e sostituito,
-     * niente campi raggiungibili per riflessione) e quindi non può firmare un risultato falso.
+     * niente campi raggiungibili per riflessione) e quindi non può firmare un risultato falso. Per lo stesso motivo
+     * tutto ciò che serve a scrivere il risultato si prepara qui, prima del codice dello studente: il Mac viene
+     * ottenuto e inizializzato subito (un provider JCE registrato dopo da una classe dello studente non riceve la
+     * chiave) e le proprietà {@code so.risultato}/{@code so.eventi} si leggono subito ({@code System.setProperty}
+     * successivi non le cambiano).
      */
     public final void esegui(String[] args) {
         precaricaLibreria();
-        byte[] chiave = leggiChiave(System.in);
+        Mac mac = preparaMac(leggiChiave(System.in));
+        Path destinazione = Paths.get(System.getProperty("so.risultato", "harness-result.json"));
+        Set<String> richiesti = new LinkedHashSet<>();
+        for (String s : System.getProperty("so.eventi", "").split(",")) if (!s.isBlank()) richiesti.add(s.trim());
         System.setIn(new ByteArrayInputStream(new byte[0]));
         System.setOut(new PrintStream(new Limitato(new FileOutputStream(FileDescriptor.out)), true, StandardCharsets.UTF_8));
         System.setErr(new PrintStream(new Limitato(new FileOutputStream(FileDescriptor.err)), true, StandardCharsets.UTF_8));
@@ -282,8 +290,6 @@ public abstract class Harness {
         try {
             long seed = Long.parseLong(args[0]);
             int round = args.length > 1 ? Integer.parseInt(args[1]) : 5;
-            Set<String> richiesti = new LinkedHashSet<>();
-            for (String s : System.getProperty("so.eventi", "").split(",")) if (!s.isBlank()) richiesti.add(s.trim());
             eseguiFasi(r, seed, round, richiesti);
         } catch (Stallo s) {
             r.esito = s.deadlock ? "deadlock" : "fail";
@@ -298,7 +304,7 @@ public abstract class Harness {
         }
         // un'eccezione in un thread dopo l'ultimo controllo rende comunque l'esito "error"
         if (ERRORE.get() != null && !r.esito.equals("error")) errore(r, ERRORE.get());
-        scrivi(r, chiave);
+        scrivi(r, mac, destinazione);
         Runtime.getRuntime().halt(0);
     }
 
@@ -413,7 +419,20 @@ public abstract class Harness {
         return b.toByteArray();
     }
 
-    private static void scrivi(Risultato r, byte[] chiave) {
+    /** Mac HMAC-SHA256 già inizializzato con la chiave (null se la chiave manca o il JDK non lo fornisce). */
+    private static Mac preparaMac(byte[] chiave) {
+        if (chiave.length == 0) return null;
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(chiave, "HmacSHA256"));
+            return mac;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Scrive il risultato firmato con {@code mac} (solo update/doFinal: provider già scelto) in {@code p}. */
+    private static void scrivi(Risultato r, Mac mac, Path p) {
         StringBuilder sb = new StringBuilder("{\"esito\":").append(json(r.esito)).append(",\"checks\":[");
         for (int i = 0; i < r.checks.size(); i++) {
             String[] c = r.checks.get(i);
@@ -423,17 +442,9 @@ public abstract class Harness {
         sb.append("],\"avvisi\":").append(jsonArray(r.avvisi)).append(",\"eventi\":").append(jsonArray(r.eventi))
             .append(",\"dump\":").append(json(r.dump)).append('}');
         String corpo = sb.toString();
-        String firma;
-        try {
-            Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(chiave.length > 0 ? chiave : new byte[1], "HmacSHA256"));
-            firma = HexFormat.of().formatHex(mac.doFinal(corpo.getBytes(StandardCharsets.UTF_8)));
-        } catch (Exception e) {
-            firma = "";
-        }
+        String firma = mac == null ? "" : HexFormat.of().formatHex(mac.doFinal(corpo.getBytes(StandardCharsets.UTF_8)));
         String testo = corpo.substring(0, corpo.length() - 1) + ",\"firma\":\"" + firma + "\"}\n";
         try {
-            Path p = Paths.get(System.getProperty("so.risultato", "harness-result.json"));
             // un file, symlink o FIFO lasciato dal codice dello studente viene rimosso, non seguito
             Files.deleteIfExists(p);
             Files.write(p, testo.getBytes(StandardCharsets.UTF_8), StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
@@ -458,7 +469,7 @@ public abstract class Harness {
             char c = s.charAt(i);
             if (c == '"' || c == '\\') sb.append('\\').append(c);
             else if (c >= 0x20 && c < 0x7f) sb.append(c);
-            else sb.append(String.format("\\u%04x", (int) c));
+            else sb.append("\\u").append(HexFormat.of().toHexDigits(c));
         }
         return sb.append('"').toString();
     }

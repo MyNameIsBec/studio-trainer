@@ -6,7 +6,7 @@
   "className": "Mutex",
   "testClass": "MutexTest",
   "requiredEvents": ["ENTRA", "ESCE"],
-  "source": { "note": "Sistemi Operativi/Teoria/10 - Programmazione Concorrente.md", "section": "10.2" },
+  "source": { "note": "Sistemi Operativi/Teoria/11 - Programmazione Concorrente.md", "section": "11.2" },
   "originalTrace": "Una sala ammette al più 2 thread alla volta: chi trova la sala piena attende.",
   "notes": ["Usa while (non if) attorno a wait(): al risveglio la condizione va ricontrollata.", "esci deve chiamare notifyAll(), altrimenti chi attende resta bloccato per sempre."],
   "errata": []
