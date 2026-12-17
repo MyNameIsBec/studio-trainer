@@ -1,0 +1,273 @@
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterAll, describe, expect, test } from 'vitest';
+import type { CheckResult, GradeReport } from '@so/shared';
+import { gradeMonitor, harnessToReport, type HarnessResult, type MonitorExercise } from '../../src/monitor/grader.ts';
+import { createMonitorModule } from '../../src/monitor/module.ts';
+import { createExecutor } from '../../src/runner/executor.ts';
+import { JAVA_TIMEOUT_MS } from '../../src/runner/limits.ts';
+import type { RunResult } from '../../src/runner/process.ts';
+import { JAVA_BIN, detectSandbox } from '../../src/runner/sandbox.ts';
+
+const executor = createExecutor(await detectSandbox());
+const repo = join(import.meta.dirname, '../../..');
+const libDir = join(repo, 'content/monitor/_lib');
+const fixtures = join(import.meta.dirname, '../fixtures');
+const dir = join(fixtures, 'monitor/t-mutex');
+const prioDir = join(fixtures, 'monitor/t-prio');
+// Marcatore unico per esecuzione (F3): nessuna JVM dei test deve sopravvivere.
+const marker = `so-mon-grader-${process.pid}`;
+const deps = { executor, seed: 1, libDir, jvmProperties: { 'so.marker': marker } };
+
+afterAll(() => {
+  const left = spawnSync('pgrep', ['-f', marker], { encoding: 'utf8' }).stdout.trim();
+  spawnSync('pkill', ['-KILL', '-f', marker]);
+  expect(left, 'JVM rimaste in esecuzione').toBe('');
+});
+
+const load = (d: string): MonitorExercise => JSON.parse(readFileSync(join(d, 'exercise.json'), 'utf8')) as MonitorExercise;
+const ex = load(dir);
+const prio = load(prioDir);
+const src = (d: string, variant: string, cls: string): string => readFileSync(join(d, variant, `${cls}.java`), 'utf8');
+const sol = src(dir, 'solution', 'Mutex');
+const noNotify = src(dir, 'broken/no-notify', 'Mutex');
+const noisy = src(dir, 'noisy', 'Mutex');
+const slowCorrect = src(prioDir, 'slow', 'Prio');
+const find = (r: GradeReport, name: string): CheckResult | undefined => r.checks.find((c) => c.name === name);
+const failedChecks = (r: GradeReport): CheckResult[] => r.checks.filter((c) => !c.passed);
+
+describe.runIf(JAVA_BIN !== null)('gradeMonitor (t-mutex)', () => {
+  test('soluzione t-mutex → pass', async () => {
+    const r = await gradeMonitor(ex, dir, sol, deps);
+    expect(r.outcome).toBe('pass');
+    expect(r.kind).toBe('monitor');
+    expect(r.exerciseId).toBe('t-mutex');
+    expect(r.notices).toEqual([]);
+    expect(find(r, 'invarianti')?.passed).toBe(true);
+    expect(failedChecks(r)).toEqual([]);
+    expect(r.durationMs).toBeGreaterThan(0);
+  });
+
+  test('deadlock → fail con controllo "deadlock" e dump', async () => {
+    const r = await gradeMonitor(ex, dir, noNotify, deps);
+    expect(r.outcome).toBe('fail');
+    expect(r.checks.filter((c) => c.name === 'deadlock')).toHaveLength(1);
+    const d = find(r, 'deadlock')!;
+    expect(d.passed).toBe(false);
+    expect(d.message).toMatch(/entra/);
+    expect(d.message).toMatch(/Mutex\.entra/);
+    expect(d.message).toMatch(/WAITING/);
+  });
+
+  test('errore di compilazione → error', async () => {
+    const r = await gradeMonitor(ex, dir, 'class Mutex {', deps);
+    expect(r.outcome).toBe('error');
+    expect(r.compileOutput).toMatch(/Mutex\.java/);
+    expect(find(r, 'compilazione')?.passed).toBe(false);
+  });
+
+  test('dichiarazione package → notice', async () => {
+    const r = await gradeMonitor(ex, dir, `package x;\n${sol}`, deps);
+    expect(r.notices.some((n) => n.includes('Rimuovi la dichiarazione package'))).toBe(true);
+    // in un package con nome la classe non vede Traccia (package di default): non compila
+    expect(r.outcome).toBe('error');
+    expect(find(r, 'compilazione')?.passed).toBe(false);
+  });
+
+  test('senza dichiarazione package nessun avviso, anche con "package" in un commento', async () => {
+    const r = await gradeMonitor(ex, dir, `// niente package qui\n${sol}`, deps);
+    expect(r.notices).toEqual([]);
+    expect(r.outcome).toBe('pass');
+  });
+
+  test('monitor rumoroso: pass e stdout troncato', async () => {
+    const r = await gradeMonitor(ex, dir, noisy, deps);
+    expect(r.outcome).toBe('pass');
+    expect(r.stdoutTruncated).toBe(true);
+    expect(Buffer.byteLength(r.stdout ?? '')).toBeLessThanOrEqual(65536);
+    expect(r.warnings.some((w) => /troncato a 64 KB/.test(w))).toBe(true);
+  });
+
+  test('eccezione nel monitor → error con stack', async () => {
+    const r = await gradeMonitor(ex, dir, src(dir, 'broken/eccezione', 'Mutex'), deps);
+    expect(r.outcome).toBe('error');
+    expect(find(r, 'eccezione')?.message).toMatch(/IllegalStateException: entra rotto[\s\S]*Mutex\.entra/);
+  });
+
+  test('capacità violata → fail con la finestra di eventi nel messaggio', async () => {
+    const r = await gradeMonitor(ex, dir, src(dir, 'broken/capacita', 'Mutex'), deps);
+    expect(r.outcome).toBe('fail');
+    const f = failedChecks(r)[0]!;
+    expect(f.message).toMatch(/Ultimi eventi/);
+    expect(f.message).toMatch(/#\d+ \S+ ENTRA \d+/);
+  });
+
+  test('F22: -Dso.eventi da requiredEvents → chiamata rimossa segnalata', async () => {
+    const noEsce = sol.split('\n').filter((l) => !l.includes('Traccia.evento("ESCE"')).join('\n');
+    const r = await gradeMonitor(ex, dir, noEsce, deps);
+    expect(r.outcome).toBe('fail');
+    expect(find(r, 'eventi richiesti')).toMatchObject({ passed: false });
+    expect(find(r, 'eventi richiesti')!.message).toMatch(/^chiamata a Traccia\.evento\("ESCE"\) rimossa dallo scheletro/);
+  });
+
+  test('scheletro → fail', async () => {
+    const r = await gradeMonitor(ex, dir, readFileSync(join(dir, 'Mutex.java'), 'utf8'), deps);
+    expect(r.outcome).toBe('fail');
+  });
+
+  test('risultato falsificato dallo studente → mai pass, controllo esplicito', async () => {
+    const r = await gradeMonitor(ex, dir, src(dir, 'attacchi/falsifica', 'Mutex'), deps);
+    expect(r.outcome).toBe('error');
+    expect(find(r, 'risultato del harness')?.passed).toBe(false);
+  });
+
+  test('classe System dello studente: il codice fidato è compilato a parte → nessun pass', async () => {
+    const r = await gradeMonitor(ex, dir, src(dir, 'attacchi/ombra-system', 'Mutex'), deps);
+    expect(r.outcome).not.toBe('pass');
+  });
+
+  test('java non disponibile → error esplicito', async () => {
+    const r = await gradeMonitor(ex, dir, sol, { ...deps, javaBin: null });
+    expect(r.outcome).toBe('error');
+    expect(find(r, 'java disponibile')?.passed).toBe(false);
+  });
+});
+
+describe.runIf(JAVA_BIN !== null)('gradeMonitor (t-prio)', () => {
+  test('soluzione → pass; priorità invertita → fail sullo scenario', async () => {
+    expect((await gradeMonitor(prio, prioDir, src(prioDir, 'solution', 'Prio'), deps)).outcome).toBe('pass');
+    // FIFO "al contrario": l'urgente cede ai normali in attesa → lo scenario lo rileva sempre
+    const inverted = src(prioDir, 'solution', 'Prio')
+      .replace('private int urgentiInAttesa = 0;', 'private int urgentiInAttesa = 0;\n    private int normaliInAttesa = 0;')
+      .replace('while (occupato) wait();', 'while (occupato || normaliInAttesa > 0) wait();')
+      .replace('while (occupato || urgentiInAttesa > 0) wait();', 'normaliInAttesa++;\n            while (occupato) wait();\n            normaliInAttesa--;');
+    const r = await gradeMonitor(prio, prioDir, inverted, deps);
+    expect(r.outcome).toBe('fail');
+    const s = find(r, "scenario: l'urgente in attesa passa prima del normale arrivato prima")!;
+    expect(s.passed).toBe(false);
+    expect(s.message).toMatch(/\[0, 1, 2\]/);
+  }, 60_000);
+
+  test('scenario su macchina lenta: niente falsi negativi', async () => {
+    // fixture con priorità + soluzione corretta che fa Thread.sleep(50) dentro ogni metodo synchronized
+    for (const seed of [1, 2, 3]) {
+      const r = await gradeMonitor(prio, prioDir, slowCorrect, { ...deps, seed });
+      expect(r.outcome, JSON.stringify(r.checks)).toBe('pass');
+      expect(r.durationMs).toBeLessThan(JAVA_TIMEOUT_MS + 10_000);
+    }
+  }, 120_000);
+});
+
+describe('harnessToReport', () => {
+  const run: RunResult = {
+    status: 'ok', exitCode: 0, signal: null, stdout: '', stderr: '', stdoutTruncated: false, stderrTruncated: false, durationMs: 100,
+  };
+  const h = (over: Partial<HarnessResult>): HarnessResult => ({ esito: 'pass', checks: [], avvisi: [], eventi: [], dump: '', ...over });
+
+  test('harnessToReport senza file e con timeout', () => {
+    const r = harnessToReport(ex, null, { ...run, status: 'timeout', exitCode: null, signal: 'SIGKILL' });
+    expect(r.checks[0]!.name).toBe('tempo scaduto (20 s)');
+    expect(r.checks[0]!.passed).toBe(false);
+    expect(r.outcome).toBe('fail');
+  });
+
+  test('senza file e senza timeout → error con stderr', () => {
+    const r = harnessToReport(ex, null, { ...run, exitCode: 1, stderr: 'Exception in thread "main" java.lang.OutOfMemoryError' });
+    expect(r.outcome).toBe('error');
+    expect(r.checks).toHaveLength(1);
+    expect(r.checks[0]).toMatchObject({ name: 'risultato del harness', passed: false });
+    expect(r.checks[0]!.message).toMatch(/OutOfMemoryError/);
+  });
+
+  test('java non avviabile → error', () => {
+    const r = harnessToReport(ex, null, { ...run, status: 'spawn-error', exitCode: null });
+    expect(r.outcome).toBe('error');
+    expect(r.checks.some((c) => !c.passed)).toBe(true);
+  });
+
+  test('pass: controlli, avvisi → warnings, stdout', () => {
+    const r = harnessToReport(ex, h({
+      checks: [{ name: 'invarianti', passed: true, message: '5 round di stress senza violazioni' }],
+      avvisi: ['possibile starvation di T3'],
+    }), { ...run, stdout: 'ciao\n' });
+    expect(r).toMatchObject({ outcome: 'pass', kind: 'monitor', exerciseId: 't-mutex', stdout: 'ciao\n', warnings: ['possibile starvation di T3'] });
+    expect(r.checks).toEqual([{ name: 'invarianti', passed: true, severity: 'error', message: '5 round di stress senza violazioni' }]);
+    expect(r.stdoutTruncated).toBeUndefined();
+  });
+
+  test('deadlock: dump nel controllo "deadlock" (uno solo), esito fail', () => {
+    const r = harnessToReport(ex, h({
+      esito: 'deadlock',
+      checks: [{ name: 'deadlock', passed: false, message: 'Nessun progresso per 2 s con thread ancora in attesa' }],
+      dump: 'T1 WAITING\n    at java.base/java.lang.Object.wait0(Native Method)\n    at Mutex.entra(Mutex.java:9)\n'
+        + '    at MutexTest.lambda$stress$0(MutexTest.java:29)\n    at Harness$Attori.lambda$avvia$0(Harness.java:123)\n',
+      eventi: ['#1 T0 ENTRA 0'],
+    }), run);
+    expect(r.outcome).toBe('fail');
+    expect(r.checks.filter((c) => c.name === 'deadlock')).toHaveLength(1);
+    // solo i frame dell'esercizio: niente JDK né libreria
+    expect(r.checks[0]!.message).toMatch(/Nessun progresso[\s\S]*T1 WAITING\n {4}at Mutex\.entra\(Mutex\.java:9\)\n {4}at MutexTest\.lambda/);
+    expect(r.checks[0]!.message).not.toMatch(/Object\.wait0|Harness\$Attori/);
+    expect(r.checks[0]!.message).toMatch(/#1 T0 ENTRA 0/);
+  });
+
+  test('fail: la finestra di eventi va nel primo controllo fallito', () => {
+    const r = harnessToReport(ex, h({
+      esito: 'fail',
+      checks: [
+        { name: 'eventi richiesti', passed: true, message: 'ok' },
+        { name: 'invarianti', passed: false, message: '#3 capacità superata' },
+      ],
+      eventi: ['#1 T0 ENTRA 0', '#2 T1 ENTRA 1', '#3 T2 ENTRA 2'],
+    }), run);
+    expect(r.outcome).toBe('fail');
+    expect(r.checks[0]!.message).toBe('ok');
+    expect(r.checks[1]!.message).toMatch(/^#3 capacità superata\n[\s\S]*#1 T0 ENTRA 0\n#2 T1 ENTRA 1\n#3 T2 ENTRA 2$/);
+  });
+
+  test('error → error; output troncato → avviso e flag', () => {
+    const r = harnessToReport(ex, h({ esito: 'error', checks: [{ name: 'eccezione', passed: false, message: 'Eccezione nel thread T0: boom' }] }),
+      { ...run, stdoutTruncated: true });
+    expect(r.outcome).toBe('error');
+    expect(r.stdoutTruncated).toBe(true);
+    expect(r.warnings).toContain('output troncato a 64 KB');
+  });
+
+  test('esito incoerente (pass con un controllo fallito, fail senza controlli falliti) → mai pass', () => {
+    expect(harnessToReport(ex, h({ checks: [{ name: 'x', passed: false, message: 'no' }] }), run).outcome).toBe('fail');
+    const r = harnessToReport(ex, h({ esito: 'fail', checks: [] }), run);
+    expect(r.outcome).toBe('fail');
+    expect(r.checks.some((c) => !c.passed)).toBe(true);
+  });
+});
+
+describe('createMonitorModule', () => {
+  const mod = createMonitorModule(fixtures, executor); // libreria: quella dell'app
+
+  test('elenco, vista, soluzione, capitolo', () => {
+    expect(mod.kind).toBe('monitor');
+    expect(mod.list().map((e) => e.id)).toEqual(['t-mutex', 't-prio']);
+    expect(mod.list()[0]).toEqual({ id: 't-mutex', kind: 'monitor', title: 'Sala con capacità 2', chapter: 11, family: 'monitor' });
+    const v = mod.view('t-prio')!;
+    expect(v).toMatchObject({ kind: 'monitor', language: 'java', fileName: 'Prio.java', chapter: 11 });
+    expect(v.starter).toContain('// TODO');
+    expect(v.trace).toMatch(/^# Sportello/);
+    expect(v.source.link).toMatch(/^obsidian:\/\/open\?vault=AppuntiObsidian&file=/);
+    expect(mod.solution('t-mutex')!.code).toContain('notifyAll()');
+    expect(mod.solution('t-mutex')!.notes.length).toBeGreaterThan(0);
+    expect(mod.chapterOf('t-prio')).toBe(11);
+    expect(mod.view('nessuno')).toBeNull();
+    expect(mod.solution('nessuno')).toBeNull();
+    expect(mod.chapterOf('nessuno')).toBeNull();
+  });
+
+  test.runIf(JAVA_BIN !== null)('grade: soluzione → pass; id inesistente → errore', async () => {
+    expect((await mod.grade('t-mutex', sol)).outcome).toBe('pass');
+    await expect(mod.grade('nessuno', sol)).rejects.toThrow(/nessuno/);
+  });
+
+  test('cartella monitor assente → elenco vuoto', () => {
+    expect(createMonitorModule(join(fixtures, 'non-esiste'), executor).list()).toEqual([]);
+  });
+});

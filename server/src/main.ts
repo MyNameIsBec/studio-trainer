@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
+import { createMonitorModule } from './monitor/module.ts';
 import { createProgramModule } from './program/module.ts';
 import { ensureNativeHelpers } from './program/native.ts';
 import { createExecutor } from './runner/executor.ts';
@@ -19,6 +20,7 @@ const helpers = await ensureNativeHelpers(config.dataDir);
 const modules = [
   createScriptModule(config.contentDir, executor),
   await createProgramModule(config.contentDir, { executor, helpers }),
+  createMonitorModule(config.contentDir, executor),
 ];
 const app = buildApp({ config, store, executor, modules });
 await app.listen({ host: config.host, port: config.port });

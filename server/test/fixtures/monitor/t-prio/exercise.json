@@ -1,0 +1,13 @@
+{
+  "id": "t-prio",
+  "title": "Sportello con priorità agli urgenti",
+  "chapter": 11,
+  "family": "monitor",
+  "className": "Prio",
+  "testClass": "PrioTest",
+  "requiredEvents": ["ENTRA", "ESCE"],
+  "source": { "note": "Sistemi Operativi/Teoria/11 - Programmazione Concorrente.md", "section": "11.2" },
+  "originalTrace": "Uno sportello serve un cliente alla volta; gli urgenti in attesa passano prima dei normali.",
+  "notes": ["Conta gli urgenti in attesa: un normale entra solo se lo sportello è libero e nessun urgente attende.", "rilascia deve chiamare notifyAll(): con notify() si potrebbe svegliare un normale che torna ad attendere."],
+  "errata": []
+}
