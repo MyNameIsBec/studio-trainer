@@ -1,4 +1,7 @@
 import { LocationProvider, Route, Router } from 'preact-iso';
+import type { CodeKind } from '@so/shared';
+import { CodeExercisePage } from './pages/CodeExercisePage.tsx';
+import { ExerciseList } from './pages/ExerciseList.tsx';
 
 const SECTIONS = [
   { path: '/teoria', label: 'Teoria' },
@@ -14,6 +17,12 @@ function Placeholder({ label }: { label: string }) {
   return <h1>{label}</h1>;
 }
 
+const CODE_ROUTES: { path: string; kind: CodeKind }[] = [
+  { path: '/script', kind: 'script' },
+  { path: '/c', kind: 'program' },
+  { path: '/monitor', kind: 'monitor' },
+];
+
 export function App() {
   return (
     <LocationProvider>
@@ -27,7 +36,11 @@ export function App() {
       </header>
       <main>
         <Router>
-          {SECTIONS.map((s) => (
+          {CODE_ROUTES.map((r) => [
+            <Route key={r.path} path={r.path} component={() => <ExerciseList kind={r.kind} />} />,
+            <Route key={`${r.path}/:id`} path={`${r.path}/:id`} component={(p: { id: string }) => <CodeExercisePage kind={r.kind} id={p.id} />} />,
+          ])}
+          {SECTIONS.filter((s) => !CODE_ROUTES.some((r) => r.path === s.path)).map((s) => (
             <Route key={s.path} path={s.path} component={() => <Placeholder label={s.label} />} />
           ))}
           <Route default component={() => <Placeholder label="SO Trainer" />} />

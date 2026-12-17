@@ -1,3 +1,5 @@
+import type { Attempt, CodeExerciseView, CodeKind, ExerciseSummary, GradeReport, SolutionView } from '@so/shared';
+
 export async function getJson<T>(url: string): Promise<T> {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
@@ -13,3 +15,16 @@ export async function postJson<T>(url: string, body: unknown): Promise<T> {
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   return (await r.json()) as T;
 }
+
+
+const ex = (kind: CodeKind, id: string): string => `/api/exercises/${kind}/${encodeURIComponent(id)}`;
+
+export const api = {
+  listExercises: (kind: CodeKind) => getJson<ExerciseSummary[]>(`/api/exercises?kind=${kind}`),
+  getExercise: (kind: CodeKind, id: string) => getJson<CodeExerciseView>(ex(kind, id)),
+  grade: (kind: CodeKind, id: string, source: string) => postJson<GradeReport>(`${ex(kind, id)}/grade`, { source }),
+  solution: (kind: CodeKind, id: string) => getJson<SolutionView>(`${ex(kind, id)}/solution`),
+  postAttempt: async (a: Omit<Attempt, 'at'>): Promise<void> => {
+    await postJson<unknown>('/api/attempts', a);
+  },
+};

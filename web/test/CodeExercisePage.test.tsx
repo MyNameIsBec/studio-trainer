@@ -1,0 +1,114 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { CodeExerciseView, ExerciseSummary, GradeReport, SolutionView } from '@so/shared';
+
+vi.mock('../src/components/CodeEditor', () => ({
+  CodeEditor: (p: { value: string; onChange(v: string): void; readOnly?: boolean }) => (
+    <textarea value={p.value} readOnly={p.readOnly} onInput={(e) => p.onChange((e.target as HTMLTextAreaElement).value)} />
+  ),
+}));
+
+import { CodeExercisePage } from '../src/pages/CodeExercisePage.tsx';
+import { ExerciseList } from '../src/pages/ExerciseList.tsx';
+
+const view: CodeExerciseView = {
+  id: 's01-conteggio-match', kind: 'script', title: 'Conteggio match', chapter: 14, family: 'grep',
+  trace: 'Stampa il numero di match(es) nel file.', originalTrace: 'Testo originale della prova',
+  starter: '#!/bin/bash\n# TODO\n', language: 'bash', fileName: 'script.sh',
+  source: { note: '14 - Linux - Scripting', section: '14.2', link: 'obsidian://open?vault=AppuntiObsidian&file=14' },
+};
+const report: GradeReport = {
+  exerciseId: view.id, kind: 'script', outcome: 'fail', durationMs: 5,
+  checks: [
+    { name: 'ok: stdout', passed: true, severity: 'error', message: 'ok' },
+    { name: 'stdout caso 2', passed: false, severity: 'error', message: 'x', expected: 'A', actual: 'B' },
+  ],
+  warnings: [], notices: [],
+};
+const solution: SolutionView = { code: 'grep -c x', notes: ['nota modello'], errata: ['errata uno'] };
+const list: ExerciseSummary[] = [
+  { id: 'a', kind: 'script', title: 'Uno', chapter: 14, family: 'grep', exam: 'Prova finale 11/06/2026' },
+  { id: 'b', kind: 'script', title: 'Due', chapter: 14, family: 'awk' },
+  { id: 'c', kind: 'script', title: 'Tre', chapter: 14, family: 'grep', variant: 'thread-function' },
+];
+
+let gradeResolve: ((r: Response) => void) | null = null;
+const json = (b: unknown) => new Response(JSON.stringify(b), { headers: { 'content-type': 'application/json' } });
+
+// Node 26 espone un `localStorage` globale non funzionante che oscura quello di jsdom.
+function memoryStorage(): Storage {
+  const m = new Map<string, string>();
+  return {
+    get length() { return m.size; },
+    clear: () => m.clear(),
+    getItem: (k) => m.get(k) ?? null,
+    key: (i) => [...m.keys()][i] ?? null,
+    removeItem: (k) => { m.delete(k); },
+    setItem: (k, v) => { m.set(k, String(v)); },
+  };
+}
+
+beforeEach(() => {
+  vi.stubGlobal('localStorage', memoryStorage());
+  gradeResolve = null;
+  vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => {
+    if (url.endsWith('/grade')) return new Promise<Response>((res) => { gradeResolve = res; });
+    if (url.endsWith('/solution')) return Promise.resolve(json(solution));
+    if (url.includes('/api/exercises?kind=')) return Promise.resolve(json(list));
+    void init;
+    return Promise.resolve(json(view));
+  }));
+});
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+test('carica traccia e starter, corregge e mostra i controlli falliti', async () => {
+  render(<CodeExercisePage kind="script" id="s01-conteggio-match" />);
+  expect(await screen.findByText(/match\(es\)/)).toBeTruthy();
+  expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe(view.starter);
+  expect(screen.queryByRole('button', { name: 'Mostra soluzione modello' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Esegui e correggi' }));
+  await waitFor(() => expect((screen.getByRole('button', { name: 'Correzione in corso…' }) as HTMLButtonElement).disabled).toBe(true));
+  gradeResolve!(json(report));
+  expect(await screen.findByText('Non superato')).toBeTruthy();
+  expect(screen.getByText('ok: stdout')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Mostra soluzione modello' })).toBeTruthy();
+  const post = (fetch as ReturnType<typeof vi.fn>).mock.calls.find((c) => String(c[0]).endsWith('/grade'))!;
+  expect(JSON.parse(post[1].body)).toEqual({ source: view.starter });
+});
+
+test('la bozza sopravvive al ricaricamento', async () => {
+  const first = render(<CodeExercisePage kind="script" id="s01-conteggio-match" />);
+  const ta = (await first.findByRole('textbox')) as HTMLTextAreaElement;
+  fireEvent.input(ta, { target: { value: 'echo bozza' } });
+  expect(localStorage.getItem('draft:script:s01-conteggio-match')).toBe('echo bozza');
+  first.unmount();
+  render(<CodeExercisePage kind="script" id="s01-conteggio-match" />);
+  await screen.findByText(/match\(es\)/);
+  expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('echo bozza');
+});
+
+test('soluzione modello con note ed errata, link alla nota e traccia originale', async () => {
+  render(<CodeExercisePage kind="script" id="s01-conteggio-match" />);
+  await screen.findByText(/match\(es\)/);
+  const link = screen.getByRole('link', { name: /Ripassa la nota/ }) as HTMLAnchorElement;
+  expect(link.getAttribute('href')).toBe(view.source.link);
+  expect(screen.getByText('Traccia originale').closest('details')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Esegui e correggi' }));
+  await waitFor(() => expect(gradeResolve).not.toBeNull());
+  gradeResolve!(json(report));
+  fireEvent.click(await screen.findByRole('button', { name: 'Mostra soluzione modello' }));
+  expect(await screen.findByText('nota modello')).toBeTruthy();
+  expect(screen.getByText('errata uno')).toBeTruthy();
+  const areas = screen.getAllByRole('textbox') as HTMLTextAreaElement[];
+  expect(areas.some((a) => a.value === 'grep -c x' && a.readOnly)).toBe(true);
+});
+
+test('elenco raggruppato per famiglia con badge', async () => {
+  render(<ExerciseList kind="script" />);
+  expect(await screen.findByText('Uno')).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'grep' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'awk' })).toBeTruthy();
+  expect(screen.getByText('Prova finale 11/06/2026')).toBeTruthy();
+  expect(screen.getByText('solo thread function')).toBeTruthy();
+  expect(screen.getByRole('link', { name: /Uno/ }).getAttribute('href')).toBe('/script/a');
+});
