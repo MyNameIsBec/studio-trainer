@@ -1,0 +1,12 @@
+{
+  "name": "@so/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@so/shared": "*",
+    "fastify": "^5.12.10",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@so/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@so/shared": "*",
+    "preact": "^11.3.0",
+    "preact-iso": "^2.12.2"
+  }
+}
