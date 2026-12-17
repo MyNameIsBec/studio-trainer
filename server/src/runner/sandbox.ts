@@ -1,5 +1,6 @@
-import { execFile, execFileSync } from 'node:child_process';
-import { dirname } from 'node:path';
+import { execFile } from 'node:child_process';
+import { accessSync, constants, realpathSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 export interface SandboxCaps { bwrap: boolean; systemdRun: boolean; prlimit: boolean }
 export interface SandboxLimits { tasksMax: number; memoryMax: string; fileSizeBytes: number; cpuSeconds: number }
@@ -72,20 +73,38 @@ export function wrapCommand(
 
 const BASE_PATH = '/usr/local/bin:/usr/bin:/bin';
 
-function findJavaBin(): string | null {
+const isExecutable = (p: string): boolean => {
   try {
-    const p = execFileSync('which', ['java'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    return p ? dirname(p) : null;
+    accessSync(p, constants.X_OK);
+    return statSync(p).isFile();
   } catch {
-    return null;
+    return false;
   }
+};
+
+/**
+ * Cartella di un JDK usabile dalla sandbox: per ogni cartella del PATH (in ordine) che contiene `java`, si prende
+ * il realpath di `java` e si accetta la sua cartella solo se contiene anche `javac`. Così si scartano gli shim
+ * (es. mise, che nella sandbox girerebbe con HOME=<root> e fallirebbe) e i JRE senza compilatore.
+ */
+export function resolveJavaBin(pathEnv: string): string | null {
+  for (const d of pathEnv.split(':')) {
+    if (!d) continue;
+    const java = join(d, 'java');
+    if (!isExecutable(java)) continue;
+    let real: string;
+    try { real = realpathSync(java); } catch { continue; }
+    const bin = dirname(real);
+    if (isExecutable(join(bin, 'java')) && isExecutable(join(bin, 'javac'))) return bin;
+  }
+  return null;
 }
 
 /**
- * Cartella del `java` che vede il server (calcolata una volta all'avvio). Chi lancia `java`/`javac` li prende
- * da qui per percorso assoluto: nel PATH della sandbox /usr/bin viene prima e può contenere un altro JDK.
+ * JDK del server (calcolato una volta all'avvio); null se non c'è. Chi lancia `java`/`javac` li prende da qui per
+ * percorso assoluto: nel PATH della sandbox /usr/bin viene prima e può contenere un altro JDK.
  */
-export const JAVA_BIN: string | null = findJavaBin();
+export const JAVA_BIN: string | null = resolveJavaBin(process.env.PATH ?? '');
 
 const SANDBOX_PATH = JAVA_BIN && !BASE_PATH.split(':').includes(JAVA_BIN) ? `${BASE_PATH}:${JAVA_BIN}` : BASE_PATH;
 

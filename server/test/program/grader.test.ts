@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -188,13 +188,66 @@ describe('t-figlio (fork + pipe)', () => {
     expect(find(r, 'processi figli attesi')!.message).toContain('processo di controllo');
   });
 
-  test('reaper.json sostituito da una FIFO: niente blocco, controllo fallito', async () => {
-    const src = `${H}#include <sys/stat.h>\nint main(void){ mkfifo("reaper.json", 0644); mkfifo("../fdcheck.txt", 0644); return 0; }`;
+  test('FIFO al posto di reaper.json e fdcheck.txt: niente blocco, controlli espliciti', async () => {
+    // i file di controllo stanno nella root dell'esecuzione (../ rispetto a work/); fdcheck.txt esiste già
+    // (riga S del costruttore): va rimosso prima di mkfifo, altrimenti mkfifo fallisce con EEXIST
+    const src = `${H}#include <sys/stat.h>\nint main(void){
+      if (unlink("../fdcheck.txt") != 0 || mkfifo("../fdcheck.txt", 0644) != 0) return 2;
+      unlink("../reaper.json"); if (mkfifo("../reaper.json", 0644) != 0) return 3;
+      struct stat st; if (lstat("../fdcheck.txt", &st) != 0 || !S_ISFIFO(st.st_mode)) return 4;
+      return 0; }`;
     const t0 = Date.now();
-    const r = await gradeProgram({ ...ex, requiredCalls: [], repeat: 1 }, fixedChecker(), src, deps);
+    const runs: ProgramRun[] = [];
+    const r = await gradeProgram({ ...ex, requiredCalls: [], repeat: 1 }, fixedChecker([], runs), src, deps);
     expect(Date.now() - t0).toBeLessThan(4000);
+    expect(runs[0]!.exitCode).toBe(0); // le FIFO sono state davvero create
     // il reaper rimuove la FIFO e scrive un file regolare: il controllo resta valido
     expect(find(r, 'processi figli attesi')?.passed).toBe(true);
+    // fdcheck.txt è una FIFO: non letta, avviso esplicito
+    expect(find(r, 'pipe chiuse')).toMatchObject({ passed: false, severity: 'warning', message: 'Impossibile verificare le pipe: file di controllo mancante o alterato' });
+    expect(runs[0]!.procs).toEqual([]);
+  });
+
+  test('figlio mai atteso che dorme: ucciso dopo la grazia, controllo fallito, ben sotto i 5 s', async () => {
+    const t0 = Date.now();
+    const r = await gradeProgram({ ...ex, requiredCalls: [], repeat: 1 }, fixedChecker([marker]),
+      `${H}int main(void){ if (fork() == 0) { sleep(10); exit(0); } return 0; }`, deps);
+    expect(Date.now() - t0).toBeLessThan(3500);
+    expect(r.outcome).toBe('fail');
+    expect(r.checks.some((c) => c.name.includes('tempo scaduto'))).toBe(false);
+    expect(find(r, 'processi figli attesi')).toMatchObject({
+      passed: false, severity: 'error',
+      message: '1 processi figli ancora in esecuzione quando il padre è terminato (non attesi con wait)',
+    });
+    expect(spawnSync('pgrep', ['-f', marker]).status).toBe(1);
+  });
+
+  test('figlio lento ma atteso: passa', async () => {
+    const r = await gradeProgram({ ...ex, requiredCalls: [], repeat: 1 }, fixedChecker(),
+      `${H}int main(void){ if (fork() == 0) { sleep(1); exit(0); } wait(NULL); return 0; }`, deps);
+    expect(r.outcome).toBe('pass');
+    expect(find(r, 'processi figli attesi')?.passed).toBe(true);
+  });
+
+  test('work/ contiene solo fixture e programma: file di controllo fuori (anche in check())', async () => {
+    const src = `${H}#include <dirent.h>\nint main(void){ DIR *d = opendir("."); struct dirent *e;
+      while ((e = readdir(d))) if (e->d_name[0] != '.') printf("%s\\n", e->d_name); closedir(d); return 0; }`;
+    const seen: string[][] = [];
+    const lister: ProgramChecker = {
+      cases: (_r, n) => Array.from({ length: n }, () => ({ name: 'caso', args: [] })),
+      check(_c, run) { seen.push(readdirSync(run.work).sort(), run.stdout.trim().split('\n').sort()); return []; },
+    };
+    const r = await gradeProgram({ ...rmLoaded.ex, requiredCalls: [] }, lister, src, deps);
+    expect(r.outcome).toBe('pass');
+    expect(seen).toEqual([['dati', 'prog'], ['dati', 'prog']]);
+  });
+
+  test('tipi di puntatore incompatibili: suggerimento sul prototipo C23', async () => {
+    const r = await gradeProgram({ ...ex, requiredCalls: [] }, checker,
+      '#include <pthread.h>\nvoid *f() { return 0; }\nint main(void){ pthread_t t; pthread_create(&t, 0, f, 0); pthread_join(t, 0); return 0; }', deps);
+    expect(r.outcome).toBe('error');
+    expect(r.compileOutput).toMatch(/incompatible-pointer-types/);
+    expect(find(r, 'compilazione')!.message).toContain('void *f(void *arg)');
   });
 
   test('ripetizioni: casi diversi per seed, deterministici', async () => {
@@ -252,6 +305,14 @@ describe('Java', () => {
     const bad = await gradeProgram(jex, checker, 'public class Main { void x( }', deps);
     expect(bad.outcome).toBe('error');
     expect(bad.compileOutput).toMatch(/error/);
+  });
+
+  test('JDK non trovato: errore esplicito senza eseguire nulla', async () => {
+    const jex: ProgramExercise = { ...ex, family: 'java-thread', language: 'java', fileName: 'Main.java', mainClass: 'Main', requiredCalls: [], checkProcesses: false, repeat: 1 };
+    const r = await gradeProgram(jex, checker, 'public class Main {}', { ...deps, javaBin: null });
+    expect(r.outcome).toBe('error');
+    expect(find(r, 'java disponibile')).toMatchObject({ passed: false, severity: 'error' });
+    expect(r.compileOutput).toBeUndefined();
   });
 });
 

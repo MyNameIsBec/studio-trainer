@@ -36,10 +36,14 @@ export interface ProgramExercise {
   dir: string;
 }
 
-export interface ProgramDeps { executor: Executor; helpers: NativeHelpers; seed: number }
+export interface ProgramDeps {
+  executor: Executor;
+  helpers: NativeHelpers;
+  seed: number;
+  /** Cartella del JDK (java e javac); default JAVA_BIN, null = Java non disponibile. */
+  javaBin?: string | null;
+}
 
-/** javac e java dello stesso JDK (quello del server), per percorso assoluto. */
-const javaTool = (name: 'java' | 'javac'): string => (JAVA_BIN ? join(JAVA_BIN, name) : name);
 
 const TIMEOUT_HINT = 'Il programma non termina: estremità di pipe non chiusa, wait su un figlio bloccato o deadlock?';
 const PROCS_CHECK = 'processi figli attesi';
@@ -60,22 +64,27 @@ async function readRegular(path: string): Promise<string | null> {
 /** F40: gcc ≥ 14 rende errori le dichiarazioni implicite; suggerisce l'#include mancante. */
 function compileHints(output: string): string[] {
   const fns = new Set([...output.matchAll(/implicit declaration of function ['‘"](\w+)['’"]/g)].map((m) => m[1]!));
-  return [...fns].map((fn) => `manca l'#include per ${fn}()`);
+  const hints = [...fns].map((fn) => `manca l'#include per ${fn}()`);
+  if (/-Wincompatible-pointer-types/.test(output)) {
+    hints.push('tipi di puntatore incompatibili: con gcc 16 (C23) void *f() significa void *f(void); una thread function deve essere void *f(void *arg)');
+  }
+  return hints;
 }
 
-interface ReaperResult { exitCode: number | null; signal: number | null; unwaited: number }
+interface ReaperResult { exitCode: number | null; signal: number | null; unwaited: number; running: number }
 
 /** reaper.json valido solo se è un file regolare con il nonce di questa esecuzione: altrimenti il reaper è stato ucciso o il file falsificato. */
-async function readReaper(work: string, nonce: string): Promise<ReaperResult | null> {
-  const text = await readRegular(join(work, 'reaper.json'));
+async function readReaper(path: string, nonce: string): Promise<ReaperResult | null> {
+  const text = await readRegular(path);
   if (text === null) return null;
   let data: unknown;
   try { data = JSON.parse(text); } catch { return null; }
   if (typeof data !== 'object' || data === null) return null;
   const d = data as Record<string, unknown>;
   const numOrNull = (v: unknown): v is number | null => v === null || Number.isInteger(v);
-  if (d.nonce !== nonce || !numOrNull(d.exitCode) || !numOrNull(d.signal) || !Number.isInteger(d.unwaited) || (d.unwaited as number) < 0) return null;
-  return { exitCode: d.exitCode, signal: d.signal, unwaited: d.unwaited as number };
+  const count = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
+  if (d.nonce !== nonce || !numOrNull(d.exitCode) || !numOrNull(d.signal) || !count(d.unwaited) || !count(d.running)) return null;
+  return { exitCode: d.exitCode, signal: d.signal, unwaited: d.unwaited, running: d.running };
 }
 
 /** Righe di fdcheck: `S pid ppid exe`, `F pid ppid`, `pid fd` (pipe aperta all'uscita). null se il file non è regolare. */
@@ -95,7 +104,7 @@ async function readFdcheck(path: string): Promise<{ procs: ProcEvent[]; openPipe
 
 interface RunOutcome { checks: CheckResult[]; stdout: string; stdoutTruncated: boolean; warnings: string[]; error?: true }
 
-async function runOnce(ex: ProgramExercise, checker: ProgramChecker, c: ProgramCase, build: string, artifacts: string[], deps: ProgramDeps): Promise<RunOutcome> {
+async function runOnce(ex: ProgramExercise, checker: ProgramChecker, c: ProgramCase, build: string, artifacts: string[], deps: ProgramDeps, javaBin: string): Promise<RunOutcome> {
   const fixtures = ex.fixture === undefined ? [] : [join(ex.dir, ex.fixture)];
   return withWorkDir(fixtures, async (root, work): Promise<RunOutcome> => {
     for (const a of artifacts) await copyFile(join(build, a), join(work, a));
@@ -103,7 +112,9 @@ async function runOnce(ex: ProgramExercise, checker: ProgramChecker, c: ProgramC
     const watch = isC && ex.checkProcesses;
     const timeoutMs = isC ? C_RUN_TIMEOUT_MS : JAVA_TIMEOUT_MS;
     const nonce = randomUUID();
+    // file di controllo nella root dell'esecuzione, fuori da work/: i checker che elencano work/ non li vedono
     const fdcheckOut = join(root, 'fdcheck.txt');
+    const reaperOut = join(root, 'reaper.json');
     let cmd: string, args: string[], env: Record<string, string> | undefined;
     if (watch) {
       // Copiati nella root dell'esecuzione: dentro bwrap /tmp è un tmpfs nuovo, la root invece è montata.
@@ -112,11 +123,11 @@ async function runOnce(ex: ProgramExercise, checker: ProgramChecker, c: ProgramC
       await copyFile(deps.helpers.reaper, reaper);
       await copyFile(deps.helpers.fdcheck, fdcheck);
       cmd = reaper; args = ['./prog', ...c.args];
-      env = { REAPER_NONCE: nonce, FDCHECK_SO: fdcheck, FDCHECK_OUT: fdcheckOut }; // F15: niente LD_PRELOAD sul reaper
+      env = { REAPER_OUT: reaperOut, REAPER_NONCE: nonce, FDCHECK_SO: fdcheck, FDCHECK_OUT: fdcheckOut }; // F15: niente LD_PRELOAD sul reaper
     } else if (isC) {
       cmd = join(work, 'prog'); args = c.args;
     } else {
-      cmd = javaTool('java'); args = ['-cp', '.', ex.mainClass!, ...c.args];
+      cmd = join(javaBin, 'java'); args = ['-cp', '.', ex.mainClass!, ...c.args];
     }
     const r = await deps.executor.exec(cmd, args, {
       root, cwd: work, profile: isC ? 'c' : 'java', timeoutMs, stdin: c.stdin, ...(env && { env }),
@@ -130,7 +141,7 @@ async function runOnce(ex: ProgramExercise, checker: ProgramChecker, c: ProgramC
       return { ...out, checks: [check(`${c.name}: tempo scaduto (${timeoutMs / 1000} s)`, false, TIMEOUT_HINT)] };
     }
 
-    const reaper = watch ? await readReaper(work, nonce) : null;
+    const reaper = watch ? await readReaper(reaperOut, nonce) : null;
     const fd = watch ? await readFdcheck(fdcheckOut) : null;
     const run: ProgramRun = {
       status: r.status, exitCode: reaper ? reaper.exitCode : r.exitCode, stdout: r.stdout, stderr: r.stderr,
@@ -147,9 +158,12 @@ async function runOnce(ex: ProgramExercise, checker: ProgramChecker, c: ProgramC
         checks.push(check(PROCS_CHECK, false,
           'Impossibile verificare i processi: il processo di controllo (reaper) è stato terminato o il suo risultato è stato alterato dal programma'));
       } else {
-        const ok = reaper.unwaited === 0;
-        checks.push(check(PROCS_CHECK, ok,
-          ok ? 'Tutti i processi figli sono stati attesi' : `${reaper.unwaited} processi figli non attesi con wait/waitpid (zombie o orfani)`));
+        const ok = reaper.unwaited === 0 && reaper.running === 0;
+        const parts = [
+          ...(reaper.running > 0 ? [`${reaper.running} processi figli ancora in esecuzione quando il padre è terminato (non attesi con wait)`] : []),
+          ...(reaper.unwaited > 0 ? [`${reaper.unwaited} processi figli non attesi con wait/waitpid (zombie o orfani)`] : []),
+        ];
+        checks.push(check(PROCS_CHECK, ok, ok ? 'Tutti i processi figli sono stati attesi' : parts.join('; ')));
       }
       if (fd === null) {
         checks.push(check(PIPES_CHECK, false, 'Impossibile verificare le pipe: file di controllo mancante o alterato', { severity: 'warning' }));
@@ -165,7 +179,7 @@ async function runOnce(ex: ProgramExercise, checker: ProgramChecker, c: ProgramC
   });
 }
 
-async function compile(ex: ProgramExercise, source: string, root: string, build: string, executor: Executor):
+async function compile(ex: ProgramExercise, source: string, root: string, build: string, executor: Executor, javaBin: string):
   Promise<{ ok: true; warnings: string[]; artifacts: string[] } | { ok: false; output: string }> {
   await writeFile(join(build, ex.fileName), source);
   let r;
@@ -178,7 +192,7 @@ async function compile(ex: ProgramExercise, source: string, root: string, build:
     }
     r = await executor.exec('gcc', ['-Wall', '-pthread', '-o', 'prog', ...files], { root, cwd: build, profile: 'c', timeoutMs: COMPILE_TIMEOUT_MS });
   } else {
-    r = await executor.exec(javaTool('javac'), [ex.fileName], { root, cwd: build, profile: 'java', timeoutMs: COMPILE_TIMEOUT_MS });
+    r = await executor.exec(join(javaBin, 'javac'), [ex.fileName], { root, cwd: build, profile: 'java', timeoutMs: COMPILE_TIMEOUT_MS });
   }
   const output = [r.stdout, r.stderr].filter((s) => s.trim() !== '').join('\n');
   if (r.status === 'timeout') return { ok: false, output: `${output}\nCompilazione interrotta: oltre ${COMPILE_TIMEOUT_MS / 1000} s`.trim() };
@@ -206,8 +220,17 @@ export async function gradeProgram(ex: ProgramExercise, checker: ProgramChecker,
     if (failed(tf)) return done({ outcome: 'fail', checks: staticChecks, warnings: [] });
   }
 
+  const javaBin = deps.javaBin === undefined ? JAVA_BIN : deps.javaBin;
+  if (ex.language === 'java' && javaBin === null) {
+    return done({
+      outcome: 'error', warnings: [],
+      checks: [...staticChecks, check('java disponibile', false,
+        'Java non disponibile: serve un JDK con java e javac nella stessa cartella, raggiungibile dal PATH del server')],
+    });
+  }
+
   return withWorkDir([], async (buildRoot, build) => {
-    const comp = await compile(ex, source, buildRoot, build, deps.executor);
+    const comp = await compile(ex, source, buildRoot, build, deps.executor, javaBin ?? '');
     if (!comp.ok) {
       const hints = compileHints(comp.output);
       return done({
@@ -224,7 +247,7 @@ export async function gradeProgram(ex: ProgramExercise, checker: ProgramChecker,
       const [c] = checker.cases(mulberry32(deps.seed + i), 1);
       if (!c) throw new Error(`${ex.id}: il checker non ha prodotto casi`);
       if (last) earlierWarnings.push(...last.checks.filter((k) => !k.passed && k.severity === 'warning'));
-      last = await runOnce(ex, checker, c, build, comp.artifacts, deps);
+      last = await runOnce(ex, checker, c, build, comp.artifacts, deps, javaBin ?? '');
       warnings.push(...last.warnings);
       if (last.error || failed(last.checks)) { failedAt = i + 1; break; }
     }
