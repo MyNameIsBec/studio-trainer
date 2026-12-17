@@ -41,14 +41,17 @@ export function describeSandbox(caps: SandboxCaps): string {
 /**
  * Avvolge il comando negli strati disponibili, nell'ordine
  * systemd-run (TasksMax/MemoryMax) → prlimit (fsize/cpu) → bwrap (fs in sola lettura, niente rete, pid namespace) → comando.
+ * `unit` dà allo scope un nome, così chi esegue può fermarlo (e ucciderne i processi) a fine esecuzione.
  */
 export function wrapCommand(
-  cmd: string, args: string[], root: string, caps: SandboxCaps, limits: SandboxLimits, cwd: string = root,
+  cmd: string, args: string[], root: string, caps: SandboxCaps, limits: SandboxLimits, cwd: string = root, unit?: string,
 ): { cmd: string; args: string[] } {
   let argv = [cmd, ...args];
   if (caps.bwrap) {
     argv = [
-      'bwrap', '--ro-bind', '/', '/', '--dev', '/dev', '--proc', '/proc', '--tmpfs', '/tmp',
+      // --tmpfs /run nasconde /run/user/<uid>: i socket Unix (bus di sessione, agent, compositor)
+      // ignorano il mount in sola lettura e attraversano --unshare-net.
+      'bwrap', '--ro-bind', '/', '/', '--tmpfs', '/run', '--dev', '/dev', '--proc', '/proc', '--tmpfs', '/tmp',
       '--bind', root, root, '--chdir', cwd,
       '--unshare-net', '--unshare-pid', '--die-with-parent', '--new-session', '--', ...argv,
     ];
@@ -59,7 +62,7 @@ export function wrapCommand(
   if (caps.systemdRun) {
     const unset = SESSION_BUS_VARS.flatMap((v) => ['-u', v]);
     argv = [
-      'systemd-run', '--user', '--scope', '--quiet', '--expand-environment=no',
+      'systemd-run', '--user', '--scope', '--quiet', '--expand-environment=no', ...(unit ? [`--unit=${unit}`, '--collect'] : []),
       '-p', `TasksMax=${limits.tasksMax}`, '-p', `MemoryMax=${limits.memoryMax}`, '--',
       'env', ...unset, '--', ...argv,
     ];

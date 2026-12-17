@@ -21,6 +21,19 @@ test('wrapCommand con tutti gli strati', () => {
   expect(w.args.slice(-2)).toEqual(['bash', 's.sh']);
 });
 
+test('wrapCommand: /run dell\'host nascosto da un tmpfs dopo --ro-bind / /', () => {
+  const a = wrapCommand('bash', [], '/tmp/so-x', all, LIMITS.script).args;
+  const iRo = a.indexOf('--ro-bind'), iRun = a.indexOf('/run');
+  expect(a[iRun - 1]).toBe('--tmpfs');
+  expect(iRun).toBeGreaterThan(iRo);
+});
+
+test('wrapCommand: scope con nome di unità', () => {
+  const w = wrapCommand('bash', [], '/tmp/so-x', all, LIMITS.script, '/tmp/so-x', 'so-run-abc');
+  expect(w.args).toContain('--unit=so-run-abc');
+  expect(w.args.indexOf('--unit=so-run-abc')).toBeLessThan(w.args.indexOf('--'));
+});
+
 test('wrapCommand: systemd-run senza espansione delle variabili (F4)', () => {
   const w = wrapCommand('bash', ['-c', 'echo $$'], '/tmp/so-x', all, LIMITS.script);
   expect(w.args).toContain('--expand-environment=no');

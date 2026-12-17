@@ -15,11 +15,12 @@ const setsidMarker = `sleep 3011.${tag}`;
 const bombMarker = `sobomb-marker-${tag}`;
 const bombSleep = `sleep 3021.${tag}`;
 const loopMarker = `soloop-marker-${tag}`;
+const degradedMarker = `sleep 3041.${tag}`;
 const homeProbe = join(homedir(), 'so-trainer-probe');
 
 afterAll(() => {
   // Rete di sicurezza: se un test fallisce a metà, niente processi superstiti con i nostri marcatori.
-  for (const m of [setsidMarker, bombMarker, bombSleep, loopMarker]) spawnSync('pkill', ['-KILL', '-f', m]);
+  for (const m of [setsidMarker, bombMarker, bombSleep, loopMarker, degradedMarker]) spawnSync('pkill', ['-KILL', '-f', m]);
 });
 
 const alive = (m: string): boolean => spawnSync('pgrep', ['-f', m]).status === 0;
@@ -72,11 +73,12 @@ test.runIf(caps.bwrap)('nessuna rete nella sandbox', async () => {
 
 test.runIf(caps.bwrap)('scrittura fuori da root negata', async () => {
   // F6: $HOME/.. è dentro il tmpfs /tmp della sandbox: si verifica solo che sull'host non compaia nulla.
-  const hostX = join(tmpdir(), 'x');
+  const probeName = `x-${tag}`;
+  const hostX = join(tmpdir(), probeName);
   expect(existsSync(hostX)).toBe(false);
   expect(existsSync(homeProbe)).toBe(false);
   try {
-    await withWorkDir([], (root, work) => createExecutor(caps).exec('bash', ['-c', 'touch "$HOME/../x"'], { root, cwd: work, profile: 'script', timeoutMs: 5000 }));
+    await withWorkDir([], (root, work) => createExecutor(caps).exec('bash', ['-c', `touch "$HOME/../${probeName}"`], { root, cwd: work, profile: 'script', timeoutMs: 5000 }));
     expect(existsSync(hostX)).toBe(false);
     const r = await withWorkDir([], (root, work) => createExecutor(caps).exec('touch', [homeProbe], { root, cwd: work, profile: 'script', timeoutMs: 5000 }));
     expect(r.exitCode).not.toBe(0);
@@ -96,7 +98,7 @@ test.runIf(caps.bwrap)('scrittura dentro work consentita', async () => {
 
 test.runIf(caps.bwrap)('setsid sleep non sopravvive', async () => {
   const t0 = Date.now();
-  const r = await withWorkDir([], (root, work) => createExecutor(caps).exec('bash', ['-c', `setsid ${setsidMarker} & echo ok`], { root, cwd: work, profile: 'script', timeoutMs: 5000 }));
+  const r = await withWorkDir([], (root, work) => createExecutor(caps).exec('bash', ['-c', `setsid ${setsidMarker} & sleep 0.3; echo ok`], { root, cwd: work, profile: 'script', timeoutMs: 5000 }));
   expect(r).toMatchObject({ status: 'ok', exitCode: 0, stdout: 'ok\n' });
   expect(Date.now() - t0).toBeLessThan(2000);
   await sleep(300);
@@ -120,4 +122,34 @@ test.runIf(caps.systemdRun && caps.bwrap)('fork bomb contenuta', async () => {
   await sleep(500);
   expect(alive(bombMarker)).toBe(false);
   expect(alive(bombSleep)).toBe(false);
+});
+
+test.runIf(caps.bwrap)('/run dell\'host non visibile: niente bus di sessione né systemd-run verso l\'host', async () => {
+  const uid = process.getuid!();
+  const r = await withWorkDir([], (root, work) => createExecutor(caps).exec('bash', ['-c',
+    `test -e /run/user/${uid}/bus && echo bus-visibile; XDG_RUNTIME_DIR=/run/user/${uid} systemd-run --user --quiet --wait -- true 2>/dev/null && echo fuga`],
+  { root, cwd: work, profile: 'script', timeoutMs: 5000 }));
+  expect(r.status).toBe('ok');
+  expect(r.stdout).not.toContain('bus-visibile');
+  expect(r.stdout).not.toContain('fuga');
+});
+
+test.runIf(caps.bwrap)('java funziona nella sandbox con /run vuoto', async () => {
+  const r = await withWorkDir([], (root, work) => createExecutor(caps).exec('java', ['-version'], { root, cwd: work, profile: 'java', timeoutMs: 20000 }));
+  expect(r).toMatchObject({ status: 'ok', exitCode: 0 });
+});
+
+const listScopes = (): string => spawnSync('systemctl', ['--user', 'list-units', '--all', '--no-legend', 'so-run-*'], { encoding: 'utf8' }).stdout;
+
+test.runIf(caps.systemdRun)('modalità degradata (systemd-run senza bwrap): setsid non sopravvive, scope fermato', async () => {
+  const degraded = { bwrap: false, systemdRun: true, prlimit: caps.prlimit };
+  const r = await withWorkDir([], (root, work) => createExecutor(degraded).exec('bash', ['-c', `setsid ${degradedMarker} & sleep 0.3; echo ok`], { root, cwd: work, profile: 'script', timeoutMs: 5000 }));
+  expect(r).toMatchObject({ status: 'ok', exitCode: 0, stdout: 'ok\n' });
+  await sleep(300);
+  expect(alive(degradedMarker)).toBe(false);
+  expect(listScopes().trim()).toBe('');
+});
+
+test.runIf(caps.systemdRun && caps.bwrap)('nessuno scope so-run-* rimasto dopo le esecuzioni', () => {
+  expect(listScopes().trim()).toBe('');
 });
