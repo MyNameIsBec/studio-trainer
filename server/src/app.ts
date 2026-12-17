@@ -4,11 +4,13 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import type { Config } from './config.ts';
 import { registerProgressRoutes } from './routes/progress.ts';
+import type { Executor } from './runner/executor.ts';
 import type { ProgressStore } from './store/db.ts';
 
 export interface AppDeps {
   config: Config;
   store: ProgressStore;
+  executor?: Executor;
 }
 
 export function buildApp(deps: AppDeps): FastifyInstance {
