@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { buildApp } from '../src/app.ts';
 import { loadConfig } from '../src/config.ts';
+import { openStore } from '../src/store/db.ts';
 
 let tmpDir: string;
 beforeAll(() => {
@@ -18,14 +19,14 @@ test('host sempre 127.0.0.1, porta di default 5173', () => {
 });
 
 test('GET /api/health', async () => {
-  const app = buildApp({ config: loadConfig({ SO_DATA_DIR: tmpDir }) });
+  const app = buildApp({ config: loadConfig({ SO_DATA_DIR: tmpDir }), store: openStore(':memory:') });
   const r = await app.inject('/api/health');
   expect(r.statusCode).toBe(200);
   expect(r.json()).toEqual({ ok: true });
 });
 
 test('rotta /api sconosciuta: 404 JSON; senza build web nessun fallback SPA', async () => {
-  const app = buildApp({ config: { ...loadConfig({ SO_DATA_DIR: tmpDir }), webDist: path.join(tmpDir, 'nope') } });
+  const app = buildApp({ config: { ...loadConfig({ SO_DATA_DIR: tmpDir }), webDist: path.join(tmpDir, 'nope') }, store: openStore(':memory:') });
   expect((await app.inject('/api/nope')).statusCode).toBe(404);
   expect((await app.inject('/teoria')).statusCode).toBe(404);
 });
@@ -34,7 +35,7 @@ test('con build web: statico e fallback SPA su index.html (non per /api)', async
   const dist = path.join(tmpDir, 'dist');
   fs.mkdirSync(dist);
   fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html><title>spa</title>');
-  const app = buildApp({ config: { ...loadConfig({ SO_DATA_DIR: tmpDir }), webDist: dist } });
+  const app = buildApp({ config: { ...loadConfig({ SO_DATA_DIR: tmpDir }), webDist: dist }, store: openStore(':memory:') });
   const spa = await app.inject('/teoria');
   expect(spa.statusCode).toBe(200);
   expect(spa.body).toContain('<title>spa</title>');

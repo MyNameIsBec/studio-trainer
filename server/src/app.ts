@@ -3,16 +3,21 @@ import path from 'node:path';
 import Fastify, { type FastifyInstance } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import type { Config } from './config.ts';
+import { registerProgressRoutes } from './routes/progress.ts';
+import type { ProgressStore } from './store/db.ts';
 
 export interface AppDeps {
   config: Config;
+  store: ProgressStore;
 }
 
 export function buildApp(deps: AppDeps): FastifyInstance {
-  const { config } = deps;
+  const { config, store } = deps;
   const app = Fastify({ logger: false });
 
   app.get('/api/health', async () => ({ ok: true }));
+
+  registerProgressRoutes(app, { store });
 
   const indexHtml = path.join(config.webDist, 'index.html');
   if (fs.existsSync(indexHtml)) {
