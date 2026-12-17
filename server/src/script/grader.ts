@@ -87,9 +87,16 @@ function wrapperScript(root: string, names: string[]): string {
   return lines.join('\n') + '\n';
 }
 
+/** Legge solo file regolari (lstat): FIFO e symlink lasciati dallo script non bloccano né deviano la lettura. */
+async function readRegular(path: string): Promise<string | null> {
+  const st = await lstat(path).catch(() => null);
+  if (!st?.isFile()) return null;
+  return readFile(path, 'utf8').catch(() => null);
+}
+
 async function readFakePids(root: string): Promise<Map<string, string>> {
   const pids = new Map<string, string>();
-  const text = await readFile(join(root, 'fake-pids.txt'), 'utf8').catch(() => '');
+  const text = (await readRegular(join(root, 'fake-pids.txt'))) ?? '';
   for (const line of text.split('\n')) {
     const [name, pid] = line.trim().split(/\s+/);
     if (name && pid) pids.set(name, pid);
@@ -99,7 +106,7 @@ async function readFakePids(root: string): Promise<Map<string, string>> {
 
 /** Nomi dei processi presenti a fine script (righe `stat comm`, zombie esclusi); null se il file manca. */
 async function readProcsAfter(root: string): Promise<Set<string> | null> {
-  const text = await readFile(join(root, 'procs-after.txt'), 'utf8').catch(() => null);
+  const text = await readRegular(join(root, 'procs-after.txt'));
   if (text === null) return null;
   const names = new Set<string>();
   for (const raw of text.split('\n')) {
@@ -175,20 +182,28 @@ async function runCase(c: ScriptCase, exDir: string, source: string, executor: E
     }
     for (const [file, content] of Object.entries(e.files ?? {})) {
       const target = resolve(work, file);
-      const actualRaw = target.startsWith(work + sep) ? await readFile(target, 'utf8').catch(() => null) : null;
+      const inWork = target.startsWith(work + sep);
+      const st = inWork ? await lstat(target).catch(() => null) : null;
+      if (!st || !st.isFile()) {
+        checks.push(check(`${c.name}: file ${file}`, false,
+          st ? `${file} non è un file regolare` : `Il file ${file} non è stato creato`));
+        continue;
+      }
+      const actualRaw = await readFile(target, 'utf8').catch(() => null);
       if (actualRaw === null) {
-        checks.push(check(`${c.name}: file ${file}`, false, `Il file ${file} non è stato creato`));
+        checks.push(check(`${c.name}: file ${file}`, false, `Impossibile leggere ${file}`));
         continue;
       }
       const expected = normalizeOutput(substitute(content, pids), false);
       const actual = normalizeOutput(actualRaw, false);
       checks.push(check(`${c.name}: file ${file}`, expected === actual, expected === actual ? `${file} corretto` : `Il contenuto di ${file} non corrisponde`, { expected, actual }));
     }
-    if (e.processes) {
+    if (names.length > 0 || e.processes) {
       const after = await readProcsAfter(root);
       if (after === null) {
-        checks.push(check(`${c.name}: processi`, false, 'Impossibile leggere l\'elenco dei processi a fine script'));
-      } else {
+        checks.push(check(`${c.name}: processi`, false,
+          'Elenco dei processi a fine script non disponibile: lo script ha terminato il wrapper della sandbox (es. kill -9 -1)'));
+      } else if (e.processes) {
         const missing = (e.processes.running ?? []).filter((n) => !after.has(n));
         const alive = (e.processes.gone ?? []).filter((n) => after.has(n));
         const ok = missing.length === 0 && alive.length === 0;

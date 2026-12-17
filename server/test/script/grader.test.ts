@@ -129,3 +129,27 @@ test('senza bwrap i casi con processi non vengono eseguiti', async () => {
   expect(noBwrap.exec).not.toHaveBeenCalled();
   expect(r.checks[0]!.name).toBe('sandbox: namespace dei PID');
 });
+
+test('FIFO lasciata al posto del file atteso: niente blocco, controllo file fallito', async () => {
+  const e = withCase({ expect: { exit: 0, files: { 'copia.txt': 'x' } } });
+  const t0 = Date.now();
+  const r = await gradeScript(e, exDir, 'mkfifo copia.txt', executor);
+  expect(Date.now() - t0).toBeLessThan(4000);
+  expect(r.checks.find((c) => c.name === 'caso: file copia.txt')).toMatchObject({ passed: false, message: 'copia.txt non è un file regolare' });
+  expect(r.outcome).toBe('fail');
+});
+
+test('symlink al posto del file atteso: non viene seguito', async () => {
+  const e = withCase({ expect: { exit: 0, files: { 'copia.txt': 'riga uno\nriga due' } } });
+  const r = await gradeScript(e, exDir, 'ln -s a.txt copia.txt', executor);
+  expect(r.checks.find((c) => c.name === 'caso: file copia.txt')).toMatchObject({ passed: false, message: 'copia.txt non è un file regolare' });
+  expect(r.outcome).toBe('fail');
+});
+
+test.runIf(caps.bwrap)('kill -9 -1 con processi finti: controllo processi fallito esplicito anche senza expect.processes', async () => {
+  const e = withCase({ setup: { processes: ['firefox'] }, expect: { exit: 'nonzero' } });
+  const r = await gradeScript(e, exDir, 'echo x; kill -9 -1', executor);
+  expect(r.outcome).toBe('fail');
+  expect(r.checks.find((c) => c.name === 'caso: processi')).toMatchObject({ passed: false });
+  expect(r.checks.find((c) => c.name === 'caso: processi')!.message).toContain('wrapper');
+});
