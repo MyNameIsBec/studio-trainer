@@ -33,17 +33,24 @@ describe('runProcess', () => {
   });
   test('figlio in background non blocca e non sopravvive', async () => {
     const t0 = Date.now();
-    const r = await runProcess({ ...base, cmd: 'bash', args: ['-c', 'sleep 3001 & echo fatto'] });
+    const marker = `sleep 3001.${process.pid}`; // unico per esecuzione: pgrep non vede processi altrui
+    const r = await runProcess({ ...base, cmd: 'bash', args: ['-c', `${marker} & echo fatto`] });
     expect(r).toMatchObject({ status: 'ok', exitCode: 0, stdout: 'fatto\n' });
     expect(Date.now() - t0).toBeLessThan(2000);
     await sleep(300);
-    expect(spawnSync('pgrep', ['-f', 'sleep 3001']).status).toBe(1);
+    expect(spawnSync('pgrep', ['-f', marker]).status).toBe(1);
   });
   test('troncamento a 64 KB senza spezzare UTF-8', async () => {
     const r = await runProcess({ ...base, cmd: 'bash', args: ['-c', "for i in $(seq 70000); do printf 'è'; done"] });
     expect(r.stdoutTruncated).toBe(true);
     expect(Buffer.byteLength(r.stdout)).toBeLessThanOrEqual(65536);
     expect(r.stdout.endsWith('è')).toBe(true);
+    expect(r.stdout.includes('�')).toBe(false);
+  });
+  test('troncamento UTF-8 con offset dispari', async () => {
+    const r = await runProcess({ ...base, cmd: 'bash', args: ['-c', "printf a; for i in $(seq 70000); do printf 'è'; done"] });
+    expect(r.stdoutTruncated).toBe(true);
+    expect(Buffer.byteLength(r.stdout)).toBeLessThanOrEqual(65536);
     expect(r.stdout.includes('�')).toBe(false);
   });
   test('output enorme (yes) non blocca', async () => {

@@ -35,10 +35,13 @@ export function truncateUtf8(buf: Buffer, max: number): { text: string; truncate
 
 interface Collector { chunks: Buffer[]; size: number; overflow: boolean; closed: Promise<void> }
 
+// Byte extra conservati oltre il limite: servono a truncateUtf8 per riconoscere un carattere spezzato al confine.
+const UTF8_SLACK = 3;
+
 function collect(stream: Readable, max: number): Collector {
   const c: Collector = { chunks: [], size: 0, overflow: false, closed: Promise.resolve() };
   stream.on('data', (chunk: Buffer) => {
-    const room = max - c.size;
+    const room = max + UTF8_SLACK - c.size;
     if (room > 0) {
       const part = chunk.length > room ? chunk.subarray(0, room) : chunk;
       c.chunks.push(part);
@@ -97,7 +100,8 @@ export function runProcess(spec: RunSpec): Promise<RunResult> {
       clearTimeout(timer);
       killGroup(child.pid); // elimina i discendenti rimasti che tengono aperte le pipe
       const cap = new Promise<void>((res) => setTimeout(res, PIPE_CLOSE_CAP_MS).unref());
-      void Promise.race([Promise.all([out.closed, err.closed]), cap]).then(() => {
+      // Dopo il cap cede un giro dell'event loop, così i dati già arrivati vengono comunque letti.
+      void Promise.race([Promise.all([out.closed, err.closed]), cap]).then(() => new Promise<void>((r) => setImmediate(r))).then(() => {
         const o = finish(out, spec.maxOutputBytes);
         const e = finish(err, spec.maxOutputBytes);
         resolve({
