@@ -19,7 +19,7 @@ export function CodeExercisePage({ kind, id }: { kind: CodeKind; id: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    setView(null); setReport(null); setSolution(null); setLoadError(null); setActionError(null);
+    setView(null); setReport(null); setSolution(null); setLoadError(null); setActionError(null); setBusy(false);
     api.getExercise(kind, id).then(
       (v) => { if (!cancelled) { setView(v); setCode(localStorage.getItem(draftKey) ?? v.starter); } },
       (e: Error) => { if (!cancelled) setLoadError(e.message); },

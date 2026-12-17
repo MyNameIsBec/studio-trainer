@@ -148,3 +148,25 @@ test('navigazione A→B con la risposta di A in ritardo: B e la sua bozza restan
   expect(localStorage.getItem('draft:script:a')).toBeNull();
   expect(localStorage.getItem('draft:script:b')).toBe('bozza di B');
 });
+
+test('navigazione durante la correzione: il pulsante di B è abilitato e il risultato tardivo di A è ignorato', async () => {
+  const viewB: CodeExerciseView = { ...view, id: 'b', trace: 'Traccia di B', starter: 'starter B' };
+  const viewA: CodeExerciseView = { ...view, id: 'a', trace: 'Traccia di A' };
+  vi.stubGlobal('fetch', vi.fn((url: string) => {
+    if (url.endsWith('/grade')) return new Promise<Response>((res) => { gradeResolve = res; });
+    return Promise.resolve(json(url.endsWith('/script/b') ? viewB : viewA));
+  }));
+  const r = render(<CodeExercisePage kind="script" id="a" />);
+  await screen.findByText('Traccia di A');
+  fireEvent.click(screen.getByRole('button', { name: 'Esegui e correggi' }));
+  await waitFor(() => expect(gradeResolve).not.toBeNull());
+  const resolveA = gradeResolve!;
+  r.rerender(<CodeExercisePage kind="script" id="b" />);
+  await screen.findByText('Traccia di B');
+  expect((screen.getByRole('button', { name: 'Esegui e correggi' }) as HTMLButtonElement).disabled).toBe(false);
+  resolveA(json(report));
+  await new Promise((res) => setTimeout(res, 20));
+  expect(screen.queryByText('Non superato')).toBeNull();
+  expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('starter B');
+  expect((screen.getByRole('button', { name: 'Esegui e correggi' }) as HTMLButtonElement).disabled).toBe(false);
+});
