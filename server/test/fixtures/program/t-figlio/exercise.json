@@ -1,0 +1,15 @@
+{
+  "id": "t-figlio",
+  "title": "Somma via pipe al figlio",
+  "chapter": 3,
+  "family": "fork-pipe",
+  "source": { "note": "Sistemi Operativi/Laboratorio/03 - Programmazione dei Processi.md", "section": "3.4" },
+  "originalTrace": "Il padre invia al figlio, tramite una pipe, i numeri passati come argomenti; il figlio stampa la somma.",
+  "notes": ["Il figlio chiude l'estremità di scrittura prima di leggere, altrimenti read non vede mai EOF."],
+  "errata": [],
+  "language": "c",
+  "fileName": "figlio.c",
+  "requiredCalls": ["fork", "pipe"],
+  "repeat": 3,
+  "checkProcesses": true
+}

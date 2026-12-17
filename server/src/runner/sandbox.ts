@@ -81,11 +81,13 @@ function findJavaBin(): string | null {
   }
 }
 
-// Calcolato una volta all'avvio del server.
-const SANDBOX_PATH = ((): string => {
-  const javaBin = findJavaBin();
-  return javaBin && !BASE_PATH.split(':').includes(javaBin) ? `${BASE_PATH}:${javaBin}` : BASE_PATH;
-})();
+/**
+ * Cartella del `java` che vede il server (calcolata una volta all'avvio). Chi lancia `java`/`javac` li prende
+ * da qui per percorso assoluto: nel PATH della sandbox /usr/bin viene prima e può contenere un altro JDK.
+ */
+export const JAVA_BIN: string | null = findJavaBin();
+
+const SANDBOX_PATH = JAVA_BIN && !BASE_PATH.split(':').includes(JAVA_BIN) ? `${BASE_PATH}:${JAVA_BIN}` : BASE_PATH;
 
 /** Ambiente minimo: nessuna variabile del server viene ereditata. */
 export function cleanEnv(root: string, extra: Record<string, string> = {}): Record<string, string> {

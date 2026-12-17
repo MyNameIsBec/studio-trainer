@@ -1,0 +1,16 @@
+{
+  "id": "t-tf",
+  "title": "Conta occorrenze (thread function)",
+  "chapter": 4,
+  "family": "pthread",
+  "source": { "note": "Sistemi Operativi/Esercizi/17 - Thread in C e Java.md", "section": "1" },
+  "originalTrace": "Scrivere la thread function che conta le occorrenze di un carattere in una porzione di stringa.",
+  "notes": [],
+  "errata": [],
+  "language": "c",
+  "fileName": "conta.c",
+  "requiredCalls": [],
+  "repeat": 3,
+  "checkProcesses": false,
+  "threadFunction": { "name": "conta", "header": "tf.h", "harness": "harness.c" }
+}

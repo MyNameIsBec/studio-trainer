@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
+import { createProgramModule } from './program/module.ts';
+import { ensureNativeHelpers } from './program/native.ts';
 import { createExecutor } from './runner/executor.ts';
 import { describeSandbox, detectSandbox } from './runner/sandbox.ts';
 import { createScriptModule } from './script/module.ts';
@@ -13,6 +15,11 @@ const store = openStore(path.join(config.dataDir, 'progress.sqlite'));
 const caps = await detectSandbox();
 console.log(describeSandbox(caps));
 const executor = createExecutor(caps);
-const app = buildApp({ config, store, executor, modules: [createScriptModule(config.contentDir, executor)] });
+const helpers = await ensureNativeHelpers(config.dataDir);
+const modules = [
+  createScriptModule(config.contentDir, executor),
+  await createProgramModule(config.contentDir, { executor, helpers }),
+];
+const app = buildApp({ config, store, executor, modules });
 await app.listen({ host: config.host, port: config.port });
 console.log(`SO Trainer: http://localhost:${config.port}`);
