@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Webapp locale per allenarsi all'esame di Sistemi Operativi (UniPA 2025/26): esercizi nel formato d'esame (script bash, C fork/pipe e pthread, monitor Java, teoria a scelta multipla, simulazione da 90 minuti, numerici) con correzione automatica ottenuta eseguendo davvero il codice dell'utente.
+**Goal:** Webapp locale per allenarsi all'esame di Sistemi Operativi (UniPA 2025/26): esercizi nel formato d'esame (script bash, C fork/pipe e pthread, monitor Java, teoria a scelta multipla, simulazioni "Prova in itinere" 80 min / "Prova finale" 120 min / "Compito completo" 150 min come gli esami reali, numerici) con correzione automatica ottenuta eseguendo davvero il codice dell'utente.
 
 **Architecture:** Monorepo npm workspaces: `shared/` (tipi API, capitoli, RNG, generatori/risolutori numerici in TS puro), `server/` (Fastify su `127.0.0.1:5173`, runner sandbox, correttori per tipo di esercizio, SQLite), `web/` (Vite + Preact + CodeMirror 6, servita come statico dal server). I contenuti (tracce riscritte, fixture, harness, soluzioni modello, domande) vivono in `content/` come file versionati e validati da test; nessuna chiamata LLM a runtime.
 
@@ -22,7 +22,15 @@
 - Nessuna chiamata a LLM a runtime; le domande di teoria sono file JSON nel repo.
 - Domande di teoria: solo scelta multipla (4 opzioni, una o più corrette) e vero/falso; ogni domanda ha `sezione` e `spiegazione`.
 - Leitner a 5 scatole per domanda.
-- Simulazione: 90 minuti di default (configurabile 10–240), 1 script + 1 esercizio C + 1 monitor + 8 domande di teoria; correzione nascosta fino alla consegna.
+- Simulazione: tre modalità con durata e composizione **ufficiali** (dagli esami reali; durata modificabile 10–240 min); correzione nascosta fino alla consegna. Teoria sempre a scelta multipla: un **blocco** = 4 domande sullo stesso argomento d'esame (`EXAM_TOPICS`), argomenti distinti tra blocchi.
+  | `ExamMode` | Etichetta | Durata | Composizione |
+  |---|---|---|---|
+  | `itinere` | Prova in itinere | 80 min | 1 `program` C `fork-pipe` + 1 `program` `pthread` con `variant: 'thread-function'` + 1 blocco di teoria (solo argomenti dei capitoli 1–5) |
+  | `finale` | Prova finale | 120 min | 1 monitor + le sue 2–3 domande di coda (deadlock/posticipazione indefinita) + 1 script + 2 blocchi; opzione `withC` → + 1 `program` C `fork-pipe` |
+  | `completo` | Compito completo | 150 min | 1 monitor + domande di coda + 1 script + 1 `program` C (`fork-pipe` o `pthread`) + 2 blocchi |
+  Lo scheduling numerico è solo un'opzione (`withScheduling`, modalità `finale`/`completo`), mai di default.
+- Ogni monitor ha 2–3 domande di coda (`monitor: <id>`, cap. 10) su deadlock e posticipazione indefinita nello scenario del monitor.
+- Script con processi finti (`setup.processes`) si eseguono **solo** con `bwrap` (namespace dei PID + `/proc` nuovo); senza, quei casi non partono e l'esito è `error`.
 - Convenzioni numerici: RR — il nuovo arrivato entra in coda prima del processo appena interrotto; pareggi per ordine di arrivo, poi per id; tempo di risposta = primo istante in esecuzione − arrivo; context switch a costo zero. La convenzione usata è mostrata nella traccia.
 - Banchiere: modello a risorsa singola (t, loan, claim, a = t − Σloan) come base, multi-risorsa come livello avanzato; qualunque sequenza sicura valida è accettata.
 - Validazione argomenti negli script: si verifica solo codice d'uscita ≠ 0 e presenza di un messaggio (stdout o stderr), mai il testo.
@@ -38,6 +46,7 @@
 3. **Fork bomb o esplosione di processi in C** (`while(1) fork();`): fermata dal limite `TasksMax=64` e dal pid namespace, verdetto di errore/timeout entro 6,5 s, nessun processo superstite, macchina reattiva. Test in Task 4 (saltato se `systemd-run --user` non c'è) e Task 8 (verdetto lato correttore).
 4. **Script incollati con CRLF, BOM o caratteri non ASCII**: CRLF e BOM rimossi prima dell'esecuzione con un avviso visibile; output con "è"/"à" confrontato correttamente; troncamento che non spezza caratteri multibyte. Test in Task 3 (UTF-8) e Task 5 (CRLF/BOM).
 5. **Falsi negativi del harness su un monitor corretto** (macchina lenta, scheduling sfavorevole, soluzione corretta ma diversa dalla modello): gli invarianti si verificano solo su eventi emessi sotto il lock del monitor e le priorità solo in scenari deterministici con attesa sullo stato dei thread (`Thread.getState()`), mai con `sleep` come sincronizzazione; soluzione modello e una variante alternativa corretta passano 100/100. Test in Task 11 (scenario lento) e Task 12 (`SO_SLOW=1`).
+6. **Script d'esame che toccano processi reali** (`ps`, `pgrep`, `pkill`, `kill`, `./termina firefox`) — il rischio più probabile, perché sono esercizi d'esame che lo studente eseguirà spesso: nella sandbox lo script deve vedere **solo** i processi finti del caso (pid namespace di bwrap con `/proc` nuovo), il risultato non deve dipendere da cosa gira sul PC, e uno script che fa `pkill firefox`, `pkill -f …` o `kill -9 -1` non deve mai poter terminare un processo dell'utente; senza bwrap quei casi non vengono eseguiti (esito `error` con spiegazione), mai eseguiti "alla buona". Test in Task 5 (processo esterno con marcatore che sopravvive a `pkill -f <marcatore>` lanciato dallo script; `ps -e` vede solo i processi del caso; executor senza bwrap → `error` senza esecuzione) e Task 6 (s23, s24).
 
 ---
 
@@ -54,6 +63,7 @@ shared/src/index.ts               re-export
 shared/src/api.ts                 tipi API condivisi (Attempt, GradeReport, CheckResult, viste esercizi, simulazione)
 shared/src/chapters.ts            13 capitoli (numero, titolo, nota) + obsidianLink()
 shared/src/rng.ts                 mulberry32 + helper (pick, shuffle, int)
+shared/src/exam.ts                EXAM_TOPICS (argomenti d'esame), EXAM_MODES (modalità di simulazione)
 shared/src/program.ts             tipi dei checker dei programmi C/Java (usati da content/program/*/check.ts)
 shared/src/numeric/types.ts       Step, FieldResult, NumericModule
 shared/src/numeric/scheduling.ts  FIFO/RR/SPF/HRRN/SRT/MLFQ: generate, solve, grade
@@ -114,11 +124,13 @@ web/test/*.test.tsx
 
 content/ERRATA.md                 discrepanze rispetto alle note del vault
 content/scripts/<id>/             exercise.json, trace.md, starter.sh, solution.sh, fixtures/<nome>/
-content/program/<id>/             exercise.json, trace.md, starter.(c|java), solution.(c|java), check.ts
+content/program/<id>/             exercise.json, trace.md, starter.(c|java), solution.(c|java), check.ts,
+                                  [fixtures/] (file copiati in work/), [<nome>.h + harness.c] (modalità "solo thread function")
 content/monitor/_lib/             Traccia.java, Harness.java (libreria comune)
 content/monitor/<id>/             exercise.json, trace.md, <Classe>.java (scheletro), solution/<Classe>.java,
                                   alt/<Classe>.java (variante corretta), broken/<nome>/<Classe>.java, <Id>Test.java
-content/theory/capNN.json         domande capitolo NN
+content/theory/capNN.json         domande capitolo NN (cap10 contiene anche le domande di coda dei monitor)
+content/theory/extra.json         insieme "Extra (non nel PDF)": hard/soft link, i-node
 scripts/theory-sections.ts        estrae sezioni numerate e Autoverifica da una nota
 scripts/list-flags.ts             stampa le domande segnalate
 scripts/verify-monitors.ts        esegue N volte ogni soluzione modello monitor
@@ -141,9 +153,10 @@ scripts/verify-monitors.ts        esegue N volte ogni soluzione modello monitor
   export interface Attempt { kind: ExerciseKind; exerciseId: string; chapter: number; outcome: Outcome; durationMs: number; at: string; simulationId: string | null }
   export interface CheckResult { name: string; passed: boolean; severity: 'error' | 'warning'; message: string; expected?: string; actual?: string }
   export interface GradeReport { exerciseId: string; kind: CodeKind; outcome: Outcome; checks: CheckResult[]; warnings: string[]; notices: string[]; compileOutput?: string; stdout?: string; durationMs: number }
-  export interface ExerciseSummary { id: string; kind: CodeKind; title: string; chapter: number; family: string }
+  export interface ExerciseSummary { id: string; kind: CodeKind; title: string; chapter: number; family: string; exam?: string; variant?: 'thread-function' }
+  // exam: prova d'origine, es. "Prova finale 11/06/2026" (badge in UI); variant: solo esercizi C in modalità "solo thread function"
   export interface SourceRef { note: string; section: string; link: string }
-  export interface CodeExerciseView { id: string; kind: CodeKind; title: string; chapter: number; family: string; trace: string; originalTrace: string; starter: string; language: 'bash' | 'c' | 'java'; fileName: string; source: SourceRef }
+  export interface CodeExerciseView { id: string; kind: CodeKind; title: string; chapter: number; family: string; exam?: string; variant?: 'thread-function'; trace: string; originalTrace: string; starter: string; language: 'bash' | 'c' | 'java'; fileName: string; source: SourceRef }
   export interface SolutionView { code: string; notes: string[]; errata: string[] }
   ```
 - Produces (`shared/src/chapters.ts`): `export const CHAPTERS: readonly { n: number; title: string; note: string }[]`; `export function obsidianLink(notePath: string): string`; `export function chapterTitle(n: number): string`.
@@ -409,14 +422,19 @@ test.runIf(caps.systemdRun && caps.bwrap)('fork bomb contenuta', async () => {
     chapterOf(id: string): number | null;
   }
   // exercises/content.ts — campi comuni di ogni exercise.json
-  export const BaseExerciseSchema: z.ZodObject<{ id; title; chapter; family; source: { note; section }; originalTrace; notes: string[]; errata: string[] }>;
+  export const BaseExerciseSchema: z.ZodObject<{ id; title; chapter; family; exam?: string; source: { note; section }; originalTrace; notes: string[]; errata: string[] }>;
   export function loadExerciseDirs<T>(dir: string, schema: z.ZodType<T>): { dir: string; data: T }[]; // ignora cartelle che iniziano con '_'; errore esplicito con percorso se lo schema fallisce
   // script/normalize.ts
   export function normalizeSource(src: string): { source: string; notices: string[] }; // rimuove BOM, CRLF→LF; notice "Rimossi i caratteri di fine riga Windows (CRLF)" / "Rimosso il BOM UTF-8"
   export function normalizeOutput(text: string, ignoreOrder: boolean): string; // CRLF→LF, rstrip di ogni riga, rimuove righe vuote finali, ordina le righe se ignoreOrder
   // script/grader.ts
-  export interface ScriptCase { name: string; args: string[]; fixture: string; stdin?: string; expect: { exit: 0 | 'nonzero'; stdout?: string; message?: true; files?: Record<string, string>; ignoreOrder?: boolean } }
-  export interface ScriptExercise { id: string; title: string; chapter: number; family: string; source: { note: string; section: string }; originalTrace: string; notes: string[]; errata: string[]; cases: ScriptCase[] }
+  export interface ScriptSetup {
+    chmod?: Record<string, string>;   // percorso relativo a work/ → modo ottale ("614"); solo file regolari (validato), applicato dopo la copia della fixture
+    processes?: string[];             // nomi (≤ 15 caratteri, [A-Za-z0-9_-]) di processi finti avviati nella sandbox prima dello script
+  }
+  export interface ScriptCase { name: string; args: string[]; fixture: string; stdin?: string; setup?: ScriptSetup; expect: { exit: 0 | 'nonzero'; stdout?: string; message?: true; files?: Record<string, string>; ignoreOrder?: boolean; processes?: { running?: string[]; gone?: string[] } } }
+  // expect.stdout e expect.files possono contenere il segnaposto {{pid:<nome>}} (PID del processo finto <nome>, visto dalla sandbox)
+  export interface ScriptExercise { id: string; title: string; chapter: number; family: string; exam?: string; source: { note: string; section: string }; originalTrace: string; notes: string[]; errata: string[]; cases: ScriptCase[] }
   export function gradeScript(ex: ScriptExercise, exDir: string, source: string, executor: Executor): Promise<GradeReport>;
   // script/module.ts
   export function createScriptModule(contentDir: string, executor: Executor): CodeExerciseModule; // legge content/scripts/*
@@ -425,6 +443,11 @@ test.runIf(caps.systemdRun && caps.bwrap)('fork bomb contenuta', async () => {
   ```
   Route: `GET /api/exercises?kind=` → `ExerciseSummary[]`; `GET /api/exercises/:kind/:id` → `CodeExerciseView` (404 se assente); `POST /api/exercises/:kind/:id/grade` body `{ source: string }` (max 200 KB, altrimenti 413) → `GradeReport` e registra un `Attempt` (outcome del report, `durationMs` del report); `GET /api/exercises/:kind/:id/solution` → `SolutionView`.
   Esecuzione di un caso: `<root>/script.sh` (sorgente normalizzato, fuori da `work/`), fixture copiata in `<root>/work`, `bash <root>/script.sh ...args` con `cwd=work`. Controlli per caso, nell'ordine: `"<caso>: codice d'uscita"`, `"<caso>: stdout"` (se `expect.stdout`), `"<caso>: messaggio d'errore"` (se `expect.message`: stdout o stderr non vuoto), `"<caso>: file <nome>"` per ogni file atteso. Timeout → un solo controllo fallito `"<caso>: tempo scaduto (5 s)"`. `outcome`: `'pass'` se nessun controllo `severity:'error'` fallito, altrimenti `'fail'`.
+  **Setup dei casi** (per gli script d'esame su permessi e processi):
+  - `setup.chmod`: `fs.chmod` lato server dopo la copia della fixture e prima dell'esecuzione (git conserva solo il bit x).
+  - `setup.processes`: il grader scrive fuori da `work/` un wrapper `<root>/run.sh` e, per ogni nome, una copia di `sleep` in `<root>/fakebin/<nome>` (così `comm`, `ps -e`, `pgrep -x` e `ps -o args` mostrano tutti `<nome>`; `exec -a` cambierebbe solo `args`). Il wrapper, eseguito al posto di `bash script.sh` **dentro la stessa invocazione bwrap**: avvia `<root>/fakebin/<nome> 30 &` per ogni nome registrando `<nome> <pid>` in `<root>/fake-pids.txt`, esegue `bash <root>/script.sh "$@"` (stdin passato), salva `ps -e -o comm=` in `<root>/procs-after.txt`, esce con il codice dello script. I processi finti muoiono con il pid namespace.
+  - Se un caso ha `setup.processes` ed `executor.caps.bwrap` è falso: l'esercizio non viene eseguito, `outcome: 'error'` con un controllo `"sandbox: namespace dei PID"` che spiega che senza bwrap lo script vedrebbe (e potrebbe terminare) i processi reali.
+  - Segnaposto `{{pid:<nome>}}` sostituiti con i PID di `fake-pids.txt` prima del confronto; `expect.processes` → controllo `"<caso>: processi"` (ogni `running` presente e ogni `gone` assente in `procs-after.txt`).
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -460,6 +483,28 @@ test('API: list, view, grade registra un tentativo, solution', async () => {
   expect(g.json().outcome).toBe('pass');
   expect(store.listAttempts({ kind: 'script' })[0]).toMatchObject({ exerciseId: 't-eco', outcome: 'pass', chapter: 12 });
   expect((await app.inject('/api/exercises/script/nope')).statusCode).toBe(404);
+});
+// setup dei casi (esercizio di test costruito in memoria con un solo caso)
+test('setup.chmod imposta i permessi prima dello script', async () => {
+  const r = await gradeScript(withCase({ setup: { chmod: { 'a.txt': '614' } }, expect: { exit: 0, stdout: '614 a.txt' } }), exDir, 'stat -c "%a %n" a.txt', executor);
+  expect(r.outcome).toBe('pass');
+});
+test.runIf(caps.bwrap)('setup.processes: ps vede solo i processi finti, {{pid:nome}} sostituito', async () => {
+  const r = await gradeScript(withCase({ setup: { processes: ['server1', 'backup3'] }, expect: { exit: 0, stdout: '{{pid:server1}}' } }), exDir, 'pgrep -x server1; ps -e -o comm= | grep -E "node|vitest" && exit 9 || true', executor);
+  expect(r.outcome).toBe('pass');
+});
+test.runIf(caps.bwrap)('kill nello script non tocca i processi reali', async () => {
+  const outside = spawn('bash', ['-c', 'exec -a so-esterno-3002 sleep 3002'], { detached: true });
+  const r = await gradeScript(withCase({ setup: { processes: ['firefox'] }, expect: { exit: 0, processes: { gone: ['firefox'] } } }), exDir, 'pkill sleep; pkill firefox; pkill -f so-esterno-3002; true', executor);
+  expect(r.checks.find(c => c.name.endsWith(': processi'))?.passed).toBe(true);
+  expect(spawnSync('pgrep', ['-f', 'so-esterno-3002']).status).toBe(0);
+  outside.kill('SIGKILL');
+});
+test('senza bwrap i casi con processi non vengono eseguiti', async () => {
+  const noBwrap = { ...executor, caps: { ...executor.caps, bwrap: false }, exec: vi.fn() };
+  const r = await gradeScript(withCase({ setup: { processes: ['firefox'] }, expect: { exit: 0 } }), exDir, 'pkill firefox', noBwrap);
+  expect(r.outcome).toBe('error'); expect(noBwrap.exec).not.toHaveBeenCalled();
+  expect(r.checks[0].name).toBe('sandbox: namespace dei PID');
 });
 ```
 
@@ -509,15 +554,29 @@ Regole per ogni esercizio:
 | s18-riordina-persone | Teoria 12 §12.6 persone.csv | `script.sh persone.csv` | `Cognome Nome,email` senza spazi iniziali | con `-F ,` i campi hanno lo spazio iniziale; l'output delle note non lo mostra → errata |
 | s19-totale-byte | Teoria 12 §12.6 Totale byte | `script.sh ls_l.txt` (output finto di `ls -l`) | `Total used memory N` = somma colonna 5 delle righe non `d` | — |
 
-Tutti con `chapter: 12`, `family: 'bash'` (s01–s06), `'grep'` (s07–s10), `'awk'` (s11–s19).
+**Script degli esami reali** (fonte: `Esercizi/Esami/` e la nota `Esercizi/Esami Passati.md`; `exam` = prova d'origine; `source.note` = `Sistemi Operativi/Esercizi/Esami Passati.md`). Ognuno ha i casi di validazione di **tutti** i controlli d'ingresso elencati.
+
+| id | Esame (`exam`) | Invocazione | Output atteso | Determinismo / setup | Note / errata |
+|---|---|---|---|---|---|
+| s20-media-colonna | Prova finale 11/06/2026 Q2 | `script.sh file.csv C` | `report.txt` = una riga con la media della colonna C, `%.2f`; la prima riga del CSV è un'intestazione e si salta; stdout libero (non confrontato) | fixture con valori negativi e decimali, 5 colonne | soluzione modello = `Soluzioni/esame.sh` dello studente corretta: `$MAX_COLONNE` → `$MAX_COLS` nel messaggio, `report.csv` → `report.txt` (foglio stampato) → errata; validazioni: argc ≠ 2, file inesistente, C non intero positivo, C > numero di colonne |
+| s21-conta-parola | Secondo appello 2026 | `script.sh FILE PAROLA` | `report.txt` = numero di occorrenze di PAROLA come parola intera, maiuscole distinte, tutte le occorrenze di ogni riga | fixture con `gatto gatto` sulla stessa riga, `gattone`, `Gatto`, `gatto,` | validazioni: argc ≠ 2, file inesistente |
+| s22-estensioni | Terzo appello 2026 Q3 | `script.sh DIR EXT1 EXT2` (estensioni senza punto) | `ppo.csv` = due righe `EXT1 : N1`, `EXT2 : N2` nell'ordine degli argomenti; file regolari cercati ricorsivamente (`find`) | fixture con sottocartella, `a.txt.bak`, cartella `x.txt` (esclusa), `B.TXT` (esclusa: maiuscole distinte), estensione con 0 file | validazioni: argc ≠ 3, DIR non directory |
+| s23-pid-processi | Compito completo 26/06/2025 Q3 | `script.sh LETTERA` | PID (uno per riga, ordine libero: `ignoreOrder`) dei processi il cui nome (`comm`) inizia con LETTERA e finisce con una cifra | `setup.processes: ['server1','server22','sx','s3cret','backup3']`; atteso `{{pid:server1}}` e `{{pid:server22}}`; i processi di servizio nel namespace (`bwrap`, `bash`, `ps`, `sleep`, `grep`, `awk`) non finiscono con una cifra; richiede bwrap | validazioni: argc ≠ 1, argomento non una sola lettera |
+| s24-termina-programma | Compito completo 10/07/2023 Q2 | `termina.sh NOME` | se un processo di nome esattamente NOME è in esecuzione lo termina (tutte le istanze) e stampa `NOME terminato`; altrimenti stampa `NOME non in esecuzione`; exit 0 in entrambi i casi | caso 1: `setup.processes: ['firefox','firefox-bin']`, `expect.processes: { gone: ['firefox'], running: ['firefox-bin'] }` (un `pkill firefox` senza `-x` fallisce); caso 2: nessun processo; richiede bwrap | validazione: argc ≠ 1 |
+| s25-permessi | Compito completo 26/06/2023 Q2 | `script.sh folder` | nomi (basename, ordine del glob) dei file regolari di `folder` con permessi esattamente `rw---xr--` (614), non ricorsivo | `setup.chmod: { 'folder/a.txt': '614', 'folder/b.txt': '714', 'folder/c.txt': '644', 'folder/d.txt': '615', 'folder/e.sh': '614' }` + sottocartella `folder/sub/` (esclusa); atteso `a.txt`, `e.sh` | validazioni: argc ≠ 1, argomento non directory |
+
+Tutti con `chapter: 12`, `family: 'bash'` (s01–s06, s20–s25), `'grep'` (s07–s10), `'awk'` (s11–s19).
 
 - [ ] **Step 1: Write the failing test**
 
 ```ts
 const mod = createScriptModule(CONTENT, executor);
 const all = mod.list();
-test('almeno 19 esercizi script, id unici', () => { expect(all.length).toBeGreaterThanOrEqual(19); expect(new Set(all.map(e => e.id)).size).toBe(all.length); });
+test('almeno 25 esercizi script, id unici', () => { expect(all.length).toBeGreaterThanOrEqual(25); expect(new Set(all.map(e => e.id)).size).toBe(all.length); });
+test('6 script d\'esame con campo exam', () => { expect(all.filter(e => e.exam).length).toBeGreaterThanOrEqual(6); });
+const needsBwrap = (id: string) => casesOf(id).some(c => c.setup?.processes);
 describe.each(all.map(e => e.id))('%s', id => {
+  beforeEach(ctx => { if (needsBwrap(id) && !executor.caps.bwrap) ctx.skip(); });
   test('la soluzione modello passa tutti i casi', async () => { const r = await mod.grade(id, solutionOf(id)); expect(r.checks.filter(c => !c.passed)).toEqual([]); });
   test('lo starter fallisce almeno un caso', async () => { expect((await mod.grade(id, starterOf(id))).outcome).toBe('fail'); });
   test('ha almeno un caso di successo e uno di validazione', () => { const cs = casesOf(id); expect(cs.some(c => c.expect.exit === 0)).toBe(true); expect(cs.some(c => c.expect.exit === 'nonzero' && c.expect.message)).toBe(true); });
@@ -525,10 +584,10 @@ describe.each(all.map(e => e.id))('%s', id => {
 });
 ```
 
-- [ ] **Step 2: Run to verify failure** — `npx vitest run server/test/content/scripts.test.ts` → FAIL (`expected 0 to be >= 19`).
-- [ ] **Step 3: Write the content** della tabella. Per ogni esercizio: leggere la sezione della nota, scrivere trace/fixture/casi, eseguire la soluzione delle note sulle fixture, confrontare con il formato della traccia riscritta; ogni differenza diventa errata.
-- [ ] **Step 4: Run to verify pass** — stesso comando → PASS.
-- [ ] **Step 5: Commit** — `git add content server/test/content && git commit -m "contenuti: 19 esercizi di scripting con fixture ed errata"`
+- [ ] **Step 2: Run to verify failure** — `npx vitest run server/test/content/scripts.test.ts` → FAIL (`expected 0 to be >= 25`).
+- [ ] **Step 3: Write the content** delle due tabelle. Per ogni esercizio: leggere la sezione della nota (per s20–s25 la traccia originale in `Esercizi/Esami/`), scrivere trace/fixture/casi, eseguire la soluzione delle note (per s20 `Soluzioni/esame.sh`) sulle fixture, confrontare con il formato della traccia riscritta; ogni differenza diventa errata. In `trace.md` di s20–s25 dichiarare le scelte interpretative (es. `report.txt`, parola intera, `comm`, permessi esatti) e, per s23/s24, che i processi sono finti e visibili solo nella sandbox.
+- [ ] **Step 4: Run to verify pass** — stesso comando → PASS (su questa macchina bwrap c'è: nessun esercizio saltato).
+- [ ] **Step 5: Commit** — `git add content server/test/content && git commit -m "contenuti: 25 esercizi di scripting (6 d'esame) con fixture ed errata"`
 
 ---
 
@@ -555,7 +614,7 @@ describe.each(all.map(e => e.id))('%s', id => {
   export function CodeEditor(p: { value: string; language: 'bash' | 'c' | 'java'; onChange(v: string): void; readOnly?: boolean }): JSX.Element;
   export function GradeReportView(p: { report: GradeReport }): JSX.Element;
   export function CodeExercisePage(p: { kind: CodeKind; id: string }): JSX.Element;
-  export function ExerciseList(p: { kind: CodeKind }): JSX.Element; // raggruppato per family
+  export function ExerciseList(p: { kind: CodeKind }): JSX.Element; // raggruppato per family; badge con `exam` (es. "Prova finale 11/06/2026") e "solo thread function" se `variant`
   ```
   `CodeExercisePage`: traccia (markdown) + "Traccia originale" richiudibile + link `source.link` "Ripassa la nota"; editor con bozza in `localStorage` chiave `draft:<kind>:<id>` (fallback `starter`); pulsante "Esegui e correggi" disabilitato durante la richiesta con testo "Correzione in corso…"; dopo il primo esito compare "Mostra soluzione modello" (codice read-only + `notes` + `errata`). `GradeReportView`: badge esito (Superato / Non superato / Errore), notices, compileOutput in `<pre>`, controlli falliti prima con atteso/ottenuto affiancati, warnings, stdout con nota "(output troncato a 64 KB)" se applicabile.
 
@@ -586,7 +645,7 @@ test('GradeReportView mostra atteso e ottenuto e la nota di troncamento', () => 
 
 **Files:**
 - Create: `shared/src/rng.ts`, `shared/src/program.ts`, `server/native/reaper.c`, `server/native/fdcheck.c`, `server/src/program/native.ts`, `server/src/program/static.ts`, `server/src/program/grader.ts`, `server/src/program/module.ts`
-- Create (fixture di test): `server/test/fixtures/program/t-figlio/{exercise.json,trace.md,starter.c,solution.c,check.ts}`
+- Create (fixture di test): `server/test/fixtures/program/t-figlio/{exercise.json,trace.md,starter.c,solution.c,check.ts}`, `server/test/fixtures/program/t-tf/{exercise.json,trace.md,starter.c,solution.c,check.ts,tf.h,harness.c}`, `server/test/fixtures/program/t-rmdir/{exercise.json,trace.md,starter.c,solution.c,check.ts,fixtures/dati/x.txt}`
 - Modify: `shared/src/index.ts`, `server/src/main.ts` (registra il modulo `program`, compila gli helper all'avvio)
 - Test: `shared/test/rng.test.ts`, `server/test/program/static.test.ts`, `server/test/program/native.test.ts`, `server/test/program/grader.test.ts`
 
@@ -601,7 +660,9 @@ test('GradeReportView mostra atteso e ottenuto e la nota di troncamento', () => 
   export function shuffle<T>(rng: () => number, xs: readonly T[]): T[];
   // shared/src/program.ts
   export interface ProgramCase { name: string; args: string[]; stdin?: string }
-  export interface ProgramRun { status: 'ok' | 'timeout' | 'spawn-error'; exitCode: number | null; stdout: string; stderr: string }
+  export interface ProcEvent { kind: 'start' | 'fork'; pid: number; ppid: number; exe?: string } // da fdcheck.so: 'start' a ogni exec (exe = basename), 'fork' nel figlio dopo fork()
+  export interface ProgramRun { status: 'ok' | 'timeout' | 'spawn-error'; exitCode: number | null; stdout: string; stderr: string; procs: ProcEvent[]; work: string }
+  // procs: vuoto se checkProcesses è falso; work: percorso assoluto di work/, leggibile solo durante check() (es. verificare che una directory sia stata cancellata)
   export interface ProgramChecker { cases(rng: () => number, count: number): ProgramCase[]; check(c: ProgramCase, run: ProgramRun): CheckResult[] }
   // server/src/program/static.ts
   export function stripCComments(src: string): string; // rimuove commenti e letterali stringa/char
@@ -610,15 +671,18 @@ test('GradeReportView mostra atteso e ottenuto e la nota di troncamento', () => 
   export interface NativeHelpers { reaper: string; fdcheck: string }
   export function ensureNativeHelpers(dataDir: string): Promise<NativeHelpers>; // gcc -O2 in data/bin, ricompila se cambia lo sha256 del sorgente
   // server/src/program/grader.ts
-  export interface ProgramExercise { id: string; title: string; chapter: 3 | 4; family: 'fork-pipe' | 'pthread' | 'java-thread'; language: 'c' | 'java'; fileName: string; mainClass?: string; requiredCalls: string[]; repeat: number; checkProcesses: boolean; source: { note: string; section: string }; originalTrace: string; notes: string[]; errata: string[] }
+  export interface ThreadFunctionSpec { name: string; header: string; harness: string } // file `header` e `harness` nella cartella dell'esercizio
+  export interface ProgramExercise { id: string; title: string; chapter: 3 | 4; family: 'fork-pipe' | 'pthread' | 'java-thread'; exam?: string; language: 'c' | 'java'; fileName: string; mainClass?: string; requiredCalls: string[]; repeat: number; checkProcesses: boolean; fixture?: string; threadFunction?: ThreadFunctionSpec; source: { note: string; section: string }; originalTrace: string; notes: string[]; errata: string[] }
+  // fixture: sottocartella dell'esercizio copiata in work/ prima di ogni esecuzione; threadFunction: solo con family 'pthread' e language 'c' (validato)
+  export function checkThreadFunction(src: string, name: string): CheckResult[]; // in static.ts: "nessun main (lo fornisce l'harness)" e "prototipo POSIX void *<name>(void *)"
   export function gradeProgram(ex: ProgramExercise, checker: ProgramChecker, source: string, deps: { executor: Executor; helpers: NativeHelpers; seed: number }): Promise<GradeReport>;
   // server/src/program/module.ts
-  export function createProgramModule(contentDir: string, deps: { executor: Executor; helpers: NativeHelpers }): Promise<CodeExerciseModule>; // import() dinamico di content/program/<id>/check.ts (default export ProgramChecker)
+  export function createProgramModule(contentDir: string, deps: { executor: Executor; helpers: NativeHelpers }): Promise<CodeExerciseModule>; // import() dinamico di content/program/<id>/check.ts (default export ProgramChecker); summary/view con `variant: 'thread-function'` se `threadFunction`
   ```
   Helper nativi:
   - `reaper <prog> [args]`: `prctl(PR_SET_CHILD_SUBREAPER, 1)`, `fork`+`execv` del programma, attende il figlio principale, poi raccoglie con `waitpid(-1)` tutti i discendenti adottati finché `ECHILD`; scrive `reaper.json` = `{"exitCode":n|null,"signal":n|null,"unwaited":k}` nella cwd; esce con il codice del programma.
-  - `fdcheck.so` (`LD_PRELOAD`, env `FDCHECK_OUT`): `__attribute__((destructor))` che elenca `/proc/self/fd`, e per ogni fd > 2 il cui `readlink` inizia con `pipe:` appende `<pid> <fd>\n` a `FDCHECK_OUT` (aperto con `O_APPEND`).
-  Pipeline `gradeProgram`: (1) `checkRequiredCalls` (severity error); (2) compilazione: C `gcc -Wall -pthread -o prog <fileName>`, Java `javac <fileName>`, timeout 20 s; errore → `outcome: 'error'`, `compileOutput`; warning di gcc → `warnings`; (3) `repeat` esecuzioni, ciascuna su un caso nuovo da `checker.cases(mulberry32(seed+i), 1)`: C con `reaper ./prog args` e `LD_PRELOAD=<fdcheck>` se `checkProcesses`, Java con `java -cp . <mainClass> args` (profilo `java`, 20 s); (4) per ogni esecuzione: timeout → `"<caso>: tempo scaduto (5 s)"` con messaggio "Il programma non termina: estremità di pipe non chiusa, wait su un figlio bloccato o deadlock?"; poi `checker.check`; se `checkProcesses`: `"processi figli attesi"` (error se `unwaited > 0`: "N processi figli non attesi con wait/waitpid (zombie o orfani)") e `"pipe chiuse"` (severity **warning** se `fdcheck` riporta fd aperti); (5) ci si ferma alla prima esecuzione con un controllo error fallito (report: "fallito alla ripetizione i di N").
+  - `fdcheck.so` (`LD_PRELOAD`, env `FDCHECK_OUT`): `__attribute__((destructor))` che elenca `/proc/self/fd`, e per ogni fd > 2 il cui `readlink` inizia con `pipe:` appende `<pid> <fd>\n` a `FDCHECK_OUT` (aperto con `O_APPEND`). Inoltre (serve agli esercizi d'esame che stampano o scambiano PID): `__attribute__((constructor))` appende `S <pid> <ppid> <basename exe>` e registra con `pthread_atfork` un handler figlio che appende `F <pid> <ppid>`; le righe `S`/`F` diventano `ProgramRun.procs`, le righe `<pid> <fd>` restano per "pipe chiuse".
+  Pipeline `gradeProgram`: (1) `checkRequiredCalls` (severity error); se `threadFunction`: `checkThreadFunction` sul sorgente senza commenti (regex `\bmain\s*\(` e `\bvoid\s*\*\s*<name>\s*\(\s*void\s*\*\s*\w*\s*\)`), e se c'è un `main` ci si ferma con `outcome: 'fail'` prima di compilare; (2) compilazione: C `gcc -Wall -pthread -o prog <fileName>` (con `threadFunction`: header e harness copiati in work, `gcc -Wall -pthread -o prog <harness> <fileName>`), Java `javac <fileName>`, timeout 20 s; errore → `outcome: 'error'`, `compileOutput`; warning di gcc → `warnings`; (3) `repeat` esecuzioni, ciascuna su un caso nuovo da `checker.cases(mulberry32(seed+i), 1)`: C con `reaper ./prog args` e `LD_PRELOAD=<fdcheck>` se `checkProcesses`, Java con `java -cp . <mainClass> args` (profilo `java`, 20 s); (4) per ogni esecuzione: timeout → `"<caso>: tempo scaduto (5 s)"` con messaggio "Il programma non termina: estremità di pipe non chiusa, wait su un figlio bloccato o deadlock?"; poi `checker.check`; se `checkProcesses`: `"processi figli attesi"` (error se `unwaited > 0`: "N processi figli non attesi con wait/waitpid (zombie o orfani)") e `"pipe chiuse"` (severity **warning** se `fdcheck` riporta fd aperti); (5) ci si ferma alla prima esecuzione con un controllo error fallito (report: "fallito alla ripetizione i di N").
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -636,6 +700,20 @@ test('reaper conta i figli non attesi', async () => {
   expect(JSON.parse(readFileSync(join(work, 'reaper.json'), 'utf8'))).toEqual({ exitCode: 0, signal: null, unwaited: 1 });
 });
 test('fdcheck segnala la pipe lasciata aperta', async () => { /* pipe(); fork; nessuna close → FDCHECK_OUT contiene 2 righe per il padre */ });
+test('procs: albero dei processi da fdcheck', async () => {
+  // C: il padre stampa getpid(), fa fork di 2 figli che stampano getpid() e uno fa execlp("true")
+  // → procs ha 1 'start' del padre, 2 'fork' con ppid = pid del padre, 1 'start' con exe 'true'; i pid coincidono con quelli stampati
+});
+test('threadFunction: harness fornito, main vietato, prototipo controllato', async () => {
+  // fixture t-tf: header tf.h (struct Arg), harness.c con main che crea 2 thread su `conta`
+  expect((await gradeProgram(tf, tfChecker, tfSolution, deps)).outcome).toBe('pass');
+  const withMain = await gradeProgram(tf, tfChecker, tfSolution + '\nint main(void){return 0;}', deps);
+  expect(withMain.outcome).toBe('fail'); expect(withMain.compileOutput).toBeUndefined();
+  expect(withMain.checks.find(c => c.name === "nessun main (lo fornisce l'harness)")?.passed).toBe(false);
+  const badProto = await gradeProgram(tf, tfChecker, tfSolution.replace('void *conta(void *arg)', 'int conta(int *arg)'), deps);
+  expect(badProto.checks.find(c => c.name === 'prototipo POSIX void *conta(void *)')?.passed).toBe(false);
+});
+test('fixture copiata e work ispezionabile in check()', async () => { /* esercizio con fixture/dati/x.txt; il programma esegue rm -r dati; il checker verifica !existsSync(join(run.work, 'dati')) */ });
 // t-figlio: padre manda via pipe gli argomenti al figlio, il figlio stampa "Somma: X"
 test('soluzione corretta: pass, 0 figli non attesi', async () => { expect((await gradeProgram(ex, checker, solution, deps)).outcome).toBe('pass'); });
 test('senza wait: fail su "processi figli attesi"', async () => {
@@ -658,12 +736,12 @@ test('output enorme troncato, verdetto fail non crash', async () => { /* while(1
 ### Task 9: Contenuti — esercizi C (fork/pipe, pthread) e thread Java
 
 **Files:**
-- Create: `content/program/<id>/{exercise.json,trace.md,starter.(c|java),solution.(c|java),check.ts}` per ogni riga; Modify: `content/ERRATA.md`
+- Create: `content/program/<id>/{exercise.json,trace.md,starter.(c|java),solution.(c|java),check.ts}` per ogni riga (+ `fixtures/` per f06–f08, + `<header>.h` e `harness.c` per t07, t09, t10); Modify: `content/ERRATA.md`
 - Test: `server/test/content/program.test.ts`
 
 **Interfaces:**
 - Consumes: `ProgramExercise`, `ProgramChecker`, `createProgramModule` (Task 8).
-- Produces: ≥ 13 esercizi `program`.
+- Produces: ≥ 22 esercizi `program` (13 dalle note + 9 dagli esami reali e loro varianti "solo thread function").
 
 Regole: `trace.md` fissa invocazione (argomenti da riga di comando), formato **esatto** della stampa finale, chiamate richieste. Il `check.ts` genera casi casuali dal `rng` (oltre a un caso fisso dalle note) e verifica proprietà, mai l'output esatto dove l'ordine è non deterministico. Lo starter compila e fallisce almeno un controllo. `repeat`: 5 per fork-pipe, 20 per pthread e java-thread.
 
@@ -683,12 +761,36 @@ Regole: `trace.md` fissa invocazione (argomenti da riga di comando), formato **e
 | j02-stringa-alternata | Es.2 (Java), `StringaAlternata` | come t02 | synchronized, wait, notifyAll | come t02 |
 | j03-determinante | Es.3 (Java), `Determinante` | come t03 | Thread, join | come t03 |
 
-`chapter`: 3 per f*, 4 per t* e j*. Per i Java `requiredCalls` sono cercati con la stessa regex (es. `\bjoin\s*\(`), `checkProcesses: false`. `notes` di ogni esercizio: punti tipici (chiudere le estremità inutilizzate, `while` attorno a `pthread_cond_wait`, `pthread_join` prima della stampa).
+**Esercizi C degli esami reali** (`exam` = prova d'origine; `source.note` = `Sistemi Operativi/Esercizi/Esami Passati.md`; `checkProcesses: true` per i fork-pipe, quindi `run.procs` disponibile). Le tracce riscritte fissano ciò che l'originale lascia libero (formato delle stampe, struttura dell'argomento della thread function, valore di ritorno). Regola comune ai fork-pipe: il padre attende **tutti** i figli (la traccia riscritta lo dice esplicitamente anche dove l'originale nomina un solo figlio, perché la correzione segnala gli zombie).
+
+| id | Esame | Invocazione / output | requiredCalls | Proprietà verificate |
+|---|---|---|---|---|
+| f06-itinere-f2-f1-exec | Prova in itinere 29/04/2026 Q1 | `fixture`: `saluta` (script eseguibile che stampa `ciao da $$`); stdin `./saluta\n` → F2 legge il path da tastiera e lo manda a F1 via pipe; F1 lo esegue (famiglia `exec`); P attende F2, stampa `PID di F2: N`, poi attende F1 | fork, pipe, waitpid | una riga `ciao da X` e una `PID di F2: N` con X e N figli distinti di P (eventi `fork` in `run.procs`); nessun figlio non atteso; riferimento di partenza: `Soluzioni/processo.c` dello studente (flusso diverso, `exit` mancante dopo `execl` fallita, `read` senza controllo d'errore, `<wait.h>` → `<sys/wait.h>`: errata se usata) |
+| f07-f1-p-f2 | Terzo appello 2026 Q4 | `fixture`: `saluta.sh`; stdin `saluta.sh\n` → P legge il nome e lo manda a F2 (pipe 1); F2 lo manda a F1 (pipe 2); F1 esegue `bash <nome>`; P attende F1 e poi F2 | fork, pipe, waitpid | output dello script presente e prodotto da un figlio di P (`ciao da X`, X ∈ figli di P); nessun figlio non atteso; nessun avviso "pipe chiuse" nella soluzione |
+| f08-mydirectory | Compito completo 26/06/2025 Q2 | `fixture`: `mydirectory/{a.txt,sub/b.txt}` e `altro.txt`; F1 scrive `mydirectory` nella pipe; P legge, attende F1 ed esegue il comando di sistema che cancella la directory e il contenuto (`rm -r` via `exec*` o `system`) | fork, pipe | dopo l'esecuzione `run.work/mydirectory` non esiste e `run.work/altro.txt` sì; F1 attesa |
+| f09-scambio-pid | Compito completo 26/06/2023 Q3 | `prog` → figlio: `Figlio: PID del padre = X`; padre: `Padre: PID del figlio = Y` (due pipe, una per verso; ordine delle righe libero) | fork, pipe, wait | X = pid dell'evento `start` del programma, Y = pid dell'evento `fork` suo figlio |
+| t06-maiuscole-minuscole | Secondo appello 2026 | `prog STRINGA` → una riga: STRINGA con `a`–`l` → maiuscole e `M`–`Z` → minuscole; 2 thread, uno per trasformazione, sullo stesso array | pthread_create, pthread_join | output esatto (le due trasformazioni toccano insiemi disgiunti: deterministico); stringhe casuali con lettere, cifre e simboli |
+| t07-tf-multipli | Prova in itinere 29/04/2026 Q2 | **solo thread function** `void *modifica(void *arg)`; `multipli.h`: `typedef struct { int *v; int n; int divisore; } ArgMultipli;` (divisore 15 → `-1` ai multipli di 15; divisore 3 → `1` ai multipli di 3 non di 15; 0 conta come multiplo di 15); ritorna un `int *` allocato con `malloc` = valori modificati; l'harness (`prog n1 n2 …`) avvia i 2 thread in concorrenza, li attende, stampa `Array: …`, `Modificati (15): A`, `Modificati (3): B` e libera i risultati | — | array finale e conteggi esatti su 20 array casuali (−100..100, lunghezza 1–60) |
+| t08-lettere-numeri | Compito completo 10/07/2023 Q3 | `prog STRINGA` (alfanumerica, senza spazi) → `Lettere: X, Numeri: Y`; due thread, uno per le lettere e uno per le cifre | pthread_create, pthread_join | conteggi esatti |
+| t09-tf-maiuscole | variante "solo thread function" di t06 | `void *trasforma(void *arg)`; `trasforma.h`: `typedef struct { char *s; int modo; } ArgTrasforma;` (0: `a`–`l` → maiuscole; 1: `M`–`Z` → minuscole); ritorna `int *` = caratteri cambiati; l'harness stampa la stringa e i due conteggi | — | stringa e conteggi esatti |
+| t10-tf-lettere-numeri | variante "solo thread function" di t08 | `void *conta(void *arg)`; `conta.h`: `typedef struct { const char *s; int cosa; } ArgConta;` (0 lettere, 1 cifre); ritorna `int *`; l'harness stampa `Lettere: X, Numeri: Y` | — | conteggi esatti |
+
+Per gli esercizi `threadFunction`: `fileName` = `<nome>.c`, lo starter contiene `#include "<header>"` e la firma con corpo `// TODO` (che restituisce `NULL`: l'harness lo segnala come controllo fallito, non come crash); `trace.md` riporta l'header per intero e spiega che il `main` è fornito; `harness.c` controlla `NULL` prima di dereferenziare il risultato.
+
+`chapter`: 3 per f*, 4 per t* e j*. Per i Java `requiredCalls` sono cercati con la stessa regex (es. `\bjoin\s*\(`), `checkProcesses: false`. `notes` di ogni esercizio: punti tipici (chiudere le estremità inutilizzate, `while` attorno a `pthread_cond_wait`, `pthread_join` prima della stampa; per le thread function: cast dell'argomento, risultato su heap e non su stack).
 
 - [ ] **Step 1: Write the failing test**
 
 ```ts
-test('≥ 5 fork-pipe, ≥ 5 pthread, ≥ 3 java-thread', () => { const by = groupBy(mod.list(), e => e.family); expect(by['fork-pipe'].length).toBeGreaterThanOrEqual(5); expect(by['pthread'].length).toBeGreaterThanOrEqual(5); expect(by['java-thread'].length).toBeGreaterThanOrEqual(3); });
+test('≥ 9 fork-pipe, ≥ 10 pthread (≥ 3 thread function), ≥ 3 java-thread, ≥ 7 d\'esame', () => {
+  const all = mod.list(), by = groupBy(all, e => e.family);
+  expect(by['fork-pipe'].length).toBeGreaterThanOrEqual(9); expect(by['pthread'].length).toBeGreaterThanOrEqual(10); expect(by['java-thread'].length).toBeGreaterThanOrEqual(3);
+  expect(all.filter(e => e.variant === 'thread-function').length).toBeGreaterThanOrEqual(3);
+  expect(all.filter(e => e.exam).length).toBeGreaterThanOrEqual(7);
+});
+describe.each(tfIds)('%s (solo thread function)', id => {
+  test('la soluzione con un main aggiunto fallisce prima della compilazione', async () => { const r = await mod.grade(id, solutionOf(id) + '\nint main(void){return 0;}'); expect(r.outcome).toBe('fail'); expect(r.compileOutput).toBeUndefined(); });
+});
 describe.each(ids)('%s', id => {
   test('soluzione modello: pass (3 seed diversi)', async () => { for (const seed of [1, 2, 3]) expect((await gradeWithSeed(id, solutionOf(id), seed)).checks.filter(c => !c.passed && c.severity === 'error')).toEqual([]); });
   test('soluzione modello: nessun avviso "pipe chiuse"', async () => { /* solo family fork-pipe */ });
@@ -700,7 +802,7 @@ test('t04 senza mutex fallisce entro 20 ripetizioni', async () => { expect((awai
 - [ ] **Step 2: Run to verify failure** — `npx vitest run server/test/content/program.test.ts` → FAIL.
 - [ ] **Step 3: Write the content**; ogni scostamento dalle soluzioni delle note → `errata` + `content/ERRATA.md`.
 - [ ] **Step 4: Run to verify pass** — stesso comando → PASS. Verifica manuale della pagina `/c/f01-ls-wc` (la UI è quella del Task 7).
-- [ ] **Step 5: Commit** — `git add content server/test/content && git commit -m "contenuti: 13 esercizi C fork/pipe, pthread e thread Java"`
+- [ ] **Step 5: Commit** — `git add content server/test/content && git commit -m "contenuti: 22 esercizi C fork/pipe, pthread (anche solo thread function) e thread Java"`
 
 ---
 
@@ -771,7 +873,7 @@ test('eccezione nel monitor → error con stack', async () => { /* entra lancia 
 - Consumes: Task 10 (lib e fixture `t-mutex`), `Executor` (Task 4), `CodeExerciseModule` (Task 5).
 - Produces:
   ```ts
-  export interface MonitorExercise { id: string; title: string; chapter: 11; family: 'monitor'; className: string; testClass: string; requiredEvents: string[]; source: { note: string; section: string }; originalTrace: string; notes: string[]; errata: string[] }
+  export interface MonitorExercise { id: string; title: string; chapter: 11; family: 'monitor'; exam?: string; className: string; testClass: string; requiredEvents: string[]; source: { note: string; section: string }; originalTrace: string; notes: string[]; errata: string[] }
   export interface HarnessResult { esito: 'pass' | 'fail' | 'deadlock' | 'error'; checks: { name: string; passed: boolean; message: string }[]; avvisi: string[]; eventi: string[]; dump: string }
   export function gradeMonitor(ex: MonitorExercise, exDir: string, source: string, deps: { executor: Executor; seed: number }): Promise<GradeReport>;
   export function harnessToReport(ex: MonitorExercise, h: HarnessResult | null, run: RunResult): GradeReport;
@@ -802,7 +904,7 @@ test('harnessToReport senza file e con timeout', () => { expect(harnessToReport(
 
 ---
 
-### Task 12: Contenuti — 7 esercizi monitor
+### Task 12: Contenuti — 13 esercizi monitor (7 dalle note, 6 dagli esami)
 
 **Files:**
 - Create: `content/monitor/<id>/{exercise.json,trace.md,<Classe>.java,solution/<Classe>.java,alt/<Classe>.java,broken/<nome>/<Classe>.java,<Classe>Test.java}`; Modify: `content/ERRATA.md`
@@ -810,7 +912,7 @@ test('harnessToReport senza file e con timeout', () => { expect(harnessToReport(
 
 **Interfaces:**
 - Consumes: Task 10–11.
-- Produces: 7 esercizi `monitor`, `chapter: 11`.
+- Produces: 13 esercizi `monitor`, `chapter: 11` (m08–m13 con `exam`).
 
 Regole per ogni esercizio:
 - Lo **scheletro** contiene nome classe, costruttore e firme esatte (tabella), corpi vuoti con `// TODO`, e le chiamate `Traccia.evento(...)` già al loro posto con commento `// non rimuovere: serve alla correzione`. Le chiamate stanno dentro i metodi `synchronized`, nel punto in cui avviene il passaggio di stato (al posto delle `println` delle note).
@@ -828,11 +930,24 @@ Regole per ogni esercizio:
 | m06-cinema / `Cinema` | §6 | `Cinema(int postiPerZona, int maxCoda)`, `boolean entraInCoda(int zona, int id)`, `int compra(int zona, int quanti, int id)` | `CODA id zona`, `RIFIUTATO id zona`, `COMPRA id zona quanti acquistati` | in coda per zona ≤ maxCoda; `RIFIUTATO` solo a coda piena; acquistati = min(quanti, rimasti); venduti ≤ posti; acquisti FIFO per zona (scenario); quanti ∈ {1, 4} | `compra` delle note non attende il turno (niente FIFO) |
 | m07-checkin / `CheckIn` | Simulazione Prova Finale Q1 | `CheckIn(int n)`, `void richiediAssistito(boolean gruppo, boolean grande, int id)`, `void richiediSelfDrop(int id)`, `void rilasciaAssistito()`, `void rilasciaSelfDrop()` | `RICHIESTA id tipo` (0 gruppo, 1 grande, 2 ordinario-assistito, 3 self-drop), `ASSISTITO id tipo`, `SELFDROP id`, `RILASCIO_A`, `RILASCIO_S` | assistite in uso ≤ n/2, self-drop ≤ n − n/2; gruppi e grandi mai al self-drop; scenario: assistite piene, in attesa un ordinario poi un gruppo → al rilascio entra il gruppo; scenario: grande vs ordinario → entra il grande | — (verificare) |
 
+**Monitor degli esami reali** (`exam` = prova d'origine; `source.note` = `Sistemi Operativi/Esercizi/Esami Passati.md`). Regole aggiuntive, oltre a quelle sopra:
+- **Anti-starvation ammessa.** La traccia chiede anche di evitare la posticipazione indefinita, quindi una soluzione può derogare alle priorità dopo un certo numero di servizi consecutivi (aging). Gli invarianti verificati su tutta la traccia sono solo capacità, compatibilità (chi può usare cosa) e FIFO **all'interno della stessa classe**; le priorità **tra classi** si verificano solo negli scenari, che partono sempre con le risorse occupate da thread della classe **meno** prioritaria (così ogni contatore anti-starvation ragionevole è azzerato e la priorità stretta è l'unico esito corretto) e con al più un thread in attesa per classe e due classi in gioco per scenario (scenari "a coppie"). `alt/` è una soluzione con priorità stretta + aging diverso da `solution/`; tra le `broken/` almeno una ignora la priorità tra classi.
+- **Domande di coda**: le 2–3 domande su deadlock e posticipazione indefinita per ciascun monitor (tutti i 13, non solo questi) si scrivono nel Task 14 (`cap10.json`, campo `monitor`).
+
+| id / Classe | Esame | Firme fissate | Eventi (tipo, id, dati) | Invarianti e scenari | Errata attese |
+|---|---|---|---|---|---|
+| m08-piscina / `Piscina` | Prova finale 11/06/2026 Q1 | firme della soluzione dello studente: `Piscina(int M, int N, int C1, int C2)`, `int entra(int clienteId, boolean abbonato, boolean preferisceVeloce)` (ritorna la corsia codificata: `0..M−1` standard, `M..M+N−1` veloci), `void esci(int clienteId, int corsiaCodificata)` | `RICHIESTA id abbonato veloce` (0/1), `ENTRA id corsia`, `ESCE id corsia` | occupanti per corsia ≤ C1 (standard) / C2 (veloci); un occasionale entra solo nel tipo scelto; un abbonato entra nell'altro tipo solo se in quel momento il tipo scelto non ha posto; FIFO tra gli occasionali dello stesso tipo e tra gli abbonati; scenari (M=N=1, C1=C2=1, corsie occupate da occasionali): (1) in attesa un occasionale standard e poi un abbonato standard, esce lo standard → entra l'abbonato; (2) standard piena e veloce libera → l'abbonato che preferisce standard entra subito in veloce, l'occasionale standard attende; (3) due occasionali standard → entrano in ordine d'arrivo | **soluzione di riferimento = `Soluzioni/Piscina.java` dello studente** con i soli adattamenti meccanici (le `println`/`System.err` diventano `Traccia.evento`, rimossi `main` e la classe `Nuotatore`: i thread li crea l'harness); se non passa l'harness si corregge il minimo e ogni correzione di logica va in errata. Da verificare: `possoPassare` è calcolata e mai usata (l'anti-starvation vale solo a favore degli occasionali); confronti `Integer`/`int` su `peek()` |
+| m09-ospedale / `Ospedale` | Secondo appello 2026 | `Ospedale(int medici)`, `void visitaUrgente(int id)`, `void visitaProgrammata(int numero, int id)`, `void visitaNonUrgente(int id)`, `void fineVisita(int id)` | `ARRIVA id tipo numero` (tipo 0 urgente, 1 programmato, 2 non urgente; numero −1 se non programmato), `VISITA id tipo`, `FINE id` | visite in corso ≤ medici; urgenti FIFO, non urgenti FIFO, programmati in ordine di numero crescente fra quelli in attesa (non si aspetta un numero assente); scenari (1 medico occupato da un non urgente): (1) in attesa un non urgente poi un urgente → visita prima l'urgente; (1b) in attesa un non urgente poi un programmato → prima il programmato; (1c) un programmato poi un urgente → prima l'urgente; (2) programmati con numeri 7, 3, 5 arrivati in quest'ordine → visite 3, 5, 7 | — (traccia ricostruita a memoria: fissare i dettagli in `trace.md`) |
+| m10-ponte / `Ponte` | Terzo appello 2026 Q1 | `Ponte(int P)`, `void entra(int senso, boolean speciale, int id)` (senso 0/1), `void esci(int senso, int id)` | `ARRIVA id senso speciale`, `ENTRA id senso`, `ESCE id senso`, `CAMBIO senso` (nuovo senso) | sul ponte ≤ P veicoli e tutti nello stesso senso (mai `ENTRA` in un senso con veicoli dell'altro sul ponte); `CAMBIO` solo a ponte vuoto; FIFO tra i normali dello stesso senso e tra gli speciali dello stesso senso; il vigile è una regola del monitor (nessun thread vigile): si cambia senso quando la coda del senso corrente è vuota, oppure dopo P ingressi consecutivi nel senso corrente se l'altro senso ha veicoli in attesa; scenari (P=2): (1) senso 0, in attesa nel senso 0 un normale poi uno speciale → entra prima lo speciale; (2) 2 ingressi nel senso 0 con un veicolo in attesa nel senso 1 e altri nel senso 0 → il prossimo `ENTRA` dopo lo svuotamento è nel senso 1; (3) coda del senso 0 vuota e veicolo in attesa nel senso 1 → `CAMBIO` appena il ponte si svuota | — |
+| m11-autonoleggio / `Autonoleggio` | Compito completo 26/06/2025 Q1 | `Autonoleggio(int sportelli, int mA, int mB)`, `char noleggia(int id, boolean premium, int passeggeri)` (ritorna `'A'` o `'B'` quando il cliente ha sportello e veicolo), `void lasciaSportello(int id)`, `void riconsegna(int id, char categoria)` (periodica, senza sportello) | `RICHIESTA id premium passeggeri`, `NOLEGGIO id cat` (sportello e veicolo presi insieme), `LASCIA id`, `RICONSEGNA id cat` | sportelli in uso ≤ sportelli; veicoli A fuori ≤ mA, B ≤ mB; gruppi da 5–6 solo A; uno standard da 1–4 riceve solo B; un premium da 1–4 riceve A se disponibile, altrimenti B; FIFO tra gli standard della stessa categoria; nessuno tiene uno sportello mentre attende un veicolo (`NOLEGGIO` atomico); scenari (veicoli tutti fuori a clienti standard): (1) in attesa uno standard da 3 poi un premium da 3, riconsegna di un B → lo prende il premium; (2) riconsegna di un A con in attesa un premium da 2 → il premium riceve A | — |
+| m12-autonoleggio-riconsegna / `AutonoleggioRiconsegna` | Compito completo 10/07/2023 Q1 | come m11, ma `void riconsegna(int id, char categoria)` richiede uno sportello (lo prende e lo lascia da sé) | come m11 + `RICHIESTA_RICONSEGNA id cat`, `RICONSEGNA id cat` (con sportello) | come m11 + chi riconsegna ha precedenza sugli sportelli rispetto a chi deve noleggiare; scenari: (1) sportelli tutti occupati, in attesa un noleggio e una riconsegna → al primo `LASCIA` entra la riconsegna; (2) "deadlock da sportelli": tutti gli sportelli occupati da clienti che attendono un veicolo sarebbe un deadlock → la soluzione corretta non lo permette (scenario con 1 sportello, 0 veicoli liberi, un noleggio in attesa e una riconsegna → la riconsegna avviene) | — |
+| m13-scambio / `Scambio` | Compito completo 26/06/2023 Q1 | `Scambio()`, `void entra(int direzione, int binario, char categoria, int id)` (direzione 0 SUD, 1 NORD; binario 1/2; categoria `'A'` resta sul binario, `'B'` lo cambia), `void esci(int id)` | `ARRIVA id direzione binario cat`, `ENTRA id`, `ESCE id` | al più un treno sul tratto condiviso; FIFO tra treni con la stessa (direzione, binario, categoria); scenari a coppie (tratto occupato da un NORD/2/B, poi due treni in attesa arrivati nell'ordine indicato, il primo ad entrare dopo `esci` è quello prioritario): (1) NORD/1/A poi SUD/1/A → SUD; (2) SUD/2/A poi SUD/1/A → binario 1; (3) SUD/1/B poi SUD/1/A → A (regole nell'ordine: SUD > NORD, binario 1 > 2, A > B); (4) NORD/1/A poi SUD/2/B → SUD (la direzione prevale sul binario) | — |
+
 - [ ] **Step 1: Write the failing test**
 
 ```ts
 const ids = mod.list().map(e => e.id);
-test('7 monitor', () => expect(ids).toHaveLength(7));
+test('13 monitor, 6 d\'esame', () => { expect(ids).toHaveLength(13); expect(mod.list().filter(e => e.exam)).toHaveLength(6); });
 describe.each(ids)('%s', id => {
   test('soluzione e alt: pass su 3 seed', async () => { for (const v of ['solution', 'alt']) for (const seed of [11, 22, 33]) expect((await grade(id, v, seed)).outcome).toBe('pass'); });
   test('scheletro compila e fallisce', async () => { expect((await mod.grade(id, skeletonOf(id))).outcome).toBe('fail'); });
@@ -843,18 +958,18 @@ test.runIf(process.env.SO_SLOW)('100 esecuzioni senza falsi negativi', () => { e
 ```
 
 - [ ] **Step 2: Run to verify failure** — `npx vitest run server/test/content/monitor.test.ts` → FAIL.
-- [ ] **Step 3: Write the content** della tabella, una cartella alla volta (eseguire il test dopo ognuna).
+- [ ] **Step 3: Write the content** delle due tabelle, una cartella alla volta (eseguire il test dopo ognuna). Per m08 partire da `Soluzioni/Piscina.java` (sola lettura nel vault: copiarla e adattarla in `solution/`), eseguire il test e solo se fallisce correggerla, registrando ogni correzione di logica in `errata` e `content/ERRATA.md` (voce `## m08-piscina — Esercizi/Esami/Soluzioni/Piscina.java`).
 - [ ] **Step 4: Run to verify pass** — stesso comando → PASS; poi `SO_SLOW=1 npx vitest run server/test/content/monitor.test.ts` → PASS (stampa `id: 100/100` per ogni soluzione e alt).
-- [ ] **Step 5: Commit** — `git add content server/test/content && git commit -m "contenuti: 7 monitor Java con harness, soluzioni ed errata"`
+- [ ] **Step 5: Commit** — `git add content server/test/content && git commit -m "contenuti: 13 monitor Java (6 d'esame) con harness, soluzioni ed errata"`
 
 ---
 
 ### Task 13: Quiz di teoria (banca, Leitner, API, UI, segnalazioni)
 
 **Files:**
-- Create: `scripts/theory-sections.ts`, `server/src/theory/bank.ts`, `server/src/theory/leitner.ts`, `server/src/routes/theory.ts`, `scripts/list-flags.ts`, `web/src/pages/TheoryPage.tsx`, `content/theory/cap07.json` (solo 3 domande di prova, completato nel Task 14)
-- Modify: `server/src/store/db.ts` (tabelle `leitner`, `flags`), `server/src/app.ts`, `server/src/main.ts`, `web/src/api.ts`, `web/src/App.tsx`, `shared/src/api.ts`
-- Test: `server/test/theory/sections.test.ts`, `server/test/theory/leitner.test.ts`, `server/test/routes/theory.test.ts`, `web/test/TheoryPage.test.tsx`
+- Create: `shared/src/exam.ts`, `scripts/theory-sections.ts`, `server/src/theory/bank.ts`, `server/src/theory/leitner.ts`, `server/src/routes/theory.ts`, `scripts/list-flags.ts`, `web/src/components/QuestionCard.tsx`, `web/src/components/MonitorFollowUp.tsx`, `web/src/pages/TheoryPage.tsx`, `content/theory/cap07.json` (solo 3 domande di prova, completato nel Task 14)
+- Modify: `server/src/store/db.ts` (tabelle `leitner`, `flags`), `server/src/app.ts`, `server/src/main.ts`, `web/src/api.ts`, `web/src/App.tsx`, `web/src/pages/CodeExercisePage.tsx` (per `kind === 'monitor'`, dopo il primo esito mostra `MonitorFollowUp`), `shared/src/api.ts`, `shared/src/index.ts`
+- Test: `shared/test/exam.test.ts`, `server/test/theory/sections.test.ts`, `server/test/theory/leitner.test.ts`, `server/test/routes/theory.test.ts`, `web/test/TheoryPage.test.tsx`
 
 **Interfaces:**
 - Formato `content/theory/capNN.json` (schema zod `TheoryFileSchema`, esatto):
@@ -877,19 +992,34 @@ test.runIf(process.env.SO_SLOW)('100 esecuzioni senza falsi negativi', () => { e
     ]
   }
   ```
-  Vincoli: `id` = `cNN-qNNN` unico; `type` ∈ `mcq` | `tf`; `mcq` → 4 opzioni distinte, `correct` 1–3 indici distinti in 0..3; `tf` → `options` = `["Vero","Falso"]`, `correct` = `[0]` o `[1]`; `origine` ∈ `sezione` | `autoverifica` | `simulazione`; `sezione` = numero di una sezione numerata della nota (es. `7.5.3`) oppure `approfondimenti`; `spiegazione` ≥ 20 caratteri.
+  Vincoli: `id` = `cNN-qNNN` unico (`xNN-qNNN` nell'insieme extra); `type` ∈ `mcq` | `tf`; `mcq` → 4 opzioni distinte, `correct` 1–3 indici distinti in 0..3; `tf` → `options` = `["Vero","Falso"]`, `correct` = `[0]` o `[1]`; `origine` ∈ `sezione` | `autoverifica` | `simulazione` | `esame`; `sezione` = numero di una sezione numerata della nota (es. `7.5.3`) oppure `approfondimenti` (oppure `extra` nell'insieme extra); `spiegazione` ≥ 20 caratteri.
+  Campi opzionali per domanda: `topic` ∈ id di `EXAM_TOPICS` (argomento d'esame; deve avere lo stesso `chapter` del file); `monitor` = id di un esercizio monitor (domanda di coda su deadlock/posticipazione indefinita, solo in `cap10.json`, sempre `type: 'mcq'`). Campo opzionale di file: `extra: true` (insieme "Extra (non nel PDF)", file `content/theory/extra.json`: `chapter` = capitolo a cui si attribuiscono i progressi, `title` libero, `note` = nota più vicina per il link, tutte le domande con `sezione: 'extra'`, `topic` obbligatorio e con `extra: true` in `EXAM_TOPICS`).
 - Produces:
   ```ts
   // shared/src/api.ts (aggiunte)
-  export interface TheoryQuestionView { id: string; chapter: number; type: 'mcq' | 'tf'; sezione: string; stem: string; options: string[]; multiple: boolean }
+  export interface TheoryQuestionView { id: string; chapter: number; type: 'mcq' | 'tf'; sezione: string; stem: string; options: string[]; multiple: boolean; extra: boolean; topic?: ExamTopicId; monitor?: string }
   export interface TheoryAnswerResult { questionId: string; correct: boolean; correctIndices: number[]; spiegazione: string; sezione: string; link: string; box: number }
+  // shared/src/exam.ts
+  export type ExamTopicId = 'lamport-peterson' | 'deadlock' | 'posticipazione' | 'interrupt' | 'posix' | 'primitive-me' | 'modelli-thread' | 'stati-thread' | 'frammentazione' | 'scheduler' | 'linking' | 'hard-soft-link' | 'inode';
+  export interface ExamTopic { id: ExamTopicId; label: string; chapter: number; extra: boolean }
+  export const EXAM_TOPICS: readonly ExamTopic[];
+  // capitoli: lamport-peterson 9, deadlock 10, posticipazione 10, interrupt 2, posix 4, primitive-me 9 (proprietà delle primitive di ME e disabilitazione degli interrupt),
+  // modelli-thread 4, stati-thread 4, frammentazione 5, scheduler 13 (obiettivi + algoritmi preemptive), linking 2, hard-soft-link 8 (extra), inode 8 (extra)
   // scripts/theory-sections.ts
   export interface NoteSection { sezione: string; title: string; text: string }
   export function extractSections(markdown: string): NoteSection[];     // heading "## 7.5" / "### 7.5.3 Titolo"; "Approfondimenti (non nel PDF)" → sezione "approfondimenti"
   export function extractAutoverifica(markdown: string): string[];      // voci numerate sotto "## Autoverifica"
   // server/src/theory/bank.ts
-  export interface TheoryQuestion extends Omit<TheoryQuestionView, 'chapter' | 'multiple'> { origine: 'sezione' | 'autoverifica' | 'simulazione'; correct: number[]; spiegazione: string }
-  export interface TheoryBank { chapters(): { chapter: number; title: string; count: number }[]; byChapter(n: number): TheoryQuestion[]; get(id: string): (TheoryQuestion & { chapter: number; note: string }) | null }
+  export interface TheoryQuestion extends Omit<TheoryQuestionView, 'chapter' | 'multiple'> { origine: 'sezione' | 'autoverifica' | 'simulazione' | 'esame'; correct: number[]; spiegazione: string }
+  export interface TheoryBank {
+    chapters(): { chapter: number; title: string; count: number }[];   // solo file non extra; count esclude le domande di coda dei monitor
+    byChapter(n: number): TheoryQuestion[];                            // esclude extra e domande di coda dei monitor
+    extraSets(): { key: string; chapter: number; title: string; count: number }[]; // key = nome del file senza .json (es. 'extra')
+    byExtra(key: string): TheoryQuestion[];
+    byTopic(topic: ExamTopicId): (TheoryQuestion & { chapter: number })[];   // anche extra; mai domande di coda
+    byMonitor(monitorId: string): (TheoryQuestion & { chapter: number })[];
+    get(id: string): (TheoryQuestion & { chapter: number; note: string }) | null;
+  }
   export function loadTheoryBank(dir: string): TheoryBank;
   // server/src/theory/leitner.ts
   export interface LeitnerState { box: 1 | 2 | 3 | 4 | 5; lastReview: string }
@@ -902,8 +1032,8 @@ test.runIf(process.env.SO_SLOW)('100 esecuzioni senza falsi negativi', () => { e
   addFlag(questionId: string, reason: string): void; listFlags(): { questionId: string; reason: string; at: string }[];
   ```
   `selectQuiz` ordina: (1) dovute in box 1 per `lastReview` crescente; (2) mai viste, nell'ordine del file; (3) altre dovute per box crescente; (4) non dovute per scadenza più vicina; prende le prime `size`.
-  Route: `GET /api/theory/chapters`; `GET /api/theory/quiz?chapter=N&size=10` → `TheoryQuestionView[]`; `POST /api/theory/answer` `{ questionId, selected: number[] }` → `TheoryAnswerResult` (corretta se l'insieme selezionato = `correct`), aggiorna Leitner e registra `Attempt { kind: 'theory', exerciseId: questionId, chapter }`; `POST /api/theory/flag` `{ questionId, reason }` (reason 1–500 caratteri) → 201.
-  UI `TheoryPage`: elenco capitoli con numero di domande e % corrette; quiz una domanda alla volta (checkbox se `multiple`, radio altrimenti), "Conferma" → esito, spiegazione, "Sezione 7.5.3" con link alla nota, pulsante "Segnala" (campo motivo) e "Avanti".
+  Route: `GET /api/theory/chapters` → `{ chapters, extraSets }`; `GET /api/theory/quiz?chapter=N&size=10` oppure `?set=<key>` oppure `?monitor=<id>` (tutte le domande di coda, senza `selectQuiz`) → `TheoryQuestionView[]`; `POST /api/theory/answer` `{ questionId, selected: number[] }` → `TheoryAnswerResult` (corretta se l'insieme selezionato = `correct`), aggiorna Leitner e registra `Attempt { kind: 'theory', exerciseId: questionId, chapter }`; `POST /api/theory/flag` `{ questionId, reason }` (reason 1–500 caratteri) → 201.
+  UI `TheoryPage`: elenco capitoli con numero di domande e % corrette, poi gli insiemi extra con badge "Extra (non nel PDF)"; quiz una domanda alla volta (`QuestionCard`: checkbox se `multiple`, radio altrimenti), "Conferma" → esito, spiegazione, "Sezione 7.5.3" con link alla nota (per le extra: "Extra (non nel PDF)"), pulsante "Segnala" (campo motivo) e "Avanti". `MonitorFollowUp({ monitorId })`: titolo "Deadlock e posticipazione indefinita", le domande di `?monitor=<id>` con `QuestionCard`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -933,31 +1063,53 @@ test('POST /api/theory/answer: insieme esatto, aggiorna box e tentativi', async 
 });
 test('la vista quiz non contiene correct né spiegazione', async () => { const q = (await quiz(7))[0]; expect(q).not.toHaveProperty('correct'); expect(q).not.toHaveProperty('spiegazione'); });
 test('flag salvato', async () => { await flag('c07-q001', 'opzione B ambigua'); expect(store.listFlags()[0].reason).toBe('opzione B ambigua'); });
+test('EXAM_TOPICS: 13 argomenti, id unici, capitoli validi, 2 extra', () => {
+  expect(EXAM_TOPICS).toHaveLength(13); expect(new Set(EXAM_TOPICS.map(t => t.id)).size).toBe(13);
+  expect(EXAM_TOPICS.filter(t => t.extra).map(t => t.id).sort()).toEqual(['hard-soft-link', 'inode']);
+});
+// banca di test: cap07.json + cap10 con 1 domanda topic 'deadlock' e 2 di coda per 'm01-aeroporto' + extra.json con 1 domanda
+test('domande di coda: escluse dal capitolo, servite per monitor', async () => {
+  expect(bank.byChapter(10).some(q => q.monitor)).toBe(false);
+  expect((await quizMonitor('m01-aeroporto')).map(q => q.monitor)).toEqual(['m01-aeroporto', 'm01-aeroporto']);
+});
+test('insieme extra: separato, attribuito al suo capitolo, marcato extra', async () => {
+  expect(bank.extraSets()).toEqual([{ key: 'extra', chapter: 8, title: expect.any(String), count: 1 }]);
+  expect((await quizSet('extra'))[0].extra).toBe(true);
+  expect(bank.byTopic('inode')).toHaveLength(1);
+});
+test('schema: topic di un altro capitolo → errore con percorso del file', () => { /* cap07 con topic 'deadlock' → loadTheoryBank lancia, messaggio contiene cap07.json */ });
 // web
 test('TheoryPage: risponde, vede la spiegazione, segnala', async () => { /* fetch mockato; click opzione, "Conferma", testo spiegazione, "Segnala" → POST /api/theory/flag */ });
+test('CodeExercisePage monitor: dopo la correzione compaiono le domande di coda', async () => { /* fetch mockato; "Esegui e correggi" → testo "Deadlock e posticipazione indefinita" e le opzioni */ });
 ```
 
-- [ ] **Step 2: Run to verify failure** — `npx vitest run server/test/theory server/test/routes/theory.test.ts web/test/TheoryPage.test.tsx` → FAIL.
+- [ ] **Step 2: Run to verify failure** — `npx vitest run shared/test/exam.test.ts server/test/theory server/test/routes/theory.test.ts web/test/TheoryPage.test.tsx web/test/CodeExercisePage.test.tsx` → FAIL.
 - [ ] **Step 3: Implement** con le firme sopra; `scripts/list-flags.ts` stampa `questionId<TAB>at<TAB>reason` da `data/progress.sqlite`.
 - [ ] **Step 4: Run to verify pass** — stesso comando → PASS.
 - [ ] **Step 5: Commit** — `git add -A && git commit -m "teoria: banca domande, Leitner a 5 scatole, quiz e segnalazioni"`
 
 ---
 
-### Task 14: Contenuti — domande di teoria (13 capitoli)
+### Task 14: Contenuti — domande di teoria (13 capitoli, argomenti d'esame, extra, domande di coda dei monitor)
 
 **Files:**
-- Create/Modify: `content/theory/cap01.json` … `content/theory/cap13.json`
+- Create/Modify: `content/theory/cap01.json` … `content/theory/cap13.json`, `content/theory/extra.json`
 - Test: `server/test/content/theory.test.ts`
 
 **Interfaces:**
-- Consumes: `TheoryFileSchema`, `loadTheoryBank` (Task 13), `extractSections`, `extractAutoverifica` (Task 13).
+- Consumes: `TheoryFileSchema`, `loadTheoryBank` (Task 13), `extractSections`, `extractAutoverifica`, `EXAM_TOPICS` (Task 13); id dei monitor da `createMonitorModule(...).list()` (Task 11–12).
 
 Procedura (in sessione, senza API key): per ogni capitolo un subagent legge per intero `Teoria/NN - <titolo>.md` (e, per il cap. 13, anche il Quesito 3 di `Esercizi/Simulazione Prova Finale.md`; per il cap. 3 anche `Laboratorio/Programmazione dei Processi in C.md` §11 Autoverifica) e scrive `capNN.json`:
 - ≥ 15 domande per capitolo; ≤ 30% `tf`; ≥ 6 con `origine: "autoverifica"` (conversione delle voci di Autoverifica in scelta multipla con distrattori plausibili tratti da concetti vicini della stessa nota, es. FIFO vs LRU, `wait` vs `waitpid`); cap. 13: ≥ 3 con `origine: "simulazione"` (preemption sì/no, code multilivello).
 - Ogni domanda copre una sezione diversa finché ce ne sono (copertura: ≥ 70% delle sezioni numerate della nota hanno almeno una domanda).
 - Nessun contenuto non presente nella nota: la `spiegazione` parafrasa la nota e cita la sezione; se la nota è errata o ambigua, la domanda non si scrive e il punto va in `content/ERRATA.md` (voce `## teoria capNN — § <sezione>`).
 - Il revisore del task rilegge a campione 3 domande per capitolo contro la nota.
+
+**Peso degli argomenti d'esame.** Per ogni argomento non extra di `EXAM_TOPICS` almeno **8 `mcq`** con `topic` = id, nel file del suo capitolo, ancorate alle sezioni della nota che trattano l'argomento (trovarle con `grep` nella nota: es. Lamport e Peterson e la disabilitazione degli interrupt sono nella 09, frammentazione esterna nella 05, linking e interrupt nella 02, POSIX e stati/modelli dei thread nella 04). Le tracce d'esame (`Esercizi/Esami/`, nota `Esercizi/Esami Passati.md`) suggeriscono il taglio delle domande (es. "quali limiti di Peterson supera Lamport", "4 condizioni + banchiere", "vantaggi dei thread a livello kernel", "come limitare la frammentazione esterna senza allocazione non contigua", "almeno 2 algoritmi preemptive"); queste hanno `origine: "esame"`, ma il contenuto resta quello della nota. Le domande d'argomento contano nei ≥ 15 del capitolo.
+
+**Domande di coda dei monitor.** In `cap10.json`, per **ognuno dei 13 monitor** 2–3 `mcq` con `monitor` = id e `origine: "esame"`, ambientate nello scenario del monitor (es. Piscina: "un abbonato in attesa e corsie piene di occasionali: quale politica porta a posticipazione indefinita degli occasionali?"; Autonoleggio con riconsegna: "clienti che tengono lo sportello mentre attendono un veicolo: quale condizione di Coffman si verifica?"), con `sezione` del cap. 10 (definizioni di deadlock e posticipazione indefinita, condizioni necessarie, prevenzione, aging). Non contano nei ≥ 15 del capitolo né nella copertura.
+
+**Insieme "Extra (non nel PDF)"** — `content/theory/extra.json`: `{ "chapter": 8, "title": "Extra (non nel PDF): link e i-node", "note": "Sistemi Operativi/Teoria/08 - Linux.md", "extra": true, "questions": [...] }`, ≥ 8 `mcq` con `topic: "hard-soft-link"` (motivazioni dei link, differenze hard/soft, link a directory e tra file system, link pendenti, conteggio dei link) e ≥ 8 con `topic: "inode"` (struttura, metadati contenuti e non contenuti — il nome no —, puntatori diretti/indiretti, rapporto con le directory e con gli hard link). Contenuto non presente nelle note: unica eccezione dichiarata dal design; ogni `spiegazione` inizia con "Extra (non nel PDF)." e cita la fonte (`ln(1)` installata; `inode(7)`, `symlink(7)`, `link(2)`, `stat(2)` del progetto man-pages); id `x08-qNNN`, `sezione: "extra"`, `origine: "esame"`. Il revisore verifica tutte le domande extra contro le fonti citate.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -966,83 +1118,134 @@ describe.each(range(1, 13))('capitolo %i', n => {
   const f = TheoryFileSchema.parse(readJson(`content/theory/cap${pad(n)}.json`));
   const note = readFileSync(join(VAULT, f.note.replace('Sistemi Operativi/', '')), 'utf8');
   const sezioni = new Set(extractSections(note).map(s => s.sezione));
-  test('≥ 15 domande, ≤ 30% vero/falso', () => { expect(f.questions.length).toBeGreaterThanOrEqual(15); expect(f.questions.filter(q => q.type === 'tf').length / f.questions.length).toBeLessThanOrEqual(0.3); });
+  const proprie = f.questions.filter(q => !q.monitor); // le domande di coda dei monitor non contano
+  test('≥ 15 domande, ≤ 30% vero/falso', () => { expect(proprie.length).toBeGreaterThanOrEqual(15); expect(proprie.filter(q => q.type === 'tf').length / proprie.length).toBeLessThanOrEqual(0.3); });
   test('sezioni esistenti nella nota', () => { for (const q of f.questions) expect(sezioni.has(q.sezione)).toBe(true); });
   test('≥ 6 da Autoverifica', () => { expect(f.questions.filter(q => q.origine === 'autoverifica').length).toBeGreaterThanOrEqual(6); });
   test('copertura ≥ 70% delle sezioni numerate', () => { /* sezioni numerate con ≥ 1 domanda / sezioni numerate ≥ 0.7 */ });
   test('chapter, title e note coerenti con CHAPTERS', () => { expect(f).toMatchObject({ chapter: n, title: chapterTitle(n) }); });
 });
 test('id unici in tutta la banca', () => { /* ... */ });
+test.each(EXAM_TOPICS.filter(t => !t.extra).map(t => t.id))('argomento d\'esame %s: ≥ 8 mcq nel suo capitolo', id => {
+  const t = EXAM_TOPICS.find(x => x.id === id)!;
+  expect(bank.byTopic(id).filter(q => q.type === 'mcq' && q.chapter === t.chapter).length).toBeGreaterThanOrEqual(8);
+});
+test('domande di coda: 2–3 mcq per ognuno dei 13 monitor, solo nel cap. 10', () => {
+  for (const m of monitorIds) { const qs = bank.byMonitor(m); expect(qs.length).toBeGreaterThanOrEqual(2); expect(qs.length).toBeLessThanOrEqual(3); expect(qs.every(q => q.chapter === 10 && q.type === 'mcq')).toBe(true); }
+});
+test('extra: ≥ 8 mcq per hard-soft-link e per inode, tutte marcate', () => {
+  const xs = bank.byExtra('extra');
+  for (const t of ['hard-soft-link', 'inode']) expect(xs.filter(q => q.topic === t && q.type === 'mcq').length).toBeGreaterThanOrEqual(8);
+  for (const q of xs) { expect(q.extra).toBe(true); expect(q.sezione).toBe('extra'); expect(q.spiegazione.startsWith('Extra (non nel PDF).')).toBe(true); }
+});
 test('cap13 ha ≥ 3 domande dalla simulazione', () => { /* ... */ });
 ```
 
 - [ ] **Step 2: Run to verify failure** — `npx vitest run server/test/content/theory.test.ts` → FAIL (file mancanti).
-- [ ] **Step 3: Generate i 13 file** con la procedura sopra (un subagent per capitolo; si può procedere in parallelo).
-- [ ] **Step 4: Run to verify pass** — stesso comando → PASS (≥ 195 domande totali).
-- [ ] **Step 5: Commit** — `git add content/theory content/ERRATA.md server/test/content && git commit -m "contenuti: domande di teoria per i 13 capitoli"`
+- [ ] **Step 3: Generate i 13 file e `extra.json`** con la procedura sopra (un subagent per capitolo, uno per l'insieme extra e uno per le domande di coda dei monitor, che legge le 13 tracce in `content/monitor/*/trace.md`; si può procedere in parallelo, cap. 10 e domande di coda nello stesso file: unire alla fine).
+- [ ] **Step 4: Run to verify pass** — stesso comando → PASS (≥ 195 domande di capitolo, ≥ 26 di coda, ≥ 16 extra).
+- [ ] **Step 5: Commit** — `git add content/theory content/ERRATA.md server/test/content && git commit -m "contenuti: domande di teoria per i 13 capitoli, argomenti d'esame, extra e domande di coda dei monitor"`
 
 ---
 
-### Task 15: Simulazione d'esame
+### Task 15: Simulazione d'esame (tre modalità: itinere, finale, completo)
 
 **Files:**
 - Create: `server/src/simulation/compose.ts`, `server/src/simulation/report.ts`, `server/src/routes/simulation.ts`, `web/src/pages/SimulationPage.tsx`
-- Modify: `server/src/store/db.ts` (tabella `simulations(id TEXT PRIMARY KEY, spec_json TEXT NOT NULL, submitted_at TEXT, report_json TEXT)`), `shared/src/api.ts`, `server/src/app.ts`, `web/src/api.ts`, `web/src/App.tsx`
-- Test: `server/test/simulation/compose.test.ts`, `server/test/simulation/report.test.ts`, `server/test/routes/simulation.test.ts`, `web/test/SimulationPage.test.tsx`
+- Modify: `shared/src/exam.ts` (`ExamMode`, `EXAM_MODES`), `server/src/store/db.ts` (tabella `simulations(id TEXT PRIMARY KEY, spec_json TEXT NOT NULL, submitted_at TEXT, report_json TEXT)`), `shared/src/api.ts`, `server/src/app.ts`, `web/src/api.ts`, `web/src/App.tsx`
+- Test: `shared/test/exam.test.ts`, `server/test/simulation/compose.test.ts`, `server/test/simulation/report.test.ts`, `server/test/routes/simulation.test.ts`, `web/test/SimulationPage.test.tsx`
 
 **Interfaces:**
-- Consumes: moduli `script`/`program`/`monitor` (`CodeExerciseModule`), `TheoryBank`, `ProgressStore`, `mulberry32`/`pick`/`shuffle` (Task 8).
+- Consumes: moduli `script`/`program`/`monitor` (`CodeExerciseModule`, `ExerciseSummary.family`/`variant`), `TheoryBank` (`byTopic`, `byMonitor`), `EXAM_TOPICS` (Task 13), `ProgressStore`, `mulberry32`/`pick`/`shuffle` (Task 8), `QuestionCard` (Task 13), `GradeReportView` (Task 7).
 - Produces:
   ```ts
+  // shared/src/exam.ts (aggiunte)
+  export type ExamMode = 'itinere' | 'finale' | 'completo';
+  export type ProgramSlot = 'fork-pipe' | 'pthread-tf' | 'c-any';   // c-any = family 'fork-pipe' o 'pthread' (mai 'java-thread')
+  export interface ExamModeSpec { mode: ExamMode; label: string; durationMin: number; script: boolean; monitor: boolean; programs: ProgramSlot[]; theoryBlocks: number; maxTopicChapter: number }
+  export const THEORY_BLOCK_SIZE = 4;
+  export const EXAM_MODES: Record<ExamMode, ExamModeSpec>;
+  // itinere:  { label: 'Prova in itinere',  durationMin: 80,  script: false, monitor: false, programs: ['fork-pipe', 'pthread-tf'], theoryBlocks: 1, maxTopicChapter: 5 }
+  // finale:   { label: 'Prova finale',      durationMin: 120, script: true,  monitor: true,  programs: [],                          theoryBlocks: 2, maxTopicChapter: 13 } (withC → + 'fork-pipe')
+  // completo: { label: 'Compito completo',  durationMin: 150, script: true,  monitor: true,  programs: ['c-any'],                   theoryBlocks: 2, maxTopicChapter: 13 }
   // shared/src/api.ts
-  export interface SimulationSpec { id: string; seed: number; startedAt: string; deadline: string; durationMin: number; script: string; program: string; monitor: string; theory: string[] }
-  export interface SimulationView { spec: SimulationSpec; script: CodeExerciseView; program: CodeExerciseView; monitor: CodeExerciseView; theory: TheoryQuestionView[] }
-  export interface SimulationSubmission { code: { script: string; program: string; monitor: string }; theory: Record<string, number[]> }
+  export interface TheoryBlock { topic: ExamTopicId; questions: string[] }               // THEORY_BLOCK_SIZE id
+  export interface SimulationSpec { id: string; seed: number; mode: ExamMode; startedAt: string; deadline: string; durationMin: number; script: string | null; programs: string[]; monitor: string | null; monitorFollowUp: string[]; theoryBlocks: TheoryBlock[] }
+  export interface SimulationView { spec: SimulationSpec; script: CodeExerciseView | null; programs: CodeExerciseView[]; monitor: CodeExerciseView | null; monitorFollowUp: TheoryQuestionView[]; theory: { topic: ExamTopicId; label: string; questions: TheoryQuestionView[] }[] }
+  export interface SimulationSubmission { code: { script?: string; programs: Record<string, string>; monitor?: string }; theory: Record<string, number[]> } // theory: blocchi + domande di coda
   export interface ChapterScore { chapter: number; title: string; passed: number; total: number }
-  export interface SimulationReport { id: string; late: boolean; code: { script: GradeReport; program: GradeReport; monitor: GradeReport }; theory: TheoryAnswerResult[]; byChapter: ChapterScore[]; byKind: { kind: ExerciseKind; passed: number; total: number }[]; weak: { chapter: number; title: string; ratio: number; link: string }[] }
+  export interface SimulationReport { id: string; mode: ExamMode; late: boolean; code: { script: GradeReport | null; programs: GradeReport[]; monitor: GradeReport | null }; theory: TheoryAnswerResult[]; byChapter: ChapterScore[]; byKind: { kind: ExerciseKind; passed: number; total: number }[]; weak: { chapter: number; title: string; ratio: number; link: string }[] }
   // server
-  export function composeSimulation(seed: number, now: string, durationMin: number, pool: { scripts: ExerciseSummary[]; programs: ExerciseSummary[]; monitors: ExerciseSummary[]; theory: { id: string; chapter: number }[] }): SimulationSpec;
+  export interface SimulationPool { scripts: ExerciseSummary[]; programs: ExerciseSummary[]; monitors: ExerciseSummary[]; theory: { id: string; chapter: number; topic?: ExamTopicId; monitor?: string }[] }
+  export interface ComposeOptions { durationMin?: number; withC?: boolean }
+  export function composeSimulation(seed: number, now: string, mode: ExamMode, pool: SimulationPool, opts?: ComposeOptions): SimulationSpec;
   export function buildReport(spec: SimulationSpec, code: SimulationReport['code'], theory: TheoryAnswerResult[], chapterOf: (kind: CodeKind, id: string) => number, theoryChapter: (qid: string) => number, submittedAt: string): SimulationReport;
   ```
-  Composizione: 1 script qualsiasi; 1 `program` tra quelli con language `c` (family `fork-pipe` o `pthread`); 1 monitor; 8 domande da 8 capitoli distinti scelti a caso fra i 13, una per capitolo, tutte con `pick`/`shuffle` dal `mulberry32(seed)`. `id` = `sim-<seed>-<startedAt compatto>`. `durationMin` default 90, ammesso 10–240 (400 altrimenti).
-  Report: `late` = `submittedAt > deadline + 30 s`; `byChapter` include capitoli delle 8 domande e dei 3 esercizi (un esercizio conta 1 su 1); `weak` = capitoli con `passed/total < 0.6`, ordinati per rapporto crescente, poi numero di capitolo.
-  Route: `POST /api/simulations` `{ durationMin?, seed? }` → `SimulationView` (spec salvata); `GET /api/simulations/:id` → `SimulationView` o, se consegnata, `{ report }`; `POST /api/simulations/:id/submit` `SimulationSubmission` → `SimulationReport` (corregge i 3 codici in sequenza e le domande, registra ogni tentativo con `simulationId`, NON aggiorna le scatole Leitner; seconda consegna → 409).
-  UI: avvio con durata (default 90); timer `mm:ss` sempre visibile; schede Script / C / Monitor / Teoria; nessun esito durante la prova; codice e risposte salvati in `sessionStorage` chiave `sim:<id>`; consegna manuale (conferma) o automatica allo scadere; durante la correzione "Correzione in corso (fino a ~1 minuto)…"; report con tabelle per capitolo/tipo, `GradeReportView` per i 3 codici, domande con spiegazione, "Da ripassare" con link alle note.
+  Composizione (tutto da `mulberry32(seed)` con `pick`/`shuffle`, nell'ordine: script, programmi, monitor, blocchi): script qualsiasi se `script`; per ogni slot di `programs` un esercizio distinto (`fork-pipe` → family `fork-pipe`; `pthread-tf` → family `pthread` con `variant: 'thread-function'`; `c-any` → family `fork-pipe` o `pthread`); monitor qualsiasi se `monitor`, con `monitorFollowUp` = tutte le domande del pool con `monitor` = quel monitor, in ordine di file; `theoryBlocks` argomenti **distinti** tra quelli di `EXAM_TOPICS` con `chapter ≤ maxTopicChapter` e almeno `THEORY_BLOCK_SIZE` domande non di coda nel pool, e per ciascuno `THEORY_BLOCK_SIZE` domande prese con `shuffle`. Pool insufficiente → `Error` con il motivo. `id` = `sim-<mode>-<seed>-<startedAt compatto>`. `durationMin` default `EXAM_MODES[mode].durationMin`, ammesso 10–240.
+  Report: `late` = `submittedAt > deadline + 30 s`; `byChapter` include i capitoli delle domande (blocchi e di coda) e degli esercizi di codice presenti (un esercizio conta 1 su 1); `weak` = capitoli con `passed/total < 0.6`, ordinati per rapporto crescente, poi numero di capitolo.
+  Route: `POST /api/simulations` `{ mode, durationMin?, seed?, withC? }` → `SimulationView` (spec salvata); 400 se `mode` manca o non è valido, se `durationMin` è fuori 10–240, se `withC` è dato con `mode !== 'finale'`. `GET /api/simulations/:id` → `SimulationView` o, se consegnata, `{ report }`; `POST /api/simulations/:id/submit` `SimulationSubmission` → `SimulationReport` (corregge i codici presenti in sequenza e tutte le domande, registra ogni tentativo con `simulationId`, NON aggiorna le scatole Leitner; codice mancante = sorgente vuoto; seconda consegna → 409).
+  UI: schermata d'avvio con tre schede (etichetta, durata, composizione letta da `EXAM_MODES`), durata modificabile (precompilata con quella ufficiale), per "Prova finale" la casella "Includi un esercizio C fork/pipe (come al terzo appello 2026)"; timer `mm:ss` sempre visibile; schede solo per le parti presenti: Script / una per programma ("C — processi", "C — thread function", "C") / Monitor (editor e, sotto, "Deadlock e posticipazione indefinita" con le domande di coda in `QuestionCard` senza esito) / Teoria (un riquadro per blocco: "Domanda N — <label dell'argomento>" e le 4 domande); nessun esito durante la prova; codice e risposte salvati in `sessionStorage` chiave `sim:<id>`; consegna manuale (conferma) o automatica allo scadere; durante la correzione "Correzione in corso (fino a ~1 minuto)…"; report con tabelle per capitolo/tipo, `GradeReportView` per ogni codice, domande con spiegazione, "Da ripassare" con link alle note.
 
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
-test('composizione deterministica e vincolata', () => {
-  const a = composeSimulation(42, NOW, 90, pool), b = composeSimulation(42, NOW, 90, pool);
-  expect(a).toEqual(b);
-  expect(new Set(a.theory.map(q => chapterOfQ(q))).size).toBe(8);
-  expect(pool.programs.find(p => p.id === a.program)!.family).not.toBe('java-thread');
-  expect(Date.parse(a.deadline) - Date.parse(a.startedAt)).toBe(90 * 60_000);
+// pool di test: 3 script, fork-pipe ×3, pthread ×3 (di cui 2 thread-function), java-thread ×1, 2 monitor (2 domande di coda ciascuno), ≥ 4 domande per ogni argomento d'esame
+test('EXAM_MODES: durate e composizioni ufficiali', () => {
+  expect(Object.values(EXAM_MODES).map(m => [m.mode, m.durationMin])).toEqual([['itinere', 80], ['finale', 120], ['completo', 150]]);
 });
+test.each(['itinere', 'finale', 'completo'] as const)('%s: deterministica e con la durata ufficiale', mode => {
+  const a = composeSimulation(42, NOW, mode, pool), b = composeSimulation(42, NOW, mode, pool);
+  expect(a).toEqual(b);
+  expect(Date.parse(a.deadline) - Date.parse(a.startedAt)).toBe(EXAM_MODES[mode].durationMin * 60_000);
+  expect(new Set(a.theoryBlocks.map(b => b.topic)).size).toBe(EXAM_MODES[mode].theoryBlocks);
+  for (const b of a.theoryBlocks) { expect(b.questions).toHaveLength(4); expect(b.questions.every(q => topicOf(q) === b.topic)).toBe(true); }
+});
+test('itinere: 1 fork-pipe + 1 thread function, argomenti dei capitoli 1–5, niente monitor né script', () => {
+  const s = composeSimulation(7, NOW, 'itinere', pool);
+  expect(s.programs.map(familyAndVariant)).toEqual(['fork-pipe', 'pthread/thread-function']);
+  expect(s.monitor).toBeNull(); expect(s.script).toBeNull(); expect(s.monitorFollowUp).toEqual([]);
+  expect(EXAM_TOPICS.find(t => t.id === s.theoryBlocks[0].topic)!.chapter).toBeLessThanOrEqual(5);
+});
+test('finale: monitor con le sue domande di coda + script; withC aggiunge un fork-pipe', () => {
+  const s = composeSimulation(7, NOW, 'finale', pool);
+  expect(s.programs).toEqual([]); expect(s.monitorFollowUp).toEqual(followUpsOf(s.monitor!));
+  expect(composeSimulation(7, NOW, 'finale', pool, { withC: true }).programs.map(familyOf)).toEqual(['fork-pipe']);
+});
+test('completo: 1 programma C, mai java-thread, su 50 seed', () => {
+  for (let seed = 0; seed < 50; seed++) { const s = composeSimulation(seed, NOW, 'completo', pool); expect(s.programs).toHaveLength(1); expect(familyOf(s.programs[0])).not.toBe('java-thread'); }
+});
+test('durata personalizzata', () => { const s = composeSimulation(1, NOW, 'finale', pool, { durationMin: 30 }); expect(s.durationMin).toBe(30); });
 test('report: weak sotto 0.6 ordinati', () => {
-  const r = buildReport(spec, { script: pass, program: fail, monitor: pass }, [ans('c07-q001', false), ans('c07-q002', false), ans('c03-q001', true)], chapterOf, thCh, spec.startedAt);
+  const r = buildReport(spec, { script: pass, programs: [fail], monitor: pass }, [ans('c07-q001', false), ans('c07-q002', false), ans('c03-q001', true)], chapterOf, thCh, spec.startedAt);
   expect(r.weak.map(w => w.chapter)).toEqual([7, 3]); // cap.7: 0/2, cap.3: 1/2 (domanda ok + program fallito)
   expect(r.late).toBe(false);
 });
 test('late se oltre deadline + 30 s', () => { expect(buildReport(spec, code, [], chapterOf, thCh, plusSeconds(spec.deadline, 31)).late).toBe(true); });
-test('API: avvio, vista senza soluzioni, consegna, seconda consegna 409', async () => {
-  const v = (await post('/api/simulations', { seed: 7 })).json();
-  expect(v.theory).toHaveLength(8); expect(JSON.stringify(v)).not.toContain('"correct"');
+test('API completo: avvio, vista senza soluzioni, consegna, seconda consegna 409', async () => {
+  const v = (await post('/api/simulations', { mode: 'completo', seed: 7 })).json();
+  expect(v.theory.flatMap(b => b.questions)).toHaveLength(8); expect(v.monitorFollowUp).toHaveLength(2);
+  expect(JSON.stringify(v)).not.toContain('"correct"'); expect(JSON.stringify(v)).not.toContain('"spiegazione"');
   const rep = (await post(`/api/simulations/${v.spec.id}/submit`, emptySubmission)).json();
   expect(rep.code.script.outcome).toBe('fail');
-  expect(store.listAttempts().filter(a => a.simulationId === v.spec.id)).toHaveLength(11);
+  expect(store.listAttempts().filter(a => a.simulationId === v.spec.id)).toHaveLength(13); // script + programma + monitor + 8 domande + 2 di coda
   expect((await post(`/api/simulations/${v.spec.id}/submit`, emptySubmission)).statusCode).toBe(409);
 });
-test('durata fuori intervallo → 400', async () => { expect((await post('/api/simulations', { durationMin: 5 })).statusCode).toBe(400); });
+test('API itinere: 2 programmi, 4 domande, 6 tentativi', async () => { /* stesso schema: programs.length 2, script e monitor null, 6 tentativi */ });
+test('400: mode mancante, durata fuori intervallo, withC fuori dalla prova finale', async () => {
+  expect((await post('/api/simulations', {})).statusCode).toBe(400);
+  expect((await post('/api/simulations', { mode: 'finale', durationMin: 5 })).statusCode).toBe(400);
+  expect((await post('/api/simulations', { mode: 'itinere', withC: true })).statusCode).toBe(400);
+});
 // web (fake timers)
+test('avvio: tre modalità con 80, 120, 150 minuti; itinere mostra le schede C e Teoria, non Monitor né Script', async () => { /* click "Prova in itinere" → tab "C — processi", "C — thread function", "Teoria"; nessuna tab "Monitor" */ });
 test('allo scadere consegna automaticamente e mostra il report', async () => { /* vi.advanceTimersByTime(durata) → POST submit chiamato una volta; testo "Da ripassare" */ });
-test('nessun esito visibile prima della consegna', async () => { /* nessun testo "Superato"/"Non superato" */ });
+test('nessun esito visibile prima della consegna, nemmeno per le domande di coda', async () => { /* nessun testo "Superato"/"Non superato"/"Corretto" */ });
 ```
 
-- [ ] **Step 2: Run to verify failure** — `npx vitest run server/test/simulation server/test/routes/simulation.test.ts web/test/SimulationPage.test.tsx` → FAIL.
+- [ ] **Step 2: Run to verify failure** — `npx vitest run shared/test/exam.test.ts server/test/simulation server/test/routes/simulation.test.ts web/test/SimulationPage.test.tsx` → FAIL.
 - [ ] **Step 3: Implement** con le firme sopra.
 - [ ] **Step 4: Run to verify pass** — stesso comando → PASS.
-- [ ] **Step 5: Commit** — `git add -A && git commit -m "simulazione d'esame: composizione, timer, correzione alla consegna, report"`
+- [ ] **Step 5: Commit** — `git add -A && git commit -m "simulazione d'esame: prova in itinere, prova finale, compito completo; timer, correzione alla consegna, report"`
 
 ---
 
@@ -1349,10 +1552,11 @@ test('segmentazione+paginazione: (0,1,10) con pagine da 256', () => { expect(sol
   SimulationSpec.scheduling?: { seed: number; algo: SchedAlgo };
   SimulationSubmission.scheduling?: SchedAnswer;
   SimulationReport.scheduling?: FieldResult[];
+  ComposeOptions.withScheduling?: boolean;   // ammesso solo per 'finale' e 'completo' (route: 400 con 'itinere')
   ```
-  Il test API del Task 15 che conta 11 tentativi della simulazione diventa 12 (lo scheduling viene registrato come tentativo `numeric` anche con risposta vuota): aggiornare l'asserzione in questo task.
+  Lo scheduling numerico non compare negli esami reali: è presente **solo** con `withScheduling: true`. I test API del Task 15 (13 tentativi in `completo`, 6 in `itinere`) restano invariati; con `withScheduling` i tentativi sono uno in più (lo scheduling viene registrato come tentativo `numeric` anche con risposta vuota).
   `NumericPage`: seed visibile e modificabile, difficoltà 1–3, selettore dell'algoritmo/variante, "Nuovo esercizio", convenzioni in evidenza sopra il form, "Correggi" colora ogni campo (ok/errato con atteso al passaggio del mouse), "Soluzione passo passo" (`StepsView`, tabelle). A ogni correzione `postAttempt({ kind: 'numeric', exerciseId: '<modulo>:<algo>', chapter: module.chapter, outcome: tutti ok ? 'pass' : 'fail', durationMs, simulationId: null })`. Capitoli: scheduling 13, paging 7, banker 10, placement 5, translation 6. Il Gantt è una griglia di celle (una per unità di tempo) con un `<select>` per cella (id processo o "–").
-  Simulazione: `composeSimulation` aggiunge `scheduling: { seed: <da rng>, algo: pick(['FIFO','RR','SPF','HRRN','SRT','MLFQ']) }` (difficoltà 2); `buildReport` conta lo scheduling come 1 punto del capitolo 13 (`pass` se tutti i campi ok) e in `byKind` come `numeric`; la UI aggiunge la scheda "Scheduling" con `SchedulingForm` senza esiti fino alla consegna.
+  Simulazione: con `opts.withScheduling`, `composeSimulation` aggiunge — dopo tutte le estrazioni del Task 15, così le altre parti non cambiano a parità di seed — `scheduling: { seed: <da rng>, algo: pick(['FIFO','RR','SPF','HRRN','SRT','MLFQ']) }` (difficoltà 2); `buildReport` conta lo scheduling come 1 punto del capitolo 13 (`pass` se tutti i campi ok) e in `byKind` come `numeric`; la UI d'avvio aggiunge per "Prova finale" e "Compito completo" la casella "Aggiungi un esercizio di scheduling (non presente negli esami reali)" e, se scelto, la scheda "Scheduling" con `SchedulingForm` senza esiti fino alla consegna.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -1368,7 +1572,14 @@ test('una cella sbagliata è evidenziata', async () => { /* cambia timeline[0] �
 test('le convenzioni RR sono mostrate', () => { /* testo "il nuovo arrivato entra in coda prima del processo appena interrotto" */ });
 test.each(['paging', 'banker', 'placement', 'translation'])('%s: rendering e correzione', async m => { /* soluzione esatta → 0 field-wrong */ });
 // server
-test('la simulazione include uno scheduling deterministico', () => { expect(composeSimulation(42, NOW, 90, pool).scheduling).toEqual(composeSimulation(42, NOW, 90, pool).scheduling); });
+test('scheduling solo su richiesta, deterministico, senza alterare il resto', () => {
+  expect(composeSimulation(42, NOW, 'completo', pool).scheduling).toBeUndefined();
+  const a = composeSimulation(42, NOW, 'completo', pool, { withScheduling: true });
+  expect(a.scheduling).toEqual(composeSimulation(42, NOW, 'completo', pool, { withScheduling: true }).scheduling);
+  expect({ ...a, scheduling: undefined }).toEqual({ ...composeSimulation(42, NOW, 'completo', pool), scheduling: undefined });
+});
+test('withScheduling con itinere → 400', async () => { expect((await post('/api/simulations', { mode: 'itinere', withScheduling: true })).statusCode).toBe(400); });
+test('con withScheduling i tentativi della simulazione completo sono 14', async () => { /* come il test API del Task 15 */ });
 test('report: scheduling sbagliato pesa sul capitolo 13', () => { /* byChapter cap.13 passed 0 total 1 */ });
 ```
 
@@ -1383,11 +1594,12 @@ test('report: scheduling sbagliato pesa sul capitolo 13', () => { /* byChapter c
 
 **Copertura del design**
 - §1 formato d'esame e composizione reale (bash, pthread, fork/pipe, monitor, teoria MCQ) → Task 5–14.
-- §2.1 quiz per capitolo con Leitner → Task 13–14. §2.2 numerici (scheduling incl. code multilivello, pagine incl. Belady, banchiere, posizionamento, traduzione) → Task 17–21. §2.3 script eseguiti su fixture con stdout/file/exit → Task 5–6. §2.4 monitor con deadlock, invarianti, starvation, soluzione modello → Task 10–12. §2.5 C fork/pipe/exec/wait con zombie/orfani/fd e pthread con ripetizioni → Task 8–9. §2.6 simulazione + report → Task 15 (+ scheduling in Task 21). §2.7 progressi e dashboard → Task 2, 16.
+- §2.1 quiz per capitolo con Leitner → Task 13–14. §2.2 numerici (scheduling incl. code multilivello, pagine incl. Belady, banchiere, posizionamento, traduzione) → Task 17–21. §2.3 script eseguiti su fixture con stdout/file/exit → Task 5–6. §2.4 monitor con deadlock, invarianti, starvation, soluzione modello → Task 10–12. §2.5 C fork/pipe/exec/wait con zombie/orfani/fd e pthread con ripetizioni → Task 8–9. §2.6 simulazione in tre modalità (itinere 80, finale 120, completo 150) + report → Task 15 (scheduling solo opzionale in Task 21). §2.7 progressi e dashboard → Task 2, 16.
+- §1 struttura reale delle prove: esercizi d'esame (script s20–s25 Task 6, C f06–f09/t06–t10 Task 9, monitor m08–m13 Task 12), domanda fissa deadlock/posticipazione indefinita → domande di coda (Task 13 API/UI, Task 14 contenuti, Task 15 simulazione); argomenti di teoria pesati → `EXAM_TOPICS` (Task 13) e ≥ 8 mcq per argomento (Task 14); hard/soft link e i-node → insieme extra (Task 13–14); script su processi/permessi → `setup` del correttore (Task 5); "solo thread function" → `threadFunction` (Task 8) e slot `pthread-tf` dell'itinere (Task 15).
 - §3 link `obsidian://` → `obsidianLink` (Task 1), usato in esercizi, teoria, dashboard, report. §4 anti-obiettivi: test su esempi delle note (Task 17–20), convenzioni esplicite (`convention()`), limiti di esecuzione (Task 3–4), sezioni verificate contro le note (Task 14).
 - §6.1 architettura e `npm start` su 127.0.0.1:5173 → Task 1. §6.3 runner (timeout 5/20 s, 64 KB, env pulito, rete, bwrap) → Task 3–4. §6.5 tabella tentativi → Task 2. §6.6 UI → Task 7, 13, 15, 16, 21.
 - §7bis: tracce riscritte e originale citata (`originalTrace`), validazione per exit code + messaggio (Task 5), soluzioni verificate + ERRATA (Task 6, 9, 12, 14), proprietà per thread (Task 9), banchiere singolo + multi (Task 19), domande generate da subagent + "segnala" (Task 13–14), convenzioni numerici (Task 17).
 
-**Coerenza di nomi e tipi:** `CodeKind` = `'script' | 'program' | 'monitor'` ovunque (route `/api/exercises/program/...`, tab UI "C / Thread" su `/c`); `GradeReport`, `CheckResult.severity`, `Attempt.simulationId` definiti in Task 1 e usati invariati; `Executor.exec(cmd, args, ExecOptions)` (Task 4) usato in Task 5, 8, 11; `mulberry32`/`pick`/`shuffle` definiti in Task 8 e usati in Task 15, 17–21; `TheoryAnswerResult` (Task 13) usato nel report (Task 15); `NumericModule`/`FieldResult`/`Step` (Task 17) usati in Task 18–21.
+**Coerenza di nomi e tipi:** `CodeKind` = `'script' | 'program' | 'monitor'` ovunque (route `/api/exercises/program/...`, tab UI "C / Thread" su `/c`); `GradeReport`, `CheckResult.severity`, `Attempt.simulationId` definiti in Task 1 e usati invariati; `Executor.exec(cmd, args, ExecOptions)` (Task 4) usato in Task 5, 8, 11; `mulberry32`/`pick`/`shuffle` definiti in Task 8 e usati in Task 15, 17–21; `TheoryAnswerResult` (Task 13) usato nel report (Task 15); `NumericModule`/`FieldResult`/`Step` (Task 17) usati in Task 18–21. `ExerciseSummary.exam`/`variant` (Task 1) valorizzati da `BaseExerciseSchema.exam` (Task 5) e da `ProgramExercise.threadFunction` (Task 8), usati da `ExerciseList` (Task 7) e da `composeSimulation` (slot `pthread-tf`, Task 15); `ScriptCase.setup`/`expect.processes` (Task 5) usati in Task 6; `ProgramRun.procs`/`work` e `ProgramExercise.fixture`/`threadFunction` (Task 8) usati in Task 9; `ExamTopicId`/`EXAM_TOPICS` (Task 13, `shared/src/exam.ts`) usati in Task 14–15; `ExamMode`/`EXAM_MODES`/`ComposeOptions`/`SimulationSpec.programs`/`theoryBlocks`/`monitorFollowUp` (Task 15) usati e estesi (`withScheduling`, `scheduling?`) in Task 21; `TheoryBank.byMonitor`/`byTopic`/`byExtra` (Task 13) usati in Task 14–15.
 
-**Review Focus coperta:** (1) loop infinito/figli in background → Task 3 e 4; (2) output enorme → Task 3, Task 8, Task 10–11 (monitor rumoroso); (3) fork bomb → Task 4 e Task 8; (4) CRLF/BOM/UTF-8 → Task 3 e Task 5; (5) falsi negativi harness → eventi sotto lock e `attendiBloccato` (Task 10), scenario lento (Task 11), `alt/` + 100 esecuzioni (Task 12).
+**Review Focus coperta:** (1) loop infinito/figli in background → Task 3 e 4; (2) output enorme → Task 3, Task 8, Task 10–11 (monitor rumoroso); (3) fork bomb → Task 4 e Task 8; (4) CRLF/BOM/UTF-8 → Task 3 e Task 5; (5) falsi negativi harness → eventi sotto lock e `attendiBloccato` (Task 10), scenario lento (Task 11), `alt/` + 100 esecuzioni (Task 12), scenari di priorità "a coppie" che partono dalla classe meno prioritaria per non bocciare soluzioni con anti-starvation (Task 12); (6) script su processi reali → pid namespace obbligatorio, processo esterno che sopravvive, `error` senza bwrap (Task 5), s23/s24 (Task 6).
