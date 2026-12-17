@@ -33,7 +33,7 @@ Priorità: i punti 3, 4 e 5 sono il cuore dell'app perché sono l'esame; 1 e 6�
    - **fork / pipe / exec / wait**: es. padre e figli che comunicano via pipe, pipeline tra processi, ridirezione con `dup2`. Correzione: output a proprietà + controlli strutturali (il sorgente usa davvero `fork`/`pipe`/`wait`; nessun processo zombie o orfano rimasto alla fine; file descriptor inutilizzati chiusi, verificati con l'harness);
    - **pthread**: es. somme parziali, stringa alternata, determinante (da `Esercizi - Thread in C e Java`), con correzione a proprietà e ripetizione per scovare race condition.
    Contenuti di riferimento: `Laboratorio/Programmazione dei Processi in C`, `Teoria/03`, `Teoria/04`.
-6. **Simulazione d'esame**: 90 minuti col timer, un monitor + uno script + uno scheduling + N domande di teoria; a fine prova un report dei punti deboli per capitolo.
+6. **Simulazione d'esame**: 90 minuti col timer, composta come l'esame (1 script bash, 1 esercizio C, 1 monitor Java, 8 domande di teoria a scelta multipla; vedi §6.4); a fine prova un report dei punti deboli per capitolo.
 7. **Progressi** salvati in locale (per capitolo e per tipo di esercizio), visibili in una dashboard.
 
 ## 3. Non-obiettivi
