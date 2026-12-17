@@ -1,0 +1,27 @@
+{
+  "id": "t09-tf-maiuscole",
+  "title": "Thread function: maiuscole e minuscole",
+  "chapter": 4,
+  "family": "pthread",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Secondo appello 2026, Quesito - Thread in C (variante \"solo thread function\")"
+  },
+  "originalTrace": "Variante dell'esercizio del secondo appello nel formato dell'itinere: scrivere soltanto la thread function che trasforma le lettere a-l in maiuscole oppure le M-Z in minuscole, e restituisce il numero di caratteri cambiati.",
+  "notes": [
+    "Cast dell'argomento all'inizio: `ArgTrasforma *a = (ArgTrasforma *)arg;`.",
+    "Il risultato (`int *`) va allocato con `malloc`: non si restituisce l'indirizzo di una variabile locale.",
+    "I due thread lavorano sulla stessa stringa ma su caratteri disgiunti: nessuna mutex."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "trasforma.c",
+  "requiredCalls": [],
+  "repeat": 20,
+  "checkProcesses": false,
+  "threadFunction": {
+    "name": "trasforma",
+    "header": "trasforma.h",
+    "harness": "harness.c"
+  }
+}

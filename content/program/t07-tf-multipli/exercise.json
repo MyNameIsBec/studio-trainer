@@ -1,0 +1,29 @@
+{
+  "id": "t07-tf-multipli",
+  "title": "Itinere: thread function sui multipli di 15 e di 3",
+  "chapter": 4,
+  "family": "pthread",
+  "exam": "Prova in itinere 29/04/2026",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Prova in itinere 29/04/2026, Quesito 2 - C (thread function)"
+  },
+  "originalTrace": "Scrivere una thread function in C che, invocata da due thread concorrenti, imposti a -1 e a 1, rispettivamente, i numeri divisibili per 15 e per 3 (non multipli di 15) di un array di interi. Ciascun thread si occupa esclusivamente di una delle due categorie e restituisce il numero di valori modificati. Scrivere soltanto il codice della thread function, secondo il prototipo POSIX.",
+  "notes": [
+    "Prototipo `void *modifica(void *arg)`: l'input viaggia in una struct il cui puntatore è passato come `arg` e si riconverte con un cast all'inizio.",
+    "Il risultato è un `void *`: restituire un `int *` allocato con `malloc` (non l'indirizzo di una variabile locale, che sparisce al ritorno); chi chiama lo libera.",
+    "I due thread scrivono elementi di categorie disgiunte e i valori scritti (-1 e 1) non sono multipli di 3 né di 15: non serve una mutex.",
+    "0 è multiplo di 15; in C `-15 % 15 == 0`, quindi il controllo funziona anche per i negativi."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "modifica.c",
+  "requiredCalls": [],
+  "repeat": 20,
+  "checkProcesses": false,
+  "threadFunction": {
+    "name": "modifica",
+    "header": "multipli.h",
+    "harness": "harness.c"
+  }
+}

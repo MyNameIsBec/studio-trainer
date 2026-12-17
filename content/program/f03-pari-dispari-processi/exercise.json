@@ -1,0 +1,26 @@
+{
+  "id": "f03-pari-dispari-processi",
+  "title": "Somme pari e dispari con due processi",
+  "chapter": 3,
+  "family": "fork-pipe",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Thread in C e Java.md",
+    "section": "Esercizio 1 (riscritto con processi al posto dei thread)"
+  },
+  "originalTrace": "Dato un array di n interi, usare due processi figli per calcolare la somma degli elementi in posizione pari e dispari; i risultati tornano al padre tramite pipe.",
+  "notes": [
+    "A differenza dei thread i processi non condividono memoria: il risultato di ogni figlio torna al padre solo tramite una pipe.",
+    "Una pipe per figlio: le pipe vanno create tutte prima dei `fork`, e ogni processo chiude le estremità che non usa.",
+    "Il padre legge esattamente `sizeof(int)` byte da ciascuna pipe, poi attende entrambi i figli."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "pari-dispari.c",
+  "requiredCalls": [
+    "fork",
+    "pipe",
+    "waitpid"
+  ],
+  "repeat": 5,
+  "checkProcesses": true
+}

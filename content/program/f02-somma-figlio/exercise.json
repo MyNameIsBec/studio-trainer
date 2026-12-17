@@ -1,0 +1,27 @@
+{
+  "id": "f02-somma-figlio",
+  "title": "Somma calcolata dal figlio",
+  "chapter": 3,
+  "family": "fork-pipe",
+  "source": {
+    "note": "Sistemi Operativi/Laboratorio/Programmazione dei Processi in C.md",
+    "section": "3. fork(); 8. Pipe e ridirezione"
+  },
+  "originalTrace": "Il padre invia al figlio, tramite una pipe, i numeri passati come argomenti; il figlio stampa la somma; il padre attende il figlio e stampa il suo stato di uscita.",
+  "notes": [
+    "Il figlio chiude `fd[1]` prima di leggere, altrimenti `read` non vede mai EOF.",
+    "Il padre chiude `fd[1]` dopo aver scritto tutti i numeri: è il segnale di fine dati per il figlio.",
+    "`wait(&stato)` restituisce lo stato codificato: il codice di uscita si estrae con `WEXITSTATUS`.",
+    "Il figlio termina con `exit(0)`, non con `return`: non deve proseguire nel codice del padre."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "somma-figlio.c",
+  "requiredCalls": [
+    "fork",
+    "pipe",
+    "wait"
+  ],
+  "repeat": 5,
+  "checkProcesses": true
+}

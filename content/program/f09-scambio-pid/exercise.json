@@ -1,0 +1,28 @@
+{
+  "id": "f09-scambio-pid",
+  "title": "Scambio dei PID tra padre e figlio",
+  "chapter": 3,
+  "family": "fork-pipe",
+  "exam": "Compito completo 26/06/2023",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Compito completo 26/06/2023, Quesito 3 - C (scambio di PID padre-figlio)"
+  },
+  "originalTrace": "Realizzare un programma C che generi due processi: il processo padre invia al processo figlio il proprio PID; il processo figlio riceve il PID del padre e risponde inviando il proprio PID.",
+  "notes": [
+    "Le pipe sono unidirezionali: servono due pipe, `pf` (padre → figlio) e `fp` (figlio → padre), create prima del `fork`.",
+    "Padre: chiude `pf[0]` e `fp[1]`; figlio: chiude `pf[1]` e `fp[0]`.",
+    "Il PID viaggia come `pid_t` binario (con `sizeof`), non come testo.",
+    "Il PID del padre si potrebbe ottenere anche con `getppid()`: la traccia richiede però lo scambio esplicito via pipe."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "scambio-pid.c",
+  "requiredCalls": [
+    "fork",
+    "pipe",
+    "wait"
+  ],
+  "repeat": 5,
+  "checkProcesses": true
+}

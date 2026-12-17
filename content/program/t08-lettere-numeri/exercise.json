@@ -1,0 +1,27 @@
+{
+  "id": "t08-lettere-numeri",
+  "title": "Conta lettere e numeri con due thread",
+  "chapter": 4,
+  "family": "pthread",
+  "exam": "Compito completo 10/07/2023",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Compito completo 10/07/2023, Quesito 3 - C con pthread (lettere e numeri)"
+  },
+  "originalTrace": "Data una stringa alfanumerica (senza spazi), realizzare un programma C che istanzi due thread per contare rispettivamente le lettere ed i numeri presenti in essa.",
+  "notes": [
+    "La stringa arriva come `argv[1]` (controllare `argc == 2`) e viene passata ai thread tramite puntatore.",
+    "`isalpha((unsigned char)c)` e `isdigit((unsigned char)c)` da `<ctype.h>`; per \"numeri\" qui si contano le cifre.",
+    "Ogni thread scrive in un campo separato della propria struct: nessuna mutex, la stringa è solo letta.",
+    "Controllare il valore di ritorno di `pthread_create` e fare `pthread_join` prima di stampare."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "lettere-numeri.c",
+  "requiredCalls": [
+    "pthread_create",
+    "pthread_join"
+  ],
+  "repeat": 20,
+  "checkProcesses": false
+}

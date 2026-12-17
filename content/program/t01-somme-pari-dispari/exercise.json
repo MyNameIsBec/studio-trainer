@@ -1,0 +1,25 @@
+{
+  "id": "t01-somme-pari-dispari",
+  "title": "Somme pari e dispari con due thread",
+  "chapter": 4,
+  "family": "pthread",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Thread in C e Java.md",
+    "section": "Esercizio 1 - Somma di posizioni pari e dispari (C)"
+  },
+  "originalTrace": "Dato un array A di n interi, usare due thread per calcolare la somma degli elementi in posizione pari e dispari.",
+  "notes": [
+    "Ogni thread scrive una variabile distinta: nessuna mutex necessaria.",
+    "Il `pthread_join` va fatto **prima** della stampa: senza, il main stampa somme ancora parziali.",
+    "Il prototipo di una thread function è `void *f(void *arg)`; l'argomento non usato va ignorato con `(void)arg`."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "somme.c",
+  "requiredCalls": [
+    "pthread_create",
+    "pthread_join"
+  ],
+  "repeat": 20,
+  "checkProcesses": false
+}

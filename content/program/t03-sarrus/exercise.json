@@ -1,0 +1,24 @@
+{
+  "id": "t03-sarrus",
+  "title": "Determinante 3x3 con Sarrus",
+  "chapter": 4,
+  "family": "pthread",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Thread in C e Java.md",
+    "section": "Esercizio 3 - Determinante 3×3 con Sarrus (C)"
+  },
+  "originalTrace": "Calcolare il determinante di una matrice 3×3 con la regola di Sarrus usando due thread: uno somma i prodotti delle diagonali principali, l'altro quelli delle diagonali secondarie.",
+  "notes": [
+    "Regola di Sarrus: `aei + bfg + cdh - ceg - bdi - afh`.",
+    "I due thread scrivono variabili diverse: nessuna mutex. La sottrazione si fa nel main dopo i due `pthread_join`."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "sarrus.c",
+  "requiredCalls": [
+    "pthread_create",
+    "pthread_join"
+  ],
+  "repeat": 20,
+  "checkProcesses": false
+}

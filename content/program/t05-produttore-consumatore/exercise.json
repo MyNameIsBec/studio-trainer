@@ -1,0 +1,27 @@
+{
+  "id": "t05-produttore-consumatore",
+  "title": "Produttore e consumatore con buffer limitato",
+  "chapter": 4,
+  "family": "pthread",
+  "source": {
+    "note": "Sistemi Operativi/Teoria/09 - Esecuzione Concorrente Asincrona.md",
+    "section": "9.1.1 Schema produttore/consumatore (versione C con pthread)"
+  },
+  "originalTrace": "Schema produttore/consumatore: il produttore genera dati e li memorizza in un oggetto condiviso; il consumatore li legge da tale oggetto. Qui in C, con un buffer limitato a 4 posizioni.",
+  "notes": [
+    "Due condizioni, due condition variable: `nonPieno` per il produttore, `nonVuoto` per il consumatore.",
+    "`pthread_cond_wait` in un `while` (non in un `if`) e sempre con la mutex acquisita: rilascia la mutex mentre attende e la riprende al risveglio.",
+    "Il segnale va inviato dopo aver modificato lo stato condiviso (`count`), prima di rilasciare la mutex.",
+    "Il buffer di 4 posizioni è circolare: gli indici avanzano con `% DIM`."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "prodcons.c",
+  "requiredCalls": [
+    "pthread_cond_wait",
+    "pthread_cond_signal",
+    "pthread_mutex_lock"
+  ],
+  "repeat": 20,
+  "checkProcesses": false
+}

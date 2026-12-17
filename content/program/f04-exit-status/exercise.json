@@ -1,0 +1,26 @@
+{
+  "id": "f04-exit-status",
+  "title": "Stato di uscita dei figli",
+  "chapter": 3,
+  "family": "fork-pipe",
+  "source": {
+    "note": "Sistemi Operativi/Laboratorio/Programmazione dei Processi in C.md",
+    "section": "5. wait() e waitpid()"
+  },
+  "originalTrace": "Il padre crea N figli; il figlio i termina con stato i; il padre li attende in ordine di creazione e stampa lo stato di ciascuno.",
+  "notes": [
+    "`wait` raccoglie il primo figlio che termina, in un ordine non deterministico: per l'ordine di creazione serve `waitpid` sul PID di ciascun figlio.",
+    "Lo stato restituito da `waitpid` è codificato: `WEXITSTATUS(stato)` ne estrae il codice di `exit`.",
+    "Il figlio deve chiamare `exit(i)` e non proseguire nel ciclo del padre (altrimenti creerebbe a sua volta altri processi)."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "exit-status.c",
+  "requiredCalls": [
+    "fork",
+    "waitpid",
+    "exit"
+  ],
+  "repeat": 5,
+  "checkProcesses": true
+}

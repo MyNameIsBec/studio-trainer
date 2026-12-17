@@ -1,0 +1,27 @@
+{
+  "id": "t06-maiuscole-minuscole",
+  "title": "Secondo appello: maiuscole e minuscole con due thread",
+  "chapter": 4,
+  "family": "pthread",
+  "exam": "Secondo appello 2026",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Secondo appello 2026, Quesito - Thread in C (pthread)"
+  },
+  "originalTrace": "In un array di char sostituire le lettere minuscole dalla a alla l in maiuscole e le maiuscole dalla M alla Z in minuscole (resoconto a memoria: il testo esatto non è noto).",
+  "notes": [
+    "Struttura tipica: due thread, uno per categoria, con una struct (`char *s`, categoria) passata come argomento.",
+    "Ogni thread modifica solo caratteri della propria categoria e un carattere convertito dall'altro thread non rientra nella sua: nessuna mutex necessaria.",
+    "`toupper`/`tolower` vogliono un `unsigned char` (`(unsigned char)c`) e restituiscono un `int`.",
+    "`pthread_join` nel main **prima** di stampare; compilare con `-pthread`."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "maiuscole.c",
+  "requiredCalls": [
+    "pthread_create",
+    "pthread_join"
+  ],
+  "repeat": 20,
+  "checkProcesses": false
+}

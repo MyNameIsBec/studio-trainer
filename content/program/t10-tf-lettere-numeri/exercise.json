@@ -1,0 +1,27 @@
+{
+  "id": "t10-tf-lettere-numeri",
+  "title": "Thread function: conta lettere o cifre",
+  "chapter": 4,
+  "family": "pthread",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Compito completo 10/07/2023, Quesito 3 (variante \"solo thread function\")"
+  },
+  "originalTrace": "Variante dell'esercizio del 10/07/2023 nel formato dell'itinere: scrivere soltanto la thread function che conta le lettere oppure le cifre di una stringa alfanumerica e restituisce il conteggio.",
+  "notes": [
+    "Cast dell'argomento all'inizio: `ArgConta *a = (ArgConta *)arg;`.",
+    "Il conteggio va restituito come `int *` allocato con `malloc`, non come indirizzo di una variabile locale.",
+    "`isalpha`/`isdigit` richiedono `(unsigned char)` e `<ctype.h>`."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "conta.c",
+  "requiredCalls": [],
+  "repeat": 20,
+  "checkProcesses": false,
+  "threadFunction": {
+    "name": "conta",
+    "header": "conta.h",
+    "harness": "harness.c"
+  }
+}

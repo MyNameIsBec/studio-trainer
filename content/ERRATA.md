@@ -81,3 +81,13 @@ Correzioni apportate agli esercizi rispetto a come compaiono nelle note. Ogni vo
 - **Nelle note:** L'impostazione suggerisce `pgrep -xi "$1"` (nome confrontato senza distinguere maiuscole, così `./termina Firefox` trova `firefox`) e uscita con codice 1 se il programma non è in esecuzione.
 - **Corretto in content/:** Nome confrontato esattamente (`pgrep -x`, case sensitive) e codice d'uscita 0 in entrambi i casi (`NOME terminato` / `NOME non in esecuzione`).
 - **Motivo:** Scelta interpretativa dichiarata in `trace.md`: rende il risultato verificabile in modo deterministico e distingue `firefox` da `firefox-bin`.
+
+## f01-ls-wc — Programmazione dei Processi in C § 8. Pipe e ridirezione
+- **Nelle note:** l'esempio di `ls | wc -l` fa un solo `fork` (per `ls`) ed esegue `wc` con `exec` nel processo padre: nessuno attende il figlio `ls`, che resta zombie o orfano, e `execlp("ls", "ls", NULL)` elenca la directory corrente invece di una directory data.
+- **Corretto in content/:** due figli (F1 esegue `ls DIR`, F2 esegue `wc -l`); il padre chiude entrambe le estremità della pipe e attende entrambi con `waitpid`.
+- **Motivo:** il padre deve sempre fare `wait`/`waitpid` sui figli (§ 6 delle stesse note): con `exec` nel padre non esiste più nessuno che possa farlo, e la correzione segnala i figli non attesi.
+
+## f06-itinere-f2-f1-exec — Esami Passati § Prova in itinere 29/04/2026, Soluzione dello studente (processo.c)
+- **Nelle note:** `Soluzioni/processo.c` instrada il nome F2 → P → F1 con due pipe (la traccia dell'itinere chiede F2 → F1 diretto, con una pipe creata prima dei due `fork`); usa `#include <wait.h>` (non è lo header POSIX: `<sys/wait.h>`); il `printf` di F1 prima di `execl` va perso quando stdout non è un terminale (serve `fflush` o niente `printf`); dopo `execl` fallita manca `exit` e F1 termina con stato 0; `read` e `fgets` non sono controllati (`n < 0` scrive in `filepath[-1]`, `fgets` può restituire `NULL` e F2 invia spazzatura); `pipe` e `fork` non sono controllati.
+- **Corretto in content/:** una sola pipe F2 → F1; `<sys/wait.h>`; nessuna stampa di F1 prima di `exec`; `exit(1)` dopo `execl` fallita; `read` con controllo `n > 0` e `fgets` con controllo `NULL`; `pipe` e `fork` controllati; P attende F2, stampa il PID e poi attende anche F1.
+- **Motivo:** ognuno di questi punti produce un comportamento errato o non portabile (output perso, scrittura fuori dal buffer, esecuzione di un path vuoto) che la correzione automatica rileverebbe.

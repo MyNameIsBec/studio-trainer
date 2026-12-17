@@ -1,0 +1,28 @@
+{
+  "id": "f08-mydirectory",
+  "title": "Cancella mydirectory dopo averla ricevuta dal figlio",
+  "chapter": 3,
+  "family": "fork-pipe",
+  "exam": "Compito completo 26/06/2025",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Compito completo 26/06/2025, Quesito 2 - C (F1 invia una stringa a P)"
+  },
+  "originalTrace": "Generare un processo F1 a partire da un processo P: F1 invia la stringa \"mydirectory\" a P; P esegue il comando di sistema necessario per cancellare la directory \"mydirectory\" e tutto il suo contenuto (presente nella directory corrente).",
+  "notes": [
+    "Una pipe creata prima del `fork`: F1 chiude `fd[0]`, scrive il nome e chiude `fd[1]`; P chiude `fd[1]`, legge in un buffer, termina la stringa.",
+    "Il comando è `rm -r mydirectory` (`execlp(\"rm\", \"rm\", \"-r\", nome, NULL)` oppure `system()` con `snprintf`): con `exec` P viene sostituito, quindi l'attesa di F1 va fatta **prima**.",
+    "Comporre un comando di shell con input non fidato è rischioso (`system(\"rm -r \" + nome)`): meglio `exec` con argomenti separati.",
+    "Controllare `pipe`, `fork`, `read`."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "mydirectory.c",
+  "requiredCalls": [
+    "fork",
+    "pipe"
+  ],
+  "repeat": 5,
+  "checkProcesses": true,
+  "fixture": "fixtures"
+}

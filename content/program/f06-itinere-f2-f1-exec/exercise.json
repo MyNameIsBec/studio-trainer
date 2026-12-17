@@ -1,0 +1,31 @@
+{
+  "id": "f06-itinere-f2-f1-exec",
+  "title": "Itinere: F2 legge il path, F1 lo esegue",
+  "chapter": 3,
+  "family": "fork-pipe",
+  "exam": "Prova in itinere 29/04/2026",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Prova in itinere 29/04/2026, Quesito 1 - C (processi P, F1, F2)"
+  },
+  "originalTrace": "Generare soltanto i processi P con due figli F1 e F2: F2 legge da tastiera il nome di un file e lo invia a F1; F1 esegue il comando di sistema necessario per eseguire il programma al path specificato; P attende la terminazione di F2 e ne stampa il PID.",
+  "notes": [
+    "Una sola pipe, creata da P prima dei due `fork`: F2 scrive, F1 legge; P chiude entrambe le estremità subito dopo i `fork`.",
+    "F1: `read` con controllo di `n > 0`, terminatore `'\\0'` e rimozione del `\\n`; poi `execl(path, path, NULL)`; se `execl` ritorna, `perror` ed `exit(1)`.",
+    "F2: `fgets` (controllare `NULL`), `write`, `close`, `exit(0)`.",
+    "P attende anche F1: i figli non attesi restano zombie e la correzione li segnala."
+  ],
+  "errata": [
+    "La soluzione dello studente (`Soluzioni/processo.c`) instrada il nome F2 → P → F1 con due pipe, mentre la traccia chiede F2 → F1 diretto con una pipe sola creata prima dei due `fork`; inoltre: `#include <wait.h>` non è lo header POSIX (`<sys/wait.h>`); `printf` di F1 senza `fflush` prima di `execl` va perso quando stdout non è un terminale; dopo `execl` fallita manca `exit` (F1 prosegue ed esce con stato 0); `read` e `fgets` non sono controllati (`n < 0` scrive in `filepath[-1]`, `fgets` può restituire `NULL`). Qui il flusso è quello della traccia, F1 esce con `exit(1)` se `exec` fallisce e ogni lettura è controllata."
+  ],
+  "language": "c",
+  "fileName": "processi.c",
+  "requiredCalls": [
+    "fork",
+    "pipe",
+    "waitpid"
+  ],
+  "repeat": 5,
+  "checkProcesses": true,
+  "fixture": "fixtures"
+}

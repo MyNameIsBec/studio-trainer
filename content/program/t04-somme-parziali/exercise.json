@@ -1,0 +1,26 @@
+{
+  "id": "t04-somme-parziali",
+  "title": "Somme parziali con mutex",
+  "chapter": 4,
+  "family": "pthread",
+  "source": {
+    "note": "Sistemi Operativi/Teoria/09 - Esecuzione Concorrente Asincrona.md",
+    "section": "9.1 Mutua esclusione (esercizio nuovo: somme parziali)"
+  },
+  "originalTrace": "Esercizio nuovo (senza traccia d'esame): sommare i numeri da 1 a N con T thread che aggiornano la stessa variabile condivisa.",
+  "notes": [
+    "`totale += i` non è atomico: lettura, somma e scrittura si possono interleave e gli aggiornamenti si perdono. Serve la mutua esclusione.",
+    "La mutex protegge solo l'aggiornamento della variabile condivisa: `lock`, `totale += i`, `unlock`.",
+    "Una somma locale per thread, aggiunta al totale una sola volta, sarebbe più efficiente ma qui l'obiettivo è esercitare la sezione critica."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "somme-parziali.c",
+  "requiredCalls": [
+    "pthread_create",
+    "pthread_join",
+    "pthread_mutex_lock"
+  ],
+  "repeat": 20,
+  "checkProcesses": false
+}

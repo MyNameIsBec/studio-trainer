@@ -1,0 +1,26 @@
+{
+  "id": "j01-somma-posizioni",
+  "title": "Somme pari e dispari con due thread (Java)",
+  "chapter": 4,
+  "family": "java-thread",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Thread in C e Java.md",
+    "section": "Esercizio 1 - Somma di posizioni pari e dispari (Java)"
+  },
+  "originalTrace": "Dato un array A di n interi, usare due thread per calcolare la somma degli elementi in posizione pari e dispari.",
+  "notes": [
+    "Ogni thread scrive una variabile distinta: nessuna sincronizzazione necessaria sulle scritture.",
+    "`join()` prima della stampa: stabilisce anche la visibilità dei valori scritti dai thread.",
+    "`start()` avvia il thread; chiamare `run()` esegue il corpo nel thread chiamante."
+  ],
+  "errata": [],
+  "language": "java",
+  "fileName": "SommaPosizioni.java",
+  "mainClass": "SommaPosizioni",
+  "requiredCalls": [
+    "start",
+    "join"
+  ],
+  "repeat": 20,
+  "checkProcesses": false
+}

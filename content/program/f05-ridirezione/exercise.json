@@ -1,0 +1,29 @@
+{
+  "id": "f05-ridirezione",
+  "title": "Ridirezione dell'output di un comando su file",
+  "chapter": 3,
+  "family": "fork-pipe",
+  "source": {
+    "note": "Sistemi Operativi/Laboratorio/Programmazione dei Processi in C.md",
+    "section": "7. File descriptor; 8. Pipe e ridirezione"
+  },
+  "originalTrace": "Il programma riceve un file OUT e un comando con i suoi argomenti: il figlio esegue il comando con lo stdout ridiretto su OUT (come `cmd > OUT`), il padre attende e stampa lo stato di uscita.",
+  "notes": [
+    "`dup2(fd, STDOUT_FILENO)` va fatto nel figlio prima di `exec`: la ridirezione sopravvive alla `exec`.",
+    "Dopo `dup2` si chiude il descrittore originale `fd`.",
+    "`execvp` cerca il comando nel `PATH` e prende l'array degli argomenti a partire da `argv[2]`.",
+    "Se `exec` ritorna, è fallita: `perror` e `exit(127)` nel figlio, mai proseguire nel codice del padre."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "ridirezione.c",
+  "requiredCalls": [
+    "fork",
+    "open",
+    "dup2",
+    "execvp",
+    "waitpid"
+  ],
+  "repeat": 5,
+  "checkProcesses": true
+}

@@ -63,7 +63,7 @@ describe('catalogo', () => {
     const heads = [...ERRATA.matchAll(/^## (s\d\d-[a-z0-9-]+) — (.+?) § (.+)$/gm)];
     expect(heads.length).toBeGreaterThan(0);
     for (const h of heads) expect(ids.has(h[1]!), h[1]).toBe(true);
-    const sections = ERRATA.split(/^## /m).slice(1);
+    const sections = ERRATA.split(/^## /m).slice(1).filter((x) => /^s\d\d-/.test(x)); // le voci dei programmi (f/t/j) sono verificate in program.test.ts
     expect(heads.length, 'intestazione malformata (formato `## id — nota § sezione`)').toBe(sections.length);
     for (const s of sections) {
       expect(s, s.slice(0, 30)).toContain('- **Nelle note:**');

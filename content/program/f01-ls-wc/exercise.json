@@ -1,0 +1,32 @@
+{
+  "id": "f01-ls-wc",
+  "title": "ls | wc -l con due figli",
+  "chapter": 3,
+  "family": "fork-pipe",
+  "source": {
+    "note": "Sistemi Operativi/Laboratorio/Programmazione dei Processi in C.md",
+    "section": "8. Pipe e ridirezione; 11. Autoverifica, domanda 5"
+  },
+  "originalTrace": "Come si realizza `ls | wc -l` in C? Con una pipe, `dup2` per collegare l'output di `ls` all'ingresso di `wc` ed `exec` dei due comandi.",
+  "notes": [
+    "Il padre deve chiudere entrambe le estremità della pipe: se ne tiene aperta una, `wc` non vede mai EOF e il programma non termina.",
+    "Servono due `fork`: con `exec` di `wc` nel padre nessuno attende `ls` e il padre non esiste più per attendere nulla.",
+    "Dopo `dup2` si chiude l'estremità originale (`fd[1]` nel figlio di `ls`, `fd[0]` in quello di `wc`).",
+    "`ls` con stdout su una pipe stampa una voce per riga: per questo `wc -l` conta le voci."
+  ],
+  "errata": [
+    "Le note (§ 8) realizzano `ls | wc -l` facendo `exec` di `wc` nel processo padre dopo un solo `fork` (per `ls`): nessuno attende il figlio `ls`, che resta zombie o orfano (il padre è diventato `wc`), e `ls` senza argomento elenca la directory corrente invece di DIR. Qui i figli sono due (F1 esegue `ls DIR`, F2 esegue `wc -l`) e il padre li attende entrambi."
+  ],
+  "language": "c",
+  "fileName": "ls-wc.c",
+  "requiredCalls": [
+    "fork",
+    "pipe",
+    "dup2",
+    "execlp",
+    "waitpid"
+  ],
+  "repeat": 5,
+  "checkProcesses": true,
+  "fixture": "fixtures"
+}

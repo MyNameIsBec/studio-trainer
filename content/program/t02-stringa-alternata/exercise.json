@@ -1,0 +1,27 @@
+{
+  "id": "t02-stringa-alternata",
+  "title": "Stringa alternata cifre/lettere",
+  "chapter": 4,
+  "family": "pthread",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Thread in C e Java.md",
+    "section": "Esercizio 2 - Stringa alternata (C)"
+  },
+  "originalTrace": "Due thread generano una stringa di N caratteri; il thread A scrive cifre [0,9], il thread B lettere [a,z]; i valori devono comparire alternati (es. 15ad36gt78).",
+  "notes": [
+    "`pthread_cond_wait` va sempre in un `while`, mai in un `if`: la condizione va ricontrollata dopo ogni risveglio (anche spurio).",
+    "Dopo aver scritto si cambia turno e si fa `pthread_cond_broadcast` (con due soli thread anche `signal`): senza, l'altro thread resta in attesa.",
+    "Condizione di uscita: `idx >= N` va controllata sia nel `while` di attesa sia dopo, altrimenti un thread resta bloccato quando l'altro ha finito."
+  ],
+  "errata": [],
+  "language": "c",
+  "fileName": "alternata.c",
+  "requiredCalls": [
+    "pthread_create",
+    "pthread_join",
+    "pthread_mutex_lock",
+    "pthread_cond_wait"
+  ],
+  "repeat": 20,
+  "checkProcesses": false
+}

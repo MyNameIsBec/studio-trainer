@@ -1,0 +1,25 @@
+{
+  "id": "j03-determinante",
+  "title": "Determinante 3x3 con Sarrus (Java)",
+  "chapter": 4,
+  "family": "java-thread",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Thread in C e Java.md",
+    "section": "Esercizio 3 - Determinante 3×3 con Sarrus (Java)"
+  },
+  "originalTrace": "Calcolare il determinante di una matrice 3×3 con la regola di Sarrus usando due thread: uno somma i prodotti delle diagonali principali, l'altro quelli delle diagonali secondarie.",
+  "notes": [
+    "Regola di Sarrus: `aei + bfg + cdh - ceg - bdi - afh`.",
+    "I due thread scrivono variabili diverse; la sottrazione si fa nel main dopo i due `join()`."
+  ],
+  "errata": [],
+  "language": "java",
+  "fileName": "Determinante.java",
+  "mainClass": "Determinante",
+  "requiredCalls": [
+    "start",
+    "join"
+  ],
+  "repeat": 20,
+  "checkProcesses": false
+}

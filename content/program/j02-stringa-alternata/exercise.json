@@ -1,0 +1,26 @@
+{
+  "id": "j02-stringa-alternata",
+  "title": "Stringa alternata cifre/lettere (Java)",
+  "chapter": 4,
+  "family": "java-thread",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Thread in C e Java.md",
+    "section": "Esercizio 2 - Stringa alternata (Java)"
+  },
+  "originalTrace": "Due thread generano una stringa di N caratteri; il thread A scrive cifre [0,9], il thread B lettere [a,z]; i valori devono comparire alternati.",
+  "notes": [
+    "`wait()` e `notifyAll()` si chiamano solo dentro un blocco o metodo `synchronized` sullo stesso oggetto, altrimenti `IllegalMonitorStateException`.",
+    "`wait()` va in un `while` (non in un `if`) che ricontrolla la condizione dopo ogni risveglio.",
+    "Condizione di uscita `idx >= N` controllata dopo l'attesa, altrimenti un thread resta bloccato quando l'altro ha finito."
+  ],
+  "errata": [],
+  "language": "java",
+  "fileName": "StringaAlternata.java",
+  "mainClass": "StringaAlternata",
+  "requiredCalls": [
+    "wait",
+    "notifyAll"
+  ],
+  "repeat": 20,
+  "checkProcesses": false
+}
