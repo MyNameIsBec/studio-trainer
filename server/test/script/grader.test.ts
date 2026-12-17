@@ -1,0 +1,131 @@
+import { spawn, spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterAll, expect, test, vi } from 'vitest';
+import { createExecutor } from '../../src/runner/executor.ts';
+import { detectSandbox } from '../../src/runner/sandbox.ts';
+import { gradeScript, type ScriptCase, type ScriptExercise } from '../../src/script/grader.ts';
+
+const caps = await detectSandbox();
+const executor = createExecutor(caps);
+const exDir = join(import.meta.dirname, '../fixtures/scripts/t-eco');
+const ex = JSON.parse(readFileSync(join(exDir, 'exercise.json'), 'utf8')) as ScriptExercise;
+const solution = readFileSync(join(exDir, 'solution.sh'), 'utf8');
+// Marcatore unico per esecuzione (F3): pgrep -f non deve vedere processi altrui.
+const marker = `so-esterno-3002-${process.pid}`;
+afterAll(() => { spawnSync('pkill', ['-KILL', '-f', marker]); });
+
+function withCase(c: Partial<ScriptCase> & Pick<ScriptCase, 'expect'>): ScriptExercise {
+  return { ...ex, cases: [{ name: 'caso', args: [], fixture: 'base', ...c }] };
+}
+
+test('soluzione corretta passa, anche con CRLF', async () => {
+  const r = await gradeScript(ex, exDir, solution.replace(/\n/g, '\r\n'), executor);
+  expect(r.outcome).toBe('pass');
+  expect(r.kind).toBe('script');
+  expect(r.notices).toContain('Rimossi i caratteri di fine riga Windows (CRLF)');
+});
+
+test('BOM rimosso con avviso', async () => {
+  const r = await gradeScript(ex, exDir, `﻿${solution}`, executor);
+  expect(r.outcome).toBe('pass');
+  expect(r.notices).toContain('Rimosso il BOM UTF-8');
+});
+
+test('output sbagliato: controllo stdout con atteso/ottenuto', async () => {
+  const r = await gradeScript(ex, exDir, 'echo "righe: 99"; cp "$1" copia.txt', executor);
+  const c = r.checks.find((c) => c.name === 'ok: stdout')!;
+  expect(c).toMatchObject({ passed: false, expected: 'righe: 2', actual: 'righe: 99' });
+  expect(r.outcome).toBe('fail');
+});
+
+test('validazione: basta exit != 0 e un messaggio qualsiasi', async () => {
+  const r = await gradeScript(ex, exDir, '[ $# -eq 1 ] || { echo "manca il file" >&2; exit 7; }; echo "righe: $(wc -l < "$1")"; cp "$1" copia.txt', executor);
+  expect(r.outcome).toBe('pass');
+  expect(r.checks.map((c) => c.name)).toEqual([
+    'ok: codice d\'uscita', 'ok: stdout', 'ok: file copia.txt',
+    'validazione: codice d\'uscita', 'validazione: messaggio d\'errore',
+  ]);
+});
+
+test('validazione: exit 0 senza messaggio fallisce', async () => {
+  const r = await gradeScript(ex, exDir, 'cp a.txt copia.txt', executor);
+  expect(r.outcome).toBe('fail');
+  expect(r.checks.find((c) => c.name === 'validazione: codice d\'uscita')?.passed).toBe(false);
+  expect(r.checks.find((c) => c.name === 'validazione: messaggio d\'errore')?.passed).toBe(false);
+});
+
+test('file mancante: controllo file fallito', async () => {
+  const r = await gradeScript(ex, exDir, '[ $# -eq 1 ] || { echo m >&2; exit 1; }; echo "righe: 2"', executor);
+  expect(r.checks.find((c) => c.name === 'ok: file copia.txt')).toMatchObject({ passed: false });
+});
+
+test('output accentato confrontato correttamente', async () => {
+  const e = withCase({ expect: { exit: 0, stdout: 'perché è così' } });
+  expect((await gradeScript(e, exDir, 'echo "perché è così"', executor)).outcome).toBe('pass');
+  expect((await gradeScript(e, exDir, 'echo "perche e cosi"', executor)).outcome).toBe('fail');
+});
+
+test('ignoreOrder: righe in ordine diverso accettate', async () => {
+  const e = withCase({ expect: { exit: 0, stdout: 'a\nb\nc', ignoreOrder: true } });
+  expect((await gradeScript(e, exDir, 'printf "c\\na\\nb\\n"', executor)).outcome).toBe('pass');
+});
+
+test('loop infinito → controllo "tempo scaduto (5 s)"', async () => {
+  const r = await gradeScript(ex, exDir, 'while :; do :; done', executor);
+  expect(r.outcome).toBe('fail');
+  expect(r.checks.some((c) => c.name.endsWith('tempo scaduto (5 s)'))).toBe(true);
+});
+
+test('stdin passato allo script', async () => {
+  const e = withCase({ stdin: 'ciao\n', expect: { exit: 0, stdout: 'letto: ciao' } });
+  expect((await gradeScript(e, exDir, 'read x; echo "letto: $x"', executor)).outcome).toBe('pass');
+});
+
+// setup dei casi (esercizio di test costruito in memoria con un solo caso)
+test('setup.chmod imposta i permessi prima dello script', async () => {
+  const r = await gradeScript(withCase({ setup: { chmod: { 'a.txt': '614' } }, expect: { exit: 0, stdout: '614 a.txt' } }), exDir, 'stat -c "%a %n" a.txt', executor);
+  expect(r.outcome).toBe('pass');
+});
+
+test('setup.chmod rifiuta percorsi fuori da work/ e non-file', async () => {
+  const out = await gradeScript(withCase({ setup: { chmod: { '../script.sh': '777' } }, expect: { exit: 0 } }), exDir, 'true', executor);
+  expect(out.outcome).toBe('error');
+  const dir = await gradeScript(withCase({ setup: { chmod: { '.': '777' } }, expect: { exit: 0 } }), exDir, 'true', executor);
+  expect(dir.outcome).toBe('error');
+});
+
+test('fixture opzionale: work/ vuota', async () => {
+  const e = withCase({ expect: { exit: 0, stdout: '0' } });
+  delete (e.cases[0] as { fixture?: string }).fixture;
+  expect((await gradeScript(e, exDir, 'ls -A | wc -l', executor)).outcome).toBe('pass');
+});
+
+test.runIf(caps.bwrap)('setup.processes: ps vede solo i processi finti, {{pid:nome}} sostituito', async () => {
+  const r = await gradeScript(withCase({ setup: { processes: ['server1', 'backup3'] }, expect: { exit: 0, stdout: '{{pid:server1}}' } }), exDir, 'pgrep -x server1; ps -e -o comm= | grep -E "node|vitest" && exit 9 || true', executor);
+  expect(r.outcome).toBe('pass');
+});
+
+test.runIf(caps.bwrap)('kill nello script non tocca i processi reali', async () => {
+  const outside = spawn('bash', ['-c', `exec -a ${marker} sleep 3002`], { detached: true, stdio: 'ignore' });
+  try {
+    const r = await gradeScript(withCase({ setup: { processes: ['firefox'] }, expect: { exit: 0, processes: { gone: ['firefox'] } } }), exDir, `pkill sleep; pkill firefox; pkill -f ${marker}; true`, executor);
+    expect(r.checks.find((c) => c.name.endsWith(': processi'))?.passed).toBe(true);
+    expect(spawnSync('pgrep', ['-f', marker]).status).toBe(0);
+  } finally {
+    outside.kill('SIGKILL');
+  }
+});
+
+test.runIf(caps.bwrap)('expect.processes: running fallisce se il processo è stato ucciso', async () => {
+  const r = await gradeScript(withCase({ setup: { processes: ['firefox'] }, expect: { exit: 0, processes: { running: ['firefox'] } } }), exDir, 'pkill firefox; true', executor);
+  expect(r.checks.find((c) => c.name.endsWith(': processi'))?.passed).toBe(false);
+});
+
+test('senza bwrap i casi con processi non vengono eseguiti', async () => {
+  const noBwrap = { ...executor, caps: { ...executor.caps, bwrap: false }, exec: vi.fn() };
+  const r = await gradeScript(withCase({ setup: { processes: ['firefox'] }, expect: { exit: 0 } }), exDir, 'pkill firefox', noBwrap);
+  expect(r.outcome).toBe('error');
+  expect(noBwrap.exec).not.toHaveBeenCalled();
+  expect(r.checks[0]!.name).toBe('sandbox: namespace dei PID');
+});

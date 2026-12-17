@@ -4,6 +4,8 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import type { Config } from './config.ts';
 import { registerProgressRoutes } from './routes/progress.ts';
+import { registerExerciseRoutes } from './exercises/routes.ts';
+import type { CodeExerciseModule } from './exercises/types.ts';
 import type { Executor } from './runner/executor.ts';
 import type { ProgressStore } from './store/db.ts';
 
@@ -11,6 +13,7 @@ export interface AppDeps {
   config: Config;
   store: ProgressStore;
   executor?: Executor;
+  modules?: CodeExerciseModule[];
 }
 
 export function buildApp(deps: AppDeps): FastifyInstance {
@@ -20,6 +23,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   app.get('/api/health', async () => ({ ok: true }));
 
   registerProgressRoutes(app, { store });
+  registerExerciseRoutes(app, deps.modules ?? [], store);
 
   const indexHtml = path.join(config.webDist, 'index.html');
   if (fs.existsSync(indexHtml)) {

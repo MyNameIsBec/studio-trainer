@@ -1,0 +1,16 @@
+{
+  "id": "t-eco",
+  "title": "Conta righe e copia",
+  "chapter": 12,
+  "family": "file",
+  "source": { "note": "Sistemi Operativi/Teoria/12 - Linux Scripting.md", "section": "12.4" },
+  "originalTrace": "Scrivere uno script che stampa il numero di righe di un file e ne crea una copia.",
+  "notes": ["wc -l < file stampa solo il numero."],
+  "errata": [],
+  "cases": [
+    { "name": "ok", "args": ["a.txt"], "fixture": "base",
+      "expect": { "exit": 0, "stdout": "righe: 2", "files": { "copia.txt": "riga uno\nriga due" } } },
+    { "name": "validazione", "args": [], "fixture": "base",
+      "expect": { "exit": "nonzero", "message": true } }
+  ]
+}
