@@ -1,0 +1,7 @@
+2026-01-10 10:00:01 INFO avvio servizio
+2026-01-10 10:00:02 ERROR connessione rifiutata
+2026-01-10 10:00:03 WARN tentativo di nuova connessione
+2026-01-10 10:00:04 error timeout lettura
+2026-01-10 10:00:05 INFO connesso
+2026-01-10 10:00:06 ErRoR disco pieno
+2026-01-10 10:00:07 DEBUG chiusura

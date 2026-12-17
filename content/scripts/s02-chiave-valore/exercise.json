@@ -1,0 +1,51 @@
+{
+  "id": "s02-chiave-valore",
+  "title": "Coppie chiave=valore positive",
+  "chapter": 12,
+  "family": "bash",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Scripting.md",
+    "section": "Esercizio 2 — Coppie chiave=valore positive"
+  },
+  "originalTrace": "Leggere un file di configurazione con commenti (#), righe vuote e coppie chiave = valore; stampare solo le righe con valore strettamente positivo nel formato chiave:valore.",
+  "notes": [
+    "`-F '='` separa chiave e valore; `v + 0 > 0` forza il confronto numerico.",
+    "`gsub` toglie gli spazi iniziali e finali."
+  ],
+  "errata": [
+    "Con `-F '='` gli spazi attorno a chiave e valore restano: cioè `porta = 8080` stampa `porta : 8080` invece di `porta:8080`. Qui chiave e valore vengono ripuliti con gsub."
+  ],
+  "cases": [
+    {
+      "name": "coppie positive, commenti e valori scartati",
+      "args": [
+        "config.ini"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "stdout": "porta:8080\ntimeout:30\nindent:7\nrapporto:0.5"
+      }
+    },
+    {
+      "name": "argomenti errati (nessuno)",
+      "args": [],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "file inesistente",
+      "args": [
+        "manca.ini"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

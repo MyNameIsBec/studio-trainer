@@ -1,0 +1,5 @@
+uva 4.5
+arancia 3
+mela 1.2
+kiwi 2.75
+pera 0.9

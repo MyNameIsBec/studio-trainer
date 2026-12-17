@@ -1,0 +1,98 @@
+{
+  "id": "s23-pid-processi",
+  "title": "PID dei processi per nome",
+  "chapter": 12,
+  "family": "bash",
+  "exam": "Compito completo 26/06/2025",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Compito completo - 26/06/2025 — Quesito 3 - Script bash (PID dei processi per nome)"
+  },
+  "originalTrace": "Si scriva uno script bash che stampi il PID di tutti i processi il cui nome inizi con la lettera specificata in input e termini con un numero. N.B. Si implementino i controlli appropriati per la verifica dell'input.",
+  "notes": [
+    "`ps -e -o pid=,comm=` stampa PID e nome senza intestazione.",
+    "`index($2, l) == 1` verifica che il nome inizi con la lettera senza interpretarla come regex."
+  ],
+  "errata": [],
+  "cases": [
+    {
+      "name": "lettera s: server1 e server22",
+      "args": [
+        "s"
+      ],
+      "setup": {
+        "processes": [
+          "server1",
+          "server22",
+          "sx",
+          "s3cret",
+          "backup3"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "stdout": "{{pid:server1}}\n{{pid:server22}}",
+        "ignoreOrder": true
+      }
+    },
+    {
+      "name": "lettera b: solo backup3",
+      "args": [
+        "b"
+      ],
+      "setup": {
+        "processes": [
+          "server1",
+          "server22",
+          "sx",
+          "s3cret",
+          "backup3"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "stdout": "{{pid:backup3}}",
+        "ignoreOrder": true
+      }
+    },
+    {
+      "name": "argomenti errati (nessuno)",
+      "args": [],
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "argomenti errati (due)",
+      "args": [
+        "s",
+        "b"
+      ],
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "non è una sola lettera (due caratteri)",
+      "args": [
+        "se"
+      ],
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "non è una lettera (cifra)",
+      "args": [
+        "7"
+      ],
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

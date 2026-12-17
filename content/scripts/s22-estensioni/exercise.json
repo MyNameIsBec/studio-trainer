@@ -1,0 +1,74 @@
+{
+  "id": "s22-estensioni",
+  "title": "Conteggio dei file per estensione",
+  "chapter": 12,
+  "family": "bash",
+  "exam": "Terzo appello 2026",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Terzo appello 2026 — Quesito 3 - Script bash (conteggio per estensione)"
+  },
+  "originalTrace": "Si scriva uno script bash che dato in input una cartella e due estensioni: trovi solo i file con quelle estensioni; salvi il risultato come estensione : occorrenze in un file ppo.csv.",
+  "notes": [
+    "`find DIR -type f -name \"*.$ext\" | wc -l` conta ricorsivamente i file regolari.",
+    "Le virgolette attorno al pattern evitano che la shell lo espanda prima di find."
+  ],
+  "errata": [],
+  "cases": [
+    {
+      "name": "due estensioni presenti, ricorsivo",
+      "args": [
+        "proj",
+        "txt",
+        "log"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "files": {
+          "ppo.csv": "txt : 3\nlog : 2"
+        }
+      }
+    },
+    {
+      "name": "estensione senza file: 0",
+      "args": [
+        "proj",
+        "log",
+        "md"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "files": {
+          "ppo.csv": "log : 2\nmd : 0"
+        }
+      }
+    },
+    {
+      "name": "argomenti errati (due)",
+      "args": [
+        "proj",
+        "txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "non è una directory",
+      "args": [
+        "proj/a.txt",
+        "txt",
+        "log"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

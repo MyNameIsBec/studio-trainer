@@ -1,0 +1,83 @@
+# Errata: discrepanze rispetto alle note del vault
+
+Correzioni apportate agli esercizi rispetto a come compaiono nelle note. Ogni voce indica cosa dicono le note, cosa fa il contenuto di `content/` e perché.
+
+## s01-conteggio-match — Esercizi - Scripting § Esercizio 1
+- **Nelle note:** `echo "$file: $count match(es)" >> results.txt` senza azzerare il file: a ogni esecuzione i risultati si accumulano; nulla viene stampato su stdout.
+- **Corretto in content/:** `: > results.txt` prima del ciclo e `tee -a`: le righe vanno su stdout e in `results.txt`, sovrascritto a ogni esecuzione.
+- **Motivo:** La traccia chiede di stampare e salvare; un file che cresce a ogni lancio dà risultati sbagliati dalla seconda esecuzione.
+
+## s02-chiave-valore — Esercizi - Scripting § Esercizio 2
+- **Nelle note:** `awk -F '=' '... { print $1 ":" $2 }'`: gli spazi attorno a `=` restano, quindi `porta = 8080` stampa `porta : 8080`.
+- **Corretto in content/:** Chiave e valore vengono ripuliti con `gsub(/^[ \t]+|[ \t]+$/, "", ...)` prima di stampare `chiave:valore`.
+- **Motivo:** Il formato richiesto è `chiave:valore` senza spazi.
+
+## s03-righe-error — Esercizi - Scripting § Esercizio 3
+- **Nelle note:** `END { print "Totale righe ERROR:", count }`: se nessuna riga contiene ERROR la variabile `count` non è mai assegnata e il totale esce vuoto (`Totale righe ERROR: `).
+- **Corretto in content/:** `END { print "Totale righe ERROR:", count + 0 }`, quindi `Totale righe ERROR: 0`.
+- **Motivo:** Una variabile awk non inizializzata è la stringa vuota quando viene stampata.
+
+## s04-file-grandi — Esercizi - Scripting § Esercizio 4
+- **Nelle note:** `ls -l "$1" | awk -v t="$2" '$5 > t { print $9 ": " $5 }'`: include anche le directory (la loro dimensione, di solito 4096, supera quasi ogni soglia) e legge il nome da `$9`.
+- **Corretto in content/:** Si scorrono i file di `DIR/*` con `[ -f ]` e la dimensione si legge con `stat -c %s`; entrano solo i file regolari.
+- **Motivo:** La traccia parla di file; una directory con `size` 4096 non è un file grande.
+
+## s07-account-shell — Esercizi - grep e awk § A1. Nomi di tutti gli account utente
+- **Nelle note:** `grep -E "bin/(ba|z)?sh" /etc/passwd`: la regex non è ancorata al campo della shell e seleziona qualunque riga che contenga `bin/sh`, `bin/bash` o `bin/zsh` in un punto qualsiasi (home `/srv/bin/shared`, shell `/usr/bin/shred`).
+- **Corretto in content/:** `awk -F ':' '$7 ~ /bin\/(ba|z)?sh$/ { print $1 }'`: si guarda solo il 7° campo e ci si ancora alla fine.
+- **Motivo:** Un account con la home in un percorso che contiene `bin/sh` verrebbe elencato pur avendo shell `nologin`.
+
+## s09-numeri — Esercizi - grep e awk § A10–A12. Numeri
+- **Nelle note:** La regex per i numeri minori di 10 accetta qualunque negativo (`^-[0-9]+$`), quella per i minori di 255 scarta i negativi: il trattamento dei negativi è incoerente tra le due.
+- **Corretto in content/:** Il comportamento delle note è mantenuto (negativi in `lt10`, non considerati in `lt255` e `gt35`) e dichiarato esplicitamente nella traccia.
+- **Motivo:** Cambiare le regex avrebbe snaturato l'esercizio; è però un'ambiguità che la traccia deve dichiarare per essere verificabile.
+
+## s10-ip-validi — Esercizi - grep e awk § A13. Indirizzi IP validi
+- **Nelle note:** `0?1?[0-9]{1,2}` come alternativa per gli ottetti 0-199: accetta zeri iniziali superflui, ad esempio `0199.1.1.1` (0 + 1 + 99).
+- **Corretto in content/:** Gli ottetti 0-199 sono `1[0-9]{2}|[1-9]?[0-9]`: nessuno zero iniziale superfluo, quindi `0199.1.1.1` è rifiutato.
+- **Motivo:** `0199` non è un ottetto valido di un indirizzo IPv4.
+
+## s12-filtro-log — Esercizi - grep e awk § B2. Filtraggio dei log
+- **Nelle note:** `END { print "Totale righe segnalate:", count }`: senza righe segnalate `count` è vuota e il totale esce vuoto.
+- **Corretto in content/:** `count + 0`, quindi `Totale righe segnalate: 0`.
+- **Motivo:** Una variabile awk non inizializzata è la stringa vuota quando viene stampata.
+
+## s13-inventario — Esercizi - grep e awk § B3. Riformattazione CSV
+- **Nelle note:** Con `OFS = " | "`, `print "Totale:", grand` stampa `Totale: | X`.
+- **Corretto in content/:** `print "Totale: " grand` (concatenazione): `Totale: X`.
+- **Motivo:** La virgola in `print` inserisce `OFS` anche nella riga finale, dove non è voluto.
+
+## s14-buste-paga — Esercizi - grep e awk § B4. Buste paga
+- **Nelle note:** Con `OFS = "\t"` le righe `print "\nTotale buste paga:", total` e `print "Totale Engineering:", eng_total` mettono un TAB tra testo e numero.
+- **Corretto in content/:** Si concatena (`print "Totale buste paga: " total + 0`): uno spazio, come nel formato richiesto.
+- **Motivo:** Il formato dei totali è `Totale ...: X`, con uno spazio.
+
+## s14-buste-paga — Esercizi - grep e awk § B4. Buste paga
+- **Nelle note:** Il file termina con `;` e un a-capo: awk legge un ultimo record composto solo dal newline, che viene stampato come riga `<TAB><TAB>0` prima dei totali.
+- **Corretto in content/:** `NF < 8 { next }` scarta i record con meno di 8 campi; i totali usano `+ 0` per stampare 0 se non ci sono record.
+- **Motivo:** Non esiste un dipendente "vuoto": la riga spuria sporca l'output.
+
+## s18-riordina-persone — Teoria 12 - Linux Scripting § 12.6 AWK — Riordinare i campi di persone.csv
+- **Nelle note:** `awk -F , 'BEGIN {OFS=","} 1 {print $2 " " $1, $3}' persone.csv`: con `-F ,` ogni campo conserva lo spazio che segue la virgola, quindi il comando stampa ` Rossi Mario, mario.rossi@unipa.it`; l'output mostrato nelle note non ha lo spazio iniziale.
+- **Corretto in content/:** `awk -F ' *, *' 'BEGIN { OFS = "," } { print $2 " " $1, $3 }'`: il separatore assorbe gli spazi, l'output è `Rossi Mario,mario.rossi@unipa.it`.
+- **Motivo:** Il formato richiesto è `Cognome Nome,email` senza spazi iniziali.
+
+## s19-totale-byte — Teoria 12 - Linux Scripting § 12.6 AWK — Totale dei byte dei file (escluse le cartelle)
+- **Nelle note:** `awk '/./ {if (NR==5) { print $0 } ; if ($1 !~ /^d/) {sum+=$5}} END {print "Total used memory " sum}'` stampa anche la quinta riga dell'input, a scopo dimostrativo.
+- **Corretto in content/:** la stampa della quinta riga è omessa: l'output è solo la riga `Total used memory N` (e `sum + 0`, così un elenco senza nulla da sommare stampa 0).
+- **Motivo:** la traccia chiede soltanto il totale; la riga extra non fa parte del risultato.
+
+## s20-media-colonna — Esami Passati § Prova finale A - 11/06/2026, Quesito 2 (soluzione dello studente esame.sh)
+- **Nelle note:** Il messaggio per la colonna inesistente usa `$MAX_COLONNE`, variabile mai definita (quella calcolata è `$MAX_COLS`): stampa "Il file ha al massimo  colonne".
+- **Corretto in content/:** `$MAX_COLS`.
+- **Motivo:** Variabile sbagliata: il messaggio mostrava un numero vuoto.
+
+## s20-media-colonna — Esami Passati § Prova finale A - 11/06/2026, Quesito 2 (nome del file di output)
+- **Nelle note:** La soluzione scrive `report.csv`, nome presente nella trascrizione in testo della traccia; il foglio stampato richiede `report.txt` (la nota stessa segnala la discrepanza).
+- **Corretto in content/:** `report.txt`, anche nei messaggi.
+- **Motivo:** Il foglio stampato è la fonte più attendibile del testo dell'esame.
+
+## s24-termina-programma — Esami Passati § Compito completo - 10/07/2023, Quesito 2 - Script (termina un programma)
+- **Nelle note:** L'impostazione suggerisce `pgrep -xi "$1"` (nome confrontato senza distinguere maiuscole, così `./termina Firefox` trova `firefox`) e uscita con codice 1 se il programma non è in esecuzione.
+- **Corretto in content/:** Nome confrontato esattamente (`pgrep -x`, case sensitive) e codice d'uscita 0 in entrambi i casi (`NOME terminato` / `NOME non in esecuzione`).
+- **Motivo:** Scelta interpretativa dichiarata in `trace.md`: rende il risultato verificabile in modo deterministico e distingue `firefox` da `firefox-bin`.

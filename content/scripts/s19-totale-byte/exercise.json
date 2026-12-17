@@ -1,0 +1,62 @@
+{
+  "id": "s19-totale-byte",
+  "title": "Totale dei byte dei file",
+  "chapter": 12,
+  "family": "awk",
+  "source": {
+    "note": "Sistemi Operativi/Teoria/12 - Linux Scripting.md",
+    "section": "12.6 AWK — Totale dei byte dei file (escluse le cartelle)"
+  },
+  "originalTrace": "Totale dei byte dei file della directory corrente senza contare le cartelle: ls -l | awk '/./ {if (NR==5) { print $0 } ; if ($1 !~ /^d/) {sum+=$5}} END {print \"Total used memory \" sum}'",
+  "notes": [
+    "`$1 !~ /^d/`: il primo campo non inizia con `d`, quindi non è una directory.",
+    "Qui la parte `NR==5 { print $0 }` delle note (solo dimostrativa) è omessa."
+  ],
+  "errata": [
+    "Il comando delle note stampa anche la quinta riga dell'input (`if (NR==5) { print $0 }`), pensata solo come dimostrazione: qui è omessa e l'output è la sola riga del totale."
+  ],
+  "cases": [
+    {
+      "name": "file, link e cartelle",
+      "args": [
+        "ls_l.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "stdout": "Total used memory 483"
+      }
+    },
+    {
+      "name": "solo cartelle: totale 0",
+      "args": [
+        "ls_l.txt"
+      ],
+      "fixture": "soloCartelle",
+      "expect": {
+        "exit": 0,
+        "stdout": "Total used memory 0"
+      }
+    },
+    {
+      "name": "argomenti errati (nessuno)",
+      "args": [],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "file inesistente",
+      "args": [
+        "manca.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

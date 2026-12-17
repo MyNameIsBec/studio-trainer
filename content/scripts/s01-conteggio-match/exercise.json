@@ -1,0 +1,74 @@
+{
+  "id": "s01-conteggio-match",
+  "title": "Conteggio dei match nei file .txt",
+  "chapter": 12,
+  "family": "bash",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Scripting.md",
+    "section": "Esercizio 1 — Conteggio match nei file .txt"
+  },
+  "originalTrace": "Prendere un pattern e una directory; validare gli argomenti e l'esistenza della directory; per ogni .txt contare le righe che corrispondono al pattern; stampare solo i file con conteggio > 0 nel formato filename: N match(es); salvare in results.txt.",
+  "notes": [
+    "`grep -c` conta le righe, non le occorrenze.",
+    "`-f` esclude le directory il cui nome finisce in .txt.",
+    "`tee -a` scrive su stdout e aggiunge a results.txt dopo averlo azzerato con `: >`."
+  ],
+  "errata": [
+    "Le note scrivono in results.txt con `>>`: eseguendo lo script due volte i risultati si accumulano. Qui results.txt viene azzerato a ogni esecuzione; inoltre le righe vanno anche su stdout."
+  ],
+  "cases": [
+    {
+      "name": "pattern presente in più file",
+      "args": [
+        "ciao",
+        "docs"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "stdout": "docs/a.txt: 2 match(es)\ndocs/c.txt: 3 match(es)",
+        "files": {
+          "results.txt": "docs/a.txt: 2 match(es)\ndocs/c.txt: 3 match(es)"
+        }
+      }
+    },
+    {
+      "name": "nessun match: results.txt vuoto",
+      "args": [
+        "zzz",
+        "docs"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "stdout": "",
+        "files": {
+          "results.txt": ""
+        }
+      }
+    },
+    {
+      "name": "argomenti errati (uno solo)",
+      "args": [
+        "ciao"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "directory inesistente",
+      "args": [
+        "ciao",
+        "nonesiste"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

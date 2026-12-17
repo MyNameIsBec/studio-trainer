@@ -1,0 +1,52 @@
+{
+  "id": "s14-buste-paga",
+  "title": "Buste paga",
+  "chapter": 12,
+  "family": "awk",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - grep e awk.md",
+    "section": "B4. Buste paga"
+  },
+  "originalTrace": "File payroll.dat con record separati da ; e campi da :. Per ogni record stampare nome, dept e lordo (straordinari a 1,5), poi il totale delle buste paga e il totale Engineering.",
+  "notes": [
+    "`RS = \";\"` cambia il separatore dei record; `FS = \":\"` quello dei campi.",
+    "`print \"\\nTotale...\"` stampa una riga vuota prima del totale."
+  ],
+  "errata": [
+    "Con `OFS = \"\\t\"` le righe `print \"Totale buste paga:\", total` escono con un TAB tra il testo e il numero. Qui si concatena (`print \"Totale buste paga: \" total`) e si ottiene uno spazio, come nel formato richiesto.",
+    "Poiché il file termina con `;` e un a-capo, awk legge un ultimo record composto solo dal newline: le note lo stampano come riga `<TAB><TAB>0` prima dei totali. Qui i record con meno di 8 campi vengono scartati (`NF < 8 { next }`)."
+  ],
+  "cases": [
+    {
+      "name": "quattro dipendenti, straordinari e totali",
+      "args": [
+        "payroll.dat"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "stdout": "Mario\tEngineering\t1000\nLuca\tSales\t950\nAnna\tEngineering\t1290\nPaolo\tSupport\t647.5\n\nTotale buste paga: 3887.5\nTotale Engineering: 2290"
+      }
+    },
+    {
+      "name": "argomenti errati (nessuno)",
+      "args": [],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "file inesistente",
+      "args": [
+        "manca.dat"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

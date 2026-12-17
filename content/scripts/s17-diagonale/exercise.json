@@ -1,0 +1,63 @@
+{
+  "id": "s17-diagonale",
+  "title": "Diagonale di una matrice",
+  "chapter": 12,
+  "family": "awk",
+  "source": {
+    "note": "Sistemi Operativi/Teoria/12 - Linux Scripting.md",
+    "section": "12.6 AWK — Esempio con la matrice"
+  },
+  "originalTrace": "Matrice in matrix.txt (1 2 3 / 4 5 6 / 7 8 9): awk 'BEGIN {i=1} 1 {print $i ; i++}' matrix.txt stampa la diagonale 1, 5, 9.",
+  "notes": [
+    "Il pattern `1` è sempre vero: l'azione vale per ogni riga.",
+    "`$i` è il campo di numero `i`; `i++` lo incrementa a ogni riga."
+  ],
+  "errata": [],
+  "cases": [
+    {
+      "name": "matrice 4x4",
+      "args": [
+        "matrix.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "stdout": "11\n22\n33\n44"
+      }
+    },
+    {
+      "name": "matrice 3x3 delle note",
+      "args": [
+        "matrix.txt"
+      ],
+      "fixture": "piccola",
+      "expect": {
+        "exit": 0,
+        "stdout": "1\n5\n9"
+      }
+    },
+    {
+      "name": "argomenti errati (due)",
+      "args": [
+        "a",
+        "b"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "file inesistente",
+      "args": [
+        "manca.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "id": "s04-file-grandi",
+  "title": "File più grandi di una soglia",
+  "chapter": 12,
+  "family": "bash",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Scripting.md",
+    "section": "Esercizio 4 — File più grandi di una soglia"
+  },
+  "originalTrace": "Dati una directory e una dimensione in byte, stampare i file che superano la soglia nel formato filename: size, salvando in large_files.txt.",
+  "notes": [
+    "`stat -c %s` dà la dimensione in byte; `[ -f ]` esclude le directory.",
+    "La regex `^[0-9]+$` accetta solo cifre."
+  ],
+  "errata": [
+    "`ls -l | awk '$5 > t'` include anche le directory (la loro dimensione, di solito 4096, supera quasi ogni soglia) e il nome viene letto da `$9`. Qui si scorrono i file regolari con `stat`."
+  ],
+  "cases": [
+    {
+      "name": "soglia 100: solo i file regolari più grandi",
+      "args": [
+        "dati",
+        "100"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "files": {
+          "large_files.txt": "enorme.bin: 2000\ngrande.txt: 500"
+        }
+      }
+    },
+    {
+      "name": "soglia 0: tutti i file regolari",
+      "args": [
+        "dati",
+        "0"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "files": {
+          "large_files.txt": "enorme.bin: 2000\ngrande.txt: 500\nmedio.txt: 100\npiccolo.txt: 10"
+        }
+      }
+    },
+    {
+      "name": "soglia alta: file vuoto",
+      "args": [
+        "dati",
+        "5000"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "files": {
+          "large_files.txt": ""
+        }
+      }
+    },
+    {
+      "name": "argomenti errati (uno solo)",
+      "args": [
+        "dati"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "non è una directory",
+      "args": [
+        "dati/medio.txt",
+        "10"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "soglia non numerica",
+      "args": [
+        "dati",
+        "abc"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "soglia negativa",
+      "args": [
+        "dati",
+        "-5"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

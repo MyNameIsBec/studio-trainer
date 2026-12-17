@@ -1,0 +1,7 @@
+total 40
+-rw-r--r-- 1 501 dialout  120 May 20 10:58 a.txt
+drwxr-xr-x 2 501 dialout 4096 May 20 10:58 docs
+-rwxr-xr-x 1 501 dialout  300 May 20 10:58 run.sh
+lrwxrwxrwx 1 501 dialout    5 May 20 10:58 ultimo -> a.txt
+drwxr-xr-x 2 501 dialout 4096 May 20 10:58 build
+-rw-r--r-- 1 501 dialout   58 May 20 10:58 file3.txt

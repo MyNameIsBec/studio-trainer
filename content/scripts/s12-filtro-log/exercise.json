@@ -1,0 +1,65 @@
+{
+  "id": "s12-filtro-log",
+  "title": "Filtraggio di un log di accessi",
+  "chapter": 12,
+  "family": "awk",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - grep e awk.md",
+    "section": "B2. Filtraggio dei log"
+  },
+  "originalTrace": "File access.log (IP METODO PATH STATO): stampare le righe POST con stato 401, per le righe 403 la riga BLOCKED: IP tried PATH, e il totale delle righe segnalate.",
+  "notes": [
+    "Due regole `condizione { azione }` indipendenti; `count++` conta in entrambe.",
+    "`print` con virgola usa `OFS` (spazio) tra i campi."
+  ],
+  "errata": [
+    "Se nessuna riga viene segnalata `count` non è mai assegnata e le note stampano `Totale righe segnalate: ` con il numero vuoto. Qui si stampa `count + 0`, cioè 0."
+  ],
+  "cases": [
+    {
+      "name": "righe 401 POST e 403 segnalate",
+      "args": [
+        "access.log"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "stdout": "10.0.0.2 POST /login 401\nBLOCKED: 10.0.0.3 tried /admin\nBLOCKED: 10.0.0.2 tried /login\n10.0.0.6 POST /api 401\nTotale righe segnalate: 4"
+      }
+    },
+    {
+      "name": "nessuna riga segnalata: totale 0",
+      "args": [
+        "access.log"
+      ],
+      "fixture": "pulito",
+      "expect": {
+        "exit": 0,
+        "stdout": "Totale righe segnalate: 0"
+      }
+    },
+    {
+      "name": "argomenti errati (due)",
+      "args": [
+        "a.log",
+        "b.log"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "file inesistente",
+      "args": [
+        "manca.log"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

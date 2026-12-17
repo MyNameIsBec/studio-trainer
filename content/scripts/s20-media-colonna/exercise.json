@@ -1,0 +1,149 @@
+{
+  "id": "s20-media-colonna",
+  "title": "Media di una colonna di un CSV",
+  "chapter": 12,
+  "family": "bash",
+  "exam": "Prova finale 11/06/2026",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Prova finale A - 11/06/2026 — Quesito 2 - Script bash"
+  },
+  "originalTrace": "Si scriva uno script bash che dato in input un file di testo file.csv ed un intero C: calcoli la media dei valori della colonna C del file passato come argomento; salvi tale valore in un file di output denominato report.txt. N.B. Si implementino i controlli appropriati per la verifica dell'input.",
+  "notes": [
+    "La soluzione è quella dello studente (Soluzioni/esame.sh) con le due correzioni in errata.",
+    "`NR>1` presuppone l'intestazione, che la traccia originale non menziona: qui è una scelta dichiarata.",
+    "Limiti noti della soluzione, fuori dai casi verificati: valori non numerici o vuoti sono sommati come 0 e contati nel denominatore; i campi tra virgolette non sono gestiti; con un CSV di sole intestazioni stampa `0` invece di `%.2f`."
+  ],
+  "errata": [
+    "Nel messaggio d'errore per la colonna inesistente la soluzione dello studente usava `$MAX_COLONNE`, variabile mai definita (quella calcolata è `$MAX_COLS`): il messaggio mostrava un numero vuoto. Corretto in `$MAX_COLS`.",
+    "La soluzione dello studente scriveva `report.csv` (nome della trascrizione in testo della traccia); il foglio stampato richiede `report.txt`. Corretto in `report.txt`, anche nei messaggi."
+  ],
+  "cases": [
+    {
+      "name": "media della colonna 3 (negativi e decimali)",
+      "args": [
+        "file.csv",
+        "3"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "files": {
+          "report.txt": "8.69"
+        }
+      }
+    },
+    {
+      "name": "media della colonna 4 (decimali negativi)",
+      "args": [
+        "file.csv",
+        "4"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "files": {
+          "report.txt": "3.50"
+        }
+      }
+    },
+    {
+      "name": "media dell'ultima colonna",
+      "args": [
+        "file.csv",
+        "5"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "files": {
+          "report.txt": "30.00"
+        }
+      }
+    },
+    {
+      "name": "argomenti errati (uno solo)",
+      "args": [
+        "file.csv"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "argomenti errati (tre)",
+      "args": [
+        "file.csv",
+        "2",
+        "x"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "file inesistente",
+      "args": [
+        "manca.csv",
+        "2"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "C non numerico",
+      "args": [
+        "file.csv",
+        "abc"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "C uguale a zero",
+      "args": [
+        "file.csv",
+        "0"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "C negativo",
+      "args": [
+        "file.csv",
+        "-2"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "C maggiore del numero di colonne",
+      "args": [
+        "file.csv",
+        "6"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

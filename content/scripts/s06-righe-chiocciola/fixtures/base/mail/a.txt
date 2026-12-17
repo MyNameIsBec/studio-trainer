@@ -1,0 +1,5 @@
+Elenco contatti
+mario@example.com
+nessun contatto qui
+lista di test
+due@a.it e tre@b.it

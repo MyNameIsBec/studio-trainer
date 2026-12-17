@@ -1,0 +1,91 @@
+{
+  "id": "s09-numeri",
+  "title": "Numeri minori o maggiori di una soglia",
+  "chapter": 12,
+  "family": "grep",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - grep e awk.md",
+    "section": "A10–A12. Numeri"
+  },
+  "originalTrace": "Solo numeri < 10; solo numeri > 35; solo numeri < 255 (con grep -E, ragionando sulle cifre).",
+  "notes": [
+    "Si divide l'intervallo in casi per numero di cifre: `{1,2}` cifre fino a 199, poi `2[0-4][0-9]`, poi `25[0-4]`.",
+    "`^[0]*` ammette zeri iniziali."
+  ],
+  "errata": [
+    "La regex per `< 10` accetta i negativi (`^-[0-9]+$`) mentre quella per `< 255` li scarta: le note sono incoerenti. Qui si mantiene il comportamento delle note (negativi in `lt10`, esclusi in `lt255`) e lo si dichiara nella traccia."
+  ],
+  "cases": [
+    {
+      "name": "lt10",
+      "args": [
+        "lt10",
+        "numeri.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "stdout": "0\n7\n007\n-3"
+      }
+    },
+    {
+      "name": "gt35",
+      "args": [
+        "gt35",
+        "numeri.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "stdout": "36\n099\n100\n254\n255\n256\n1000"
+      }
+    },
+    {
+      "name": "lt255",
+      "args": [
+        "lt255",
+        "numeri.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "stdout": "0\n7\n007\n10\n35\n36\n099\n100\n254"
+      }
+    },
+    {
+      "name": "argomenti errati (uno solo)",
+      "args": [
+        "lt10"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "modo sconosciuto",
+      "args": [
+        "eq5",
+        "numeri.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "file inesistente",
+      "args": [
+        "lt10",
+        "manca.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

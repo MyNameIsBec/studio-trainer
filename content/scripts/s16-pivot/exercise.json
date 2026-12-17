@@ -1,0 +1,49 @@
+{
+  "id": "s16-pivot",
+  "title": "Tabella pivot",
+  "chapter": 12,
+  "family": "awk",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - grep e awk.md",
+    "section": "B6. Tabella pivot"
+  },
+  "originalTrace": "File sensors2.txt: raggruppare le righe per chiave e stampare chiave v1,v2,... per ogni chiave, in ordine sort.",
+  "notes": [
+    "Dopo `sort` le righe con la stessa chiave sono adiacenti: basta ricordare la chiave corrente.",
+    "Nell'`END` va stampato l'ultimo gruppo, che nel ciclo non è stato ancora stampato."
+  ],
+  "errata": [],
+  "cases": [
+    {
+      "name": "tre chiavi in ordine di sort",
+      "args": [
+        "sensors2.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "stdout": "pres 1013\ntemp 21,22,23\numid 55,54"
+      }
+    },
+    {
+      "name": "argomenti errati (nessuno)",
+      "args": [],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "file inesistente",
+      "args": [
+        "manca.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

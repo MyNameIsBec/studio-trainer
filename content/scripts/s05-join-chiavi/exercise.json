@@ -1,0 +1,67 @@
+{
+  "id": "s05-join-chiavi",
+  "title": "Join tra due file chiave-valore",
+  "chapter": 12,
+  "family": "bash",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Scripting.md",
+    "section": "Esercizio 5 — Join tra due file chiave-valore"
+  },
+  "originalTrace": "Dati due file con coppie chiave valore, per ogni chiave del primo file stampare chiave e valore corrispondente nel secondo, se esiste.",
+  "notes": [
+    "`NR == FNR` è vero solo durante la lettura del primo file passato ad awk: serve a caricare una tabella.",
+    "Le note usano un ciclo for con un awk per chiave; l'array associativo fa la stessa cosa in un solo passaggio."
+  ],
+  "errata": [],
+  "cases": [
+    {
+      "name": "chiavi comuni nell'ordine del primo file",
+      "args": [
+        "chiavi.txt",
+        "prezzi.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "stdout": "mela 1.2\npera 0.9\nkiwi 2.75\nuva 4.5"
+      }
+    },
+    {
+      "name": "argomenti errati (tre)",
+      "args": [
+        "a",
+        "b",
+        "c"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "primo file inesistente",
+      "args": [
+        "manca.txt",
+        "prezzi.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "secondo file inesistente",
+      "args": [
+        "chiavi.txt",
+        "manca.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "id": "s24-termina-programma",
+  "title": "Termina un programma",
+  "chapter": 12,
+  "family": "bash",
+  "exam": "Compito completo 10/07/2023",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Compito completo - 10/07/2023 — Quesito 2 - Script (termina un programma)"
+  },
+  "originalTrace": "Realizzare uno script che dato in ingresso il nome di un programma, verifichi che questo sia attualmente in esecuzione ed eventualmente ne provochi la terminazione. Esempio: ./termina Firefox.",
+  "notes": [
+    "`pgrep -x` confronta il nome per intero: `pkill firefox` senza `-x` terminerebbe anche `firefox-bin`.",
+    "Evitare `pgrep -f` e `ps | grep`: trovano anche lo script stesso o il processo `grep`.",
+    "`kill` invia SIGTERM (terminazione gentile)."
+  ],
+  "errata": [
+    "Le note suggeriscono `pgrep -xi` (nome confrontato senza distinzione di maiuscole, così `./termina Firefox` trova `firefox`) e uscita con codice 1 quando il programma non è in esecuzione. Qui il nome è confrontato esattamente (case sensitive) e il codice d'uscita è 0 in entrambi i casi: l'esito si legge dal messaggio. È una scelta interpretativa dichiarata nella traccia."
+  ],
+  "cases": [
+    {
+      "name": "termina tutte le istanze, firefox-bin resta",
+      "args": [
+        "firefox"
+      ],
+      "setup": {
+        "processes": [
+          "firefox",
+          "firefox",
+          "firefox-bin"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "stdout": "firefox terminato",
+        "processes": {
+          "gone": [
+            "firefox"
+          ],
+          "running": [
+            "firefox-bin"
+          ]
+        }
+      }
+    },
+    {
+      "name": "programma non in esecuzione",
+      "args": [
+        "firefox"
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "firefox non in esecuzione"
+      }
+    },
+    {
+      "name": "firefox-bin non è firefox: non in esecuzione",
+      "args": [
+        "firefox"
+      ],
+      "setup": {
+        "processes": [
+          "firefox-bin"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "stdout": "firefox non in esecuzione",
+        "processes": {
+          "running": [
+            "firefox-bin"
+          ]
+        }
+      }
+    },
+    {
+      "name": "nome parziale: fire non corrisponde a firefox",
+      "args": [
+        "fire"
+      ],
+      "setup": {
+        "processes": [
+          "firefox"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "stdout": "fire non in esecuzione",
+        "processes": {
+          "running": [
+            "firefox"
+          ]
+        }
+      }
+    },
+    {
+      "name": "argomenti errati (nessuno)",
+      "args": [],
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "argomenti errati (due)",
+      "args": [
+        "firefox",
+        "chrome"
+      ],
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

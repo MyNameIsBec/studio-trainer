@@ -1,0 +1,7 @@
+10.0.0.1 GET /index.html 200
+10.0.0.2 POST /login 401
+10.0.0.3 GET /admin 403
+10.0.0.2 POST /login 403
+10.0.0.4 GET /login 401
+10.0.0.5 POST /form 200
+10.0.0.6 POST /api 401

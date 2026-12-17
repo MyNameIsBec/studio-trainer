@@ -1,0 +1,68 @@
+{
+  "id": "s03-righe-error",
+  "title": "Conteggio delle righe ERROR",
+  "chapter": 12,
+  "family": "bash",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Scripting.md",
+    "section": "Esercizio 3 — Conteggio righe ERROR"
+  },
+  "originalTrace": "Dato un file di log, contare le righe che contengono ERROR (case-insensitive), salvare in error_count.txt tutte le righe e il totale.",
+  "notes": [
+    "`grep -i` ignora maiuscole/minuscole; `awk` stampa ogni riga e accumula il contatore, `END` stampa il totale."
+  ],
+  "errata": [
+    "Se il log non contiene righe ERROR la variabile `count` non è mai stata assegnata e le note stampano `Totale righe ERROR: ` con il numero vuoto. Qui si stampa `count + 0`, cioè 0."
+  ],
+  "cases": [
+    {
+      "name": "righe ERROR in più varianti",
+      "args": [
+        "app.log"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "files": {
+          "error_count.txt": "2026-01-10 10:00:02 ERROR connessione rifiutata\n2026-01-10 10:00:04 error timeout lettura\n2026-01-10 10:00:06 ErRoR disco pieno\nTotale righe ERROR: 3"
+        }
+      }
+    },
+    {
+      "name": "nessuna riga ERROR: totale 0",
+      "args": [
+        "ok.log"
+      ],
+      "fixture": "pulito",
+      "expect": {
+        "exit": 0,
+        "files": {
+          "error_count.txt": "Totale righe ERROR: 0"
+        }
+      }
+    },
+    {
+      "name": "argomenti errati (due)",
+      "args": [
+        "a.log",
+        "b.log"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "file inesistente",
+      "args": [
+        "manca.log"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

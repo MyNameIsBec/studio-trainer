@@ -1,0 +1,84 @@
+{
+  "id": "s21-conta-parola",
+  "title": "Occorrenze di una parola",
+  "chapter": 12,
+  "family": "bash",
+  "exam": "Secondo appello 2026",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Secondo appello 2026 — Quesito - Script bash (occorrenze di una parola)"
+  },
+  "originalTrace": "Scripting: in input un file e una parola e bisogna contare quante volte quella parola compariva e poi salvarla in un file report.txt.",
+  "notes": [
+    "`grep -o` stampa ogni occorrenza su una riga; `-w` limita alle parole intere; senza `-w` conterebbe anche le sottostringhe.",
+    "`-F` tratta la parola come testo, non come regex."
+  ],
+  "errata": [],
+  "cases": [
+    {
+      "name": "parola presente, anche ripetuta sulla stessa riga",
+      "args": [
+        "testo.txt",
+        "gatto"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "files": {
+          "report.txt": "6"
+        }
+      }
+    },
+    {
+      "name": "maiuscole distinte",
+      "args": [
+        "testo.txt",
+        "Gatto"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "files": {
+          "report.txt": "1"
+        }
+      }
+    },
+    {
+      "name": "parola assente: 0",
+      "args": [
+        "testo.txt",
+        "cane"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "files": {
+          "report.txt": "0"
+        }
+      }
+    },
+    {
+      "name": "argomenti errati (uno solo)",
+      "args": [
+        "testo.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "file inesistente",
+      "args": [
+        "manca.txt",
+        "gatto"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

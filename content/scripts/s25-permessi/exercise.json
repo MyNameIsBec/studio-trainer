@@ -1,0 +1,80 @@
+{
+  "id": "s25-permessi",
+  "title": "File con permessi rw---xr--",
+  "chapter": 12,
+  "family": "bash",
+  "exam": "Compito completo 26/06/2023",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Compito completo - 26/06/2023 — Quesito 2 - Script (permessi dei file)"
+  },
+  "originalTrace": "Si scriva uno script che dato in ingresso il percorso della directory folder, mostri l'elenco di tutti i file in folder leggibili e scrivibili da owner, eseguibili da group e leggibili da others.",
+  "notes": [
+    "`stat -c %a` stampa i permessi in ottale; il confronto con la stringa `614` è esatto.",
+    "In alternativa `find folder -maxdepth 1 -type f -perm 614`.",
+    "L'interpretazione \"almeno questi permessi\" (`-perm -u=rw -perm -g=x -perm -o=r`) è lasciata fuori: la traccia riscritta chiede i permessi esatti."
+  ],
+  "errata": [],
+  "cases": [
+    {
+      "name": "solo i file con permessi 614",
+      "args": [
+        "folder"
+      ],
+      "fixture": "base",
+      "setup": {
+        "chmod": {
+          "folder/a.txt": "614",
+          "folder/b.txt": "714",
+          "folder/c.txt": "644",
+          "folder/d.txt": "615",
+          "folder/e.sh": "614"
+        }
+      },
+      "expect": {
+        "exit": 0,
+        "stdout": "a.txt\ne.sh"
+      }
+    },
+    {
+      "name": "nessun file con 614: nessun output",
+      "args": [
+        "folder"
+      ],
+      "fixture": "base",
+      "setup": {
+        "chmod": {
+          "folder/a.txt": "644",
+          "folder/b.txt": "714",
+          "folder/c.txt": "644",
+          "folder/d.txt": "615",
+          "folder/e.sh": "755"
+        }
+      },
+      "expect": {
+        "exit": 0,
+        "stdout": ""
+      }
+    },
+    {
+      "name": "argomenti errati (nessuno)",
+      "args": [],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "non è una directory",
+      "args": [
+        "folder/a.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

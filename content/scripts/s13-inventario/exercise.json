@@ -1,0 +1,51 @@
+{
+  "id": "s13-inventario",
+  "title": "Riformattazione di un inventario CSV",
+  "chapter": 12,
+  "family": "awk",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - grep e awk.md",
+    "section": "B3. Riformattazione CSV"
+  },
+  "originalTrace": "File inventory.csv (item,category,quantity,unit_price): stampare item | category | total per ogni riga (saltando l'intestazione) e il totale generale.",
+  "notes": [
+    "`BEGIN { FS = \",\"; OFS = \" | \" }` fissa i separatori una volta sola.",
+    "`NR != 1` salta la prima riga."
+  ],
+  "errata": [
+    "Con `OFS = \" | \"`, `print \"Totale:\", grand` stampa `Totale: | X`: la virgola inserisce il separatore anche qui. Qui la riga finale è `print \"Totale: \" grand` (concatenazione) e stampa `Totale: X`."
+  ],
+  "cases": [
+    {
+      "name": "righe riformattate e totale",
+      "args": [
+        "inventory.csv"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "stdout": "penna | cancelleria | 5\nquaderno | cancelleria | 10\nzaino | scuola | 39.98\nTotale: 54.98"
+      }
+    },
+    {
+      "name": "argomenti errati (nessuno)",
+      "args": [],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "file inesistente",
+      "args": [
+        "manca.csv"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

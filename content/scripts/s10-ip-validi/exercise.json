@@ -1,0 +1,54 @@
+{
+  "id": "s10-ip-validi",
+  "title": "Indirizzi IPv4 validi",
+  "chapter": 12,
+  "family": "grep",
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - grep e awk.md",
+    "section": "A13. Indirizzi IP validi"
+  },
+  "originalTrace": "Indirizzi IP validi: grep -E '^(25[0-5]|2[0-4][0-9]|0?1?[0-9]{1,2})(\\.(25[0-5]|2[0-4][0-9]|0?1?[0-9]{1,2})){3}$'",
+  "notes": [
+    "Ogni ottetto è una alternativa: 250-255, 200-249, 100-199, 0-99.",
+    "Ancorare con `^` e `$` è indispensabile: senza, `1.2.3.4.5` conterrebbe un IP valido."
+  ],
+  "errata": [
+    "L'alternativa `0?1?[0-9]{1,2}` delle note accetta ottetti con zeri iniziali superflui, ad esempio `0199.1.1.1` (0 + 1 + 99): un indirizzo che non è valido. Qui gli ottetti da 0 a 199 sono `1[0-9]{2}` e `[1-9]?[0-9]`."
+  ],
+  "cases": [
+    {
+      "name": "solo gli IPv4 validi",
+      "args": [
+        "indirizzi.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": 0,
+        "stdout": "192.168.1.1\n255.255.255.255\n172.16.23.1\n23.44.124.67\n0.0.0.0"
+      }
+    },
+    {
+      "name": "argomenti errati (due)",
+      "args": [
+        "a",
+        "b"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    },
+    {
+      "name": "file inesistente",
+      "args": [
+        "manca.txt"
+      ],
+      "fixture": "base",
+      "expect": {
+        "exit": "nonzero",
+        "message": true
+      }
+    }
+  ]
+}

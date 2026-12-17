@@ -1,0 +1,5 @@
+mela 10
+pera 20
+kiwi 30
+uva 40
+fico 50
