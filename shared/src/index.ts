@@ -7,3 +7,5 @@ export * from './numeric/types.ts';
 export * from './numeric/scheduling.ts';
 export * from './numeric/paging.ts';
 export * from './numeric/banker.ts';
+export * from './numeric/placement.ts';
+export * from './numeric/translation.ts';
