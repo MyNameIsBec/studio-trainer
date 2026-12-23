@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { mulberry32, randInt, scheduling, solveScheduling } from '../src/index.ts';
+import { examScheduling, mulberry32, randInt, scheduling, solveScheduling } from '../src/index.ts';
 import type { Proc, ProcStats, SchedAlgo, SchedInstance } from '../src/index.ts';
 
 const ALGOS: SchedAlgo[] = ['FIFO', 'RR', 'SPF', 'HRRN', 'SRT', 'MLFQ'];
@@ -435,4 +435,25 @@ test.each(ALGOS)('%s coincide con la simulazione a forza bruta', algo => {
       expect({ i, got }).toEqual({ i, got: want });
     }
   }
+});
+
+test('esercizio della simulazione: da seed e algoritmo sempre la stessa istanza, di difficoltà 2 e mai ritoccata', () => {
+  for (const algo of ALGOS) {
+    for (const seed of [0, 1, 42, 2 ** 32 - 1]) {
+      const i = examScheduling({ seed, algo });
+      expect(i.algo).toBe(algo);
+      expect(examScheduling({ seed, algo })).toEqual(i);
+      expect(Array.from({ length: 200 }, (_, k) => scheduling.generate(seed + k, 2))).toContainEqual(i);
+    }
+  }
+});
+
+// Le simulazioni salvate contengono solo seed e algoritmo: se questo test fallisce, `generate` è cambiata e le prove
+// e i report già salvati mostrerebbero un esercizio diverso da quello svolto. Non aggiornare i valori: salva l'istanza.
+test('examScheduling: le istanze delle prove già salvate non cambiano', () => {
+  const procs = (rows: [number, number][]): Proc[] => rows.map(([arrival, burst], i) => ({ id: `P${i + 1}`, arrival, burst }));
+  expect(examScheduling({ seed: 42, algo: 'RR' }))
+    .toEqual({ algo: 'RR', procs: procs([[0, 6], [0, 1], [2, 1], [4, 8]]), quantum: 2, mlfqQuanta: [2, 4, 8] });
+  expect(examScheduling({ seed: 2147483648, algo: 'MLFQ' }))
+    .toEqual({ algo: 'MLFQ', procs: procs([[0, 8], [4, 1], [5, 6], [6, 2]]), quantum: 4, mlfqQuanta: [2, 4, 8] });
 });

@@ -1,5 +1,7 @@
 import type { ExamMode, ExamTopicId } from './exam.ts';
 import type { StudyLink } from './lesson.ts';
+import type { SchedAlgo, SchedAnswer } from './numeric/scheduling.ts';
+import type { FieldResult } from './numeric/types.ts';
 
 export type ExerciseKind = 'script' | 'program' | 'monitor' | 'theory' | 'numeric';
 export type CodeKind = 'script' | 'program' | 'monitor';
@@ -151,6 +153,8 @@ export interface SimulationSpec {
   monitor: string | null;
   monitorFollowUp: string[];
   theoryBlocks: TheoryBlock[];
+  /** Solo se richiesto all'avvio; l'istanza si ricava con `examScheduling`. */
+  scheduling?: { seed: number; algo: SchedAlgo };
 }
 
 /** Prima della consegna `originalTrace` e `source` degli esercizi sono vuoti: possono suggerire la soluzione. */
@@ -169,6 +173,7 @@ export interface SimulationView {
 export interface SimulationSubmission {
   code: { script?: string; programs: Record<string, string>; monitor?: string };
   theory: Record<string, number[]>;
+  scheduling?: SchedAnswer;
 }
 
 export interface ChapterScore { chapter: number; title: string; passed: number; total: number }
@@ -180,6 +185,7 @@ export interface SimulationReport {
   late: boolean;
   code: { script: GradeReport | null; programs: GradeReport[]; monitor: GradeReport | null };
   theory: TheoryAnswerResult[];
+  scheduling?: FieldResult[];
   byChapter: ChapterScore[];
   byKind: { kind: ExerciseKind; passed: number; total: number }[];
   weak: { chapter: number; title: string; ratio: number; link: string }[];

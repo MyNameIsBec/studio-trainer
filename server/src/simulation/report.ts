@@ -1,7 +1,7 @@
 /** Report di una simulazione: punteggi per capitolo e per tipo, capitoli da ripassare. */
 import {
-  CHAPTERS, chapterTitle, obsidianLink,
-  type CodeKind, type ExerciseKind, type GradeReport, type SimulationReport, type SimulationSpec, type TheoryAnswerResult,
+  CHAPTERS, chapterTitle, obsidianLink, scheduling as schedulingModule,
+  type CodeKind, type ExerciseKind, type FieldResult, type GradeReport, type SimulationReport, type SimulationSpec, type TheoryAnswerResult,
 } from '@so/shared';
 
 const LATE_TOLERANCE_MS = 30_000;
@@ -15,12 +15,14 @@ export function buildReport(
   chapterOf: (kind: CodeKind, id: string) => number,
   theoryChapter: (qid: string) => number,
   submittedAt: string,
+  scheduling?: FieldResult[],
 ): SimulationReport {
   // Un punto per ogni esercizio e per ogni domanda; ciò che il computer non ha potuto correggere non conta.
   const points: { kind: ExerciseKind; chapter: number; passed: boolean }[] = [
     ...[code.script, ...code.programs, code.monitor].filter((r): r is GradeReport => r !== null && !r.infrastructure)
       .map((r) => ({ kind: r.kind, chapter: chapterOf(r.kind, r.exerciseId), passed: r.outcome === 'pass' })),
     ...theory.map((t) => ({ kind: 'theory' as const, chapter: theoryChapter(t.questionId), passed: t.correct })),
+    ...(scheduling ? [{ kind: 'numeric' as const, chapter: schedulingModule.chapter, passed: scheduling.every((f) => f.ok) }] : []),
   ];
   const score = (ps: typeof points) => ({ passed: ps.filter((p) => p.passed).length, total: ps.length });
 
@@ -29,7 +31,7 @@ export function buildReport(
   return {
     id: spec.id, mode: spec.mode,
     late: Date.parse(submittedAt) > Date.parse(spec.deadline) + LATE_TOLERANCE_MS,
-    code, theory, byChapter,
+    code, theory, ...(scheduling && { scheduling }), byChapter,
     byKind: KIND_ORDER.map((kind) => ({ kind, ...score(points.filter((p) => p.kind === kind)) })).filter((k) => k.total > 0),
     weak: byChapter
       .map(({ chapter, title, passed, total }) => ({ chapter, title, ratio: passed / total, link: obsidianLink(CHAPTERS[chapter - 1]!.note) }))

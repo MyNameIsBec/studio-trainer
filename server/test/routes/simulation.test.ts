@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
+import { examScheduling, solveScheduling } from '@so/shared';
 import type { CodeKind, ExerciseSummary, GradeReport, SimulationSubmission, SimulationView } from '@so/shared';
 import { buildApp } from '../../src/app.ts';
 import { loadConfig } from '../../src/config.ts';
@@ -137,7 +138,7 @@ test('le risposte: insieme esatto; vuote, fuori intervallo o di altre domande no
 });
 
 test('400: richiesta non valida; 404 per una prova inesistente', async () => {
-  for (const body of [{}, { mode: 'boh' }, { mode: 'finale', durationMin: 5 }, { mode: 'finale', durationMin: 241 }, { mode: 'itinere', withC: true }, { mode: 'completo', withC: false }])
+  for (const body of [{}, { mode: 'boh' }, { mode: 'finale', durationMin: 5 }, { mode: 'finale', durationMin: 241 }, { mode: 'itinere', withC: true }, { mode: 'completo', withC: false }, { mode: 'itinere', withScheduling: true }])
     expect((await post('/api/simulations', body)).statusCode, JSON.stringify(body)).toBe(400);
   const v = await start({ mode: 'itinere' });
   expect((await submit(v, { theory: 3 })).statusCode).toBe(400);
@@ -314,4 +315,58 @@ test('dashboard: i tentativi di una prova contano come gli altri', async () => {
   expect(s.byChapter[2]).toMatchObject({ chapter: 3, attempts: 2, passed: 1 });
   expect(s.byKind.find((k: { kind: string }) => k.kind === 'theory')).toMatchObject({ attempts: 4, passed: 0 });
   expect(s.mostFailed).toEqual([{ kind: 'program', exerciseId: 'f-uno', title: 'Titolo f-uno', fails: 1, attempts: 1, recovered: false }]);
+});
+
+test('scheduling: istanza nella prova, soluzione in nessun payload; risposta esatta superata, 14 tentativi', async () => {
+  const v = await start({ mode: 'completo', seed: 7, withScheduling: true });
+  const plain = await start({ mode: 'completo', seed: 7 });
+  expect('scheduling' in plain.spec).toBe(false);
+  expect({ ...v, spec: null }).toEqual({ ...plain, spec: null }); // le altre parti sono identiche
+  expect(Object.keys(v.spec.scheduling!).sort()).toEqual(['algo', 'seed']);
+  for (const p of [JSON.stringify(v), (await get(`/api/simulations/${v.spec.id}`)).body, (await get('/api/simulations')).body]) {
+    for (const secret of ['expected', 'timeline', 'perProc', 'steps', 'avg']) expect(p).not.toContain(secret);
+  }
+  const { timeline, perProc, avg } = solveScheduling(examScheduling(v.spec.scheduling!));
+  const work = { ...empty, scheduling: { timeline, perProc, avg } };
+  const rep = (await submit(v, work)).json();
+  expect(rep.scheduling.every((f: { ok: boolean }) => f.ok)).toBe(true);
+  expect(rep.byKind.at(-1)).toEqual({ kind: 'numeric', passed: 1, total: 1 });
+  expect((await get(`/api/simulations/${v.spec.id}`)).json()).toMatchObject({ report: rep, submission: work });
+  const attempts = store.listAttempts();
+  expect(attempts).toHaveLength(14);
+  expect(attempts.filter((a) => a.kind === 'numeric')).toMatchObject([
+    { exerciseId: `scheduling:${v.spec.scheduling!.algo}`, chapter: 13, outcome: 'pass', simulationId: v.spec.id },
+  ]);
+});
+
+test.each([
+  ['assente', undefined], ['null', null], ['testo', 'boh'], ['forma sbagliata', { timeline: 3, perProc: [null], avg: 'x' }],
+  ['in bianco', { timeline: [], perProc: {}, avg: {} }],
+])('scheduling %s: errato, mai una consegna rifiutata', async (_, scheduling) => {
+  const v = await start({ mode: 'finale', withScheduling: true });
+  const r = await submit(v, { ...empty, scheduling });
+  expect(r.statusCode).toBe(200);
+  expect(r.json().scheduling.some((f: { ok: boolean }) => f.ok)).toBe(false);
+  expect(r.json().byChapter.find((c: { chapter: number }) => c.chapter === 13)).toMatchObject({ passed: 0, total: 1 });
+  expect(store.listAttempts().filter((a) => a.kind === 'numeric')).toMatchObject([{ outcome: 'fail' }]);
+});
+
+test('una prova senza scheduling ignora una risposta di scheduling', async () => {
+  const v = await start({ mode: 'finale' });
+  const rep = (await submit(v, { ...empty, scheduling: { timeline: [] } })).json();
+  expect('scheduling' in rep).toBe(false);
+  expect(store.listAttempts().some((a) => a.kind === 'numeric')).toBe(false);
+});
+
+test('scheduling e guasto del computer insieme: 13 tentativi, e solo la parte guasta esce dal totale', async () => {
+  const v = await start({ mode: 'completo', seed: 7, withScheduling: true });
+  mods.monitor.grade.mockImplementation(async (id) => ({ ...graded('monitor', id), outcome: 'error', infrastructure: true }));
+  mods.program.grade.mockImplementation(async (id) => ({ ...graded('program', id), outcome: 'error' }));
+  const rep = (await submit(v)).json();
+  expect(rep.byKind.map((k: { kind: string; total: number }) => [k.kind, k.total])).toEqual([['script', 1], ['program', 1], ['theory', 10], ['numeric', 1]]);
+  expect(store.listAttempts()).toHaveLength(13);
+  expect(store.listAttempts({ kind: 'program' })).toMatchObject([{ outcome: 'fail' }]);
+  const s = (await get('/api/progress/summary')).json();
+  expect(s.byChapter[12]).toMatchObject({ chapter: 13, attempts: 1, passed: 0 });
+  expect(s.mostFailed.map((m: { exerciseId: string }) => m.exerciseId)).toContain(`scheduling:${v.spec.scheduling!.algo}`);
 });

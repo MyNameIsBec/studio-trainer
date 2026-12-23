@@ -1,12 +1,14 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { EXAM_MODES, type SimulationSubmission, type SimulationView, type SubmittedSimulation, type TheoryQuestionView } from '@so/shared';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { EXAM_MODES, examScheduling, scheduling, type SchedAlgo, type SimulationSubmission, type SimulationView, type SubmittedSimulation, type TheoryQuestionView } from '@so/shared';
 import { api } from '../../api.ts';
 import { CodeEditor } from '../../components/CodeEditor.tsx';
 import { Markdown } from '../../components/Markdown.tsx';
 import { QuestionCard } from '../../components/QuestionCard.tsx';
+import { ExerciseContext, toFill, type Values } from '../numeric/fields.tsx';
+import { SchedulingForm, schedulingAnswer, schedulingBlanks, schedulingTask } from '../numeric/SchedulingForm.tsx';
 import { FOLLOW_UP_TITLE, allQuestions, codeParts, reason } from './common.ts';
-import { EMPTY, canStore, draftKey, hasUnsaved, parseDraft, readDraft, removeDraft, writeDraft } from './draft.ts';
+import { EMPTY, canStore, draftKey, hasUnsaved, parseDraft, readDraft, removeDraft, writeDraft, type Draft } from './draft.ts';
 import { ReportPage } from './ReportPage.tsx';
 
 /** La consegna è fallita e non si sa se il server l'abbia ricevuta. */
@@ -33,7 +35,7 @@ async function handIn(id: string, work: SimulationSubmission, retry = true): Pro
 export function ExamPage({ id }: { id: string }) {
   const [view, setView] = useState<SimulationView | null>(null);
   const [done, setDone] = useState<SubmittedSimulation | null>(null);
-  const [draft, setDraft] = useState<SimulationSubmission>(EMPTY);
+  const [draft, setDraft] = useState<Draft>(EMPTY);
   const [hasWork, setHasWork] = useState(true);
   const [saved, setSaved] = useState(true);
   const [expired, setExpired] = useState(false);
@@ -46,8 +48,8 @@ export function ExamPage({ id }: { id: string }) {
   const sendingNow = useRef(false);
   const alive = useRef(true);
 
-  const apply = (d: SimulationSubmission) => { current.current = d; setDraft(d); };
-  const edit = (d: SimulationSubmission) => {
+  const apply = (d: Draft) => { current.current = d; setDraft(d); };
+  const edit = (d: Draft) => {
     apply(d);
     setHasWork(true);
     setSaved(writeDraft(id, d));
@@ -65,7 +67,7 @@ export function ExamPage({ id }: { id: string }) {
     try {
       // La copia salvata comprende le modifiche di un'altra scheda.
       const work = readDraft(id) ?? current.current;
-      const r = await handIn(id, withStarters(v, work));
+      const r = await handIn(id, toSubmission(v, work));
       removeDraft(id); // anche se nel frattempo la pagina è cambiata
       if (alive.current) showReport(r);
     } catch (e) {
@@ -206,21 +208,26 @@ function ConfirmSubmit({ pending, onCancel, onConfirm }: { pending: string[]; on
   );
 }
 
-/** Si consegna ciò che si vede negli editor: dove non si è scritto nulla, lo scheletro. */
-const withStarters = (v: SimulationView, d: SimulationSubmission): SimulationSubmission =>
-  codeParts(v).reduce((acc, p) => (p.code(acc) === undefined ? p.withCode(acc, p.exercise.starter) : acc), d);
+/** Si consegna ciò che si vede: negli editor dove non si è scritto nulla, lo scheletro. */
+function toSubmission(v: SimulationView, d: Draft): SimulationSubmission {
+  const { schedulingFields, ...work } = codeParts(v).reduce((acc, p) => (p.code(acc) === undefined ? p.withCode(acc, p.exercise.starter) : acc), d);
+  const exam = v.spec.scheduling;
+  return exam ? { ...work, scheduling: schedulingAnswer(examScheduling(exam), schedulingFields ?? {}) } : work;
+}
 
-function pendingParts(v: SimulationView, d: SimulationSubmission): string[] {
+function pendingParts(v: SimulationView, d: Draft): string[] {
   const blank = allQuestions(v).filter((q) => !d.theory[q.id]?.length).length;
+  const fields = v.spec.scheduling ? schedulingBlanks(examScheduling(v.spec.scheduling), d.schedulingFields ?? {}) : 0;
   return [
     ...codeParts(v).filter((p) => (p.code(d) ?? p.exercise.starter) === p.exercise.starter).map((p) => `${p.label}: codice non modificato`),
     ...(blank > 0 ? [`${blank} ${blank === 1 ? 'domanda' : 'domande'} senza risposta`] : []),
+    ...(fields > 0 ? [`Scheduling: ${toFill(fields)}`] : []),
   ];
 }
 
 /** `bar` e `notices` stanno con le schede nella barra fissa: tempo e avvisi si vedono anche a pagina scorsa. */
 function Exam({ view, draft, current, onEdit, bar, notices, children }: {
-  view: SimulationView; draft: SimulationSubmission; current(): SimulationSubmission; onEdit(d: SimulationSubmission): void;
+  view: SimulationView; draft: Draft; current(): Draft; onEdit(d: Draft): void;
   bar: ComponentChildren; notices: ComponentChildren; children: ComponentChildren;
 }) {
   const [active, setActive] = useState(0);
@@ -259,6 +266,18 @@ function Exam({ view, draft, current, onEdit, bar, notices, children }: {
       )),
     });
   }
+  if (view.spec.scheduling) {
+    parts.push({
+      label: 'Scheduling',
+      body: (
+        <SchedulingPart
+          exam={view.spec.scheduling} values={draft.schedulingFields ?? {}}
+          // Da current() e non dal disegno: due tasti ravvicinati non si cancellano a vicenda.
+          set={(field, value) => onEdit({ ...current(), schedulingFields: { ...current().schedulingFields, [field]: value } })}
+        />
+      ),
+    });
+  }
   return (
     <>
       <div class="exam-top">
@@ -279,5 +298,20 @@ function Exam({ view, draft, current, onEdit, bar, notices, children }: {
         <div key={p.label} role="tabpanel" id={`panel-${i}`} aria-labelledby={`tab-${i}`} hidden={i !== active}>{p.body}</div>
       ))}
     </>
+  );
+}
+
+/** Lo stesso form degli esercizi numerici, ma i campi stanno nel lavoro della prova e non si corregge. */
+function SchedulingPart({ exam, values, set }: {
+  exam: { seed: number; algo: SchedAlgo }; values: Values; set(field: string, value: string): void;
+}) {
+  const instance = useMemo(() => examScheduling(exam), [exam.seed, exam.algo]);
+  return (
+    <div class="numeric">
+      <p class="task">{schedulingTask(instance)}</p>
+      <ExerciseContext.Provider value={{ rules: scheduling.convention(instance), id: null, onEdit: () => {}, own: { values, set } }}>
+        <SchedulingForm instance={instance} results={null} />
+      </ExerciseContext.Provider>
+    </div>
   );
 }
