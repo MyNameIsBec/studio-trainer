@@ -71,11 +71,6 @@ public class ScambioTest extends Harness {
     }
 
     @Override
-    protected List<String> avvisi(List<Traccia.Evento> eventi) {
-        return possibileStarvation(eventi, "treno", "ARRIVA", "ENTRA");
-    }
-
-    @Override
     protected List<Scenario> scenari() {
         return List.of(
             coppia("SUD prima di NORD", NORD, 1, 'A', SUD, 1, 'A'),
@@ -91,7 +86,16 @@ public class ScambioTest extends Harness {
                 a.attendiTerminati(5000);
                 a.verifica(ordine("ENTRA").equals(List.of(0, 1, 2, 3)),
                     "tre treni SUD-1-A arrivati nell'ordine 1, 2, 3 sono entrati nell'ordine " + ordine("ENTRA").subList(1, 4));
-            }));
+            }),
+            rinvioIndefinito("SUD senza sosta: il treno NORD prima o poi passa", "ARRIVA", "ENTRA",
+                avvisoRinvio("I treni SUD-1-A che arrivano senza sosta passano sempre prima di un NORD-2-B", true), a -> {
+                    Scambio s = new Scambio();
+                    return (id, prioritario, via) -> {
+                        s.entra(prioritario ? SUD : NORD, prioritario ? 1 : 2, prioritario ? 'A' : 'B', id);
+                        via.await();
+                        s.esci(id);
+                    };
+                }));
     }
 
     /** Tratto occupato da un NORD-2-B; arrivano il treno 1 e poi il treno 2, che ha la precedenza. */

@@ -31,8 +31,9 @@ I tre metodi `visita…` ritornano quando la visita **inizia**. Ogni `id` è un 
 - FIFO tra gli urgenti e tra i non urgenti.
 - Tra i programmati in attesa passa il numero più basso.
 - Precedenza tra i tipi: urgenti, poi programmati, poi non urgenti.
+- Quando un medico si libera, il prossimo paziente è visitato senza aspettare altri eventi. Se i medici sono due, ne visitano due.
 
-La traccia d'esame chiede anche di **evitare la posticipazione indefinita**. Puoi quindi derogare alla precedenza tra i tipi con un aging o una quota (per esempio dopo 3 o più pazienti prioritari consecutivi), ma mai all'ordine dentro lo stesso tipo.
+Nella nostra lettura del testo, che è ricostruito a memoria, va anche **evitata la posticipazione indefinita**. Puoi quindi derogare alla precedenza tra i tipi contando i **sorpassi** (una quota o un aging, da 3 sorpassi in su), oppure con un aging **a tempo** con soglia tra 2 e 3 secondi: sotto i 2 secondi una pausa normale sembra già un'attesa troppo lunga e la correzione può bocciarti. Non cambiare mai l'ordine dentro lo stesso tipo. Una soluzione che non la evita passa lo stesso, ma con un avviso.
 
 ## Eventi
 
@@ -47,7 +48,7 @@ Le chiamate a `Traccia.evento` sono già nello scheletro, dentro i metodi `synch
 ## Come viene corretto
 
 1. **Stress:** 24 pazienti per volta, 3 visite ciascuno, 3 medici, pause casuali, per 5 volte.
-2. **Scenari:** un solo medico, occupato da un non urgente; due o tre pazienti in attesa. Si controlla l'ordine delle visite (per esempio, i programmati 7, 3, 5 vanno visitati nell'ordine 3, 5, 7).
+2. **Scenari:** un solo medico, occupato da un non urgente; due o tre pazienti in attesa. Si controlla l'ordine delle visite (per esempio, i programmati 7, 3, 5 vanno visitati nell'ordine 3, 5, 7). Poi due medici che si liberano insieme e urgenti che arrivano senza sosta davanti a un non urgente.
 
 Se i thread restano fermi per 2 secondi l'esito è **deadlock**, e vedi in quali metodi sono bloccati.
 

@@ -97,11 +97,6 @@ public class OspedaleTest extends Harness {
     }
 
     @Override
-    protected List<String> avvisi(List<Traccia.Evento> eventi) {
-        return possibileStarvation(eventi, "paziente", "ARRIVA", "VISITA");
-    }
-
-    @Override
     protected List<Scenario> scenari() {
         return List.of(
             attesa("un urgente passa prima di un non urgente", new int[][] {{NON_URGENTE, -1}, {URGENTE, -1}}, List.of(2, 1)),
@@ -109,7 +104,43 @@ public class OspedaleTest extends Harness {
             attesa("un urgente passa prima di un programmato", new int[][] {{PROGRAMMATO, 4}, {URGENTE, -1}}, List.of(2, 1)),
             attesa("programmati in ordine di numero, non di arrivo", new int[][] {{PROGRAMMATO, 7}, {PROGRAMMATO, 3}, {PROGRAMMATO, 5}}, List.of(2, 3, 1)),
             attesa("urgenti in ordine di arrivo", new int[][] {{URGENTE, -1}, {URGENTE, -1}, {URGENTE, -1}}, List.of(1, 2, 3)),
-            attesa("non urgenti in ordine di arrivo", new int[][] {{NON_URGENTE, -1}, {NON_URGENTE, -1}, {NON_URGENTE, -1}}, List.of(1, 2, 3)));
+            attesa("non urgenti in ordine di arrivo", new int[][] {{NON_URGENTE, -1}, {NON_URGENTE, -1}, {NON_URGENTE, -1}}, List.of(1, 2, 3)),
+            scenario("due medici liberati insieme: visitano entrambi", a -> {
+                for (boolean scossa : new boolean[] {true, false}) {
+                    Traccia.reset();
+                    Ospedale o = new Ospedale(2);
+                    a.attore("Primi", () -> {
+                        o.visitaNonUrgente(0);
+                        o.visitaNonUrgente(1);
+                    });
+                    a.attendiEvento("VISITA", 1, "il paziente 1 non viene visitato anche se il secondo medico è libero e nessuno attende");
+                    CountDownLatch via = new CountDownLatch(1);
+                    Thread[] t = new Thread[4];
+                    for (int i = 2; i < 4; i++) {
+                        final int id = i;
+                        t[id] = a.accoda("Paziente" + id, "ARRIVA", "VISITA", id, "il paziente " + id + " è visitato mentre i due medici sono occupati", () -> {
+                            visita(o, id == 3 ? URGENTE : NON_URGENTE, -1, id);
+                            via.await();
+                            o.fineVisita(id);
+                        });
+                    }
+                    if (scossa) a.scuoti(o, t[2]);
+                    a.insieme(o, () -> o.fineVisita(0), () -> o.fineVisita(1));
+                    a.attendiEvento("VISITA", 3, "si sono liberati due medici ma l'urgente 3 non viene visitato");
+                    a.attendiEvento("VISITA", 2, "si sono liberati due medici: uno visita l'urgente 3 e l'altro è libero, ma il non urgente 2, che gli aveva ceduto il passo, resta in attesa (manca un notifyAll dopo l'inizio della visita?)");
+                    via.countDown();
+                    a.attendiTerminati(5000);
+                }
+            }),
+            rinvioIndefinito("urgenti senza sosta: il non urgente prima o poi è visitato", "ARRIVA", "VISITA",
+                avvisoRinvio("Gli urgenti che arrivano senza sosta passano sempre prima di un non urgente", false), a -> {
+                    Ospedale o = new Ospedale(1);
+                    return (id, urgente, via) -> {
+                        visita(o, urgente ? URGENTE : NON_URGENTE, -1, id);
+                        via.await();
+                        o.fineVisita(id);
+                    };
+                }));
     }
 
     /** L'unico medico visita il non urgente 0; arrivano, uno dopo l'altro, i pazienti 1, 2, … ({tipo, numero}). */

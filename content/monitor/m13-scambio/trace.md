@@ -27,8 +27,9 @@ Ogni `id` è un intero diverso e viene usato per un solo transito.
 - Sul tratto c'è al massimo un treno.
 - FIFO tra treni della stessa (direzione, binario, categoria).
 - Le tre precedenze, nell'ordine indicato: un SUD sul binario 2 passa prima di un NORD sul binario 1.
+- Quando il tratto si libera, il prossimo treno entra senza aspettare altri eventi.
 
-La traccia d'esame chiede anche di **evitare la posticipazione indefinita**. Puoi quindi derogare alle precedenze tra classi con un aging o una quota (per esempio: dopo 3 o più sorpassi consecutivi passa chi attende da più tempo), ma mai all'ordine di arrivo dentro la stessa classe.
+La traccia d'esame chiede anche di **evitare la posticipazione indefinita**. Puoi quindi derogare alle precedenze tra classi contando i **sorpassi** (una quota o un aging, da 3 sorpassi in su), oppure con un aging **a tempo** con soglia tra 2 e 3 secondi: sotto i 2 secondi una pausa normale sembra già un'attesa troppo lunga e la correzione può bocciarti. Non cambiare mai l'ordine di arrivo dentro la stessa classe. Una soluzione che non la evita passa lo stesso, ma con un avviso.
 
 ## Eventi
 
@@ -43,7 +44,7 @@ Le chiamate a `Traccia.evento` sono già nello scheletro, dentro i metodi `synch
 ## Come viene corretto
 
 1. **Stress:** 24 thread con 3 transiti ciascuno e pause casuali, per 5 volte.
-2. **Scenari:** il tratto è occupato da un treno NORD-2-B; arrivano due treni, uno dopo l'altro; quando il tratto si libera si controlla chi entra per primo.
+2. **Scenari:** il tratto è occupato da un treno NORD-2-B; arrivano due treni, uno dopo l'altro; quando il tratto si libera si controlla chi entra per primo. Poi treni SUD che arrivano senza sosta davanti a un NORD.
 
 Se i thread restano fermi per 2 secondi l'esito è **deadlock**, e vedi in quali metodi sono bloccati.
 
