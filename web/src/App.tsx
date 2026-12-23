@@ -6,6 +6,7 @@ import { LessonPage } from './pages/LessonPage.tsx';
 import { StudyIndexPage } from './pages/StudyIndexPage.tsx';
 import { isModule } from './pages/numeric/instance.ts';
 import { NumericIndex, NumericPage } from './pages/numeric/NumericPage.tsx';
+import { SimulationPage } from './pages/SimulationPage.tsx';
 import { TheoryPage } from './pages/TheoryPage.tsx';
 
 const SECTIONS = [
@@ -77,7 +78,9 @@ export function App() {
           <Route path="/teoria" component={() => <TheoryPage />} />
           <Route path="/teoria/capitolo/:chapter" component={(p: { chapter: string }) => <TheoryPage chapter={p.chapter} />} />
           <Route path="/teoria/extra/:set" component={(p: { set: string }) => <TheoryPage set={p.set} />} />
-          {SECTIONS.filter((s) => s.path !== '/studia' && s.path !== '/teoria' && s.path !== '/numerici' && !CODE_ROUTES.some((r) => r.path === s.path)).map((s) => (
+          <Route path="/simulazione" component={() => <SimulationPage />} />
+          <Route path="/simulazione/:id" component={(p: { id: string }) => <SimulationPage id={p.id} />} />
+          {SECTIONS.filter((s) => s.path !== '/studia' && s.path !== '/teoria' && s.path !== '/numerici' && s.path !== '/simulazione' && !CODE_ROUTES.some((r) => r.path === s.path)).map((s) => (
             <Route key={s.path} path={s.path} component={() => <Placeholder label={s.label} />} />
           ))}
           <Route path="/" component={Home} />

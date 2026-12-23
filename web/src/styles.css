@@ -42,7 +42,8 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .check.ok { border-color: #1a7f37; }
 .check.ko.error { border-color: #b3261e; }
 .check.ko.warning { border-color: #9a6700; }
-.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.check.error { color: inherit; }
+.compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem; }
 .compare h4 { margin: 0.25rem 0; }
 .exercise-list ul { padding-left: 1.2rem; }
 .error { color: #b3261e; }
@@ -148,3 +149,44 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .steps li { margin-bottom: 0.75rem; }
 .steps summary { cursor: pointer; }
 .actions .hint { align-self: center; }
+
+/* simulazione */
+[hidden] { display: none !important; }
+a.button { padding: 0.35rem 0.9rem; border: 1px solid var(--border); border-radius: 4px; text-decoration: none; }
+.simulation-start section, .simulation .panel, .confirm { border: 1px solid var(--border); border-radius: 4px; padding: 0.75rem 1rem; }
+.simulation-start section h2 { margin: 0 0 0.25rem; font-size: 1.2rem; }
+.open-simulation { border-color: var(--accent) !important; margin-bottom: 1rem; }
+.mode-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; }
+.mode-card { display: flex; flex-direction: column; gap: 0.5rem; }
+.mode-card ul { margin: 0; padding-left: 1.2rem; flex: 1; }
+.mode-card p { margin: 0; }
+.mode-card input[type='number'] { font: inherit; width: 5rem; margin-left: 0.5rem; }
+.mode-card button { align-self: flex-start; }
+.check-line { display: flex; align-items: baseline; gap: 0.5rem; }
+.exam-top { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--border); }
+.exam-bar { display: flex; align-items: center; gap: 1.5rem; padding: 0.4rem 0 0.2rem; }
+.exam-bar button { margin-left: auto; }
+.timer { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.timer.urgent, .simulation .error, .simulation-start .error { color: var(--ko); }
+.confirm { margin: 0.75rem 0; border-color: var(--accent); }
+.confirm .actions { margin-bottom: 0; }
+.tabs { display: flex; gap: 0.25rem; overflow-x: auto; }
+.tabs button { flex: none; padding: 0.25rem 0.75rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; }
+.tabs button[aria-selected='true'] { border-bottom-color: var(--accent); font-weight: 600; }
+.theory-block { border: 1px solid var(--border); border-radius: 4px; padding: 0 1rem; margin-bottom: 1rem; }
+.score-tables { display: flex; flex-wrap: wrap; gap: 2rem; align-items: flex-start; }
+.scores { border-collapse: collapse; }
+.scores caption { text-align: left; font-weight: 600; padding-bottom: 0.25rem; }
+.scores th, .scores td { text-align: left; font-weight: 400; padding: 0.2rem 1rem 0.2rem 0; border-top: 1px solid var(--border); }
+.scores td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.graded-code { border-top: 1px solid var(--border); margin-top: 1.5rem; }
+.graded-code .actions { align-items: baseline; flex-wrap: wrap; margin-top: 0.75rem; }
+/* Durante la prova niente sezioni del sito: «Script» e «Monitor» si confonderebbero con le schede, e si uscirebbe per sbaglio. */
+body:has(.simulation > div:not([hidden]) .exam-bar) header nav { display: none; }
+.exam-top > .error { margin: 0.25rem 0; font-size: 0.9rem; }
+.total { font-size: 1.2rem; font-weight: 600; }
+@media (max-width: 600px) {
+  .exam-bar { gap: 0.75rem; }
+  .tabs button { padding: 0.25rem 0.5rem; }
+}
+.editor-hint { font-size: 0.85rem; margin: -0.5rem 0 0.75rem; }
