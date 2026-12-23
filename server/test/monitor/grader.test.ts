@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import type { CheckResult, GradeReport } from '@so/shared';
-import { gradeMonitor, harnessToReport, type HarnessResult, type MonitorExercise } from '../../src/monitor/grader.ts';
+import { gradeMonitor, isPolling, harnessToReport, type HarnessResult, type MonitorExercise } from '../../src/monitor/grader.ts';
 import { createMonitorModule } from '../../src/monitor/module.ts';
 import { createExecutor } from '../../src/runner/executor.ts';
 import { JAVA_TIMEOUT_MS } from '../../src/runner/limits.ts';
@@ -90,9 +90,10 @@ describe.runIf(JAVA_BIN !== null)('gradeMonitor (t-mutex)', () => {
     expect(r.warnings.some((w) => /troncato a 64 KB/.test(w))).toBe(true);
   });
 
-  test('eccezione nel monitor → error con stack', async () => {
+  test('eccezione nel monitor → fail con stack', async () => {
     const r = await gradeMonitor(ex, dir, src(dir, 'broken/eccezione', 'Mutex'), deps);
-    expect(r.outcome).toBe('error');
+    expect(r.outcome).toBe('fail');
+    expect(r.infrastructure).toBeUndefined();
     expect(find(r, 'eccezione')?.message).toMatch(/IllegalStateException: entra rotto[\s\S]*Mutex\.entra/);
   });
 
@@ -286,10 +287,27 @@ describe('harnessToReport', () => {
     expect(r.checks[1]!.message).toMatch(/^#3 capacità superata\n[\s\S]*#1 T0 ENTRA 0\n#2 T1 ENTRA 1\n#3 T2 ENTRA 2$/);
   });
 
-  test('error → error; output troncato → avviso e flag', () => {
+  test('eccezione tipica di un `if` al posto di `while` → causa probabile prima dello stack', () => {
+    const report = (message: string): string => harnessToReport(ex, h({ esito: 'error', checks: [{ name: 'eccezione', passed: false, message }] }), run).checks[0]!.message;
+    expect(report('Eccezione nel thread T0: java.util.NoSuchElementException\n    at Mutex.entra(Mutex.java:3)'))
+      .toMatch(/^Eccezione nel thread T0: java\.util\.NoSuchElementException\nCausa probabile: `if` al posto di `while`.*\n    at Mutex\.entra/);
+    expect(report('Eccezione nel thread T0: java.lang.ArrayIndexOutOfBoundsException: Index -1')).toContain('`while`');
+    expect(report('Eccezione nel thread T0: java.lang.IllegalMonitorStateException')).toContain('synchronized');
+    expect(report('Eccezione nel thread T0: java.lang.IllegalStateException: x')).not.toContain('Causa probabile');
+  });
+
+  test('isPolling: attesa a tempo senza alcun segnale, non un aging a tempo', () => {
+    expect(isPolling('while (occupato) wait(10);')).toBe(true);
+    expect(isPolling('while (occupato) { Thread.sleep(5); } // poi notifyAll()')).toBe(true);
+    expect(isPolling('while (occupato) wait(500); } void esci() { notifyAll(); }')).toBe(false);
+    expect(isPolling('while (occupato) c.awaitNanos(n); } void esci() { c.signalAll(); }')).toBe(false);
+    expect(isPolling('while (occupato) wait();')).toBe(false);
+  });
+
+  test('esito error del harness → fail; output troncato → avviso e flag', () => {
     const r = harnessToReport(ex, h({ esito: 'error', checks: [{ name: 'eccezione', passed: false, message: 'Eccezione nel thread T0: boom' }] }),
       { ...run, stdoutTruncated: true });
-    expect(r.outcome).toBe('error');
+    expect(r.outcome).toBe('fail');
     expect(r.stdoutTruncated).toBe(true);
     expect(r.warnings).toContain('output troncato a 64 KB');
   });

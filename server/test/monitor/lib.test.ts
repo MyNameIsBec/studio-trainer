@@ -83,29 +83,19 @@ async function harness(id: string, variant: string, opts: { source?: string; see
 const check = (h: HarnessResult, name: string): HarnessResult['checks'][number] | undefined => h.checks.find((c) => c.name === name);
 
 describe.runIf(JAVA_BIN !== null)('aiuti di Harness per le classi di test (Java puro)', () => {
-  test('scavalcamento e possibileStarvation', () => {
+  test('scavalcamento', () => {
     writeFileSync(join(scratch, 'Prova.java'), `
 import java.util.*;
 public class Prova extends Harness {
     protected String nome() { return "prova"; }
     protected void stress(Random r, Attori a) { }
     protected List<String> verificaInvarianti(List<Traccia.Evento> e) { return List.of(); }
-    static Traccia.Evento ev(long seq, double s, String tipo, int id) { return new Traccia.Evento(seq, (long) (s * 1e9), "T", tipo, id, new int[0]); }
-    /** 0 arriva a t=0; altri entrano a intervalli regolari; 0 entra (se deve) a t=fine. */
-    static List<String> attesa(int altri, double fine, boolean entra) {
-        List<Traccia.Evento> e = new ArrayList<>(List.of(ev(1, 0, "ARRIVA", 0)));
-        for (int i = 1; i <= altri; i++) e.add(ev(1 + i, fine * i / (altri + 1), i % 2 == 0 ? "A" : "B", i));
-        e.add(ev(altri + 2, fine, entra ? "A" : "ALTRO", 0));
-        return possibileStarvation(e, "cliente", "ARRIVA", "A", "B");
-    }
     public static void main(String[] args) {
         List<Integer> coda = new ArrayList<>(List.of(5, 6, 7));
         System.out.println(scavalcamento(coda, 7, 1) + " " + coda);  // un posto solo: 7 lo toglie a 5
         System.out.println(scavalcamento(coda, 6, 2) + " " + coda);  // due posti: c'è anche per 5
         System.out.println(scavalcamento(coda, 5, 0) + " " + coda);  // primo della coda
         System.out.println(scavalcamento(coda, 9, 1) + " " + coda);  // mai arrivato
-        System.out.println(attesa(50, 5.1, true) + " " + attesa(50, 5.1, false));
-        System.out.println(attesa(49, 5.1, true) + " " + attesa(50, 4.9, true));
     }
 }
 `);
@@ -118,8 +108,6 @@ public class Prova extends Harness {
       'null [5]',
       'null []',
       'null []',
-      '[possibile starvation di cliente 0] [possibile starvation di cliente 0]',
-      '[] []',
     ]);
   });
 });
