@@ -193,6 +193,8 @@ test('convention: regole implicite esplicitate', () => {
   expect(text('MLFQ')).toMatch(/L1.*q = 1/);
   expect(text('MLFQ')).toMatch(/in fondo al proprio livello/);
   expect(text('MLFQ')).toMatch(/quanto intero/);
+  expect(text('MLFQ')).toMatch(/nessun aging/i);
+  expect(text('MLFQ')).toMatch(/livelli superiori.*FIFO e Round Robin danno lo stesso risultato/);
 });
 test('steps: eventi con lo stato delle code', () => {
   const texts = (i: SchedInstance) => solveScheduling(i).steps.map(s => s.text).join('\n');
@@ -212,6 +214,58 @@ test('steps: eventi con lo stato delle code', () => {
   const table = solveScheduling({ algo: 'FIFO', procs: E1 }).steps.find(s => s.table)!.table!;
   expect(table[0]).toEqual(['Processo', 'Arrivo', 'Burst', 'Completamento', 'Turnaround', 'Attesa', 'Risposta']);
   expect(table[3]).toEqual(['P3', '2', '1', '9', '7', '6', '6']);
+});
+
+// ---- testo dei passaggi: il perché delle scelte ----
+
+const stepTexts = (i: SchedInstance) => solveScheduling(i).steps.map(s => s.text);
+const stepText = (i: SchedInstance) => stepTexts(i).join('\n');
+
+test('steps SRT: un arrivo che non interrompe è spiegato', () => {
+  const t = stepText({ algo: 'SRT', procs: procs([0, 4], [1, 6]) });
+  expect(t).toContain('t=1: P1 (residuo 3) continua: nessun pronto ha residuo minore — CPU: P1');
+  const tie = stepText({ algo: 'SRT', procs: procs([0, 4], [2, 2]) });
+  expect(tie).toContain('P1 (residuo 2) continua: nessun pronto ha residuo minore (a parità non si interrompe)');
+  // chi interrompe non "continua"
+  expect(stepText({ algo: 'SRT', procs: procs([0, 5], [1, 1]) })).not.toContain('continua');
+});
+test.each(['SPF', 'HRRN', 'SRT'] as const)('steps %s: spareggio dichiarato', algo => {
+  // SPF/SRT: stesso burst, P3 (arrivo 1) batte P2 (arrivo 2); HRRN: P2 e P3 arrivano insieme
+  const early = algo === 'HRRN' ? procs([0, 5], [1, 2], [1, 2]) : procs([0, 3], [2, 5], [1, 5]);
+  const t = stepText({ algo, procs: early });
+  if (algo !== 'HRRN') expect(t).toMatch(/P3 va in esecuzione.*a parità, vince chi è arrivato prima/);
+  else expect(t).toMatch(/P2 va in esecuzione.*a parità di arrivo, id minore/);
+  expect(stepText({ algo, procs: procs([0, 3], [0, 3]) })).toMatch(/P1 va in esecuzione.*a parità di arrivo, id minore/);
+  // HRRN: all'arrivo tutti i rapporti valgono 1, quindi il caso senza pareggi ha arrivi distinti
+  expect(stepText({ algo, procs: procs([0, 1], [algo === 'HRRN' ? 1 : 0, 3]) })).not.toContain('a parità');
+});
+test('steps HRRN: rapporto uguale, vince chi è arrivato prima', () => {
+  // a t=4: P2 (3+3)/3 = 2 e P3 (2+2)/2 = 2
+  const t = stepText({ algo: 'HRRN', procs: procs([0, 4], [1, 3], [2, 2]) });
+  expect(t).toMatch(/t=4: P2 va in esecuzione.*a parità, vince chi è arrivato prima/);
+});
+test('steps SRT: spareggio anche nell\'interruzione', () => {
+  const t = stepText({ algo: 'SRT', procs: procs([0, 5], [1, 2], [1, 2]) });
+  expect(t).toMatch(/P2 \(residuo 2\) interrompe P1.*a parità di arrivo, id minore/);
+});
+test.each(['FIFO', 'RR', 'MLFQ'] as const)('steps %s: arrivi simultanei, vince l\'id minore', algo => {
+  const extra = { quantum: 2, mlfqQuanta: [1, 2] };
+  const t = stepTexts({ algo, procs: procs([0, 3], [0, 3]), ...extra });
+  expect(t.filter(x => x.includes('a parità di arrivo, id minore'))).toEqual([expect.stringContaining('P1 va in esecuzione')]);
+  expect(stepText({ algo, procs: procs([0, 3], [1, 3]), ...extra })).not.toContain('a parità');
+});
+test('steps: processo in CPU accanto ai pronti', () => {
+  const t = stepTexts({ algo: 'RR', procs: E1, quantum: 2 });
+  expect(t).toContain('t=1: arriva P2 (burst 3) — CPU: P1  coda: [P2]');
+  expect(t).toContain('t=2: quanto esaurito per P1 (residuo 3), torna in fondo alla coda — CPU: libera  coda: [P2, P3, P1]');
+  for (const algo of ALGOS)
+    for (const x of stepTexts({ algo, procs: E1, quantum: 2, mlfqQuanta: [1, 2] }).filter(x => x.startsWith('t=')))
+      expect(x).toMatch(/ — CPU: (P\d|libera)  /);
+});
+test('steps SRT: pronti sempre in ordine di arrivo, anche dopo una preemption', () => {
+  // P1 interrotto da P3 torna pronto accanto a P2: va elencato per primo
+  const t = stepTexts({ algo: 'SRT', procs: procs([0, 6], [1, 8], [2, 1]) });
+  expect(t).toContain('t=2: P3 (residuo 1) interrompe P1 (residuo 4) — CPU: P3  pronti: [P1, P2]');
 });
 
 // ---- generatore e invarianti ----
@@ -242,6 +296,16 @@ test('generate: limiti per difficoltà, quantum e mlfqQuanta sempre presenti', (
   }
   expect([...algos].sort()).toEqual([...ALGOS].sort());
   expect([...quanta].sort()).toEqual(['1,2,4', '2,4,8']);
+});
+
+test.each([1, 2, 3] as const)('generate d=%i: primo arrivo a 0 in circa l\'80% dei casi', d => {
+  let zero = 0;
+  for (let seed = 0; seed < 2000; seed++) {
+    const arrivals = scheduling.generate(seed, d).procs.map(p => p.arrival);
+    if (arrivals[0] === 0) zero++;
+  }
+  expect(zero / 2000).toBeGreaterThan(0.76);
+  expect(zero / 2000).toBeLessThan(0.84);
 });
 
 // ---- confronto con una simulazione indipendente ----

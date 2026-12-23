@@ -34,15 +34,20 @@ function quantaOf(i: SchedInstance): number[] | null {
   return quanta as number[];
 }
 
-/** Negativo se `a` va scelto prima di `b` (SPF, HRRN, SRT). */
-function compare(algo: SchedAlgo, t: number, a: Task, b: Task): number {
-  let diff = 0;
-  if (algo === 'SPF') diff = a.burst - b.burst;
-  if (algo === 'SRT') diff = a.left - b.left;
+/** Criterio principale di SPF, HRRN e SRT: negativo se `a` va scelto prima di `b`, 0 se serve lo spareggio. */
+function criterion(algo: SchedAlgo, t: number, a: Task, b: Task): number {
+  if (algo === 'SPF') return a.burst - b.burst;
+  if (algo === 'SRT') return a.left - b.left;
   // (attesa+burst)/burst più alto, confrontato con prodotti incrociati per evitare i decimali
-  if (algo === 'HRRN') diff = (t - b.arrival + b.burst) * a.burst - (t - a.arrival + a.burst) * b.burst;
-  return diff || byArrival(a, b);
+  if (algo === 'HRRN') return (t - b.arrival + b.burst) * a.burst - (t - a.arrival + a.burst) * b.burst;
+  return 0;
 }
+
+const compare = (algo: SchedAlgo, t: number, a: Task, b: Task) => criterion(algo, t, a, b) || byArrival(a, b);
+
+/** Come è stato deciso il pareggio fra il vincitore e il migliore degli altri. */
+const tieBreak = (winner: Proc, other: Proc) =>
+  winner.arrival === other.arrival ? ' — a parità di arrivo, id minore' : ' — a parità, vince chi è arrivato prima';
 
 export function solveScheduling(i: SchedInstance): SchedSolution & { steps: Step[] } {
   const { algo } = i;
@@ -56,9 +61,13 @@ export function solveScheduling(i: SchedInstance): SchedSolution & { steps: Step
   const steps: Step[] = [];
 
   const names = (q: Task[]) => `[${q.map(p => p.id).join(', ')}]`;
-  const state = () => algo === 'MLFQ'
-    ? queues.map((q, k) => `L${k + 1}: ${names(q)}`).join('  ')
-    : `${algo === 'FIFO' || algo === 'RR' ? 'coda' : 'pronti'}: ${names(queues[0]!)}`;
+  // FIFO, RR e MLFQ mostrano le code nel loro ordine; le altre i pronti in ordine di arrivo
+  const lists = () => {
+    if (algo === 'MLFQ') return queues.map((q, k) => `L${k + 1}: ${names(q)}`).join('  ');
+    if (algo === 'FIFO' || algo === 'RR') return `coda: ${names(queues[0]!)}`;
+    return `pronti: ${names([...queues[0]!].sort(byArrival))}`;
+  };
+  const state = () => `CPU: ${running?.id ?? 'libera'}  ${lists()}`;
   const log = (t: number, text: string) => steps.push({ text: `t=${t}: ${text} — ${state()}` });
 
   let running: Task | null = null;
@@ -69,6 +78,7 @@ export function solveScheduling(i: SchedInstance): SchedSolution & { steps: Step
 
   for (let t = 0; done < tasks.length; t++) {
     // 1. prima entrano in coda i nuovi arrivati...
+    const arrivedBefore = arrived;
     while (arrived < tasks.length && tasks[arrived]!.arrival === t) {
       const p = tasks[arrived++]!;
       queues[0]!.push(p);
@@ -91,13 +101,17 @@ export function solveScheduling(i: SchedInstance): SchedSolution & { steps: Step
         running = null;
         log(t, `${p.id} (residuo ${p.left}) è interrotto da un processo di livello superiore e torna in fondo a L${p.level + 1}`);
       } else if (algo === 'SRT') {
-        const best = [...queues[0]!].sort((a, b) => compare(algo, t, a, b))[0];
+        const [best, second] = [...queues[0]!].sort((a, b) => compare(algo, t, a, b));
         if (best && best.left < p.left) {
           queues[0]!.splice(queues[0]!.indexOf(best), 1);
           queues[0]!.push(p);
           running = best;
           if (best.start < 0) best.start = t;
-          log(t, `${best.id} (residuo ${best.left}) interrompe ${p.id} (residuo ${p.left})`);
+          const tie = second && second.left === best.left ? tieBreak(best, second) : '';
+          log(t, `${best.id} (residuo ${best.left}) interrompe ${p.id} (residuo ${p.left})${tie}`);
+        } else if (arrived > arrivedBefore) {
+          const equal = best?.left === p.left ? ' (a parità non si interrompe)' : '';
+          log(t, `${p.id} (residuo ${p.left}) continua: nessun pronto ha residuo minore${equal}`);
         }
       }
     }
@@ -107,9 +121,11 @@ export function solveScheduling(i: SchedInstance): SchedSolution & { steps: Step
       const queue = queues.find(q => q.length > 0);
       if (queue) {
         let why = '';
+        let tie = '';
         if (algo === 'SPF' || algo === 'HRRN' || algo === 'SRT') {
           queue.sort((a, b) => compare(algo, t, a, b));
           if (queue.length > 1) {
+            if (criterion(algo, t, queue[0]!, queue[1]!) === 0) tie = tieBreak(queue[0]!, queue[1]!);
             why = ' — ' + queue.map(p => {
               if (algo === 'SPF') return `${p.id} burst ${p.burst}`;
               if (algo === 'SRT') return `${p.id} residuo ${p.left}`;
@@ -119,12 +135,14 @@ export function solveScheduling(i: SchedInstance): SchedSolution & { steps: Step
           }
         }
         const p: Task = queue.shift()!;
-        if (why) queue.sort(byArrival); // nei passaggi i pronti restano in ordine di arrivo
+        // nelle code FIFO due arrivati insieme e mai eseguiti sono in ordine di id
+        const twin = p.start < 0 ? queue.find(q => q.start < 0 && q.arrival === p.arrival) : undefined;
+        if (twin && (algo === 'FIFO' || quanta)) tie = tieBreak(p, twin);
         running = p;
         used = 0;
         if (p.start < 0) p.start = t;
         const level = algo === 'MLFQ' ? ` da L${p.level + 1} con quanto ${quanta![p.level]}` : '';
-        log(t, `${p.id} va in esecuzione${level}${why}`);
+        log(t, `${p.id} va in esecuzione${level}${why}${tie}`);
       }
     }
 
@@ -231,6 +249,8 @@ function convention(i: SchedInstance): string[] {
         + 'Ogni livello è FIFO, l\'ultimo è Round Robin.',
       'Un nuovo processo entra in L1; chi esaurisce il quanto scende di un livello (nell\'ultimo resta), anche se nello stesso istante arriva un altro processo.',
       'Priorità stretta: un arrivo in un livello superiore interrompe subito il processo in esecuzione, che torna in fondo al proprio livello (senza declassamento) e al turno successivo riceve un quanto intero.',
+      'Nessun aging: un processo non risale mai di livello.',
+      'Con il quanto e la retrocessione, nei livelli superiori FIFO e Round Robin danno lo stesso risultato: chi esaurisce il quanto lascia comunque il livello.',
     ],
   };
   return [
@@ -251,7 +271,10 @@ const LIMITS: Record<Difficulty, { n: number; burst: number; arrival: number }> 
 function generate(seed: number, d: Difficulty): SchedInstance {
   const rng = mulberry32(seed);
   const { n, burst, arrival } = LIMITS[d];
-  const arrivals = Array.from({ length: n }, () => randInt(rng, 0, arrival)).sort((a, b) => a - b);
+  // di norma il primo processo arriva a 0; circa una volta su cinque la CPU parte inattiva (tranello)
+  const idleStart = rng() < 0.2;
+  const arrivals = Array.from({ length: n }, () => randInt(rng, idleStart ? 1 : 0, arrival)).sort((a, b) => a - b);
+  if (!idleStart) arrivals[0] = 0;
   const procs = arrivals.map((a, k) => ({ id: `P${k + 1}`, arrival: a, burst: randInt(rng, 1, burst) }));
   // quantum e mlfqQuanta sempre presenti: chi chiama può cambiare algo dopo la generazione
   return {
