@@ -60,12 +60,12 @@
       "sezione": "9.1.2",
       "origine": "autoverifica",
       "topic": "primitive-me",
-      "stem": "Quali dei seguenti sono requisiti di una buona soluzione al problema della sezione critica?",
+      "stem": "Quali dei seguenti sono requisiti di una buona soluzione al problema della sezione critica? (più di una risposta)",
       "options": [
-        "Alternanza stretta: i thread entrano nella sezione critica a turno fisso",
-        "Attesa limitata: nessun thread può essere rimandato all'infinito",
-        "Progresso: se la sezione è libera, la scelta di chi entra non si rinvia all'infinito",
-        "Mutua esclusione: al massimo un thread alla volta nella sezione critica"
+        "Alternanza stretta tra i thread",
+        "Attesa limitata (bounded waiting)",
+        "Progresso nella scelta di chi entra",
+        "Mutua esclusione tra i thread"
       ],
       "correct": [
         1,
@@ -162,7 +162,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "Con il turno unico si impone l'alternanza (9.2.1). Gli altri difetti elencati appartengono rispettivamente alla seconda, terza e quarta versione."
+      "spiegazione": "Con il turno unico si impone l'alternanza (9.2.1). La violazione della mutua esclusione è il difetto della seconda versione, il blocco di entrambi nel while (deadlock) della terza, il continuo ritirare e ripresentare la richiesta della quarta."
     },
     {
       "id": "c09-q010",
@@ -245,13 +245,13 @@
       "options": [
         "flag[i] = true; turn = j; poi attende finché flag[j] è vera e turn vale j",
         "turn = j; attende finché flag[j] è vera e turn vale j; poi flag[i] = true",
-        "flag[i] = true; turn = i; poi attende finché flag[j] è vera e turn vale i",
+        "flag[i] = true; turn = i; poi attende finché flag[j] è vera e turn vale j",
         "flag[i] = true; turn = j; poi attende finché flag[j] è vera oppure turn vale j"
       ],
       "correct": [
         0
       ],
-      "spiegazione": "Si segnala l'intenzione, si cede la precedenza all'altro e si aspetta solo se l'altro è interessato e ha la precedenza (9.2.2). Con «oppure» un thread aspetterebbe anche quando l'altro non vuole entrare."
+      "spiegazione": "Si segnala l'intenzione, si cede la precedenza all'altro e si aspetta solo se l'altro è interessato e ha la precedenza (9.2.2). Con «oppure» un thread aspetterebbe anche quando l'altro non vuole entrare. Se si scrive turn = i ma si continua ad attendere quando turn vale j, entrambi possono entrare."
     },
     {
       "id": "c09-q015",
@@ -403,7 +403,7 @@
       "sezione": "9.3.1",
       "origine": "esame",
       "topic": "primitive-me",
-      "stem": "Quali delle seguenti affermazioni sulla disabilitazione degli interrupt sono corrette?",
+      "stem": "Quali delle seguenti affermazioni sulla disabilitazione degli interrupt sono corrette? (più di una risposta)",
       "options": [
         "Può portare a un deadlock e non è scalabile",
         "Funziona solo su sistemi monoprocessore",
@@ -414,7 +414,7 @@
         0,
         1
       ],
-      "spiegazione": "La nota (9.3.1) dice che funziona solo su monoprocessore, può causare deadlock, è system-wide, non scalabile e si usa raramente. Sugli altri core i thread continuano a girare."
+      "spiegazione": "La nota (9.3.1) dice che funziona solo su monoprocessore, può causare deadlock, è system-wide, non scalabile e si usa raramente. Sugli altri core i thread continuano a girare. \"System-wide\" indica un intervento drastico sul sistema, non che fermi gli altri processori."
     },
     {
       "id": "c09-q024",
@@ -648,6 +648,24 @@
         0
       ],
       "spiegazione": "Vero: per questo è previsto lo spareggio, a parità di ticket passa il thread con numero minore (9.2.3)."
+    },
+    {
+      "id": "c09-q038",
+      "type": "mcq",
+      "sezione": "9.2.2",
+      "origine": "esame",
+      "topic": "lamport-peterson",
+      "stem": "Secondo le slide del corso, quale affermazione sull'algoritmo di Peterson è corretta?",
+      "options": [
+        "Evita il deadlock ma non la posticipazione indefinita, e vale per 2 thread",
+        "Non presenta né deadlock né posticipazione indefinita, e vale per 2 thread",
+        "Non presenta né deadlock né posticipazione indefinita, e vale per n thread",
+        "Può andare in deadlock quando entrambi alzano la flag, e vale per 2 thread"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Peterson risolve la mutua esclusione tra due soli thread (9.2.2) e, secondo le slide del corso, non presenta né deadlock né posticipazione indefinita. Quando entrambi alzano la flag non c'è stallo, perché favoredThread ha un solo valore e uno dei due passa; per n thread serve Lamport."
     }
   ]
 }

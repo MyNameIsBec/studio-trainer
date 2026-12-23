@@ -25,7 +25,7 @@
       "type": "mcq",
       "sezione": "8.2",
       "origine": "autoverifica",
-      "stem": "Che tipo di architettura hanno rispettivamente il kernel Linux e Minix?",
+      "stem": "Che tipo di architettura hanno il kernel Linux e Minix?",
       "options": [
         "Linux è a microkernel, Minix è monolitico",
         "Sono entrambi a kernel monolitico",
@@ -73,18 +73,20 @@
     },
     {
       "id": "c08-q005",
-      "type": "tf",
+      "type": "mcq",
       "sezione": "8.2",
-      "origine": "autoverifica",
-      "stem": "«Software libero» è sinonimo di «software gratuito».",
+      "origine": "sezione",
+      "stem": "Debian, Fedora e Arch sono distribuzioni GNU/Linux. Che cosa mette insieme una distribuzione?",
       "options": [
-        "Vero",
-        "Falso"
+        "Kernel Minix, strumenti GNU, compilatore e un insieme di macchine virtuali",
+        "Kernel UNIX di AT&T, strumenti GNU, shell bash e ambiente desktop",
+        "Kernel Linux, strumenti GNU, gestore di pacchetti e ambiente desktop",
+        "Il solo kernel Linux, compilato per l'architettura di ciascun computer"
       ],
       "correct": [
-        1
+        2
       ],
-      "spiegazione": "Falso: free si riferisce alla libertà di usare, copiare, studiare, modificare e ridistribuire, non al prezzo (8.2)."
+      "spiegazione": "Una distribuzione è l'insieme di kernel Linux, strumenti GNU, gestore di pacchetti e ambiente desktop (8.2). Il kernel da solo non basta, e quello di UNIX è software proprietario."
     },
     {
       "id": "c08-q006",
@@ -125,7 +127,7 @@
       "type": "mcq",
       "sezione": "8.3",
       "origine": "sezione",
-      "stem": "Nel prompt della shell, che cosa indica il simbolo # in fondo, al posto di $?",
+      "stem": "Nel prompt della shell, che cosa indica il simbolo `#` in fondo, al posto di `$`?",
       "options": [
         "Che si sta lavorando come amministratore (root)",
         "Che la directory corrente è la home dell'utente",
@@ -142,7 +144,7 @@
       "type": "mcq",
       "sezione": "8.4",
       "origine": "autoverifica",
-      "stem": "In una riga di ls -l, che cosa indica il numero che compare subito dopo i permessi?",
+      "stem": "In una riga di `ls -l`, che cosa indica il numero che compare subito dopo i permessi?",
       "options": [
         "La dimensione del file espressa in blocchi del disco",
         "Il numero di processi che in quel momento lo tengono aperto",
@@ -159,12 +161,12 @@
       "type": "mcq",
       "sezione": "8.4",
       "origine": "autoverifica",
-      "stem": "Quale carattere, in prima posizione nell'output di ls -l, identifica un collegamento simbolico?",
+      "stem": "Quale carattere, in prima posizione nell'output di `ls -l`, identifica un collegamento simbolico?",
       "options": [
-        "l",
-        "p",
-        "c",
-        "s"
+        "`l`",
+        "`p`",
+        "`c`",
+        "`s`"
       ],
       "correct": [
         0
@@ -176,10 +178,10 @@
       "type": "mcq",
       "sezione": "8.4",
       "origine": "sezione",
-      "stem": "Che cosa aggiunge ls -a rispetto a ls?",
+      "stem": "Che cosa aggiunge `ls -a` rispetto a `ls`?",
       "options": [
         "Il contenuto di tutte le sottodirectory, visitate ricorsivamente",
-        "I file nascosti, il cui nome inizia con il punto, oltre a . e ..",
+        "I file nascosti, il cui nome inizia con il punto, oltre a `.` e `..`",
         "I permessi, il proprietario e la dimensione di ciascun file elencato",
         "Le dimensioni in formato leggibile, con i suffissi K, M oppure G"
       ],
@@ -193,7 +195,7 @@
       "type": "mcq",
       "sezione": "8.5",
       "origine": "autoverifica",
-      "stem": "Un file ha permessi -rw-r--r--. Chi può modificarne il contenuto, in base ai permessi?",
+      "stem": "Un file ha permessi `-rw-r--r--`. Chi può modificarne il contenuto, in base ai permessi?",
       "options": [
         "Il proprietario e il gruppo",
         "Il gruppo e gli altri utenti",
@@ -210,7 +212,7 @@
       "type": "mcq",
       "sezione": "8.5",
       "origine": "sezione",
-      "stem": "Che cosa può fare sulla directory con permessi drwx------ un utente diverso dal proprietario e non amministratore?",
+      "stem": "Che cosa può fare sulla directory con permessi `drwx------` un utente diverso dal proprietario e non amministratore?",
       "options": [
         "Può leggerne i file ma non modificarli",
         "Può entrarvi ma non crearvi nuovi file",
@@ -227,7 +229,7 @@
       "type": "mcq",
       "sezione": "8.5.1",
       "origine": "autoverifica",
-      "stem": "Che permessi assegna chmod 734 file?",
+      "stem": "Che permessi assegna `chmod 734 file`?",
       "options": [
         "rwx al proprietario, -wx al gruppo, --x agli altri",
         "rwx al proprietario, -wx al gruppo, r-- agli altri",
@@ -244,29 +246,29 @@
       "type": "mcq",
       "sezione": "8.5.1",
       "origine": "autoverifica",
-      "stem": "Un file ha permessi rw-r--r--. Che permessi ha dopo chmod o+x file?",
+      "stem": "Un file ha permessi `rw-r--r--`. Che permessi ha dopo `chmod o+x file`?",
       "options": [
-        "rw-r--r-x",
-        "rw-r-xr--",
-        "------r-x",
-        "rwxr--r--"
+        "`rw-r--r-x`",
+        "`rw-r-xr--`",
+        "`------r-x`",
+        "`rwxr--r--`"
       ],
       "correct": [
         0
       ],
-      "spiegazione": "o è la classe degli altri e + aggiunge senza togliere nulla (8.5.1): agli altri si somma la x a quella lettura che avevano. Il proprietario è u, non o."
+      "spiegazione": "o è la classe degli altri e + aggiunge senza togliere nulla (8.5.1): agli altri si somma la x alla lettura che avevano. Il proprietario è u, non o."
     },
     {
       "id": "c08-q016",
       "type": "mcq",
       "sezione": "8.5.1",
       "origine": "autoverifica",
-      "stem": "Un file ha permessi rwxrw-r--. Che permessi ha dopo chmod g=r file?",
+      "stem": "Un file ha permessi `rwxrw-r--`. Che permessi ha dopo `chmod g=r file`?",
       "options": [
-        "rwxr-----",
-        "r--rw-r--",
-        "rwxrw-r--",
-        "rwxr--r--"
+        "`rwxr-----`",
+        "`r--rw-r--`",
+        "`rwxrw-r--`",
+        "`rwxr--r--`"
       ],
       "correct": [
         3
@@ -278,12 +280,12 @@
       "type": "mcq",
       "sezione": "8.5.1",
       "origine": "autoverifica",
-      "stem": "Quali delle seguenti affermazioni sugli operatori di chmod simbolico sono corrette?",
+      "stem": "Quali delle seguenti affermazioni sugli operatori di `chmod` simbolico sono corrette? (più di una risposta)",
       "options": [
-        "+ aggiunge i permessi senza rimuovere quelli già concessi",
-        "+ sostituisce i permessi precedenti con quelli indicati",
-        "= imposta esattamente i permessi indicati per le classi",
-        "- imposta i permessi indicati e concede tutti quelli restanti"
+        "`+` aggiunge i permessi senza rimuovere quelli già concessi",
+        "`+` sostituisce i permessi precedenti con quelli indicati",
+        "`=` imposta esattamente i permessi indicati per le classi",
+        "`-` imposta i permessi indicati e concede tutti quelli restanti"
       ],
       "correct": [
         0,
@@ -296,12 +298,12 @@
       "type": "mcq",
       "sezione": "8.5.2",
       "origine": "autoverifica",
-      "stem": "Come si cambia soltanto il gruppo di demo.txt, portandolo a ftp?",
+      "stem": "Come si cambia soltanto il gruppo di `demo.txt`, portandolo a `ftp`?",
       "options": [
-        "chown ftp: demo.txt",
-        "chown :ftp demo.txt",
-        "chmod g=ftp demo.txt",
-        "chown ftp demo.txt"
+        "`chown ftp: demo.txt`",
+        "`chown :ftp demo.txt`",
+        "`chmod g=ftp demo.txt`",
+        "`chown ftp demo.txt`"
       ],
       "correct": [
         1
@@ -313,7 +315,7 @@
       "type": "mcq",
       "sezione": "8.5.2",
       "origine": "sezione",
-      "stem": "demo.txt appartiene a root:root. Che cosa mostra ls -l dopo il comando chown marco demo.txt eseguito da root?",
+      "stem": "`demo.txt` appartiene a `root:root`. Che cosa mostra `ls -l` dopo il comando `chown marco demo.txt` eseguito da root?",
       "options": [
         "Proprietario marco, gruppo marco",
         "Proprietario root, gruppo marco",
@@ -330,12 +332,12 @@
       "type": "mcq",
       "sezione": "8.6",
       "origine": "autoverifica",
-      "stem": "Nella directory ci sono file1.jpg, file2.jpg, file10.jpg, file11.jpg e file12.jpg. Che cosa elimina rm file1?.jpg ?",
+      "stem": "Nella directory ci sono `file1.jpg`, `file2.jpg`, `file10.jpg`, `file11.jpg` e `file12.jpg`. Che cosa elimina `rm file1?.jpg` ?",
       "options": [
-        "file1.jpg, file10.jpg, file11.jpg, file12.jpg",
-        "file1.jpg soltanto, perché ? è opzionale",
-        "file11.jpg e file12.jpg, ma non file10.jpg",
-        "file10.jpg, file11.jpg e file12.jpg"
+        "`file1.jpg`, `file10.jpg`, `file11.jpg`, `file12.jpg`",
+        "`file1.jpg` soltanto, perché `?` è opzionale",
+        "`file11.jpg` e `file12.jpg`, ma non `file10.jpg`",
+        "`file10.jpg`, `file11.jpg` e `file12.jpg`"
       ],
       "correct": [
         3
@@ -347,12 +349,12 @@
       "type": "mcq",
       "sezione": "8.6",
       "origine": "autoverifica",
-      "stem": "Nella directory ci sono file1.txt, file1.jpg, file2.jpg e file10.jpg. Che cosa elimina rm file1*.* ?",
+      "stem": "Nella directory ci sono `file1.txt`, `file1.jpg`, `file2.jpg` e `file10.jpg`. Che cosa elimina `rm file1*.*` ?",
       "options": [
-        "Solo file10.jpg",
-        "file1.txt, file1.jpg e file10.jpg",
+        "Solo `file10.jpg`",
+        "`file1.txt`, `file1.jpg` e `file10.jpg`",
         "Tutti e quattro i file",
-        "file1.txt e file1.jpg, ma non file10.jpg"
+        "`file1.txt` e `file1.jpg`, ma non `file10.jpg`"
       ],
       "correct": [
         1
@@ -364,12 +366,12 @@
       "type": "mcq",
       "sezione": "8.6",
       "origine": "sezione",
-      "stem": "Chi espande il metacarattere * nel comando rm *.log?",
+      "stem": "Chi espande il metacarattere `*` nel comando `rm *.log`?",
       "options": [
         "Il kernel, al momento di cancellare ciascun file",
         "Il file system, quando riceve il nome con l'asterisco",
         "La shell, prima di passare gli argomenti al comando",
-        "Il comando rm, mentre legge la directory corrente"
+        "Il comando `rm`, mentre legge la directory corrente"
       ],
       "correct": [
         2
@@ -381,7 +383,7 @@
       "type": "tf",
       "sezione": "8.5.1",
       "origine": "sezione",
-      "stem": "Il comando chmod -R 777 cartella applica tutti i permessi a tutti in modo ricorsivo sull'intera directory.",
+      "stem": "Il comando `chmod -R 777 cartella` applica tutti i permessi a tutti in modo ricorsivo sull'intera directory.",
       "options": [
         "Vero",
         "Falso"

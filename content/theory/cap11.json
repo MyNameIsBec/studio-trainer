@@ -8,7 +8,7 @@
       "type": "mcq",
       "sezione": "11.1",
       "origine": "autoverifica",
-      "stem": "Quali dei seguenti sono limiti dell'approccio basato sui semafori indicati nella nota?",
+      "stem": "Quali dei seguenti sono limiti dell'approccio basato sui semafori indicati nella nota? (più di una risposta)",
       "options": [
         "La correttezza dipende interamente dal programmatore",
         "Omettendo una V un thread può restare in attesa per sempre",
@@ -364,18 +364,20 @@
     },
     {
       "id": "c11-q022",
-      "type": "tf",
+      "type": "mcq",
       "sezione": "11.2",
       "origine": "sezione",
-      "stem": "In Java ogni oggetto ha un monitor associato.",
+      "stem": "Una classe Java ha i metodi synchronized a() e b(). T1 sta eseguendo x.a(). Quale chiamata di un altro thread T2 può entrare subito?",
       "options": [
-        "Vero",
-        "Falso"
+        "y.a(), dove y è un'altra istanza della classe",
+        "x.b(), perché è un metodo diverso da a()",
+        "x.a(), perché quel metodo è già in esecuzione",
+        "x.b(), purché T2 abbia priorità maggiore di T1"
       ],
       "correct": [
         0
       ],
-      "spiegazione": "Vero: ogni oggetto ha il proprio monitor, e synchronized impone la mutua esclusione su di esso (11.2)."
+      "spiegazione": "Il monitor è associato all'oggetto, non al metodo: finché T1 è dentro x, ogni metodo synchronized di x fa attendere nell'entry set; y ha un proprio monitor (11.2). Avere un nome di metodo diverso non basta."
     },
     {
       "id": "c11-q023",

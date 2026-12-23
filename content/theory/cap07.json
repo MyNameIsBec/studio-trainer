@@ -86,7 +86,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "Se richiede risorse significative o è poco accurata, la prepaginazione spreca I/O e memoria e può essere peggiore della paginazione a richiesta (§ 7.3)."
+      "spiegazione": "Se richiede risorse significative o è poco accurata, la prepaginazione spreca I/O e memoria e può essere peggiore della paginazione a richiesta (§ 7.3). Previsioni esatte o una località spaziale marcata vanno invece a favore della prepaginazione, perché le pagine caricate vengono poi usate."
     },
     {
       "id": "c07-q006",
@@ -120,7 +120,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "OPT sostituisce la pagina che non sarà usata per il tempo più lungo: richiede di conoscere il futuro e quindi non è implementabile (§ 7.5)."
+      "spiegazione": "OPT sostituisce la pagina che non sarà usata per il tempo più lungo: richiede di conoscere il futuro e quindi non è implementabile (§ 7.5). La scelta a caso è quella di RAND e l'anomalia di Belady riguarda FIFO: nessuna delle due spiega perché OPT non si possa realizzare."
     },
     {
       "id": "c07-q008",
@@ -137,7 +137,7 @@
       "correct": [
         3
       ],
-      "spiegazione": "RAND è semplice e con sovraccarico piccolo: ogni pagina ha la stessa probabilità di essere scelta, quindi le prestazioni sono scarse e imprevedibili (§ 7.5.1)."
+      "spiegazione": "RAND è semplice e con sovraccarico piccolo: ogni pagina ha la stessa probabilità di essere scelta, quindi le prestazioni sono scarse e imprevedibili (§ 7.5.1). La scelta della pagina meno usata richiederebbe contatori, che RAND non tiene."
     },
     {
       "id": "c07-q009",
@@ -239,7 +239,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "LRU ha prestazioni migliori di FIFO ma richiede contatori, timestamp o uno stack: il sovraccarico porta ad approssimarlo con il clock (§ 7.5.4)."
+      "spiegazione": "LRU ha prestazioni migliori di FIFO ma richiede contatori, timestamp o uno stack: il sovraccarico porta ad approssimarlo con il clock (§ 7.5.4). La conoscenza del futuro serve a OPT, non a LRU, che guarda solo al passato."
     },
     {
       "id": "c07-q015",
@@ -256,14 +256,14 @@
       "correct": [
         3
       ],
-      "spiegazione": "LFU sostituisce le pagine usate meno frequentemente: chi ha accumulato molti riferimenti in passato resta anche quando non è più utile (§ 7.5.5)."
+      "spiegazione": "LFU sostituisce le pagine usate meno frequentemente: chi ha accumulato molti riferimenti in passato resta anche quando non è più utile (§ 7.5.5). Il difetto opposto, far uscire pagine vecchie ma ancora usate, è quello di FIFO."
     },
     {
       "id": "c07-q016",
       "type": "mcq",
       "sezione": "7.5.6",
       "origine": "autoverifica",
-      "stem": "Quali bit usa la strategia NUR (Not-Used-Recently)?",
+      "stem": "Che coppia di bit usa la strategia NUR (Not-Used-Recently)?",
       "options": [
         "Il bit di protezione e il bit di referenza",
         "Il bit di validità e il bit di esecuzione",
@@ -273,7 +273,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "NUR usa il bit di referenza (pagina usata o no) e il bit di modifica (pagina modificata o no) (§ 7.5.6)."
+      "spiegazione": "NUR usa il bit di referenza (pagina usata o no) e il bit di modifica (pagina modificata o no) (§ 7.5.6). I bit di validità e di protezione non dicono se la pagina è stata usata o modificata."
     },
     {
       "id": "c07-q017",
@@ -290,7 +290,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "Gli schemi di tipo NUR sono realizzabili anche su macchine senza bit hardware di referenza e persino di modifica (§ 7.5.6)."
+      "spiegazione": "Gli schemi di tipo NUR sono realizzabili anche su macchine senza bit hardware di referenza e persino di modifica (§ 7.5.6). Il supporto hardware li rende più comodi, ma non è indispensabile."
     },
     {
       "id": "c07-q018",
@@ -341,7 +341,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "far costruisce un grafo degli accessi e sceglie la pagina non referenziata più lontana: è troppo complessa per i sistemi reali (§ 7.5.8)."
+      "spiegazione": "far costruisce un grafo degli accessi e sceglie la pagina non referenziata più lontana: è troppo complessa per i sistemi reali (§ 7.5.8). La conoscenza del futuro è il limite di OPT, l'anomalia di Belady quello di FIFO."
     },
     {
       "id": "c07-q021",
@@ -428,7 +428,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "PFF misura la frequenza dei page fault attraverso il tempo tra due fault consecutivi, il tempo di interfault (§ 7.7)."
+      "spiegazione": "PFF misura la frequenza dei page fault attraverso il tempo tra due fault consecutivi, il tempo di interfault (§ 7.7). Il tempo di caricamento dal disco è il costo di un singolo fault, non l'intervallo tra un fault e il successivo."
     },
     {
       "id": "c07-q026",
@@ -460,7 +460,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "Un processo referenzia una frazione significativa delle pagine subito dopo l'avvio; poi la pendenza della curva diminuisce (§ 7.8)."
+      "spiegazione": "Un processo referenzia una frazione significativa delle pagine subito dopo l'avvio; poi la pendenza della curva diminuisce (§ 7.8). La curva non cresce a ritmo costante perché i primi riferimenti toccano molte pagine nuove, mentre poi per località si torna su quelle già usate."
     },
     {
       "id": "c07-q028",
@@ -498,48 +498,54 @@
     },
     {
       "id": "c07-q030",
-      "type": "tf",
+      "type": "mcq",
       "sezione": "7.5",
       "origine": "sezione",
-      "stem": "Una buona strategia di sostituzione sfrutta la località e cerca di minimizzare i page fault.",
+      "stem": "Due strategie di sostituzione provocano, sullo stesso carico, lo stesso numero di page fault. Che cosa distingue ancora la migliore secondo la nota?",
       "options": [
-        "Vero",
-        "Falso"
+        "La coda FIFO più lunga tra le pagine residenti",
+        "La scelta casuale, uguale per tutte le pagine",
+        "Il maggior numero di bit tenuti per ogni pagina",
+        "Il minor sovraccarico per scegliere la vittima"
       ],
       "correct": [
-        0
+        3
       ],
-      "spiegazione": "Vero: ogni strategia è caratterizzata dall'euristica e dal sovraccarico, e una buona strategia sfrutta la località riducendo i fault (§ 7.5)."
+      "spiegazione": "Ogni strategia è caratterizzata dall'euristica e dal sovraccarico che comporta (§ 7.5). Tenere più informazioni per pagina non è un pregio: a parità di fault è un costo in più."
     },
     {
       "id": "c07-q031",
-      "type": "tf",
+      "type": "mcq",
       "sezione": "7.2",
       "origine": "sezione",
-      "stem": "Con la paginazione a richiesta il sistema carica all'avvio tutte le pagine del processo.",
+      "stem": "Con la paginazione a richiesta, un programma contiene una procedura di gestione degli errori che in questa esecuzione non viene mai invocata, in pagine tutte sue. Che cosa accade a quelle pagine?",
       "options": [
-        "Vero",
-        "Falso"
+        "Sono caricate all'avvio insieme alle altre",
+        "Non vengono mai caricate in RAM",
+        "Sono precaricate appena si libera un frame",
+        "Sono caricate alla fine dell'esecuzione"
       ],
       "correct": [
         1
       ],
-      "spiegazione": "Falso: carica la pagina con la prima istruzione e poi ogni pagina solo quando il processo vi fa riferimento (§ 7.2)."
+      "spiegazione": "Si carica una pagina solo quando il processo vi fa esplicitamente riferimento, quindi ciò che non serve non occupa memoria (§ 7.2). Precaricare quando c'è spazio è la paginazione a previsione."
     },
     {
       "id": "c07-q032",
-      "type": "tf",
+      "type": "mcq",
       "sezione": "7.9",
       "origine": "sezione",
-      "stem": "gLRU sostituisce la pagina usata meno recentemente nell'intero sistema.",
+      "stem": "gLRU, senza frame liberi. P1 ha le pagine X (ultimo uso al tempo 5) e Y (9); P2 ha Z (2) e W (8). P1 genera un page fault: quale pagina viene sostituita?",
       "options": [
-        "Vero",
-        "Falso"
+        "Z, di P2",
+        "X, di P1",
+        "Y, di P1",
+        "W, di P2"
       ],
       "correct": [
         0
       ],
-      "spiegazione": "Vero: gLRU è l'LRU globale (§ 7.9)."
+      "spiegazione": "gLRU sceglie la pagina usata meno recentemente nell'intero sistema, cioè Z, anche se appartiene a un altro processo (§ 7.9). X sarebbe la scelta di un LRU locale a P1."
     }
   ]
 }

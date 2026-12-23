@@ -27,7 +27,7 @@
       "sezione": "13.1",
       "origine": "simulazione",
       "topic": "scheduler",
-      "stem": "Quali dei seguenti sono vantaggi di uno scheduling senza preemption?",
+      "stem": "Quali dei seguenti sono vantaggi di uno scheduling senza preemption? (più di una risposta)",
       "options": [
         "Impossibilità che un processo in loop monopolizzi la CPU",
         "Basso overhead, perché non ci sono cambi di contesto forzati",
@@ -82,9 +82,9 @@
       "sezione": "13.3",
       "origine": "esame",
       "topic": "scheduler",
-      "stem": "Quali dei seguenti sono obiettivi generali di uno scheduler indicati nella nota?",
+      "stem": "Quali dei seguenti sono obiettivi generali di uno scheduler indicati nella nota? (più di una risposta)",
       "options": [
-        "Eseguire ogni processo nel minor numero possibile di processori",
+        "Eseguire ogni processo sul minor numero possibile di processori",
         "Massimizzare il throughput e l'uso delle risorse",
         "Evitare le posticipazioni indefinite",
         "Minimizzare il sovraccarico e garantire predicibilità"
@@ -253,7 +253,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "Se b = a chi aspetta non raggiunge gli attivi per effetto dell'invecchiamento più veloce, e SRR diventa analogo a FIFO (13.5.2). Con b molto minore di a l'attesa è brevissima e si torna al round-robin."
+      "spiegazione": "Se b = a il divario di priorità non si riduce: chi è in coda d'attesa non raggiunge gli attivi finché ce ne sono, e i processi vengono serviti in ordine di arrivo, come in FIFO (13.5.2). Con b molto minore di a l'attesa è brevissima e si torna al round-robin."
     },
     {
       "id": "c13-q015",
@@ -322,7 +322,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "SRT è la controparte preemptive di SPF: un arrivo con residuo minore preleva la CPU (13.5.5). Aspettare la fine del processo in corso sarebbe il comportamento di SPF."
+      "spiegazione": "SRT è la controparte preemptive di SPF: un arrivo con residuo minore ottiene la CPU (13.5.5). Aspettare la fine del processo in corso sarebbe il comportamento di SPF."
     },
     {
       "id": "c13-q019",
@@ -330,7 +330,7 @@
       "sezione": "13.5.5",
       "origine": "esame",
       "topic": "scheduler",
-      "stem": "Quali delle seguenti sono debolezze di SRT?",
+      "stem": "Quali delle seguenti sono debolezze di SRT? (più di una risposta)",
       "options": [
         "Non interrompe mai il processo che è in esecuzione",
         "Richiede di stimare i tempi di esecuzione",
@@ -349,7 +349,7 @@
       "sezione": "13.1",
       "origine": "esame",
       "topic": "scheduler",
-      "stem": "Quali dei seguenti algoritmi sono preemptive?",
+      "stem": "Quali dei seguenti algoritmi sono preemptive? (più di una risposta)",
       "options": [
         "Shortest-Process-First",
         "Highest-Response-Ratio-Next",
@@ -447,7 +447,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "Serve la pianificazione anticipata delle risorse, l'overhead può essere sostanziale e il servizio agli altri utenti non va compromesso (13.6). Non si eliminano gli altri utenti: il loro servizio non deve essere compromesso."
+      "spiegazione": "Serve la pianificazione anticipata delle risorse, l'overhead può essere sostanziale e il servizio agli altri utenti non va compromesso (13.6)."
     },
     {
       "id": "c13-q026",
@@ -551,19 +551,21 @@
     },
     {
       "id": "c13-q032",
-      "type": "tf",
+      "type": "mcq",
       "sezione": "13.5.3",
       "origine": "sezione",
       "topic": "scheduler",
-      "stem": "SPF è adatto ai sistemi interattivi perché un processo breve appena arrivato ottiene immediatamente il processore.",
+      "stem": "SPF: al tempo 0 sono pronti P1 (tempo stimato 8), P2 (3) e P3 (5), e non arrivano altri processi. In che ordine vengono eseguiti?",
       "options": [
-        "Vero",
-        "Falso"
+        "P1, P2, P3",
+        "P2, P3, P1",
+        "P1, P3, P2",
+        "P2, P1, P3"
       ],
       "correct": [
         1
       ],
-      "spiegazione": "Falso: SPF è non-preemptive, quindi il processo breve aspetta che quello in esecuzione finisca o rilasci la CPU (13.5.3)."
+      "spiegazione": "SPF sceglie ogni volta il processo in attesa con il tempo stimato più breve: 3, poi 5, poi 8 (13.5.3). L'ordine P1, P2, P3 sarebbe quello di FIFO."
     },
     {
       "id": "c13-q033",

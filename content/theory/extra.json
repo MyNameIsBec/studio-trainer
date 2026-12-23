@@ -82,7 +82,7 @@
       "sezione": "extra",
       "origine": "esame",
       "topic": "hard-soft-link",
-      "stem": "Quali delle seguenti cose si possono fare con un link simbolico ma non con un normale hard link?",
+      "stem": "Quali delle seguenti cose si possono fare con un link simbolico ma non con un normale hard link? (più di una risposta)",
       "options": [
         "Puntare a un file che si trova in un altro file system",
         "Puntare a una directory",
@@ -227,7 +227,7 @@
       "sezione": "extra",
       "origine": "esame",
       "topic": "inode",
-      "stem": "Quali delle seguenti informazioni sono registrate nell'i-node?",
+      "stem": "Quali delle seguenti informazioni sono registrate nell'i-node? (più di una risposta)",
       "options": [
         "Tipo del file e permessi",
         "Percorso assoluto con cui il file è stato creato",
