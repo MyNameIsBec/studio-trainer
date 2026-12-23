@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - Scripting.md",
     "section": "Esercizio 2 — Coppie chiave=valore positive"
   },
+  "study": ["12.6", "12.approfondimenti"],
   "originalTrace": "Leggere un file di configurazione con commenti (#), righe vuote e coppie chiave = valore; stampare solo le righe con valore strettamente positivo nel formato chiave:valore.",
   "notes": [
     "`-F '='` separa chiave e valore; `v + 0 > 0` forza il confronto numerico.",

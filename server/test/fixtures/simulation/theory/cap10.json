@@ -1,0 +1,154 @@
+{
+  "chapter": 10,
+  "title": "Deadlock e Posticipazione Indefinita",
+  "note": "Sistemi Operativi/Teoria/10 - Deadlock e Posticipazione Indefinita.md",
+  "questions": [
+    {
+      "id": "c10-q001",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "esame",
+      "stem": "Domanda c10-q001?",
+      "options": [
+        "A di c10-q001",
+        "B di c10-q001",
+        "C di c10-q001",
+        "D di c10-q001"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Spiegazione segreta di c10-q001, abbastanza lunga.",
+      "monitor": "m-uno"
+    },
+    {
+      "id": "c10-q002",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "esame",
+      "stem": "Domanda c10-q002?",
+      "options": [
+        "A di c10-q002",
+        "B di c10-q002",
+        "C di c10-q002",
+        "D di c10-q002"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Spiegazione segreta di c10-q002, abbastanza lunga.",
+      "monitor": "m-uno",
+      "topic": "posticipazione"
+    },
+    {
+      "id": "c10-q003",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "esame",
+      "stem": "Domanda c10-q003?",
+      "options": [
+        "A di c10-q003",
+        "B di c10-q003",
+        "C di c10-q003",
+        "D di c10-q003"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Spiegazione segreta di c10-q003, abbastanza lunga.",
+      "monitor": "m-due"
+    },
+    {
+      "id": "c10-q004",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "esame",
+      "stem": "Domanda c10-q004?",
+      "options": [
+        "A di c10-q004",
+        "B di c10-q004",
+        "C di c10-q004",
+        "D di c10-q004"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "spiegazione": "Spiegazione segreta di c10-q004, abbastanza lunga.",
+      "monitor": "m-due"
+    },
+    {
+      "id": "c10-q005",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "esame",
+      "stem": "Domanda c10-q005?",
+      "options": [
+        "A di c10-q005",
+        "B di c10-q005",
+        "C di c10-q005",
+        "D di c10-q005"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Spiegazione segreta di c10-q005, abbastanza lunga.",
+      "topic": "deadlock"
+    },
+    {
+      "id": "c10-q006",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "esame",
+      "stem": "Domanda c10-q006?",
+      "options": [
+        "A di c10-q006",
+        "B di c10-q006",
+        "C di c10-q006",
+        "D di c10-q006"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Spiegazione segreta di c10-q006, abbastanza lunga.",
+      "topic": "deadlock"
+    },
+    {
+      "id": "c10-q007",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "esame",
+      "stem": "Domanda c10-q007?",
+      "options": [
+        "A di c10-q007",
+        "B di c10-q007",
+        "C di c10-q007",
+        "D di c10-q007"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Spiegazione segreta di c10-q007, abbastanza lunga.",
+      "topic": "deadlock"
+    },
+    {
+      "id": "c10-q008",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "esame",
+      "stem": "Domanda c10-q008?",
+      "options": [
+        "A di c10-q008",
+        "B di c10-q008",
+        "C di c10-q008",
+        "D di c10-q008"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "spiegazione": "Spiegazione segreta di c10-q008, abbastanza lunga.",
+      "topic": "deadlock"
+    }
+  ]
+}

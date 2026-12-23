@@ -1,3 +1,4 @@
+import os from 'node:os';
 import path from 'node:path';
 
 export interface Config {
@@ -6,6 +7,8 @@ export interface Config {
   dataDir: string;
   contentDir: string;
   webDist: string;
+  /** Radice del vault Obsidian: si legge soltanto. */
+  vaultDir: string;
 }
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -19,5 +22,6 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     dataDir: env.SO_DATA_DIR ?? path.join(ROOT, 'data'),
     contentDir: env.SO_CONTENT_DIR ?? path.join(ROOT, 'content'),
     webDist: path.join(ROOT, 'web/dist'),
+    vaultDir: env.SO_VAULT_DIR ?? path.join(os.homedir(), 'Documents/AppuntiObsidian'),
   };
 }

@@ -1,0 +1,509 @@
+{
+  "chapter": 5,
+  "title": "Gestione e Organizzazione della Memoria",
+  "note": "Sistemi Operativi/Teoria/05 - Gestione e Organizzazione della Memoria.md",
+  "questions": [
+    {
+      "id": "c05-q001",
+      "type": "mcq",
+      "sezione": "5.1",
+      "origine": "sezione",
+      "stem": "Quale compito spetta al gestore della memoria (memory manager)?",
+      "options": [
+        "Decidere quale processo pronto ottiene il processore e per quale quanto",
+        "Organizzare i file sul disco e controllare i permessi di lettura e scrittura",
+        "Decidere come allocare lo spazio libero e come reagire ai cambi di richiesta",
+        "Tradurre il codice sorgente dei programmi in istruzioni in linguaggio macchina"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il gestore della memoria decide come allocare a un processo uno spazio libero e come rispondere ai cambiamenti della sua richiesta di memoria (§ 5.1). La scelta del processo da eseguire è dello scheduler."
+    },
+    {
+      "id": "c05-q002",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "autoverifica",
+      "stem": "Quale famiglia di strategie risponde alla domanda \"dove memorizzare programmi e dati nella memoria principale\"?",
+      "options": [
+        "Le strategie di sostituzione",
+        "Le strategie di posizionamento",
+        "Le strategie di fetch",
+        "Le strategie di swapping del disco"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il posizionamento determina dove memorizzare; il fetch determina quando portare in memoria; la sostituzione quale sezione rimuovere (§ 5.2)."
+    },
+    {
+      "id": "c05-q003",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "autoverifica",
+      "stem": "La strategia di sostituzione della memoria decide:",
+      "options": [
+        "Quale sezione rimuovere per fare posto a una nuova",
+        "In quale buco libero collocare un processo",
+        "Quando portare in memoria la sezione successiva del programma",
+        "Quanto a lungo un processo può usare la CPU"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La sostituzione determina quale sezione di programma o dati rimuovere (§ 5.2). \"Quando portare in memoria\" è il fetch, \"in quale buco\" è il posizionamento."
+    },
+    {
+      "id": "c05-q004",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "autoverifica",
+      "stem": "Qual è la differenza tra fetch a richiesta e fetch a previsione?",
+      "options": [
+        "Il primo carica tutto il programma; il secondo non carica mai i suoi dati",
+        "Il primo carica quando il programma lo chiede; il secondo prima della richiesta",
+        "Il primo sceglie il buco più piccolo; il secondo sceglie il buco più grande",
+        "Il primo carica prima della richiesta; il secondo quando il programma lo chiede"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Nel fetch a richiesta (demand) una sezione entra in RAM solo quando il programma la richiede; quello anticipatory tenta di caricarla prima (§ 5.2)."
+    },
+    {
+      "id": "c05-q005",
+      "type": "mcq",
+      "sezione": "5.3",
+      "origine": "autoverifica",
+      "stem": "Quale coppia descrive correttamente vantaggio e svantaggio dell'allocazione contigua rispetto a quella non contigua?",
+      "options": [
+        "Elimina ogni frammentazione, ma richiede di dividere il programma in pagine",
+        "Più semplice da gestire, ma può non esserci un blocco abbastanza grande",
+        "Più facile trovare spazio, ma la gestione è molto più complessa",
+        "Permette programmi più grandi della RAM, ma senza alcun overhead"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L'allocazione contigua ha basso overhead ma richiede un unico blocco sufficiente; quella non contigua trova spazio più facilmente ma è più complessa (§ 5.3)."
+    },
+    {
+      "id": "c05-q006",
+      "type": "mcq",
+      "sezione": "5.3",
+      "origine": "sezione",
+      "stem": "Che cosa permettono di fare gli overlay in un sistema con un solo utente e allocazione contigua?",
+      "options": [
+        "Unire i buchi adiacenti della memoria libera in un unico buco più grande",
+        "Spostare il contenuto e il PCB di un processo in un'area di swap su disco",
+        "Tenere più processi in memoria assegnando a ciascuno una propria partizione fissa",
+        "Eseguire programmi più grandi della RAM caricando solo la parte necessaria"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Con gli overlay il programma è diviso in parti che si sovrappongono in memoria e solo quella necessaria è caricata; lo svantaggio è la gestione manuale complessa (§ 5.3)."
+    },
+    {
+      "id": "c05-q007",
+      "type": "tf",
+      "sezione": "5.3",
+      "origine": "sezione",
+      "stem": "L'allocazione contigua a un solo utente è semplice ma lascia CPU e memoria inutilizzate.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Vero: con un solo processo in memoria alla volta lo schema è semplice ma comporta spreco di CPU e memoria (§ 5.3)."
+    },
+    {
+      "id": "c05-q008",
+      "type": "mcq",
+      "sezione": "5.4",
+      "origine": "autoverifica",
+      "topic": "frammentazione",
+      "stem": "In un sistema a partizioni fisse un processo di 130 KB è caricato in una partizione di 200 KB. Che cosa sono i 70 KB inutilizzati?",
+      "options": [
+        "Area di swap",
+        "Frammentazione interna",
+        "Spazio recuperato dal coalescing",
+        "Frammentazione esterna"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Lo spazio avanzato dentro una partizione più grande del processo è frammentazione interna (§ 5.4). Quella esterna riguarda buchi liberi fuori dalle partizioni assegnate, tipici delle partizioni variabili."
+    },
+    {
+      "id": "c05-q009",
+      "type": "mcq",
+      "sezione": "5.4",
+      "origine": "esame",
+      "topic": "frammentazione",
+      "stem": "Che cosa si intende in generale per frammentazione della memoria?",
+      "options": [
+        "Il trasferimento di interi processi dalla memoria principale al disco",
+        "La suddivisione volontaria di un programma in parti sovrapponibili",
+        "Un fenomeno che fa perdere il contenuto della RAM quando si spegne",
+        "Un fenomeno che impedisce di usare certe aree di memoria disponibili"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La frammentazione è il fenomeno che non permette al sistema di usare certe aree disponibili di memoria principale (§ 5.4). La divisione in parti sovrapponibili sono gli overlay."
+    },
+    {
+      "id": "c05-q010",
+      "type": "mcq",
+      "sezione": "5.5",
+      "origine": "sezione",
+      "topic": "frammentazione",
+      "stem": "Come vengono definite le partizioni in un sistema a partizioni variabili?",
+      "options": [
+        "Sono scelte dal compilatore prima che il programma sia caricato",
+        "Sono create dinamicamente in base alla dimensione dei processi",
+        "Sono costituite da pagine uguali sparse in qualsiasi punto della RAM",
+        "Sono fissate all'avvio in numero e dimensione uguali per tutti"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Con le partizioni variabili i processi occupano solo lo spazio necessario e le partizioni sono create dinamicamente in base alla loro dimensione (§ 5.5). Dimensioni prefissate caratterizzano le partizioni fisse."
+    },
+    {
+      "id": "c05-q011",
+      "type": "mcq",
+      "sezione": "5.5.1",
+      "origine": "esame",
+      "topic": "frammentazione",
+      "stem": "Perché nelle partizioni variabili non c'è frammentazione interna?",
+      "options": [
+        "Tutte le partizioni hanno la stessa dimensione fissata in anticipo",
+        "I processi sono spezzati in blocchi sparsi in memoria",
+        "I buchi liberi adiacenti vengono uniti appena si creano",
+        "Ogni partizione ha esattamente la dimensione del processo"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Le partizioni sono create dinamicamente in base alla dimensione del processo, quindi non avanza spazio al loro interno (§ 5.5.1). L'unione dei buchi è un rimedio alla frammentazione esterna."
+    },
+    {
+      "id": "c05-q012",
+      "type": "mcq",
+      "sezione": "5.5.1",
+      "origine": "esame",
+      "topic": "frammentazione",
+      "stem": "La memoria ha tre buchi non adiacenti di 30, 50 e 40 KB e arriva un processo di 90 KB che richiede allocazione contigua. Come si classifica la situazione?",
+      "options": [
+        "Nessun problema: il processo viene diviso tra i tre buchi disponibili",
+        "Frammentazione interna: lo spazio è sprecato all'interno delle partizioni assegnate",
+        "Frammentazione esterna: lo spazio totale basta, ma nessun buco è sufficiente",
+        "Memoria esaurita: la somma dello spazio libero è minore della richiesta"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La somma dei buchi (120 KB) supera la richiesta, ma nessun singolo buco contiene 90 KB: è frammentazione esterna (§ 5.5.1). Dividere il processo tra i buchi sarebbe allocazione non contigua."
+    },
+    {
+      "id": "c05-q013",
+      "type": "mcq",
+      "sezione": "5.5.1",
+      "origine": "esame",
+      "topic": "frammentazione",
+      "stem": "Quale dinamica genera la frammentazione esterna con partizioni variabili?",
+      "options": [
+        "Processi più piccoli della loro partizione fissa lasciano avanzi",
+        "Il refresh della DRAM rende inutilizzabili alcune celle di memoria",
+        "La compattazione divide un grande buco in tanti buchi più piccoli",
+        "Creazioni e terminazioni lasciano buchi via via più piccoli"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Man mano che i processi vengono creati e terminano, i buchi diventano più piccoli, fino a non poter ospitare nessun processo (§ 5.5.1). La compattazione fa l'opposto: riunisce lo spazio libero."
+    },
+    {
+      "id": "c05-q014",
+      "type": "mcq",
+      "sezione": "5.5.1",
+      "origine": "autoverifica",
+      "topic": "frammentazione",
+      "stem": "Quale confronto tra partizioni fisse e partizioni variabili è corretto?",
+      "options": [
+        "Le fisse richiedono la compattazione; le variabili non lasciano mai buchi",
+        "Le fisse sono create a misura del processo; le variabili all'avvio del sistema",
+        "Le fisse soffrono di frammentazione esterna; le variabili di quella interna",
+        "Le fisse soffrono di frammentazione interna; le variabili di quella esterna"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Con partizioni fisse lo spreco è dentro la partizione; con quelle variabili, create in base al processo, lo spreco è nei buchi tra le partizioni (§ 5.4 e § 5.5.1)."
+    },
+    {
+      "id": "c05-q015",
+      "type": "mcq",
+      "sezione": "5.5.1",
+      "origine": "autoverifica",
+      "topic": "frammentazione",
+      "stem": "Un processo termina liberando una regione di 20 KB compresa tra un buco di 30 KB e uno di 10 KB. Che cosa fa il coalescing?",
+      "options": [
+        "Rialloca tutti i processi per spostare i buchi in fondo alla RAM",
+        "Sposta su disco i processi confinanti per liberare altro spazio",
+        "Registra un unico buco di 60 KB nella lista della memoria libera",
+        "Registra tre buchi distinti di 30, 20 e 10 KB nella lista libera"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il coalescing unisce le regioni libere adiacenti, ingrandendo il buco esistente nella lista della memoria libera (§ 5.5.1). Spostare le aree occupate è invece compattazione."
+    },
+    {
+      "id": "c05-q016",
+      "type": "mcq",
+      "sezione": "5.5.1",
+      "origine": "autoverifica",
+      "topic": "frammentazione",
+      "stem": "Che cosa fa la compattazione (compaction)?",
+      "options": [
+        "Riloca le aree occupate per ottenere un unico grande buco libero",
+        "Divide la memoria in partizioni di dimensione uguale e prefissata",
+        "Unisce soltanto i buchi che sono già adiacenti, senza spostare nulla",
+        "Riduce la dimensione di ogni processo comprimendone il codice"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La compattazione riloca tutte le aree occupate lasciando un unico grande buco (§ 5.5.1). Unire solo buchi già adiacenti è il coalescing."
+    },
+    {
+      "id": "c05-q017",
+      "type": "mcq",
+      "sezione": "5.5.1",
+      "origine": "esame",
+      "topic": "frammentazione",
+      "stem": "Perché la compattazione non viene considerata un rimedio gratuito alla frammentazione esterna?",
+      "options": [
+        "Richiede di spezzare ogni processo in più segmenti",
+        "Funziona soltanto quando le partizioni hanno dimensione fissa",
+        "È costosa e richiede di rilocare i processi in memoria",
+        "Produce frammentazione interna in ogni partizione"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La compattazione è costosa e richiede la rilocazione dei processi (§ 5.5.1)."
+    },
+    {
+      "id": "c05-q018",
+      "type": "mcq",
+      "sezione": "5.5.1",
+      "origine": "esame",
+      "topic": "frammentazione",
+      "stem": "Quali sono le contromisure alla frammentazione esterna nelle partizioni variabili? (più di una risposta)",
+      "options": [
+        "Coalescing dei buchi adiacenti",
+        "Compattazione della memoria",
+        "Scelta sistematica del buco più grande (worst-fit)",
+        "Uso degli overlay all'interno di ogni programma"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "spiegazione": "Le contromisure sono il coalescing, che unisce i buchi adiacenti, e la compattazione, che riloca le aree occupate lasciando un unico buco (§ 5.5.1). Il worst-fit è una strategia di posizionamento che in genere peggiora l'utilizzo della memoria (§ 5.5.2); gli overlay servono a eseguire programmi più grandi della RAM (§ 5.3)."
+    },
+    {
+      "id": "c05-q019",
+      "type": "tf",
+      "sezione": "5.5.1",
+      "origine": "esame",
+      "stem": "Il coalescing elimina sempre la frammentazione esterna, anche quando i buchi liberi non sono adiacenti.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Falso: il coalescing unisce solo buchi adiacenti; per riunire buchi separati serve la compattazione, che riloca le aree occupate (§ 5.5.1)."
+    },
+    {
+      "id": "c05-q020",
+      "type": "mcq",
+      "sezione": "5.5.2",
+      "origine": "autoverifica",
+      "stem": "Una lista di buchi liberi, in ordine di indirizzo, contiene: 100 KB, 500 KB, 200 KB, 300 KB, 600 KB. Arriva un processo di 212 KB. Quale buco sceglie first-fit?",
+      "options": [
+        "Quello di 500 KB",
+        "Quello di 300 KB",
+        "Quello di 200 KB",
+        "Quello di 600 KB"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "First-fit prende il primo buco abbastanza grande: 100 KB è troppo piccolo, 500 KB è il primo che basta (§ 5.5.2). Il buco da 300 KB è la scelta di best-fit."
+    },
+    {
+      "id": "c05-q021",
+      "type": "mcq",
+      "sezione": "5.5.2",
+      "origine": "autoverifica",
+      "stem": "Una lista di buchi liberi, in ordine di indirizzo, contiene: 100 KB, 500 KB, 200 KB, 300 KB, 600 KB. Arriva un processo di 212 KB. Quale buco sceglie best-fit?",
+      "options": [
+        "Quello di 500 KB",
+        "Quello di 600 KB",
+        "Quello di 300 KB",
+        "Quello di 200 KB"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Best-fit sceglie il buco che contiene il processo lasciando il minimo spazio inutilizzato: tra 500, 300 e 600 KB è quello da 300 KB (§ 5.5.2). Quello da 200 KB è più piccolo della richiesta."
+    },
+    {
+      "id": "c05-q022",
+      "type": "mcq",
+      "sezione": "5.5.2",
+      "origine": "autoverifica",
+      "stem": "Una lista di buchi liberi, in ordine di indirizzo, contiene: 100 KB, 500 KB, 200 KB, 300 KB, 600 KB. Arriva un processo di 212 KB. Quale buco sceglie worst-fit?",
+      "options": [
+        "Quello di 300 KB",
+        "Quello di 500 KB",
+        "Quello di 600 KB",
+        "Quello di 100 KB"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Worst-fit usa un buco molto grande, il più grande, così che dopo la copia resti spazio utile per un altro programma (§ 5.5.2)."
+    },
+    {
+      "id": "c05-q023",
+      "type": "mcq",
+      "sezione": "5.5.2",
+      "origine": "autoverifica",
+      "stem": "Perché next-fit è considerato una variante di first-fit?",
+      "options": [
+        "Prende il primo buco adatto, ma riparte da dove si era fermata la ricerca",
+        "Prende il buco più piccolo adatto, ma riparte sempre dall'inizio della lista",
+        "Prende il buco più grande, ma solo se è successivo a quello precedente",
+        "Prende il primo buco adatto, ma compatta la memoria dopo ogni scelta"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Next-fit è first-fit con la ricerca che riparte dal punto in cui la precedente era terminata, distribuendo meglio i processi (§ 5.5.2)."
+    },
+    {
+      "id": "c05-q024",
+      "type": "mcq",
+      "sezione": "5.5.2",
+      "origine": "sezione",
+      "stem": "Quale strategia di posizionamento è indicata come quella che permette decisioni veloci?",
+      "options": [
+        "Worst-fit",
+        "Best-fit",
+        "Ricerca del buco minimo",
+        "First-fit"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "First-fit si ferma al primo buco sufficiente e permette decisioni veloci; best-fit e worst-fit richiedono un sovraccarico di ricerca (§ 5.5.2)."
+    },
+    {
+      "id": "c05-q025",
+      "type": "mcq",
+      "sezione": "5.6",
+      "origine": "autoverifica",
+      "stem": "Qual è il principale costo dello swapping?",
+      "options": [
+        "La necessità di avere due processori per poterlo eseguire",
+        "Le operazioni di I/O su disco, che lo rendono lento",
+        "La frammentazione interna di ogni partizione",
+        "La perdita del PCB del processo scaricato"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Lo swapping richiede operazioni di I/O su disco ed è quindi lento (§ 5.6). Il PCB non va perso: è conservato insieme al contenuto della memoria del processo."
+    },
+    {
+      "id": "c05-q026",
+      "type": "mcq",
+      "sezione": "5.6",
+      "origine": "autoverifica",
+      "stem": "Quali delle seguenti sono finalità dello swapping? (più di una risposta)",
+      "options": [
+        "Eseguire più processi di quanti stiano in memoria",
+        "Liberare RAM per processi più urgenti",
+        "Rendere più veloce l'accesso alla memoria",
+        "Unire tra loro i buchi liberi adiacenti"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "spiegazione": "Lo swapping serve a liberare RAM per processi più urgenti e a eseguire più processi di quanti la memoria contenga (§ 5.6). È lento, e l'unione dei buchi è il coalescing."
+    },
+    {
+      "id": "c05-q027",
+      "type": "mcq",
+      "sezione": "5.6",
+      "origine": "sezione",
+      "stem": "Che cosa viene mantenuto sul dispositivo secondario per un processo sottoposto a swapping?",
+      "options": [
+        "Il contenuto della sua memoria, oltre al suo PCB",
+        "La tabella dei simboli del suo modulo oggetto",
+        "Soltanto i registri del processore che stava usando",
+        "Soltanto il suo codice sorgente originale"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Per effettuare lo swapping il sistema mantiene nell'area di swap il contenuto della memoria del processo e il suo PCB (§ 5.6)."
+    },
+    {
+      "id": "c05-q028",
+      "type": "mcq",
+      "sezione": "approfondimenti",
+      "origine": "autoverifica",
+      "stem": "Un processo usa registri base e limite. Quale condizione deve soddisfare un indirizzo perché l'accesso sia consentito?",
+      "options": [
+        "base ≤ indirizzo < base + limite",
+        "limite ≤ indirizzo < base",
+        "indirizzo = base + limite",
+        "indirizzo ≥ base oppure indirizzo < limite"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Ogni accesso è verificato con la condizione base ≤ indirizzo < base + limite (Approfondimenti, non nel PDF)."
+    },
+    {
+      "id": "c05-q029",
+      "type": "mcq",
+      "sezione": "5",
+      "origine": "sezione",
+      "stem": "Perché la memoria principale richiede una gestione particolarmente accurata da parte del sistema operativo?",
+      "options": [
+        "È la più veloce in assoluto ma non accessibile alla CPU",
+        "È molto ampia ma troppo lenta per contenere processi",
+        "È persistente e va protetta dalla perdita di alimentazione",
+        "È veloce ma relativamente costosa e di capacità limitata"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La RAM è una risorsa ad alte prestazioni, relativamente costosa e limitata, e contiene i processi in esecuzione (§ 5). Ampia, lenta e persistente è invece la memoria secondaria."
+    }
+  ]
+}

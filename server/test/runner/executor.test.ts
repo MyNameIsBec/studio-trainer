@@ -3,10 +3,17 @@ import { existsSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { afterAll, expect, test } from 'vitest';
+import { afterAll, expect, test, vi } from 'vitest';
 import { createExecutor } from '../../src/runner/executor.ts';
 import { detectSandbox } from '../../src/runner/sandbox.ts';
 import { withWorkDir } from '../../src/runner/workdir.ts';
+
+// Gli scope avviati da questo file, riconosciuti dal loro uuid: quelli di un'altra suite in corso non c'entrano.
+const uuids = vi.hoisted((): string[] => []);
+vi.mock('node:crypto', async (original) => {
+  const crypto = await original<typeof import('node:crypto')>();
+  return { ...crypto, randomUUID: () => { const id = crypto.randomUUID(); uuids.push(id); return id; } };
+});
 
 const caps = await detectSandbox();
 // Marcatori unici per esecuzione (F3): pgrep -f non deve vedere processi altrui.
@@ -139,7 +146,26 @@ test.runIf(caps.bwrap)('java funziona nella sandbox con /run vuoto', async () =>
   expect(r).toMatchObject({ status: 'ok', exitCode: 0 });
 });
 
-const listScopes = (): string => spawnSync('systemctl', ['--user', 'list-units', '--all', '--no-legend', 'so-run-*'], { encoding: 'utf8' }).stdout;
+/** Gli scope di questo file che systemd conosce ancora. */
+const ownScopes = (): string[] => {
+  const r = spawnSync('systemctl', ['--user', 'list-units', '--all', '--no-legend', 'so-run-*'], { encoding: 'utf8' });
+  expect(r.status).toBe(0); // un elenco non riuscito sembrerebbe "nessuno scope"
+  return uuids.filter((id) => r.stdout.includes(`so-run-${id}.scope`));
+};
+
+test.runIf(caps.systemdRun)('lo scope si vede mentre il comando gira (i controlli qui sotto non sono a vuoto)', async () => {
+  const before = uuids.length;
+  const seen = await withWorkDir([], async (root, work) => {
+    const running = createExecutor(caps).exec('sleep', ['2'], { root, cwd: work, profile: 'script', timeoutMs: 5000 });
+    let found: string[] = [];
+    for (let i = 0; i < 15 && found.length === 0; i++) { await sleep(100); found = ownScopes(); }
+    await running;
+    return found;
+  });
+  expect(uuids).toHaveLength(before + 1);
+  expect(seen).toEqual([uuids.at(-1)]);
+  expect(ownScopes()).toEqual([]);
+});
 
 test.runIf(caps.systemdRun)('modalità degradata (systemd-run senza bwrap): setsid non sopravvive, scope fermato', async () => {
   const degraded = { bwrap: false, systemdRun: true, prlimit: caps.prlimit };
@@ -147,9 +173,9 @@ test.runIf(caps.systemdRun)('modalità degradata (systemd-run senza bwrap): sets
   expect(r).toMatchObject({ status: 'ok', exitCode: 0, stdout: 'ok\n' });
   await sleep(300);
   expect(alive(degradedMarker)).toBe(false);
-  expect(listScopes().trim()).toBe('');
+  expect(ownScopes()).toEqual([]);
 });
 
 test.runIf(caps.systemdRun && caps.bwrap)('nessuno scope so-run-* rimasto dopo le esecuzioni', () => {
-  expect(listScopes().trim()).toBe('');
+  expect(ownScopes()).toEqual([]);
 });

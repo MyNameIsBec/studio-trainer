@@ -1,0 +1,587 @@
+{
+  "chapter": 13,
+  "title": "Scheduling del Processo",
+  "note": "Sistemi Operativi/Teoria/13 - Scheduling del Processo.md",
+  "questions": [
+    {
+      "id": "c13-q001",
+      "type": "mcq",
+      "sezione": "13.1",
+      "origine": "autoverifica",
+      "topic": "scheduler",
+      "stem": "Che cosa distingue una politica di scheduling preemptive da una non-preemptive?",
+      "options": [
+        "Nella preemptive ogni processo avanza fino al completamento senza interruzioni",
+        "Nella preemptive il processo decide da sé quando cedere il processore agli altri",
+        "Nella preemptive il sistema può togliere il processore al processo che lo sta usando",
+        "Nella preemptive i processi vengono scelti in base a priorità che restano fisse"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Preemptive significa che il sistema può rimuovere il processore (quanto scaduto, arrivo di un processo più prioritario); non-preemptive che il processo lo tiene fino al termine o al rilascio volontario (13.1)."
+    },
+    {
+      "id": "c13-q002",
+      "type": "mcq",
+      "sezione": "13.1",
+      "origine": "simulazione",
+      "topic": "scheduler",
+      "stem": "Quali dei seguenti sono vantaggi di uno scheduling senza preemption? (più di una risposta)",
+      "options": [
+        "Impossibilità che un processo in loop monopolizzi la CPU",
+        "Basso overhead, perché non ci sono cambi di contesto forzati",
+        "Buona reattività per i processi interattivi appena arrivati",
+        "Nessuna interruzione forzata a metà di una sezione critica"
+      ],
+      "correct": [
+        1,
+        3
+      ],
+      "spiegazione": "Senza preemption non ci sono context switch forzati e nessuno viene interrotto a metà di un aggiornamento (13.1; simulazione, Quesito 3). Proprio per questo un processo lungo o in loop può monopolizzare la CPU e gli interattivi attendono."
+    },
+    {
+      "id": "c13-q003",
+      "type": "mcq",
+      "sezione": "13.1",
+      "origine": "simulazione",
+      "topic": "scheduler",
+      "stem": "Quale problema è introdotto specificamente dallo scheduling preemptive?",
+      "options": [
+        "Dati condivisi incoerenti se l'interruzione avviene a metà di un aggiornamento",
+        "Un processo in ciclo infinito che impedisce a tutti gli altri di eseguire",
+        "Assenza di cambi di contesto, con un conseguente basso utilizzo del processore",
+        "Processi interattivi che devono attendere la fine di quelli lunghi arrivati prima"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La preemption porta overhead di context switch e possibili problemi di consistenza sui dati condivisi (13.1; simulazione, Quesito 3). Il monopolio della CPU e l'attesa dietro i processi lunghi sono difetti dello scheduling senza preemption."
+    },
+    {
+      "id": "c13-q004",
+      "type": "mcq",
+      "sezione": "13.2",
+      "origine": "sezione",
+      "topic": "scheduler",
+      "stem": "Qual è il compromesso tra priorità statiche e priorità dinamiche?",
+      "options": [
+        "Le statiche sono semplici ma non reagiscono ai cambiamenti; le dinamiche reagiscono ma costano di più",
+        "Le statiche evitano sempre la starvation; le dinamiche la provocano perché cambiano di continuo",
+        "Le statiche si usano solo senza preemption; le dinamiche si usano solo con il Round-Robin",
+        "Le statiche reagiscono ai cambiamenti ma costano di più; le dinamiche sono semplici e restano immutate"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Le priorità statiche sono facili da implementare ma non si adattano; quelle dinamiche sono reattive con un carico aggiuntivo (13.2). L'aging, che combatte la starvation, è proprio una modifica dinamica della priorità."
+    },
+    {
+      "id": "c13-q005",
+      "type": "mcq",
+      "sezione": "13.3",
+      "origine": "esame",
+      "topic": "scheduler",
+      "stem": "Quali dei seguenti sono obiettivi generali di uno scheduler indicati nella nota? (più di una risposta)",
+      "options": [
+        "Eseguire ogni processo sul minor numero possibile di processori",
+        "Massimizzare il throughput e l'uso delle risorse",
+        "Evitare le posticipazioni indefinite",
+        "Minimizzare il sovraccarico e garantire predicibilità"
+      ],
+      "correct": [
+        1,
+        2,
+        3
+      ],
+      "spiegazione": "In 13.3 compaiono throughput, processi interattivi con tempi accettabili, uso delle risorse, assenza di posticipazioni indefinite, priorità, overhead minimo e predicibilità. Molti di questi obiettivi sono in conflitto. Usare il minor numero di processori è il contrario di massimizzare l'uso delle risorse."
+    },
+    {
+      "id": "c13-q006",
+      "type": "mcq",
+      "sezione": "13.3",
+      "origine": "esame",
+      "topic": "scheduler",
+      "stem": "Che cosa richiede la proprietà di predicibilità di uno scheduler?",
+      "options": [
+        "Che a carico simile un dato processo impieghi più o meno sempre lo stesso tempo",
+        "Che i processi simili tra loro ricevano sempre tutti lo stesso identico trattamento",
+        "Che il tempo di esecuzione di ogni processo sia noto prima del suo arrivo",
+        "Che con carico gravoso le prestazioni del sistema degradino in modo graduale"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La predicibilità riguarda la ripetibilità dei tempi a parità di carico (13.3). Il trattamento uguale dei processi simili è l'equità, il degrado graduale è la scalabilità."
+    },
+    {
+      "id": "c13-q007",
+      "type": "mcq",
+      "sezione": "13.3",
+      "origine": "esame",
+      "topic": "scheduler",
+      "stem": "Sotto carico pesante un sistema passa bruscamente da prestazioni buone a quasi nulle. Quale proprietà di scheduling gli manca?",
+      "options": [
+        "L'equità",
+        "La priorità dinamica",
+        "La predicibilità statica",
+        "La scalabilità"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Scalabilità significa che in condizioni di carico gravoso le prestazioni degradano gradualmente (13.3). L'equità riguarda il trattare allo stesso modo processi simili."
+    },
+    {
+      "id": "c13-q008",
+      "type": "mcq",
+      "sezione": "13.3",
+      "origine": "autoverifica",
+      "topic": "scheduler",
+      "stem": "Un processo arriva al tempo 0, aspetta in coda, va in esecuzione la prima volta al tempo 4 e termina al tempo 15. Quale metrica vale 15?",
+      "options": [
+        "Il throughput",
+        "Il tempo di risposta",
+        "Il tempo di turnaround",
+        "L'utilizzo della CPU"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il turnaround è il tempo totale dalla sottomissione alla terminazione (13.3). Il tempo di risposta, dalla richiesta alla prima risposta, sarebbe legato all'istante 4."
+    },
+    {
+      "id": "c13-q009",
+      "type": "mcq",
+      "sezione": "13.4",
+      "origine": "sezione",
+      "stem": "Un processo usa la CPU per pochi millisecondi, poi emette una richiesta di I/O e attende a lungo, ripetendo il ciclo. Come si classifica?",
+      "options": [
+        "Processor-bound, perché usa tutto il tempo di CPU che gli viene dato",
+        "I/O-bound, perché rilascia presto la CPU per attendere le risorse",
+        "Batch, perché non ha alcuna interazione con le risorse del sistema",
+        "Real-time, perché deve completare ogni ciclo entro una deadline fissa"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L'I/O-bound usa il processore per poco prima di rilasciarlo dopo una richiesta di I/O e passa la maggior parte del tempo in attesa (13.4). Il processor-bound tende invece a consumare tutto il tempo allocato."
+    },
+    {
+      "id": "c13-q010",
+      "type": "mcq",
+      "sezione": "13.5.1",
+      "origine": "sezione",
+      "stem": "Con FIFO arrivano nell'ordine un processo molto lungo e poi diversi processi brevi. Che cosa succede?",
+      "options": [
+        "I brevi interrompono il lungo appena arrivano e terminano per primi",
+        "Il lungo viene interrotto a fine quanto e rimesso in fondo alla coda",
+        "I brevi attendono che il lungo finisca e il tempo di attesa medio cresce",
+        "I brevi superano il lungo perché hanno un rapporto di risposta più alto"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "È l'effetto convoglio: FIFO è non-preemptive e serve in ordine di arrivo (13.5.1). Interrompere il processo lungo richiederebbe una politica preemptive come RR o SRT."
+    },
+    {
+      "id": "c13-q011",
+      "type": "mcq",
+      "sezione": "13.5.2",
+      "origine": "esame",
+      "topic": "scheduler",
+      "stem": "Che cosa fa il Round-Robin quando un processo esaurisce il quanto senza aver terminato?",
+      "options": [
+        "Lo interrompe e lo inserisce in fondo alla coda dei processi pronti",
+        "Lo sposta in una coda di livello inferiore con priorità più bassa",
+        "Gli concede un secondo quanto, di durata doppia rispetto al primo",
+        "Lo interrompe e lo inserisce in testa alla coda dei processi pronti"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "RR attiva i processi in FIFO con un quanto; alla scadenza fa preemption e mette il processo in fondo alla coda (13.5.2). Il declassamento in una coda inferiore è delle code multilivello a retroazione."
+    },
+    {
+      "id": "c13-q012",
+      "type": "mcq",
+      "sezione": "13.5.2",
+      "origine": "autoverifica",
+      "topic": "scheduler",
+      "stem": "Perché un quanto molto piccolo rende inefficiente il Round-Robin?",
+      "options": [
+        "Il sistema deve stimare il tempo di esecuzione di ogni processo a ogni turno",
+        "Il tempo speso nei cambi di contesto diventa dominante rispetto al lavoro utile",
+        "I processi lunghi non vengono mai più scelti e subiscono la posticipazione indefinita",
+        "La politica finisce per comportarsi come FIFO e i processi brevi restano in coda"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Riducendo il quanto aumentano i context switch: buona reattività, bassa efficienza (13.5.2). Il comportamento tipo FIFO si ha al contrario, con un quanto molto grande."
+    },
+    {
+      "id": "c13-q013",
+      "type": "mcq",
+      "sezione": "13.5.2",
+      "origine": "esame",
+      "topic": "scheduler",
+      "stem": "Che cosa succede al Round-Robin se il quanto è più lungo del tempo di completamento di ogni processo?",
+      "options": [
+        "Aumenta il numero di cambi di contesto e cala l'efficienza",
+        "Si comporta come HRRN, perché conta il tempo passato in attesa",
+        "Si comporta come SRT, perché a terminare per primi sono i processi brevi",
+        "Si comporta come FIFO, perché nessuno viene mai interrotto"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Al crescere del quanto ogni processo riceve tutto il tempo che gli serve: RR degenera in FIFO (13.5.2). L'eccesso di context switch è il problema opposto, del quanto piccolo."
+    },
+    {
+      "id": "c13-q014",
+      "type": "mcq",
+      "sezione": "13.5.2",
+      "origine": "autoverifica",
+      "stem": "Nel Selfish Round-Robin, con a velocità di crescita della priorità in coda d'attesa e b nella coda degli attivi, che cosa si ottiene se b = a?",
+      "options": [
+        "Un comportamento analogo a SPF, perché entrano prima i processi più corti",
+        "Un comportamento analogo a FIFO, perché tutti invecchiano allo stesso modo",
+        "La posticipazione indefinita di ogni processo nuovo, che non diventa mai attivo",
+        "Un comportamento analogo a Round-Robin, perché l'attesa iniziale è brevissima"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Se b = a il divario di priorità non si riduce: chi è in coda d'attesa non raggiunge gli attivi finché ce ne sono, e i processi vengono serviti in ordine di arrivo, come in FIFO (13.5.2). Con b molto minore di a l'attesa è brevissima e si torna al round-robin."
+    },
+    {
+      "id": "c13-q015",
+      "type": "mcq",
+      "sezione": "13.5.3",
+      "origine": "autoverifica",
+      "stem": "Quale affermazione descrive correttamente SPF (Shortest-Process-First)?",
+      "options": [
+        "È non-preemptive, riduce l'attesa media ma può far morire di fame i processi lunghi",
+        "È preemptive, assegna un quanto a turno e non ha bisogno di alcuna stima dei tempi",
+        "È preemptive, riduce l'attesa media interrompendo chi ha un tempo residuo maggiore",
+        "È non-preemptive, serve in ordine di arrivo e soffre soltanto dell'effetto convoglio"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "SPF sceglie il processo col minor tempo stimato e non lo interrompe; rispetto a FIFO riduce l'attesa media ma richiede stime e può causare starvation dei lunghi (13.5.3). L'interruzione in base al residuo è SRT."
+    },
+    {
+      "id": "c13-q016",
+      "type": "mcq",
+      "sezione": "13.5.4",
+      "origine": "autoverifica",
+      "stem": "HRRN: priorità = (attesa + servizio) / servizio. P1 ha attesa 6 e servizio 3, P2 attesa 8 e servizio 8, P3 attesa 1 e servizio 1. Quale viene scelto?",
+      "options": [
+        "P2, che ha il rapporto più alto perché ha il servizio più lungo",
+        "P2, che ha il rapporto più alto perché aspetta da più tempo",
+        "P1, che ha il rapporto più alto tra i tre processi",
+        "P3, che ha il rapporto più alto perché ha il servizio più breve"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "P1: (6+3)/3 = 3; P2: (8+8)/8 = 2; P3: (1+1)/1 = 2. Vince il rapporto maggiore, non l'attesa assoluta più lunga né il servizio più breve (13.5.4): P2 aspetta di più ma ha un servizio grande, P3 è breve ma ha atteso poco."
+    },
+    {
+      "id": "c13-q017",
+      "type": "mcq",
+      "sezione": "13.5.4",
+      "origine": "autoverifica",
+      "stem": "Perché HRRN riduce la posticipazione indefinita rispetto a SPF?",
+      "options": [
+        "Perché assegna a ciascun processo lo stesso quanto di tempo in ordine di arrivo",
+        "Perché interrompe i processi brevi quando un processo lungo attende da molto",
+        "Perché non ha bisogno di conoscere o stimare i tempi di esecuzione dei processi",
+        "Perché la priorità di un processo cresce con il tempo che ha passato in attesa"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Nel rapporto il tempo atteso sta al numeratore, quindi anche un processo lungo prima o poi prevale (13.5.4). HRRN è non-preemptive e richiede comunque le stime."
+    },
+    {
+      "id": "c13-q018",
+      "type": "mcq",
+      "sezione": "13.5.5",
+      "origine": "esame",
+      "topic": "scheduler",
+      "stem": "SRT: è in esecuzione un processo con tempo residuo stimato 7 quando ne arriva uno con tempo stimato 3. Che cosa succede?",
+      "options": [
+        "Il nuovo interrompe quello in corso, perché ha un residuo più breve",
+        "Il nuovo attende che quello in corso termini, poi viene eseguito",
+        "Il nuovo viene messo in una coda di livello inferiore, perché è l'ultimo arrivato",
+        "I due si alternano a quanti uguali finché il più breve non finisce"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "SRT è la controparte preemptive di SPF: un arrivo con residuo minore ottiene la CPU (13.5.5). Aspettare la fine del processo in corso sarebbe il comportamento di SPF."
+    },
+    {
+      "id": "c13-q019",
+      "type": "mcq",
+      "sezione": "13.5.5",
+      "origine": "esame",
+      "topic": "scheduler",
+      "stem": "Quali delle seguenti sono debolezze di SRT? (più di una risposta)",
+      "options": [
+        "Non interrompe mai il processo che è in esecuzione",
+        "Richiede di stimare i tempi di esecuzione",
+        "I processi lunghi attendono ancora più che con SPF",
+        "Ha un tempo di attesa medio peggiore di quello di FIFO"
+      ],
+      "correct": [
+        1,
+        2
+      ],
+      "spiegazione": "SRT ha un ottimo tempo di attesa medio, ma richiede stime, ha variabilità molto elevata, penalizza i processi lunghi e può avere un overhead significativo di context switch (13.5.5). È preemptive."
+    },
+    {
+      "id": "c13-q020",
+      "type": "mcq",
+      "sezione": "13.1",
+      "origine": "esame",
+      "topic": "scheduler",
+      "stem": "Quali dei seguenti algoritmi sono preemptive? (più di una risposta)",
+      "options": [
+        "Shortest-Process-First",
+        "Highest-Response-Ratio-Next",
+        "Shortest-Remaining-Time",
+        "Round-Robin"
+      ],
+      "correct": [
+        2,
+        3
+      ],
+      "spiegazione": "RR interrompe alla scadenza del quanto, SRT all'arrivo di un processo con residuo minore (13.5.2, 13.5.5). SPF e HRRN sono non-preemptive: scelto il processo, lo lasciano eseguire (13.5.3, 13.5.4)."
+    },
+    {
+      "id": "c13-q021",
+      "type": "mcq",
+      "sezione": "13.5.6",
+      "origine": "autoverifica",
+      "topic": "scheduler",
+      "stem": "Code multilivello a retroazione: un processo consuma tutto il suo quanto senza bloccarsi. Che cosa fa lo scheduler?",
+      "options": [
+        "Lo interrompe e lo promuove in una coda superiore per farlo finire prima",
+        "Lo termina e lo reinserisce come nuovo processo nella coda più alta",
+        "Lo lascia eseguire fino al termine, perché ha dimostrato di avere bisogno della CPU",
+        "Lo interrompe e lo declassa nella coda di livello immediatamente inferiore"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Esaurire il quanto rivela un comportamento CPU-bound: preemption e discesa di un livello (13.5.6). La promozione premierebbe proprio chi satura la CPU, a danno degli interattivi."
+    },
+    {
+      "id": "c13-q022",
+      "type": "mcq",
+      "sezione": "13.5.6",
+      "origine": "simulazione",
+      "topic": "scheduler",
+      "stem": "Perché nelle code multilivello a retroazione i processi I/O-bound tendono a restare nelle code alte?",
+      "options": [
+        "Lo scheduler conosce in anticipo che sono interattivi e lì li colloca",
+        "Si bloccano prima che scada il quanto e quindi non vengono declassati",
+        "Consumano ogni volta tutto il quanto e per questo vengono premiati",
+        "Hanno una priorità statica più alta, assegnata alla creazione dal creatore"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il rilascio volontario prima della scadenza preserva lo status; a declassare è il consumare tutto il quanto (13.5.6; simulazione, Quesito 3). Lo scheduler non conosce a priori la natura di un processo: la deduce dal comportamento."
+    },
+    {
+      "id": "c13-q023",
+      "type": "mcq",
+      "sezione": "13.5.6",
+      "origine": "sezione",
+      "stem": "In quale coda viene inserito un processo appena arrivato nelle code multilivello a retroazione?",
+      "options": [
+        "Nella coda a priorità massima, assumendo che sia interattivo",
+        "Nella coda intermedia, per poter poi salire oppure scendere",
+        "Nella coda che corrisponde al tempo di esecuzione dichiarato",
+        "Nella coda a priorità minima, finché non dimostra di essere breve"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La politica è ottimistica: un nuovo processo entra in cima ed è il suo comportamento a farlo scendere (13.5.6). Non dichiara alcun tempo di esecuzione."
+    },
+    {
+      "id": "c13-q024",
+      "type": "mcq",
+      "sezione": "13.5.7",
+      "origine": "autoverifica",
+      "stem": "Che cosa garantisce lo scheduling Fair Share?",
+      "options": [
+        "L'equità tra singoli processi, che ricevono tutti un quanto identico",
+        "Il rispetto delle scadenze di tutti i processi di ciascun gruppo",
+        "La precedenza al gruppo con più processi, che ottiene più risorse",
+        "L'equità tra gruppi di processi, ciascuno limitato a una quota di risorse"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "FSS opera su insiemi di processi correlati, per esempio per utente, e impedisce a un gruppo di monopolizzare le risorse (13.5.7). Il quanto uguale per ogni processo è il criterio di RR."
+    },
+    {
+      "id": "c13-q025",
+      "type": "mcq",
+      "sezione": "13.6",
+      "origine": "sezione",
+      "stem": "Perché lo scheduling a deadline è considerato complicato?",
+      "options": [
+        "Richiede di eliminare tutti gli altri utenti finché la scadenza non è stata rispettata",
+        "Richiede di pianificare in anticipo le risorse, con un carico aggiuntivo non trascurabile",
+        "Richiede che ogni processo duri esattamente quanto un multiplo intero del quanto",
+        "Richiede che i processi non abbiano alcuna priorità e siano serviti in ordine di arrivo"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Serve la pianificazione anticipata delle risorse, l'overhead può essere sostanziale e il servizio agli altri utenti non va compromesso (13.6)."
+    },
+    {
+      "id": "c13-q026",
+      "type": "mcq",
+      "sezione": "13.7",
+      "origine": "sezione",
+      "stem": "Qual è la differenza tra soft real-time e hard real-time?",
+      "options": [
+        "Il soft garantisce sempre le scadenze; l'hard mette i processi real-time davanti agli altri",
+        "Il soft è privo di preemption; l'hard interrompe il processo alla scadenza di ogni quanto",
+        "Il soft mette i processi real-time davanti agli altri; l'hard garantisce sempre le scadenze",
+        "Il soft usa priorità solo statiche; l'hard usa priorità che cambiano durante l'esecuzione"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Soft real-time: i processi real-time sono allocati prima degli altri; hard real-time: i vincoli temporali sono sempre rispettati (13.7). La distinzione è sulla garanzia, non sul tipo di priorità."
+    },
+    {
+      "id": "c13-q027",
+      "type": "mcq",
+      "sezione": "13.7",
+      "origine": "autoverifica",
+      "stem": "Quale differenza c'è tra Rate Monotonic (RM) ed Earliest-Deadline-First (EDF)?",
+      "options": [
+        "RM assegna priorità fisse in base al periodo; EDF sceglie dinamicamente la scadenza più vicina",
+        "RM serve per i processi senza scadenze; EDF serve solo per i processi batch non periodici",
+        "RM è privo di preemption e usa l'ordine di arrivo; EDF è preemptive con un quanto costante",
+        "RM sceglie dinamicamente la scadenza più vicina; EDF assegna priorità fisse in base al periodo"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "RM è statico: priorità tanto più alta quanto più frequente è il processo periodico. EDF è dinamico e preemptive: vince la deadline più prossima (13.7)."
+    },
+    {
+      "id": "c13-q028",
+      "type": "mcq",
+      "sezione": "13.7",
+      "origine": "autoverifica",
+      "stem": "Un processo ha 8 unità di tempo alla deadline e un tempo di esecuzione residuo di 8. Che cosa indica la sua laxity?",
+      "options": [
+        "Vale 16: è il processo meno urgente tra quelli pronti",
+        "Vale 0: deve partire subito, altrimenti manca la scadenza",
+        "Vale 8: può attendere 8 unità prima di dover partire",
+        "Vale 1: può attendere per un altro intervallo pari a 8"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "laxity = tempo alla deadline − tempo residuo = 0: non c'è margine di attesa (13.7). Il valore 8 è solo il tempo alla deadline, senza sottrarre il tempo residuo."
+    },
+    {
+      "id": "c13-q029",
+      "type": "mcq",
+      "sezione": "13.8",
+      "origine": "autoverifica",
+      "stem": "Java: è in esecuzione un thread di priorità 5 e ne diventa eseguibile uno di priorità 8. Che cosa prevede lo scheduler della JVM descritto nella nota?",
+      "options": [
+        "Il thread di priorità 8 parte solo quando quello in corso invoca yield",
+        "I due si alternano a quanti, con il doppio del tempo al più prioritario",
+        "Il thread di priorità 5 viene interrotto e si pianifica quello di priorità 8",
+        "Il thread di priorità 8 attende che quello di priorità 5 termini o si blocchi"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La pianificazione è preemptive a priorità: un Runnable più prioritario interrompe quello in corso (13.8). L'alternanza a quanti riguarda thread di pari priorità."
+    },
+    {
+      "id": "c13-q030",
+      "type": "mcq",
+      "sezione": "13.8",
+      "origine": "autoverifica",
+      "stem": "Un thread Java invoca yield() mentre tutti gli altri thread pronti hanno priorità inferiore alla sua. Che cosa succede?",
+      "options": [
+        "Il thread continua a eseguire, perché è ancora il più prioritario",
+        "Il thread passa nello stato blocked fino al quanto successivo",
+        "Il thread cede la CPU al più prioritario tra quelli inferiori",
+        "Il thread abbassa la propria priorità al livello degli altri"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "yield dà spazio ai thread di pari priorità; se gli altri sono tutti inferiori il chiamante prosegue (13.8). yield non fa passare avanti thread di priorità inferiore."
+    },
+    {
+      "id": "c13-q031",
+      "type": "tf",
+      "sezione": "13.8",
+      "origine": "sezione",
+      "stem": "In Java un nuovo thread nasce sempre con priorità Thread.NORM_PRIORITY, qualunque sia la priorità del thread che lo crea.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Falso: un nuovo thread eredita la priorità del creatore, modificabile con setPriority (13.8). NORM_PRIORITY (5) è solo il valore centrale della scala 1-10."
+    },
+    {
+      "id": "c13-q032",
+      "type": "mcq",
+      "sezione": "13.5.3",
+      "origine": "sezione",
+      "topic": "scheduler",
+      "stem": "SPF: al tempo 0 sono pronti P1 (tempo stimato 8), P2 (3) e P3 (5), e non arrivano altri processi. In che ordine vengono eseguiti?",
+      "options": [
+        "P1, P2, P3",
+        "P2, P3, P1",
+        "P1, P3, P2",
+        "P2, P1, P3"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "SPF sceglie ogni volta il processo in attesa con il tempo stimato più breve: 3, poi 5, poi 8 (13.5.3). L'ordine P1, P2, P3 sarebbe quello di FIFO."
+    },
+    {
+      "id": "c13-q033",
+      "type": "tf",
+      "sezione": "13.5.6",
+      "origine": "sezione",
+      "topic": "scheduler",
+      "stem": "Nelle code multilivello a retroazione non si seleziona mai un processo da una coda inferiore finché ci sono processi pronti nelle code più alte.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Vero: il criterio di selezione è a priorità assoluta (strict priority) (13.5.6)."
+    }
+  ]
+}

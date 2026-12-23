@@ -8,6 +8,7 @@
     "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
     "section": "Compito completo 26/06/2023, Quesito 3 - C (scambio di PID padre-figlio)"
   },
+  "study": ["lab.8", "lab.1", "lab.3", "lab.5"],
   "originalTrace": "Realizzare un programma C che generi due processi: il processo padre invia al processo figlio il proprio PID; il processo figlio riceve il PID del padre e risponde inviando il proprio PID.",
   "notes": [
     "Le pipe sono unidirezionali: servono due pipe, `pf` (padre → figlio) e `fp` (figlio → padre), create prima del `fork`.",

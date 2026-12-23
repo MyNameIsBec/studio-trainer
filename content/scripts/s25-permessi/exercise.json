@@ -8,6 +8,7 @@
     "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
     "section": "Compito completo - 26/06/2023 — Quesito 2 - Script (permessi dei file)"
   },
+  "study": ["8.5.1", "12.5", "8.4", "12.approfondimenti"],
   "originalTrace": "Si scriva uno script che dato in ingresso il percorso della directory folder, mostri l'elenco di tutti i file in folder leggibili e scrivibili da owner, eseguibili da group e leggibili da others.",
   "notes": [
     "`stat -c %a` stampa i permessi in ottale; il confronto con la stringa `614` è esatto.",

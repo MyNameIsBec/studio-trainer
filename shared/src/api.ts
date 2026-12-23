@@ -1,3 +1,8 @@
+import type { ExamMode, ExamTopicId } from './exam.ts';
+import type { StudyLink } from './lesson.ts';
+import type { SchedAlgo, SchedAnswer } from './numeric/scheduling.ts';
+import type { FieldResult } from './numeric/types.ts';
+
 export type ExerciseKind = 'script' | 'program' | 'monitor' | 'theory' | 'numeric';
 export type CodeKind = 'script' | 'program' | 'monitor';
 export type Outcome = 'pass' | 'fail' | 'error';
@@ -33,6 +38,8 @@ export interface GradeReport {
   /** Vero se `stdout` è stato troncato a 64 KB. */
   stdoutTruncated?: boolean;
   durationMs: number;
+  /** L'esito `error` dipende dal computer (sandbox, Java), non dallo studente: non è un tentativo. */
+  infrastructure?: boolean;
 }
 
 export interface ExerciseSummary {
@@ -45,6 +52,8 @@ export interface ExerciseSummary {
   exam?: string;
   /** Solo esercizi C in modalità "solo thread function". */
   variant?: 'thread-function';
+  /** Sezioni delle note che servono per risolverlo, dalla più centrale (vedi `parseStudyRef`). */
+  study?: string[];
 }
 
 export interface SourceRef {
@@ -61,6 +70,9 @@ export interface CodeExerciseView {
   family: string;
   exam?: string;
   variant?: 'thread-function';
+  study?: string[];
+  /** Le stesse sezioni con il titolo, per i link alle lezioni. */
+  studyLinks?: StudyLink[];
   trace: string;
   originalTrace: string;
   starter: string;
@@ -73,4 +85,119 @@ export interface SolutionView {
   code: string;
   notes: string[];
   errata: string[];
+}
+
+/** Domanda di teoria come la vede il client: senza risposte né spiegazione. */
+export interface TheoryQuestionView {
+  id: string;
+  chapter: number;
+  type: 'mcq' | 'tf';
+  sezione: string;
+  stem: string;
+  options: string[];
+  /** Più di un'opzione corretta: checkbox invece di radio. */
+  multiple: boolean;
+  extra: boolean;
+  topic?: ExamTopicId;
+  /** Domanda di coda di un monitor. */
+  monitor?: string;
+}
+
+export interface TheoryAnswerResult {
+  questionId: string;
+  correct: boolean;
+  correctIndices: number[];
+  spiegazione: string;
+  sezione: string;
+  link: string;
+  box: number;
+}
+
+/** `correctPct`: percentuale di risposte corrette date, `null` se non ce ne sono. */
+export interface TheoryChaptersView {
+  chapters: { chapter: number; title: string; count: number; correctPct: number | null }[];
+  extraSets: { key: string; chapter: number; title: string; count: number; correctPct: number | null }[];
+}
+
+/** Riepilogo della dashboard (`GET /api/progress/summary`). */
+export interface ProgressSummary {
+  /** I 13 capitoli, su tutti i tentativi; `passRate` è `null` se non ce ne sono. */
+  byChapter: { chapter: number; title: string; attempts: number; passed: number; passRate: number | null }[];
+  byKind: { kind: ExerciseKind; attempts: number; passed: number }[];
+  /** `recovered`: l'ultimo tentativo è superato. */
+  mostFailed: { kind: CodeKind | 'numeric'; exerciseId: string; title: string; fails: number; attempts: number; recovered: boolean }[];
+  /**
+   * `link` è la pagina di studio nell'app, `noteLink` la nota in Obsidian, `due` le domande da ripassare,
+   * `recentAttempts` e `recentPassed` i conteggi dietro la percentuale di `reason`.
+   */
+  today: {
+    chapter: number; title: string; priority: number; reason: string; link: string; noteLink: string; due: number;
+    recentAttempts: number; recentPassed: number;
+  }[];
+  /** Domande da ripassare negli insiemi extra, che non contano nei capitoli. */
+  extraDue: { key: string; title: string; due: number }[];
+}
+
+/** Blocco di teoria della simulazione: THEORY_BLOCK_SIZE id di domande sullo stesso argomento. */
+export interface TheoryBlock { topic: ExamTopicId; questions: string[] }
+
+export interface SimulationSpec {
+  id: string;
+  seed: number;
+  mode: ExamMode;
+  startedAt: string;
+  deadline: string;
+  durationMin: number;
+  script: string | null;
+  programs: string[];
+  monitor: string | null;
+  monitorFollowUp: string[];
+  theoryBlocks: TheoryBlock[];
+  /** Solo se richiesto all'avvio; l'istanza si ricava con `examScheduling`. */
+  scheduling?: { seed: number; algo: SchedAlgo };
+}
+
+/** Prima della consegna `originalTrace` e `source` degli esercizi sono vuoti: possono suggerire la soluzione. */
+export interface SimulationView {
+  spec: SimulationSpec;
+  script: CodeExerciseView | null;
+  programs: CodeExerciseView[];
+  monitor: CodeExerciseView | null;
+  monitorFollowUp: TheoryQuestionView[];
+  theory: { topic: ExamTopicId; label: string; questions: TheoryQuestionView[] }[];
+  /** Consegnata, correzione ancora in corso. */
+  grading?: true;
+}
+
+/** `theory`: risposte dei blocchi e delle domande di coda, per id. */
+export interface SimulationSubmission {
+  code: { script?: string; programs: Record<string, string>; monitor?: string };
+  theory: Record<string, number[]>;
+  scheduling?: SchedAnswer;
+}
+
+export interface ChapterScore { chapter: number; title: string; passed: number; total: number }
+
+export interface SimulationReport {
+  id: string;
+  mode: ExamMode;
+  /** Consegna arrivata più di 30 s dopo la scadenza. */
+  late: boolean;
+  code: { script: GradeReport | null; programs: GradeReport[]; monitor: GradeReport | null };
+  theory: TheoryAnswerResult[];
+  scheduling?: FieldResult[];
+  byChapter: ChapterScore[];
+  byKind: { kind: ExerciseKind; passed: number; total: number }[];
+  weak: { chapter: number; title: string; ratio: number; link: string }[];
+}
+
+/** Prova consegnata: il report con la prova completa e ciò che è stato consegnato. */
+export interface SubmittedSimulation { report: SimulationReport; view: SimulationView; submission: SimulationSubmission | null }
+
+/** Pagina iniziale: contenuti mancanti per modalità, prove non consegnate, ultima consegnata. */
+export interface SimulationOverview {
+  modes: { mode: ExamMode; missing: string[] }[];
+  /** `grading`: già consegnata, correzione in corso. */
+  open: { id: string; mode: ExamMode; startedAt: string; deadline: string; grading: boolean }[];
+  last: { id: string; mode: ExamMode; submittedAt: string } | null;
 }

@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Teoria/12 - Linux Scripting.md",
     "section": "12.6 AWK — Esempio con la matrice"
   },
+  "study": ["12.6", "12.approfondimenti"],
   "originalTrace": "Matrice in matrix.txt (1 2 3 / 4 5 6 / 7 8 9): awk 'BEGIN {i=1} 1 {print $i ; i++}' matrix.txt stampa la diagonale 1, 5, 9.",
   "notes": [
     "Il pattern `1` è sempre vero: l'azione vale per ogni riga.",

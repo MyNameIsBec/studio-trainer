@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - Thread in C e Java.md",
     "section": "Esercizio 1 (riscritto con processi al posto dei thread)"
   },
+  "study": ["lab.8", "lab.3", "lab.5", "lab.7"],
   "originalTrace": "Dato un array di n interi, usare due processi figli per calcolare la somma degli elementi in posizione pari e dispari; i risultati tornano al padre tramite pipe.",
   "notes": [
     "A differenza dei thread i processi non condividono memoria: il risultato di ogni figlio torna al padre solo tramite una pipe.",

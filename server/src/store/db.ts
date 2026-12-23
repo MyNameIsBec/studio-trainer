@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3';
-import type { Attempt, ExerciseKind } from '@so/shared';
+import type { Attempt, ExerciseKind, LessonStatus, SimulationReport, SimulationSpec, SimulationSubmission } from '@so/shared';
+import type { LeitnerState } from '../theory/leitner.ts';
 
 export interface AttemptFilter {
   kind?: ExerciseKind;
@@ -7,9 +8,41 @@ export interface AttemptFilter {
   since?: string;
 }
 
+export interface LessonRecord {
+  chapter: number;
+  sezione: string;
+  status: LessonStatus;
+  at: string;
+}
+
+export interface SavedSimulation {
+  spec: SimulationSpec;
+  /** `null` finché la prova non è consegnata, come `submittedAt`. */
+  report: SimulationReport | null;
+  submission: SimulationSubmission | null;
+  submittedAt: string | null;
+}
+
 export interface ProgressStore {
   addAttempt(a: Attempt): void;
   listAttempts(filter?: AttemptFilter): Attempt[]; // ordinati per `at` crescente
+  getBox(questionId: string): LeitnerState | null;
+  setBox(questionId: string, s: LeitnerState): void;
+  allBoxes(): Map<string, LeitnerState>;
+  addFlag(questionId: string, reason: string): void;
+  listFlags(): { questionId: string; reason: string; at: string }[];
+  setLesson(r: LessonRecord): void;
+  listLessons(): LessonRecord[];
+  saveSimulation(spec: SimulationSpec): void;
+  getSimulation(id: string): SavedSimulation | null;
+  /** In ordine di avvio. */
+  listSimulations(): { spec: SimulationSpec; submittedAt: string | null }[];
+  /** `false` se la simulazione non esiste o è già consegnata: in quel caso non cambia nulla. */
+  submitSimulation(id: string, report: SimulationReport, at: string, submission?: SimulationSubmission): boolean;
+  /** Solo se non ancora consegnata. */
+  deleteSimulation(id: string): boolean;
+  /** Esegue `fn` in una transazione: se lancia, non resta nulla di scritto. */
+  transaction<T>(fn: () => T): T;
   close(): void;
 }
 
@@ -25,6 +58,31 @@ CREATE TABLE IF NOT EXISTS attempts (
   simulation_id TEXT
 );
 CREATE INDEX IF NOT EXISTS attempts_at ON attempts(at);
+CREATE TABLE IF NOT EXISTS leitner (
+  question_id TEXT PRIMARY KEY,
+  box INTEGER NOT NULL CHECK(box BETWEEN 1 AND 5),
+  last_review TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS flags (
+  id INTEGER PRIMARY KEY,
+  question_id TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS lessons (
+  chapter INTEGER NOT NULL,
+  sezione TEXT NOT NULL,
+  status TEXT NOT NULL CHECK(status IN ('da-fare','iniziata','fatta')),
+  at TEXT NOT NULL,
+  PRIMARY KEY (chapter, sezione)
+);
+CREATE TABLE IF NOT EXISTS simulations (
+  id TEXT PRIMARY KEY,
+  spec_json TEXT NOT NULL,
+  submitted_at TEXT,
+  report_json TEXT,
+  submission_json TEXT
+);
 `;
 
 interface AttemptRow {
@@ -37,13 +95,71 @@ interface AttemptRow {
   simulation_id: string | null;
 }
 
+interface SimulationRow {
+  spec_json: string;
+  submitted_at: string | null;
+  report_json: string | null;
+  submission_json: string | null;
+}
+
 export function openStore(file: string): ProgressStore {
   const db = new Database(file);
   db.exec(SCHEMA);
   const insert = db.prepare(
     'INSERT INTO attempts (kind, exercise_id, chapter, outcome, duration_ms, at, simulation_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
   );
+  const selectBox = db.prepare('SELECT box, last_review AS lastReview FROM leitner WHERE question_id = ?');
+  const upsertBox = db.prepare(
+    'INSERT INTO leitner (question_id, box, last_review) VALUES (?, ?, ?) ON CONFLICT(question_id) DO UPDATE SET box = excluded.box, last_review = excluded.last_review',
+  );
   return {
+    getBox(questionId) {
+      return (selectBox.get(questionId) as LeitnerState | undefined) ?? null;
+    },
+    setBox(questionId, s) {
+      upsertBox.run(questionId, s.box, s.lastReview);
+    },
+    allBoxes() {
+      const rows = db.prepare('SELECT question_id AS id, box, last_review AS lastReview FROM leitner').all() as (LeitnerState & { id: string })[];
+      return new Map(rows.map(({ id, box, lastReview }) => [id, { box, lastReview }]));
+    },
+    addFlag(questionId, reason) {
+      db.prepare('INSERT INTO flags (question_id, reason, at) VALUES (?, ?, ?)').run(questionId, reason, new Date().toISOString());
+    },
+    listFlags() {
+      return db.prepare('SELECT question_id AS questionId, reason, at FROM flags ORDER BY id').all() as { questionId: string; reason: string; at: string }[];
+    },
+    setLesson({ chapter, sezione, status, at }) {
+      db.prepare(
+        'INSERT INTO lessons (chapter, sezione, status, at) VALUES (?, ?, ?, ?) ON CONFLICT(chapter, sezione) DO UPDATE SET status = excluded.status, at = excluded.at',
+      ).run(chapter, sezione, status, at);
+    },
+    listLessons() {
+      return db.prepare('SELECT chapter, sezione, status, at FROM lessons').all() as LessonRecord[];
+    },
+    saveSimulation(spec) {
+      db.prepare('INSERT INTO simulations (id, spec_json) VALUES (?, ?)').run(spec.id, JSON.stringify(spec));
+    },
+    getSimulation(id) {
+      const r = db.prepare('SELECT spec_json, submitted_at, report_json, submission_json FROM simulations WHERE id = ?').get(id) as SimulationRow | undefined;
+      if (!r) return null;
+      const parse = (json: string | null) => (json === null ? null : JSON.parse(json));
+      return { spec: JSON.parse(r.spec_json), report: parse(r.report_json), submission: parse(r.submission_json), submittedAt: r.submitted_at };
+    },
+    listSimulations() {
+      const rows = db.prepare('SELECT spec_json, submitted_at FROM simulations ORDER BY rowid').all() as Pick<SimulationRow, 'spec_json' | 'submitted_at'>[];
+      return rows.map((r) => ({ spec: JSON.parse(r.spec_json), submittedAt: r.submitted_at }));
+    },
+    submitSimulation(id, report, at, submission) {
+      return db.prepare('UPDATE simulations SET submitted_at = ?, report_json = ?, submission_json = ? WHERE id = ? AND submitted_at IS NULL')
+        .run(at, JSON.stringify(report), submission ? JSON.stringify(submission) : null, id).changes === 1;
+    },
+    deleteSimulation(id) {
+      return db.prepare('DELETE FROM simulations WHERE id = ? AND submitted_at IS NULL').run(id).changes === 1;
+    },
+    transaction(fn) {
+      return db.transaction(fn)();
+    },
     addAttempt(a) {
       insert.run(a.kind, a.exerciseId, a.chapter, a.outcome, a.durationMs, a.at, a.simulationId);
     },

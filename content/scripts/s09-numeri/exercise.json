@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - grep e awk.md",
     "section": "A10–A12. Numeri"
   },
+  "study": ["12.5", "12.approfondimenti"],
   "originalTrace": "Solo numeri < 10; solo numeri > 35; solo numeri < 255 (con grep -E, ragionando sulle cifre).",
   "notes": [
     "Si divide l'intervallo in casi per numero di cifre: `{1,2}` cifre fino a 199, poi `2[0-4][0-9]`, poi `25[0-4]`.",

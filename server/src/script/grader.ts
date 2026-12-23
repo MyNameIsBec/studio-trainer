@@ -42,6 +42,7 @@ export interface ScriptExercise {
   originalTrace: string;
   notes: string[];
   errata: string[];
+  study?: string[];
   cases: ScriptCase[];
 }
 
@@ -225,7 +226,7 @@ export async function gradeScript(ex: ScriptExercise, exDir: string, source: str
 
   if (!executor.caps.bwrap && ex.cases.some((c) => (c.setup?.processes?.length ?? 0) > 0)) {
     return {
-      ...base, outcome: 'error', warnings: [], durationMs: Date.now() - started,
+      ...base, outcome: 'error', infrastructure: true, warnings: [], durationMs: Date.now() - started,
       checks: [check('sandbox: namespace dei PID', false,
         'Questo esercizio usa processi finti: senza bwrap (namespace dei PID) lo script vedrebbe e potrebbe terminare i processi reali del computer, quindi non viene eseguito. Installa bubblewrap.')],
     };
@@ -245,7 +246,7 @@ export async function gradeScript(ex: ScriptExercise, exDir: string, source: str
   }
   const failed = checks.some((k) => !k.passed && k.severity === 'error');
   return {
-    ...base, outcome: error ? 'error' : failed ? 'fail' : 'pass', checks, warnings,
+    ...base, outcome: error ? 'error' : failed ? 'fail' : 'pass', ...(error && { infrastructure: true }), checks, warnings,
     ...(stdout !== undefined && { stdout, ...(stdoutTruncated && { stdoutTruncated }) }), durationMs: Date.now() - started,
   };
 }

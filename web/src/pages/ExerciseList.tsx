@@ -4,6 +4,13 @@ import { api } from '../api.ts';
 
 export const KIND_PATH: Record<CodeKind, string> = { script: '/script', program: '/c', monitor: '/monitor' };
 
+const FAMILY: Record<string, string> = {
+  bash: 'Script bash', grep: 'Filtri con grep', awk: 'Filtri con awk',
+  'fork-pipe': 'Processi: fork e pipe', pthread: 'Thread in C (pthread)', 'java-thread': 'Thread in Java',
+  monitor: 'Monitor in Java',
+};
+export const familyName = (family: string): string => FAMILY[family] ?? family;
+
 export function ExerciseList({ kind }: { kind: CodeKind }) {
   const [items, setItems] = useState<ExerciseSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +27,7 @@ export function ExerciseList({ kind }: { kind: CodeKind }) {
     <div class="exercise-list">
       {[...families].map(([family, group]) => (
         <section key={family}>
-          <h2>{family}</h2>
+          <h2>{familyName(family)}</h2>
           <ul>
             {group.map((it) => (
               <li key={it.id}>

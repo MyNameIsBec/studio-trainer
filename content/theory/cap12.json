@@ -1,0 +1,567 @@
+{
+  "chapter": 12,
+  "title": "Linux Scripting",
+  "note": "Sistemi Operativi/Teoria/12 - Linux Scripting.md",
+  "questions": [
+    {
+      "id": "c12-q001",
+      "type": "mcq",
+      "sezione": "12.1",
+      "origine": "autoverifica",
+      "stem": "Dopo `var=5`, che cosa stampa il comando `echo \"$var\" '$var' ${var}0`?",
+      "options": [
+        "`$var $var 50`",
+        "`5 $var 0`",
+        "`5 5 50`",
+        "`5 $var 50`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Tra apici doppi $ viene interpretato, tra apici singoli no; le graffe delimitano il nome, quindi ${var}0 è il valore di var seguito da 0 (12.1). Scrivendo $var0 si leggerebbe un'altra variabile."
+    },
+    {
+      "id": "c12-q002",
+      "type": "mcq",
+      "sezione": "12.1",
+      "origine": "autoverifica",
+      "stem": "Che cosa fa la shell con il testo racchiuso tra backquote (apici inversi)?",
+      "options": [
+        "Lo esegue in background e restituisce il PID del processo",
+        "Interpreta solo le variabili, lasciando fermi i comandi",
+        "Lo esegue come comando e lo sostituisce con il suo output",
+        "Lo lascia invariato, senza interpretare alcun carattere"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "È la command substitution, equivalente a $(...) (12.1). Lasciare il testo invariato è il comportamento degli apici singoli."
+    },
+    {
+      "id": "c12-q003",
+      "type": "mcq",
+      "sezione": "12.2",
+      "origine": "autoverifica",
+      "stem": "Che cosa stampa la riga: `false && echo A || echo B` ?",
+      "options": [
+        "A e poi B",
+        "B",
+        "Non stampa nulla",
+        "A"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "&& esegue echo A solo se il comando precedente ha successo, quindi qui è saltato; || esegue echo B perché lo stato è di fallimento (12.2)."
+    },
+    {
+      "id": "c12-q004",
+      "type": "mcq",
+      "sezione": "12.2",
+      "origine": "sezione",
+      "stem": "Che cosa stampa la riga: `true || echo A && echo B` ?",
+      "options": [
+        "B",
+        "A",
+        "A e poi B",
+        "Non stampa nulla"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "true ha successo, quindi || salta echo A; lo stato resta 0 e && esegue echo B (12.2). && e || si valutano da sinistra a destra sullo stato dell'ultimo comando eseguito."
+    },
+    {
+      "id": "c12-q005",
+      "type": "mcq",
+      "sezione": "12.2",
+      "origine": "sezione",
+      "stem": "Quale riga esegue `cd a` soltanto se la creazione della directory a è riuscita?",
+      "options": [
+        "`mkdir a ; cd a`",
+        "`mkdir a || cd a`",
+        "`mkdir a && cd a`",
+        "`mkdir a | cd a`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "&& esegue il secondo comando solo se il primo termina con stato 0 (12.2). Il punto e virgola esegue in sequenza comunque, || solo in caso di fallimento, la pipe collega output e input."
+    },
+    {
+      "id": "c12-q006",
+      "type": "mcq",
+      "sezione": "12.3",
+      "origine": "sezione",
+      "stem": "In una directory vuota si eseguono in ordine: `echo uno > f`, poi `echo due >> f`, poi `echo tre > f`. Che cosa contiene `f`?",
+      "options": [
+        "Le righe uno, tre",
+        "Le righe uno, due, tre",
+        "Le righe due, tre",
+        "Solo la riga tre"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "`>` sovrascrive il file, `>>` aggiunge in coda (12.3): l'ultimo `>` azzera quanto scritto dai due comandi precedenti."
+    },
+    {
+      "id": "c12-q007",
+      "type": "mcq",
+      "sezione": "12.3",
+      "origine": "autoverifica",
+      "stem": "Quale comando salva lo standard output di `./prog` in `out.txt` e lo standard error in `err.txt`?",
+      "options": [
+        "`./prog &> out.txt err.txt`",
+        "`./prog > out.txt 2> err.txt`",
+        "`./prog > out.txt >> err.txt`",
+        "`./prog 2> out.txt > err.txt`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "> redirige lo stdout e 2> lo stderr, descrittore 2 (12.3). &> manda entrambi nello stesso file; invertendo i due operatori si scambiano i contenuti."
+    },
+    {
+      "id": "c12-q008",
+      "type": "mcq",
+      "sezione": "12.3",
+      "origine": "sezione",
+      "stem": "Che cosa fa il comando: `echo ciao | tee copia.txt` ?",
+      "options": [
+        "Scrive ciao sia su standard output sia nel file `copia.txt`",
+        "Legge `copia.txt` e lo mostra sullo schermo dopo ciao",
+        "Aggiunge ciao in coda a `copia.txt` scartando lo standard output",
+        "Scrive ciao soltanto nel file `copia.txt`, senza mostrarlo"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "tee duplica ciò che riceve: su file e su stdout (12.3). La sola redirezione > scriverebbe nel file senza mostrare nulla."
+    },
+    {
+      "id": "c12-q009",
+      "type": "mcq",
+      "sezione": "12.4",
+      "origine": "sezione",
+      "stem": "Il file contiene le righe b, a, b, c, a in quest'ordine. Quante righe stampa: `uniq file` ?",
+      "options": [
+        "4, perché `uniq` elimina il primo doppione",
+        "5, perché `uniq` elimina solo duplicati adiacenti",
+        "3, perché `uniq` elimina tutti i duplicati",
+        "2, perché `uniq` stampa solo le righe ripetute"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Qui nessuna riga è uguale alla precedente, quindi restano tutte e cinque. Per questo la nota usa sort | uniq (12.4; in 8.4 uniq è descritto come eliminazione dei duplicati adiacenti): così si otterrebbero 3 righe."
+    },
+    {
+      "id": "c12-q010",
+      "type": "mcq",
+      "sezione": "12.4",
+      "origine": "sezione",
+      "stem": "Il file contiene le righe 1, 2, 3, 4. Che cosa stampa: `cat file | head -2 | tail -1` ?",
+      "options": [
+        "La riga 2",
+        "La riga 1",
+        "Le righe 1 e 2",
+        "La riga 4"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "head -2 passa le prime due righe e tail -1 ne tiene l'ultima: è l'esempio di 12.4. La riga 4 sarebbe il risultato di tail -1 applicato all'intero file, non all'uscita di head."
+    },
+    {
+      "id": "c12-q011",
+      "type": "mcq",
+      "sezione": "12.5",
+      "origine": "autoverifica",
+      "stem": "Un file ha quattro righe: «uno», «due ERROR ERROR», «tre», «error quattro». Che cosa stampa `grep -c ERROR file`?",
+      "options": [
+        "4",
+        "3",
+        "1",
+        "2"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "grep -c conta le righe che corrispondono, non le occorrenze, e distingue le maiuscole: solo la seconda riga contiene ERROR. Con -i le righe sarebbero 2 (12.5)."
+    },
+    {
+      "id": "c12-q012",
+      "type": "mcq",
+      "sezione": "12.5",
+      "origine": "autoverifica",
+      "stem": "Qual è la differenza tra `grep -c` e `grep -n`?",
+      "options": [
+        "`-c` stampa solo la parte corrispondente; `-n` limita la ricerca alle prime n righe",
+        "`-c` ignora maiuscole e minuscole; `-n` stampa le righe che non corrispondono al pattern",
+        "`-c` stampa le righe precedute dal loro numero; `-n` stampa quante righe corrispondono",
+        "`-c` stampa quante righe corrispondono; `-n` stampa le righe precedute dal loro numero"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "-c restituisce un conteggio, -n aggiunge il numero di riga a ogni corrispondenza (12.5). L'esclusione è -v, la sola parte corrispondente è -o."
+    },
+    {
+      "id": "c12-q013",
+      "type": "mcq",
+      "sezione": "12.5",
+      "origine": "sezione",
+      "stem": "Un file contiene le righe 12, 125 e a12. Che cosa seleziona `grep -E '^[0-9]{2}$' file`?",
+      "options": [
+        "Solo 12",
+        "12, 125 e a12",
+        "12 e 125",
+        "12 e a12"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Le ancore ^ e $ impongono che l'intera riga sia composta da esattamente due cifre (12.5). Senza ancore basterebbe che la riga contenesse due cifre di seguito, e passerebbero tutte e tre."
+    },
+    {
+      "id": "c12-q014",
+      "type": "mcq",
+      "sezione": "12.5",
+      "origine": "sezione",
+      "stem": "Quali delle seguenti righe sono selezionate da `grep -x -E 'a*b+a'` ? (più di una risposta)",
+      "options": [
+        "`aaa`",
+        "`ba`",
+        "`bbba`",
+        "`aab`"
+      ],
+      "correct": [
+        1,
+        2
+      ],
+      "spiegazione": "a*b+a richiede zero o più a, almeno una b e una a finale (12.5). aab termina con b e aaa non ha alcuna b."
+    },
+    {
+      "id": "c12-q015",
+      "type": "mcq",
+      "sezione": "12.5",
+      "origine": "sezione",
+      "stem": "Che cosa fa `grep -v -i man heroes.txt`?",
+      "options": [
+        "Stampa il numero delle righe che contengono man scritto in minuscolo",
+        "Stampa le righe che contengono man, senza distinguere maiuscole e minuscole",
+        "Stampa le righe in cui man compare come parola isolata, ignorando le altre",
+        "Stampa le righe che non contengono man, senza distinguere maiuscole e minuscole"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "-v inverte la selezione e -i ignora le maiuscole (12.5). La parola intera si chiede con -w."
+    },
+    {
+      "id": "c12-q016",
+      "type": "mcq",
+      "sezione": "12.5",
+      "origine": "sezione",
+      "stem": "In uno script si vuole solo sapere se il file `f` contiene la parola ERROR, senza stampare nulla. Quale opzione di `grep` si usa, se poi si controlla `$?`?",
+      "options": [
+        "`-l`",
+        "`-q`",
+        "`-c`",
+        "`-o`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "-q non stampa niente ed esce con stato 0 se c'è almeno una corrispondenza (12.5). -c stampa il conteggio, -l il nome del file, -o le parti corrispondenti."
+    },
+    {
+      "id": "c12-q017",
+      "type": "mcq",
+      "sezione": "12.5",
+      "origine": "autoverifica",
+      "stem": "Quale espressione regolare estesa accetta tutti e soli i numeri interi da 0 a 255, scritti senza zeri iniziali?",
+      "options": [
+        "`^([0-9]{1,3}|2[0-5][0-5])$`",
+        "`^[0-2]?[0-5]?[0-5]$`",
+        "`^([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-5][0-9])$`",
+        "`^([0-9]|[1-9][0-9]|1[0-9]{2}|2([0-4][0-9]|5[0-5]))$`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Vanno separati gli intervalli 0-9, 10-99, 100-199, 200-249 e 250-255 (12.5). 2[0-5][0-9] accetterebbe anche 256-259; [0-2]?[0-5]?[0-5] scarta numeri validi come 9. `[0-9]{1,3}` accetta qualunque numero fino a 999."
+    },
+    {
+      "id": "c12-q018",
+      "type": "mcq",
+      "sezione": "12.5",
+      "origine": "sezione",
+      "stem": "Che cosa stampa: `echo 'a,b,c,d' | grep -o -E '^([^,]+,){2}[^,]+'` ?",
+      "options": [
+        "`a,b,c,d`",
+        "`c`",
+        "`a,b,c`",
+        "`a,b,`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Due gruppi «campo più virgola» a inizio riga seguiti da un terzo campo senza virgola, e `-o` stampa solo la parte corrispondente (12.5). Per avere solo il terzo campo serve un secondo `grep -o -E '[^,]+$'`."
+    },
+    {
+      "id": "c12-q019",
+      "type": "mcq",
+      "sezione": "12.5",
+      "origine": "sezione",
+      "stem": "Che cosa seleziona il comando: `ls -la | grep -E '^-.{6}r'` ?",
+      "options": [
+        "I file regolari che hanno il permesso di lettura per gli altri",
+        "I file regolari che hanno il permesso di lettura per il gruppo",
+        "I file di qualsiasi tipo il cui nome contiene la lettera r",
+        "Le directory che hanno il permesso di lettura per il proprietario"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il - iniziale indica un file regolare, poi si saltano i sei caratteri di proprietario e gruppo: la r successiva è quella degli altri (12.5). Per il gruppo servirebbe ^-...r."
+    },
+    {
+      "id": "c12-q020",
+      "type": "mcq",
+      "sezione": "12.6",
+      "origine": "autoverifica",
+      "stem": "In `awk`, che cosa rappresentano `$0` e `$NF`?",
+      "options": [
+        "La riga intera e il suo ultimo campo",
+        "La riga intera e il numero dei suoi campi",
+        "Il primo campo e il numero della riga",
+        "Il nome dello script e il numero di campi"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "$0 è il record intero, $NF il campo di indice NF, cioè l'ultimo; NF da solo è il numero di campi e NR il numero di riga (12.6)."
+    },
+    {
+      "id": "c12-q021",
+      "type": "mcq",
+      "sezione": "12.6",
+      "origine": "autoverifica",
+      "stem": "Il file `m` contiene le righe 1,2,3 e 4,5,6. Che cosa stampa: `awk -F , '{print $1 $3}' m` ?",
+      "options": [
+        "4 e 10, su due righe",
+        "1 3 e 4 6, su due righe",
+        "13 e 46, su due righe",
+        "1,3 e 4,6, su due righe"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Senza virgola in print i due valori sono concatenati; con print $1, $3 sarebbero separati da OFS, di default uno spazio (12.6). awk non somma i campi scritti uno accanto all'altro."
+    },
+    {
+      "id": "c12-q022",
+      "type": "mcq",
+      "sezione": "12.6",
+      "origine": "autoverifica",
+      "stem": "La matrice in `s` contiene le righe 1 2 3, 4 5 6 e 7 8 9. Che cosa stampa: `awk 'BEGIN {i=1} 1 {print $i; i++}' s` ?",
+      "options": [
+        "3, 5, 7, cioè l'altra diagonale",
+        "1, 2, 3, cioè la prima riga",
+        "1, 4, 7, cioè la prima colonna",
+        "1, 5, 9, cioè la diagonale"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il pattern 1 è sempre vero, quindi l'azione si esegue su ogni riga; i cresce a ogni record e $i è il campo i-esimo (12.6)."
+    },
+    {
+      "id": "c12-q023",
+      "type": "mcq",
+      "sezione": "12.6",
+      "origine": "autoverifica",
+      "stem": "A che cosa servono i blocchi `BEGIN` ed `END` in `awk`?",
+      "options": [
+        "A eseguire azioni all'inizio e alla fine di ogni record",
+        "A eseguire azioni prima della prima riga di input e dopo l'ultima",
+        "A delimitare il gruppo di righe a cui applicare il pattern",
+        "A eseguire azioni sulla prima riga di input e sull'ultima"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "BEGIN è eseguito all'inizio, per esempio per inizializzare contatori o impostare FS; END alla fine, per stampare i risultati (12.6). Non corrispondono a righe del file."
+    },
+    {
+      "id": "c12-q024",
+      "type": "mcq",
+      "sezione": "12.6",
+      "origine": "autoverifica",
+      "stem": "Che cosa indica `RS` in un programma `awk`?",
+      "options": [
+        "Il carattere o la stringa che separa un record dal successivo",
+        "Il carattere che separa tra loro i campi di ciascun record",
+        "Il numero del record che si sta elaborando in quel momento",
+        "La stringa inserita tra i campi quando vengono stampati"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "RS è il record separator (12.6): con RS=\"---\\n\" un blocco di più righe diventa un solo record. FS separa i campi, OFS li unisce in stampa, NR conta i record."
+    },
+    {
+      "id": "c12-q025",
+      "type": "mcq",
+      "sezione": "12.6",
+      "origine": "autoverifica",
+      "stem": "Il file `n` contiene le righe «10 a», «3 b», «7 c». Che cosa stampa: `awk '{s+=$1} END {print s/NR}' n` ?",
+      "options": [
+        "Un valore per riga: la somma parziale progressiva",
+        "Un solo valore: la somma della prima colonna",
+        "Un solo valore: la media della prima colonna",
+        "Un valore per riga: il campo diviso per il numero di riga"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "s accumula il primo campo di ogni riga; in END NR vale il numero totale di record, quindi si stampa una volta la media (12.6)."
+    },
+    {
+      "id": "c12-q026",
+      "type": "mcq",
+      "sezione": "12.6",
+      "origine": "autoverifica",
+      "stem": "Nel comando `ls -l | awk '{if ($1 !~ /^d/) sum+=$5} END {print sum}'`, che cosa viene sommato?",
+      "options": [
+        "Il numero dei collegamenti fisici di ogni voce",
+        "Le dimensioni delle voci che non sono directory",
+        "Le dimensioni dei soli file il cui nome inizia con d",
+        "Le dimensioni delle sole directory presenti"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "!~ significa «non corrisponde»: si sommano i quinti campi delle righe il cui primo campo non inizia con d (12.6). Il numero di link è il secondo campo."
+    },
+    {
+      "id": "c12-q027",
+      "type": "mcq",
+      "sezione": "approfondimenti",
+      "origine": "autoverifica",
+      "stem": "Come si rende eseguibile lo script `script.sh` e lo si lancia dalla directory corrente?",
+      "options": [
+        "`chmod +x script.sh` e poi `$script.sh`",
+        "`chown +x script.sh` e poi `./script.sh`",
+        "`chmod +r script.sh` e poi `script.sh`",
+        "`chmod +x script.sh` e poi `./script.sh`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Serve il permesso di esecuzione; senza ./ lo script si trova solo se la directory è nel PATH (approfondimenti, creare ed eseguire uno script). chown cambia il proprietario."
+    },
+    {
+      "id": "c12-q028",
+      "type": "mcq",
+      "sezione": "approfondimenti",
+      "origine": "autoverifica",
+      "stem": "Uno script riceve gli argomenti `\"a b\"` e `c`. Quante volte gira il ciclo: `for x in \"$@\"; do echo \"$x\"; done` ?",
+      "options": [
+        "3 volte: la stringa `a b` viene divisa allo spazio",
+        "1 volta: tutti gli argomenti formano una stringa",
+        "0 volte: le virgolette impediscono l'espansione",
+        "2 volte: ogni argomento resta intero"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "\"$@\" espande ogni argomento come parola separata, conservando gli spazi interni (approfondimenti, variabili speciali). \"$*\" darebbe un'unica stringa e il ciclo girerebbe una volta."
+    },
+    {
+      "id": "c12-q029",
+      "type": "mcq",
+      "sezione": "approfondimenti",
+      "origine": "sezione",
+      "stem": "Uno script inizia con: `if [ $# -ne 2 ]; then echo Uso; exit 1; fi`. Quando viene stampato `Uso`?",
+      "options": [
+        "Quando il secondo argomento non è un numero",
+        "Quando il numero di argomenti è diverso da 2",
+        "Quando l'ultimo comando è terminato con stato 2",
+        "Quando gli argomenti passati sono almeno 2"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "$# è il numero di argomenti e -ne è il confronto numerico «diverso» (approfondimenti, argomenti e operatori di test). Lo stato dell'ultimo comando è $?."
+    },
+    {
+      "id": "c12-q030",
+      "type": "mcq",
+      "sezione": "approfondimenti",
+      "origine": "sezione",
+      "stem": "Quale test è vero solo se il percorso in `$f` esiste ed è un file regolare?",
+      "options": [
+        "`[ -n \"$f\" ]`",
+        "`[ -d \"$f\" ]`",
+        "`[ -f \"$f\" ]`",
+        "`[ -e \"$f\" ]`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "-f richiede un file regolare; -e basta che esista (anche una directory), -d richiede una directory, -n solo che la stringa non sia vuota (approfondimenti, operatori di test)."
+    },
+    {
+      "id": "c12-q031",
+      "type": "mcq",
+      "sezione": "approfondimenti",
+      "origine": "sezione",
+      "stem": "Che cosa stampa: `x=10; if [ \"$x\" -gt 10 ]; then echo grande; elif [ \"$x\" -eq 10 ]; then echo uguale; else echo piccolo; fi`",
+      "options": [
+        "uguale",
+        "piccolo",
+        "grande e poi uguale",
+        "grande"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "-gt è «maggiore di», quindi 10 non lo soddisfa; il ramo elif con -eq è vero (approfondimenti, strutture di controllo). Di un if si esegue un solo ramo."
+    },
+    {
+      "id": "c12-q032",
+      "type": "tf",
+      "sezione": "12.1",
+      "origine": "sezione",
+      "stem": "Nell'assegnazione di una variabile bash si possono lasciare spazi attorno al segno `=`, come in `var = 5`.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Falso: si scrive var=5 senza spazi; con gli spazi la shell tratterebbe var come un comando (12.1)."
+    },
+    {
+      "id": "c12-q033",
+      "type": "mcq",
+      "sezione": "12.4",
+      "origine": "sezione",
+      "stem": "Nella directory corrente non esiste il file `inesistente`. Che cosa si vede eseguendo `ls inesistente | wc -l`?",
+      "options": [
+        "Solo il numero 1, che conta il messaggio di errore",
+        "Solo il messaggio di errore, senza alcun numero",
+        "Il messaggio di errore di `ls` e il numero 0",
+        "Solo il numero 0, perché l'errore viene scartato"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La pipe collega lo standard output di `ls` allo standard input di `wc`: l'errore esce su standard error, va a video e non viene contato (12.3, 12.4). Per farlo contare bisognerebbe redirigere anche lo stderr."
+    }
+  ]
+}

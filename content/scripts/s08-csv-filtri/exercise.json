@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - grep e awk.md",
     "section": "A6–A9. File CSV"
   },
+  "study": ["12.5", "12.approfondimenti"],
   "originalTrace": "Dato file.csv: righe con numero > 99; righe che iniziano con Blu/blu; terza colonna con secondo campo < 100; righe con terza colonna vuota.",
   "notes": [
     "Nei controlli numerici con grep conviene ragionare sulle cifre, non sul valore: `0*[1-9][0-9]{2,}` = zeri iniziali, poi almeno tre cifre.",

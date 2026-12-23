@@ -1,11 +1,55 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { CodeExerciseView, CodeKind, GradeReport, SolutionView } from '@so/shared';
+import { lessonPath, nextStep, sectionName, type CodeExerciseView, type CodeKind, type GradeReport, type PathPosition, type SolutionView, type StudyLink } from '@so/shared';
 import { api } from '../api.ts';
 import { CodeEditor } from '../components/CodeEditor.tsx';
 import { GradeReportView } from '../components/GradeReportView.tsx';
 import { Markdown } from '../components/Markdown.tsx';
+import { MonitorFollowUp } from '../components/MonitorFollowUp.tsx';
 
-export function CodeExercisePage({ kind, id }: { kind: CodeKind; id: string }) {
+/** Sezioni che servono per l'esercizio, come link alle lezioni nell'app. */
+function StudyLinks({ intro, links, read = false }: { intro: string; links: StudyLink[]; read?: boolean }) {
+  if (links.length === 0) return null;
+  return (
+    <p class="study-links">
+      {intro}{' '}
+      {links.map(({ chapter, sezione, title }, i) => (
+        <span key={`${chapter}/${sezione}`}>
+          {i > 0 && ', '}
+          <a href={lessonPath(chapter, sezione, read)}>
+            {sectionName({ chapter, sezione })}{title !== null && sezione !== 'approfondimenti' && ` ${title}`}
+          </a>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** Chi arriva da una lezione ritrova qui la strada: la prossima tappa dopo quella (`step`: "12/12.5"). */
+function ContinuePath({ step, primary }: { step: string; primary: boolean }) {
+  const [next, setNext] = useState<PathPosition | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    const [chapter = '', sezione = ''] = step.split('/');
+    api.studyPaths().then((paths) => nextStep(paths, Number(chapter), sezione)).catch(() => null)
+      .then((n) => { if (!cancelled) { setNext(n); setLoaded(true); } });
+    return () => { cancelled = true; };
+  }, [step]);
+  if (!loaded) return null;
+  const cls = primary ? 'primary' : undefined;
+  if (!next) return <p><a class={cls} href="/studia">Torna al percorso</a></p>;
+  const { chapter, step: { sezione, title } } = next;
+  return (
+    <p>
+      <a class={cls} href={lessonPath(chapter, sezione)}>
+        Continua il percorso: {sectionName({ chapter, sezione })}{sezione !== 'approfondimenti' && sezione !== 'intro' && ` ${title}`}
+      </a>
+    </p>
+  );
+}
+
+/** `step`: la tappa ("12/12.5") da cui si è aperto l'esercizio; manca se si arriva dall'elenco. */
+export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: string; step?: string }) {
   const draftKey = `draft:${kind}:${id}`;
   const [view, setView] = useState<CodeExerciseView | null>(null);
   const [code, setCode] = useState('');
@@ -53,13 +97,15 @@ export function CodeExercisePage({ kind, id }: { kind: CodeKind; id: string }) {
 
   return (
     <article class="code-exercise">
-      <h1>{view.title}</h1>
+      {/* Di solito la traccia si apre con il suo titolo, a volte più preciso. */}
+      {!/^\s*# /.test(view.trace) && <h1>{view.title}</h1>}
       <Markdown text={view.trace} />
       <details>
         <summary>Traccia originale</summary>
         <Markdown text={view.originalTrace} />
       </details>
       <p><a href={view.source.link}>Ripassa la nota: {view.source.note} §{view.source.section}</a></p>
+      <StudyLinks intro="Ti serve:" links={view.studyLinks ?? []} />
       <CodeEditor value={code} language={view.language} onChange={edit} />
       <div class="actions">
         <button type="button" disabled={busy} onClick={run}>{busy ? 'Correzione in corso…' : 'Esegui e correggi'}</button>
@@ -67,6 +113,10 @@ export function CodeExercisePage({ kind, id }: { kind: CodeKind; id: string }) {
       </div>
       {actionError && <p class="error" role="alert">{actionError}</p>}
       {report && <GradeReportView report={report} />}
+      {report && report.outcome !== 'pass' && <StudyLinks read intro="Prima di riprovare, ripassa:" links={view.studyLinks ?? []} />}
+      {step && <ContinuePath step={step} primary={report?.outcome === 'pass'} />}
+      {/* Il confronto con `view.id` evita di usare, cambiando esercizio, l'esito di quello precedente. */}
+      {kind === 'monitor' && view.id === id && report?.exerciseId === id && <MonitorFollowUp key={id} monitorId={id} />}
       {solution && (
         <section class="solution">
           <h2>Soluzione modello</h2>

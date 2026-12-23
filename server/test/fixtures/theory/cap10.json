@@ -1,0 +1,62 @@
+{
+  "chapter": 10,
+  "title": "Deadlock e Posticipazione Indefinita",
+  "note": "Sistemi Operativi/Teoria/10 - Deadlock e Posticipazione Indefinita.md",
+  "questions": [
+    {
+      "id": "c10-q001",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "autoverifica",
+      "stem": "Domanda c10-q001?",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Spiegazione di prova abbastanza lunga.",
+      "topic": "deadlock"
+    },
+    {
+      "id": "c10-q002",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "autoverifica",
+      "stem": "Domanda c10-q002?",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Spiegazione di prova abbastanza lunga.",
+      "monitor": "m01-aeroporto"
+    },
+    {
+      "id": "c10-q003",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "autoverifica",
+      "stem": "Domanda c10-q003?",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Spiegazione di prova abbastanza lunga.",
+      "monitor": "m01-aeroporto",
+      "topic": "posticipazione"
+    }
+  ]
+}

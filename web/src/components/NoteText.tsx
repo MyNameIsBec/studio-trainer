@@ -1,0 +1,183 @@
+import type { ComponentChildren, JSX } from 'preact';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { Tokens } from 'marked';
+import { isSafeHref, keyTerms, parseNote, wikilinkHref, type NoteToken } from '../note-markdown.ts';
+
+const COVER_KEY = 'studia:copri-termini';
+
+export interface NoteTextProps {
+  text: string;
+  /** false: testo in chiaro e senza comandi, per rileggere dopo un errore. */
+  cover?: boolean;
+}
+
+/** Testo di una nota con i termini chiave coperti, da ricordare prima di scoprirli. */
+export function NoteText({ text, cover = true }: NoteTextProps) {
+  const { tokens, terms, numbers } = useMemo(() => {
+    const parsed = parseNote(text);
+    const found = keyTerms(parsed);
+    return { tokens: parsed, terms: found, numbers: new Map([...found].map((t, i) => [t, i + 1])) };
+  }, [text]);
+  const [enabled, setEnabled] = useState(() => localStorage.getItem(COVER_KEY) !== 'no');
+  const [revealed, setRevealed] = useState<ReadonlySet<NoteToken>>(new Set());
+  const last = useRef<NoteToken | null>(null);
+
+  const hidden = cover && enabled ? [...terms].filter((t) => !revealed.has(t)) : [];
+  const toggle = () => {
+    localStorage.setItem(COVER_KEY, enabled ? 'no' : 'si');
+    last.current = null;
+    setRevealed(new Set());
+    setEnabled(!enabled);
+  };
+  const reveal = (t: NoteToken) => {
+    last.current = t;
+    setRevealed(new Set([...revealed, t]));
+  };
+  const allOrNone = () => {
+    last.current = null;
+    setRevealed(hidden.length > 0 ? new Set(terms) : new Set());
+  };
+
+  const strong = (t: NoteToken, children: ComponentChildren): JSX.Element => {
+    if (hidden.includes(t)) return <Cover key="coperto" number={numbers.get(t)!} length={(t as Tokens.Strong).text.length} onReveal={() => reveal(t)} />;
+    // Il pulsante sparisce: il focus passa al termine, così lo si legge e con Tab si va al prossimo.
+    return <strong key="visibile" data-scoperto={terms.has(t) && cover && enabled ? '' : undefined} tabIndex={last.current === t ? -1 : undefined} ref={(el) => { if (el && last.current === t) { last.current = null; el.tabIndex = -1; el.focus({ preventScroll: true }); } }}>{children}</strong>;
+  };
+
+  return (
+    <div class="note">
+      {cover && terms.size > 0 && (
+        <>
+        {/* La riga resta, vuota: scoprendo l'ultimo termine il testo non deve saltare. */}
+        <p class="hint">{hidden.length > 0 ? 'I termini chiave sono coperti: prova a dirli a mente, poi scoprili.' : '\u00a0'}</p>
+        <div class="note-tools">
+          <label><input type="checkbox" checked={enabled} onChange={toggle} /> Copri i termini chiave</label>
+          {enabled && <button type="button" onClick={allOrNone}>{hidden.length > 0 ? `Scopri tutti (${hidden.length})` : 'Copri di nuovo'}</button>}
+        </div>
+        </>
+      )}
+      <div class="markdown">{renderAll(tokens, strong)}</div>
+    </div>
+  );
+}
+
+function Cover({ number, length, onReveal }: { number: number; length: number; onReveal(): void }) {
+  return <button type="button" class="cover" aria-label={`Termine ${number} coperto, scopri`} style={{ width: `${Math.min(24, Math.max(4, length))}ch` }} onClick={onReveal} />;
+}
+
+type Strong = (t: NoteToken, children: ComponentChildren) => JSX.Element;
+
+const renderAll = (tokens: NoteToken[] | undefined, strong: Strong): ComponentChildren =>
+  (tokens ?? []).map((t, i) => <Node key={i} token={t} strong={strong} />);
+
+function Node({ token, strong }: { token: NoteToken; strong: Strong }): JSX.Element | null {
+  const inner = () => renderAll('tokens' in token ? token.tokens : undefined, strong);
+  switch (token.type) {
+    case 'space': case 'def': return null;
+    case 'paragraph': return <p>{inner()}</p>;
+    case 'text': case 'escape': return <>{'tokens' in token && token.tokens ? inner() : (token as Tokens.Text).text}</>;
+    case 'strong': return strong(token, inner());
+    case 'em': return <em>{inner()}</em>;
+    case 'del': return <del>{inner()}</del>;
+    case 'br': return <br />;
+    case 'hr': return <hr />;
+    case 'codespan': return <code>{(token as Tokens.Codespan).text}</code>;
+    case 'code': {
+      const { lang, text } = token as Tokens.Code;
+      return lang === 'mermaid' ? <Diagram source={text} /> : <pre><code>{text}</code></pre>;
+    }
+    case 'blockquote': return <blockquote>{inner()}</blockquote>;
+    case 'heading': {
+      // Il titolo della pagina è l'unico h1.
+      const Tag = `h${Math.max(2, (token as Tokens.Heading).depth)}` as 'h2';
+      const { text } = token as Tokens.Heading;
+      const lab = /^(\d+)\.\s/.exec(text)?.[1];
+      return <Tag data-sezione={lab ? `lab.${lab}` : /^\d+(\.\d+)*(?=\s)/.exec(text)?.[0]}>{inner()}</Tag>;
+    }
+    case 'list': {
+      const { ordered, start, items } = token as Tokens.List;
+      const children = items.map((item, i) => <li key={i}>{renderAll(item.tokens, strong)}</li>);
+      return ordered ? <ol start={start === '' ? 1 : start}>{children}</ol> : <ul>{children}</ul>;
+    }
+    case 'table': {
+      const { header, rows } = token as Tokens.Table;
+      return (
+        <div class="table-scroll">
+          <table>
+            <thead><tr>{header.map((c, i) => <th key={i} scope="col">{renderAll(c.tokens, strong)}</th>)}</tr></thead>
+            <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{renderAll(c.tokens, strong)}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      );
+    }
+    case 'link': {
+      const { href } = token as Tokens.Link;
+      return isSafeHref(href) ? <a href={href}>{inner()}</a> : <>{inner()}</>;
+    }
+    case 'wikilink': {
+      const { target, label } = token as Tokens.Generic;
+      return <a href={wikilinkHref(target, label)}>{label}</a>;
+    }
+    case 'formula': return <Formula tex={(token as Tokens.Generic).tex} source={token.raw} />;
+    case 'formulaBlock': return <Formula tex={(token as Tokens.Generic).tex} source={token.raw.trim()} display />;
+    default: return <span data-unknown={token.type}>{token.raw}</span>;
+  }
+}
+
+/** Carica una volta sola; se fallisce, il tentativo dopo riprova. */
+function lazy<T>(load: () => Promise<T>): () => Promise<T> {
+  let pending: Promise<T> | null = null;
+  return () => (pending ??= load().catch((e: unknown) => { pending = null; throw e; }));
+}
+const loadKatex = lazy(async () => (await Promise.all([import('katex'), import('katex/dist/katex.min.css')]))[0].default);
+const loadMermaid = lazy(async () => (await import('mermaid')).default);
+
+function Formula({ tex, source, display = false }: { tex: string; source: string; display?: boolean }) {
+  const [html, setHtml] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    setHtml(null); setFailed(false);
+    loadKatex().then((katex) => katex.renderToString(tex, { displayMode: display, throwOnError: true, strict: 'ignore' })).then(
+      (h) => { if (alive) setHtml(h); },
+      () => { if (alive) setFailed(true); },
+    );
+    return () => { alive = false; };
+  }, [tex, display]);
+  if (html !== null) return <span class="formula" dangerouslySetInnerHTML={{ __html: html }} />;
+  return <code class={failed ? 'formula-source' : 'formula-pending'}>{source}</code>;
+}
+
+const DARK = '(prefers-color-scheme: dark)';
+let diagrams = 0;
+
+function Diagram({ source }: { source: string }) {
+  const [svg, setSvg] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [dark, setDark] = useState(() => window.matchMedia?.(DARK).matches ?? false);
+  useEffect(() => {
+    const query = window.matchMedia?.(DARK);
+    const update = () => setDark(query.matches);
+    query?.addEventListener('change', update);
+    return () => query?.removeEventListener('change', update);
+  }, []);
+  useEffect(() => {
+    let alive = true;
+    setFailed(false);
+    loadMermaid().then((mermaid) => {
+      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', suppressErrorRendering: true, theme: dark ? 'dark' : 'neutral' });
+      return mermaid.render(`diagramma-${++diagrams}`, source);
+    }).then(
+      (r) => { if (alive) setSvg(r.svg); },
+      () => { if (alive) { setSvg(null); setFailed(true); } },
+    );
+    return () => { alive = false; };
+  }, [source, dark]);
+  if (svg !== null) return <div class="diagram" dangerouslySetInnerHTML={{ __html: svg }} />;
+  return (
+    <>
+      {failed && <p class="hint">Diagramma non disegnabile: ecco il sorgente.</p>}
+      <pre class={failed ? undefined : 'diagram-pending'}><code>{source}</code></pre>
+    </>
+  );
+}

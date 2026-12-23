@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - Scripting.md",
     "section": "Esercizio 3 — Conteggio righe ERROR"
   },
+  "study": ["12.5", "12.6", "12.3", "12.approfondimenti"],
   "originalTrace": "Dato un file di log, contare le righe che contengono ERROR (case-insensitive), salvare in error_count.txt tutte le righe e il totale.",
   "notes": [
     "`grep -i` ignora maiuscole/minuscole; `awk` stampa ogni riga e accumula il contatore, `END` stampa il totale."

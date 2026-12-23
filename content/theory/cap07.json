@@ -1,0 +1,551 @@
+{
+  "chapter": 7,
+  "title": "Gestione della Memoria Virtuale",
+  "note": "Sistemi Operativi/Teoria/07 - Gestione della Memoria Virtuale.md",
+  "questions": [
+    {
+      "id": "c07-q001",
+      "type": "mcq",
+      "sezione": "7.1",
+      "origine": "sezione",
+      "stem": "Un ciclo scorre in ordine gli elementi consecutivi di un vettore. Quale tipo di località sfrutta soprattutto passando da un elemento al vicino?",
+      "options": [
+        "Località spaziale",
+        "Località artificiale",
+        "Località associativa",
+        "Località temporale"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La località spaziale dice che elementi vicini tendono a essere usati insieme; quella temporale che un elemento usato di recente sarà probabilmente riusato presto (§ 7.1)."
+    },
+    {
+      "id": "c07-q002",
+      "type": "mcq",
+      "sezione": "7.2",
+      "origine": "autoverifica",
+      "stem": "Qual è la differenza tra demand paging e anticipatory paging?",
+      "options": [
+        "Il primo carica una pagina solo al riferimento; il secondo la precarica",
+        "Il primo sceglie la vittima a caso; il secondo sceglie la meno usata",
+        "Il primo carica l'intero processo; il secondo una sola pagina in tutto",
+        "Il primo precarica le pagine previste; il secondo aspetta il riferimento"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con la paginazione a richiesta una pagina entra solo quando il processo vi fa riferimento; con quella a previsione il SO prevede le pagine utili e le carica in anticipo (§ 7.2 e § 7.3)."
+    },
+    {
+      "id": "c07-q003",
+      "type": "mcq",
+      "sezione": "7.2",
+      "origine": "autoverifica",
+      "stem": "Durante la gestione di un page fault non c'è un frame libero e la vittima scelta ha il dirty bit a 1. Che cosa fa il SO prima di caricare la nuova pagina?",
+      "options": [
+        "Scarta subito la pagina vittima",
+        "Azzera il dirty bit e la tiene in RAM",
+        "Scrive la pagina vittima su disco",
+        "Termina il processo proprietario"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Se la vittima è dirty, cioè modificata, va scritta sul disco per non perderne il contenuto; poi si carica la nuova pagina e si aggiorna la page table (§ 7.2 e § 7.4)."
+    },
+    {
+      "id": "c07-q004",
+      "type": "mcq",
+      "sezione": "7.2",
+      "origine": "autoverifica",
+      "stem": "Quale sequenza descrive correttamente la gestione di un page fault quando non ci sono frame liberi?",
+      "options": [
+        "Caricare la pagina, scegliere la vittima, trovare la pagina su disco, riprendere l'istruzione",
+        "Trovare la pagina su disco, scegliere la vittima, caricare la pagina, riprendere l'istruzione",
+        "Trovare la pagina su disco, caricare la pagina, scegliere la vittima, riavviare il processo",
+        "Riprendere l'istruzione, trovare la pagina su disco, scegliere la vittima, caricare la pagina"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il SO individua la pagina su disco, sceglie una vittima (salvandola se dirty), carica la pagina, aggiorna la page table e riprende l'istruzione che ha causato il fault (§ 7.2). Non si può caricare prima di aver liberato un frame."
+    },
+    {
+      "id": "c07-q005",
+      "type": "mcq",
+      "sezione": "7.3",
+      "origine": "sezione",
+      "stem": "In quale caso la paginazione a previsione può risultare peggiore di quella a richiesta?",
+      "options": [
+        "Quando le previsioni sono poco accurate e sprecano I/O e memoria",
+        "Quando le previsioni sono esatte e le pagine vengono subito usate",
+        "Quando il processo mostra una località spaziale molto marcata",
+        "Quando in memoria c'è spazio libero in abbondanza per le pagine"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Se richiede risorse significative o è poco accurata, la prepaginazione spreca I/O e memoria e può essere peggiore della paginazione a richiesta (§ 7.3). Previsioni esatte o una località spaziale marcata vanno invece a favore della prepaginazione, perché le pagine caricate vengono poi usate."
+    },
+    {
+      "id": "c07-q006",
+      "type": "mcq",
+      "sezione": "7.4",
+      "origine": "sezione",
+      "stem": "A che cosa serve il dirty bit (bit di modifica) nella PTE?",
+      "options": [
+        "A sapere se la pagina è stata usata di recente dal processo",
+        "A sapere se la pagina va scritta su disco prima di rimpiazzarla",
+        "A stabilire se la pagina può essere eseguita come codice",
+        "A indicare se la pagina si trova in RAM oppure sul disco"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il dirty bit vale 1 se la pagina è stata modificata: in tal caso va scritta sul dispositivo secondario per conservarne il contenuto (§ 7.4). L'uso recente è registrato dal bit di referenza."
+    },
+    {
+      "id": "c07-q007",
+      "type": "mcq",
+      "sezione": "7.5",
+      "origine": "sezione",
+      "stem": "Perché la strategia ottimale (OPT) è solo un riferimento teorico?",
+      "options": [
+        "Perché sceglie la vittima completamente a caso",
+        "Perché richiede un bit di modifica hardware",
+        "Perché richiede di conoscere i riferimenti futuri",
+        "Perché ha l'anomalia di Belady con più frame"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "OPT sostituisce la pagina che non sarà usata per il tempo più lungo: richiede di conoscere il futuro e quindi non è implementabile (§ 7.5). La scelta a caso è quella di RAND e l'anomalia di Belady riguarda FIFO: nessuna delle due spiega perché OPT non si possa realizzare."
+    },
+    {
+      "id": "c07-q008",
+      "type": "mcq",
+      "sezione": "7.5.1",
+      "origine": "sezione",
+      "stem": "Quale caratteristica descrive la sostituzione casuale (RAND)?",
+      "options": [
+        "Molto sovraccarico, ma la migliore approssimazione di OPT",
+        "Poco sovraccarico e scelta sempre della pagina meno usata",
+        "Molto sovraccarico, perché deve tenere un grafo degli accessi",
+        "Poco sovraccarico, ma prestazioni scarse e imprevedibili"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "RAND è semplice e con sovraccarico piccolo: ogni pagina ha la stessa probabilità di essere scelta, quindi le prestazioni sono scarse e imprevedibili (§ 7.5.1). La scelta della pagina meno usata richiederebbe contatori, che RAND non tiene."
+    },
+    {
+      "id": "c07-q009",
+      "type": "mcq",
+      "sezione": "7.5.2",
+      "origine": "autoverifica",
+      "stem": "Con FIFO, 3 frame vuoti all'inizio e la sequenza di riferimenti A, B, C, A, D, A, quanti page fault si verificano?",
+      "options": [
+        "4",
+        "5",
+        "6",
+        "3"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "A, B, C causano tre fault; A è presente; D sostituisce A (la più vecchia) e poi A sostituisce B: in totale 5 fault (§ 7.5.2). Il secondo accesso ad A non cambia l'ordine di arrivo."
+    },
+    {
+      "id": "c07-q010",
+      "type": "mcq",
+      "sezione": "7.5.2",
+      "origine": "autoverifica",
+      "stem": "Con FIFO, 3 frame vuoti all'inizio e la sequenza A, B, C, A, D, A: quale pagina viene rimpiazzata al riferimento D?",
+      "options": [
+        "C",
+        "Nessuna, perché D è già presente",
+        "A",
+        "B"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "A è in memoria da più tempo e FIFO la sostituisce, anche se è appena stata usata: conta l'ordine di arrivo (§ 7.5.2). Una politica LRU avrebbe invece scelto B."
+    },
+    {
+      "id": "c07-q011",
+      "type": "mcq",
+      "sezione": "7.5.3",
+      "origine": "autoverifica",
+      "stem": "Che cosa afferma l'anomalia di Belady?",
+      "options": [
+        "Con FIFO, dare più frame a un processo può aumentare i page fault",
+        "Con LRU, dare più frame a un processo può aumentare i page fault",
+        "Con FIFO, dare più frame a un processo dimezza sempre i page fault",
+        "Con OPT, dare meno frame a un processo può ridurre i page fault"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Belady scoprì che con FIFO certi modelli di riferimento causano più fault quando aumentano i frame: per esempio 9 fault con 3 frame e 10 con 4 (§ 7.5.3). Il fenomeno descritto nella nota riguarda FIFO, non LRU."
+    },
+    {
+      "id": "c07-q012",
+      "type": "mcq",
+      "sezione": "7.5.4",
+      "origine": "autoverifica",
+      "stem": "Quale pagina sostituisce LRU?",
+      "options": [
+        "Quella che ha ricevuto meno riferimenti in assoluto",
+        "Quella che non sarà usata per più tempo in futuro",
+        "Quella che è entrata in memoria da più tempo",
+        "Quella che da più tempo non viene referenziata"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "LRU guarda da quanto tempo una pagina non è usata, sfruttando la località temporale (§ 7.5.4). L'ordine di arrivo è FIFO, il conteggio è LFU, il futuro è OPT."
+    },
+    {
+      "id": "c07-q013",
+      "type": "mcq",
+      "sezione": "7.5.4",
+      "origine": "autoverifica",
+      "stem": "Con LRU, 3 frame vuoti all'inizio e la sequenza A, B, C, A, D, A, quale pagina viene rimpiazzata al riferimento D?",
+      "options": [
+        "A",
+        "Nessuna, perché D è già presente",
+        "C",
+        "B"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Al riferimento D la pagina non usata da più tempo è B, perché A è stata appena referenziata (§ 7.5.4). FIFO avrebbe invece scelto A."
+    },
+    {
+      "id": "c07-q014",
+      "type": "mcq",
+      "sezione": "7.5.4",
+      "origine": "autoverifica",
+      "stem": "Perché in pratica LRU viene approssimato, per esempio con l'algoritmo dell'orologio?",
+      "options": [
+        "Perché l'LRU esatto ha un sovraccarico elevato",
+        "Perché l'LRU esatto richiede di conoscere il futuro",
+        "Perché l'LRU esatto ignora la località temporale",
+        "Perché l'LRU esatto ha prestazioni peggiori di FIFO"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "LRU ha prestazioni migliori di FIFO ma richiede contatori, timestamp o uno stack: il sovraccarico porta ad approssimarlo con il clock (§ 7.5.4). La conoscenza del futuro serve a OPT, non a LRU, che guarda solo al passato."
+    },
+    {
+      "id": "c07-q015",
+      "type": "mcq",
+      "sezione": "7.5.5",
+      "origine": "sezione",
+      "stem": "Qual è il difetto tipico di LFU?",
+      "options": [
+        "La scelta della vittima è casuale e quindi del tutto imprevedibile",
+        "Pagine caricate da molto tempo escono anche se sono usate spesso",
+        "Richiede di conoscere in anticipo quali pagine saranno richieste",
+        "Pagine molto usate in passato restano anche se non servono più"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "LFU sostituisce le pagine usate meno frequentemente: chi ha accumulato molti riferimenti in passato resta anche quando non è più utile (§ 7.5.5). Il difetto opposto, far uscire pagine vecchie ma ancora usate, è quello di FIFO."
+    },
+    {
+      "id": "c07-q016",
+      "type": "mcq",
+      "sezione": "7.5.6",
+      "origine": "autoverifica",
+      "stem": "Che coppia di bit usa la strategia NUR (Not-Used-Recently)?",
+      "options": [
+        "Il bit di protezione e il bit di referenza",
+        "Il bit di validità e il bit di esecuzione",
+        "Il bit di referenza e il bit di modifica",
+        "Il bit di modifica e il bit di validità"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "NUR usa il bit di referenza (pagina usata o no) e il bit di modifica (pagina modificata o no) (§ 7.5.6). I bit di validità e di protezione non dicono se la pagina è stata usata o modificata."
+    },
+    {
+      "id": "c07-q017",
+      "type": "mcq",
+      "sezione": "7.5.6",
+      "origine": "autoverifica",
+      "stem": "Se l'hardware non fornisce il bit di referenza né quello di modifica, che cosa si può dire degli schemi NUR?",
+      "options": [
+        "Non sono realizzabili in alcun modo su quella macchina",
+        "Richiedono di conservare il grafo degli accessi",
+        "Sono comunque realizzabili anche senza quei bit hardware",
+        "Diventano identici alla strategia ottimale teorica"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Gli schemi di tipo NUR sono realizzabili anche su macchine senza bit hardware di referenza e persino di modifica (§ 7.5.6). Il supporto hardware li rende più comodi, ma non è indispensabile."
+    },
+    {
+      "id": "c07-q018",
+      "type": "mcq",
+      "sezione": "7.5.7",
+      "origine": "autoverifica",
+      "stem": "Seconda chance: la coda FIFO, dalla pagina più vecchia, è A (bit 1), B (bit 0), C (bit 1). Serve un frame. Che cosa succede?",
+      "options": [
+        "A viene sostituita subito perché è la pagina più vecchia in coda",
+        "C viene sostituita perché è la pagina arrivata più di recente",
+        "A ha il bit azzerato e va in fondo alla coda; viene sostituita B",
+        "Tutti i bit vengono azzerati e viene sostituita direttamente C"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Si esamina la più vecchia: A ha bit 1, quindi lo si azzera e la si sposta in fondo; poi B, con bit 0, è la vittima (§ 7.5.7). FIFO puro avrebbe tolto A."
+    },
+    {
+      "id": "c07-q019",
+      "type": "mcq",
+      "sezione": "7.5.7",
+      "origine": "autoverifica",
+      "stem": "Algoritmo dell'orologio: la lista circolare contiene, nell'ordine, P1 (bit 1), P2 (bit 1), P3 (bit 0), P4 (bit 1) e la lancetta punta a P1. Quale pagina viene sostituita?",
+      "options": [
+        "P2",
+        "P3",
+        "P4",
+        "P1"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La lancetta trova P1 con bit 1 (lo azzera e avanza), poi P2 con bit 1 (idem), poi P3 con bit 0, che viene sostituita (§ 7.5.7)."
+    },
+    {
+      "id": "c07-q020",
+      "type": "mcq",
+      "sezione": "7.5.8",
+      "origine": "autoverifica",
+      "stem": "Perché la sostituzione far non è implementata nei sistemi reali?",
+      "options": [
+        "Perché è troppo complessa",
+        "Perché ha l'anomalia di Belady",
+        "Perché richiede la conoscenza del futuro",
+        "Perché sceglie le pagine a caso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "far costruisce un grafo degli accessi e sceglie la pagina non referenziata più lontana: è troppo complessa per i sistemi reali (§ 7.5.8). La conoscenza del futuro è il limite di OPT, l'anomalia di Belady quello di FIFO."
+    },
+    {
+      "id": "c07-q021",
+      "type": "mcq",
+      "sezione": "7.6",
+      "origine": "autoverifica",
+      "stem": "Che cos'è il working set W(t, w)?",
+      "options": [
+        "Le w pagine riferite il minor numero di volte fino al tempo t",
+        "Le pagine che saranno riferite nell'intervallo da t a t + w di processo",
+        "Tutte le pagine del processo presenti sul disco al tempo di processo t",
+        "Le pagine riferite nell'intervallo di tempo di processo da t - w a t"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il working set è l'insieme delle pagine riferite nella finestra da t - w a t (§ 7.6): guarda il passato recente, non il futuro."
+    },
+    {
+      "id": "c07-q022",
+      "type": "mcq",
+      "sezione": "7.6",
+      "origine": "autoverifica",
+      "stem": "Un sistema mostra il disco molto occupato e la CPU quasi inattiva, con molti processi attivi e memoria insufficiente. Quale intervento è coerente?",
+      "options": [
+        "Ridurre il grado di multiprogrammazione sospendendo processi",
+        "Accorciare il quanto di tempo assegnato a ciascun processo",
+        "Sostituire la politica attuale con la sostituzione casuale",
+        "Aumentare il grado di multiprogrammazione per occupare la CPU"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Sono i sintomi del thrashing: si rimedia riducendo la multiprogrammazione, oltre che con working set e PFF (§ 7.6). Aggiungere processi aggraverebbe la mancanza di frame."
+    },
+    {
+      "id": "c07-q023",
+      "type": "mcq",
+      "sezione": "7.6",
+      "origine": "autoverifica",
+      "stem": "Quali delle seguenti sono cause di thrashing? (più di una risposta)",
+      "options": [
+        "Troppi processi attivi",
+        "Memoria insufficiente per i working set",
+        "Un numero di frame pari al numero di pagine",
+        "Politica di sostituzione inadeguata"
+      ],
+      "correct": [
+        0,
+        1,
+        3
+      ],
+      "spiegazione": "Il § 7.6 indica troppi processi, memoria insufficiente per i working set e sostituzione inadeguata. Con tanti frame quante sono le pagine, il processo ha in RAM tutto ciò che gli serve."
+    },
+    {
+      "id": "c07-q024",
+      "type": "mcq",
+      "sezione": "7.7",
+      "origine": "autoverifica",
+      "stem": "Nell'algoritmo PFF il tempo di interfault è inferiore alla soglia bassa. Che cosa fa il sistema?",
+      "options": [
+        "Rilascia tutte le pagine non referenziate nell'ultimo intervallo",
+        "Lascia invariato il numero di frame e sostituisce una pagina a caso",
+        "Aggiunge la nuova pagina all'insieme residente, dando più memoria",
+        "Rimuove dall'insieme residente la pagina caricata da più tempo"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Un intervallo breve significa molti fault: la pagina entra nell'insieme residente, cioè si dà più memoria al processo. Il rilascio delle pagine non referenziate avviene quando l'intervallo è lungo (§ 7.7)."
+    },
+    {
+      "id": "c07-q025",
+      "type": "mcq",
+      "sezione": "7.7",
+      "origine": "autoverifica",
+      "stem": "Che cosa indica il tempo di interfault?",
+      "options": [
+        "Il tempo necessario per caricare una pagina dal disco",
+        "Il tempo che passa tra due page fault di un processo",
+        "Il tempo concesso al processo prima della preemption",
+        "Il tempo impiegato per scrivere una pagina modificata"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "PFF misura la frequenza dei page fault attraverso il tempo tra due fault consecutivi, il tempo di interfault (§ 7.7). Il tempo di caricamento dal disco è il costo di un singolo fault, non l'intervallo tra un fault e il successivo."
+    },
+    {
+      "id": "c07-q026",
+      "type": "tf",
+      "sezione": "7.7",
+      "origine": "sezione",
+      "stem": "Un processo che non genera mai page fault è sempre nella condizione ideale per il sistema nel suo complesso.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Falso: un processo senza page fault dispone di troppi frame e limita il grado di multiprogrammazione (§ 7.7)."
+    },
+    {
+      "id": "c07-q027",
+      "type": "mcq",
+      "sezione": "7.8",
+      "origine": "sezione",
+      "stem": "Come varia nel tempo la percentuale di pagine referenziate da un processo appena avviato?",
+      "options": [
+        "Parte dal 100% e poi diminuisce fino a zero",
+        "Cresce in fretta all'inizio, poi sempre più lentamente",
+        "Cresce lentamente all'inizio, poi sempre più in fretta",
+        "Cresce a velocità costante fino alla fine del processo"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Un processo referenzia una frazione significativa delle pagine subito dopo l'avvio; poi la pendenza della curva diminuisce (§ 7.8). La curva non cresce a ritmo costante perché i primi riferimenti toccano molte pagine nuove, mentre poi per località si torna su quelle già usate."
+    },
+    {
+      "id": "c07-q028",
+      "type": "mcq",
+      "sezione": "7.9",
+      "origine": "autoverifica",
+      "stem": "Qual è la differenza tra sostituzione globale e locale?",
+      "options": [
+        "La globale usa FIFO per tutti; la locale usa soltanto LRU o clock",
+        "La globale sceglie tra le proprie pagine; la locale tra quelle di tutti",
+        "La globale agisce sul disco; la locale agisce solo sulla memoria TLB",
+        "La globale sceglie tra le pagine di tutti; la locale tra le proprie"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Con la strategia globale la vittima può appartenere a qualsiasi processo, con la locale ogni processo sceglie tra le proprie (§ 7.9)."
+    },
+    {
+      "id": "c07-q029",
+      "type": "mcq",
+      "sezione": "7.9",
+      "origine": "sezione",
+      "stem": "Quale rischio è tipico della sostituzione globale?",
+      "options": [
+        "La vittima può essere scelta solo tra le pagine non modificate",
+        "Un processo può togliere frame a un altro, con esiti imprevedibili",
+        "Un processo non può mai ottenere più frame di quelli iniziali",
+        "Ogni processo resta isolato e non risente del carico degli altri"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La sostituzione globale tende a ignorare il comportamento del singolo processo, che può \"rubare\" frame a un altro (§ 7.9). L'isolamento è il vantaggio di quella locale."
+    },
+    {
+      "id": "c07-q030",
+      "type": "mcq",
+      "sezione": "7.5",
+      "origine": "sezione",
+      "stem": "Due strategie di sostituzione provocano, sullo stesso carico, lo stesso numero di page fault. Che cosa distingue ancora la migliore secondo la nota?",
+      "options": [
+        "La coda FIFO più lunga tra le pagine residenti",
+        "La scelta casuale, uguale per tutte le pagine",
+        "Il maggior numero di bit tenuti per ogni pagina",
+        "Il minor sovraccarico per scegliere la vittima"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Ogni strategia è caratterizzata dall'euristica e dal sovraccarico che comporta (§ 7.5). Tenere più informazioni per pagina non è un pregio: a parità di fault è un costo in più."
+    },
+    {
+      "id": "c07-q031",
+      "type": "mcq",
+      "sezione": "7.2",
+      "origine": "sezione",
+      "stem": "Con la paginazione a richiesta, un programma contiene una procedura di gestione degli errori che in questa esecuzione non viene mai invocata, in pagine tutte sue. Che cosa accade a quelle pagine?",
+      "options": [
+        "Sono caricate all'avvio insieme alle altre",
+        "Non vengono mai caricate in RAM",
+        "Sono precaricate appena si libera un frame",
+        "Sono caricate alla fine dell'esecuzione"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Si carica una pagina solo quando il processo vi fa esplicitamente riferimento, quindi ciò che non serve non occupa memoria (§ 7.2). Precaricare quando c'è spazio è la paginazione a previsione."
+    },
+    {
+      "id": "c07-q032",
+      "type": "mcq",
+      "sezione": "7.9",
+      "origine": "sezione",
+      "stem": "gLRU, senza frame liberi. P1 ha le pagine X (ultimo uso al tempo 5) e Y (9); P2 ha Z (2) e W (8). P1 genera un page fault: quale pagina viene sostituita?",
+      "options": [
+        "Z, di P2",
+        "X, di P1",
+        "Y, di P1",
+        "W, di P2"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "gLRU sceglie la pagina usata meno recentemente nell'intero sistema, cioè Z, anche se appartiene a un altro processo (§ 7.9). X sarebbe la scelta di un LRU locale a P1."
+    }
+  ]
+}

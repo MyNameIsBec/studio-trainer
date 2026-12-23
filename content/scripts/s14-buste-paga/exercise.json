@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - grep e awk.md",
     "section": "B4. Buste paga"
   },
+  "study": ["12.6", "12.approfondimenti"],
   "originalTrace": "File payroll.dat con record separati da ; e campi da :. Per ogni record stampare nome, dept e lordo (straordinari a 1,5), poi il totale delle buste paga e il totale Engineering.",
   "notes": [
     "`RS = \";\"` cambia il separatore dei record; `FS = \":\"` quello dei campi.",

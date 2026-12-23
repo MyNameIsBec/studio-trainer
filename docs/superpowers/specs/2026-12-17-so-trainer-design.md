@@ -50,7 +50,7 @@ Priorità: i punti 3, 4 e 5 sono il cuore dell'app perché sono l'esame; 1 e 6�
 
 - Multi-utente, login, deploy online.
 - Risposte aperte di teoria: tutte convertite in scelta multipla.
-- Sostituire gli appunti: l'app rimanda alla nota del vault (link `obsidian://`) per ripassare.
+- Riscrivere gli appunti: la modalità Studia mostra il testo delle note del vault così com'è, in sola lettura (modificato il 2026-12-23, §6.7).
 - Supporto mobile curato (funziona nel browser desktop).
 
 ## 4. Anti-obiettivi (sarebbe un fallimento anche se "funziona")
@@ -144,6 +144,8 @@ Tre modalità, con durata di default pari a quella reale (modificabile 10–240 
 ### 6.7 Funzioni di studio (aggiunte il 2026-12-23, su delega dell'utente)
 
 Correggere non basta: l'app deve anche guidare la preparazione.
+
+- **Studia (il centro dell'app)**: l'utente vuole studiare in modo interattivo, non leggere prima il materiale ed esercitarsi dopo. Ogni sezione delle note diventa una tappa breve: una domanda prima di leggere, il testo con i termini chiave coperti da ricordare, la verifica immediata, l'esercizio pratico che usa quel concetto. Dagli errori, anche negli esercizi di codice, si torna alla sezione che serve senza uscire dall'app.
 
 - **Suggerimenti graduali** (3 per esercizio: idea, struttura, costrutto chiave) e **promemoria di sintassi** per tipo, consultabili mentre ci si esercita e assenti nelle simulazioni.
 - **Padronanza**: un esercizio superato subito dopo aver visto la soluzione non conta come imparato e torna da rifare.
