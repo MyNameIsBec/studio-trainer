@@ -5,10 +5,15 @@ import { QuestionCard } from '../components/QuestionCard.tsx';
 
 const QUIZ_SIZE = 10;
 
-/** `/teoria` (elenco), `/teoria/capitolo/:chapter`, `/teoria/extra/:set`; `?ripasso=1`: solo le domande da ripassare. */
-export function TheoryPage({ chapter, set, ripasso = false }: { chapter?: string; set?: string; ripasso?: boolean }) {
+/**
+ * `/teoria` (elenco), `/teoria/capitolo/:chapter`, `/teoria/extra/:set`; `?ripasso=1`: solo le domande da ripassare;
+ * `?n=`: quante domande (il piano di studio ne chiede un numero preciso).
+ */
+export function TheoryPage({ chapter, set, ripasso = false, n }: { chapter?: string; set?: string; ripasso?: boolean; n?: string }) {
+  const asked = Number(n);
+  const size = Number.isInteger(asked) && asked >= 1 && asked <= 100 ? asked : QUIZ_SIZE;
   if (chapter === undefined && set === undefined) return <ChapterList />;
-  return <Quiz key={`${chapter}|${set}|${ripasso}`} chapter={chapter} set={set} ripasso={ripasso} />;
+  return <Quiz key={`${chapter}|${set}|${ripasso}|${size}`} chapter={chapter} set={set} ripasso={ripasso} size={size} />;
 }
 
 const stats = (count: number, pct: number | null): string =>
@@ -57,7 +62,7 @@ function ChapterList() {
   );
 }
 
-function Quiz({ chapter, set, ripasso }: { chapter?: string; set?: string; ripasso: boolean }) {
+function Quiz({ chapter, set, ripasso, size }: { chapter?: string; set?: string; ripasso: boolean; size: number }) {
   const [round, setRound] = useState(0);
   const [questions, setQuestions] = useState<TheoryQuestionView[] | null>(null);
   const [index, setIndex] = useState(0);
@@ -72,7 +77,7 @@ function Quiz({ chapter, set, ripasso }: { chapter?: string; set?: string; ripas
     let cancelled = false;
     setQuestions(null); setIndex(0); setAnswered(false); setScore(0); setError(null);
     const params: Record<string, string | number> = set === undefined ? { chapter: chapter! } : { set };
-    params.size = QUIZ_SIZE;
+    params.size = size;
     if (ripasso) params.ripasso = 1;
     api.theoryQuiz(params).then(
       (q) => { if (!cancelled) setQuestions(q); },

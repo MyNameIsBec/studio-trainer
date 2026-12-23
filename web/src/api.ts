@@ -1,6 +1,7 @@
 import type {
   Attempt, ChapterPath, CodeExerciseView, CodeKind, ExamMode, ExerciseSummary, GradeReport, LessonStatus, LessonView, PretestResult,
-  ProgressSummary, SimulationOverview, SimulationReport, SimulationSubmission, SimulationView, SolutionView, SubmittedSimulation,
+  ProgressSummary, SimulationOverview, SimulationReport, SimulationSubmission, SimulationView, SolutionView, StudyPlan, StudySettings,
+  SubmittedSimulation,
   TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView,
 } from '@so/shared';
 
@@ -30,9 +31,11 @@ export async function getJson<T>(url: string): Promise<T> {
   return (await r.json()) as T;
 }
 
-export async function postJson<T>(url: string, body: unknown): Promise<T> {
+export const postJson = <T>(url: string, body: unknown): Promise<T> => sendJson<T>('POST', url, body);
+
+async function sendJson<T>(method: 'POST' | 'PUT', url: string, body: unknown): Promise<T> {
   const r = await send(url, {
-    method: 'POST',
+    method,
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
   });
@@ -71,6 +74,8 @@ export const api = {
     postJson<PretestResult>(`${step(chapter, sezione)}/pretest`, { questionId, selected }),
   lessonStatus: (chapter: number, sezione: string, status: LessonStatus) =>
     postJson<{ status: LessonStatus }>(`${step(chapter, sezione)}/status`, { status }),
+  plan: () => getJson<StudyPlan>('/api/plan'),
+  saveSettings: (s: StudySettings) => sendJson<StudySettings>('PUT', '/api/settings', s),
   progressSummary: () => getJson<ProgressSummary>('/api/progress/summary'),
   postAttempt: async (a: Omit<Attempt, 'at'>): Promise<void> => {
     await postJson<unknown>('/api/attempts', a);

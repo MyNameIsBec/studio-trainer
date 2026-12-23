@@ -230,3 +230,22 @@ body:has(.simulation > div:not([hidden]) .exam-bar) header nav { display: none; 
   :is(.simulation, .simulation-report) .numeric-form .numeric-table :is(th, td) { padding: 0.2rem 0.1rem; font-size: 0.85rem; }
 }
 .editor-hint { font-size: 0.85rem; margin: -0.5rem 0 0.75rem; }
+
+/* piano di studio */
+.plan { border: 1px solid var(--border); border-radius: 4px; padding: 0 1rem 0.75rem; max-width: 52rem; }
+.countdown { font-size: 1.3rem; font-weight: 700; margin: 0.25rem 0; }
+.plan-done { font-weight: 600; }
+.plan-items { padding-left: 1.6rem; }
+.plan-items li { padding: 0.3rem 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.plan-items .minutes { margin-left: 0.75rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plan-items .why { display: block; color: var(--muted); }
+.plan-readiness { list-style: none; padding: 0; }
+.plan-readiness li { display: grid; grid-template-columns: 7rem minmax(4rem, 16rem) auto; align-items: center; gap: 0.75rem; }
+.plan-readiness progress { width: 100%; accent-color: var(--accent); }
+.plan-readiness .hint { grid-column: 2 / -1; margin: 0; }
+.plan details summary { cursor: pointer; }
+.plan-settings { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; margin-top: 0.5rem; }
+.plan-settings label { display: flex; flex-direction: column; font-size: 0.9rem; }
+.plan-settings :is(input, select) { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.25rem 0.4rem; }
+.plan-settings input[type='number'] { width: 6rem; }
+.plan-settings .error { flex-basis: 100%; margin: 0; }

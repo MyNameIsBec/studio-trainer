@@ -108,7 +108,10 @@ function Chapters({ rows }: { rows: ProgressSummary['byChapter'] }) {
           const pct = c.attempts === 0 ? 0 : passPercent(c.passed, c.attempts);
           return (
             <li key={c.chapter}>
-              <a class="dash-name" href={`/studia/${c.chapter}`}>{c.chapter}. {c.title}</a>
+              <span class="dash-name">
+                <a href={`/studia/${c.chapter}`}>{c.chapter}. {c.title}</a>
+                {c.due > 0 && <small> <a href={`/teoria/capitolo/${c.chapter}?ripasso=1`} aria-label={`Ripassa le domande del capitolo ${c.chapter}`}>Ripassa</a></small>}
+              </span>
               {c.passRate === null
                 ? <><span /><span class="hint">non ancora provato</span></>
                 : (
