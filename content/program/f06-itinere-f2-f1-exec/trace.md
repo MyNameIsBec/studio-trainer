@@ -23,10 +23,8 @@ L'ordine tra le due righe non è fissato. Codice d'uscita 0.
 
 ## Vincoli
 
-- **Una sola pipe**, creata da P prima dei due `fork` (F2 scrive, F1 legge); P chiude subito entrambe le estremità.
-- F1 toglie il `\n` dal path, esegue con `exec` (non `system`: il PID dello script deve essere quello di F1) e, se `exec` ritorna, stampa l'errore ed esce con `exit(1)`.
-- Controlla `pipe`, `fork`, `read` (`n > 0`) e `fgets` (`NULL`).
-- P attende **entrambi** i figli (F2, poi F1).
+- F1 esegue il programma con una funzione `exec*`, non con `system`: il PID stampato dal programma deve essere quello di F1.
+- P attende **entrambi** i figli. La correzione segnala anche le pipe lasciate aperte.
 
 ## Compilatore
 

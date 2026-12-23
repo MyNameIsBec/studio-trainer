@@ -12,13 +12,13 @@ static int idx = 0;
 
 void *threadA(void *arg) {
     (void)arg;
-    // TODO: finché idx < N, attendi il tuo turno (while + pthread_cond_wait), scrivi una cifra, passa il turno
+    // TODO: Scrivi le cifre, alternandoti con threadB, finché la stringa ha N caratteri
     return NULL;
 }
 
 void *threadB(void *arg) {
     (void)arg;
-    // TODO: come threadA, ma scrive lettere minuscole
+    // TODO: Come threadA, ma con le lettere minuscole
     return NULL;
 }
 
@@ -30,7 +30,7 @@ int main(int argc, char *argv[]) {
     N = atoi(argv[1]);
     out = malloc(N + 1);
     srand(time(NULL));
-    // TODO: crea i due thread, attendili e stampa la stringa
+    // TODO: Esegui i due thread e stampa la stringa
     out[0] = '\0';
     printf("%s\n", out);
     free(out);

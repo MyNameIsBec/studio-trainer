@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { obsidianLink, type CodeExerciseView, type ExerciseSummary } from '@so/shared';
-import { BaseExerciseSchema, loadExerciseDirs } from '../exercises/content.ts';
+import { BaseExerciseSchema, HintsSchema, loadExerciseDirs } from '../exercises/content.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import type { Executor } from '../runner/executor.ts';
 import { gradeScript, type ScriptExercise } from './grader.ts';
@@ -25,16 +25,16 @@ const CaseSchema = z.object({
     processes: z.object({ running: z.array(z.string()).optional(), gone: z.array(z.string()).optional() }).optional(),
   }),
 });
-export const ScriptExerciseSchema = BaseExerciseSchema.extend({ cases: z.array(CaseSchema).min(1) });
+export const ScriptExerciseSchema = BaseExerciseSchema.extend({ hints: HintsSchema, cases: z.array(CaseSchema).min(1) });
 
 const read = (dir: string, file: string): string => fs.readFileSync(path.join(dir, file), 'utf8');
 
 /** Legge `<contentDir>/scripts/*`: exercise.json, trace.md, starter.sh, solution.sh, fixtures/. */
 export function createScriptModule(contentDir: string, executor: Executor): CodeExerciseModule {
-  const items = new Map<string, { dir: string; ex: ScriptExercise }>();
+  const items = new Map<string, { dir: string; ex: ScriptExercise; hints: string[] }>();
   for (const { dir, data } of loadExerciseDirs(path.join(contentDir, 'scripts'), ScriptExerciseSchema)) {
     if (items.has(data.id)) throw new Error(`${dir}: id duplicato ${data.id}`);
-    items.set(data.id, { dir, ex: data as ScriptExercise });
+    items.set(data.id, { dir, ex: data as ScriptExercise, hints: data.hints });
   }
   return {
     kind: 'script',
@@ -47,12 +47,12 @@ export function createScriptModule(contentDir: string, executor: Executor): Code
     view(id): CodeExerciseView | null {
       const it = items.get(id);
       if (!it) return null;
-      const { ex, dir } = it;
+      const { ex, dir, hints } = it;
       return {
         id: ex.id, kind: 'script', title: ex.title, chapter: ex.chapter, family: ex.family,
         ...(ex.exam !== undefined && { exam: ex.exam }), ...(ex.study && { study: ex.study }),
         trace: read(dir, 'trace.md'), originalTrace: ex.originalTrace, starter: read(dir, 'starter.sh'),
-        language: 'bash', fileName: 'script.sh',
+        language: 'bash', fileName: 'script.sh', hintCount: hints.length,
         source: { note: ex.source.note, section: ex.source.section, link: obsidianLink(ex.source.note) },
       };
     },
@@ -65,6 +65,7 @@ export function createScriptModule(contentDir: string, executor: Executor): Code
       const it = items.get(id);
       return it ? { code: read(it.dir, 'solution.sh'), notes: it.ex.notes, errata: it.ex.errata } : null;
     },
+    hint: (id, n) => items.get(id)?.hints[n - 1] ?? null,
     chapterOf: (id) => items.get(id)?.ex.chapter ?? null,
   };
 }

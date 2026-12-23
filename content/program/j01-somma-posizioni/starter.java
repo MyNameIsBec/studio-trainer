@@ -10,7 +10,7 @@ public class SommaPosizioni {
         A = new int[args.length];
         for (int i = 0; i < A.length; i++) A[i] = Integer.parseInt(args[i]);
 
-        // TODO: un thread somma le posizioni pari, un altro le dispari; start, join, poi stampa
+        // TODO: Due thread sommano le posizioni pari e le dispari; il main stampa quando hanno finito
         System.out.println("Pari: " + sommaPari + ", Dispari: " + sommaDispari);
     }
 }

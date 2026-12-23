@@ -1,6 +1,7 @@
 import type {
   Attempt, ChapterPath, CodeExerciseView, CodeKind, ExamMode, ExerciseSummary, GradeReport, LessonStatus, LessonView, PretestResult,
   ProgressSummary, SimulationOverview, SimulationReport, SimulationSubmission, SimulationView, SolutionView, SubmittedSimulation,
+  Hint, Promemoria, PromemoriaKey,
   TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView,
 } from '@so/shared';
 
@@ -49,7 +50,10 @@ export const api = {
   listExercises: (kind: CodeKind) => getJson<ExerciseSummary[]>(`/api/exercises?kind=${kind}`),
   getExercise: (kind: CodeKind, id: string) => getJson<CodeExerciseView>(ex(kind, id)),
   grade: (kind: CodeKind, id: string, source: string) => postJson<GradeReport>(`${ex(kind, id)}/grade`, { source }),
-  solution: (kind: CodeKind, id: string) => getJson<SolutionView>(`${ex(kind, id)}/solution`),
+  /** `fromReport`: la si riguarda nel report di una prova, non conta come aiuto. */
+  solution: (kind: CodeKind, id: string, fromReport = false) => getJson<SolutionView>(`${ex(kind, id)}/solution${fromReport ? '?da=report' : ''}`),
+  hint: (kind: CodeKind, id: string, n: number) => getJson<Hint>(`${ex(kind, id)}/hints/${n}`),
+  promemoria: (key: PromemoriaKey) => getJson<Promemoria>(`/api/promemoria/${key}`),
   theoryChapters: () => getJson<TheoryChaptersView>('/api/theory/chapters'),
   theoryQuiz: (params: Record<string, string | number>) =>
     getJson<TheoryQuestionView[]>(`/api/theory/quiz?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`),

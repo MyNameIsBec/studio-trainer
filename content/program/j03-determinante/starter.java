@@ -9,7 +9,7 @@ public class Determinante {
         }
         for (int i = 0; i < 9; i++) M[i / 3][i % 3] = Integer.parseInt(args[i]);
 
-        // TODO: un thread calcola la somma delle diagonali principali (aei + bfg + cdh), un altro quella delle secondarie
+        // TODO: Un thread calcola la somma delle diagonali principali, un altro quella delle secondarie
         System.out.println("Determinante: " + (principale - secondaria));
     }
 }

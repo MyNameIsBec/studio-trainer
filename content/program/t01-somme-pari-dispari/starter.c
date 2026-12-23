@@ -8,13 +8,13 @@ static int sommaPari = 0, sommaDispari = 0;
 
 void *pari(void *arg) {
     (void)arg;
-    // TODO: somma gli elementi di A in posizione pari
+    // TODO: Somma gli elementi di A in posizione pari
     return NULL;
 }
 
 void *dispari(void *arg) {
     (void)arg;
-    // TODO: somma gli elementi di A in posizione dispari
+    // TODO: Somma gli elementi di A in posizione dispari
     return NULL;
 }
 
@@ -26,7 +26,7 @@ int main(int argc, char *argv[]) {
     n = argc - 1;
     A = malloc(n * sizeof *A);
     for (int i = 0; i < n; i++) A[i] = atoi(argv[i + 1]);
-    // TODO: crea i due thread, attendili con pthread_join e stampa il risultato
+    // TODO: Fai calcolare le due somme a due thread e stampa il risultato
     free(A);
     return 0;
 }

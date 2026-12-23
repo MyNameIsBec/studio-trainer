@@ -1,6 +1,5 @@
 #!/bin/bash
-# TODO: controlla che l'argomento sia uno solo (il file dei sensori), altrimenti messaggio ed exit 1
-# TODO: controlla che il file esista (-f), altrimenti messaggio ed exit 1
-# TODO: le righe che iniziano con # sono intestazioni: il loro 3° campo ($3) è il numero di colonna da leggere
-#       e per ognuna va stampata una riga vuota
-# TODO: per ogni riga di dati stampa "campo1 col valore", dove valore è il campo numero col ($col)
+# TODO: Controlla che l'argomento sia uno solo, altrimenti stampa un messaggio ed esci con codice 1
+# TODO: Controlla che il file esista e sia un file regolare, altrimenti messaggio ed exit 1
+# TODO: Ogni intestazione (riga che inizia con #) dice quale colonna leggere: per essa stampa una riga vuota
+# TODO: Per ogni riga di dati stampa il primo campo, il numero di colonna e il valore di quella colonna

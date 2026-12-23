@@ -95,5 +95,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "Fatti dare da `ps` solo PID e nome di ogni processo, poi filtra sul nome: deve iniziare con la lettera e finire con una cifra.",
+    "Passi: 1) un solo argomento, di una sola lettera (`=~` con `^[A-Za-z]$`); 2) `ps` con le sole colonne PID e nome, senza intestazione; 3) in pipe con `awk`, passando la lettera con `-v`; 4) due condizioni sul 2° campo: inizio e fine; 5) stampa il PID.",
+    "Con `pid=,comm=` non esce l'intestazione; `index(s, l) == 1` è vero se `s` inizia con `l`. Manca la condizione sull'ultima cifra.\n```bash\nps -e -o pid=,comm= | awk -v l=\"$1\" 'index($2, l) == 1 ...'\n```"
   ]
 }

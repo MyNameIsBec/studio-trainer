@@ -3,6 +3,7 @@
  * della scheda.
  */
 import type { SimulationSubmission } from '@so/shared';
+import { canStore, isUnsaved, readText, removeKey, writeText } from '../../storedDraft.ts';
 
 /** Dello scheduling si conservano i campi come sono scritti («6,» o «6.0» non sono ancora numeri); si convertono alla consegna. */
 export type Draft = Omit<SimulationSubmission, 'scheduling'> & { schedulingFields?: Record<string, string> };
@@ -20,46 +21,16 @@ export function parseDraft(json: string | null): Draft | null {
   }
 }
 
-/** Lavoro che il browser non ha salvato (memoria piena o negata): vive finché la pagina resta aperta. */
-const unsaved = new Map<string, Draft>();
-window.addEventListener('beforeunload', (e) => { if (unsaved.size > 0) e.preventDefault(); });
+export { canStore };
 
 /** Vero se questa pagina ha lavoro che il browser non ha salvato. */
-export const hasUnsaved = (id: string): boolean => unsaved.has(id);
+export const hasUnsaved = (id: string): boolean => isUnsaved(draftKey(id));
 
 export function readDraft(id: string): Draft | null {
-  const mine = unsaved.get(id);
-  if (mine) return mine;
-  try {
-    return parseDraft(localStorage.getItem(draftKey(id)));
-  } catch {
-    return null; // memoria del browser negata
-  }
-}
-
-/** Scrive e rilegge: ciò che non si può rileggere non è salvato. */
-export function canStore(key: string, text: string): boolean {
-  try {
-    localStorage.setItem(key, text);
-    return localStorage.getItem(key) === text;
-  } catch {
-    return false;
-  }
+  return parseDraft(readText(draftKey(id)).text);
 }
 
 /** `false` se il browser non può salvare: il lavoro resta comunque in memoria. */
-export function writeDraft(id: string, d: Draft): boolean {
-  const ok = canStore(draftKey(id), JSON.stringify(d));
-  if (ok) unsaved.delete(id);
-  else unsaved.set(id, d);
-  return ok;
-}
+export const writeDraft = (id: string, d: Draft): boolean => writeText(draftKey(id), JSON.stringify(d));
 
-export function removeDraft(id: string): void {
-  unsaved.delete(id);
-  try {
-    localStorage.removeItem(draftKey(id));
-  } catch {
-    // memoria negata: non c'è nulla da togliere
-  }
-}
+export const removeDraft = (id: string): void => removeKey(draftKey(id));

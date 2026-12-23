@@ -24,5 +24,10 @@
     "wait"
   ],
   "repeat": 5,
-  "checkProcesses": true
+  "checkProcesses": true,
+  "hints": [
+    "I numeri attraversano la pipe come `int`: il padre scrive, il figlio legge e somma finché la pipe non segnala la fine dei dati.",
+    "Passi: 1) `pipe`, poi `fork`; 2) figlio: chiude `fd[1]`, legge un `int` alla volta e somma, stampa `Somma: X`, `exit(0)`; 3) padre: chiude `fd[0]`, converte e scrive ogni argomento, chiude `fd[1]`; 4) padre: attende il figlio e ne stampa lo stato.",
+    "`read` restituisce 0 (fine dei dati) solo quando tutti i lati di scrittura sono chiusi, anche quello del figlio. Lo stato di uscita si estrae con `WEXITSTATUS`.\n```c\nwhile (read(fd[0], &n, sizeof n) == sizeof n) somma += n;\n```"
+  ]
 }

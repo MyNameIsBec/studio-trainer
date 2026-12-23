@@ -1,6 +1,6 @@
 {
   "id": "s25-permessi",
-  "title": "File con permessi rw---xr--",
+  "title": "File con i permessi richiesti",
   "chapter": 12,
   "family": "bash",
   "exam": "Compito completo 26/06/2023",
@@ -77,5 +77,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "«Leggibile e scrivibile dal proprietario, eseguibile dal gruppo, leggibile dagli altri» è un preciso numero ottale: confronta con quello i permessi di ogni file.",
+    "Passi: 1) controlli su `$#` e `-d`; 2) ciclo su `\"$1\"/*`, solo file regolari; 3) calcola l'ottale con r=4, w=2, x=1 per proprietario, gruppo e altri; 4) leggi i permessi del file e confrontali; 5) stampa il nome senza la cartella.",
+    "`stat -c %a` stampa i permessi in ottale, `basename` toglie il percorso. Usa un `if`: con `&&` come ultimo comando del ciclo lo script può uscire con 1.\n```bash\nif [ \"$(stat -c %a \"$f\")\" = \"...\" ]; then\n```"
   ]
 }
