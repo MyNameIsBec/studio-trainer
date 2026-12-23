@@ -15,7 +15,7 @@ import { memoryStorage } from './storage.ts';
 const view: CodeExerciseView = {
   id: 's01-conteggio-match', kind: 'script', title: 'Conteggio match', chapter: 14, family: 'grep',
   trace: 'Stampa il numero di match(es) nel file.', originalTrace: 'Testo originale della prova',
-  starter: '#!/bin/bash\n# TODO\n', language: 'bash', fileName: 'script.sh',
+  starter: '#!/bin/bash\n# TODO\n', language: 'bash', fileName: 'script.sh', hintCount: 3,
   source: { note: '14 - Linux - Scripting', section: '14.2', link: 'obsidian://open?vault=AppuntiObsidian&file=14' },
 };
 const report: GradeReport = {

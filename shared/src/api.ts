@@ -77,7 +77,11 @@ export interface CodeExerciseView {
   language: 'bash' | 'c' | 'java';
   fileName: string;
   source: SourceRef;
+  /** Quanti suggerimenti ci sono; i testi si chiedono uno alla volta. */
+  hintCount: number;
 }
+
+export interface Hint { n: number; text: string }
 
 export interface SolutionView {
   code: string;

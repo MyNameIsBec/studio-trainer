@@ -28,10 +28,11 @@ function stub(kind: CodeKind, chapter: number, items: Partial<ExerciseSummary>[]
       const it = list.find((x) => x.id === id);
       return it ? {
         ...it, trace: `Traccia di ${id}`, originalTrace: `ORIGINALE con suggerimento`, starter: `// scheletro ${id}`,
-        language: 'c', fileName: 'a.c', source: { note: 'NOTA-SOLUZIONE', section: '1', link: 'obsidian://NOTA-SOLUZIONE' },
+        language: 'c', fileName: 'a.c', source: { note: 'NOTA-SOLUZIONE', section: '1', link: 'obsidian://NOTA-SOLUZIONE' }, hintCount: 3,
       } : null;
     },
     solution: () => ({ code: 'SOLUZIONE', notes: [], errata: [] }),
+    hint: () => 'SUGGERIMENTO',
     chapterOf: (id) => (list.some((x) => x.id === id) ? chapter : null),
   };
   return { module, grade, list };
