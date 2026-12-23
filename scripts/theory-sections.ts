@@ -25,7 +25,8 @@ export function extractSections(markdown: string): NoteSection[] {
   const sections: { sezione: string; title: string; lines: string[] }[] = [];
   let current: (typeof sections)[number] | null = null;
   for (const { text, level, heading } of parseLines(markdown)) {
-    const numbered = level >= 2 ? /^(\d+(?:\.\d+)+)\s+(.*)$/.exec(heading) : null;
+    // "## 7.5", "### 7.5.3" e il titolo di capitolo "## 3 Processi" (solo di livello 2).
+    const numbered = level >= 2 ? /^(\d+(?:\.\d+)+)\s+(.*)$/.exec(heading) ?? (level === 2 ? /^(\d+)\s+(.*)$/.exec(heading) : null) : null;
     if (numbered) current = { sezione: numbered[1]!, title: numbered[2]!, lines: [] };
     else if (level >= 2 && heading.startsWith('Approfondimenti')) current = { sezione: 'approfondimenti', title: heading, lines: [] };
     // Un titolo non numerato di livello ≤ 2 chiude la sezione; quelli più profondi ne fanno parte.

@@ -68,11 +68,14 @@ export function registerTheoryRoutes(app: FastifyInstance, { bank, store }: Theo
 
     const correct = isCorrect(q, selected);
     const now = new Date().toISOString();
-    const state = nextState(store.getBox(questionId), correct, now);
-    store.setBox(questionId, state);
-    store.addAttempt({
-      kind: 'theory', exerciseId: questionId, chapter: q.chapter, outcome: correct ? 'pass' : 'fail',
-      durationMs: 0, at: now, simulationId: null,
+    const state = store.transaction(() => {
+      const next = nextState(store.getBox(questionId), correct, now);
+      store.setBox(questionId, next);
+      store.addAttempt({
+        kind: 'theory', exerciseId: questionId, chapter: q.chapter, outcome: correct ? 'pass' : 'fail',
+        durationMs: 0, at: now, simulationId: null,
+      });
+      return next;
     });
     const result: TheoryAnswerResult = {
       questionId, correct, correctIndices: q.correct, spiegazione: q.spiegazione,

@@ -8,7 +8,12 @@ export const INTERVAL_DAYS = [0, 1, 3, 7, 14] as const; // scatole 1..5
 
 const DAY_MS = 86_400_000;
 
+/**
+ * Si sale di scatola solo per una domanda nuova o dovuta: ripetere subito la stessa domanda non conta
+ * come averla imparata. Un errore riporta sempre in scatola 1.
+ */
 export function nextState(prev: LeitnerState | null, correct: boolean, now: string): LeitnerState {
+  if (correct && prev && !isDue(prev, now)) return prev;
   const box = correct ? (Math.min(5, (prev?.box ?? 1) + 1) as LeitnerState['box']) : 1;
   return { box, lastReview: now };
 }

@@ -42,3 +42,15 @@ test('selectQuiz: dovute per scatola, non dovute per scadenza più vicina, nuove
   expect(selectQuiz(['lontana', 'n2', 'vicina', 'q4', 'n1', 'q2'], st, '2026-12-17T00:00:00Z', 10))
     .toEqual(['n2', 'n1', 'q2', 'q4', 'vicina', 'lontana']);
 });
+
+test('nextState: una risposta giusta su una domanda non dovuta non promuove', () => {
+  const prev = { box: 3, lastReview: '2026-12-16T09:00:00Z' } as const;
+  expect(nextState(prev, true, NOW)).toEqual(prev);
+  expect(nextState(prev, false, NOW)).toEqual({ box: 1, lastReview: NOW });
+});
+
+test('nuova domanda indovinata 5 volte nello stesso minuto: resta in scatola 2', () => {
+  let s: LeitnerState | null = null;
+  for (let i = 0; i < 5; i++) s = nextState(s, true, `2026-12-17T09:00:${10 + i}Z`);
+  expect(s).toEqual({ box: 2, lastReview: '2026-12-17T09:00:10Z' });
+});

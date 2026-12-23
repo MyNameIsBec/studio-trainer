@@ -5,6 +5,8 @@
   --muted: #5f6672;
   --border: #d5d9e0;
   --accent: #1f5fbf;
+  --ok: #1a7f37;
+  --ko: #b3261e;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -13,6 +15,8 @@
     --muted: #9aa1ad;
     --border: #343944;
     --accent: #6ea4f4;
+    --ok: #4ac26b;
+    --ko: #ff7b72;
   }
 }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
@@ -44,16 +48,22 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .error { color: #b3261e; }
 .stats { color: var(--muted); margin-left: 0.75rem; }
 .question-card { margin: 1rem 0; }
-.question-card fieldset { border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem 0.75rem 0.75rem; margin: 0 0 0.75rem; min-width: 0; }
-.question-card legend { font-weight: 600; padding: 0 0.25rem; }
-.rich-text { white-space: pre-wrap; }
+.stem { font-weight: 600; margin-bottom: 0.5rem; }
+.question-card fieldset { border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0 0 0.75rem; min-width: 0; }
+.rich-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.rich-text pre { max-width: 100%; box-sizing: border-box; overflow-x: auto; overflow-wrap: normal; margin: 0.4rem 0; font-weight: 400; font-size: 0.9rem; }
 .hint, .progress { color: var(--muted); margin: 0.25rem 0; }
-.option { display: block; padding: 0.3rem 0.5rem; border-left: 4px solid transparent; cursor: pointer; }
-.option input { margin-right: 0.5rem; }
-.option.ok, .feedback.ok { border-color: #1a7f37; }
-.option.ko, .feedback.ko { border-color: #b3261e; }
+.option { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.3rem 0.5rem; border-left: 4px solid transparent; cursor: pointer; }
+.option input { flex: none; margin: 0; }
+.option-body { flex: 1; min-width: 0; }
+/* un'opzione che inizia con un blocco di codice: l'input resta accanto alla prima riga */
+.option:has(.rich-text > pre:first-child) { align-items: flex-start; }
+.option:has(.rich-text > pre:first-child) input { margin-top: 1rem; }
+.option .rich-text > pre:first-child { margin-top: 0; }
+.option.ok, .feedback.ok { border-color: var(--ok); }
+.option.ko, .feedback.ko { border-color: var(--ko); }
 .mark { margin-left: 0.75rem; font-size: 0.9rem; }
-.option.ok .mark { color: #1a7f37; }
-.option.ko .mark { color: #b3261e; }
+.option.ok .mark { color: var(--ok); }
+.option.ko .mark { color: var(--ko); }
 .feedback { border-left: 4px solid var(--border); padding: 0.25rem 0.75rem; margin: 0.75rem 0; }
 .flag input { font: inherit; margin: 0 0.5rem; width: 24rem; max-width: 100%; }

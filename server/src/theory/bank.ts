@@ -38,7 +38,7 @@ export const TheoryFileSchema = z
 
       const distinct = new Set(q.correct).size === q.correct.length;
       if (q.type === 'tf') {
-        if (q.options.join('|') !== 'Vero|Falso') fail('options', 'vero/falso richiede ["Vero","Falso"]');
+        if (q.options.length !== 2 || q.options[0] !== 'Vero' || q.options[1] !== 'Falso') fail('options', 'vero/falso richiede ["Vero","Falso"]');
         if (q.correct.length !== 1 || (q.correct[0] !== 0 && q.correct[0] !== 1)) fail('correct', 'atteso [0] o [1]');
       } else {
         if (q.options.length !== 4 || new Set(q.options).size !== 4) fail('options', 'servono 4 opzioni distinte');
@@ -46,7 +46,7 @@ export const TheoryFileSchema = z
           fail('correct', 'servono da 1 a 3 indici distinti in 0..3');
       }
 
-      const sezioneOk = extra ? q.sezione === 'extra' : q.sezione === 'approfondimenti' || /^\d+(\.\d+)+$/.test(q.sezione);
+      const sezioneOk = extra ? q.sezione === 'extra' : q.sezione === 'approfondimenti' || /^\d+(\.\d+)*$/.test(q.sezione);
       if (!sezioneOk) fail('sezione', `sezione non valida: ${q.sezione}`);
 
       const topic = EXAM_TOPICS.find((t) => t.id === q.topic);

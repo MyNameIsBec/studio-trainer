@@ -65,6 +65,7 @@ test('TheoryPage: risponde, vede la spiegazione, segnala', async () => {
   expect(screen.getByRole('link', { name: 'Sezione 7.5.3' }).getAttribute('href')).toBe(result.link);
 
   fireEvent.click(screen.getByRole('button', { name: 'Segnala' }));
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('textbox', { name: /Motivo/ })));
   fireEvent.input(screen.getByRole('textbox', { name: /Motivo/ }), { target: { value: 'opzione B ambigua' } });
   fireEvent.click(screen.getByRole('button', { name: 'Invia segnalazione' }));
   expect(await screen.findByText('Segnalazione salvata.')).toBeTruthy();
@@ -88,6 +89,7 @@ test('avanti: domanda successiva senza esito precedente, riepilogo finale e nuov
   fireEvent.click(await screen.findByRole('button', { name: 'Avanti' }));
   expect(JSON.parse(calls('/answer')[1]![1].body)).toEqual({ questionId: 'c07-q002', selected: [0, 1] });
   expect(screen.getByText('1 risposta corretta su 2')).toBeTruthy();
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Altro giro' })));
   expect(screen.getByRole('link', { name: 'Torna ai capitoli' }).getAttribute('href')).toBe('/teoria');
   fireEvent.click(screen.getByRole('button', { name: 'Altro giro' }));
   expect(await screen.findByText('Domanda 1 di 2')).toBeTruthy();
@@ -155,4 +157,29 @@ test('testo delle domande: backtick letterali conservati', () => {
   const labels = [...container.querySelectorAll('label')];
   expect(labels.map((l) => l.textContent)).toEqual(['`date`', "l'apice ` da solo", 'usa ls -l qui', 'niente']);
   expect([...container.querySelectorAll('code')].map((c) => c.textContent)).toEqual(['`date`', 'ls -l']);
+});
+
+test('il testo della domanda sta fuori dal fieldset e lo etichetta', () => {
+  const stem = 'Cosa stampa?\n```c\nint main(void) {}\n```\nScegli.';
+  const { container } = render(<QuestionCard question={q('c07-q001', { stem, multiple: true })} mode="practice" />);
+  expect(container.querySelector('legend')).toBeNull();
+  const group = screen.getByRole('group');
+  const label = document.getElementById(group.getAttribute('aria-labelledby')!)!;
+  expect(group.contains(label)).toBe(false);
+  expect(label.querySelector('pre')!.textContent).toBe('int main(void) {}');
+  // niente righe vuote attorno al blocco di codice
+  expect(label.textContent).toBe('Cosa stampa?int main(void) {}Scegli.');
+  expect(document.getElementById(group.getAttribute('aria-describedby')!)!.textContent).toContain('Più risposte corrette');
+});
+
+test('l’esito viene annunciato in una regione live già presente e, senza pagina quiz, riceve il focus', async () => {
+  render(<QuestionCard question={q('c07-q001')} mode="practice" />);
+  const live = screen.getByRole('status');
+  expect(live.textContent).toBe('');
+  fireEvent.click(screen.getByRole('radio', { name: /due/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Conferma' }));
+  await screen.findByText(result.spiegazione);
+  expect(screen.getByRole('status')).toBe(live);
+  expect(live.textContent).toContain('Risposta sbagliata');
+  await waitFor(() => expect(live.contains(document.activeElement)).toBe(true));
 });

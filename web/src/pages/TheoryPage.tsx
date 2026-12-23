@@ -66,6 +66,7 @@ function Quiz({ chapter, set }: { chapter?: string; set?: string }) {
   const [error, setError] = useState<string | null>(null);
   const next = useRef<HTMLButtonElement>(null);
   const card = useRef<HTMLElement>(null);
+  const again = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,8 +79,14 @@ function Quiz({ chapter, set }: { chapter?: string; set?: string }) {
   }, [round]);
 
   // Tutto da tastiera: a ogni domanda il focus va sulla prima opzione, dopo la risposta su "Avanti".
-  useEffect(() => { card.current?.querySelector('input')?.focus(); }, [questions, index]);
-  useEffect(() => { if (answered) next.current?.focus(); }, [answered]);
+  // Senza scorrere fino all'elemento: la pagina mostra la domanda dall'inizio, anche se è lunga.
+  useEffect(() => {
+    card.current?.scrollIntoView?.({ block: 'start' });
+    card.current?.querySelector('input')?.focus({ preventScroll: true });
+  }, [questions, index]);
+  useEffect(() => { if (answered) next.current?.focus({ preventScroll: true }); }, [answered]);
+  const finished = questions !== null && questions.length > 0 && index >= questions.length;
+  useEffect(() => { if (finished) again.current?.focus(); }, [finished]);
 
   const back = <p><a href="/teoria">Torna ai capitoli</a></p>;
   if (error) return <div><p class="error">Impossibile caricare il quiz: {error}</p>{back}</div>;
@@ -92,7 +99,7 @@ function Quiz({ chapter, set }: { chapter?: string; set?: string }) {
       <section class="quiz-summary">
         <h1>Quiz completato</h1>
         <p>{score} {score === 1 ? 'risposta corretta' : 'risposte corrette'} su {questions.length}</p>
-        <button type="button" onClick={() => { setQuestions(null); setRound(round + 1); }}>Altro giro</button>
+        <button type="button" ref={again} onClick={() => { setQuestions(null); setRound(round + 1); }}>Altro giro</button>
         {back}
       </section>
     );

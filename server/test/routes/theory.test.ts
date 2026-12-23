@@ -120,3 +120,16 @@ test('flag non valido', async () => {
   expect((await flag('nope', 'motivo')).statusCode).toBe(404);
   expect(store.listFlags()).toHaveLength(0);
 });
+
+test('ripetere la risposta giusta non fa salire di scatola, ma i tentativi restano', async () => {
+  for (let i = 0; i < 5; i++) expect((await answer('c07-q001', [1])).box).toBe(2);
+  expect(store.getBox('c07-q001')?.box).toBe(2);
+  expect(store.listAttempts({ kind: 'theory' })).toHaveLength(5);
+});
+
+test('scatola e tentativo si salvano insieme o per niente', async () => {
+  store.addAttempt = () => { throw new Error('disco pieno'); };
+  const r = await post('/api/theory/answer', { questionId: 'c07-q001', selected: [1] });
+  expect(r.statusCode).toBe(500);
+  expect(store.getBox('c07-q001')).toBeNull();
+});

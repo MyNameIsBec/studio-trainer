@@ -16,6 +16,8 @@ export interface ProgressStore {
   allBoxes(): Map<string, LeitnerState>;
   addFlag(questionId: string, reason: string): void;
   listFlags(): { questionId: string; reason: string; at: string }[];
+  /** Esegue `fn` in una transazione: se lancia, non resta nulla di scritto. */
+  transaction<T>(fn: () => T): T;
   close(): void;
 }
 
@@ -80,6 +82,9 @@ export function openStore(file: string): ProgressStore {
     },
     listFlags() {
       return db.prepare('SELECT question_id AS questionId, reason, at FROM flags ORDER BY id').all() as { questionId: string; reason: string; at: string }[];
+    },
+    transaction(fn) {
+      return db.transaction(fn)();
     },
     addAttempt(a) {
       insert.run(a.kind, a.exerciseId, a.chapter, a.outcome, a.durationMs, a.at, a.simulationId);

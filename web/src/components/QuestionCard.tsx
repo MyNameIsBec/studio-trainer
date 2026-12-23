@@ -18,12 +18,14 @@ export interface QuestionCardProps {
  * Un backtick spaiato resta com'è; per mostrare dei backtick si racchiudono tra doppi: `` `date` ``.
  */
 function RichText({ text }: { text: string }) {
+  const blocks = text.split(/```(?:\w*\n)?/);
   return (
     <span class="rich-text">
-      {text.split(/```(?:\w*\n)?/).map((block, i) =>
+      {blocks.map((block, i) =>
         i % 2 === 1
           ? <pre key={i}>{block.replace(/\n$/, '')}</pre>
-          : block.split(/(``.+?``|`[^`]+`)/).map((part, j) => (j % 2 === 1
+          // l'a capo accanto a un blocco di codice lascerebbe una riga vuota
+          : block.slice(i > 0 && block.startsWith('\n') ? 1 : 0, i < blocks.length - 1 && block.endsWith('\n') ? -1 : undefined).split(/(``.+?``|`[^`]+`)/).map((part, j) => (j % 2 === 1
               ? <code key={`${i}.${j}`}>{part.startsWith('``') ? part.slice(2, -2).trim() : part.slice(1, -1)}</code>
               : part)),
       )}
@@ -50,6 +52,19 @@ function Card({ question, mode, selected, onChange, onAnswered }: QuestionCardPr
   const sending = useRef(false);
   const alive = useRef(true);
   useEffect(() => () => { alive.current = false; }, []);
+  const root = useRef<HTMLDivElement>(null);
+  const feedback = useRef<HTMLDivElement>(null);
+  const stemId = `stem-${question.id}`;
+  const hintId = `hint-${question.id}`;
+
+  // "Conferma" sparisce e il focus andrebbe perso: lo si porta sull'esito. Con `onAnswered` ci pensa
+  // la pagina; se intanto lo studente è passato altrove, non lo si sposta.
+  useEffect(() => {
+    const active = document.activeElement;
+    if (result && !onAnswered && (active === document.body || root.current?.contains(active))) {
+      feedback.current?.focus({ preventScroll: true });
+    }
+  }, [result]);
 
   const chosen = selected ?? own;
   const toggle = (i: number) => {
@@ -86,11 +101,12 @@ function Card({ question, mode, selected, onChange, onAnswered }: QuestionCardPr
   };
 
   return (
-    <div class="question-card">
+    <div class="question-card" ref={root}>
       <form onSubmit={submit}>
-        <fieldset disabled={busy || result !== null}>
-          <legend><RichText text={question.stem} /></legend>
-          {question.multiple && <p class="hint">Più risposte corrette: selezionale tutte.</p>}
+        {/* Il testo sta fuori dal fieldset: in una <legend> codice e più righe rompono bordo e larghezza. */}
+        <div class="stem" id={stemId}><RichText text={question.stem} /></div>
+        <fieldset disabled={busy || result !== null} aria-labelledby={stemId} aria-describedby={question.multiple ? hintId : undefined}>
+          {question.multiple && <p class="hint" id={hintId}>Più risposte corrette: selezionale tutte.</p>}
           {question.options.map((option, i) => {
             const m = mark(i);
             return (
@@ -99,8 +115,10 @@ function Card({ question, mode, selected, onChange, onAnswered }: QuestionCardPr
                   type={question.multiple ? 'checkbox' : 'radio'} name={`q-${question.id}`} value={i}
                   checked={chosen.includes(i)} onChange={() => toggle(i)}
                 />
-                <RichText text={option} />
-                {m && <em class="mark">{m.text}</em>}
+                <span class="option-body">
+                  <RichText text={option} />
+                  {m && <em class="mark">{m.text}</em>}
+                </span>
               </label>
             );
           })}
@@ -110,14 +128,19 @@ function Card({ question, mode, selected, onChange, onAnswered }: QuestionCardPr
         )}
       </form>
       {error && <p class="error" role="alert">{error}</p>}
-      {result && (
-        <div class={`feedback ${result.correct ? 'ok' : 'ko'}`} role="status">
-          <strong>{result.correct ? 'Risposta corretta' : 'Risposta sbagliata'}</strong>
-          <p><RichText text={result.spiegazione} /></p>
-          <p><a href={result.link}>{sectionLabel(result.sezione)}</a></p>
-          <Flag questionId={question.id} />
+      {mode === 'practice' && (
+        // La regione live esiste prima del contenuto, altrimenti l'esito non viene annunciato.
+        <div role="status">
+          {result && (
+            <div class={`feedback ${result.correct ? 'ok' : 'ko'}`} ref={feedback} tabIndex={-1}>
+              <strong>{result.correct ? 'Risposta corretta' : 'Risposta sbagliata'}</strong>
+              <div class="explanation"><RichText text={result.spiegazione} /></div>
+              <p><a href={result.link}>{sectionLabel(result.sezione)}</a></p>
+            </div>
+          )}
         </div>
       )}
+      {result && <Flag questionId={question.id} />}
     </div>
   );
 }
@@ -127,6 +150,8 @@ function Flag({ questionId }: { questionId: string }) {
   const [reason, setReason] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'sent'>('idle');
   const [error, setError] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (open) input.current?.focus(); }, [open]);
 
   if (state === 'sent') return <p>Segnalazione salvata.</p>;
   if (!open) return <button type="button" onClick={() => setOpen(true)}>Segnala</button>;
@@ -144,7 +169,7 @@ function Flag({ questionId }: { questionId: string }) {
   };
   return (
     <form class="flag" onSubmit={send}>
-      <label>Motivo della segnalazione <input type="text" maxLength={500} value={reason} onInput={(e) => setReason((e.target as HTMLInputElement).value)} /></label>
+      <label>Motivo della segnalazione <input ref={input} type="text" maxLength={500} value={reason} onInput={(e) => setReason((e.target as HTMLInputElement).value)} /></label>
       <button type="submit" disabled={state === 'busy' || !reason.trim()}>Invia segnalazione</button>
       {error && <p class="error" role="alert">{error}</p>}
     </form>
