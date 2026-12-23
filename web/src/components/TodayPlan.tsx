@@ -132,7 +132,9 @@ function Today({ plan }: { plan: StudyPlan }) {
   return (
     <>
       <p class="hint">
-        Da fare: circa {total} minuti{doneMinutes > 0 && `, dopo i ${doneMinutes} già fatti`} (ne hai previsti {settings.minutesPerDay} al giorno).
+        {todo.every((i) => i.tried)
+          ? `Resta da riprovare ciò che oggi non è passato (${doneMinutes} minuti già fatti).`
+          : `Da fare: circa ${total} minuti${doneMinutes > 0 ? `, dopo i ${doneMinutes} già fatti` : ''} (ne hai previsti ${settings.minutesPerDay} al giorno).`}
       </p>
       <p><a class="primary" href={linkOf(next!).href}>{todo.length < items.length || todo.some((i) => i.tried) ? 'Continua da dove sei' : 'Comincia dalla prima voce'}</a></p>
       <Items items={items} />

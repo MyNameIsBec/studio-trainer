@@ -204,3 +204,11 @@ test('il tempo di ciò che si è già provato non si conta due volte', async () 
   await screen.findByText('Mancano 29 giorni all’esame');
   expect(container.textContent).toContain('circa 15 minuti, dopo i 25 già fatti');
 });
+
+test('resta solo ciò che oggi non è passato: non «0 minuti»', async () => {
+  serve(plan({ items: [{ ...ITEMS[4]!, tried: true }, { ...ITEMS[5]!, done: true }], doneMinutes: 40 }));
+  const { container } = render(<TodayPlan />);
+  expect((await screen.findByRole('link', { name: /Continua/ })).getAttribute('href')).toBe('/c/f06');
+  expect(container.textContent).not.toContain('circa 0 minuti');
+  expect(container.textContent).toContain('Resta da riprovare ciò che oggi non è passato (40 minuti già fatti).');
+});
