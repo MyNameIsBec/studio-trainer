@@ -67,6 +67,24 @@ test('istanze non valide: errore, mai una soluzione sbagliata', () => {
   ];
   for (const i of bad) expect(() => solveBanker(i), JSON.stringify(i)).toThrow(RangeError);
 });
+test('richiesta su uno stato unsafe: istanza non valida, anche per convention', () => {
+  const i: BankerInstance = { ...UNSAFE, request: { proc: 'P1', amount: 1 } };
+  expect(() => solveBanker(i)).toThrow(/stato di partenza unsafe/);
+  expect(() => banker.convention(i)).toThrow(/stato di partenza unsafe/);
+  expect(() => banker.grade(i, {})).toThrow(RangeError);
+});
+test('sequenza con buchi: mai accettata', () => {
+  const holes = [['P2', , 'P3'], [, 'P1', 'P3'], ['P2', 'P1', ,], new Array(3)] as string[][];
+  for (const sequence of holes) {
+    expect(isSafeSequence(SAFE, sequence)).toBe(false);
+    for (const i of [SAFE, UNSAFE])
+      expect(banker.grade(i, { sequence }).find(f => f.field === 'sequence')!.ok).toBe(false);
+  }
+});
+test('BankerAnswer ammette sequence: null', () => {
+  const answer: BankerAnswer = { sequence: null };
+  expect(banker.grade(UNSAFE, answer).find(f => f.field === 'sequence')!.ok).toBe(true);
+});
 test('l\'istanza non viene modificata', () => {
   for (const i of [{ ...SAFE, request: { proc: 'P2', amount: 1 } }, { ...M, request: { proc: 1, vector: [1, 0, 2] } }]) {
     const copy = structuredClone(i);
@@ -134,6 +152,10 @@ function oracleRequest(i: BankerInstance): Outcome | null {
 function agrees(i: BankerInstance) {
   const v = view(i);
   const good = safeOrders(v);
+  if (i.request && good.length === 0) {
+    expect(() => solveBanker(i)).toThrow(RangeError);
+    return;
+  }
   const s = solveBanker(i);
   const flat = (x: number | number[] | number[][]) => [x].flat(2);
   expect(flat(s.available)).toEqual(v.free);
@@ -196,6 +218,13 @@ describe('generate', () => {
 
   test('deterministico', () => {
     for (const d of [1, 2, 3] as const) expect(banker.generate(7, d)).toEqual(all[d][7]);
+  });
+  test('lo stesso seed non dà lo stesso esito a ogni difficoltà', () => {
+    const outcome = (i: BankerInstance) => i.request ? `richiesta ${oracleRequest(i)}` : `safe ${solveBanker(i).safe}`;
+    for (const [x, y] of [[1, 2], [1, 3], [2, 3]] as const) {
+      // indipendenti: coincidono circa 1 volta su 4
+      expect(share(all[x].map((i, s) => outcome(i) === outcome(all[y][s]!)), same => same)).toBeLessThan(0.45);
+    }
   });
   test('istanze valide: loan ≤ max ≤ t, modo secondo la difficoltà', () => {
     for (const d of [1, 2, 3] as const) for (const i of all[d]) {
@@ -364,6 +393,9 @@ describe('steps', () => {
     expect(t).toContain('P3 (claim 2 > 1)');
     expect(t).toContain('qualunque ordine');
     expect(t).toContain('unsafe non significa deadlock');
+    expect(t).toContain('nel caso peggiore (tutti chiedono l\'intero claim)');
+    expect(t).toContain('non possono finire');
+    expect(t).not.toContain('blocca');
   });
   test('richiesta che porta a unsafe: tre controlli e stato simulato', () => {
     const i: BankerSingle = { ...SAFE, request: { proc: 'P3', amount: 1 } };
@@ -394,6 +426,74 @@ describe('steps', () => {
     expect(t).toContain('(3, 3, 2) + (2, 0, 0) = (5, 3, 2)');
     expect(t).toContain('concessa');
   });
+});
+
+// ---- i numeri scritti nei passaggi, contro una simulazione indipendente ----
+
+const VALUE = String.raw`(\d+|\(\d+(?:, \d+)*\))`;
+const numbers = (text: string) => text.replace(/[()]/g, '').split(', ').map(Number);
+const RELEASE = new RegExp(
+  `Disponibili a = ${VALUE}\\. Possono finire ora: .*(?:Tocca a |prendo )(P\\d+)[.,].*`
+  + `restituisce max = ${VALUE}\\..*\\(loan = ${VALUE}\\): a = ${VALUE} \\+ ${VALUE} = ${VALUE}\\.$`);
+const FINAL = new RegExp(`(?:Con a = ${VALUE},|di nuovo disponibili: a = ${VALUE}\\.)`);
+
+/** Controlla i rilasci di una verifica di sicurezza; restituisce quanti sono. */
+function checkRun(v: View, texts: string[]): number {
+  const free = [...v.free];
+  const left = v.ids.map((_, k) => k);
+  let releases = 0;
+  for (;;) {
+    const k = left.find(x => v.need[x]!.every((n, j) => n <= free[j]!));
+    const text = texts.shift()!;
+    if (k === undefined) {
+      const end = FINAL.exec(text);
+      expect(end, text).not.toBeNull();
+      expect(numbers((end![1] ?? end![2])!)).toEqual(free);
+      return releases;
+    }
+    const m = RELEASE.exec(text);
+    expect(m, text).not.toBeNull();
+    const [, before, id, max, loan, sumLeft, sumLoan, after] = m!;
+    expect(id).toBe(v.ids[k]);
+    expect(numbers(before!)).toEqual(free);
+    expect(numbers(sumLeft!)).toEqual(free);
+    expect(numbers(loan!)).toEqual(v.held[k]);
+    expect(numbers(sumLoan!)).toEqual(v.held[k]);
+    expect(numbers(max!)).toEqual(v.held[k]!.map((h, j) => h + v.need[k]![j]!));
+    v.held[k]!.forEach((h, j) => { free[j]! += h; });
+    expect(numbers(after!)).toEqual(free);
+    left.splice(left.indexOf(k), 1);
+    releases++;
+  }
+}
+
+test('i numeri dei passaggi coincidono con una simulazione indipendente', () => {
+  let releases = 0;
+  let simulated = 0;
+  for (const d of [1, 2, 3] as const) for (let seed = 0; seed < 700; seed++) {
+    const i = banker.generate(seed, d);
+    const v = view(i);
+    const all = solveBanker(i).steps.map(s => s.text);
+    const isRun = (t: string) => RELEASE.test(t) || FINAL.test(t);
+    releases += checkRun(v, all.filter(t => !t.startsWith('Stato simulato.') && isRun(t)));
+
+    const after = all.filter(t => t.startsWith('Stato simulato.'));
+    if (after.length === 0) continue;
+    simulated++;
+    const { k, r } = requestOf(i)!;
+    const next: View = {
+      ids: v.ids,
+      free: v.free.map((f, j) => f - r[j]!),
+      held: v.held.map((h, x) => x === k ? h.map((y, j) => y + r[j]!) : h),
+      need: v.need.map((n, x) => x === k ? n.map((y, j) => y - r[j]!) : n),
+    };
+    const shown = new RegExp(`Fingo di concedere: a = ${VALUE} − ${VALUE} = ${VALUE},`).exec(
+      all.find(t => t.startsWith('Controllo 3'))!)!;
+    expect(shown.slice(1).map(numbers)).toEqual([v.free, r, next.free]);
+    releases += checkRun(next, after);
+  }
+  expect(releases).toBeGreaterThan(3000);
+  expect(simulated).toBeGreaterThan(300);
 });
 
 test('convention: regole esplicite, dipende solo da modo e presenza della richiesta', () => {

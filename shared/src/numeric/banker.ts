@@ -28,7 +28,8 @@ export interface BankerAnswer {
   available?: number | number[];
   claims?: number[] | number[][];
   safe?: boolean;
-  sequence?: string[];
+  /** Per uno stato unsafe la risposta giusta è vuota: `null` o `[]`. */
+  sequence?: string[] | null;
   requestGranted?: boolean;
 }
 
@@ -77,6 +78,8 @@ function stateOf(i: BankerInstance): { state: State; request: Request | null } {
   if (!state.max.every((m, k) => fits(state.loan[k]!, m) && fits(m, total))) invalid('serve loan <= max <= totale');
   if (request && (state.ids[request.proc] === undefined || request.vector.length !== total.length
     || !request.vector.every(isCount))) invalid('richiesta');
+  // il banchiere concede solo verso stati safe: una richiesta non può partire da uno stato unsafe
+  if (request && safety(state).stuck.length > 0) invalid('richiesta con lo stato di partenza unsafe');
   return { state, request };
 }
 
@@ -112,7 +115,8 @@ function safeOrder(s: State, order: number[]): boolean {
 
 export function isSafeSequence(i: BankerInstance, seq: string[]): boolean {
   const { state } = stateOf(i);
-  return safeOrder(state, seq.map(id => state.ids.indexOf(id)));
+  // Array.from: un buco diventa undefined, che `map` ed `every` altrimenti salterebbero
+  return safeOrder(state, Array.from(seq, id => state.ids.indexOf(id)));
 }
 
 /** «P1 (claim 3 > 2)»; con più risorse indica anche le componenti che non bastano. */
@@ -156,13 +160,14 @@ function safetySteps(s: State, prefix: string): Step[] {
     });
   } else {
     steps.push({
-      text: `${prefix}Con a = ${show(work)} nessuno dei processi rimasti può essere certo di finire: `
-        + `${list(stuck, work)}. `
+      text: `${prefix}Con a = ${show(work)}, nel caso peggiore (tutti chiedono l'intero claim) nessuno dei processi `
+        + `rimasti può ricevere quanto gli manca: ${list(stuck, work)}. `
         + (rounds.length === 0
-          ? 'Nessuno può finire per primo, quindi in qualunque ordine non si riesce nemmeno a cominciare: '
+          ? 'Nessuno può finire per primo, quindi in qualunque ordine non si riesce nemmeno a cominciare. '
           : 'Cambiare ordine non aiuta: chi finisce fa solo crescere i disponibili, e tutti quelli che potevano '
-            + 'finire sono già stati fatti finire. Quindi in qualunque ordine ')
-        + `${stuck.map(k => s.ids[k]).join(', ')} restano bloccati. Non esiste una sequenza sicura: lo stato è unsafe. `
+            + 'finire sono già stati fatti finire. ')
+        + `Quindi nel caso peggiore, in qualunque ordine, ${stuck.map(k => s.ids[k]).join(', ')} non possono finire. `
+        + 'Non esiste una sequenza sicura: lo stato è unsafe. '
         + 'Attenzione: unsafe non significa deadlock già avvenuto (i processi potrebbero non chiedere tutto il claim, '
         + 'o restituire risorse prima di finire), ma il SO non può più garantire che si eviti.',
     });
@@ -287,8 +292,8 @@ function vectorFields(field: string, expected: number[], actual: unknown): Field
 /** Stato safe: qualunque sequenza sicura. Stato unsafe: nessuna, cioè `null` o `[]`. */
 function sequenceField(s: State, reference: string[] | null, actual: unknown): FieldResult {
   const none = 'vuota';
-  const names: string[] | null = Array.isArray(actual) && actual.every(x => typeof x === 'string')
-    ? actual.map(x => x.trim()) : null;
+  const cells: unknown[] | null = Array.isArray(actual) ? Array.from(actual) : null; // senza buchi
+  const names: string[] | null = cells?.every(x => typeof x === 'string') ? cells.map(x => x.trim()) : null;
   const empty = actual === null || names?.length === 0;
   const ids = s.ids.map(id => id.toUpperCase());
   return {
@@ -325,6 +330,8 @@ function grade(i: BankerInstance, answer: BankerAnswer): FieldResult[] {
 }
 
 function convention(i: BankerInstance): string[] {
+  // con una richiesta si dichiara lo stato safe: prima si controlla che lo sia davvero
+  if (i.request) stateOf(i);
   const model = i.mode === 'single'
     ? [
       'Banchiere con un solo tipo di risorsa: t unità identiche. max = richiesta massima dichiarata dal processo, '
@@ -452,7 +459,8 @@ function toInstance(s: State, d: Difficulty, request: Request | null): BankerIns
 }
 
 function generate(seed: number, d: Difficulty): BankerInstance {
-  const rng = mulberry32(seed);
+  // la difficoltà entra nel seed: lo stesso seed non dà lo stesso esito a ogni livello
+  const rng = mulberry32(seed * 3 + d);
   const target = drawTarget(rng);
   for (;;) {
     const state = d === 3 ? randomMulti(rng) : randomSingle(rng, d);
