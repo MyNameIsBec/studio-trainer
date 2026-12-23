@@ -36,6 +36,10 @@ describe.each(withHints)('suggerimenti di $id', (ex) => {
     }
   });
 
+  test('nessuna riga inizia come un elenco numerato (il markdown mangerebbe il primo numero)', () => {
+    for (const h of ex.hints!) expect(h).not.toMatch(/^\s*\d+[.)]\s/m);
+  });
+
   test('al più 3 righe di codice, e mai più di 3 righe di fila della soluzione', () => {
     const solution = solutionLines(ex).map(norm).filter((l) => l !== '' && !/^(#|\/\/|\/\*)/.test(l));
     const joined = `\n${solution.join('\n')}\n`;

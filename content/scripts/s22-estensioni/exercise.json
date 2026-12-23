@@ -74,7 +74,7 @@
   ],
   "hints": [
     "`find` cerca anche nelle sottocartelle e filtra per tipo e per nome: per ogni estensione conta quanti file trova.",
-    "1) `$#` uguale a 3 e `-d`; 2) svuota ppo.csv; 3) ciclo sulle due estensioni, nell'ordine degli argomenti; 4) conta i file regolari il cui nome finisce con punto ed estensione; 5) aggiungi in coda la riga `EXT : N`, con uno spazio prima e dopo i due punti.",
+    "Passi: 1) `$#` uguale a 3 e `-d`; 2) svuota ppo.csv; 3) ciclo sulle due estensioni, nell'ordine degli argomenti; 4) conta i file regolari il cui nome finisce con punto ed estensione; 5) aggiungi in coda la riga `EXT : N`, con uno spazio prima e dopo i due punti.",
     "`-type f` esclude le directory. Il pattern di `-name` va tra doppi apici, così `*` lo interpreta `find` e non la shell.\n```bash\nfor ext in \"$2\" \"$3\"; do\n    n=$(find \"$1\" -type f -name \"...\" | wc -l)\ndone\n```"
   ]
 }

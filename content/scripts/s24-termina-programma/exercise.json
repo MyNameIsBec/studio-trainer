@@ -116,7 +116,7 @@
   ],
   "hints": [
     "Prima chiedi quali processi hanno esattamente quel nome: se l'elenco non è vuoto li termini, altrimenti lo dici. In entrambi i casi lo script finisce con codice 0.",
-    "1) un solo argomento, non vuoto (`-z`); 2) metti in una variabile i PID dei processi con quel nome esatto (non una parte del nome, non la riga di comando); 3) se non è vuota, `kill` a tutti e stampa `NOME terminato`; 4) altrimenti `NOME non in esecuzione`; 5) `exit 0`.",
+    "Passi: 1) un solo argomento, non vuoto (`-z`); 2) metti in una variabile i PID dei processi con quel nome esatto (non una parte del nome, non la riga di comando); 3) se non è vuota, `kill` a tutti e stampa `NOME terminato`; 4) altrimenti `NOME non in esecuzione`; 5) `exit 0`.",
     "`pgrep -x` confronta il nome intero: `firefox` non trova `firefox-bin`. Con più PID scrivi `kill $pids` senza virgolette: ogni PID deve essere un argomento a sé.\n```bash\npids=$(pgrep -x -- \"$1\")\nif [ -n \"$pids\" ]; then\n```"
   ]
 }

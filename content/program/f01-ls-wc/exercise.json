@@ -32,7 +32,7 @@
   "fixture": "fixtures",
   "hints": [
     "Riproduci la shell: una pipe, un figlio che esegue `ls DIR` scrivendoci dentro, un altro che esegue `wc -l` leggendo da lì. Il padre crea e aspetta soltanto.",
-    "1) `pipe` prima dei `fork`; 2) F1 porta lo stdout sul lato di scrittura, chiude entrambi gli fd ed esegue `ls`; 3) F2 porta lo stdin sul lato di lettura, chiude entrambi ed esegue `wc`; 4) il padre chiude `fd[0]` e `fd[1]`, poi attende i due figli. Se il programma non termina, hai lasciato aperto un `fd[1]`.",
+    "Passi: 1) `pipe` prima dei `fork`; 2) F1 porta lo stdout sul lato di scrittura, chiude entrambi gli fd ed esegue `ls`; 3) F2 porta lo stdin sul lato di lettura, chiude entrambi ed esegue `wc`; 4) il padre chiude `fd[0]` e `fd[1]`, poi attende i due figli. Se il programma non termina, hai lasciato aperto un `fd[1]`.",
     "`dup2(fd, STDOUT_FILENO)` fa puntare lo stdout alla pipe; `execlp` vuole il nome del comando due volte e chiude la lista con `NULL`. Se ritorna, è fallita.\n```c\ndup2(fd[1], STDOUT_FILENO);\nclose(fd[0]); close(fd[1]);\nexeclp(\"ls\", \"ls\", argv[1], (char *)NULL);\n```"
   ]
 }

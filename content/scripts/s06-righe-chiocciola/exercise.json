@@ -49,7 +49,7 @@
   ],
   "hints": [
     "Per ogni file regolare cerca le righe con `@` chiedendo anche il loro numero, poi tieni solo il numero e mettigli davanti il percorso del file.",
-    "1) controlli su `$#` e `-d`; 2) ciclo su `\"$1\"/*`, saltando con `continue` ciò che non è un file regolare; 3) ottieni le righe con `@` precedute dal numero; 4) taglia via quello che segue i due punti; 5) per ogni numero stampa `DIR/nome: N`.",
+    "Passi: 1) controlli su `$#` e `-d`; 2) ciclo su `\"$1\"/*`, saltando con `continue` ciò che non è un file regolare; 3) ottieni le righe con `@` precedute dal numero; 4) taglia via quello che segue i due punti; 5) per ogni numero stampa `DIR/nome: N`.",
     "`grep -n` stampa `numero:riga`; `cut -d: -f1` tiene il primo pezzo. I numeri ottenuti si scorrono con un `for`:\n```bash\nfor n in $(grep -n \"@\" \"$file\" | cut -d: -f1); do\n    # stampa percorso e numero\ndone\n```"
   ]
 }

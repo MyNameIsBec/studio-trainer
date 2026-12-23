@@ -109,7 +109,7 @@
   ],
   "hints": [
     "Guarda un elemento alla volta dentro la directory: se è un file regolare, chiedi la sua dimensione in byte e confrontala con la soglia. Leggendo l'output di `ls -l` ti porti dietro anche le sottodirectory.",
-    "1) controlla `$#`, la directory e che la soglia sia fatta di sole cifre; 2) svuota large_files.txt; 3) ciclo su `\"$1\"/*`, saltando ciò che non è un file regolare; 4) leggi la dimensione; 5) se è maggiore (`-gt`) aggiungi `nome: dimensione`, col nome senza percorso.",
+    "Passi: 1) controlla `$#`, la directory e che la soglia sia fatta di sole cifre; 2) svuota large_files.txt; 3) ciclo su `\"$1\"/*`, saltando ciò che non è un file regolare; 4) leggi la dimensione; 5) se è maggiore (`-gt`) aggiungi `nome: dimensione`, col nome senza percorso.",
     "`stat -c %s` dà i byte, `basename` toglie il percorso, `=~` controlla le cifre. Confronta dentro un `if`: un `&&` in fondo al ciclo può far uscire lo script con 1.\n```bash\n[[ \"$2\" =~ ^[0-9]+$ ]] || exit 1   # prima stampa un messaggio\nsize=$(stat -c %s \"$f\")\n```"
   ]
 }

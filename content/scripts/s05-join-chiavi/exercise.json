@@ -67,7 +67,7 @@
   ],
   "hints": [
     "È un join: prima memorizzi le coppie del secondo file, poi scorri il primo e cerchi ogni sua chiave. Con un array associativo di `awk` basta un solo comando.",
-    "1) controlli su `$#` e sui due file; 2) passa ad `awk` prima FILE2 e poi FILE1; 3) mentre legge il primo file passato, salva il valore di ogni chiave e vai alla riga dopo; 4) per le righe dell'altro, stampa solo se la chiave è stata salvata: l'ordine sarà quello di FILE1.",
+    "Passi: 1) controlli su `$#` e sui due file; 2) passa ad `awk` prima FILE2 e poi FILE1; 3) mentre legge il primo file passato, salva il valore di ogni chiave e vai alla riga dopo; 4) per le righe dell'altro, stampa solo se la chiave è stata salvata: l'ordine sarà quello di FILE1.",
     "`NR == FNR` è vero solo mentre `awk` legge il primo file che gli passi; `chiave in array` dice se la chiave esiste.\n```awk\nNR == FNR { val[$1] = $2; next }\n# seconda regola: condizione  $1 in val , poi stampa chiave e val[$1]\n```"
   ]
 }

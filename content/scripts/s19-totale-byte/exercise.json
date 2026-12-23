@@ -62,7 +62,7 @@
   ],
   "hints": [
     "Somma la colonna della dimensione solo per le righe che non descrivono una directory: il tipo è il primo carattere dei permessi.",
-    "1) controlli; 2) `awk`: se il 1° campo non inizia con `d`, aggiungi il 5° campo alla somma; 3) in `END` stampa `Total used memory N`. La riga `total N` non ha un 5° campo e non cambia la somma.",
+    "Passi: 1) controlli; 2) `awk`: se il 1° campo non inizia con `d`, aggiungi il 5° campo alla somma; 3) in `END` stampa `Total used memory N`. La riga `total N` non ha un 5° campo e non cambia la somma.",
     "`!~` significa «non corrisponde alla regex». Se non hai sommato nulla la variabile è vuota: `+ 0` stampa 0.\n```awk\n$1 !~ /^d/ { ... }\nEND { print \"Total used memory \" s + 0 }\n```"
   ]
 }

@@ -52,7 +52,7 @@
   ],
   "hints": [
     "I record non sono le righe: finiscono con `;`. Se dici ad `awk` qual è il separatore di record e quello di campo, ogni dipendente diventa un record di 8 campi.",
-    "1) controlli; 2) `BEGIN`: RS, FS e OFS (TAB); 3) scarta l'ultimo record, fatto del solo a-capo (meno di 8 campi); 4) ore = 6° campo, tariffa = 8°: oltre le 40 le extra valgono 1,5; 5) stampa nome, reparto, lordo e somma (a parte anche Engineering); 6) `END`: riga vuota e totali.",
+    "Passi: 1) controlli; 2) `BEGIN`: RS, FS e OFS (TAB); 3) scarta l'ultimo record, fatto del solo a-capo (meno di 8 campi); 4) ore = 6° campo, tariffa = 8°: oltre le 40 le extra valgono 1,5; 5) stampa nome, reparto, lordo e somma (a parte anche Engineering); 6) `END`: riga vuota e totali.",
     "`NF` è il numero di campi del record. Nei totali concatena (con la virgola uscirebbe un TAB); `\\n` all'inizio dà la riga vuota.\n```awk\nBEGIN { RS = \";\"; FS = \":\"; OFS = \"\\t\" }\nNF < 8 { next }\nEND { print \"\\nTotale buste paga: \" tot + 0 }\n```"
   ]
 }

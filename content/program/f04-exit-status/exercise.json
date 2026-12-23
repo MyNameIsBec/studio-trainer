@@ -26,7 +26,7 @@
   "checkProcesses": true,
   "hints": [
     "Prima crei tutti i figli, salvando i loro PID; solo dopo li aspetti, uno per uno e nell'ordine in cui li hai creati.",
-    "1) ciclo da 1 a N: `fork`; nel figlio `exit(i)` subito (se prosegue nel ciclo crea altri processi); nel padre salva il PID in un array; 2) secondo ciclo: `waitpid` sul PID numero i e stampa della riga con lo stato ricevuto.",
+    "Passi: 1) ciclo da 1 a N: `fork`; nel figlio `exit(i)` subito (se prosegue nel ciclo crea altri processi); nel padre salva il PID in un array; 2) secondo ciclo: `waitpid` sul PID numero i e stampa della riga con lo stato ricevuto.",
     "`wait` raccoglie il primo figlio che finisce, in ordine imprevedibile; `waitpid` aspetta proprio quello indicato. Il codice di `exit` si estrae con `WEXITSTATUS`.\n```c\nwaitpid(pid[i - 1], &stato, 0);\nprintf(\"Figlio %d terminato con stato %d\\n\", i, WEXITSTATUS(stato));\n```"
   ]
 }

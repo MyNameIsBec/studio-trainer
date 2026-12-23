@@ -27,7 +27,7 @@
   "checkProcesses": false,
   "hints": [
     "Una sola funzione per entrambi i thread: la `struct` dice quale trasformazione fare. Toccano caratteri diversi, quindi niente mutex.",
-    "1) nella funzione scorri la stringa fino a `'\\0'`; 2) modo 0: tra 'a' e 'l' rendi maiuscolo; modo 1: tra 'M' e 'Z' rendi minuscolo; 3) nel `main` prepara due struct (stessa stringa, modi diversi), due create, due join, poi stampa.",
+    "Passi: 1) nella funzione scorri la stringa fino a `'\\0'`; 2) modo 0: tra 'a' e 'l' rendi maiuscolo; modo 1: tra 'M' e 'Z' rendi minuscolo; 3) nel `main` prepara due struct (stessa stringa, modi diversi), due create, due join, poi stampa.",
     "Ogni thread vuole la sua struct: con una sola, modificata tra le due create, entrambi potrebbero leggere lo stesso modo.\n```c\nstruct Arg a[2] = { { s, 0 }, { s, 1 } };\nfor (int i = 0; i < 2; i++) pthread_create(&t[i], NULL, trasforma, &a[i]);\n```"
   ]
 }

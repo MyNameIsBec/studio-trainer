@@ -25,7 +25,7 @@
   "checkProcesses": false,
   "hints": [
     "Le tre diagonali principali e le tre secondarie sono due conti indipendenti: uno per thread, in due variabili diverse. La differenza si fa dopo.",
-    "1) due `Thread`; 2) il primo assegna a `principale` la somma di aei, bfg e cdh; il secondo a `secondaria` quella di ceg, bdi e afh; 3) `start` su entrambi; 4) `join` su entrambi; 5) la stampa c'è già.",
+    "Passi: 1) due `Thread`; 2) il primo assegna a `principale` la somma di aei, bfg e cdh; il secondo a `secondaria` quella di ceg, bdi e afh; 3) `start` su entrambi; 4) `join` su entrambi; 5) la stampa c'è già.",
     "Gli elementi sono `M[riga][colonna]`, con a = `M[0][0]` e i = `M[2][2]`. Senza `join()` la sottrazione può usare valori ancora a 0.\n```java\nThread t1 = new Thread(() -> {\n    principale = M[0][0] * M[1][1] * M[2][2] + ...;\n});\n```"
   ]
 }
