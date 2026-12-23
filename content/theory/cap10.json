@@ -773,7 +773,7 @@
       "origine": "esame",
       "topic": "deadlock",
       "monitor": "m04-biblioteca",
-      "stem": "Biblioteca, variante sbagliata: il cliente occupa prima un tavolo o una stanza e poi, se le copie del libro sono finite, attende seduto che ne torni una. Chi ha un libro, invece, deve ancora trovare posto prima di poterlo usare e restituire. Quando può verificarsi un deadlock?",
+      "stem": "Biblioteca, variante sbagliata con due ordini diversi: alcuni clienti prendono prima il libro e poi cercano posto, altri occupano prima un posto e, se le copie sono finite, attendono seduti che ne torni una. Si legge e si restituisce solo avendo libro e posto. Quando può verificarsi un deadlock?",
       "options": [
         "Quando tutti i posti sono occupati, anche se chi li occupa ha già il proprio libro",
         "Quando le copie sono finite, anche se chi le tiene è seduto e sta leggendo",
@@ -783,7 +783,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "Serve un ciclo completo: chi tiene i posti aspetta un libro che solo chi è in piedi può restituire, e chi tiene i libri aspetta un posto che solo chi è seduto può lasciare. Se chi ha il libro è seduto, legge, finisce e libera tutto. Un ciclo può benissimo coinvolgere risorse di tipo diverso."
+      "spiegazione": "Serve un ciclo completo: chi è seduto senza libro aspetta una copia che solo chi è in piedi può restituire, e chi è in piedi col libro aspetta un posto che solo chi è seduto può lasciare. Chi ha libro e posto invece legge, finisce e libera entrambi. Un ciclo può coinvolgere risorse di tipo diverso, e nasce qui dall'ordine di richiesta non uniforme."
     },
     {
       "id": "c10-q044",
