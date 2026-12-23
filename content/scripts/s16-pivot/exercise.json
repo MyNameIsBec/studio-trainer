@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - grep e awk.md",
     "section": "B6. Tabella pivot"
   },
+  "study": ["12.6", "12.4", "12.approfondimenti"],
   "originalTrace": "File sensors2.txt: raggruppare le righe per chiave e stampare chiave v1,v2,... per ogni chiave, in ordine sort.",
   "notes": [
     "Dopo `sort` le righe con la stessa chiave sono adiacenti: basta ricordare la chiave corrente.",

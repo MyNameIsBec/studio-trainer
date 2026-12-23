@@ -8,6 +8,7 @@
     "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
     "section": "Secondo appello 2026, Quesito - Thread in C (pthread)"
   },
+  "study": ["4.5", "4", "9.1.2"],
   "originalTrace": "In un array di char sostituire le lettere minuscole dalla a alla l in maiuscole e le maiuscole dalla M alla Z in minuscole (resoconto a memoria: il testo esatto non è noto).",
   "notes": [
     "Struttura tipica: due thread, uno per categoria, con una struct (`char *s`, categoria) passata come argomento.",

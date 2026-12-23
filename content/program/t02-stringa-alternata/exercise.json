@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - Thread in C e Java.md",
     "section": "Esercizio 2 - Stringa alternata (C)"
   },
+  "study": ["11.1.1", "9.1.2", "4.5"],
   "originalTrace": "Due thread generano una stringa di N caratteri; il thread A scrive cifre [0,9], il thread B lettere [a,z]; i valori devono comparire alternati (es. 15ad36gt78).",
   "notes": [
     "`pthread_cond_wait` va sempre in un `while`, mai in un `if`: la condizione va ricontrollata dopo ogni risveglio (anche spurio).",

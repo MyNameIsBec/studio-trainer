@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Laboratorio/Programmazione dei Processi in C.md",
     "section": "3. fork(); 8. Pipe e ridirezione"
   },
+  "study": ["3.5", "3.4.2"],
   "originalTrace": "Il padre invia al figlio, tramite una pipe, i numeri passati come argomenti; il figlio stampa la somma; il padre attende il figlio e stampa il suo stato di uscita.",
   "notes": [
     "Il figlio chiude `fd[1]` prima di leggere, altrimenti `read` non vede mai EOF.",

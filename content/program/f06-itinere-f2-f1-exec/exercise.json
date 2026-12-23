@@ -8,6 +8,7 @@
     "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
     "section": "Prova in itinere 29/04/2026, Quesito 1 - C (processi P, F1, F2)"
   },
+  "study": ["3.5", "3.4.2"],
   "originalTrace": "Generare soltanto i processi P con due figli F1 e F2: F2 legge da tastiera il nome di un file e lo invia a F1; F1 esegue il comando di sistema necessario per eseguire il programma al path specificato; P attende la terminazione di F2 e ne stampa il PID.",
   "notes": [
     "Una sola pipe, creata da P prima dei due `fork`: F2 scrive, F1 legge; P chiude entrambe le estremità subito dopo i `fork`.",

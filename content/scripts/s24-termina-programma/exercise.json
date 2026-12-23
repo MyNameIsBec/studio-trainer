@@ -8,6 +8,7 @@
     "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
     "section": "Compito completo - 10/07/2023 — Quesito 2 - Script (termina un programma)"
   },
+  "study": ["12.approfondimenti", "8.4", "12.4", "3.4.1"],
   "originalTrace": "Realizzare uno script che dato in ingresso il nome di un programma, verifichi che questo sia attualmente in esecuzione ed eventualmente ne provochi la terminazione. Esempio: ./termina Firefox.",
   "notes": [
     "`pgrep -x` confronta il nome per intero: `pkill firefox` senza `-x` terminerebbe anche `firefox-bin`.",

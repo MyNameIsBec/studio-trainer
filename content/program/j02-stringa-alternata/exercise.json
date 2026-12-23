@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - Thread in C e Java.md",
     "section": "Esercizio 2 - Stringa alternata (Java)"
   },
+  "study": ["11.2", "4.approfondimenti", "11.1.1"],
   "originalTrace": "Due thread generano una stringa di N caratteri; il thread A scrive cifre [0,9], il thread B lettere [a,z]; i valori devono comparire alternati.",
   "notes": [
     "`wait()` e `notifyAll()` si chiamano solo dentro un blocco o metodo `synchronized` sullo stesso oggetto, altrimenti `IllegalMonitorStateException`.",

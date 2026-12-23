@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
     "section": "Secondo appello 2026, Quesito - Thread in C (variante \"solo thread function\")"
   },
+  "study": ["4.5", "4", "9.1.2"],
   "originalTrace": "Variante dell'esercizio del secondo appello nel formato dell'itinere: scrivere soltanto la thread function che trasforma le lettere a-l in maiuscole oppure le M-Z in minuscole, e restituisce il numero di caratteri cambiati.",
   "notes": [
     "Cast dell'argomento all'inizio: `ArgTrasforma *a = (ArgTrasforma *)arg;`.",

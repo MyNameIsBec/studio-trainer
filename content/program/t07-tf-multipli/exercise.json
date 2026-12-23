@@ -8,6 +8,7 @@
     "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
     "section": "Prova in itinere 29/04/2026, Quesito 2 - C (thread function)"
   },
+  "study": ["4.5", "4", "9.1.2"],
   "originalTrace": "Scrivere una thread function in C che, invocata da due thread concorrenti, imposti a -1 e a 1, rispettivamente, i numeri divisibili per 15 e per 3 (non multipli di 15) di un array di interi. Ciascun thread si occupa esclusivamente di una delle due categorie e restituisce il numero di valori modificati. Scrivere soltanto il codice della thread function, secondo il prototipo POSIX.",
   "notes": [
     "Prototipo `void *modifica(void *arg)`: l'input viaggia in una struct il cui puntatore è passato come `arg` e si riconverte con un cast all'inizio.",

@@ -8,6 +8,7 @@
     "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
     "section": "Compito completo 10/07/2023, Quesito 3 - C con pthread (lettere e numeri)"
   },
+  "study": ["4.5", "4"],
   "originalTrace": "Data una stringa alfanumerica (senza spazi), realizzare un programma C che istanzi due thread per contare rispettivamente le lettere ed i numeri presenti in essa.",
   "notes": [
     "La stringa arriva come `argv[1]` (controllare `argc == 2`) e viene passata ai thread tramite puntatore.",

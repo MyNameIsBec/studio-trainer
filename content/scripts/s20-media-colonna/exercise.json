@@ -8,6 +8,7 @@
     "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
     "section": "Prova finale A - 11/06/2026 — Quesito 2 - Script bash"
   },
+  "study": ["12.6", "12.approfondimenti", "12.1", "12.3"],
   "originalTrace": "Si scriva uno script bash che dato in input un file di testo file.csv ed un intero C: calcoli la media dei valori della colonna C del file passato come argomento; salvi tale valore in un file di output denominato report.txt. N.B. Si implementino i controlli appropriati per la verifica dell'input.",
   "notes": [
     "La soluzione è quella dello studente (Soluzioni/esame.sh) con le due correzioni in errata.",

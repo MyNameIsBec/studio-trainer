@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - Thread in C e Java.md",
     "section": "Esercizio 3 - Determinante 3×3 con Sarrus (C)"
   },
+  "study": ["4.5", "4"],
   "originalTrace": "Calcolare il determinante di una matrice 3×3 con la regola di Sarrus usando due thread: uno somma i prodotti delle diagonali principali, l'altro quelli delle diagonali secondarie.",
   "notes": [
     "Regola di Sarrus: `aei + bfg + cdh - ceg - bdi - afh`.",

@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - Scripting.md",
     "section": "Esercizio 1 — Conteggio match nei file .txt"
   },
+  "study": ["12.5", "12.approfondimenti", "12.1", "12.3"],
   "originalTrace": "Prendere un pattern e una directory; validare gli argomenti e l'esistenza della directory; per ogni .txt contare le righe che corrispondono al pattern; stampare solo i file con conteggio > 0 nel formato filename: N match(es); salvare in results.txt.",
   "notes": [
     "`grep -c` conta le righe, non le occorrenze.",

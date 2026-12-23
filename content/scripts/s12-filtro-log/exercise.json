@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - grep e awk.md",
     "section": "B2. Filtraggio dei log"
   },
+  "study": ["12.6", "12.approfondimenti"],
   "originalTrace": "File access.log (IP METODO PATH STATO): stampare le righe POST con stato 401, per le righe 403 la riga BLOCKED: IP tried PATH, e il totale delle righe segnalate.",
   "notes": [
     "Due regole `condizione { azione }` indipendenti; `count++` conta in entrambe.",

@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Teoria/09 - Esecuzione Concorrente Asincrona.md",
     "section": "9.1 Mutua esclusione (esercizio nuovo: somme parziali)"
   },
+  "study": ["9.1.2", "9.1.3", "4.5"],
   "originalTrace": "Esercizio nuovo (senza traccia d'esame): sommare i numeri da 1 a N con T thread che aggiornano la stessa variabile condivisa.",
   "notes": [
     "`totale += i` non è atomico: lettura, somma e scrittura si possono interleave e gli aggiornamenti si perdono. Serve la mutua esclusione.",

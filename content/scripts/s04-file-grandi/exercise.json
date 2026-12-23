@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - Scripting.md",
     "section": "Esercizio 4 — File più grandi di una soglia"
   },
+  "study": ["12.approfondimenti", "8.4", "12.1", "12.3"],
   "originalTrace": "Dati una directory e una dimensione in byte, stampare i file che superano la soglia nel formato filename: size, salvando in large_files.txt.",
   "notes": [
     "`stat -c %s` dà la dimensione in byte; `[ -f ]` esclude le directory.",

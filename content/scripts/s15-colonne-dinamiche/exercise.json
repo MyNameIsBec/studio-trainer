@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - grep e awk.md",
     "section": "B5. Stampa dinamica di colonne"
   },
+  "study": ["12.6", "12.approfondimenti"],
   "originalTrace": "File sensors.dat con righe di intestazione che iniziano con # (il cui terzo campo indica la colonna da leggere) e righe di dati: stampare per ogni dato il primo campo, la colonna e il valore di quella colonna.",
   "notes": [
     "`$3` dell'intestazione indica quale colonna leggere; `$col` accede dinamicamente a quella colonna.",

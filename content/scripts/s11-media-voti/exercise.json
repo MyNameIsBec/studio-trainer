@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - grep e awk.md",
     "section": "B1. Media dei voti"
   },
+  "study": ["12.6", "12.approfondimenti"],
   "originalTrace": "File voti.txt con righe Nome voto1 voto2 voto3: stampare l'intestazione Nome Media, la media di ogni studente e il numero di studenti analizzati.",
   "notes": [
     "`BEGIN` stampa l'intestazione, `END` il riepilogo.",
