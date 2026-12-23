@@ -1,0 +1,655 @@
+{
+  "chapter": 9,
+  "title": "Esecuzione Concorrente Asincrona",
+  "note": "Sistemi Operativi/Teoria/09 - Esecuzione Concorrente Asincrona.md",
+  "questions": [
+    {
+      "id": "c09-q001",
+      "type": "mcq",
+      "sezione": "9.1",
+      "origine": "sezione",
+      "stem": "Che cosa significa che due thread sono asincroni?",
+      "options": [
+        "Vengono eseguiti uno dopo l'altro, senza mai esistere nello stesso istante nel sistema",
+        "Girano su processori diversi e per questo non possono cooperare tra loro",
+        "Agiscono indipendentemente, pur potendo comunicare o sincronizzarsi occasionalmente",
+        "Condividono ogni variabile e si sincronizzano a ogni istruzione che eseguono"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Concorrenti sono i thread presenti contemporaneamente; asincroni quelli che procedono in modo indipendente ma che ogni tanto possono comunicare o sincronizzarsi per cooperare."
+    },
+    {
+      "id": "c09-q002",
+      "type": "mcq",
+      "sezione": "9.1",
+      "origine": "sezione",
+      "stem": "Più thread concorrenti accedono alla stessa variabile. In quale situazione nascono risultati indeterminati?",
+      "options": [
+        "Quando ogni thread attende che il precedente abbia finito di aggiornarla",
+        "Quando un thread la legge o la scrive mentre un altro la sta modificando",
+        "Quando gli accessi alla variabile sono serializzati uno dopo l'altro",
+        "Quando due o più thread la leggono nello stesso momento senza cambiarla"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Le letture simultanee non creano problemi (9.1); li crea la lettura o scrittura concorrente con una modifica. La serializzazione e l'attesa sono il rimedio, cioè la mutua esclusione."
+    },
+    {
+      "id": "c09-q003",
+      "type": "mcq",
+      "sezione": "9.1.1",
+      "origine": "autoverifica",
+      "stem": "Nel programma Java produttore/consumatore senza sincronizzazione, perché il consumatore può leggere due volte lo stesso valore o perderne alcuni?",
+      "options": [
+        "Perché i due thread dormono per tempi casuali e nessuno aspetta l'altro sul dato condiviso",
+        "Perché sleep rilascia un lock sul buffer che il consumatore non riesce a riprendere",
+        "Perché System.err stampa i messaggi in un ordine diverso da quello delle scritture",
+        "Perché il produttore termina prima di aver scritto tutti i dieci valori nel buffer"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Senza sincronizzazione il consumatore può leggere prima che arrivi il nuovo valore, o il produttore può sovrascrivere quello non ancora letto (9.1.1). Non c'è alcun lock in UnSyncBuffer, quindi sleep non ne rilascia nessuno."
+    },
+    {
+      "id": "c09-q004",
+      "type": "mcq",
+      "sezione": "9.1.2",
+      "origine": "autoverifica",
+      "topic": "primitive-me",
+      "stem": "Quali dei seguenti sono requisiti di una buona soluzione al problema della sezione critica?",
+      "options": [
+        "Alternanza stretta: i thread entrano nella sezione critica a turno fisso",
+        "Attesa limitata: nessun thread può essere rimandato all'infinito",
+        "Progresso: se la sezione è libera, la scelta di chi entra non si rinvia all'infinito",
+        "Mutua esclusione: al massimo un thread alla volta nella sezione critica"
+      ],
+      "correct": [
+        1,
+        2,
+        3
+      ],
+      "spiegazione": "I tre requisiti di 9.1.2 sono mutua esclusione, progresso e attesa limitata. L'alternanza stretta è il difetto della prima versione di Dekker: un thread fuori dalla sezione critica blocca l'altro, violando il progresso."
+    },
+    {
+      "id": "c09-q005",
+      "type": "mcq",
+      "sezione": "9.1.2",
+      "origine": "esame",
+      "topic": "primitive-me",
+      "stem": "Con una certa primitiva, la sezione critica è libera ma un thread che vuole entrare deve aspettare che lo faccia prima un altro thread che al momento non è interessato. Quale proprietà è violata?",
+      "options": [
+        "L'atomicità delle letture",
+        "La fairness del kernel",
+        "La mutua esclusione",
+        "Il progresso"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il progresso richiede che, se nessuno è nella sezione critica e qualcuno vuole entrare, la decisione non sia rimandata e coinvolga solo chi partecipa all'ingresso (9.1.2). La mutua esclusione è rispettata: non entrano mai in due."
+    },
+    {
+      "id": "c09-q006",
+      "type": "mcq",
+      "sezione": "9.1.2",
+      "origine": "esame",
+      "topic": "primitive-me",
+      "stem": "Una primitiva garantisce che in sezione critica ci sia al più un thread, ma un certo thread può essere superato dagli altri indefinitamente. Quale proprietà manca?",
+      "options": [
+        "L'attesa limitata (bounded waiting)",
+        "La mutua esclusione",
+        "La serializzazione degli accessi",
+        "L'indivisibilità della sezione critica"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Attesa limitata significa che nessun thread può essere rimandato all'infinito, cioè niente posticipazione indefinita (9.1.2). La mutua esclusione da sola non impedisce la starvation."
+    },
+    {
+      "id": "c09-q007",
+      "type": "mcq",
+      "sezione": "9.1.2",
+      "origine": "sezione",
+      "topic": "primitive-me",
+      "stem": "Un thread vuole entrare nella propria sezione critica mentre un altro vi si trova già. Che cosa prevede il comportamento corretto?",
+      "options": [
+        "Il thread che arriva salta la sezione critica e continua con il resto del codice",
+        "Il thread che si trova dentro viene interrotto per lasciare il posto al nuovo",
+        "Entrambi proseguono, purché le loro istruzioni siano alternate dallo scheduler",
+        "Il primo attende; chi esce lo notifica e solo allora un thread in attesa entra"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Un solo thread alla volta esegue la sezione critica per una risorsa: chi arriva fa WAIT, chi esce fa NOTIFY (9.1.2)."
+    },
+    {
+      "id": "c09-q008",
+      "type": "mcq",
+      "sezione": "9.1.3",
+      "origine": "esame",
+      "topic": "primitive-me",
+      "stem": "A che cosa servono le primitive enterMutualExclusion() ed exitMutualExclusion()?",
+      "options": [
+        "A stabilire una volta per tutte l'ordine in cui i thread entreranno a turno",
+        "A racchiudere la sezione critica: la prima si esegue prima di entrarvi, la seconda all'uscita",
+        "A disabilitare la creazione di nuovi thread finché quello corrente non ha terminato",
+        "A trasformare una variabile condivisa in una copia privata di ciascuno dei thread"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Sono i costrutti che incapsulano la sezione critica (9.1.3). Non fissano turni né creano copie private: il dato resta condiviso, si regola solo l'accesso."
+    },
+    {
+      "id": "c09-q009",
+      "type": "mcq",
+      "sezione": "9.2.1",
+      "origine": "autoverifica",
+      "topic": "primitive-me",
+      "stem": "Nella prima versione dell'algoritmo di Dekker (una sola variabile threadNumber) qual è il difetto?",
+      "options": [
+        "I thread devono alternarsi: chi è fuori dalla sezione critica può bloccare l'altro",
+        "I due thread restano entrambi per sempre nel ciclo while, ciascuno in attesa dell'altro",
+        "I due thread continuano a ritirare e ripresentare la richiesta senza mai entrare",
+        "I due thread possono trovarsi insieme nella sezione critica dopo un context switch"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con il turno unico si impone l'alternanza (9.2.1). Gli altri difetti elencati appartengono rispettivamente alla seconda, terza e quarta versione."
+    },
+    {
+      "id": "c09-q010",
+      "type": "mcq",
+      "sezione": "9.2.1",
+      "origine": "autoverifica",
+      "topic": "primitive-me",
+      "stem": "Seconda versione di Dekker: ogni thread aspetta che l'altro non sia «inside», poi imposta la propria variabile. Perché non funziona?",
+      "options": [
+        "Il tempo di attesa casuale può far rinunciare entrambi un numero illimitato di volte",
+        "L'alternanza forzata impedisce a un thread di entrare due volte di seguito",
+        "Un context switch dopo il test permette a entrambi di vederlo superato ed entrare",
+        "Entrambi impostano la propria variabile prima del test e restano bloccati per sempre"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Test e assegnazione non sono indivisibili: entrambi possono trovare l'altro a false e poi porsi a true, violando la mutua esclusione (9.2.1). Impostare prima la flag è la terza versione, che porta al deadlock."
+    },
+    {
+      "id": "c09-q011",
+      "type": "mcq",
+      "sezione": "9.2.1",
+      "origine": "autoverifica",
+      "topic": "primitive-me",
+      "stem": "Terza versione di Dekker: ciascun thread imposta la propria flag WantsToEnter e poi attende finché quella dell'altro è vera. Quale problema può verificarsi?",
+      "options": [
+        "Alternanza forzata: il secondo thread deve entrare prima che il primo ripeta",
+        "Rinvio indefinito: i due continuano ad abbassare e rialzare la flag",
+        "Violazione della mutua esclusione: entrambi superano il test insieme",
+        "Deadlock: entrambi alzano la flag e ciascuno attende per sempre l'altro"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Se entrambi alzano la flag prima di testare, nessuno esce dal while (9.2.1). La mutua esclusione è invece garantita; il continuo abbassare e rialzare è della quarta versione."
+    },
+    {
+      "id": "c09-q012",
+      "type": "mcq",
+      "sezione": "9.2.1",
+      "origine": "autoverifica",
+      "topic": "primitive-me",
+      "stem": "Quarta versione di Dekker: chi trova l'altro interessato abbassa la propria flag, aspetta un tempo casuale e la rialza. Che cosa può ancora accadere?",
+      "options": [
+        "Violazione della mutua esclusione: durante l'attesa casuale entrambi entrano",
+        "Alternanza forzata: un thread non interessato impedisce all'altro di entrare",
+        "Posticipazione indefinita: i due possono continuare a cedersi il passo a vicenda",
+        "Deadlock: entrambi restano fermi con la flag alzata senza poterla più cambiare"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La rinuncia casuale evita lo stallo permanente, ma non c'è limite al numero di volte in cui i due si resettano a vicenda (9.2.1). Non è deadlock, perché continuano a cambiare stato."
+    },
+    {
+      "id": "c09-q013",
+      "type": "mcq",
+      "sezione": "9.2.1",
+      "origine": "sezione",
+      "stem": "Che cosa aggiunge la quinta versione (l'algoritmo di Dekker vero e proprio) rispetto alla quarta?",
+      "options": [
+        "Un'istruzione macchina atomica che legge e modifica la flag in un solo passo",
+        "Un turno (favoredThread) che decide chi si fa da parte quando entrambi vogliono entrare",
+        "Un array di biglietti numerati che ordina le richieste di un numero qualsiasi di thread",
+        "Un'attesa casuale più lunga, che rende quasi impossibile la collisione tra i due"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La versione finale unisce intenzione e turno: nel conflitto vince il favorito, l'altro abbassa la flag e aspetta (9.2.1). Resta una soluzione software per 2 soli thread; i biglietti sono di Lamport."
+    },
+    {
+      "id": "c09-q014",
+      "type": "mcq",
+      "sezione": "9.2.2",
+      "origine": "autoverifica",
+      "topic": "lamport-peterson",
+      "stem": "Nell'algoritmo di Peterson, che cosa fa il thread i prima di entrare in sezione critica (avversario j)?",
+      "options": [
+        "flag[i] = true; turn = j; poi attende finché flag[j] è vera e turn vale j",
+        "turn = j; attende finché flag[j] è vera e turn vale j; poi flag[i] = true",
+        "flag[i] = true; turn = i; poi attende finché flag[j] è vera e turn vale i",
+        "flag[i] = true; turn = j; poi attende finché flag[j] è vera oppure turn vale j"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Si segnala l'intenzione, si cede la precedenza all'altro e si aspetta solo se l'altro è interessato e ha la precedenza (9.2.2). Con «oppure» un thread aspetterebbe anche quando l'altro non vuole entrare."
+    },
+    {
+      "id": "c09-q015",
+      "type": "mcq",
+      "sezione": "9.2.2",
+      "origine": "esame",
+      "topic": "lamport-peterson",
+      "stem": "Peterson: T1 esegue t1WantsToEnter = true e favoredThread = 2; subito dopo T2 esegue t2WantsToEnter = true e favoredThread = 1; poi entrambi testano il while. Chi entra?",
+      "options": [
+        "T2, perché è stato l'ultimo a scrivere favoredThread e quindi ha la precedenza",
+        "T1, perché l'ultima scrittura di favoredThread lascia la precedenza a T1",
+        "Entrambi, perché tutte e due le condizioni dei cicli di attesa risultano false",
+        "Nessuno dei due, perché entrambe le flag sono vere e si crea un deadlock"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Alla fine favoredThread = 1: T2 attende (t1WantsToEnter && favoredThread == 1), T1 no perché la sua condizione richiede favoredThread == 2. Chi scrive per ultimo cede il passo (9.2.2); favoredThread ha un solo valore, quindi non possono attendere entrambi."
+    },
+    {
+      "id": "c09-q016",
+      "type": "mcq",
+      "sezione": "9.2.2",
+      "origine": "esame",
+      "topic": "lamport-peterson",
+      "stem": "Perché in Peterson un thread non resta bloccato quando l'altro non è interessato alla sezione critica?",
+      "options": [
+        "Perché il sistema operativo interrompe lo spinlock quando il quanto scade",
+        "Perché favoredThread viene riportato a zero da chi esce dalla sezione critica",
+        "Perché dopo un tempo casuale il thread abbassa la propria flag e poi riprova",
+        "Perché la flag dell'altro è falsa e la condizione del ciclo di attesa non è soddisfatta"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Si attende solo se l'altro vuole entrare e ha la precedenza (9.2.2). favoredThread non viene azzerato all'uscita: è l'abbassamento della propria flag a liberare l'altro."
+    },
+    {
+      "id": "c09-q017",
+      "type": "mcq",
+      "sezione": "9.2.2",
+      "origine": "esame",
+      "topic": "lamport-peterson",
+      "stem": "Quale operazione compie un thread nell'algoritmo di Peterson quando esce dalla sezione critica?",
+      "options": [
+        "Azzera il proprio biglietto nell'array ticket",
+        "Riporta a false la flag di intenzione dell'altro",
+        "Riporta a false la propria flag di intenzione",
+        "Assegna a se stesso la precedenza con favoredThread"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Alla fine della sezione critica il thread pone flag[i] = false, facendo decadere la condizione di attesa dell'altro (9.2.2). L'azzeramento del biglietto appartiene a Lamport."
+    },
+    {
+      "id": "c09-q018",
+      "type": "mcq",
+      "sezione": "9.2.3",
+      "origine": "esame",
+      "topic": "lamport-peterson",
+      "stem": "Quale limite dell'algoritmo di Peterson viene superato dall'algoritmo del panificio di Lamport?",
+      "options": [
+        "Il vincolo dei due thread: la mutua esclusione vale per n thread",
+        "L'attesa attiva: con Lamport i thread in attesa vengono sospesi dal kernel",
+        "Il bisogno di istruzioni atomiche: Lamport si basa sulla test-and-set",
+        "La memoria condivisa: con Lamport i thread comunicano solo con messaggi"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Peterson funziona con 2 soli thread, Lamport con n (9.2.2, 9.2.3). Lamport resta una soluzione software con attesa attiva su array condivisi: non usa test-and-set né sospende i thread."
+    },
+    {
+      "id": "c09-q019",
+      "type": "mcq",
+      "sezione": "9.2.3",
+      "origine": "autoverifica",
+      "topic": "lamport-peterson",
+      "stem": "Nell'algoritmo di Lamport a che cosa serve l'array choosing?",
+      "options": [
+        "A far attendere gli altri mentre un thread sta ancora scegliendo il suo biglietto",
+        "A indicare quale thread si trova in questo momento nella sezione critica",
+        "A stabilire a quale thread spetta il turno in caso di parità di biglietto",
+        "A memorizzare il numero di biglietto assegnato a ciascuno dei thread"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "choosing[x] è vera durante la scelta del biglietto, e chi controlla il thread i aspetta che abbia finito (9.2.3). I numeri stanno in ticket; lo spareggio usa il numero del thread."
+    },
+    {
+      "id": "c09-q020",
+      "type": "mcq",
+      "sezione": "9.2.3",
+      "origine": "autoverifica",
+      "topic": "lamport-peterson",
+      "stem": "Lamport: ticket[0] = 0, ticket[1] = 4, ticket[2] = 3, ticket[3] = 3 e nessun thread sta scegliendo. Chi accede per primo alla sezione critica?",
+      "options": [
+        "Il thread 1: ha il biglietto più alto e quindi è in attesa da più tempo",
+        "Il thread 0: il suo biglietto vale zero, che è il più basso presente nell'array",
+        "Il thread 2: biglietto minimo e, a parità con il 3, numero di thread inferiore",
+        "Il thread 3: biglietto minimo e, a parità con il 2, numero di thread superiore"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "ticket 0 significa che il thread non sta chiedendo di entrare. Tra i richiedenti il minimo è 3, condiviso da 2 e 3: passa il thread con numero minore (9.2.3)."
+    },
+    {
+      "id": "c09-q021",
+      "type": "mcq",
+      "sezione": "9.2.3",
+      "origine": "esame",
+      "topic": "lamport-peterson",
+      "stem": "Come calcola un thread il proprio biglietto nell'algoritmo di Lamport?",
+      "options": [
+        "Conta i thread in attesa e prende il loro numero totale",
+        "Prende il massimo dei biglietti esistenti e aggiunge uno",
+        "Prende il minimo dei biglietti esistenti e sottrae uno",
+        "Riceve il valore di un contatore incrementato con test-and-set"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "ticket[x] = maxValue(ticket) + 1, racchiuso tra choosing[x] = true e false (9.2.3). Due thread possono ottenere lo stesso numero, da cui lo spareggio per id; non si usa alcuna istruzione atomica."
+    },
+    {
+      "id": "c09-q022",
+      "type": "mcq",
+      "sezione": "9.3.1",
+      "origine": "esame",
+      "topic": "primitive-me",
+      "stem": "In che modo la disabilitazione degli interrupt aiuta a ottenere la mutua esclusione?",
+      "options": [
+        "Rende atomica ogni istruzione di lettura e scrittura su tutti i processori presenti",
+        "Aumenta la priorità del thread in modo che nessun altro diventi mai eseguibile",
+        "Blocca l'accesso alla memoria condivisa per i thread che non possiedono il lock",
+        "Impedisce che il thread in esecuzione venga interrotto mentre usa i dati condivisi"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La preemption è ciò che permette accessi asincroni ai dati condivisi: mascherando le interruzioni il thread non viene interrotto (9.3.1). Non blocca gli altri processori, per questo non funziona su multicore."
+    },
+    {
+      "id": "c09-q023",
+      "type": "mcq",
+      "sezione": "9.3.1",
+      "origine": "esame",
+      "topic": "primitive-me",
+      "stem": "Quali delle seguenti affermazioni sulla disabilitazione degli interrupt sono corrette?",
+      "options": [
+        "Può portare a un deadlock e non è scalabile",
+        "Funziona solo su sistemi monoprocessore",
+        "È la tecnica normalmente usata dai programmi utente sui multicore",
+        "Ferma contemporaneamente l'esecuzione di tutti i processori del sistema"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "spiegazione": "La nota (9.3.1) dice che funziona solo su monoprocessore, può causare deadlock, è system-wide, non scalabile e si usa raramente. Sugli altri core i thread continuano a girare."
+    },
+    {
+      "id": "c09-q024",
+      "type": "mcq",
+      "sezione": "9.3.2",
+      "origine": "autoverifica",
+      "topic": "primitive-me",
+      "stem": "Che cosa fa, in modo indivisibile, l'istruzione testAndSet(a, b)?",
+      "options": [
+        "Copia in b il valore di a e poi pone a a true",
+        "Pone b a true soltanto se a risulta già false",
+        "Copia in a il valore di b e poi pone b a true",
+        "Scambia tra loro i valori correnti di a e di b"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "testAndSet legge b, lo copia in a e mette b a true, atomicamente (9.3.2). Lo scambio dei due valori è l'istruzione swap."
+    },
+    {
+      "id": "c09-q025",
+      "type": "mcq",
+      "sezione": "9.3.2",
+      "origine": "autoverifica",
+      "stem": "Quando è conveniente uno spin lock, cioè l'attesa attiva su test-and-set?",
+      "options": [
+        "Quando l'attesa è lunga, perché il thread non consuma CPU mentre aspetta",
+        "Quando si vuole garantire che i thread entrino in ordine di arrivo",
+        "Quando il thread deve essere sospeso dal kernel fino al rilascio del lock",
+        "Quando l'attesa prevista è breve; se è lunga si spreca tempo di CPU"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Lo spin lock attende in busy waiting (9.3.2): efficiente per attese brevi, spreca CPU per attese lunghe. Il thread non viene sospeso e l'ordine di ingresso non è garantito."
+    },
+    {
+      "id": "c09-q026",
+      "type": "mcq",
+      "sezione": "9.3.3",
+      "origine": "autoverifica",
+      "topic": "primitive-me",
+      "stem": "Qual è l'effetto dell'istruzione atomica swap(a, b)?",
+      "options": [
+        "Copia b in a e pone b a true in un'unica operazione",
+        "Scambia i valori di a e di b in un'unica operazione",
+        "Copia a in b lasciando invariato il valore di a",
+        "Confronta a con b e li scambia solo se sono uguali"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "swap carica b in un registro, copia a in b e poi il registro in a, atomicamente (9.3.3). Porre b a true è il comportamento di testAndSet."
+    },
+    {
+      "id": "c09-q027",
+      "type": "mcq",
+      "sezione": "9.4",
+      "origine": "sezione",
+      "stem": "Con P: S = S − 1, se S < 0 il thread si blocca; V: S = S + 1, se S ≤ 0 si risveglia un thread. Da S = 3, cinque thread eseguono P e nessuno esegue V. Qual è la situazione?",
+      "options": [
+        "S vale 0: tre thread sono passati e due sono bloccati",
+        "S vale −2: due thread sono passati e tre sono bloccati",
+        "S vale −5: tutti e cinque i thread sono bloccati",
+        "S vale −2: tre thread sono passati e due sono bloccati"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Le prime tre P portano S a 2, 1, 0 e non bloccano; la quarta e la quinta portano S a −1 e −2 e bloccano (9.4). Il valore negativo conta i thread in attesa."
+    },
+    {
+      "id": "c09-q028",
+      "type": "mcq",
+      "sezione": "9.4.1",
+      "origine": "autoverifica",
+      "stem": "Qual è la differenza tra semaforo binario e semaforo contatore?",
+      "options": [
+        "Il binario è gestito dal kernel; il contatore è realizzato solo a livello applicativo",
+        "Il binario fa attendere in busy waiting; il contatore sospende sempre il thread",
+        "Il binario ammette un thread alla volta; il contatore gestisce un pool di risorse identiche",
+        "Il binario usa solo l'operazione P; il contatore usa sia l'operazione P sia la V"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il semaforo binario realizza la mutua esclusione (9.4.1); il contatore, inizializzato di norma a un valore maggiore di uno, alloca risorse identiche (9.4.3). Il livello di implementazione è indipendente dal tipo."
+    },
+    {
+      "id": "c09-q029",
+      "type": "mcq",
+      "sezione": "9.4.2",
+      "origine": "autoverifica",
+      "stem": "Produttore/consumatore con empty = N, full = 0, mutex = 1. Quale sequenza deve eseguire il produttore?",
+      "options": [
+        "P(empty); P(mutex); inserisci; V(mutex); V(full)",
+        "P(full); P(mutex); inserisci; V(mutex); V(empty)",
+        "P(empty); P(mutex); inserisci; V(mutex); V(empty)",
+        "P(mutex); P(empty); inserisci; V(full); V(mutex)"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il produttore prende un posto libero, poi il mutex, e segnala un elemento in più (9.4.2). Chiedere il mutex prima di empty rischia il deadlock a buffer pieno."
+    },
+    {
+      "id": "c09-q030",
+      "type": "mcq",
+      "sezione": "9.4.2",
+      "origine": "sezione",
+      "stem": "Nel produttore si scambiano le prime due operazioni: P(mutex) viene prima di P(empty). Che cosa succede quando il buffer è pieno?",
+      "options": [
+        "Il consumatore entra comunque, perché P(full) non richiede di prendere il mutex",
+        "Il produttore si blocca tenendo il mutex e il consumatore non può liberare posti",
+        "Il produttore sovrascrive il dato più vecchio perché il mutex gli dà la precedenza",
+        "Non cambia nulla, perché l'ordine delle operazioni P su semafori diversi è libero"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il produttore si ferma su P(empty) possedendo il mutex; il consumatore supera P(full) ma si blocca su P(mutex): deadlock. Per questo prima si eseguono le P di conteggio, poi quella sul mutex (9.4.2)."
+    },
+    {
+      "id": "c09-q031",
+      "type": "mcq",
+      "sezione": "9.4.2",
+      "origine": "autoverifica",
+      "stem": "Perché nel produttore/consumatore non basta un unico semaforo di conteggio?",
+      "options": [
+        "Perché con un solo semaforo il produttore non potrebbe mai eseguire la V",
+        "Perché un semaforo ammette l'operazione V solo da chi ha eseguito la P",
+        "Perché vanno fatti attendere due casi distinti: buffer pieno e buffer vuoto",
+        "Perché un semaforo può essere usato da un solo thread per tutta la sua vita"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Un semaforo protegge il caso di buffer pieno (per il produttore) e uno il caso di buffer vuoto (per il consumatore) (9.4.2). Con i semafori usati per segnalare eventi la V è eseguita proprio da un thread diverso da quello che fa P."
+    },
+    {
+      "id": "c09-q032",
+      "type": "mcq",
+      "sezione": "9.4.3",
+      "origine": "sezione",
+      "stem": "Un semaforo contatore gestisce un pool di stampanti identiche. Che cosa rappresenta l'esecuzione di V su di esso?",
+      "options": [
+        "Un thread ha rilasciato una stampante, di nuovo assegnabile",
+        "Un thread aggiunge un nuovo tipo di risorsa al sistema",
+        "Un thread chiede di aspettare finché il pool è vuoto",
+        "Un thread ha preso una stampante, che esce dal pool"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Ogni V incrementa il contatore: una risorsa torna nel pool. La rimozione dal pool è la P (9.4.3)."
+    },
+    {
+      "id": "c09-q033",
+      "type": "mcq",
+      "sezione": "9.4.4",
+      "origine": "autoverifica",
+      "stem": "In che cosa differisce un'implementazione dei semafori a livello kernel da una a livello applicativo?",
+      "options": [
+        "A livello applicativo si disabilitano gli interrupt per avere l'accesso esclusivo",
+        "A livello applicativo i thread sono sempre sospesi dallo scheduler del kernel",
+        "Nel kernel i thread in attesa controllano di continuo il valore del semaforo",
+        "Nel kernel si può bloccare il thread in attesa, evitando il busy waiting"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "A livello applicativo si usa spesso l'attesa attiva; il kernel può bloccare i thread finché non sono pronti e può disabilitare gli interrupt (9.4.4)."
+    },
+    {
+      "id": "c09-q034",
+      "type": "mcq",
+      "sezione": "approfondimenti",
+      "origine": "autoverifica",
+      "stem": "In un programma si omette la V dopo la sezione critica protetta da un semaforo binario. Che cosa succede?",
+      "options": [
+        "La mutua esclusione viene meno e più thread entrano insieme nella sezione",
+        "Il semaforo torna automaticamente a 1 quando il thread lascia la sezione",
+        "Il thread successivo entra, ma trova i dati condivisi in stato incoerente",
+        "I thread che poi eseguono P restano in attesa senza essere mai risvegliati"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Senza V nessuno risveglia chi attende: deadlock. La perdita della mutua esclusione è invece la conseguenza dell'omissione di una P."
+    },
+    {
+      "id": "c09-q035",
+      "type": "tf",
+      "sezione": "9.4",
+      "origine": "sezione",
+      "stem": "La variabile protetta di un semaforo, dopo l'inizializzazione, può essere letta e modificata liberamente da qualunque istruzione del programma.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Falso: dopo l'inizializzazione è accessibile solo tramite le operazioni P e V (9.4)."
+    },
+    {
+      "id": "c09-q036",
+      "type": "tf",
+      "sezione": "9.3.2",
+      "origine": "sezione",
+      "stem": "Usare un'istruzione atomica come test-and-set garantisce da sola che non si verifichi il rinvio indefinito.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Falso: le istruzioni macchina non garantiscono da sole la mutua esclusione corretta; il software deve usarle bene, per esempio introducendo thread preferenziali per evitare il rinvio indefinito (9.3.2)."
+    },
+    {
+      "id": "c09-q037",
+      "type": "tf",
+      "sezione": "9.2.3",
+      "origine": "sezione",
+      "topic": "lamport-peterson",
+      "stem": "Nell'algoritmo di Lamport due thread possono ritrovarsi con lo stesso numero di biglietto.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Vero: per questo è previsto lo spareggio, a parità di ticket passa il thread con numero minore (9.2.3)."
+    }
+  ]
+}

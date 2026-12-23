@@ -1,0 +1,617 @@
+{
+  "chapter": 10,
+  "title": "Deadlock e Posticipazione Indefinita",
+  "note": "Sistemi Operativi/Teoria/10 - Deadlock e Posticipazione Indefinita.md",
+  "questions": [
+    {
+      "id": "c10-q001",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "sezione",
+      "topic": "deadlock",
+      "stem": "Quando un processo si trova in deadlock?",
+      "options": [
+        "Quando è in attesa di un'operazione di I/O che richiede un tempo molto lungo",
+        "Quando consuma tutto il suo quanto senza riuscire a completare il lavoro",
+        "Quando è pronto a eseguire ma lo scheduler gli preferisce sempre un altro",
+        "Quando è in attesa di un evento particolare che non accadrà mai"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La nota (10.1) definisce il deadlock come l'attesa di un evento che non accadrà mai. Il processo pronto ma sempre scavalcato è invece il caso della posticipazione indefinita: lì l'evento potrebbe accadere, solo che non arriva il suo turno."
+    },
+    {
+      "id": "c10-q002",
+      "type": "mcq",
+      "sezione": "10.1.1",
+      "origine": "sezione",
+      "topic": "deadlock",
+      "stem": "R1 è allocata a P1, che richiede R2; R2 è allocata a P2, che richiede R1. Nessuno dei due è disposto a rilasciare ciò che ha. Che cosa si è verificato?",
+      "options": [
+        "Un deadlock di risorse, segnalato dall'attesa circolare tra i due processi",
+        "Una violazione della mutua esclusione sulle due risorse che sono contese",
+        "Uno stato ancora risolvibile da sé, perché ciascuno possiede una risorsa",
+        "Una posticipazione indefinita, perché uno dei due verrà sempre scavalcato"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "È l'esempio di 10.1.1: il ciclo R1 → P1 → R2 → P2 → R1 è l'attesa circolare e nessuno può proseguire. Non è posticipazione indefinita, perché qui non c'è nessuno che avanza scavalcando l'altro: sono fermi entrambi."
+    },
+    {
+      "id": "c10-q003",
+      "type": "mcq",
+      "sezione": "10.3",
+      "origine": "autoverifica",
+      "topic": "deadlock",
+      "stem": "Quali delle seguenti sono condizioni necessarie per il deadlock secondo la nota?",
+      "options": [
+        "Preemption: il sistema può togliere una risorsa a chi la sta usando",
+        "Attesa circolare: ciascuno attende risorse mantenute dal successivo",
+        "Hold-and-wait: un processo mantiene risorse mentre ne attende altre",
+        "Mutua esclusione: una risorsa è acquisibile da un solo processo alla volta"
+      ],
+      "correct": [
+        1,
+        2,
+        3
+      ],
+      "spiegazione": "Le quattro condizioni (10.3) sono mutua esclusione, hold-and-wait, no-preemption e attesa circolare. La preemption è l'opposto della terza: se il sistema può togliere le risorse, la condizione di no-preemption è negata."
+    },
+    {
+      "id": "c10-q004",
+      "type": "mcq",
+      "sezione": "10.3",
+      "origine": "sezione",
+      "topic": "deadlock",
+      "stem": "In un sistema sono garantite mutua esclusione, hold-and-wait e no-preemption, ma i processi richiedono sempre le risorse in un ordine tale che non si formi mai una catena circolare di attese. Che cosa si può concludere?",
+      "options": [
+        "Il deadlock è escluso, ma soltanto se si elimina anche la mutua esclusione",
+        "Il deadlock non può verificarsi, perché una delle quattro condizioni è negata",
+        "Il deadlock può verificarsi, perché tre condizioni su quattro sono soddisfatte",
+        "Il deadlock può verificarsi solo se le risorse hanno una sola istanza ciascuna"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Le quattro condizioni sono necessarie tutte insieme: se anche una sola è negata il deadlock non può verificarsi (10.3). Averne tre su quattro non basta."
+    },
+    {
+      "id": "c10-q005",
+      "type": "tf",
+      "sezione": "10.3",
+      "origine": "sezione",
+      "topic": "deadlock",
+      "stem": "Le quattro condizioni (mutua esclusione, hold-and-wait, no-preemption, attesa circolare) devono valere tutte perché possa esistere un deadlock; negarne una sola è sufficiente a impedirlo.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "È quanto afferma 10.3: sono necessarie tutte e quattro, e se una sola è negata il deadlock non può verificarsi. Su questo si basa la prevenzione."
+    },
+    {
+      "id": "c10-q006",
+      "type": "mcq",
+      "sezione": "10.4",
+      "origine": "autoverifica",
+      "topic": "deadlock",
+      "stem": "Qual è la differenza tra prevenzione (prevention) ed evitamento (avoidance) del deadlock?",
+      "options": [
+        "La prevenzione elimina la possibilità stessa di deadlock; l'evitamento pone vincoli meno rigidi e valuta le richieste",
+        "La prevenzione concede tutto ciò che è disponibile; l'evitamento si limita a ignorare il problema quando è raro",
+        "La prevenzione rileva il deadlock a intervalli regolari; l'evitamento libera il sistema terminando i processi coinvolti",
+        "La prevenzione richiede di conoscere le richieste massime; l'evitamento nega in partenza una delle condizioni necessarie"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "In 10.4 la prevention rimuove la possibilità di deadlock (vincoli rigidi, basso utilizzo), l'avoidance impone condizioni meno limitanti ma deve conoscere in anticipo le richieste massime. Attenzione a non scambiare i ruoli: conoscere le richieste massime serve all'evitamento, negare una condizione necessaria è prevenzione."
+    },
+    {
+      "id": "c10-q007",
+      "type": "mcq",
+      "sezione": "10.4",
+      "origine": "sezione",
+      "topic": "deadlock",
+      "stem": "Un sistema operativo general-purpose tollera che i deadlock accadano, ma periodicamente controlla se ne è avvenuto uno e quali processi e risorse sono coinvolti. Quale strategia sta usando?",
+      "options": [
+        "La deadlock recovery, che libera il sistema dal blocco",
+        "La deadlock avoidance, che concede solo richieste sicure",
+        "La deadlock detection, che individua un deadlock già avvenuto",
+        "La deadlock prevention, che nega una condizione necessaria"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La detection (10.4, 10.7) serve dove si tollera che i deadlock accadano e determina se ne è avvenuto uno e chi è coinvolto. La recovery è il passo successivo, cioè la liberazione del sistema, non il controllo."
+    },
+    {
+      "id": "c10-q008",
+      "type": "mcq",
+      "sezione": "10.5",
+      "origine": "autoverifica",
+      "topic": "deadlock",
+      "stem": "Perché, secondo la nota, la prevenzione del deadlock non può in generale negare la mutua esclusione?",
+      "options": [
+        "Perché essa è garantita dall'hardware e il sistema operativo non la controlla",
+        "Perché alcune risorse sono intrinsecamente non condivisibili tra più processi",
+        "Perché negandola diventerebbe inevitabile che si formi un'attesa circolare",
+        "Perché le strategie di Havender richiedono che resti vera per funzionare bene"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La mutua esclusione non può essere violata in generale perché certe risorse non si possono rendere condivisibili (10.5). Le strategie di Havender si concentrano sulle altre tre condizioni proprio per questo, non perché la richiedano."
+    },
+    {
+      "id": "c10-q009",
+      "type": "mcq",
+      "sezione": "10.5.1",
+      "origine": "autoverifica",
+      "topic": "deadlock",
+      "stem": "La prima strategia di Havender impone a un processo di richiedere insieme tutte le risorse necessarie. Qual è il suo costo tipico?",
+      "options": [
+        "Un'allocazione inefficiente, perché risorse restano impegnate anche quando non servono ancora",
+        "La perdita del lavoro svolto, perché il processo va riavviato ogni volta che chiede altro",
+        "L'obbligo di eseguire periodicamente l'algoritmo che cerca cicli nel grafo di attesa",
+        "La necessità di riscrivere i programmi quando nel sistema si aggiunge una nuova risorsa"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Negare il wait-for con la richiesta tutta insieme porta ad allocazione inefficiente (10.5.1). La perdita di lavoro è il costo tipico dell'inibizione della no-preemption; la riscrittura dei programmi quello dell'ordinamento lineare."
+    },
+    {
+      "id": "c10-q010",
+      "type": "mcq",
+      "sezione": "10.5.2",
+      "origine": "autoverifica",
+      "topic": "deadlock",
+      "stem": "Con la seconda strategia di Havender, che cosa succede a un processo che, pur detenendo risorse, ne chiede una non disponibile?",
+      "options": [
+        "Sottrae con la forza la risorsa al processo che in quel momento la detiene",
+        "Viene terminato e le sue risorse sono assegnate al processo più prioritario",
+        "Rilascia le risorse che ha, perdendo eventualmente il lavoro svolto (rollback)",
+        "Trattiene le risorse che ha e viene sospeso finché quella richiesta si libera"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Inibire la no-preemption significa che il processo libera ciò che possiede (10.5.2), con overhead per il riavvio. Trattenere le risorse e attendere è proprio l'hold-and-wait con no-preemption che si vuole evitare."
+    },
+    {
+      "id": "c10-q011",
+      "type": "mcq",
+      "sezione": "10.5.3",
+      "origine": "sezione",
+      "topic": "deadlock",
+      "stem": "Alle risorse sono assegnati numeri (stampante = 3, scanner = 5, disco = 8) e si applica l'ordinamento lineare. Un processo detiene lo scanner. Quale richiesta può fare senza violare la regola?",
+      "options": [
+        "Richiedere stampante o disco, purché prima rilasci tutte le risorse del sistema",
+        "Nessuna richiesta, perché deve aver ottenuto tutte le risorse fin dall'inizio",
+        "Richiedere la stampante, perché ha un numero minore di quello che detiene",
+        "Richiedere il disco, perché ha un numero maggiore di quello che già detiene"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Le risorse vanno richieste in ordine strettamente crescente (10.5.3): con lo scanner (5) si può chiedere il disco (8), non la stampante (3). L'obbligo di chiedere tutto insieme è un'altra strategia, l'inibizione del wait-for."
+    },
+    {
+      "id": "c10-q012",
+      "type": "mcq",
+      "sezione": "10.5.3",
+      "origine": "autoverifica",
+      "topic": "deadlock",
+      "stem": "Quali delle seguenti affermazioni sull'ordinamento lineare delle risorse sono corrette?",
+      "options": [
+        "Aggiungere o togliere risorse può obbligare a riscrivere programmi esistenti",
+        "Nega la condizione di attesa circolare",
+        "Nega la condizione di mutua esclusione",
+        "Richiede che ogni processo dichiari in anticipo il massimo di risorse"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "spiegazione": "L'ordinamento lineare evita le attese circolari, ma è poco flessibile e l'ordine è difficile da stabilire (10.5.3). La dichiarazione anticipata del massimo è un requisito del banchiere, non di questa strategia."
+    },
+    {
+      "id": "c10-q013",
+      "type": "mcq",
+      "sezione": "10.6",
+      "origine": "autoverifica",
+      "topic": "deadlock",
+      "stem": "Nell'algoritmo del banchiere, con t risorse totali, come si calcolano il claim di un processo e le risorse disponibili a?",
+      "options": [
+        "claim = loan − max; a = t meno la somma di tutti i claim",
+        "claim = t − loan; a = t meno la somma di tutti i loan",
+        "claim = max − a; a = t meno la somma di tutti i max",
+        "claim = max − loan; a = t meno la somma di tutti i loan"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "In 10.6 claim(Pi) = max(Pi) − loan(Pi) è quanto il processo può ancora chiedere, e a = t − Σ loan(Pi). Sottrarre i max da t conterebbe come occupate risorse che non sono ancora state prestate."
+    },
+    {
+      "id": "c10-q014",
+      "type": "mcq",
+      "sezione": "10.6.1",
+      "origine": "autoverifica",
+      "topic": "deadlock",
+      "stem": "Banchiere con t = 12 e a = 2. (max, loan) = P1 (4, 1), P2 (6, 4), P3 (8, 5). Quale processo può essere certamente completato per primo?",
+      "options": [
+        "Uno qualsiasi, perché ogni claim è non superiore al totale t",
+        "Solo P1, perché ha il loan più piccolo e quindi impegna meno",
+        "Solo P2, perché il suo claim (2) è l'unico non superiore ad a",
+        "Solo P3, perché ha il loan più grande e libererebbe più risorse"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "I claim sono 3, 2, 3 e a = 2: solo P2 può ottenere tutto ciò che gli manca (10.6.1). Il confronto va fatto tra claim e risorse disponibili, non con il totale t né con l'entità dei loan."
+    },
+    {
+      "id": "c10-q015",
+      "type": "mcq",
+      "sezione": "10.6.2",
+      "origine": "autoverifica",
+      "topic": "deadlock",
+      "stem": "Banchiere con t = 12 e (max, loan) = P1 (10, 8), P2 (5, 2), P3 (3, 1). Perché lo stato è unsafe?",
+      "options": [
+        "Il deadlock è già avvenuto, perché i tre processi sono tutti bloccati",
+        "Restano a = 1 risorse e nessun claim (2, 3, 2) è soddisfacibile",
+        "P1 ha già ottenuto più della metà delle risorse totali del sistema",
+        "La somma dei max (18) supera t = 12, e questo basta a renderlo unsafe"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "a = 12 − 11 = 1 e nessuno ha claim ≤ 1, quindi nessuno può essere certo di completare (10.6.2). La somma dei max può superare t anche in stati safe; e unsafe non significa deadlock già avvenuto."
+    },
+    {
+      "id": "c10-q016",
+      "type": "tf",
+      "sezione": "10.6.2",
+      "origine": "sezione",
+      "topic": "deadlock",
+      "stem": "Uno stato unsafe nell'algoritmo del banchiere coincide con un deadlock già avvenuto.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Falso: unsafe significa che il sistema operativo non può più garantire che non si verifichi un deadlock, non che si sia già verificato (10.6.2)."
+    },
+    {
+      "id": "c10-q017",
+      "type": "mcq",
+      "sezione": "10.6.3",
+      "origine": "autoverifica",
+      "topic": "deadlock",
+      "stem": "Stato safe: t = 12, a = 2, (max, loan) = P1 (4, 1), P2 (6, 4), P3 (8, 5). P3 chiede una risorsa, che è disponibile. Che cosa deve fare il banchiere?",
+      "options": [
+        "Negarla per ora: concedendola resterebbe a = 1 e nessun claim sarebbe soddisfacibile",
+        "Concederla subito: dopo l'assegnazione il claim di P3 scende e lo avvicina alla fine",
+        "Negarla per sempre: P3 ha già il prestito più alto e va terminato dal sistema",
+        "Concederla subito: la risorsa è libera e la richiesta di P3 non supera il suo claim"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Dopo la concessione a = 1 e i claim sono 3, 2, 2: stato unsafe, quindi la richiesta va sospesa anche se la risorsa è libera (10.6.3). La disponibilità non basta; la negazione dura finché la richiesta non porta a uno stato safe."
+    },
+    {
+      "id": "c10-q018",
+      "type": "mcq",
+      "sezione": "10.6.4",
+      "origine": "autoverifica",
+      "topic": "deadlock",
+      "stem": "Nell'algoritmo di sicurezza del banchiere, che cosa si fa quando si trova un processo non ancora finito con Need ≤ Work?",
+      "options": [
+        "Si sottrae da Work il suo Need e lo si segna come finito",
+        "Si aggiunge a Work il suo Need e lo si segna come finito",
+        "Si sottrae da Work la sua Allocation e lo si rimette in coda",
+        "Si aggiunge a Work la sua Allocation e lo si segna come finito"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Si simula il completamento: il processo restituisce ciò che detiene, quindi Work += Allocation e Finish = true (10.6.4). Il Need che gli viene prestato gli torna indietro insieme al resto, perciò il saldo netto è l'Allocation."
+    },
+    {
+      "id": "c10-q019",
+      "type": "mcq",
+      "sezione": "10.6.5",
+      "origine": "autoverifica",
+      "topic": "deadlock",
+      "stem": "Quali delle seguenti sono debolezze dell'algoritmo del banchiere?",
+      "options": [
+        "Richiede un numero fisso di risorse e una popolazione di processi fissa",
+        "Impedisce ai processi di detenere risorse mentre ne attendono altre",
+        "Esige che i processi dichiarino in anticipo la loro massima richiesta",
+        "Obbliga i processi a richiedere le risorse in ordine numerico crescente"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "spiegazione": "Sono punti deboli di 10.6.5. Il banchiere invece consente il wait-for (10.6.4) e non impone alcun ordine sulle risorse: quelle sono strategie di prevenzione."
+    },
+    {
+      "id": "c10-q020",
+      "type": "mcq",
+      "sezione": "10.7",
+      "origine": "autoverifica",
+      "topic": "deadlock",
+      "stem": "Come si rileva un deadlock quando ogni risorsa ha una sola istanza?",
+      "options": [
+        "Verificando che la somma dei max superi il totale",
+        "Cercando un ciclo nel grafo di attesa (wait-for graph)",
+        "Contando i processi che detengono almeno una risorsa",
+        "Controllando se un processo attende da più tempo degli altri"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Con istanze singole basta cercare un ciclo nel wait-for graph (10.7). Un'attesa lunga non prova il deadlock: può trattarsi di posticipazione indefinita o di un'operazione lenta."
+    },
+    {
+      "id": "c10-q021",
+      "type": "mcq",
+      "sezione": "10.7.1",
+      "origine": "autoverifica",
+      "topic": "deadlock",
+      "stem": "In un grafo di allocazione c'è un ciclo e almeno una delle risorse coinvolte ha più istanze. Che cosa si può dire?",
+      "options": [
+        "Il ciclo indica posticipazione indefinita e non un possibile deadlock",
+        "Il deadlock è escluso, perché c'è sempre un'istanza libera da assegnare",
+        "Il ciclo è necessario per il deadlock ma qui non lo prova da solo",
+        "Il ciclo è sufficiente: i processi del ciclo sono di sicuro in deadlock"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Un ciclo è condizione necessaria; è anche sufficiente solo se ogni risorsa ha una sola istanza (10.7.1). Più istanze non garantiscono però che ce ne sia una libera, quindi non si può nemmeno escludere il deadlock."
+    },
+    {
+      "id": "c10-q022",
+      "type": "mcq",
+      "sezione": "10.8",
+      "origine": "sezione",
+      "topic": "deadlock",
+      "stem": "Un processo coinvolto in un deadlock va fermato e le sue risorse tolte, per poi farlo ripartire senza perdere il lavoro fatto. Quale tecnica di recupero descrive la nota?",
+      "options": [
+        "Ordinamento lineare delle risorse richieste dal processo",
+        "Invecchiamento della priorità del processo bloccato",
+        "Terminazione di tutti i processi coinvolti nel blocco",
+        "Sospensione e ripristino (suspend/resume) del processo"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Suspend/resume ferma temporaneamente il processo, ne rimuove le risorse e lo fa riprendere senza perdita di lavoro (10.8). La terminazione perde il lavoro; l'aging riguarda la posticipazione indefinita e l'ordinamento lineare è prevenzione."
+    },
+    {
+      "id": "c10-q023",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "autoverifica",
+      "topic": "posticipazione",
+      "stem": "Qual è la differenza tra deadlock e posticipazione indefinita (starvation)?",
+      "options": [
+        "Nel deadlock i processi sono pronti a eseguire; nella starvation aspettano un evento che non accadrà mai",
+        "Nel deadlock un solo processo è scavalcato; nella starvation un gruppo di processi resta in attesa circolare",
+        "Nel deadlock un gruppo non può più proseguire; nella starvation il sistema avanza ma un processo è scavalcato",
+        "Nel deadlock basta attendere abbastanza; nella starvation il sistema è fermo finché non lo si riavvia"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La tabella di 10.2: deadlock = insieme di processi che non può proseguire, tipicamente per attesa circolare; starvation = un processo pronto continuamente scavalcato mentre il sistema va avanti. La prima alternativa errata scambia le due definizioni."
+    },
+    {
+      "id": "c10-q024",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "autoverifica",
+      "topic": "posticipazione",
+      "stem": "Che cos'è l'invecchiamento (aging) e a che cosa serve?",
+      "options": [
+        "È l'aumento graduale della priorità di chi attende, per evitare la posticipazione indefinita",
+        "È la numerazione crescente delle risorse in base all'età, per evitare l'attesa circolare",
+        "È la terminazione dei processi rimasti in attesa troppo a lungo, per liberare le risorse",
+        "È la riduzione graduale della priorità di chi attende, per favorire i processi appena arrivati"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "L'aging incrementa la priorità di un processo mentre aspetta, così prima o poi non può più essere scavalcato (10.2). Ridurla peggiorerebbe proprio la posticipazione indefinita."
+    },
+    {
+      "id": "c10-q025",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "esame",
+      "topic": "posticipazione",
+      "stem": "Le risorse sono allocate per priorità e arrivano di continuo processi ad alta priorità. Che cosa può accadere a un processo P a bassa priorità?",
+      "options": [
+        "Attende al massimo un turno, perché ogni processo pronto va servito in ordine di arrivo",
+        "Può attendere indefinitamente, benché sia pronto e il sistema continui a lavorare",
+        "Entra in deadlock con i processi ad alta priorità, perché si forma un'attesa circolare",
+        "Ottiene comunque la risorsa al primo rilascio, perché è in attesa da più tempo degli altri"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "È la causa tipica descritta in 10.2: la polarizzazione della politica di scheduling. Non è deadlock: non c'è attesa circolare, gli altri processi avanzano; P viene solo scavalcato."
+    },
+    {
+      "id": "c10-q026",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "esame",
+      "topic": "posticipazione",
+      "stem": "Quale intervento contrasta la posticipazione indefinita di un processo a bassa priorità?",
+      "options": [
+        "Servire sempre per primo il processo con la richiesta di risorse più piccola",
+        "Lasciare invariata la politica e aggiungere un controllo dei cicli di attesa",
+        "Aumentare la priorità di ogni nuovo arrivato rispetto a chi già attende",
+        "Aumentare gradualmente la priorità del processo mentre resta in attesa"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il rimedio indicato in 10.2 è l'aging. Favorire i nuovi arrivati o le richieste piccole è esattamente il tipo di politica che fa scavalcare sempre gli stessi; cercare cicli serve a rilevare deadlock, non la starvation."
+    },
+    {
+      "id": "c10-q027",
+      "type": "tf",
+      "sezione": "10.2",
+      "origine": "sezione",
+      "topic": "posticipazione",
+      "stem": "Secondo la nota, la posticipazione indefinita è un problema molto meno grave del deadlock, perché il sistema nel suo insieme continua a funzionare.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Falso: la nota dice che può essere devastante quanto un deadlock (10.2), anche se il sistema non è bloccato: il processo scavalcato può non completare mai."
+    },
+    {
+      "id": "c10-q028",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "sezione",
+      "topic": "posticipazione",
+      "stem": "In un sistema nessun processo è coinvolto in attese circolari e i processi completano regolarmente, ma il processo P, pronto da ore, non ottiene mai la risorsa. Come si classifica la situazione?",
+      "options": [
+        "Effetto convoglio, che si risolve negando la mutua esclusione",
+        "Posticipazione indefinita di P, con il sistema non bloccato",
+        "Deadlock di P, perché attende un evento che gli è negato",
+        "Stato unsafe del banchiere, perché P non può completare"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "È starvation (10.2): P è pronto ma viene sempre scavalcato mentre gli altri proseguono. Nel deadlock l'evento non potrà mai accadere; qui potrebbe, ma la politica non gli dà il turno."
+    },
+    {
+      "id": "c10-q029",
+      "type": "mcq",
+      "sezione": "10.5.1",
+      "origine": "sezione",
+      "topic": "posticipazione",
+      "stem": "Perché la richiesta di tutte le risorse insieme (prima strategia di Havender) può causare posticipazione indefinita?",
+      "options": [
+        "Se le risorse sono numerate, chi parte dai numeri alti non può più richiedere quelli bassi",
+        "Se due processi chiedono tutto insieme, ciascuno ottiene metà e attende l'altro per sempre",
+        "Se un processo ottiene tutto insieme, il sistema non può più riprendergli alcuna risorsa",
+        "Se si favoriscono le richieste piccole, chi ne richiede molte può essere sempre scavalcato"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La nota (10.5.1) indica il rischio quando i processi con piccole richieste sono preferiti a quelli che tentano di accumularne molte. L'ottenere metà risorse e attendere è impossibile con questa strategia: è l'hold-and-wait che essa elimina."
+    },
+    {
+      "id": "c10-q030",
+      "type": "mcq",
+      "sezione": "10.5.2",
+      "origine": "sezione",
+      "topic": "posticipazione",
+      "stem": "Con l'inibizione della no-preemption, in un sistema molto carico quale processo rischia il rinvio indefinito?",
+      "options": [
+        "Quello che accumula molte risorse, perché deve rilasciarle ogni volta che ne chiede una occupata",
+        "Quello che le richiede in ordine crescente, perché i numeri alti si liberano più raramente",
+        "Nessuno, perché il rilascio forzato delle risorse garantisce che ciascuno prima o poi completi",
+        "Quello con fabbisogno minimo, perché le poche risorse che chiede sono sempre le più contese"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Deve liberare ciò che ha accumulato per poter chiedere di più (10.5.2), e i processi con basso fabbisogno sono di fatto preferiti. La strategia elimina il deadlock, non il rinvio indefinito."
+    },
+    {
+      "id": "c10-q031",
+      "type": "mcq",
+      "sezione": "10.6",
+      "origine": "sezione",
+      "topic": "posticipazione",
+      "stem": "Quale garanzia sui tempi richiede il modello del banchiere perché nessun processo resti bloccato per sempre in attesa di risorse?",
+      "options": [
+        "Ogni processo deve ricevere tutte le risorse che chiede nel momento stesso in cui le richiede",
+        "Ogni processo deve rilasciare le proprie risorse quando un altro chiede una risorsa occupata",
+        "Le attese per una risorsa aggiuntiva devono essere finite, come il tempo di utilizzo e restituzione",
+        "I processi devono essere serviti in ordine di priorità statica, decisa prima dell'esecuzione"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Tra le proprietà di 10.6: il processo può dover attendere ma il SO garantisce un tempo finito, e le risorse concesse sono usate e restituite in tempo finito. Il banchiere non concede tutto subito: nega le richieste che portano a stati unsafe."
+    },
+    {
+      "id": "c10-q032",
+      "type": "mcq",
+      "sezione": "10.6.4",
+      "origine": "sezione",
+      "topic": "posticipazione",
+      "stem": "Il banchiere nega ripetutamente la richiesta di un processo. Fino a quando dura la negazione?",
+      "options": [
+        "Finché non resta nel sistema quel solo processo da completare",
+        "Finché non si libera una quantità di risorse pari al suo max",
+        "Finché il processo non rilascia tutte le risorse che già possiede",
+        "Finché soddisfarla non lascia il sistema in uno stato safe"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Le richieste che portano a stati unsafe sono ripetutamente negate finché possano essere soddisfatte, cioè senza uscire dagli stati safe (10.6.4). Non serve che sia disponibile l'intero max, perché il processo ne detiene già una parte."
+    },
+    {
+      "id": "c10-q033",
+      "type": "mcq",
+      "sezione": "10.6",
+      "origine": "autoverifica",
+      "topic": "deadlock",
+      "stem": "Quando si dice che il sistema è in uno stato safe (sicuro)?",
+      "options": [
+        "Quando esiste una sequenza in cui tutti i processi possono completare in tempo finito",
+        "Quando nel grafo di allocazione ogni risorsa possiede almeno un'istanza libera",
+        "Quando le risorse disponibili coprono insieme la somma di tutti i claim residui",
+        "Quando in questo istante nessun processo del sistema sta attendendo una risorsa"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Stato safe significa che il SO può garantire il completamento di tutti, cioè che esiste una sequenza sicura (10.6). Non serve soddisfare tutti i claim contemporaneamente: basta servirli uno dopo l'altro, riusando ciò che viene restituito."
+    },
+    {
+      "id": "c10-q034",
+      "type": "mcq",
+      "sezione": "10.6.4",
+      "origine": "esame",
+      "topic": "deadlock",
+      "stem": "Banchiere con t = 10 e (max, loan) = P1 (7, 3), P2 (4, 2), P3 (8, 3). Quale sequenza di completamento è sicura?",
+      "options": [
+        "P2, poi P3, poi P1",
+        "P3, poi P2, poi P1",
+        "P2, poi P1, poi P3",
+        "P1, poi P2, poi P3"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "a = 10 − 8 = 2 e i claim sono 4, 2, 5. Può partire solo P2, che porta a = 4; poi solo P1 (claim 4), che porta a = 7; infine P3. Dopo P2 non si può scegliere P3, perché il suo claim 5 supera le 4 risorse disponibili (10.6.4)."
+    }
+  ]
+}
