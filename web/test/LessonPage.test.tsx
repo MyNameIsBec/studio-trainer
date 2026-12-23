@@ -265,6 +265,18 @@ test('ricaricando durante la verifica restano domande, posizione, esito e ripeti
   expect(posts('/answer').map((b) => b!.questionId)).toEqual(['q1', 'q2']);
 });
 
+test('ricaricando mentre si rilegge un passaggio si torna alla domanda, senza registrarla di nuovo', async () => {
+  await toCheck();
+  await answer('tre');
+  fireEvent.click(await button('Rileggi il passaggio'));
+  await button('Torna alla verifica');
+  cleanup();
+  open(new URLSearchParams(location.search).get('passo') ?? undefined);
+  expect(await screen.findByText('Perché q1.')).toBeTruthy();
+  expect(screen.getByText('Domanda 1 di 3')).toBeTruthy();
+  expect(posts('/answer')).toHaveLength(1);
+});
+
 test('una lezione riaperta dal percorso riparte da capo', async () => {
   await toCheck();
   await answer('due');

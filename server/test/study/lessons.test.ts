@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { CHAPTERS, LAB_NOTE, nextStep, resumeStep, parseStudyRef, type ChapterPath, type ExerciseSummary, type PathStep } from '@so/shared';
+import { CHAPTERS, LAB_CHAPTER, LAB_NOTE, nextStep, resumeStep, parseStudyRef, type ChapterPath, type ExerciseSummary, type PathStep } from '@so/shared';
 import { extractSections } from '../../../scripts/theory-sections.ts';
 import { loadConfig } from '../../src/config.ts';
 import { openStore, type ProgressStore } from '../../src/store/db.ts';
@@ -37,7 +37,8 @@ describe('buildSteps sulle 13 note reali', () => {
       const covered = steps.flatMap((s) => s.sezioni);
       expect(new Set(covered).size).toBe(covered.length);
       expect(covered.filter((s) => s !== 'intro')).toEqual(extractSections(noteOf(n)).map((s) => s.sezione));
-      for (const q of bank.byChapter(n)) expect(covered, q.id).toContain(q.sezione);
+      const lab = n === LAB_CHAPTER ? buildLabSteps(fs.readFileSync(path.join(VAULT, LAB_NOTE), 'utf8')).flatMap((s) => s.sezioni) : [];
+      for (const q of bank.byChapter(n)) expect([...covered, ...lab], q.id).toContain(q.sezione);
       for (const s of steps) expect(s.sezioni.at(-1)).toBe(s.sezione);
     });
   }
@@ -254,6 +255,17 @@ describe('createLessons', () => {
     fs.writeFileSync(path.join(vault, LAB_NOTE), `## 1. Uno\n${words(50)}`);
     expect(lessons.paths()[2]!.steps.map((s) => s.sezione)).toEqual(['3.5', 'lab.1']);
     expect(lessons.links(['lab.1'])).toEqual([{ chapter: 3, sezione: 'lab.1', title: 'Uno' }]);
+  });
+
+  test('quando la banca avrà domande sul laboratorio, la tappa le propone', () => {
+    fs.writeFileSync(path.join(vault, CHAPTERS[2]!.note), `## 3.5 Chiamate\n${words(50)}`);
+    fs.mkdirSync(path.dirname(path.join(vault, LAB_NOTE)), { recursive: true });
+    fs.writeFileSync(path.join(vault, LAB_NOTE), `## 7. File\nbreve\n## 8. Pipe\n${words(50)}`);
+    const q = { ...bank.byChapter(7).find((x) => x.type === 'mcq')!, id: 'c03-q999', sezione: 'lab.8' };
+    const withLab = { ...bank, byChapter: (n: number) => (n === 3 ? [q] : []) };
+    const step = createLessons({ vaultDir: vault, bank: withLab, store }).lesson(3, 'lab.7');
+    expect(step.pretest?.id).toBe('c03-q999');
+    expect(step.check.map((x) => x.sezione)).toEqual(['lab.8']);
   });
 
   test('un errore nel costruire le tappe non diventa "nota non leggibile"', () => {
