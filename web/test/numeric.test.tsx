@@ -7,7 +7,9 @@ import {
 } from '@so/shared';
 import { App } from '../src/App.tsx';
 import { BankerForm } from '../src/pages/numeric/BankerForm.tsx';
-import { findInstance, type ModuleId } from '../src/pages/numeric/instance.ts';
+import {
+  asChoice, asInt, asNumber, asSequence, findInstance, parseSeed, type ModuleId,
+} from '../src/pages/numeric/instance.ts';
 import { NumericPage } from '../src/pages/numeric/NumericPage.tsx';
 import { BeladyForm, PagingForm } from '../src/pages/numeric/PagingForm.tsx';
 import { PlacementForm } from '../src/pages/numeric/PlacementForm.tsx';
@@ -34,6 +36,7 @@ beforeEach(() => {
   fetchMock.mockImplementation(() => Promise.resolve(new Response('{"ok":true}', { status: 201 })));
   vi.stubGlobal('fetch', fetchMock);
   vi.stubGlobal('localStorage', memoryStorage());
+  vi.stubGlobal('sessionStorage', memoryStorage());
   window.history.pushState(null, '', '/');
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -119,7 +122,9 @@ describe('soluzione esatta e modulo in bianco, attraverso il form vero', { timeo
       open(module, c.v, c.d, c.seed);
       const expected = graded(module, c);
       // il form chiede esattamente i campi che il correttore valuta
-      expect(fieldEls().map((e) => e.dataset.field).sort()).toEqual(expected.map((r) => r.field).sort());
+      const extra = (f: string) => f.startsWith('timeline') && !expected.some((r) => r.field === f);
+      expect(fieldEls().map((e) => e.dataset.field!).filter((f) => !extra(f)).sort())
+        .toEqual(expected.map((r) => r.field).sort());
       fill(expected);
       correct();
       expect(wrong().map((e) => e.textContent), `${c.v} d${c.d} seed ${c.seed}`).toEqual([]);
@@ -164,11 +169,11 @@ describe('valori inviati dal form', () => {
     render(<SchedulingForm instance={instance} onSubmit={spy} results={null} />);
     set('timeline[0]', '-');
     set('P1.completion', '7');
+    set('timeline[2]', 'P1');
     set('P1.waiting', 'boh');
     set('avg.turnaround', '3,67');
     const a = answer();
-    expect(a.timeline.slice(0, 2)).toEqual([null, '']);
-    expect(a.timeline).toHaveLength(scheduling.solve(instance).timeline.length);
+    expect(a.timeline).toEqual([null, '', 'P1']); // le caselle vuote in coda non si inviano
     expect(a.perProc.P1).toEqual({ completion: 7, turnaround: '', waiting: 'boh', response: '' });
     expect(a.avg).toEqual({ turnaround: 3.67, waiting: '', response: '' });
   });
@@ -240,7 +245,7 @@ describe('valori inviati dal form', () => {
     expect(answer()).toEqual({ frame: '', real: '' });
     set('frame', '-');
     set('real', ' Page Fault ');
-    expect(answer()).toEqual({ frame: null, real: 'Page Fault' });
+    expect(answer()).toEqual({ frame: null, real: 'page fault' });
     set('real', '2120');
     expect(answer().real).toBe(2120);
   });
@@ -378,18 +383,57 @@ describe('tentativi registrati', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Riprova a salvare' })).toBeNull());
   });
 
-  test('salvataggio fallito e pagina lasciata: riaprendo il tentativo si registra, senza pass', async () => {
+  test('salvataggio fallito e pagina lasciata: riaprendo si rinvia esattamente il primo esito', async () => {
     fetchMock.mockImplementationOnce(() => Promise.resolve(new Response('', { status: 500 })));
     open('placement', c.v, c.d, c.seed);
+    fill(graded('placement', c));
     correct();
     await screen.findByRole('button', { name: 'Riprova a salvare' });
     cleanup();
     open('placement', c.v, c.d, c.seed);
-    fill(graded('placement', c));
-    correct();
-    await screen.findByText('Tentativo salvato.');
+    await screen.findByText(/Tentativo salvato/);
     expect(posted()).toHaveLength(2);
-    expect(posted()[1].outcome).toBe('fail');
+    expect(posted()[1]).toEqual(posted()[0]);
+    expect(posted()[1].outcome).toBe('pass');
+    set('holesAfter[0]', '1');
+    correct();
+    expect(posted()).toHaveLength(2);
+  });
+
+  test('con il salvataggio in corso l\'esercizio è già corretto: riaprendo non se ne aggiunge un altro', async () => {
+    let finish!: (r: Response) => void;
+    fetchMock.mockImplementationOnce(() => new Promise<Response>((r) => { finish = r; }));
+    open('placement', c.v, c.d, c.seed);
+    correct();
+    cleanup();
+    open('placement', c.v, c.d, c.seed);
+    correct();
+    expect(posted()).toHaveLength(1);
+    finish(new Response('{"ok":true}', { status: 201 }));
+    await screen.findByText(/Tentativo salvato/);
+    expect(posted()).toHaveLength(1);
+  });
+
+  test('la memoria segue il contenuto dell\'istanza, non come la si è aperta', async () => {
+    const found = findInstance('placement', 'any', 1, 11);
+    open('placement', 'any', 1, found.seed);
+    correct();
+    await screen.findByText(/Tentativo salvato/);
+    cleanup();
+    open('placement', found.variant, 1, found.seed);
+    correct();
+    expect(posted()).toHaveLength(1);
+  });
+
+  test('alla seconda correzione si dice che conta la prima; modificando il riepilogo sparisce', () => {
+    open('placement', c.v, c.d, c.seed);
+    correct();
+    expect(screen.queryByText(/conta la prima correzione/i)).toBeNull();
+    set('holesAfter[0]', '1');
+    expect(screen.queryByRole('status')).toBeNull();
+    correct();
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(screen.getByText(/conta la prima correzione/i)).toBeTruthy();
   });
 
   test.each([
@@ -582,7 +626,7 @@ describe('rifiniture', () => {
     open('translation', 'segmentation', 1, 2);
     fill(graded('translation', { v: 'segmentation', d: 1, seed: 2 }));
     correct();
-    expect(screen.getByRole('status').textContent).toContain('1 campo corretto su 1');
+    expect(screen.getByRole('status').textContent).toContain('Tutto corretto: 1 campo su 1');
   });
 
   test('banchiere: rispondendo «unsafe» la sequenza vuota non risulta da compilare', () => {
@@ -596,6 +640,203 @@ describe('rifiniture', () => {
   test('banchiere: la traccia non suggerisce un ordine dei processi', () => {
     open('banker', 'state', 1, 2);
     expect(document.querySelector('form.numeric-form')!.textContent).not.toContain('P1 P2');
+  });
+});
+
+/** Un tasto alla volta, sul campo che ha il fuoco: se il keydown non è annullato il carattere si scrive. */
+function press(key: string) {
+  const target = document.activeElement as HTMLInputElement;
+  if (!fireEvent.keyDown(target, { key }) || key.length !== 1 || !(target instanceof HTMLInputElement)) return;
+  const { value, selectionStart: a, selectionEnd: b } = target;
+  const next = value.slice(0, a ?? value.length) + key + value.slice(b ?? value.length);
+  fireEvent.input(target, { target: { value: next }, data: key, inputType: 'insertText' });
+}
+const typeKeys = (s: string) => [...s].forEach(press);
+const where = () => (document.activeElement as HTMLElement).dataset.field;
+
+describe('digitazione nella tabella delle pagine', () => {
+  const start = () => { open('paging', 'FIFO', 1, 7); el('rows[0].fault').focus(); };
+
+  test.each([['si', 'sì'], ['sì', 'sì'], ['SI', 'sì'], ['no', 'no'], ['s', 'sì'], ['n', 'no']])(
+    'scrivendo «%s» in «Fault?» la colonna dopo non si sposta', (text, shown) => {
+      start();
+      typeKeys(text);
+      expect(el('rows[0].fault').value).toBe(shown);
+      expect(where()).toBe('rows[1].frames[0]');
+      expect(el('rows[1].frames[0]').value).toBe('');
+      typeKeys('-');
+      expect(el('rows[1].frames[0]').value).toBe('-');
+    });
+
+  test('nelle celle dei frame si accettano solo le pagine dei riferimenti e il trattino', () => {
+    const { instance } = findInstance('paging', 'FIFO', 1, 7);
+    const page = (instance as PagingInstance).refs[0]!.page;
+    open('paging', 'FIFO', 1, 7);
+    el('rows[0].frames[0]').focus();
+    for (const key of ['=', 'z', 'x', ' ', '?', '7']) {
+      press(key);
+      expect(where()).toBe('rows[0].frames[0]');
+      expect(el('rows[0].frames[0]').value).toBe('');
+    }
+    typeKeys(page.toLowerCase());
+    expect(el('rows[0].frames[0]').value).toBe(page);
+    expect(where()).toBe('rows[0].frames[1]');
+    el('rows[0].frames[0]').focus();
+    press('z');
+    expect(el('rows[0].frames[0]').value).toBe(page);
+    expect(where()).toBe('rows[0].frames[0]');
+  });
+
+  test('anche le pagine chiamate I, O, S, N si possono scrivere', () => {
+    const instance: PagingInstance = {
+      algo: 'FIFO', frames: 2, refs: ['I', 'O', 'S', 'N', 'I', 'O'].map((p) => ({ page: p })),
+    };
+    render(<PagingForm instance={instance} onSubmit={() => {}} results={null} />);
+    const column = (k: number, a: string, b: string, fault: string) => {
+      typeKeys(a + b);
+      expect(el(`rows[${k}].frames[0]`).value).toBe(a.toUpperCase());
+      expect(el(`rows[${k}].frames[1]`).value).toBe(b.toUpperCase());
+      expect(where()).toBe(`rows[${k}].fault`);
+      typeKeys(fault);
+    };
+    el('rows[0].frames[0]').focus();
+    column(0, 'i', '-', 'si');
+    column(1, 'i', 'o', 'si');
+    column(2, 's', 'o', 'si');
+    column(3, 's', 'n', 'no');
+    // con una sola lettera si passa avanti con Invio
+    typeKeys('in'); press('s'); press('Enter');
+    column(5, 'i', 'o', 'no');
+    expect(where()).toBe('faults');
+  });
+
+  test('Tab, Invio e l\'avanzamento automatico seguono la colonna', () => {
+    open('paging', 'FIFO', 1, 7);
+    el('rows[0].frames[2]').focus();
+    press('Tab');
+    expect(where()).toBe('rows[0].fault');
+    press('Tab');
+    expect(where()).toBe('rows[1].frames[0]');
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey: true });
+    expect(where()).toBe('rows[0].fault');
+    press('Enter');
+    expect(where()).toBe('rows[1].frames[0]');
+  });
+});
+
+describe('grafie accettate, senza accettare risposte sbagliate', () => {
+  test.each([
+    'P1, P3, P2', '<P1, P3, P2>', '[P1 P3 P2]', '(p1;p3;p2).', 'P1, P3 e P2', 'P 1, P 3, P 2', 'P1 -> P3 → P2',
+    '{P1} {P3} {P2}', '1 3 2', 'p1p3p2', '«P1, P3, P2»', 'P1/P3/P2',
+  ])('sequenza «%s»', (text) => expect(asSequence(text)).toEqual(['P1', 'P3', 'P2']));
+
+  test('sequenze sbagliate restano sbagliate', () => {
+    expect(asSequence('132')).toEqual(['P132']);
+    expect(asSequence('P1, P3, P2, P9')).toEqual(['P1', 'P3', 'P2', 'P9']);
+    expect(asSequence('P1 P1 P3 P2')).toEqual(['P1', 'P1', 'P3', 'P2']);
+    expect(asSequence('P1 Q2 P3')).toContain('Q2');
+    for (const junk of ['?', 'e', '...']) expect(asSequence(junk)).not.toEqual([]);
+    for (const empty of ['', '  ', '-', '–', '[]', '<>']) expect(asSequence(empty)).toEqual([]);
+  });
+
+  test('interi con il separatore delle migliaia; le medie tengono la virgola', () => {
+    for (const s of ['12345', '12 345', '12\u2009345', '12\u202f345', '12.345', "12'345", '12’345'])
+      expect(asInt(s)).toBe(12345);
+    expect(asInt('1.234.567')).toBe(1234567);
+    for (const s of ['12.34', '12.3456', '12,345', '1 2345', '0.500', '12 34']) expect(asInt(s)).not.toBe(Number(s.replace(/\D/g, '')));
+    expect(asNumber('11,6')).toBe(11.6);
+    expect(asNumber('11.625')).toBe(11.625);
+    expect(asNumber('1 000')).toBe('1 000');
+    expect(asChoice('12 345')).toBe(12345);
+  });
+
+  test.each(['page fault', 'Page Fault', 'pagefault', 'page-fault', '«page fault»', '"Page fault".', 'PAGE FAULT!'])(
+    'esito «%s»', (s) => expect(asChoice(s)).toBe('page fault'));
+  test.each(['violazione', 'Violazione.', '«violazione»', 'VIOLAZIONE;'])(
+    'esito «%s»', (s) => expect(asChoice(s)).toBe('violazione'));
+  test.each(['no page fault', 'page', 'fault', 'violazioni', 'non violazione', 'page fault 3'])(
+    'non è un esito: «%s»', (s) => expect(['page fault', 'violazione']).not.toContain(asChoice(s)));
+});
+
+describe('enunciato, Gantt e soluzione', () => {
+  test.each([
+    ['scheduling', 'RR', /Applica RR con quanto \d/], ['scheduling', 'any', /Applica (FIFO|RR|SPF|HRRN|SRT|MLFQ)/],
+    ['paging', 'LRU', /Applica LRU con \d frame/], ['paging', 'BELADY', /FIFO con 3 e con 4 frame/],
+    ['banker', 'request', /richiesta di P\d/], ['placement', 'any', /Applica (First|Best|Worst|Next)-fit/],
+    ['translation', 'segmentation', /segmentazione/],
+  ] as const)('%s %s: una riga dice che cosa fare, prima delle convenzioni', (module, v, text) => {
+    open(module, v, 1, 5);
+    const task = screen.getByTestId('task');
+    expect(task.textContent).toMatch(text);
+    const rules = screen.getByRole('region', { name: 'Convenzioni' });
+    expect(task.compareDocumentPosition(rules) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  test('il Gantt non rivela la durata: caselle fino al multiplo di 5, quelle dopo la fine restano vuote', () => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const { instance } = findInstance('scheduling', 'FIFO', 2, seed);
+      const i = instance as SchedInstance;
+      const cells = Math.ceil((i.procs.reduce((a, p) => a + p.burst, 0) + Math.max(...i.procs.map((p) => p.arrival))) / 5) * 5;
+      open('scheduling', 'FIFO', 2, seed);
+      expect(document.querySelectorAll('[data-field^="timeline"]')).toHaveLength(cells);
+      cleanup();
+    }
+  });
+
+  test('un buco in mezzo al Gantt resta errato, le caselle vuote in coda no', () => {
+    const c: Case = { v: 'FIFO', d: 1, seed: 7 };
+    open('scheduling', c.v, c.d, c.seed);
+    const expected = graded('scheduling', c);
+    fill(expected);
+    set('timeline[1]', '');
+    correct();
+    expect(wrong()).toHaveLength(1);
+    expect(screen.getByRole('status').textContent).toContain(`su ${expected.length}`);
+  });
+
+  test('scheduling: la soluzione finisce con il Gantt completo su una riga e la tabella dei tempi', () => {
+    open('scheduling', 'RR', 2, 3);
+    const { instance } = findInstance('scheduling', 'RR', 2, 3);
+    fireEvent.click(screen.getByRole('button', { name: 'Soluzione passo passo' }));
+    const tables = [...document.querySelectorAll('.steps table')];
+    const [gantt, times] = tables.slice(-2);
+    expect(gantt!.querySelectorAll('tr')).toHaveLength(2);
+    expect(gantt!.querySelectorAll('tbody td')).toHaveLength(scheduling.solve(instance as SchedInstance).timeline.length);
+    expect(times!.textContent).toContain('Turnaround');
+  });
+
+  test('pagine: la soluzione inizia con la griglia come quella da compilare, i passaggi si aprono a parte', () => {
+    open('paging', 'LRU', 1, 7);
+    const { instance } = findInstance('paging', 'LRU', 1, 7);
+    const i = instance as PagingInstance;
+    fireEvent.click(screen.getByRole('button', { name: 'Soluzione passo passo' }));
+    const grid = document.querySelector('.steps table')!;
+    expect(grid.querySelectorAll('thead th')).toHaveLength(i.refs.length + 1);
+    expect(grid.querySelectorAll('tbody tr')).toHaveLength(i.frames + 1);
+    const details = document.querySelector('.steps details')!;
+    expect(details.hasAttribute('open')).toBe(false);
+    expect(details.textContent).toContain('Riferimento 1');
+  });
+});
+
+describe('risposte scritte e seed', () => {
+  test('le risposte sopravvivono al ricaricamento della stessa istanza', () => {
+    open('placement', 'first', 1, 11);
+    set('holesAfter[0]', '250');
+    set('assignments[0]', '-');
+    cleanup();
+    open('placement', 'first', 1, 11);
+    expect(el('holesAfter[0]').value).toBe('250');
+    expect(el('assignments[0]').value).toBe('-');
+    cleanup();
+    open('placement', 'first', 1, 400);
+    expect(el('holesAfter[0]').value).toBe('');
+  });
+
+  test('il seed scritto dalla pagina viene riaccettato', () => {
+    const found = findInstance('paging', 'OPT', 1, 999_999_999);
+    expect(parseSeed(String(found.seed))).toBe(found.seed);
+    expect(parseSeed('1000000000000000000')).toBeNull();
   });
 });
 

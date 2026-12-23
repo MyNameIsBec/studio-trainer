@@ -75,15 +75,17 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .numeric :focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 /* non ancora risposto: bordo tratteggiato */
 .numeric-form input:placeholder-shown, .numeric-form select.blank { border: 1px dashed var(--muted); }
-.convention { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 4px; padding: 0.25rem 1rem; }
-.convention h2 { font-size: 1rem; margin: 0.25rem 0; }
-.convention ul { margin: 0.25rem 0; padding-left: 1.2rem; }
-.scroll { overflow-x: auto; padding-bottom: 0.25rem; }
+.task { font-weight: 600; font-size: 1.1rem; }
+.convention { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 4px; padding: 0.2rem 0.75rem; font-size: 0.85rem; line-height: 1.35; }
+.convention h2 { font-size: 0.85rem; margin: 0.15rem 0; }
+.convention ul { margin: 0.15rem 0; padding-left: 1.1rem; columns: 24rem 2; column-gap: 2rem; }
+/* position: gli elementi assoluti (.sr-only) restano dentro l'area che scorre */
+.scroll { position: relative; overflow-x: auto; padding-bottom: 0.25rem; }
 .numeric-table { border-collapse: collapse; margin: 0.5rem 0; }
 .numeric-table th, .numeric-table td { border: 1px solid var(--border); padding: 0.2rem 0.5rem; text-align: center; vertical-align: top; }
 .numeric-table caption { font-weight: 600; }
 .numeric-table.trace th, .numeric-table.trace td { padding: 0.2rem; }
-.numeric-table.trace th:first-child { white-space: nowrap; }
+.numeric-table.trace th:first-child { white-space: nowrap; position: sticky; left: 0; z-index: 1; background: var(--bg); }
 .numeric-table.trace input { text-align: center; min-width: 1.4rem; padding: 0.1rem; }
 .tables { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
 .gantt { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.5rem; }
@@ -105,4 +107,5 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .summary.ok { color: var(--ok); }
 .summary.ko { color: var(--ko); }
 .steps li { margin-bottom: 0.75rem; }
+.steps summary { cursor: pointer; }
 .actions .hint { align-self: center; }

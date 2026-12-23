@@ -1,6 +1,6 @@
 import { bankerFields, type BankerAnswer, type BankerInstance } from '@so/shared';
-import { FormShell, SelectField, TextField, useFields, YES_NO, type NumericFormProps } from './fields.tsx';
-import { asBool, asNumber, asSequence } from './instance.ts';
+import { FormShell, Rules, SelectField, TextField, useFields, YES_NO, type NumericFormProps } from './fields.tsx';
+import { asBool, asInt, asSequence } from './instance.ts';
 
 const RESOURCES = 'ABCDEFG';
 
@@ -25,7 +25,7 @@ export function BankerForm({ instance: i, onSubmit, results }: NumericFormProps<
   ];
 
   const submit = () => {
-    const a = (name: string) => asNumber(f.values[name]);
+    const a = (name: string) => asInt(f.values[name]);
     onSubmit({
       available: single ? a('available') : columns.map(({ j }) => a(available(j))),
       claims: single ? rows.map((_, k) => a(claim(k, 0))) : rows.map((_, k) => columns.map(({ j }) => a(claim(k, j)))),
@@ -45,6 +45,7 @@ export function BankerForm({ instance: i, onSubmit, results }: NumericFormProps<
         ? <p>Un solo tipo di risorsa, <strong>t = {i.t}</strong> unità in tutto.</p>
         : <p>Disponibili: <strong>a = ({i.available.join(', ')})</strong> per le risorse {columns.map((c) => RESOURCES[c.j]).join(', ')}.</p>}
       {request && <p class="request">Richiesta: <strong>{request.proc}</strong> chiede <strong>{request.amount}</strong>.</p>}
+      <Rules />
 
       <table class="numeric-table" data-grid aria-label="Stato">
         <thead>

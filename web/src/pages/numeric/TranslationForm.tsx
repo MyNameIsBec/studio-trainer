@@ -1,6 +1,6 @@
 import type { TranslationAnswer, TranslationInstance } from '@so/shared';
-import { FormShell, TextField, useFields, type Fields, type NumericFormProps } from './fields.tsx';
-import { asChoice, asNumber } from './instance.ts';
+import { FormShell, Rules, TextField, useFields, type Fields, type NumericFormProps } from './fields.tsx';
+import { asChoice, asInt } from './instance.ts';
 
 type Kind = TranslationInstance['kind'];
 
@@ -81,10 +81,11 @@ export function TranslationForm({ instance, onSubmit, results }: NumericFormProp
   const f = useFields(results);
   const questions = QUESTIONS[instance.kind];
   const submit = () => onSubmit(Object.fromEntries(questions.map(([field]) =>
-    [field, field === 'frame' || field === 'real' ? asChoice(f.values[field]) : asNumber(f.values[field])])));
+    [field, field === 'frame' || field === 'real' ? asChoice(f.values[field]) : asInt(f.values[field])])));
   return (
     <FormShell fields={f} names={questions.map(([field]) => field)} onSubmit={submit}>
       <Statement i={instance} />
+      <Rules />
       {questions.map(([field, label, hint]) => <Question key={field} f={f} field={field} label={label} hint={hint} />)}
     </FormShell>
   );

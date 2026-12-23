@@ -1,6 +1,6 @@
 import type { PlacementAnswer, PlacementInstance } from '@so/shared';
-import { advanceTo, FormShell, SelectField, TextField, useFields, type NumericFormProps } from './fields.tsx';
-import { asChoice, asNumber } from './instance.ts';
+import { advanceTo, FormShell, Rules, SelectField, TextField, useFields, type NumericFormProps } from './fields.tsx';
+import { asChoice, asInt } from './instance.ts';
 
 export function PlacementForm({ instance, onSubmit, results }: NumericFormProps<PlacementInstance, PlacementAnswer>) {
   const f = useFields(results);
@@ -11,7 +11,7 @@ export function PlacementForm({ instance, onSubmit, results }: NumericFormProps<
 
   const submit = () => onSubmit({
     assignments: assigned.map((n) => asChoice(f.values[n])),
-    holesAfter: after.map((n) => asNumber(f.values[n])),
+    holesAfter: after.map((n) => asInt(f.values[n])),
   });
 
   /** La cifra di un buco (o «-») sceglie e passa alla richiesta dopo. */
@@ -32,6 +32,8 @@ export function PlacementForm({ instance, onSubmit, results }: NumericFormProps<
           <tr><th>Dimensione</th>{holes.map((h, j) => <td key={j}>{h}</td>)}</tr>
         </tbody>
       </table>
+      <p>Richieste, nell'ordine: <span class="refs">{requests.map((r, k) => <span key={k}>{r}</span>)}</span></p>
+      <Rules />
 
       <h3>Dove va ogni richiesta</h3>
       <p class="hint">Con la tastiera: il numero del buco o «-» e si passa alla richiesta dopo.</p>

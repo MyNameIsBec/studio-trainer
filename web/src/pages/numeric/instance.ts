@@ -1,7 +1,7 @@
 /** Istanze (modulo, variante, difficoltà, seed), URL, lettura delle risposte scritte e memoria dei tentativi. */
 import {
   banker, generateBelady, paging, PAGING_ALGOS, placement, SCHED_ALGOS, scheduling, translation,
-  type BankerInstance, type BeladyInstance, type Difficulty, type PagingInstance, type PlacementInstance,
+  type Attempt, type BankerInstance, type BeladyInstance, type Difficulty, type PagingInstance, type PlacementInstance,
   type SchedInstance, type TranslationInstance,
 } from '@so/shared';
 
@@ -86,7 +86,9 @@ export function findInstance(module: ModuleId, variant: string, d: Difficulty, s
 export interface Params { variant: string; difficulty: Difficulty; seed: number }
 
 export const randomSeed = (): number => 1 + Math.floor(Math.random() * 999_999);
-export const parseSeed = (s: string): number | null => /^\d{1,9}$/.test(s.trim()) ? Number(s.trim()) : null;
+/** Anche i seed oltre quelli sorteggiati: rigenerando, quello scritto nell'URL può superare quello chiesto. */
+export const parseSeed = (s: string): number | null =>
+  /^\d{1,15}$/.test(s.trim()) ? Number(s.trim()) : null;
 
 export function readParams(module: ModuleId, search: string): Params {
   const q = new URLSearchParams(search);
@@ -113,14 +115,33 @@ export const paramsUrl = (module: ModuleId, p: Params): string =>
 /** «-», anche nelle forme lunghe che certe tastiere inseriscono. */
 const isDash = (s: string) => /^[-–—−]$/.test(s);
 
+/** Per le medie: virgola o punto sono il separatore decimale. */
 export function asNumber(raw = ''): any {
   const s = raw.trim();
   return /^-?\d+([.,]\d+)?$/.test(s) ? Number(s.replace(',', '.')) : s;
 }
 
-/** Numero o «-» (nessun valore: null). */
+/** Gruppi di esattamente tre cifre dopo spazio (anche sottile), punto o apostrofo. */
+const THOUSANDS = /^-?[1-9]\d{0,2}([ \u00a0\u2009\u202f.'’]\d{3})+$/;
+
+/** Per i campi interi, dove si possono separare le migliaia. */
+export function asInt(raw = ''): any {
+  const s = raw.trim();
+  return THOUSANDS.test(s) ? Number(s.replace(/[^\d-]/g, '')) : asNumber(s);
+}
+
+/** «Page-fault», ««violazione».» → la parola attesa dal correttore; il resto com'è. */
+function asOutcome(s: string): string {
+  const bare = s.toLowerCase().replace(/[\s\-‐‑–—"'“”‘’«»`]/g, '').replace(/[.!?;:,…]+$/, '');
+  return bare === 'pagefault' ? 'page fault' : bare === 'violazione' ? 'violazione' : s;
+}
+
+/** Numero, esito a parole o «-» (nessun valore: null). */
 export function asChoice(raw = ''): any {
-  return isDash(raw.trim()) ? null : asNumber(raw);
+  const s = raw.trim();
+  if (isDash(s)) return null;
+  const n = asInt(s);
+  return typeof n === 'string' ? asOutcome(n) : n;
 }
 
 /** Id di pagina o «-» (frame vuoto). */
@@ -136,30 +157,65 @@ export function asBool(raw = ''): any {
 /** «s», «S», «si», «sì» → «sì»; «n» → «no»; altro → in bianco. */
 export const toYesNo = (s: string): string => /^\s*s/i.test(s) ? 'sì' : /^\s*n/i.test(s) ? 'no' : '';
 
-/** «P1, P3 P2», «p1p3p2», «1 → 3» → ['P1', 'P3', 'P2']; in bianco → []. */
-export const asSequence = (raw = ''): string[] => raw.toUpperCase().replace(/P/g, ' P')
-  .split(/[\s,;>→\-–—]+/).filter((x) => x !== '')
-  .map((x) => /^\d+$/.test(x) ? `P${x}` : x);
+/**
+ * I nomi dei processi, comunque siano separati o racchiusi: «<P1, P3 e P2>», «P 1 → P 3», «1 3 2».
+ * Un nome sconosciuto o ripetuto resta nella lista, e il correttore la giudica errata. In bianco → [].
+ */
+export function asSequence(raw = ''): string[] {
+  const names = raw.toUpperCase().replace(/P\s+(?=\d)/g, 'P').replace(/P/g, ' P')
+    .split(/[^A-Z0-9]+/)
+    .map((x) => x.replace(/^(P?\d+)E$/, '$1'))
+    .filter((x) => x !== '' && x !== 'E')
+    .map((x) => /^\d+$/.test(x) ? `P${x}` : x);
+  // senza nomi è «nessuna sequenza» solo se non c'è scritto altro che trattini o parentesi
+  return names.length > 0 || /^[\s\-–—−[\]<>(){}]*$/.test(raw) ? names : [raw.trim()];
+}
 
-// ---- memoria dei tentativi ----
+// ---- memoria dei tentativi e delle risposte ----
 
-/** `corrected`: tentativo salvato; `seen`: soluzione o valori attesi già visti, ma nessun salvataggio riuscito. */
-export type Mark = 'corrected' | 'seen' | null;
+/**
+ * `seen`: soluzione o valori attesi già visti; `pending`: primo esito deciso ma non ancora confermato
+ * dal server (si rinvia tale e quale); `corrected`: salvato.
+ */
+export type Mark =
+  | { state: 'seen' | 'corrected' }
+  | { state: 'pending'; attempt: Omit<Attempt, 'at'> }
+  | null;
 
-const storageKey = (module: ModuleId, p: Params) =>
-  `so-numeric:${module}:${p.variant}:${p.variant === BELADY ? '-' : p.difficulty}:${p.seed}`;
+/** Identifica l'istanza dal contenuto (FNV-1a), comunque la si sia aperta. */
+export function instanceId(module: ModuleId, i: AnyInstance): string {
+  let h = 0x811c9dc5;
+  for (const c of JSON.stringify(i)) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193);
+  return `${module}:${(h >>> 0).toString(36)}`;
+}
 
-export function readMark(module: ModuleId, p: Params): Mark {
+export function readMark(id: string): Mark {
   try {
-    const m = localStorage.getItem(storageKey(module, p));
-    return m === 'corrected' || m === 'seen' ? m : null;
+    const m = localStorage.getItem(`so-numeric:${id}`);
+    if (m === null) return null;
+    return m === 'seen' || m === 'corrected' ? { state: m } : { state: 'pending', attempt: JSON.parse(m) };
   } catch {
     return null; // senza memoria locale si perde solo il ricordo fra una visita e l'altra
   }
 }
 
-export function writeMark(module: ModuleId, p: Params, mark: 'corrected' | 'seen'): void {
+export function writeMark(id: string, mark: 'seen' | 'corrected' | Omit<Attempt, 'at'>): void {
   try {
-    localStorage.setItem(storageKey(module, p), mark);
+    localStorage.setItem(`so-numeric:${id}`, typeof mark === 'string' ? mark : JSON.stringify(mark));
   } catch { /* vedi sopra */ }
+}
+
+/** Le risposte scritte durano quanto la scheda: un ricaricamento non le cancella. */
+export function readAnswers(id: string): Record<string, string> {
+  try {
+    return JSON.parse(sessionStorage.getItem(`so-numeric:${id}`) ?? '{}');
+  } catch {
+    return {};
+  }
+}
+
+export function writeAnswers(id: string, values: Record<string, string>): void {
+  try {
+    sessionStorage.setItem(`so-numeric:${id}`, JSON.stringify(values));
+  } catch { /* si perdono solo al ricaricamento */ }
 }
