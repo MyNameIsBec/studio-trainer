@@ -13,7 +13,7 @@ import { loadTheoryBank } from '../../src/theory/bank.ts';
 const bank = loadTheoryBank(path.join(loadConfig({}).contentDir, 'theory'));
 const scripts: ExerciseSummary[] = [{ id: 's1', kind: 'script', title: 'Uno', chapter: 12, family: 'bash' }];
 const module_: CodeExerciseModule = {
-  kind: 'script', list: () => scripts, view: () => null, solution: () => null, chapterOf: () => 12,
+  kind: 'script', list: () => scripts, view: () => null, solution: () => null, hint: () => null, chapterOf: () => 12,
   grade: () => Promise.reject(new Error('non serve')),
 };
 

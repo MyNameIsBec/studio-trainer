@@ -8,10 +8,11 @@
     "section": "12.6 AWK — Riordinare i campi di persone.csv"
   },
   "study": ["12.6", "12.approfondimenti"],
-  "originalTrace": "Lista di persone con nome, cognome ed email: si vuole cambiare pattern, prima cognome e nome separati da spazio, poi una virgola, infine l'email: awk -F , 'BEGIN {OFS=\",\"} 1 {print $2 \" \" $1, $3}' persone.csv",
+  "originalTrace": "Lista di persone con nome, cognome ed email: si vuole cambiare pattern, prima cognome e nome separati da spazio, poi una virgola, infine l'email.",
   "notes": [
     "`OFS` è il separatore usato da `print` quando i campi sono separati da virgola.",
-    "`-F ' *, *'` è un'espressione regolare: una virgola con spazi opzionali."
+    "`-F ' *, *'` è un'espressione regolare: una virgola con spazi opzionali.",
+    "Comando delle note: `awk -F , 'BEGIN {OFS=\",\"} 1 {print $2 \" \" $1, $3}' persone.csv`"
   ],
   "errata": [
     "Con `-F ,` ogni campo conserva lo spazio che segue la virgola: il comando delle note stampa ` Rossi Mario, mario.rossi@unipa.it` (spazio iniziale e spazio dopo la virgola), mentre l'output mostrato nelle note è `Rossi Mario, mario.rossi@unipa.it`. Qui il separatore è `' *, *'` e l'output è `Rossi Mario,mario.rossi@unipa.it`."
@@ -48,5 +49,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "Il problema è lo spazio dopo le virgole: se lo includi nel separatore di campo non devi ripulire niente. Poi stampi i campi in un altro ordine.",
+    "Passi: 1) controlli; 2) `awk` con un separatore che comprende la virgola e gli eventuali spazi attorno; 3) stampa cognome (2°) e nome (1°) separati da uno spazio, poi l'email (3°) dopo una virgola senza spazi.",
+    "Il separatore può essere una regex: `' *, *'` è una virgola con spazi facoltativi. In `print` due valori affiancati si concatenano, la virgola mette OFS.\n```awk\nBEGIN { FS = \" *, *\"; OFS = \",\" }\n```"
   ]
 }

@@ -8,10 +8,11 @@
     "section": "12.6 AWK — Esempio con la matrice"
   },
   "study": ["12.6", "12.approfondimenti"],
-  "originalTrace": "Matrice in matrix.txt (1 2 3 / 4 5 6 / 7 8 9): awk 'BEGIN {i=1} 1 {print $i ; i++}' matrix.txt stampa la diagonale 1, 5, 9.",
+  "originalTrace": "Matrice in matrix.txt (1 2 3 / 4 5 6 / 7 8 9): stampare la diagonale 1, 5, 9.",
   "notes": [
     "Il pattern `1` è sempre vero: l'azione vale per ogni riga.",
-    "`$i` è il campo di numero `i`; `i++` lo incrementa a ogni riga."
+    "`$i` è il campo di numero `i`; `i++` lo incrementa a ogni riga.",
+    "Comando delle note: `awk 'BEGIN {i=1} 1 {print $i ; i++}' matrix.txt`"
   ],
   "errata": [],
   "cases": [
@@ -60,5 +61,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "Nella riga numero i della matrice l'elemento della diagonale è il campo numero i: `awk` sa già a che riga è, oppure puoi contarle tu.",
+    "Passi: 1) controlli su `$#` e sul file; 2) un programma `awk` con una sola regola: per ogni riga stampa il campo che ha lo stesso numero della riga; 3) il numero di riga è `NR`, oppure una tua variabile che parte da 1 e cresce.",
+    "`$` davanti a una variabile legge il campo con quel numero. Qui esce sempre la 2ª colonna: fai dipendere `i` dalla riga.\n```awk\n{ i = 2; print $i }\n```"
   ]
 }

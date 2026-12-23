@@ -10,7 +10,7 @@ struct Blocco { long long da, a; };                /* estremi inclusi */
 void *somma(void *arg) {
     struct Blocco *b = arg;
     (void)b;
-    // TODO: per ogni i del blocco, aggiorna totale proteggendo l'aggiornamento con la mutex m
+    // TODO: Somma in totale i numeri del blocco, senza perdere aggiornamenti
     return NULL;
 }
 
@@ -19,7 +19,7 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "uso: %s T N\n", argv[0]);
         return 1;
     }
-    // TODO: dividi 1..N in T blocchi contigui, un thread per blocco, pthread_join, stampa la somma
+    // TODO: Dividi 1..N in T blocchi contigui, uno per thread, e stampa la somma
     printf("Somma: %lld\n", totale);
     return 0;
 }

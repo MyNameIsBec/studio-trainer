@@ -48,5 +48,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "`awk` con `,` come separatore in ingresso e ` | ` in uscita: salta l'intestazione, moltiplica quantità per prezzo e accumula la somma.",
+    "Passi: 1) controlli su `$#` e sul file; 2) in `BEGIN` imposta FS e OFS; 3) dalla seconda riga calcola il totale dell'articolo, stampa articolo, categoria e totale separati da virgole nel `print`, e sommalo al totale generale; 4) in `END` stampa `Totale: X`.",
+    "`NR != 1` salta la prima riga. La virgola in `print` inserisce OFS: nell'ultima riga concatena, altrimenti esce `Totale: | X`.\n```awk\nBEGIN { FS = \",\"; OFS = \" | \" }\nEND { print \"Totale: \" somma }\n```"
   ]
 }

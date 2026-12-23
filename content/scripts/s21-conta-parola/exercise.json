@@ -81,5 +81,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "`grep -c` conta le righe, ma qui servono le occorrenze: fai stampare a `grep` ogni parola trovata su una riga a sé, poi conta le righe.",
+    "Passi: 1) controlli su `$#` e file regolare; 2) `grep` che stampa solo le corrispondenze, solo parole intere, trattando la parola come testo e non come regex; 3) in pipe conta le righe; 4) scrivi il numero in report.txt con `>`.",
+    "`-o` dà una corrispondenza per riga, `-w` solo parole intere (non attaccate a lettere, cifre o `_`), `-F` niente regex. La parola va tra doppi apici.\n```bash\nn=$(grep -o ... \"$1\" | wc -l)   # completa opzioni e parola\n```"
   ]
 }

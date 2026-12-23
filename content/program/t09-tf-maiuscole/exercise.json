@@ -24,5 +24,10 @@
     "name": "trasforma",
     "header": "trasforma.h",
     "harness": "harness.c"
-  }
+  },
+  "hints": [
+    "Scrivi solo la funzione: trasforma i caratteri della categoria indicata da `modo` e conta quelli cambiati. Il conteggio deve sopravvivere al ritorno.",
+    "Passi: 1) alloca e azzera un `int` sullo heap; 2) scorri `a->s` fino a `'\\0'`; 3) modo 0 e carattere tra 'a' e 'l': `toupper`; modo 1 e tra 'M' e 'Z': `tolower`; 4) a ogni cambio incrementa il contatore; 5) restituisci il puntatore.",
+    "Il valore restituito va allocato con `malloc` (lo libera il `main`), mai l'indirizzo di una locale.\n```c\nint *cambiati = malloc(sizeof *cambiati);\n*cambiati = 0;\n... (*cambiati)++;\n```"
+  ]
 }

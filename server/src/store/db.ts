@@ -1,5 +1,5 @@
 import Database from 'better-sqlite3';
-import type { Attempt, ExerciseKind, LessonStatus, SimulationReport, SimulationSpec, SimulationSubmission } from '@so/shared';
+import type { Attempt, CodeKind, ExerciseKind, LessonStatus, SimulationReport, SimulationSpec, SimulationSubmission } from '@so/shared';
 import type { LeitnerState } from '../theory/leitner.ts';
 
 export interface AttemptFilter {
@@ -12,6 +12,14 @@ export interface LessonRecord {
   chapter: number;
   sezione: string;
   status: LessonStatus;
+  at: string;
+}
+
+/** Un aiuto consegnato: serve a distinguere gli esercizi risolti da soli. */
+export interface HelpRecord {
+  kind: CodeKind;
+  exerciseId: string;
+  what: 'hint' | 'solution';
   at: string;
 }
 
@@ -45,6 +53,9 @@ export interface ProgressStore {
   setSetting(key: string, value: string): void;
   /** Esegue `fn` in una transazione: se lancia, non resta nulla di scritto. */
   transaction<T>(fn: () => T): T;
+  addHelp(kind: CodeKind, exerciseId: string, what: HelpRecord['what'], at: string): void;
+  /** In ordine di consegna. */
+  listHelp(): HelpRecord[];
   close(): void;
 }
 
@@ -88,6 +99,12 @@ CREATE TABLE IF NOT EXISTS simulations (
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS help (
+  kind TEXT NOT NULL,
+  exercise_id TEXT NOT NULL,
+  what TEXT NOT NULL CHECK(what IN ('hint','solution')),
+  at TEXT NOT NULL
 );
 `;
 
@@ -193,6 +210,12 @@ export function openStore(file: string): ProgressStore {
         at: r.at,
         simulationId: r.simulation_id,
       }));
+    },
+    addHelp(kind, exerciseId, what, at) {
+      db.prepare('INSERT INTO help (kind, exercise_id, what, at) VALUES (?, ?, ?, ?)').run(kind, exerciseId, what, at);
+    },
+    listHelp() {
+      return db.prepare('SELECT kind, exercise_id AS exerciseId, what, at FROM help ORDER BY rowid').all() as HelpRecord[];
     },
     close() {
       db.close();

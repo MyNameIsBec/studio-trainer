@@ -46,5 +46,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "`awk` legge il file riga per riga e la divide già in campi: intestazione prima di leggere, una media per riga, il conteggio degli studenti alla fine.",
+    "Passi: 1) controlli su `$#` e sul file; 2) `BEGIN` stampa `Nome Media`; 3) per ogni riga calcola la media dei campi 2, 3 e 4, stampa nome e media con `print` (non `printf`) e incrementa un contatore; 4) `END` stampa `Studenti analizzati: N`.",
+    "Le parentesi servono: senza, si divide solo l'ultimo voto. `print a, b` separa i due valori con uno spazio.\n```awk\nBEGIN { print \"Nome Media\" }\n{ m = ($2 + $3 + $4) / 3 }\n```"
   ]
 }

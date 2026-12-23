@@ -4,6 +4,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import type { Config } from './config.ts';
 import { registerPlanRoutes } from './routes/plan.ts';
+import { registerPromemoriaRoutes } from './routes/promemoria.ts';
 import { registerProgressRoutes } from './routes/progress.ts';
 import { registerStudyRoutes } from './routes/study.ts';
 import { registerSimulationRoutes } from './routes/simulation.ts';
@@ -29,6 +30,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   app.get('/api/health', async () => ({ ok: true }));
 
+  registerPromemoriaRoutes(app, path.join(config.contentDir, 'promemoria'));
   const modules = deps.modules ?? [];
   const lessons = deps.bank && createLessons({
     vaultDir: config.vaultDir, bank: deps.bank, store, exercises: () => modules.flatMap((m) => m.list()),

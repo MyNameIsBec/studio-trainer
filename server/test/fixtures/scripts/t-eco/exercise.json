@@ -12,5 +12,6 @@
       "expect": { "exit": 0, "stdout": "righe: 2", "files": { "copia.txt": "riga uno\nriga due" } } },
     { "name": "validazione", "args": [], "fixture": "base",
       "expect": { "exit": "nonzero", "message": true } }
-  ]
+  ],
+  "hints": ["Idea dell'esercizio di prova t-eco.", "Passi: leggi i dati, elabora, stampa.", "Costrutto chiave: un ciclo sui dati."]
 }

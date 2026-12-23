@@ -25,5 +25,10 @@
     "wait"
   ],
   "repeat": 5,
-  "checkProcesses": true
+  "checkProcesses": true,
+  "hints": [
+    "Una pipe va in un verso solo: ne servono due, una da padre a figlio e una per la risposta. Ognuno scrive il proprio PID e legge quello dell'altro.",
+    "Passi: 1) due `pipe` prima del `fork`; 2) ogni processo chiude i due lati che non usa; 3) padre: scrive il suo PID, poi legge; 4) figlio: legge, poi scrive il suo, stampa ed esce; 5) il padre attende il figlio. Se entrambi leggono per primi restano bloccati.",
+    "Il PID viaggia in binario come `pid_t`, e il proprio si ottiene con `getpid()`. `getppid()` non vale: deve arrivare dalla pipe.\n```c\npid_t mio = getpid(), altro;   /* padre; nel figlio prima read, poi write */\nwrite(pf[1], &mio, sizeof mio);\nread(fp[0], &altro, sizeof altro);\n```"
+  ]
 }

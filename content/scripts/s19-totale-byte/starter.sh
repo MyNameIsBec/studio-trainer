@@ -1,5 +1,5 @@
 #!/bin/bash
-# TODO: controlla che l'argomento sia uno solo (il file con l'output di ls -l), altrimenti messaggio ed exit 1
-# TODO: controlla che il file esista (-f), altrimenti messaggio ed exit 1
-# TODO: con awk somma il 5° campo (dimensione) delle righe che non iniziano con d ($1 !~ /^d/)
-# TODO: alla fine stampa "Total used memory N" (N = 0 se non c'è nulla da sommare)
+# TODO: Controlla che l'argomento sia uno solo, altrimenti stampa un messaggio ed esci con codice 1
+# TODO: Controlla che il file esista e sia un file regolare, altrimenti messaggio ed exit 1
+# TODO: Somma le dimensioni di tutto ciò che non è una cartella
+# TODO: Alla fine stampa "Total used memory N" (N = 0 se non c'è nulla da sommare)

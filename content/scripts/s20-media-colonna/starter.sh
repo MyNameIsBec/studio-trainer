@@ -1,7 +1,7 @@
 #!/bin/bash
-# TODO: controlla che gli argomenti siano esattamente 2 (file.csv e C), altrimenti messaggio ed exit 1
-# TODO: controlla che il file esista ed sia un file regolare, altrimenti messaggio ed exit 1
-# TODO: controlla che C sia un intero positivo (>= 1), altrimenti messaggio ed exit 1
-# TODO: controlla che C non superi il numero di colonne del file (guarda la prima riga), altrimenti messaggio ed exit 1
-# TODO: calcola con awk -F ',' la media della colonna C, saltando la prima riga (intestazione)
-# TODO: scrivi la media con 2 decimali (%.2f) in report.txt, sovrascrivendolo; lo stdout è libero
+# TODO: Controlla che gli argomenti siano esattamente 2, altrimenti stampa un messaggio ed esci con codice 1
+# TODO: Controlla che il file esista e sia un file regolare, altrimenti messaggio ed exit 1
+# TODO: Controlla che C sia un intero positivo, altrimenti messaggio ed exit 1
+# TODO: Controlla che C non superi il numero di colonne del file, altrimenti messaggio ed exit 1
+# TODO: Calcola la media della colonna C (la prima riga è l'intestazione)
+# TODO: Scrivila con due decimali in report.txt, sovrascrivendolo

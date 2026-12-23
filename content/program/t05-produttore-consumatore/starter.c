@@ -13,13 +13,13 @@ static pthread_cond_t nonVuoto = PTHREAD_COND_INITIALIZER;
 
 void *produttore(void *arg) {
     (void)arg;
-    // TODO: per i = 1..N inserisci i nel buffer circolare; se è pieno attendi con while + pthread_cond_wait
+    // TODO: Inserisci nel buffer circolare i valori da 1 a N
     return NULL;
 }
 
 void *consumatore(void *arg) {
     (void)arg;
-    // TODO: N volte preleva dal buffer (se è vuoto attendi) e stampa "Consumato: v"
+    // TODO: Preleva N valori dal buffer e stampa "Consumato: v"
     return NULL;
 }
 
@@ -29,6 +29,6 @@ int main(int argc, char *argv[]) {
         return 1;
     }
     N = atoi(argv[1]);
-    // TODO: crea produttore e consumatore e attendili con pthread_join
+    // TODO: Esegui produttore e consumatore
     return 0;
 }

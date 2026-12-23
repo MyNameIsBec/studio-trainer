@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import type { CodeExerciseView, CodeKind, GradeReport, Outcome, StudyLink } from '@so/shared';
+import type { CodeExerciseView, CodeKind, GradeReport, Hint, Outcome, StudyLink } from '@so/shared';
 import type { ProgressStore } from '../store/db.ts';
 import type { CodeExerciseModule } from './types.ts';
 
@@ -41,10 +41,24 @@ export function registerExerciseRoutes(
     return { ...view, ...(view.study && studyLinks && { studyLinks: studyLinks(view.study) }) } satisfies CodeExerciseView;
   });
 
-  app.get('/api/exercises/:kind/:id/solution', async (req, reply) => {
+  // senza HEAD: chiederlo registrerebbe un aiuto che nessuno ha visto
+  app.get('/api/exercises/:kind/:id/solution', { exposeHeadRoute: false }, async (req, reply) => {
     const { kind, id } = req.params as { kind: string; id: string };
-    const sol = byKind(kind)?.solution(id);
-    return sol ?? reply.code(404).send({ error: 'esercizio non trovato' });
+    const mod = byKind(kind);
+    const sol = mod?.solution(id);
+    if (!mod || !sol) return reply.code(404).send({ error: 'esercizio non trovato' });
+    // Riguardare la soluzione nel report di una prova consegnata (?da=report) non è un aiuto ricevuto.
+    if ((req.query as { da?: string }).da !== 'report') store.addHelp(mod.kind, id, 'solution', new Date().toISOString());
+    return sol;
+  });
+
+  app.get('/api/exercises/:kind/:id/hints/:n', { exposeHeadRoute: false }, async (req, reply) => {
+    const { kind, id, n } = req.params as { kind: string; id: string; n: string };
+    const mod = byKind(kind);
+    const text = /^[1-3]$/.test(n) ? mod?.hint(id, Number(n)) : null;
+    if (!mod || !text) return reply.code(404).send({ error: 'suggerimento non trovato' });
+    store.addHelp(mod.kind, id, 'hint', new Date().toISOString());
+    return { n: Number(n), text } satisfies Hint;
   });
 
   app.post('/api/exercises/:kind/:id/grade', async (req, reply) => {

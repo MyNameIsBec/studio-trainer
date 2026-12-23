@@ -8,6 +8,6 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "uso: %s DIR\n", argv[0]);
         return 1;
     }
-    // TODO: pipe, due fork (F1 esegue ls DIR, F2 esegue wc -l), dup2, exec, waitpid su entrambi
+    // TODO: Fai ciò che fa `ls DIR | wc -l`, con due figli collegati da una pipe; il padre li attende
     return 0;
 }

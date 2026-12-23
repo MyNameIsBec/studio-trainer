@@ -5,7 +5,6 @@
 void *conta(void *arg) {
     ArgConta *a = (ArgConta *)arg;
     (void)a;
-    // TODO: conta le lettere (cosa == 0) o le cifre (cosa == 1) di a->s e restituisci
-    // un int * allocato con malloc che contiene il conteggio
+    // TODO: Conta le lettere (cosa == 0) o le cifre (cosa == 1) di a->s e restituisci il conteggio come int *
     return NULL;
 }

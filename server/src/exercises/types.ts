@@ -6,5 +6,7 @@ export interface CodeExerciseModule {
   view(id: string): CodeExerciseView | null;
   grade(id: string, source: string): Promise<GradeReport>;
   solution(id: string): SolutionView | null;
+  /** Testo del suggerimento `n` (da 1), o `null`. */
+  hint(id: string, n: number): string | null;
   chapterOf(id: string): number | null;
 }

@@ -62,5 +62,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "Due regole `awk` indipendenti, ciascuna con la sua condizione sui campi, e un contatore comune da stampare alla fine.",
+    "Passi: 1) controlli su `$#` e sul file; 2) metodo (campo 2) POST e stato (campo 4) 401: stampa la riga intera; 3) stato 403: stampa `BLOCKED: IP tried PATH` con i campi 1 e 3; 4) in entrambe incrementa il contatore; 5) in `END` stampa il totale, anche quando è 0.",
+    "`$0` è la riga così com'è; `&&` unisce due condizioni; un contatore mai toccato è vuoto, `+ 0` lo fa diventare 0.\n```awk\ncondizione1 && condizione2 { print $0; n++ }\n```"
   ]
 }

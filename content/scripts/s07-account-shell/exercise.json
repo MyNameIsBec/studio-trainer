@@ -8,10 +8,11 @@
     "section": "A1. Nomi di tutti gli account utente"
   },
   "study": ["12.6", "12.5", "12.approfondimenti"],
-  "originalTrace": "Nomi di tutti gli account utente: grep -E \"bin/(ba|z)?sh\" /etc/passwd | grep -o -E \"^[^:]*\" — si selezionano le righe con una shell valida, poi si estrae il nome utente (prima del :).",
+  "originalTrace": "Nomi di tutti gli account utente: da /etc/passwd si selezionano le righe con una shell valida, poi si estrae il nome utente (prima del :).",
   "notes": [
     "`-o` stampa solo la parte che corrisponde; `^[^:]*` è tutto ciò che precede il primo `:`.",
-    "Con awk il campo shell è `$7`."
+    "Con awk il campo shell è `$7`.",
+    "Comando delle note: `grep -E \"bin/(ba|z)?sh\" /etc/passwd | grep -o -E \"^[^:]*\"`"
   ],
   "errata": [
     "Il `grep` delle note non è ancorato al campo della shell: seleziona qualunque riga che contenga `bin/sh`, `bin/bash` o `bin/zsh` in un punto qualsiasi, anche nella home (`/srv/bin/shared`) o in una shell come `/usr/bin/shred`. Qui si controlla solo il 7° campo e ci si ancora alla fine."
@@ -48,5 +49,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "I campi sono separati da `:` e la shell è il settimo. Il filtro deve guardare solo quello: cercando `bin/sh` in tutta la riga prenderesti anche certe directory home.",
+    "Passi: 1) controlli su `$#` e sul file; 2) `awk` con separatore `:`; 3) come condizione una regex applicata al solo 7° campo e ancorata alla fine; 4) come azione stampa il 1° campo. Valgono le shell che finiscono con `bin/sh`, `bin/bash` o `bin/zsh`.",
+    "`campo ~ /regex/` applica la regex a un solo campo; lo `/` va scritto `\\/`, `(x|y)?` rende facoltativo un pezzo, `$` ancora alla fine. Questo trova solo bash, generalizzalo:\n```bash\nawk -F ':' '$7 ~ /bin\\/bash$/ { print $1 }' \"$1\"\n```"
   ]
 }

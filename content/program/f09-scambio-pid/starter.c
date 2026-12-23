@@ -4,7 +4,7 @@
 #include <sys/wait.h>
 
 int main(void) {
-    // TODO: due pipe (una per verso) e un fork. Il padre invia il proprio PID al figlio, il figlio risponde con il suo;
-    // ciascuno stampa il PID ricevuto nel formato richiesto.
+    // TODO: Il padre manda al figlio il proprio PID, il figlio risponde con il suo;
+    // ciascuno stampa il PID ricevuto nel formato richiesto
     return 0;
 }
