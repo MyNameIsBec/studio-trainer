@@ -251,6 +251,14 @@ export function solveBanker(i: BankerInstance): BankerSolution & { steps: Step[]
   return solution;
 }
 
+/**
+ * I campi che l'esercizio chiede, nell'ordine di `grade`: con una richiesta lo stato mostrato è dichiarato
+ * safe (le istanze con richiesta partono da uno stato safe), quindi `safe` non si chiede.
+ */
+export function bankerFields(i: BankerInstance): (keyof BankerAnswer)[] {
+  return i.request ? ['available', 'claims', 'sequence', 'requestGranted'] : ['available', 'claims', 'safe', 'sequence'];
+}
+
 const yesNo = (b: boolean) => b ? 'sì' : 'no';
 
 function boolField(field: string, expected: boolean, actual: unknown): FieldResult {
@@ -309,7 +317,7 @@ function grade(i: BankerInstance, answer: BankerAnswer): FieldResult[] {
     else out.push(...vectorFields(`claims[${k}]`, expected as number[], claims[k]));
   }
 
-  out.push(boolField('safe', solution.safe, given.safe));
+  if (bankerFields(i).includes('safe')) out.push(boolField('safe', solution.safe, given.safe));
   out.push(sequenceField(state, solution.sequence, given.sequence));
   if (solution.requestGranted !== undefined)
     out.push(boolField('requestGranted', solution.requestGranted, given.requestGranted));
@@ -328,20 +336,21 @@ function convention(i: BankerInstance): string[] {
         + 'La matrice allocation è il loan; i disponibili (Available) sono dati.',
       'claim (Need) = max − loan. Un vettore è ≤ di un altro solo se lo è in ogni componente.',
     ];
+  const sequence = 'La sequenza sicura elenca tutti i processi, ciascuno una volta: vale qualunque sequenza sicura.';
   return [
     ...model,
     'Un processo può finire se il suo claim è ≤ dei disponibili; finendo restituisce tutto ciò che ha, '
       + 'e i disponibili crescono del suo loan.',
     'Lo stato è safe se esiste una sequenza sicura, cioè un ordine in cui tutti i processi possono finire; '
       + 'altrimenti è unsafe, che non vuol dire deadlock.',
-    'La sequenza sicura elenca tutti i processi, ciascuno una volta: vale qualunque sequenza sicura. '
-      + 'Se lo stato è unsafe la sequenza va lasciata vuota.',
     ...(i.request
       ? [
-        'Disponibili, claim, safe/unsafe e sequenza si riferiscono allo stato mostrato, PRIMA della richiesta.',
+        'Lo stato mostrato è safe.',
+        sequence,
+        'Disponibili, claim e sequenza si riferiscono allo stato mostrato, PRIMA della richiesta.',
         'La richiesta si concede solo se è ≤ claim, è ≤ disponibili e lo stato che ne risulta è safe.',
       ]
-      : []),
+      : [`${sequence} Se lo stato è unsafe la sequenza va lasciata vuota.`]),
   ];
 }
 
@@ -355,7 +364,7 @@ type Target =
 
 /** Quota di esercizi con richiesta: partono tutti da uno stato safe. */
 const REQUEST_RATE = 0.3;
-/** Quota di stati safe fra quelli senza richiesta; con le richieste, in tutto circa il 58%. */
+/** Quota di stati safe fra quelli senza richiesta, gli unici in cui `safe` è chiesto. */
 const SAFE_RATE = 0.4;
 
 function drawTarget(rng: () => number): Target {

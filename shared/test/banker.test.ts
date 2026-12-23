@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { banker, isSafeSequence, mulberry32, randInt, solveBanker } from '../src/index.ts';
+import { banker, bankerFields, isSafeSequence, mulberry32, randInt, solveBanker } from '../src/index.ts';
 import type { BankerAnswer, BankerInstance, BankerMulti, BankerSingle, Difficulty } from '../src/index.ts';
 
 const proc = (id: string, max: number, loan: number) => ({ id, max, loan });
@@ -216,10 +216,10 @@ describe('generate', () => {
   });
   test.each([1, 2, 3] as const)('difficoltà %i: nessuna domanda con risposta quasi fissa', d => {
     const xs = all[d];
-    balanced(share(xs, i => solveBanker(i).safe));
     const asked = xs.filter(i => i.request);
     expect(asked.length / SEEDS).toBeGreaterThan(0.2);
     expect(asked.length / SEEDS).toBeLessThan(0.4);
+    // safe è chiesto solo senza richiesta
     balanced(share(xs.filter(i => !i.request), i => solveBanker(i).safe));
     // le richieste partono sempre da uno stato safe
     expect(asked.every(i => solveBanker(i).safe)).toBe(true);
@@ -267,7 +267,7 @@ describe('grade', () => {
 
   test('risposta esatta, campo per campo', () => {
     expect(fields(SAFE)).toEqual(['available', 'claims[0]', 'claims[1]', 'claims[2]', 'safe', 'sequence']);
-    expect(fields(REQ)).toEqual([...fields(SAFE), 'requestGranted']);
+    expect(fields(REQ)).toEqual(['available', 'claims[0]', 'claims[1]', 'claims[2]', 'sequence', 'requestGranted']);
     expect(fields(M)).toHaveLength(3 + 15 + 2);
     expect(fields(M).slice(0, 4)).toEqual(['available[0]', 'available[1]', 'available[2]', 'claims[0][0]']);
     for (const i of [SAFE, UNSAFE, REQ, M, MREQ]) expect(bad(i, exact(i))).toEqual([]);
@@ -283,6 +283,24 @@ describe('grade', () => {
     expect(bad(SAFE, { ...exact(SAFE), claims: [3, 2, 4] })).toEqual(['claims[2]']);
     expect(bad(SAFE, { ...exact(SAFE), safe: false })).toEqual(['safe']);
     expect(bad(REQ, { ...exact(REQ), requestGranted: true })).toEqual(['requestGranted']);
+  });
+  test('con richiesta safe non è chiesto: nessun campo, qualunque valore è ignorato', () => {
+    for (const i of [REQ, MREQ]) {
+      expect(fields(i)).not.toContain('safe');
+      const { safe: _, ...without } = exact(i);
+      for (const a of [without, { ...without, safe: true }, { ...without, safe: false }, { ...without, safe: 'x' }]) {
+        expect(bad(i, a)).toEqual([]);
+        expect(banker.grade(i, a as BankerAnswer).map(f => f.field)).toEqual(fields(i));
+      }
+      expect(solveBanker(i).safe).toBe(true);
+    }
+  });
+  test('bankerFields: i campi chiesti, gli stessi che grade corregge', () => {
+    expect(bankerFields(SAFE)).toEqual(['available', 'claims', 'safe', 'sequence']);
+    expect(bankerFields(M)).toEqual(['available', 'claims', 'safe', 'sequence']);
+    expect(bankerFields(REQ)).toEqual(['available', 'claims', 'sequence', 'requestGranted']);
+    for (const i of [SAFE, UNSAFE, REQ, M, MREQ])
+      expect([...new Set(fields(i).map(f => f.replace(/\[.*/, '')))]).toEqual(bankerFields(i));
   });
   test('sequenza: nomi senza badare a spazi e maiuscole; ogni altra sicura vale', () => {
     expect(bad(SAFE, { ...exact(SAFE), sequence: [' p2', 'P3 ', 'p1'] })).toEqual([]);
@@ -386,8 +404,13 @@ test('convention: regole esplicite, dipende solo da modo e presenza della richie
   expect(single).toContain('vuota');
   expect(single).not.toContain('richiesta si concede');
   expect(banker.convention(M).join(' ')).toContain('A, B, C');
-  const withRequest = banker.convention({ ...SAFE, request: { proc: 'P3', amount: 1 } });
-  expect(withRequest.join(' ')).toContain('PRIMA della richiesta');
+  expect(single).not.toContain('Lo stato mostrato è safe');
+  const withRequest = banker.convention({ ...SAFE, request: { proc: 'P3', amount: 1 } }).join(' ');
+  expect(withRequest).toContain('PRIMA della richiesta');
+  expect(withRequest).toContain('Lo stato mostrato è safe');
+  expect(withRequest).toContain('qualunque sequenza sicura');
+  expect(withRequest).not.toContain('vuota');
+  expect(withRequest).not.toContain('safe/unsafe');
   for (const d of [1, 2, 3] as const) {
     const seen = new Map<boolean, Set<string>>();
     for (let seed = 0; seed < 100; seed++) {
