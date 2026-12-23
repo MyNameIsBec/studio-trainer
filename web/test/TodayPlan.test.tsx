@@ -197,3 +197,10 @@ test('argomenti con lo stesso link da rileggere: nessuna chiave doppia', async (
   expect(calls.length).toBeGreaterThan(1);
   error.mockRestore();
 });
+
+test('il tempo di ciò che si è già provato non si conta due volte', async () => {
+  serve(plan({ items: [{ ...ITEMS[4]!, tried: true }, ITEMS[5]!], doneMinutes: 25 }));
+  const { container } = render(<TodayPlan />);
+  await screen.findByText('Mancano 29 giorni all’esame');
+  expect(container.textContent).toContain('circa 15 minuti, dopo i 25 già fatti');
+});

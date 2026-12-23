@@ -118,7 +118,8 @@ function Today({ plan }: { plan: StudyPlan }) {
   const todo = items.filter((i) => !i.done);
   // Ciò che oggi non è passato resta aperto, ma prima si va avanti con il resto.
   const next = todo.find((i) => !i.tried) ?? todo[0];
-  const total = todo.reduce((n, i) => n + i.minutes, 0);
+  // Il tempo di ciò che si è provato è già fra i minuti fatti.
+  const total = todo.reduce((n, i) => n + (i.tried ? 0 : i.minutes), 0);
   if (todo.length === 0) {
     return (
       <>
