@@ -28,11 +28,14 @@ function review(): SimulationReview {
 let data: SimulationReview;
 let answers: { questionId: string; selected: number[] }[];
 let urls: string[];
+/** La vista del ripasso non risponde (dopo il caricamento). */
+let broken: boolean;
 const json = (b: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(b), { status }));
 beforeEach(() => {
   data = review();
   answers = [];
   urls = [];
+  broken = false;
   vi.stubGlobal('localStorage', memoryStorage());
   vi.stubGlobal('sessionStorage', memoryStorage());
   window.scrollTo = () => {};
@@ -44,7 +47,7 @@ beforeEach(() => {
       answers.push(body);
       return json({ ...result(body.questionId, body.selected[0] === 1), sezione: body.questionId === 'coda1' ? '10.2' : '5.5' });
     }
-    if (url === '/api/simulations/sim-1/review') return json(data);
+    if (url === '/api/simulations/sim-1/review') return broken ? json({ error: 'server fermo' }, 500) : json(data);
     if (url === '/api/simulations/aperta/review') return json({ error: 'la prova non è ancora consegnata' }, 409);
     return json({ error: 'simulazione non trovata' }, 404);
   }));
@@ -56,7 +59,11 @@ const pick = async (text: string) => {
   fireEvent.click(await screen.findByRole('radio', { name: new RegExp(text) }));
   fireEvent.click(screen.getByRole('button', { name: 'Conferma' }));
 };
-const next = async (label: 'Avanti' | 'Concludi') => fireEvent.click(await screen.findByRole('button', { name: label }));
+const next = async (label: 'Avanti' | 'Concludi') => {
+  fireEvent.click(await screen.findByRole('button', { name: label }));
+  // a fine giro la vista si rilegge prima di dire cosa resta
+  if (label === 'Concludi') await screen.findByRole('heading', { name: 'Cosa resta da rifare' });
+};
 const left = () => screen.getByRole('heading', { name: 'Cosa resta da rifare' }).parentElement!;
 
 test('solo le domande sbagliate, senza risposta in vista; in testa quanto c’è da rifare; alla fine cosa resta, con i link', async () => {
@@ -64,6 +71,8 @@ test('solo le domande sbagliate, senza risposta in vista; in testa quanto c’è
   expect(await screen.findByRole('heading', { name: 'Ripasso degli errori: Prova finale 11/06/2026' })).toBeTruthy();
   expect(screen.getByText('2 domande sbagliate e 1 esercizio da rifare; 1 non corretto per un problema del computer.')).toBeTruthy();
   expect(urls).toEqual(['/api/simulations/sim-1/review']); // il report, con le risposte, non si chiede
+  // ciò che il server registra mentre si risponde
+  data = { ...review(), redone: ['theory/q2'] };
   expect(screen.getByText('Domanda 1 di 2')).toBeTruthy();
   expect(container.textContent).toContain('Testo q2');
   expect(container.textContent).not.toMatch(/Spiegazione|risposta corretta/);
@@ -97,6 +106,7 @@ test('ciò che è già stato rifatto non si richiede: si parte dalle domande anc
   expect(await screen.findByText('Domanda 1 di 1')).toBeTruthy();
   expect(screen.getByText('1 domanda sbagliata; 1 non corretto per un problema del computer.')).toBeTruthy();
   await pick('B coda1');
+  data = { ...review(), redone: ['theory/q2', 'theory/coda1', 'script/s1'] };
   await next('Concludi');
   expect(left().textContent).not.toContain('Testo q2');
   expect(left().textContent).not.toContain('Testo coda1');
@@ -105,6 +115,7 @@ test('ciò che è già stato rifatto non si richiede: si parte dalle domande anc
   fireEvent.click(screen.getByRole('button', { name: 'Rifai il ripasso' }));
   expect(await screen.findByText('Domanda 1 di 2')).toBeTruthy();
   await pick('A q2'); // sbagliata adesso: torna tra le cose da rifare
+  data = { ...review(), redone: ['theory/coda1', 'script/s1'] };
   await next('Avanti');
   await pick('B coda1');
   await next('Concludi');
@@ -164,4 +175,73 @@ test('nessuna domanda sbagliata: subito cosa resta; prova non consegnata o inesi
 
   open('boh');
   await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('simulazione non trovata'));
+});
+
+/** Un giro intero: q2 sbagliata, coda1 giusta. */
+const finishRound = async () => {
+  await pick('A q2');
+  await next('Avanti');
+  await pick('B coda1');
+  await next('Concludi');
+};
+const listed = () => [...left().querySelectorAll('li .rich-text')].map((e) => e.textContent);
+const reviews = () => urls.filter((u) => u.endsWith('/review')).length;
+
+test('a fine giro la vista si rilegge: ciò che resta lo dice il server, non le risposte del giro', async () => {
+  open();
+  await screen.findByText('Domanda 1 di 2');
+  // nel frattempo, nel quiz: q2 rifatta giusta e coda1 risbagliata
+  data = { ...review(), redone: ['theory/q2'] };
+  await finishRound();
+  await waitFor(() => expect(listed()).toEqual(['Testo coda1']));
+  expect(reviews()).toBe(2);
+  expect(left().textContent).toContain('1 risposta giusta su 2'); // il giro resta com'è andato
+});
+
+test('stessa scheda, giro già finito: all’apertura vale il server, in tutti e due i versi', async () => {
+  data = review();
+  const first = open();
+  await screen.findByText('Domanda 1 di 2');
+  data = { ...review(), redone: ['theory/coda1'] };
+  await finishRound();
+  await waitFor(() => expect(listed()).toEqual(['Testo q2']));
+  first.unmount();
+  data = { ...review(), redone: ['theory/q2'] }; // poi nel quiz: q2 giusta, coda1 sbagliata
+  open();
+  await waitFor(() => expect(listed()).toEqual(['Testo coda1']));
+});
+
+test('rilettura fallita: valgono le risposte date da quando la pagina è aperta', async () => {
+  open();
+  await screen.findByText('Domanda 1 di 2');
+  broken = true;
+  await finishRound();
+  await waitFor(() => expect(reviews()).toBe(2));
+  expect(listed()).toEqual(['Testo q2']);
+});
+
+test('rilettura fallita: le risposte di un giro di prima del caricamento non valgono', async () => {
+  const first = open();
+  await screen.findByText('Domanda 1 di 2');
+  await pick('A q2');
+  await screen.findByText('Spiegazione di q2');
+  first.unmount();
+  data = { ...review(), redone: ['theory/q2'] }; // rifatta giusta nel quiz
+  open();
+  await screen.findByText('Spiegazione di q2');
+  broken = true;
+  await next('Avanti');
+  await pick('B coda1');
+  await next('Concludi');
+  await waitFor(() => expect(reviews()).toBe(3));
+  expect(screen.getByText('Non corretti per un problema del computer')).toBeTruthy();
+  expect(listed()).toEqual([]);
+});
+
+test('«Rifai il ripasso»: in testa tutte le domande sbagliate in prova, non solo quelle che restano', async () => {
+  data = { ...review(), redone: ['theory/q2', 'theory/coda1'] };
+  open();
+  fireEvent.click(await screen.findByRole('button', { name: 'Rifai il ripasso' }));
+  expect(await screen.findByText('Domanda 1 di 2')).toBeTruthy();
+  expect(screen.getByText('Tutte le 2 domande sbagliate in prova e 1 esercizio da rifare; 1 non corretto per un problema del computer.')).toBeTruthy();
 });

@@ -54,6 +54,8 @@ interface Progress {
   index: number;
   /** Domande di questo giro, fissate quando comincia. */
   ids: string[];
+  /** Giro chiesto con «Rifai il ripasso»: tutte le domande, anche quelle già rifatte. */
+  all?: boolean;
   answers: Record<string, { selected: number[]; result: TheoryAnswerResult }>;
 }
 
@@ -81,13 +83,16 @@ function split({ exercises, redone }: SimulationReview) {
 
 const count = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
-/** Quanto c'è ancora da fare, detto prima di cominciare. */
-function headline(data: SimulationReview): string {
+/** Quanto c'è ancora da fare, detto prima di cominciare. In un giro `all` le domande sono tutte. */
+function headline(data: SimulationReview, all: boolean): string {
   const { toRedo, ungraded } = split(data);
-  const questions = data.questions.filter((q) => !data.redone.includes(`theory/${q.id}`)).length;
+  const total = data.questions.length;
+  const questions = all ? total : data.questions.filter((q) => !data.redone.includes(`theory/${q.id}`)).length;
+  const asked = !all ? count(questions, 'domanda sbagliata', 'domande sbagliate')
+    : total === 1 ? 'L’unica domanda sbagliata in prova' : `Tutte le ${total} domande sbagliate in prova`;
   const exercises = toRedo.length + (data.scheduling && !data.redone.includes(`numeric/scheduling:${data.scheduling.algo}`) ? 1 : 0);
   const main = [
-    ...(questions > 0 ? [count(questions, 'domanda sbagliata', 'domande sbagliate')] : []),
+    ...(questions > 0 ? [asked] : []),
     ...(exercises > 0 ? [`${count(exercises, 'esercizio', 'esercizi')} da rifare`] : []),
   ].join(' e ');
   const other = ungraded.length > 0 ? `${count(ungraded.length, 'non corretto', 'non corretti')} per un problema del computer` : '';
@@ -96,10 +101,21 @@ function headline(data: SimulationReview): string {
 }
 
 function Review({ data }: { data: SimulationReview }) {
-  const { id, questions, redone } = data;
+  const { id, questions } = data;
   const byId = new Map(questions.map((q) => [q.id, q]));
   // Un giro nuovo chiede solo ciò che non è già stato rifatto giusto; a giro iniziato la lista non cambia più.
-  const [progress, setProgress] = useState(() => savedProgress(id) ?? fresh(questions.filter((q) => !redone.includes(`theory/${q.id}`)).map((q) => q.id)));
+  const [progress, setProgress] = useState(() => savedProgress(id) ?? fresh(questions.filter((q) => !data.redone.includes(`theory/${q.id}`)).map((q) => q.id)));
+  // Cosa è stato rifatto lo dice il server: la vista si rilegge a ogni fine giro. `unseen` sono le risposte
+  // date da quando la pagina è aperta e non ancora rilette: contano solo se la rilettura non riesce.
+  const [server, setServer] = useState(data);
+  const [unseen, setUnseen] = useState<Record<string, boolean>>({});
+  const [checking, setChecking] = useState(false);
+  const refresh = () => {
+    setChecking(true);
+    api.review(id)
+      .then((d) => { setServer(d); setUnseen({}); }, () => { /* resta l'ultima vista letta */ })
+      .finally(() => setChecking(false));
+  };
   const round = progress.ids.flatMap((qid) => byId.get(qid) ?? []);
   const top = useRef<HTMLDivElement>(null);
   const { index, answers, seed } = progress;
@@ -119,8 +135,18 @@ function Review({ data }: { data: SimulationReview }) {
     // La stessa route del quiz: è qui che la risposta aggiorna Leitner.
     const result = await api.answerTheory(question!.id, selected);
     save({ ...progress, answers: { ...answers, [question!.id]: { selected, result } } });
+    setUnseen((u) => ({ ...u, [question!.id]: result.correct }));
     return result;
   };
+
+  const advance = () => {
+    save({ ...progress, index: index + 1 });
+    if (index === round.length - 1) refresh();
+  };
+  const redone = [
+    ...server.redone.filter((key) => unseen[key.replace(/^theory\//, '')] !== false),
+    ...Object.keys(unseen).filter((qid) => unseen[qid]).map((qid) => `theory/${qid}`),
+  ];
 
   return (
     <article class="review">
@@ -128,20 +154,22 @@ function Review({ data }: { data: SimulationReview }) {
       <h1>Ripasso degli errori: {examTitle(data)}</h1>
       {question ? (
         <div ref={top}>
-          <p>{headline(data)}</p>
+          <p>{headline(server, progress.all === true)}</p>
           <p class="progress">Domanda {index + 1} di {round.length}</p>
           <QuestionCard
             key={`${seed}-${question.id}`} question={question} mode="practice" presentation={seed}
             answered={given} grade={grade} onAnswered={() => {}}
           />
           {given && (
-            <button type="button" class="primary" data-avanti onClick={() => save({ ...progress, index: index + 1 })}>
+            <button type="button" class="primary" data-avanti onClick={advance}>
               {index === round.length - 1 ? 'Concludi' : 'Avanti'}
             </button>
           )}
         </div>
+      ) : checking ? (
+        <p>Aggiorno ciò che resta…</p>
       ) : (
-        <Left data={data} round={round} answers={answers} onRestart={() => save(fresh(questions.map((q) => q.id)))} />
+        <Left data={{ ...server, redone }} round={round} answers={answers} onRestart={() => save({ ...fresh(questions.map((q) => q.id)), all: true })} />
       )}
     </article>
   );
@@ -153,8 +181,8 @@ function Left({ data, round, answers, onRestart }: {
 }) {
   const { mode, questions, redone, scheduling } = data;
   const { toRedo, ungraded, since } = split(data);
-  // La risposta di questo giro vale più di ciò che si sapeva al caricamento.
-  const stillWrong = questions.filter((q) => (answers[q.id] ? !answers[q.id]!.result.correct : !redone.includes(`theory/${q.id}`)));
+  // `answers` è solo il giro com'è andato: cosa resta lo dice `redone`.
+  const stillWrong = questions.filter((q) => !redone.includes(`theory/${q.id}`));
   const schedulingLeft = scheduling !== null && !redone.includes(`numeric/scheduling:${scheduling.algo}`);
   const right = round.filter((q) => answers[q.id]?.result.correct).length;
   const nothing = stillWrong.length === 0 && toRedo.length === 0 && ungraded.length === 0 && !schedulingLeft;
