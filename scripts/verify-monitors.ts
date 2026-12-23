@@ -5,7 +5,7 @@
  *
  * Per ogni esercizio in `<DIR>/monitor` (default `content/`) compila una volta `solution/` e `alt/` e li esegue N volte
  * (default 100) con seed diversi, max(1, CPU/2) esecuzioni alla volta. Stampa `id/variante: passati/N` ed esce con 1
- * se una variante non passa N volte su N, non compila o manca (`alt/` è obbligatoria), o se non ci sono esercizi.
+ * se una variante non passa N volte su N senza avvisi, non compila o manca (`alt/` è obbligatoria), o se non ci sono esercizi.
  */
 import fs from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -74,11 +74,12 @@ for (const { dir, ex } of exercises) {
         const { h, run } = await runHarness(build, ex, seed, deps);
         return { seed, report: harnessToReport(ex, h, run) };
       });
-      const failed = reports.filter((r) => r.report.outcome !== 'pass');
+      // anche un avviso conta: la soluzione deve evitare la posticipazione indefinita con ogni seed
+      const failed = reports.filter((r) => r.report.outcome !== 'pass' || r.report.warnings.length > 0);
       console.log(`${label}: ${runs - failed.length}/${runs}`);
       for (const { seed, report } of failed.slice(0, FAILURES_SHOWN)) {
         const c = report.checks.find((k) => !k.passed);
-        console.log(`  seed ${seed}: ${report.outcome}${c ? ` — ${c.name}: ${c.message.split('\n')[0]}` : ''}`);
+        console.log(`  seed ${seed}: ${report.outcome}${c ? ` — ${c.name}: ${c.message.split('\n')[0]}` : report.warnings.map((w) => ` — avviso: ${w}`).join('')}`);
       }
       if (failed.length > 0) ok = false;
     });

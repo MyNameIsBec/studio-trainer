@@ -77,11 +77,6 @@ public abstract class Harness {
         return List.of();
     }
 
-    /** Avvisi che non bocciano (es. possibile starvation). */
-    protected List<String> avvisi(List<Traccia.Evento> eventi) {
-        return List.of();
-    }
-
     /** Messaggio di violazione legato all'evento {@code e}: {@code "#seq messaggio"}. */
     protected static String violazione(Traccia.Evento e, String messaggio) {
         return "#" + e.seq() + " " + messaggio;
@@ -575,7 +570,6 @@ public abstract class Harness {
                     return;
                 }
                 List<Traccia.Evento> ev = Traccia.eventi();
-                r.avvisi.addAll(avvisi(ev));
                 Set<String> visti = new LinkedHashSet<>();
                 for (Traccia.Evento e : ev) visti.add(e.tipo());
                 for (String t : richiesti) {
