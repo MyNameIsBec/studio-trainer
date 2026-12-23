@@ -12,7 +12,7 @@ struct Arg {
 void *trasforma(void *arg) {
     struct Arg *a = arg;
     (void)a;
-    // TODO: scorri a->s e trasforma solo i caratteri della categoria a->modo
+    // TODO: Trasforma in a->s solo i caratteri della categoria a->modo
     return NULL;
 }
 
@@ -22,7 +22,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
     char *s = strdup(argv[1]);
-    // TODO: due thread sulla stessa stringa (modo 0 e modo 1), pthread_join, poi stampa
+    // TODO: Due thread sulla stessa stringa (modo 0 e modo 1), poi stampa
     printf("%s\n", s);
     free(s);
     return 0;

@@ -23,5 +23,10 @@
     "join"
   ],
   "repeat": 20,
-  "checkProcesses": false
+  "checkProcesses": false,
+  "hints": [
+    "Due thread che lavorano su parti diverse dello stesso array e scrivono in due variabili diverse: non serve sincronizzarli, solo aspettarli prima di stampare.",
+    "1) crea due `Thread`, ognuno con il suo corpo (una lambda va bene); 2) uno parte dall'indice 0, l'altro dall'1, entrambi di 2 in 2; 3) avviali tutti e due; 4) `join` su entrambi; 5) stampa (c'è già).",
+    "`start()` avvia il thread; `run()` eseguirebbe il corpo nel `main`. Senza `join()` stampi somme ancora incomplete.\n```java\nThread t1 = new Thread(() -> {\n    for (int i = 0; i < A.length; i += 2) sommaPari += A[i];\n});\n```"
+  ]
 }

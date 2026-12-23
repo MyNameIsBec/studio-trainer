@@ -12,8 +12,7 @@ public class StringaAlternata {
         N = Integer.parseInt(args[0]);
         out = new char[N];
 
-        // TODO: due thread che si alternano con synchronized + wait/notifyAll (wait dentro un while):
-        // A scrive una cifra, B una lettera minuscola, finché idx == N
+        // TODO: Il thread A scrive le cifre, il thread B le lettere minuscole, alternandosi fino a N caratteri
         System.out.println(new String(out));
     }
 }

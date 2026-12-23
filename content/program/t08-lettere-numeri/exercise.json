@@ -24,5 +24,10 @@
     "pthread_join"
   ],
   "repeat": 20,
-  "checkProcesses": false
+  "checkProcesses": false,
+  "hints": [
+    "La stessa funzione serve due thread: `cosa` dice se contare lettere o cifre, e il risultato va nella struct di quel thread.",
+    "1) nella funzione: scorri `a->s` fino a `'\\0'`, conta secondo `a->cosa`, salva in `a->risultato`; 2) nel `main`: crea un thread per ciascuna delle due struct già pronte; 3) `pthread_join` su entrambi prima della stampa (c'è già).",
+    "`isalpha` e `isdigit` (in `<ctype.h>`) vogliono un `unsigned char`. Passa a ogni thread l'indirizzo del suo elemento, `&a[i]`.\n```c\nif (isdigit((unsigned char)*p)) n++;\n...\npthread_create(&t[i], NULL, conta, &a[i]);\n```"
+  ]
 }

@@ -8,6 +8,6 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "uso: %s N\n", argv[0]);
         return 1;
     }
-    // TODO: crea N figli (il figlio i termina con exit(i)); il padre li attende in ordine di creazione e stampa gli stati
+    // TODO: Crea N figli (il figlio i termina con stato i); il padre ne stampa gli stati in ordine di creazione
     return 0;
 }

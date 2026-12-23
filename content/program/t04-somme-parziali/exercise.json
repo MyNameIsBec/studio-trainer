@@ -23,5 +23,10 @@
     "pthread_mutex_lock"
   ],
   "repeat": 20,
-  "checkProcesses": false
+  "checkProcesses": false,
+  "hints": [
+    "`totale += i` non è atomico: con più thread si perdono aggiornamenti. Ogni thread ha il suo intervallo di numeri e protegge con la mutex ogni singola somma.",
+    "1) nella funzione: ciclo da `da` ad `a` con lock, somma, unlock; 2) nel `main`: leggi T e N, l'ampiezza è N/T; 3) l'ultimo blocco arriva fino a N; 4) crea T thread, ognuno con la sua `struct Blocco`; 5) join di tutti, poi stampa.",
+    "Ogni thread deve ricevere l'indirizzo di una struct diversa (un array): passando `&k` o una sola struct riusata, leggerebbe il valore già cambiato.\n```c\nb[k].da = k * passo + 1;\nb[k].a = (k == T - 1) ? N : (k + 1) * passo;\npthread_create(&t[k], NULL, somma, &b[k]);\n```"
+  ]
 }

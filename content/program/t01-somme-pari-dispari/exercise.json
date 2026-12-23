@@ -22,5 +22,10 @@
     "pthread_join"
   ],
   "repeat": 20,
-  "checkProcesses": false
+  "checkProcesses": false,
+  "hints": [
+    "Ogni thread ha la sua funzione, scorre metà delle posizioni e scrive nella sua variabile globale: niente mutex, ma il `main` deve aspettare prima di stampare.",
+    "1) nelle due funzioni, un ciclo di passo 2: uno parte da 0, l'altro da 1; 2) nel `main`, due `pthread_t` e due `pthread_create`; 3) due `pthread_join`; 4) `printf` di `Pari: X, Dispari: Y`.",
+    "Gli argomenti di `pthread_create` sono: indirizzo del thread, attributi, funzione (senza parentesi), argomento.\n```c\npthread_create(&t1, NULL, pari, NULL);\npthread_join(t1, NULL);\n```"
+  ]
 }

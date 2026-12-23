@@ -24,5 +24,10 @@
     "name": "conta",
     "header": "conta.h",
     "harness": "harness.c"
-  }
+  },
+  "hints": [
+    "Scrivi solo la funzione: conta nella stringa ciò che chiede `cosa` e restituisci il numero in memoria che resta valido dopo il ritorno.",
+    "1) alloca un `int` con `malloc` e azzeralo; 2) scorri `a->s` fino a `'\\0'`; 3) se `cosa` è 0 conta le lettere, altrimenti le cifre; 4) restituisci il puntatore (non il valore).",
+    "`isalpha`/`isdigit` vogliono un `unsigned char`. Nel contatore servono le parentesi: `*n++` sposterebbe il puntatore.\n```c\nint *n = malloc(sizeof *n);\n*n = 0;\nif (isalpha((unsigned char)*p)) (*n)++;\n```"
+  ]
 }

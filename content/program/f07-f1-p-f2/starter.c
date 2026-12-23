@@ -5,7 +5,7 @@
 #include <sys/wait.h>
 
 int main(void) {
-    // TODO: due pipe (P -> F2 e F2 -> F1) e due fork. P legge il nome del file, lo invia a F2 e attende F1 e poi F2;
-    // F2 lo inoltra a F1; F1 lo legge ed esegue "bash <nome>".
+    // TODO: P legge il nome del file e lo manda a F2, F2 lo manda a F1, F1 esegue "bash <nome>".
+    // P attende F1 e poi F2.
     return 0;
 }

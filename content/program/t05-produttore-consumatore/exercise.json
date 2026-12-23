@@ -24,5 +24,10 @@
     "pthread_mutex_lock"
   ],
   "repeat": 20,
-  "checkProcesses": false
+  "checkProcesses": false,
+  "hints": [
+    "Due condizioni diverse: il produttore aspetta che il buffer non sia pieno, il consumatore che non sia vuoto. `count` dice in quale stato sei.",
+    "Produttore, per i da 1 a N: lock; aspetta finché è pieno; inserisci in `in`, avanza, `count++`; segnala «non vuoto»; unlock. Consumatore, N volte: il contrario, poi stampa. Nel `main` due create e due join.",
+    "`pthread_cond_wait` va in un `while`; il buffer è circolare, quindi gli indici avanzano col resto della divisione.\n```c\nwhile (count == DIM) pthread_cond_wait(&nonPieno, &m);\nbuf[in] = i;\nin = (in + 1) % DIM;\n```"
+  ]
 }

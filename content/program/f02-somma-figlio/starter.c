@@ -8,6 +8,6 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "uso: %s n1 [n2 ...]\n", argv[0]);
         return 1;
     }
-    // TODO: pipe, fork; il padre invia i numeri, il figlio stampa la somma; il padre attende e stampa lo stato
+    // TODO: Il padre invia i numeri al figlio, che stampa la somma; il padre attende il figlio e ne stampa lo stato
     return 0;
 }

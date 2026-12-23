@@ -26,5 +26,10 @@
   ],
   "repeat": 5,
   "checkProcesses": true,
-  "fixture": "fixtures"
+  "fixture": "fixtures",
+  "hints": [
+    "Il nome fa due passi: da P a F2 e da F2 a F1. Servono due pipe, entrambe create da P prima di generare i figli, così ognuno eredita quelle che gli servono.",
+    "1) due `pipe`, poi due `fork`; 2) F1 legge dalla seconda pipe ed esegue `bash nome`; 3) F2 legge dalla prima e riscrive nella seconda; 4) P legge da tastiera, scrive nella prima, poi attende F1 e F2 (se attendi prima di scrivere si blocca tutto). In ogni processo chiudi i lati inutili.",
+    "F1 riceve una stringa col `\\n` di `fgets` e senza terminatore: sistemala prima di `exec`. P tiene aperto solo il lato di scrittura della prima pipe.\n```c\nnome[n] = '\\0';\nnome[strcspn(nome, \"\\n\")] = '\\0';\nexeclp(\"bash\", \"bash\", nome, (char *)NULL);\n```"
+  ]
 }
