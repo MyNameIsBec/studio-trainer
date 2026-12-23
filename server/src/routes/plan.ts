@@ -6,7 +6,8 @@ import {
   type ExamMode, type StudyPlan, type StudySettings,
 } from '@so/shared';
 import type { CodeExerciseModule } from '../exercises/types.ts';
-import { dailyPlan, type SavedDay } from '../progress/daily.ts';
+import { dailyPlan } from '../progress/daily.ts';
+import { parseSavedDay } from '../progress/saved-day.ts';
 import type { PlanInput, PlanQuestion } from '../progress/plan.ts';
 import { missingContent } from '../simulation/compose.ts';
 import type { ProgressStore } from '../store/db.ts';
@@ -37,16 +38,6 @@ const FIELD_ERROR: Record<keyof StudySettings, string> = {
   mode: `la prova è una fra ${Object.keys(EXAM_MODES).join(', ')}`,
   minutesPerDay: `i minuti al giorno vanno da ${MIN_MINUTES_PER_DAY} a ${MAX_MINUTES_PER_DAY}, senza decimali`,
 };
-
-function savedDay(store: ProgressStore): SavedDay | null {
-  try {
-    const saved = JSON.parse(store.getSetting(DAY_KEY) ?? 'null') as SavedDay | null;
-    if (typeof saved?.day === 'string' && saved.settings && Array.isArray(saved.items)) return saved;
-  } catch {
-    // Riga illeggibile: l'elenco si rifà.
-  }
-  return null;
-}
 
 function savedSettings(store: ProgressStore): StudySettings {
   try {
@@ -92,7 +83,7 @@ export function registerPlanRoutes(app: FastifyInstance, { modules, bank, store,
       simulations: store.listSimulations().map(({ spec, submittedAt }) => ({ mode: spec.mode, durationMin: spec.durationMin, submittedAt })),
       simulationAvailable: missing.length === 0,
       simulationMissing: missing,
-    }, savedDay(store), new Date().toISOString());
+    }, parseSavedDay(store.getSetting(DAY_KEY)), new Date().toISOString());
     store.setSetting(DAY_KEY, JSON.stringify(save));
     return plan;
   });

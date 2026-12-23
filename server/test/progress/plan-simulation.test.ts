@@ -152,7 +152,7 @@ function simulate(opts: { minutes: number; mode?: ExamMode; monitors?: boolean; 
 }
 
 /** La voce senza ciò che il lavoro fatto può cambiare. */
-const identity = ({ done: _, minutes: _m, ...i }: PlanItem): string => JSON.stringify({ ...i, ...('count' in i && { count: undefined }) });
+const identity = ({ done: _, tried: _t, reason: _r, minutes: _m, ...i }: PlanItem): string => JSON.stringify({ ...i, ...('count' in i && { count: undefined }) });
 
 const areaOf = (item: PlanItem): string | null => (item.type === 'code' ? (item.kind === 'program' ? 'c' : item.kind)
   : item.type === 'theory' || item.type === 'lesson' ? 'theory' : null);

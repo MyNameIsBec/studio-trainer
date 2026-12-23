@@ -144,6 +144,35 @@ test.each(['hint', 'solution'] as const)('superato entro 24 h da un aiuto (%s): 
   expect((await get()).readiness.find((r) => r.area === 'script')!.done).toBe(0);
 });
 
+test('un esercizio dell’elenco che non esiste più esce, e la giornata si può finire', async () => {
+  await get();
+  const saved = JSON.parse(store.getSetting('plan-day')!);
+  saved.items.push({ type: 'code', kind: 'script', exerciseId: 'sparito', title: 'X', minutes: 15, reason: 'nuovo' });
+  saved.items.push({ type: 'lesson', chapter: 1, sezione: '9.9', title: 'X', minutes: 3, reason: 'x' });
+  store.setSetting('plan-day', JSON.stringify(saved));
+  const ids = (await get()).items.map((i) => (i.type === 'code' ? i.exerciseId : i.type));
+  expect(ids).not.toContain('sparito');
+  expect(ids).not.toContain('lesson');
+});
+
+test.each([
+  null, 7, { type: 'altro' }, { type: 'code' }, { type: 'theory', chapter: 'x', ids: 3 }, { type: 'lesson', chapter: 1 },
+])('una voce guasta (%o) in un elenco valido: niente 500, l’elenco si rifà', async (bad) => {
+  const before = await get();
+  const saved = JSON.parse(store.getSetting('plan-day')!);
+  saved.items.push(bad);
+  store.setSetting('plan-day', JSON.stringify(saved));
+  const r = await app.inject({ method: 'GET', url: '/api/plan' });
+  expect(r.statusCode).toBe(200);
+  expect(r.json().items).toEqual(before.items);
+});
+
+test('un esercizio fallito oggi non dice più «nuovo»', async () => {
+  await get();
+  store.addAttempt({ kind: 'script', exerciseId: 's1', chapter: 12, outcome: 'fail', durationMs: 1, at: new Date().toISOString(), simulationId: null });
+  expect((await get()).items.find((i) => i.type === 'code')).toMatchObject({ tried: true, reason: 'oggi non è ancora passato, riprovalo' });
+});
+
 test('le domande di coda dei monitor non fanno parte del piano', async () => {
   const plan = await get();
   const all = bank.chapters().reduce((n, c) => n + bank.byChapter(c.chapter).length, 0)

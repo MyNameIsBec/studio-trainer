@@ -173,3 +173,27 @@ test('lezioni per un esercizio che oggi non entra: una riga sola anche loro', as
   expect(container.querySelector('summary')!.textContent).toBe('2 lezioni brevi: 4 min');
   expect(screen.getByRole('link', { name: /Comincia/ }).getAttribute('href')).toBe('/studia/3/lab.3');
 });
+
+test('un esercizio fallito oggi resta aperto, ma «Continua» porta alla prima voce non ancora provata', async () => {
+  const failed: PlanItem = { ...ITEMS[4]!, tried: true, reason: 'oggi non è ancora passato, riprovalo' };
+  serve(plan({ items: [failed, ITEMS[5]!] }));
+  const { container } = render(<TodayPlan />);
+  expect((await screen.findByRole('link', { name: /Continua/ })).getAttribute('href')).toBe('/numerici/banker');
+  expect(container.textContent).toContain('oggi non è ancora passato, riprovalo');
+  cleanup();
+  serve(plan({ items: [failed, { ...ITEMS[5]!, done: true }] }));
+  render(<TodayPlan />);
+  expect((await screen.findByRole('link', { name: /Continua/ })).getAttribute('href')).toBe('/c/f06');
+});
+
+test('argomenti con lo stesso link da rileggere: nessuna chiave doppia', async () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const reread = [{ label: 'Lamport', link: '/studia/9/9.2?passo=leggi' }, { label: 'Peterson', link: '/studia/9/9.2?passo=leggi' }];
+  const calls = serve(plan({ items: [], daysLeft: 1, reread }), plan({ items: [], daysLeft: 1, reread: [...reread].reverse() }));
+  const { container } = render(<TodayPlan />);
+  await screen.findByText('Lamport');
+  fireEvent.submit(screen.getByRole('button', { name: 'Salva' }).closest('form')!);
+  await waitFor(() => expect([...container.querySelectorAll('.plan-reread a')].map((a) => a.textContent)).toEqual(['Peterson', 'Lamport']));
+  expect(calls.length).toBeGreaterThan(1);
+  error.mockRestore();
+});

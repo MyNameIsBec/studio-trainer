@@ -13,7 +13,7 @@ const STALE_DAYS_OPTIONAL = 6;
 const NUMERIC_EVERY = 5;
 const NUMERIC_FROM_BUDGET = 60;
 /** I numerici, dal più legato a un argomento d'esame. */
-const NUMERIC: readonly { module: string; chapter: number; title: string }[] = [
+export const NUMERIC: readonly { module: string; chapter: number; title: string }[] = [
   { module: 'scheduling', chapter: 13, title: 'Scheduling della CPU' },
   { module: 'banker', chapter: 10, title: 'Algoritmo del banchiere' },
   { module: 'placement', chapter: 5, title: 'Strategie di posizionamento' },

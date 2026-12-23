@@ -23,8 +23,8 @@ export const MIN_MINUTES_PER_DAY = 15;
 export const MAX_MINUTES_PER_DAY = 480;
 export const DEFAULT_SETTINGS: Readonly<StudySettings> = { examDate: null, mode: 'finale', minutesPerDay: 90 };
 
-/** `done`: voce dell'elenco di oggi già fatta. */
-export type PlanItem = { done?: boolean } & (
+/** `done`: voce dell'elenco di oggi già fatta. `tried`: provata oggi e non ancora superata. */
+export type PlanItem = { done?: boolean; tried?: boolean } & (
   /**
    * Un quiz: di un capitolo, o di un insieme extra se c'è `set`. `review`: domande dovute, altrimenti mai viste.
    * `ids` sono le domande che il link serve: fatte tutte, la voce è fatta.

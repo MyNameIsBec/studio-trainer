@@ -108,7 +108,7 @@ function Reread({ links }: { links: StudyPlan['reread'] }) {
   return (
     <>
       <p>Se hai tempo, rileggi gli argomenti d’esame:</p>
-      <ul class="plan-reread">{links.map((r) => <li key={r.link}><a href={r.link}>{r.label}</a></li>)}</ul>
+      <ul class="plan-reread">{links.map((r) => <li key={r.label}><a href={r.link}>{r.label}</a></li>)}</ul>
     </>
   );
 }
@@ -116,6 +116,8 @@ function Reread({ links }: { links: StudyPlan['reread'] }) {
 function Today({ plan }: { plan: StudyPlan }) {
   const { items, doneMinutes, settings, reread } = plan;
   const todo = items.filter((i) => !i.done);
+  // Ciò che oggi non è passato resta aperto, ma prima si va avanti con il resto.
+  const next = todo.find((i) => !i.tried) ?? todo[0];
   const total = todo.reduce((n, i) => n + i.minutes, 0);
   if (todo.length === 0) {
     return (
@@ -131,7 +133,7 @@ function Today({ plan }: { plan: StudyPlan }) {
       <p class="hint">
         Da fare: circa {total} minuti{doneMinutes > 0 && `, dopo i ${doneMinutes} già fatti`} (ne hai previsti {settings.minutesPerDay} al giorno).
       </p>
-      <p><a class="primary" href={linkOf(todo[0]!).href}>{todo.length < items.length ? 'Continua da dove sei' : 'Comincia dalla prima voce'}</a></p>
+      <p><a class="primary" href={linkOf(next!).href}>{todo.length < items.length || todo.some((i) => i.tried) ? 'Continua da dove sei' : 'Comincia dalla prima voce'}</a></p>
       <Items items={items} />
     </>
   );
