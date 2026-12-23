@@ -117,6 +117,19 @@ test('avvisi: la simulazione che non si può comporre e le note che non si leggo
   expect(notices.join(' ')).toContain('Cartella delle note non trovata');
 });
 
+test('«Ripassa» serve proprio le domande contate: non quelle sbagliate oggi', async () => {
+  const [today, ...old] = bank.byChapter(4).slice(0, 8);
+  for (const q of old) store.setBox(q.id, { box: 2, lastReview: '2020-01-01T00:00:00.000Z' });
+  store.setBox(today!.id, { box: 1, lastReview: new Date().toISOString() });
+  const item = (await get()).items.find((i) => i.type === 'theory' && i.review)!;
+  if (item.type !== 'theory') throw new Error('manca il ripasso');
+  expect(item.count).toBe(old.length);
+  const url = `/api/theory/quiz?chapter=4&ripasso=1&size=${item.count}`;
+  const served: string[] = (await app.inject({ method: 'GET', url })).json().map((q: { id: string }) => q.id);
+  expect(served).toEqual(item.ids);
+  expect(served).not.toContain(today!.id);
+});
+
 test('le domande di coda dei monitor non fanno parte del piano', async () => {
   const plan = await get();
   const all = bank.chapters().reduce((n, c) => n + bank.byChapter(c.chapter).length, 0)

@@ -138,13 +138,21 @@ function simulate(opts: { minutes: number; mode?: ExamMode; monitors?: boolean; 
       if (i < 0) break;
       tried.add(i);
       perform(now.items[i]!, day);
+      const shown = now.items;
       now = load();
+      // Ciò che lo studente vede: stesse voci, stesso ordine; un quiz può solo restare con meno domande.
+      expect(now.items.map(identity), `${dayLabel(day)}: le voci mostrate sono cambiate`).toEqual(shown.map(identity));
+      // Fatta, torna a mostrare il totale che aveva.
+      now.items.forEach((x, j) => { if (!x.done) expect(x.minutes, `${dayLabel(day)}: ${identity(x)}`).toBeLessThanOrEqual(shown[j]!.minutes); });
       expect(saved!.items, `${dayLabel(day)}: l’elenco è cambiato`).toEqual(list);
     }
     run.days.push({ day, plan: { ...now, items: list }, end: now });
   }
   return run;
 }
+
+/** La voce senza ciò che il lavoro fatto può cambiare. */
+const identity = ({ done: _, minutes: _m, ...i }: PlanItem): string => JSON.stringify({ ...i, ...('count' in i && { count: undefined }) });
 
 const areaOf = (item: PlanItem): string | null => (item.type === 'code' ? (item.kind === 'program' ? 'c' : item.kind)
   : item.type === 'theory' || item.type === 'lesson' ? 'theory' : null);
