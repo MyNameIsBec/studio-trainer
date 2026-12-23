@@ -6,6 +6,9 @@ import { CodeEditor } from '../src/components/CodeEditor.tsx';
 
 afterEach(cleanup);
 
+// jsdom non impagina: Range non ha getClientRects, che CodeMirror usa per misurare le righe.
+Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList;
+
 test('un tasto premuto tra il render e gli effetti non viene cancellato', async () => {
   let changes = 0;
   function Host() {

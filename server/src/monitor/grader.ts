@@ -4,7 +4,7 @@ import type { CheckResult, GradeReport } from '@so/shared';
 import type { Executor } from '../runner/executor.ts';
 import { COMPILE_TIMEOUT_MS, JAVA_TIMEOUT_MS, MAX_OUTPUT_BYTES } from '../runner/limits.ts';
 import { truncateUtf8, type RunResult } from '../runner/process.ts';
-import { JAVA_BIN } from '../runner/sandbox.ts';
+import { JAVA_BIN, neverStarted } from '../runner/sandbox.ts';
 import { withWorkDir } from '../runner/workdir.ts';
 import { newHarnessKey, readHarnessResult, type HarnessResult } from './harness-result.ts';
 
@@ -69,7 +69,7 @@ const classFiles = async (d: string): Promise<string[]> => (await readdir(d)).fi
  * Un errore nella libreria è un errore interno (eccezione), non dello studente.
  */
 export async function compileMonitor(build: string, ex: MonitorExercise, exDir: string, source: string, deps: MonitorRunDeps):
-  Promise<{ ok: true } | { ok: false; output: string }> {
+  Promise<{ ok: true } | { ok: false; output: string; infrastructure?: boolean }> {
   const javac = join(deps.javaBin, 'javac');
   const libSrc = deps.libDir ?? MONITOR_LIB_DIR;
   const [trusted, skel, lib, work] = ['src', 'skel', 'lib', 'work'].map((d) => join(build, d)) as [string, string, string, string];
@@ -93,7 +93,9 @@ export async function compileMonitor(build: string, ex: MonitorExercise, exDir: 
     { root: build, cwd: work, profile: 'java', timeoutMs: COMPILE_TIMEOUT_MS });
   const output = [r.stdout, r.stderr].filter((s) => s.trim() !== '').join('\n');
   if (r.status === 'timeout') return { ok: false, output: `${output}\nCompilazione interrotta: oltre ${COMPILE_TIMEOUT_MS / 1000} s`.trim() };
-  if (r.status !== 'ok' || r.exitCode !== 0) return { ok: false, output: output || 'Compilazione fallita' };
+  if (r.status !== 'ok' || r.exitCode !== 0) {
+    return { ok: false, output: output || 'Compilazione fallita', ...(neverStarted(r) && { infrastructure: true }) };
+  }
   return { ok: true };
 }
 
@@ -204,7 +206,10 @@ export function harnessToReport(ex: MonitorExercise, h: HarnessResult | null, ru
         `Il harness non ha prodotto un risultato valido (JVM terminata in modo anomalo, risultato mancante o alterato; codice d'uscita ${run.exitCode ?? run.signal ?? '?'}).`,
         ...(run.stderr.trim() ? [`stderr:\n${tail(run.stderr.trim(), STDERR_SHOWN)}`] : []),
       ].join('\n');
-    return { ...base, outcome: 'error', warnings: outputWarnings, checks: [check(RESULT_CHECK, false, msg)] };
+    return {
+      ...base, outcome: 'error', ...(run.status === 'spawn-error' && { infrastructure: true }),
+      warnings: outputWarnings, checks: [check(RESULT_CHECK, false, msg)],
+    };
   }
 
   let windowGiven = false;
@@ -252,7 +257,7 @@ export async function gradeMonitor(ex: MonitorExercise, exDir: string, source: s
   const javaBin = deps.javaBin === undefined ? JAVA_BIN : deps.javaBin;
   if (javaBin === null) {
     return done({
-      outcome: 'error', warnings: [],
+      outcome: 'error', infrastructure: true, warnings: [],
       checks: [check('java disponibile', false, 'Java non disponibile: serve un JDK con java e javac nella stessa cartella, raggiungibile dal PATH del server')],
     });
   }
@@ -262,7 +267,7 @@ export async function gradeMonitor(ex: MonitorExercise, exDir: string, source: s
     if (!comp.ok) {
       // javac suggerirebbe di rinominare il file, che lo studente non può fare
       const hint = /should be declared in a file named/.test(comp.output) ? `; nel file ${ex.className}.java l'unica classe public deve essere ${ex.className}` : '';
-      return done({ outcome: 'error', compileOutput: comp.output, warnings: [], checks: [check('compilazione', false, `Errore di compilazione${hint}`)] });
+      return done({ outcome: 'error', ...(comp.infrastructure && { infrastructure: true }), compileOutput: comp.output, warnings: [], checks: [check('compilazione', false, `Errore di compilazione${hint}`)] });
     }
     const { h, run } = await runHarness(build, ex, deps.seed, runDeps);
     const { exerciseId: _id, kind: _kind, notices: _n, durationMs: _d, ...rest } = harnessToReport(ex, h, run);

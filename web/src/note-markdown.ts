@@ -52,7 +52,10 @@ export function wikilinkHref(target: string, label: string): string {
 export const isSafeHref = (href: string): boolean => /^(https?:|obsidian:|mailto:|\/|#)/i.test(href);
 
 /** Parole in grassetto solo per enfasi: coprirle toglierebbe senso alla frase senza far ricordare nulla. */
-const EMPHASIS = new Set(['non', 'e', 'o', 'solo', 'tutti', 'tutte', 'prima', 'dopo', 'quando', 'dove', 'quale', 'quali', 'sua', 'altro', 'altri', 'più', 'una', 'uno', 'un', 'se']);
+const EMPHASIS = new Set(['non', 'e', 'o', 'solo', 'tutti', 'tutte', 'prima', 'dopo', 'quando', 'dove', 'quale', 'quali', 'sua', 'altro', 'altri', 'più', 'una', 'uno', 'un', 'se', 'fuori', 'dentro', 'sempre', 'mai', 'raramente', 'funziona', 'limite']);
+
+/** Valori, non termini: numeri, intervalli e letterali del codice. */
+const LITERAL = /^(?:-?\d+(?:\s*(?:e|o|-|–)\s*\d+)?|true|false|null|void)$/i;
 
 /** Oltre questa lunghezza il grassetto è una frase intera: coperta, non resterebbe nulla da cui ricordarla. */
 const MAX_TERM = 60;
@@ -62,16 +65,35 @@ const contains = (tokens: NoteToken[], types: string[]): boolean =>
 
 function isKeyTerm(strong: Tokens.Strong): boolean {
   const text = strong.text.trim();
-  // "(a)", "(b)"… numerano una figura.
-  return text.length <= MAX_TERM && !/^\(\w\)$/.test(text) && !text.endsWith(':') && !EMPHASIS.has(text.toLowerCase()) && !contains(strong.tokens, ['codespan', 'formula']);
+  // Una o due lettere non si indovinano, a meno che siano una sigla ("PC", "V").
+  if (text.length <= 2 && !/^\p{Lu}+$/u.test(text)) return false;
+  // "(a)", "(b)"… numerano una figura; chi finisce con un segno è un titoletto ("Dimensione del quanto.").
+  return text.length <= MAX_TERM && !/^\(\w\)$/.test(text) && !/[.:?!]$/.test(text) && !LITERAL.test(text) && !EMPHASIS.has(text.toLowerCase()) && !contains(strong.tokens, ['codespan', 'formula']);
 }
 
 /** Fine di una frase: punto seguito da una maiuscola, non quello di "es." o di "3.5". */
 const SENTENCE_END = /(?<!\b(?:es|ecc|cfr|v|pag|cap))[.!?][)»"”]*\s+(?=[(«"“]*\p{Lu})/gu;
-/** Dopo un'etichetta: "**Zombie**: …", "**Attesa** (wait): …", "**Orfano** - …", "**0** → …". */
-const AFTER_LABEL = /^\s*(?:\([^)]*\)\s*)?(?::|[-–—→](?=\s))/;
+/** Dopo un'etichetta, ovunque: "**Zombie**: …", "**Attesa** (wait): …"; in testa a una voce anche "**0** → …" e "**Orfano** - …". */
+const LABEL = /^\s*(?:\([^)]*\)\s*)?:/;
+const ITEM_LABEL = /^\s*(?:\([^)]*\)\s*)?[-–—→](?=\s)/;
+/** "l'**attesa attiva**: …", "in **deadlock**: …": retto da un articolo o da una preposizione è un termine, non un'etichetta. */
+const GOVERNED = /(?:(?<!\p{L})(?:il|lo|la|un|uno|una|in|di)\s+|(?<!\p{L})(?:l|un)['’])$/iu;
 
-/** I termini di un paragrafo o di una voce: al più uno per frase, il primo; con più buchi la frase perde senso. */
+/** "… è detto", "si dice che è in una", "si definiscono": subito dopo c'è il nome della cosa ("detto anche" dà solo un sinonimo). */
+const NAMED = /(?:\bdett[oaie](?! anche)|\bchiamat[oaie]|\bsi (?:dic(?:e|ono)|chiama(?:no)?|definisc(?:e|ono)|parla))\b[^,;:]{0,30}$/iu;
+/** ", il **quanto**." o ": **deadlock** (…)": il nome chiude la frase che lo descrive. */
+const APPOSITION = /(?::\s+|,\s+(?:cioè )?(?:il |lo |la |l['’]|i |gli |le ))$/u;
+/** "**scheduler** è il componente che…": comincia la definizione. */
+const DEFINITION = /^\s*(?:\([^)]*\)\s*)?(?:è|sono) (?:un[oa]? |un['’]|il |lo |la |l['’]|i |gli |le )/u;
+
+/** Quanto un grassetto sembra il termine definito dalla frase: conta il segno più forte, a parità vince il primo. */
+function definedness(before: string, after: string): number {
+  if (NAMED.test(before)) return 3;
+  if (DEFINITION.test(after)) return 2;
+  return APPOSITION.test(before) && /^\s*(?:\([^)]*\)\s*)?(?:[.;]|$)/.test(after) ? 1 : 0;
+}
+
+/** I termini di un paragrafo o di una voce: al più uno per frase, quello che la frase definisce o il primo; con più buchi la frase perde senso. */
 function termsOfBlock(tokens: NoteToken[], inItem: boolean): NoteToken[] {
   let text = '';
   const bold: { token: NoteToken; start: number; end: number }[] = [];
@@ -86,15 +108,18 @@ function termsOfBlock(tokens: NoteToken[], inItem: boolean): NoteToken[] {
     }
   };
   read(tokens, true);
-  const ends = [...text.matchAll(SENTENCE_END)].map((m) => m.index);
-  const used = new Set<number>();
-  return bold.flatMap(({ token, start, end }) => {
-    const label = inItem && text.slice(0, start).trim() === '' && AFTER_LABEL.test(text.slice(end));
-    const sentence = ends.filter((e) => e < start).length;
-    if (label || used.has(sentence) || !isKeyTerm(token as Tokens.Strong)) return [];
-    used.add(sentence);
-    return [token];
-  });
+  const ends = [...text.matchAll(SENTENCE_END)].map((m) => m.index + 1);
+  const best = new Map<number, { token: NoteToken; score: number }>();
+  for (const { token, start, end } of bold) {
+    const after = text.slice(end);
+    const sentence = ends.filter((e) => e <= start).length;
+    const before = text.slice(sentence === 0 ? 0 : ends[sentence - 1], start);
+    const label = (LABEL.test(after) && !GOVERNED.test(before)) || (inItem && text.slice(0, start).trim() === '' && ITEM_LABEL.test(after));
+    if (label || !isKeyTerm(token as Tokens.Strong)) continue;
+    const score = definedness(before, after);
+    if (score > (best.get(sentence)?.score ?? -1)) best.set(sentence, { token, score });
+  }
+  return [...best.values()].map((b) => b.token);
 }
 
 /** I grassetti da coprire, in ordine: solo nel testo, mai in titoli, tabelle, link, codice e formule. */

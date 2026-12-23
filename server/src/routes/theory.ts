@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { obsidianLink, type TheoryAnswerResult, type TheoryChaptersView, type TheoryQuestionView } from '@so/shared';
 import type { ProgressStore } from '../store/db.ts';
 import { isCorrect, toQuestionView, type TheoryBank, type TheoryQuestion } from '../theory/bank.ts';
-import { nextState, selectQuiz } from '../theory/leitner.ts';
+import { dueQuestions, nextState, selectQuiz } from '../theory/leitner.ts';
 
 export interface TheoryRoutesDeps {
   bank: TheoryBank;
@@ -16,6 +16,8 @@ const QuizQuery = z
     set: z.string().min(1).optional(),
     monitor: z.string().min(1).optional(),
     size: z.coerce.number().int().min(1).max(100).default(10),
+    /** Solo le domande dovute (le stesse che il riepilogo conta). */
+    ripasso: z.literal('1').optional(),
   })
   .refine((q) => [q.chapter, q.set, q.monitor].filter((v) => v !== undefined).length === 1);
 const AnswerBody = z.object({ questionId: z.string(), selected: z.array(z.number().int().min(0)).min(1).max(4) });
@@ -38,7 +40,7 @@ export function registerTheoryRoutes(app: FastifyInstance, { bank, store }: Theo
   app.get('/api/theory/quiz', async (req, reply) => {
     const parsed = QuizQuery.safeParse(req.query);
     if (!parsed.success) return reply.code(400).send({ error: 'serve uno solo tra chapter, set e monitor (size 1–100)' });
-    const { chapter, set, monitor, size } = parsed.data;
+    const { chapter, set, monitor, size, ripasso } = parsed.data;
     // Domande di coda: tutte, nell'ordine del file.
     if (monitor !== undefined) return bank.byMonitor(monitor).map((q) => toQuestionView(q, q.chapter));
 
@@ -54,7 +56,8 @@ export function registerTheoryRoutes(app: FastifyInstance, { bank, store }: Theo
       from = chapter!;
     }
     const byId = new Map(questions.map((q) => [q.id, q]));
-    const ids = selectQuiz([...byId.keys()], store.allBoxes(), new Date().toISOString(), size);
+    const [boxes, now] = [store.allBoxes(), new Date().toISOString()];
+    const ids = ripasso ? dueQuestions([...byId.keys()], boxes, now).slice(0, size) : selectQuiz([...byId.keys()], boxes, now, size);
     return ids.map((id): TheoryQuestionView => toQuestionView(byId.get(id)!, from));
   });
 

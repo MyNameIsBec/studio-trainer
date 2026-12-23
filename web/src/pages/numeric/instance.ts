@@ -53,6 +53,21 @@ export const MODULES: Record<ModuleId, ModuleInfo> = {
 
 export const isModule = (x: string): x is ModuleId => Object.hasOwn(MODULES, x);
 
+/** Il banchiere si salva con il modello («single», «multi») e non con la variante dell'URL. */
+const BANKER_ALGOS: Record<string, string> = {
+  single: 'una risorsa', multi: 'più risorse',
+  'single-request': 'una risorsa, con una richiesta', 'multi-request': 'più risorse, con una richiesta',
+};
+
+/** Nome leggibile di un tentativo salvato come «modulo:variante»; un id sconosciuto resta com'è. */
+export function attemptTitle(exerciseId: string): string {
+  const [module = '', algo = ''] = exerciseId.split(':');
+  if (!isModule(module)) return exerciseId;
+  const { title, variants } = MODULES[module];
+  const name = module === 'banker' ? BANKER_ALGOS[algo] : variants[algo];
+  return name === undefined ? title : `${title}: ${name}`;
+}
+
 export function variantOf(module: ModuleId, i: AnyInstance): string {
   if (module === 'banker') return (i as BankerInstance).request ? 'request' : 'state';
   if (module === 'placement') return (i as PlacementInstance).strategy;

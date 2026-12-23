@@ -38,6 +38,8 @@ export interface GradeReport {
   /** Vero se `stdout` è stato troncato a 64 KB. */
   stdoutTruncated?: boolean;
   durationMs: number;
+  /** L'esito `error` dipende dal computer (sandbox, Java), non dallo studente: non è un tentativo. */
+  infrastructure?: boolean;
 }
 
 export interface ExerciseSummary {
@@ -119,6 +121,25 @@ export interface TheoryAnswerResult {
 export interface TheoryChaptersView {
   chapters: { chapter: number; title: string; count: number; correctPct: number | null }[];
   extraSets: { key: string; chapter: number; title: string; count: number; correctPct: number | null }[];
+}
+
+/** Riepilogo della dashboard (`GET /api/progress/summary`). */
+export interface ProgressSummary {
+  /** I 13 capitoli, su tutti i tentativi; `passRate` è `null` se non ce ne sono. */
+  byChapter: { chapter: number; title: string; attempts: number; passed: number; passRate: number | null }[];
+  byKind: { kind: ExerciseKind; attempts: number; passed: number }[];
+  /** `recovered`: l'ultimo tentativo è superato. */
+  mostFailed: { kind: CodeKind | 'numeric'; exerciseId: string; title: string; fails: number; attempts: number; recovered: boolean }[];
+  /**
+   * `link` è la pagina di studio nell'app, `noteLink` la nota in Obsidian, `due` le domande da ripassare,
+   * `recentAttempts` e `recentPassed` i conteggi dietro la percentuale di `reason`.
+   */
+  today: {
+    chapter: number; title: string; priority: number; reason: string; link: string; noteLink: string; due: number;
+    recentAttempts: number; recentPassed: number;
+  }[];
+  /** Domande da ripassare negli insiemi extra, che non contano nei capitoli. */
+  extraDue: { key: string; title: string; due: number }[];
 }
 
 /** Blocco di teoria della simulazione: THEORY_BLOCK_SIZE id di domande sullo stesso argomento. */

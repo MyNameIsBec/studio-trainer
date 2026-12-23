@@ -1,6 +1,7 @@
 import { LocationProvider, Route, Router } from 'preact-iso';
 import type { CodeKind } from '@so/shared';
 import { CodeExercisePage } from './pages/CodeExercisePage.tsx';
+import { DashboardPage, TodayBrief } from './pages/DashboardPage.tsx';
 import { ExerciseList } from './pages/ExerciseList.tsx';
 import { LessonPage } from './pages/LessonPage.tsx';
 import { StudyIndexPage } from './pages/StudyIndexPage.tsx';
@@ -30,6 +31,7 @@ function Home() {
       <h1>SO Trainer</h1>
       <p>Studia le note una tappa alla volta: domanda, testo, verifica, esercizio.</p>
       <p><a class="primary" href="/studia">Studia: vai al percorso</a></p>
+      <TodayBrief />
       <h2>Allenati</h2>
       <ul>
         <li><a href="/teoria">Quiz di teoria per capitolo</a></li>
@@ -68,6 +70,7 @@ export function App() {
           <Route path="/numerici/:modulo" component={(p: { modulo: string }) => isModule(p.modulo)
             ? <NumericPage key={p.modulo} module={p.modulo} />
             : <p>Modulo inesistente. <a href="/numerici">Torna agli esercizi numerici</a></p>} />
+          <Route path="/dashboard" component={() => <DashboardPage />} />
           <Route path="/studia" component={() => <StudyIndexPage />} />
           <Route path="/studia/:chapter" component={(p: { chapter: string }) => <StudyIndexPage key={p.chapter} chapter={p.chapter} />} />
           <Route
@@ -76,11 +79,11 @@ export function App() {
               <LessonPage chapter={p.chapter} sezione={p.sezione} passo={p.query.passo} />}
           />
           <Route path="/teoria" component={() => <TheoryPage />} />
-          <Route path="/teoria/capitolo/:chapter" component={(p: { chapter: string }) => <TheoryPage chapter={p.chapter} />} />
-          <Route path="/teoria/extra/:set" component={(p: { set: string }) => <TheoryPage set={p.set} />} />
+          <Route path="/teoria/capitolo/:chapter" component={(p: { chapter: string; query: Record<string, string> }) => <TheoryPage chapter={p.chapter} ripasso={p.query.ripasso === '1'} />} />
+          <Route path="/teoria/extra/:set" component={(p: { set: string; query: Record<string, string> }) => <TheoryPage set={p.set} ripasso={p.query.ripasso === '1'} />} />
           <Route path="/simulazione" component={() => <SimulationPage />} />
           <Route path="/simulazione/:id" component={(p: { id: string }) => <SimulationPage id={p.id} />} />
-          {SECTIONS.filter((s) => s.path !== '/studia' && s.path !== '/teoria' && s.path !== '/numerici' && s.path !== '/simulazione' && !CODE_ROUTES.some((r) => r.path === s.path)).map((s) => (
+          {SECTIONS.filter((s) => s.path !== '/studia' && s.path !== '/teoria' && s.path !== '/numerici' && s.path !== '/simulazione' && s.path !== '/dashboard' && !CODE_ROUTES.some((r) => r.path === s.path)).map((s) => (
             <Route key={s.path} path={s.path} component={() => <Placeholder label={s.label} />} />
           ))}
           <Route path="/" component={Home} />

@@ -5,10 +5,10 @@ import { QuestionCard } from '../components/QuestionCard.tsx';
 
 const QUIZ_SIZE = 10;
 
-/** `/teoria` (elenco), `/teoria/capitolo/:chapter`, `/teoria/extra/:set`. */
-export function TheoryPage({ chapter, set }: { chapter?: string; set?: string }) {
+/** `/teoria` (elenco), `/teoria/capitolo/:chapter`, `/teoria/extra/:set`; `?ripasso=1`: solo le domande da ripassare. */
+export function TheoryPage({ chapter, set, ripasso = false }: { chapter?: string; set?: string; ripasso?: boolean }) {
   if (chapter === undefined && set === undefined) return <ChapterList />;
-  return <Quiz key={`${chapter}|${set}`} chapter={chapter} set={set} />;
+  return <Quiz key={`${chapter}|${set}|${ripasso}`} chapter={chapter} set={set} ripasso={ripasso} />;
 }
 
 const stats = (count: number, pct: number | null): string =>
@@ -57,7 +57,7 @@ function ChapterList() {
   );
 }
 
-function Quiz({ chapter, set }: { chapter?: string; set?: string }) {
+function Quiz({ chapter, set, ripasso }: { chapter?: string; set?: string; ripasso: boolean }) {
   const [round, setRound] = useState(0);
   const [questions, setQuestions] = useState<TheoryQuestionView[] | null>(null);
   const [index, setIndex] = useState(0);
@@ -71,7 +71,10 @@ function Quiz({ chapter, set }: { chapter?: string; set?: string }) {
   useEffect(() => {
     let cancelled = false;
     setQuestions(null); setIndex(0); setAnswered(false); setScore(0); setError(null);
-    api.theoryQuiz(set === undefined ? { chapter: chapter!, size: QUIZ_SIZE } : { set, size: QUIZ_SIZE }).then(
+    const params: Record<string, string | number> = set === undefined ? { chapter: chapter! } : { set };
+    params.size = QUIZ_SIZE;
+    if (ripasso) params.ripasso = 1;
+    api.theoryQuiz(params).then(
       (q) => { if (!cancelled) setQuestions(q); },
       (e: Error) => { if (!cancelled) setError(e.message); },
     );
@@ -91,6 +94,10 @@ function Quiz({ chapter, set }: { chapter?: string; set?: string }) {
   const back = <p><a href="/teoria">Torna ai capitoli</a></p>;
   if (error) return <div><p class="error">Impossibile caricare il quiz: {error}</p>{back}</div>;
   if (!questions) return <p>Caricamento…</p>;
+  if (questions.length === 0 && ripasso) {
+    const ordinary = set === undefined ? `/teoria/capitolo/${chapter}` : `/teoria/extra/${encodeURIComponent(set)}`;
+    return <div><p>Nessuna domanda da ripassare adesso.</p><p><a href={ordinary}>Fai il quiz normale</a></p>{back}</div>;
+  }
   if (questions.length === 0) return <div><p>Nessuna domanda disponibile.</p>{back}</div>;
 
   const question = questions[index];
@@ -107,7 +114,7 @@ function Quiz({ chapter, set }: { chapter?: string; set?: string }) {
   return (
     <article class="quiz" ref={card}>
       {back}
-      <p class="progress">Domanda {index + 1} di {questions.length}</p>
+      <p class="progress">{ripasso && 'Ripasso · '}Domanda {index + 1} di {questions.length}</p>
       <QuestionCard
         key={`${round}-${index}`} question={question} mode="practice"
         onAnswered={(r) => { setAnswered(true); if (r.correct) setScore((s) => s + 1); }}

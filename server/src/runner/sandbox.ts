@@ -71,6 +71,14 @@ export function wrapCommand(
   return { cmd: argv[0]!, args: argv.slice(1) };
 }
 
+/** Un comando mancante non dà `spawn-error`: lo segnala, con il proprio nome, lo strato che doveva avviarlo. */
+const WRAPPER_FAILURE = /^(bwrap|prlimit|env|systemd-run): |^Failed to (start transient|connect to (the )?bus)/m;
+
+/** Vero se il comando non è partito. Affidabile solo dove non gira codice dello studente (compilazione). */
+export function neverStarted(r: { status: string; exitCode: number | null; stderr: string }): boolean {
+  return r.status === 'spawn-error' || (r.exitCode !== 0 && WRAPPER_FAILURE.test(r.stderr));
+}
+
 const BASE_PATH = '/usr/local/bin:/usr/bin:/bin';
 
 const isExecutable = (p: string): boolean => {

@@ -1,7 +1,7 @@
 /** Report di una simulazione: punteggi per capitolo e per tipo, capitoli da ripassare. */
 import {
   CHAPTERS, chapterTitle, obsidianLink, scheduling as schedulingModule,
-  type CodeKind, type ExerciseKind, type FieldResult, type SimulationReport, type SimulationSpec, type TheoryAnswerResult,
+  type CodeKind, type ExerciseKind, type FieldResult, type GradeReport, type SimulationReport, type SimulationSpec, type TheoryAnswerResult,
 } from '@so/shared';
 
 const LATE_TOLERANCE_MS = 30_000;
@@ -17,9 +17,9 @@ export function buildReport(
   submittedAt: string,
   scheduling?: FieldResult[],
 ): SimulationReport {
-  // Un punto per ogni esercizio e per ogni domanda.
+  // Un punto per ogni esercizio e per ogni domanda; ciò che il computer non ha potuto correggere non conta.
   const points: { kind: ExerciseKind; chapter: number; passed: boolean }[] = [
-    ...[code.script, ...code.programs, code.monitor].filter((r) => r !== null)
+    ...[code.script, ...code.programs, code.monitor].filter((r): r is GradeReport => r !== null && !r.infrastructure)
       .map((r) => ({ kind: r.kind, chapter: chapterOf(r.kind, r.exerciseId), passed: r.outcome === 'pass' })),
     ...theory.map((t) => ({ kind: 'theory' as const, chapter: theoryChapter(t.questionId), passed: t.correct })),
     ...(scheduling ? [{ kind: 'numeric' as const, chapter: schedulingModule.chapter, passed: scheduling.every((f) => f.ok) }] : []),
