@@ -2,3 +2,5 @@ export * from './api.ts';
 export * from './chapters.ts';
 export * from './program.ts';
 export * from './rng.ts';
+export * from './numeric/types.ts';
+export * from './numeric/scheduling.ts';
