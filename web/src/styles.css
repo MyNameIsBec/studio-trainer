@@ -231,6 +231,31 @@ body:has(.simulation > div:not([hidden]) .exam-bar) header nav { display: none; 
 }
 .editor-hint { font-size: 0.85rem; margin: -0.5rem 0 0.75rem; }
 
+/* piano di studio */
+.plan { border: 1px solid var(--border); border-radius: 4px; padding: 0 1rem 0.75rem; max-width: 52rem; }
+.countdown { font-size: 1.3rem; font-weight: 700; margin: 0.25rem 0; }
+.plan-done { font-weight: 600; }
+.plan-items { padding-left: 1.6rem; }
+.plan-items li { padding: 0.3rem 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.plan-items .minutes { margin-left: 0.75rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plan-items .why { display: block; color: var(--muted); }
+.plan-items li.done { color: var(--muted); }
+.plan-items li.done > a { color: var(--muted); text-decoration: line-through; }
+.plan-lessons ol { padding-left: 1.2rem; }
+.plan-lessons li:last-child { border-bottom: 0; }
+.plan-notice { border-left: 3px solid var(--accent); padding-left: 0.6rem; }
+.plan-reread { columns: 2 16rem; }
+.plan-readiness { list-style: none; padding: 0; }
+.plan-readiness li { display: grid; grid-template-columns: 7rem minmax(4rem, 16rem) auto; align-items: center; gap: 0.75rem; }
+.plan-readiness progress { width: 100%; accent-color: var(--accent); }
+.plan-readiness .hint { grid-column: 2 / -1; margin: 0; }
+.plan details summary { cursor: pointer; }
+.plan-settings { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; margin-top: 0.5rem; }
+.plan-settings label { display: flex; flex-direction: column; font-size: 0.9rem; }
+.plan-settings :is(input, select) { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.25rem 0.4rem; }
+.plan-settings input[type='number'] { width: 6rem; }
+.plan-settings .error { flex-basis: 100%; margin: 0; }
+
 /* suggerimenti e promemoria */
 .editor-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .editor-tools button[aria-expanded='true'], .sheet-tabs button[aria-pressed='true'] { border-color: var(--accent); font-weight: 600; }

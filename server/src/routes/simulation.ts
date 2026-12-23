@@ -51,22 +51,26 @@ const NOT_FOUND = { error: 'simulazione non trovata' };
 const codeReports = (code: SimulationReport['code']): GradeReport[] =>
   [code.script, ...code.programs, code.monitor].filter((r) => r !== null);
 
+/** Gli esercizi e le domande con cui si compone una prova. */
+export function simulationPool(modules: CodeExerciseModule[], bank: TheoryBank): SimulationPool {
+  const list = (kind: CodeKind) => modules.find((m) => m.kind === kind)?.list() ?? [];
+  const monitors = list('monitor');
+  return {
+    scripts: list('script'),
+    programs: list('program'),
+    monitors,
+    // Nei blocchi solo scelta multipla: i vero/falso restano nei quiz per capitolo.
+    theory: [...EXAM_TOPICS.flatMap((t) => bank.byTopic(t.id).filter((q) => q.type === 'mcq')), ...monitors.flatMap((m) => bank.byMonitor(m.id))],
+  };
+}
+
 export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, store }: SimulationRoutesDeps): void {
   const moduleOf = (kind: CodeKind) => modules.find((m) => m.kind === kind);
   const viewOf = (kind: CodeKind, id: string) => moduleOf(kind)?.view(id) ?? null;
   /** Consegne in correzione, per id. */
   const grading = new Map<string, Promise<unknown>>();
 
-  const pool = (): SimulationPool => {
-    const monitors = moduleOf('monitor')?.list() ?? [];
-    return {
-      scripts: moduleOf('script')?.list() ?? [],
-      programs: moduleOf('program')?.list() ?? [],
-      monitors,
-      // Nei blocchi solo scelta multipla: i vero/falso restano nei quiz per capitolo.
-      theory: [...EXAM_TOPICS.flatMap((t) => bank.byTopic(t.id).filter((q) => q.type === 'mcq')), ...monitors.flatMap((m) => bank.byMonitor(m.id))],
-    };
-  };
+  const pool = (): SimulationPool => simulationPool(modules, bank);
 
   /** Toglie dalla prova ciò che nel frattempo non c'è più nei contenuti: il resto si deve poter consegnare. */
   const available = (spec: SimulationSpec): SimulationSpec => {

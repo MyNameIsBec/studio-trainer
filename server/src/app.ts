@@ -3,6 +3,7 @@ import path from 'node:path';
 import Fastify, { type FastifyInstance } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import type { Config } from './config.ts';
+import { registerPlanRoutes } from './routes/plan.ts';
 import { registerPromemoriaRoutes } from './routes/promemoria.ts';
 import { registerProgressRoutes } from './routes/progress.ts';
 import { registerStudyRoutes } from './routes/study.ts';
@@ -39,6 +40,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   if (deps.bank) registerTheoryRoutes(app, { bank: deps.bank, store });
   if (lessons) registerStudyRoutes(app, lessons);
   if (deps.bank) registerSimulationRoutes(app, { modules: modules, bank: deps.bank, store });
+
+  if (deps.bank) registerPlanRoutes(app, { modules, bank: deps.bank, store, lessons });
 
   const indexHtml = path.join(config.webDist, 'index.html');
   if (fs.existsSync(indexHtml)) {

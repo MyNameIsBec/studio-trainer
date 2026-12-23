@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/preact';
+import { cleanup, render, screen, waitFor } from '@testing-library/preact';
 import { expect, test, vi } from 'vitest';
 import { App } from '../src/App.tsx';
 
@@ -6,6 +6,8 @@ test('nav con le sezioni', () => {
   render(<App />);
   for (const l of ['Teoria', 'Script', 'C / Thread', 'Monitor', 'Simulazione', 'Numerici', 'Dashboard'])
     expect(screen.getByRole('link', { name: l })).toBeTruthy();
+  // La home carica il piano: non deve restare montata nel test dopo.
+  cleanup();
 });
 
 test('rotte della teoria: elenco, capitolo, insieme extra', async () => {

@@ -124,7 +124,7 @@ test('route: conta le domande dovute del quiz del capitolo, non quelle mai viste
     byChapter: (n: number) => (n === 5 ? [{ id: 'due' }, { id: 'non-due' }, { id: 'mai' }] : []), extraSets: () => [],
   } as unknown as ProgressRoutesDeps['bank'];
   const s = await summaryWith({ bank }, (store) => {
-    store.setBox('due', { box: 1, lastReview: new Date().toISOString() });
+    store.setBox('due', { box: 1, lastReview: '2026-01-01T10:00:00.000Z' });
     store.setBox('non-due', { box: 5, lastReview: new Date().toISOString() });
     store.setBox('coda-monitor', { box: 1, lastReview: new Date().toISOString() });
   });
@@ -254,8 +254,9 @@ test('ripasso, sulla route vera: serve proprio le domande contate, scatola 1 poi
   expect((await get('/api/progress/summary')).today.find((t: { chapter: number }) => t.chapter === 4).due).toBe(12);
   const all = await served('chapter=4&size=100&ripasso=1');
   expect([...all].sort()).toEqual(due.map((d) => d[0]).sort());
-  expect(all.slice(0, 4)).toEqual([ids.at(-5), ids.at(-4), ids.at(-3), ids.at(-1)]);
-  expect(all.at(-1)).toBe(ids.at(-2));
+  // prima gli argomenti d’esame, poi scatola e anzianità
+  const topical = new Map(content.byChapter(4).map((q) => [q.id, q.topic !== undefined]));
+  expect(all).toEqual([...due].sort((a, b) => Number(topical.get(b[0])) - Number(topical.get(a[0])) || a[1] - b[1] || b[2] - a[2]).map((d) => d[0]));
   expect(await served('chapter=4&size=10&ripasso=1')).toEqual(all.slice(0, 10));
   // il quiz ordinario non cambia: le mai viste prima delle dovute in scatola 2
   expect((await served('chapter=4&size=10')).slice(2)).toEqual(ids.slice(1, 9));
@@ -268,7 +269,7 @@ test('l’insieme extra: le dovute hanno la loro voce e non cambiano la priorit�
   const store = openStore(':memory:');
   const app = buildApp({ config: loadConfig({ SO_DATA_DIR: os.tmpdir(), SO_VAULT_DIR: '/nessun/vault' }), store, bank: content });
   const [x, y] = content.byExtra('extra');
-  for (const q of [x!, y!]) store.setBox(q.id, { box: 1, lastReview: new Date().toISOString() });
+  for (const q of [x!, y!]) store.setBox(q.id, { box: 1, lastReview: '2026-01-01T10:00:00.000Z' });
   const s: ProgressSummary = (await app.inject('/api/progress/summary')).json();
   expect(s.extraDue).toEqual([{ key: 'extra', title: content.extraSets()[0]!.title, due: 2 }]);
   expect(chapterPriorities([], new Map(s.today.map((t) => [t.chapter, t.due]))).every((c) => c.priority === 0.5)).toBe(true);
@@ -291,7 +292,8 @@ test('le risposte all’insieme extra non muovono il capitolo 8, ma il dovuto si
   expect(chapterPriorities(store.listAttempts(), new Map())[7]).toMatchObject({ chapter: 8, attempts: 0, priority: 0.5 });
   expect(s.today.map((t) => t.chapter)).toEqual([1, 2, 3]);
   expect(s.byKind.find((k) => k.kind === 'theory')).toMatchObject({ attempts: 3, passed: 0 });
-  expect(s.extraDue).toMatchObject([{ key: 'extra', due: 3 }]);
+  // le sbagliate di oggi tornano da domani
+  expect(s.extraDue).toEqual([]);
   await app.close();
   store.close();
 });

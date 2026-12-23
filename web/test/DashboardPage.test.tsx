@@ -15,12 +15,12 @@ const todayItem = (chapter: number, extra: Partial<ProgressSummary['today'][numb
   chapter, title: `Capitolo ${chapter}`, priority: 0.5, reason: 'Mai esercitato', link: `/studia/${chapter}`,
   noteLink: `obsidian://open?vault=AppuntiObsidian&file=n${chapter}`, due: 0, recentAttempts: 0, recentPassed: 0, ...extra,
 });
-const summary = (p: { rows?: Record<number, [number, number]>; today?: ProgressSummary['today']; mostFailed?: ProgressSummary['mostFailed']; extraDue?: ProgressSummary['extraDue'] } = {}): ProgressSummary => {
+const summary = (p: { rows?: Record<number, [number, number]>; today?: ProgressSummary['today']; mostFailed?: ProgressSummary['mostFailed']; extraDue?: ProgressSummary['extraDue']; due?: Record<number, number> } = {}): ProgressSummary => {
   const rows = p.rows ?? {};
   return {
     byChapter: Array.from({ length: 13 }, (_, i) => {
       const [passed, attempts] = rows[i + 1] ?? [0, 0];
-      return { chapter: i + 1, title: `Titolo ${i + 1}`, attempts, passed, passRate: attempts ? passed / attempts : null };
+      return { chapter: i + 1, title: `Titolo ${i + 1}`, attempts, passed, passRate: attempts ? passed / attempts : null, due: p.due?.[i + 1] ?? 0 };
     }),
     byKind: KINDS.map((kind) => ({ kind, attempts: kind === 'theory' ? Object.values(rows).reduce((n, [, a]) => n + a, 0) : 0, passed: 0 })),
     mostFailed: p.mostFailed ?? [],
@@ -28,8 +28,10 @@ const summary = (p: { rows?: Record<number, [number, number]>; today?: ProgressS
     extraDue: p.extraDue ?? [],
   };
 };
+// Sulla home c'è il piano di studio: qui non risponde, e resta «Cosa ripassare oggi».
 const serve = (body: ProgressSummary) =>
-  vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify(body)))));
+  vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve(
+    url === '/api/plan' ? new Response('', { status: 404 }) : new Response(JSON.stringify(body)))));
 const hrefs = (c: Element) => [...c.querySelectorAll('a')].map((a) => a.getAttribute('href'));
 
 test('DashboardPage mostra percentuali e link "cosa ripassare oggi"', async () => {
@@ -50,6 +52,14 @@ test('DashboardPage mostra percentuali e link "cosa ripassare oggi"', async () =
   // i capitoli senza tentativi lo dicono a parole
   expect(screen.getAllByText('non ancora provato')).toHaveLength(11);
   expect(container.textContent).not.toMatch(/(?<!\d)0%/);
+});
+
+test('per capitolo: «Ripassa» solo dove ci sono domande scadute', async () => {
+  serve(summary({ rows: { 2: [1, 2], 3: [2, 2] }, due: { 2: 4 } }));
+  render(<DashboardPage />);
+  const link = await screen.findByRole('link', { name: 'Ripassa le domande del capitolo 2' });
+  expect(link.getAttribute('href')).toBe('/teoria/capitolo/2?ripasso=1');
+  expect(screen.getAllByRole('link', { name: /Ripassa/ })).toHaveLength(1);
 });
 
 test('più sbagliati: titoli italiani e link all’esercizio', async () => {
