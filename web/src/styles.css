@@ -257,5 +257,6 @@ body:has(.simulation > div:not([hidden]) .exam-bar) header nav { display: none; 
 .simulation-start :is(section.past-exams, section.history) { border: 0; padding: 0; margin-top: 1.5rem; }
 .history ul { padding-left: 1.2rem; }
 .history li a + a, .history li .stats + a { margin-left: 0.75rem; }
+.history .stats { white-space: nowrap; }
 .left-to-do li { margin-bottom: 0.5rem; }
 .left-to-do .actions { margin: 0.25rem 0; }

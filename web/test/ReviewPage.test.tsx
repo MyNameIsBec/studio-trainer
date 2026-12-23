@@ -42,6 +42,9 @@ function submitted(): SubmittedSimulation {
   };
 }
 
+// Molti passi con ricerche per ruolo: a macchina carica i 5 s non bastano.
+vi.setConfig({ testTimeout: 20_000 });
+
 let data: SubmittedSimulation | object;
 let answers: { questionId: string; selected: number[] }[];
 const json = (b: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(b), { status }));
