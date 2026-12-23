@@ -4,6 +4,8 @@ import { CodeExercisePage } from './pages/CodeExercisePage.tsx';
 import { ExerciseList } from './pages/ExerciseList.tsx';
 import { LessonPage } from './pages/LessonPage.tsx';
 import { StudyIndexPage } from './pages/StudyIndexPage.tsx';
+import { isModule } from './pages/numeric/instance.ts';
+import { NumericIndex, NumericPage } from './pages/numeric/NumericPage.tsx';
 import { TheoryPage } from './pages/TheoryPage.tsx';
 
 const SECTIONS = [
@@ -61,6 +63,10 @@ export function App() {
             <Route key={r.path} path={r.path} component={() => <ExerciseList kind={r.kind} />} />,
             <Route key={`${r.path}/:id`} path={`${r.path}/:id`} component={(p: { id: string; query: Record<string, string> }) => <CodeExercisePage kind={r.kind} id={p.id} step={p.query.tappa} />} />,
           ])}
+          <Route path="/numerici" component={() => <NumericIndex />} />
+          <Route path="/numerici/:modulo" component={(p: { modulo: string }) => isModule(p.modulo)
+            ? <NumericPage key={p.modulo} module={p.modulo} />
+            : <p>Modulo inesistente. <a href="/numerici">Torna agli esercizi numerici</a></p>} />
           <Route path="/studia" component={() => <StudyIndexPage />} />
           <Route path="/studia/:chapter" component={(p: { chapter: string }) => <StudyIndexPage key={p.chapter} chapter={p.chapter} />} />
           <Route
@@ -71,7 +77,7 @@ export function App() {
           <Route path="/teoria" component={() => <TheoryPage />} />
           <Route path="/teoria/capitolo/:chapter" component={(p: { chapter: string }) => <TheoryPage chapter={p.chapter} />} />
           <Route path="/teoria/extra/:set" component={(p: { set: string }) => <TheoryPage set={p.set} />} />
-          {SECTIONS.filter((s) => s.path !== '/studia' && s.path !== '/teoria' && !CODE_ROUTES.some((r) => r.path === s.path)).map((s) => (
+          {SECTIONS.filter((s) => s.path !== '/studia' && s.path !== '/teoria' && s.path !== '/numerici' && !CODE_ROUTES.some((r) => r.path === s.path)).map((s) => (
             <Route key={s.path} path={s.path} component={() => <Placeholder label={s.label} />} />
           ))}
           <Route path="/" component={Home} />
