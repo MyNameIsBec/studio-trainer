@@ -12,6 +12,7 @@ const ITEMS: PlanItem[] = [
   { type: 'theory', chapter: 10, review: true, count: 12, minutes: 12, reason: 'ripasso: 20 domande scadute' },
   { type: 'theory', chapter: 8, set: 'extra', review: false, count: 4, minutes: 4, reason: 'argomenti d’esame fuori dal PDF' },
   { type: 'lesson', chapter: 3, sezione: 'lab.3', title: 'fork()', minutes: 2, reason: 'serve per «Pipe»' },
+  { type: 'lesson', chapter: 12, sezione: 'approfondimenti', title: 'Approfondimenti', minutes: 6, reason: 'serve per «Media»' },
   { type: 'code', kind: 'program', exerciseId: 'f06', title: 'Pipe', minutes: 25, reason: 'nuovo, uscito: Prova', exam: 'Prova' },
   { type: 'numeric', module: 'banker', title: 'Algoritmo del banchiere', minutes: 15, reason: 'non ancora provato' },
   { type: 'simulation', mode: 'finale', minutes: 120, reason: 'mancano 9 giorni' },
@@ -45,6 +46,7 @@ test('elenco di oggi con motivo, minuti e link diretti', async () => {
   ]));
   expect(container.textContent).toContain('ripasso: 20 domande scadute');
   expect(container.textContent).toContain('25 min');
+  expect(screen.getByRole('link', { name: 'Lezione: Approfondimenti del capitolo 12' })).toBeTruthy();
   expect(screen.getByRole('link', { name: /Comincia/ }).getAttribute('href')).toBe('/teoria/capitolo/10?ripasso=1&n=12');
   // barre di preparazione; un'area senza contenuti lo dice
   expect(screen.getByRole('progressbar', { name: /Script/ }).getAttribute('value')).toBe('3');
@@ -75,6 +77,7 @@ test.each([
   serve(plan({ daysLeft }));
   render(<TodayPlan />);
   expect(await screen.findByText(text)).toBeTruthy();
+  expect(screen.getByText('Solo ripasso: oggi niente di nuovo.')).toBeTruthy();
 });
 
 test('data passata: avviso e modulo aperto', async () => {

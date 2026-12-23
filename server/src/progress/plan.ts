@@ -347,7 +347,7 @@ export function buildPlan(input: PlanInput, now: string): StudyPlan {
         break;
       }
       const step = next.steps.find(pending)!;
-      if (!addLesson(step, `argomento d’esame: ${next.label.toLowerCase()}`)) return turn > 0;
+      if (!addLesson(step, `argomento d’esame: ${next.label}`)) return turn > 0;
       turn += step.minutes;
     }
     if (turn > 0) return true;

@@ -23,7 +23,11 @@ function linkOf(item: PlanItem): { href: string; label: string } {
         label: `${item.review ? 'Ripasso' : 'Quiz'}: ${questions(item.count)}, ${where}`,
       };
     }
-    case 'lesson': return { href: lessonPath(item.chapter, item.sezione), label: `Lezione ${sectionName(item)}: ${item.title}` };
+    case 'lesson': return {
+      href: lessonPath(item.chapter, item.sezione),
+      // Gli approfondimenti si chiamano già come il loro titolo.
+      label: item.sezione === 'approfondimenti' ? `Lezione: ${sectionName(item)}` : `Lezione ${sectionName(item)}: ${item.title}`,
+    };
     case 'code': return { href: `${KIND_PATH[item.kind]}/${encodeURIComponent(item.exerciseId)}`, label: `${CODE_LABEL[item.kind]}: ${item.title}` };
     case 'numeric': return { href: `/numerici/${item.module}`, label: `Numerico: ${item.title}` };
     case 'simulation': return { href: '/simulazione', label: `Simulazione: ${EXAM_MODES[item.mode].label}` };
@@ -161,6 +165,7 @@ export function TodayPlan() {
       {past
         ? <p class="error" role="alert">La data dell’esame è passata: aggiorna la data.</p>
         : <p class="countdown">{countdown(plan.daysLeft)}</p>}
+      {!past && plan.daysLeft <= 1 && <p>Solo ripasso: oggi niente di nuovo.</p>}
       <Today plan={plan} />
       <Readiness rows={plan.readiness} />
       <details open={past}>
