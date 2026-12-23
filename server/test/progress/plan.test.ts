@@ -357,6 +357,15 @@ describe('giro 1 della revisione', () => {
     expect([first(59), first(60)]).toEqual(['L1.8', 's5']);
   });
 
+  test('in itinere la giornata corta non toglie il passo al C', () => {
+    const lessons = [path(1, Array.from({ length: 10 }, (_, i) => step(`1.${i + 1}`, i < 7 ? { status: 'fatta', at: ago(2) } : {})))];
+    const exercises = ['p1', 'p2', 'p3', 'p4', 'p5'].map((id) => ex('program', id));
+    const attempts = ['p1', 'p2', 'p3', 'p4'].map((id) => att({ kind: 'program', exerciseId: id, at: ago(2) }));
+    const order = (minutesPerDay: number) => keys(buildPlan(input({ lessons, exercises, attempts, settings: settings({ minutesPerDay, mode: 'itinere' }) }), NOW))
+      .find((k) => k === 'p5' || k.startsWith('L'));
+    expect(order(59)).toBe(order(60));
+  });
+
   test('ripasso: prima i gruppi con domande d’argomento d’esame', () => {
     const questions = [...q(1, 10), ...q(10, 3).map((x) => ({ ...x, topic: 'deadlock' as const }))];
     const p = buildPlan(input({ questions, boxes: boxesDue(questions.map((x) => x.id)), settings: settings({ minutesPerDay: 30 }) }), NOW);
