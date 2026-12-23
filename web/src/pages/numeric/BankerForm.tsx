@@ -47,39 +47,41 @@ export function BankerForm({ instance: i, onSubmit, results }: NumericFormProps<
       {request && <p class="request">Richiesta: <strong>{request.proc}</strong> chiede <strong>{request.amount}</strong>.</p>}
       <Rules />
 
-      <table class="numeric-table" data-grid aria-label="Stato">
-        <thead>
-          <tr>
-            <th>Processo</th>
-            {columns.map(({ j, name }) => <th key={j}>max{name}</th>)}
-            {columns.map(({ j, name }) => <th key={j}>loan{name}</th>)}
-            {columns.map(({ j, name }) => <th key={j}>claim{name}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, k) => (
-            <tr key={r.id}>
-              <th>{r.id}</th>
-              {r.max.map((x, j) => <td key={j}>{x}</td>)}
-              {r.loan.map((x, j) => <td key={j}>{x}</td>)}
+      <div class="scroll">
+        <table class="numeric-table" data-grid aria-label="Stato">
+          <thead>
+            <tr>
+              <th>Processo</th>
+              {columns.map(({ j, name }) => <th key={j}>max{name}</th>)}
+              {columns.map(({ j, name }) => <th key={j}>loan{name}</th>)}
+              {columns.map(({ j, name }) => <th key={j}>claim{name}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, k) => (
+              <tr key={r.id}>
+                <th>{r.id}</th>
+                {r.max.map((x, j) => <td key={j}>{x}</td>)}
+                {r.loan.map((x, j) => <td key={j}>{x}</td>)}
+                {columns.map(({ j, name }) => (
+                  <td key={j}>
+                    <TextField f={f} field={claim(k, j)} label={`claim${name} di ${r.id}`} at={{ row: k, col: j }} size={2} numeric />
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <tr>
+              <th>Disponibili</th>
+              <td colSpan={columns.length * 2} />
               {columns.map(({ j, name }) => (
                 <td key={j}>
-                  <TextField f={f} field={claim(k, j)} label={`claim${name} di ${r.id}`} at={{ row: k, col: j }} size={2} numeric />
+                  <TextField f={f} field={available(j)} label={`Disponibili${name}`} at={{ row: rows.length, col: j }} size={2} numeric />
                 </td>
               ))}
             </tr>
-          ))}
-          <tr>
-            <th>Disponibili</th>
-            <td colSpan={columns.length * 2} />
-            {columns.map(({ j, name }) => (
-              <td key={j}>
-                <TextField f={f} field={available(j)} label={`Disponibili${name}`} at={{ row: rows.length, col: j }} size={2} numeric />
-              </td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
 
       {asked.includes('safe') && <p>Lo stato è safe? <SelectField f={f} field="safe" label="Stato safe" options={YES_NO} /></p>}
       <p>

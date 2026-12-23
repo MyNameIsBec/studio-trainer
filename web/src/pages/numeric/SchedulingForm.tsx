@@ -52,12 +52,14 @@ export function SchedulingForm({ instance, onSubmit, results }: NumericFormProps
 
   return (
     <FormShell fields={f} names={names} onSubmit={submit}>
-      <table class="numeric-table" aria-label="Processi">
-        <thead><tr><th>Processo</th><th>Arrivo</th><th>Burst</th></tr></thead>
-        <tbody>
-          {instance.procs.map((p) => <tr key={p.id}><th>{p.id}</th><td>{p.arrival}</td><td>{p.burst}</td></tr>)}
-        </tbody>
-      </table>
+      <div class="scroll">
+        <table class="numeric-table" aria-label="Processi">
+          <thead><tr><th>Processo</th><th>Arrivo</th><th>Burst</th></tr></thead>
+          <tbody>
+            {instance.procs.map((p) => <tr key={p.id}><th>{p.id}</th><td>{p.arrival}</td><td>{p.burst}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
 
       <Rules />
 
@@ -77,30 +79,32 @@ export function SchedulingForm({ instance, onSubmit, results }: NumericFormProps
       </div>
 
       <h3>Tempi per processo</h3>
-      <table class="numeric-table" data-grid>
-        <thead><tr><th>Processo</th>{STATS.map(([k, label]) => <th key={k}>{label}</th>)}</tr></thead>
-        <tbody>
-          {ids.map((id, row) => (
-            <tr key={id}>
-              <th>{id}</th>
-              {STATS.map(([k, label], col) => (
+      <div class="scroll">
+        <table class="numeric-table" data-grid>
+          <thead><tr><th>Processo</th>{STATS.map(([k, label]) => <th key={k}>{label}</th>)}</tr></thead>
+          <tbody>
+            {ids.map((id, row) => (
+              <tr key={id}>
+                <th>{id}</th>
+                {STATS.map(([k, label], col) => (
+                  <td key={k}>
+                    <TextField f={f} field={`${id}.${k}`} label={`${label} di ${id}`} at={{ row, col }} numeric />
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <tr>
+              <th>Media</th>
+              <td />
+              {AVERAGES.map(([k, label], col) => (
                 <td key={k}>
-                  <TextField f={f} field={`${id}.${k}`} label={`${label} di ${id}`} at={{ row, col }} numeric />
+                  <TextField f={f} field={`avg.${k}`} label={`${label} media`} at={{ row: ids.length, col: col + 1 }} numeric />
                 </td>
               ))}
             </tr>
-          ))}
-          <tr>
-            <th>Media</th>
-            <td />
-            {AVERAGES.map(([k, label], col) => (
-              <td key={k}>
-                <TextField f={f} field={`avg.${k}`} label={`${label} media`} at={{ row: ids.length, col: col + 1 }} numeric />
-              </td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
     </FormShell>
   );
 }
