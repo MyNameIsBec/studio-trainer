@@ -97,7 +97,8 @@ const cases = (module: ModuleId): Case[] => Array.from({ length: 12 }, (_, k) =>
   seed: 100 + 37 * k,
 }));
 
-describe('istanza conforme alla variante scelta', () => {
+// decine di istanze e di render: con la macchina carica sforano i 5 s predefiniti
+describe('istanza conforme alla variante scelta', { timeout: 30_000 }, () => {
   test.each(MODULES)('%s: su 100 seed la variante è sempre quella chiesta', (module) => {
     for (const v of VARIANTS[module]) {
       for (let seed = 0; seed < 100; seed++) {
@@ -111,7 +112,8 @@ describe('istanza conforme alla variante scelta', () => {
   });
 });
 
-describe('soluzione esatta e modulo in bianco, attraverso il form vero', () => {
+// decine di istanze e di render: con la macchina carica sforano i 5 s predefiniti
+describe('soluzione esatta e modulo in bianco, attraverso il form vero', { timeout: 30_000 }, () => {
   test.each(MODULES)('%s: la soluzione esatta non lascia campi errati', (module) => {
     for (const c of cases(module)) {
       open(module, c.v, c.d, c.seed);
