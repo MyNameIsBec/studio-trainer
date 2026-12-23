@@ -247,7 +247,7 @@ describe.skipIf(!vault)('tutto il periodo', { timeout: 120_000 }, () => {
     expect(weeks(run)[3]).toContain('theory');
     // Il C nella finale è facoltativo: con poco tempo riceve materiale nuovo solo un paio di volte.
     expect(weeks(run).flat().filter((a) => a === 'c').length).toBeGreaterThanOrEqual(2);
-    expect(simulationDays(run)).toEqual([14, 11, 8, 5, 2]);
+    expect(simulationDays(run)).toEqual([14, 6]);
     expect(planned(run, /^m/)).toBeGreaterThanOrEqual(3);
     // In 30 minuti al giorno non ci sta tutto: gli script nuovi sono pochi, ma vengono dagli esami.
     expect(planned(run, /^s/)).toBeGreaterThanOrEqual(6);
