@@ -29,6 +29,6 @@
   "hints": [
     "F1 manda il nome, P lo riceve e solo alla fine cancella. Se P usa `exec` per lanciare `rm` smette di essere il tuo programma: tutto il resto va fatto prima.",
     "Passi: 1) `pipe`, `fork`; 2) F1: chiude il lato di lettura, scrive la stringa, chiude ed esce; 3) P: chiude il lato di scrittura, legge in un buffer, aggiunge `'\\0'`; 4) P attende F1; 5) P esegue `rm` ricorsivo sul nome ricevuto.",
-    "`read` restituisce quanti byte ha letto: il terminatore va messo lì. Per `rm` passa gli argomenti separati.\n```c\nnome[n] = '\\0';\nwaitpid(f1, NULL, 0);\nexeclp(\"rm\", \"rm\", \"-r\", nome, (char *)NULL);\n```"
+    "`read` restituisce quanti byte ha letto: il terminatore va messo lì. Per `rm` passa gli argomenti separati. Con `system` componi il comando con `snprintf`.\n```c\nnome[n] = '\\0';\nwaitpid(f1, NULL, 0);\nexeclp(\"rm\", \"rm\", \"-r\", nome, (char *)NULL);\n```"
   ]
 }

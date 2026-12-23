@@ -7,7 +7,7 @@ import { GradeReportView } from '../components/GradeReportView.tsx';
 import { HintPanel } from '../components/HintPanel.tsx';
 import { Markdown } from '../components/Markdown.tsx';
 import { MonitorFollowUp } from '../components/MonitorFollowUp.tsx';
-import { canStore, isUnsaved, readText, removeKey, writeText } from '../storedDraft.ts';
+import { canStore, isUnsaved, readSaved, readText, removeKey, writeText } from '../storedDraft.ts';
 
 /** I testi messi da parte da «Ricomincia da capo», il primo è quello che torna con «Annulla». */
 function readBackup(key: string): string[] {
@@ -114,7 +114,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
    * schermo (lo scheletro non conta). Se il salvato è rimasto indietro, viene dopo.
    */
   const texts = (): string[] => {
-    const stored = readText(draftKey).text;
+    const stored = readSaved(draftKey);
     const both = isUnsaved(draftKey) ? [code, stored] : [stored, code];
     return both.filter((t): t is string => t !== null && t !== view.starter);
   };

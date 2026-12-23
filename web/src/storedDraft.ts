@@ -19,6 +19,15 @@ export function readText(key: string): { text: string | null; ok: boolean } {
   }
 }
 
+/** Quello che c'è davvero nel browser, anche se qui c'è un testo non salvato: può averlo scritto un'altra scheda. */
+export function readSaved(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 /** Scrive e rilegge: ciò che non si può rileggere non è salvato. */
 export function canStore(key: string, text: string): boolean {
   try {

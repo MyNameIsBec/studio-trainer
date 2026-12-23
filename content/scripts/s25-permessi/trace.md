@@ -1,4 +1,4 @@
-# File con permessi rw---xr--
+# File con i permessi richiesti
 
 **Prova d'origine:** Compito completo 26/06/2023, quesito 2.
 

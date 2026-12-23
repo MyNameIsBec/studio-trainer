@@ -447,3 +447,15 @@ test('tre testi messi da parte si ritrovano tutti a turno', async () => {
   for (let i = 0; i < 4; i++) { click(SWAP); seen.push(editorText()); }
   expect(new Set(seen)).toEqual(new Set(['uno', 'due', 'tre']));
 });
+
+test.each([['ripristino', () => reset()], ['«Annulla»', () => click(SWAP)]] as const)(
+  'testo non salvato in A, lavoro di B nel browser: il %s non cancella quello di B', async (_name, act) => {
+    await open(); type('vecchio'); reset(); type('altro');
+    const spy = full();
+    type('echo di A');
+    spy.mockRestore();
+    localStorage.setItem(KEY, 'echo di B');
+    act();
+    expect(stored()).toContain('echo di B');
+    expect(`${stored()}\n${editorText()}`).toContain('echo di A');
+  });
