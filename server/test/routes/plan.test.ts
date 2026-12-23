@@ -130,6 +130,20 @@ test('«Ripassa» serve proprio le domande contate: non quelle sbagliate oggi', 
   expect(served).not.toContain(today!.id);
 });
 
+test('soluzione vista ieri e superato oggi: l’esercizio non si richiede di nuovo oggi', async () => {
+  const at = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+  store.addHelp('script', 's1', 'solution', at(0.9));
+  store.addAttempt({ kind: 'script', exerciseId: 's1', chapter: 12, outcome: 'pass', durationMs: 1, at: at(0.0001), simulationId: null });
+  expect((await get()).items.filter((i) => i.type === 'code' && !i.done)).toEqual([]);
+});
+
+test.each(['hint', 'solution'] as const)('superato entro 24 h da un aiuto (%s): non conta come padroneggiato', async (what) => {
+  const at = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+  store.addHelp('script', 's1', what, at(8.5));
+  store.addAttempt({ kind: 'script', exerciseId: 's1', chapter: 12, outcome: 'pass', durationMs: 1, at: at(8), simulationId: null });
+  expect((await get()).readiness.find((r) => r.area === 'script')!.done).toBe(0);
+});
+
 test('le domande di coda dei monitor non fanno parte del piano', async () => {
   const plan = await get();
   const all = bank.chapters().reduce((n, c) => n + bank.byChapter(c.chapter).length, 0)

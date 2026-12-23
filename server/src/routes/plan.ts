@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import {
   DEFAULT_SETTINGS, EXAM_MODES, MAX_MINUTES_PER_DAY, MIN_MINUTES_PER_DAY,
-  type ExamMode, type HelpEvent, type StudyPlan, type StudySettings,
+  type ExamMode, type StudyPlan, type StudySettings,
 } from '@so/shared';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import { dailyPlan, type SavedDay } from '../progress/daily.ts';
@@ -80,11 +80,10 @@ function questionsOf(bank: TheoryBank): PlanQuestion[] {
 export function registerPlanRoutes(app: FastifyInstance, { modules, bank, store, lessons }: PlanRoutesDeps): void {
   app.get('/api/plan', async (): Promise<StudyPlan> => {
     const settings = savedSettings(store);
-    // ── Aiuti sugli esercizi (Task 22): qui va `store.listHelp()`. ─────────────────────────────────────────────
-    const help: HelpEvent[] = [];
     const missing = missingContent(simulationPool(modules, bank), settings.mode);
     const { plan, save } = dailyPlan({
-      settings, help,
+      settings,
+      help: store.listHelp(),
       attempts: store.listAttempts(),
       exercises: modules.flatMap((m) => m.list()),
       questions: questionsOf(bank),
