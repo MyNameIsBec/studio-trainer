@@ -1,6 +1,8 @@
 import type {
   Attempt, ChapterPath, CodeExerciseView, CodeKind, ExamMode, ExerciseSummary, GradeReport, LessonStatus, LessonView, PretestResult,
-  ProgressSummary, SimulationOverview, SimulationReport, SimulationSubmission, SimulationView, SolutionView, SubmittedSimulation,
+  ProgressSummary, SimulationOverview, SimulationReport, SimulationReview, SimulationSubmission, SimulationView, SolutionView, StudyPlan, StudySettings,
+  SubmittedSimulation,
+  Hint, Promemoria, PromemoriaKey,
   TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView,
 } from '@so/shared';
 
@@ -30,9 +32,11 @@ export async function getJson<T>(url: string): Promise<T> {
   return (await r.json()) as T;
 }
 
-export async function postJson<T>(url: string, body: unknown): Promise<T> {
+export const postJson = <T>(url: string, body: unknown): Promise<T> => sendJson<T>('POST', url, body);
+
+async function sendJson<T>(method: 'POST' | 'PUT', url: string, body: unknown): Promise<T> {
   const r = await send(url, {
-    method: 'POST',
+    method,
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
   });
@@ -49,14 +53,19 @@ export const api = {
   listExercises: (kind: CodeKind) => getJson<ExerciseSummary[]>(`/api/exercises?kind=${kind}`),
   getExercise: (kind: CodeKind, id: string) => getJson<CodeExerciseView>(ex(kind, id)),
   grade: (kind: CodeKind, id: string, source: string) => postJson<GradeReport>(`${ex(kind, id)}/grade`, { source }),
-  solution: (kind: CodeKind, id: string) => getJson<SolutionView>(`${ex(kind, id)}/solution`),
+  /** `fromReport`: la si riguarda nel report di una prova, non conta come aiuto. */
+  solution: (kind: CodeKind, id: string, fromReport = false) => getJson<SolutionView>(`${ex(kind, id)}/solution${fromReport ? '?da=report' : ''}`),
+  hint: (kind: CodeKind, id: string, n: number) => getJson<Hint>(`${ex(kind, id)}/hints/${n}`),
+  promemoria: (key: PromemoriaKey) => getJson<Promemoria>(`/api/promemoria/${key}`),
   theoryChapters: () => getJson<TheoryChaptersView>('/api/theory/chapters'),
   theoryQuiz: (params: Record<string, string | number>) =>
     getJson<TheoryQuestionView[]>(`/api/theory/quiz?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`),
   answerTheory: (questionId: string, selected: number[]) => postJson<TheoryAnswerResult>('/api/theory/answer', { questionId, selected }),
   simulations: () => getJson<SimulationOverview>('/api/simulations'),
-  startSimulation: (body: { mode: ExamMode; durationMin: number; withC?: boolean; withScheduling?: boolean }) => postJson<SimulationView>('/api/simulations', body),
+  startSimulation: (body: { mode: ExamMode; durationMin: number; withC?: boolean; withScheduling?: boolean } | { pastExam: string }) =>
+    postJson<SimulationView>('/api/simulations', body),
   getSimulation: (id: string) => getJson<SimulationView | SubmittedSimulation>(sim(id)),
+  review: (id: string) => getJson<SimulationReview>(`${sim(id)}/review`),
   submitSimulation: (id: string, work: SimulationSubmission) => postJson<SimulationReport>(`${sim(id)}/submit`, work),
   abandonSimulation: async (id: string): Promise<void> => {
     const r = await send(sim(id), { method: 'DELETE' });
@@ -71,6 +80,8 @@ export const api = {
     postJson<PretestResult>(`${step(chapter, sezione)}/pretest`, { questionId, selected }),
   lessonStatus: (chapter: number, sezione: string, status: LessonStatus) =>
     postJson<{ status: LessonStatus }>(`${step(chapter, sezione)}/status`, { status }),
+  plan: () => getJson<StudyPlan>('/api/plan'),
+  saveSettings: (s: StudySettings) => sendJson<StudySettings>('PUT', '/api/settings', s),
   progressSummary: () => getJson<ProgressSummary>('/api/progress/summary'),
   postAttempt: async (a: Omit<Attempt, 'at'>): Promise<void> => {
     await postJson<unknown>('/api/attempts', a);

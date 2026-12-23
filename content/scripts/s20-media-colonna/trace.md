@@ -14,7 +14,7 @@ Scrivi uno script bash `script.sh` che, dati un file CSV e un intero `C`, calcol
 
 ## File prodotto
 
-`report.txt` nella directory corrente (sovrascritto a ogni esecuzione) con **una sola riga**: la media della colonna `C` con due decimali (`%.2f`), ad esempio `8.69`. Lo stdout è libero e non viene confrontato.
+`report.txt` nella directory corrente (sovrascritto a ogni esecuzione) con **una sola riga**: la media della colonna `C` con due decimali, ad esempio `8.69`. Lo stdout è libero e non viene confrontato.
 
 ## Controlli sull'input
 

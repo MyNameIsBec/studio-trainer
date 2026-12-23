@@ -21,10 +21,11 @@ const fakeModule: CodeExerciseModule = {
   list: () => list,
   view: (id) => {
     const ex = list.find((e) => e.id === id);
-    return ex ? ({ ...ex, trace: '', originalTrace: '', starter: '', language: 'bash', fileName: 'x.sh', source: { note: '', section: '', link: '' } } satisfies CodeExerciseView) : null;
+    return ex ? ({ ...ex, trace: '', originalTrace: '', starter: '', language: 'bash', fileName: 'x.sh', source: { note: '', section: '', link: '' }, hintCount: 0 } satisfies CodeExerciseView) : null;
   },
   grade: () => Promise.reject(new Error('non usato')),
   solution: () => null,
+  hint: () => null,
   chapterOf: () => 12,
 };
 

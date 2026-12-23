@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { examScheduling, scheduling, type FieldResult } from '@so/shared';
 import type {
-  CodeExerciseView, CodeKind, ExamMode, GradeReport, SimulationReport, SimulationSubmission, SimulationView, TheoryQuestionView,
+  CodeExerciseView, CodeKind, ExamMode, GradeReport, SimulationHistoryEntry, SimulationReport, SimulationSubmission, SimulationView, TheoryQuestionView,
 } from '@so/shared';
 
 vi.mock('../src/components/CodeEditor', () => ({
@@ -20,7 +20,7 @@ const MIN = 60_000;
 
 const exercise = (kind: CodeKind, id: string, extra: Partial<CodeExerciseView> = {}): CodeExerciseView => ({
   id, kind, title: `Titolo ${id}`, chapter: 3, family: kind, trace: `Traccia di ${id}`, originalTrace: '', starter: `scheletro ${id}`,
-  language: 'c', fileName: 'a.c', source: { note: '', section: '', link: '' }, ...extra,
+  language: 'c', fileName: 'a.c', source: { note: '', section: '', link: '' }, hintCount: 0, ...extra,
 });
 const question = (id: string, extra: Partial<TheoryQuestionView> = {}): TheoryQuestionView => ({
   id, chapter: 4, type: 'mcq', sezione: '4.1', stem: `Testo ${id}`, options: ['A', 'B', 'C', 'D'].map((o) => `${o} ${id}`), multiple: false, extra: false, ...extra,
@@ -71,6 +71,10 @@ let server: {
   missing: string[];
   starts: Record<string, unknown>[];
   down: boolean;
+  pastExams: { key: string; missing: string[]; followUp: boolean }[];
+  history: SimulationHistoryEntry[];
+  /** La prova avviata ha le opzioni mescolate, come quelle nuove. */
+  shuffled: boolean;
 };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } });
 
@@ -89,7 +93,9 @@ async function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
   if (url === '/api/simulations' && method === 'POST') {
     const body = JSON.parse(init!.body as string);
     server.starts.push(body);
-    server.view = makeView(body.mode, body.durationMin);
+    server.view = body.pastExam ? makeView('itinere', 80) : makeView(body.mode, body.durationMin);
+    if (body.pastExam) server.view.spec.pastExam = body.pastExam;
+    if (server.shuffled) server.view.spec.shuffled = true;
     if (body.withScheduling) server.view.spec.scheduling = EXAM;
     server.submitted = null;
     return json(server.view);
@@ -98,10 +104,12 @@ async function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
     return json({
       modes: [{ mode: 'itinere', missing: [] }, { mode: 'finale', missing: server.missing }, { mode: 'completo', missing: server.missing }],
       open: v && !server.submitted ? [{ ...v.spec, grading: v.grading === true }] : [],
+      pastExams: server.pastExams,
+      history: server.history,
       last: server.submitted ? { id: v!.spec.id, mode: v!.spec.mode, submittedAt: '2026-12-23T10:30:00.000Z' } : null,
     });
   }
-  if (url.endsWith('/solution')) return json({ code: 'modello', notes: [], errata: ['errata del modello'] });
+  if (url.endsWith('/solution?da=report')) return json({ code: 'modello', notes: [], errata: ['errata del modello'] });
   if (!v || !url.startsWith(`/api/simulations/${v.spec.id}`)) return json({ error: 'simulazione non trovata' }, 404);
   if (method === 'DELETE') { server.view = null; return new Response(null, { status: 204 }); }
   if (url.endsWith('/submit')) {
@@ -130,7 +138,7 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', memoryStorage());
   vi.stubGlobal('fetch', vi.fn(fakeFetch));
   window.scrollTo = () => {}; // preact-iso; jsdom non lo implementa
-  server = { view: null, submitted: null, submits: [], submitReply: null, missing: [], starts: [], down: false };
+  server = { view: null, submitted: null, submits: [], submitReply: null, missing: [], starts: [], down: false, pastExams: [], history: [], shuffled: false };
 });
 afterEach(() => {
   cleanup();
@@ -739,4 +747,112 @@ test('prove senza scheduling, come quelle già salvate: nessuna scheda in più, 
   await handOver();
   expect(Object.keys(server.submits[0]!).sort()).toEqual(['code', 'theory']);
   expect(screen.queryByRole('heading', { name: /Scheduling/ })).toBeNull();
+});
+
+// ---- prove vere, storico, ordine delle opzioni ----
+
+const optionTexts = () => [...document.querySelectorAll('.question-card .option .rich-text')].map((e) => e.textContent);
+const original = ['A', 'B', 'C', 'D'].flatMap((o) => [o]);
+const inFileOrder = (ids: string[]) => ids.flatMap((id) => original.map((o) => `${o} ${id}`));
+
+test('opzioni mescolate in prova: dopo il ricaricamento stesso ordine e risposta sulla stessa opzione; il report le mostra così', async () => {
+  server.shuffled = true;
+  const r = await begin('Prova in itinere');
+  fireEvent.click(screen.getByRole('tab', { name: 'Teoria' }));
+  const order = optionTexts();
+  expect(order).not.toEqual(inFileOrder(['q11', 'q12', 'q13', 'q14']));
+  const radios = () => screen.getAllByRole('radio') as HTMLInputElement[];
+  fireEvent.click(radios()[0]!);
+  const chosen = order[0]!;
+  r.unmount();
+  const again = open('/simulazione/sim-itinere');
+  await screen.findByRole('timer');
+  fireEvent.click(screen.getByRole('tab', { name: 'Teoria' }));
+  expect(optionTexts()).toEqual(order);
+  expect(radios().findIndex((i) => i.checked)).toBe(0);
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  await screen.findByText('Da ripassare');
+  expect(server.submits[0]!.theory).toEqual({ q11: [['A', 'B', 'C', 'D'].indexOf(chosen.slice(0, 1))] });
+  expect(optionTexts()).toEqual(order);
+  again.unmount();
+});
+
+test('una prova di prima del cambiamento si apre com’era: ordine del file, in prova e nel report', async () => {
+  await begin('Prova in itinere');
+  fireEvent.click(screen.getByRole('tab', { name: 'Teoria' }));
+  expect(optionTexts()).toEqual(inFileOrder(['q11', 'q12', 'q13', 'q14']));
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  await screen.findByText('Da ripassare');
+  expect(optionTexts()).toEqual(inFileOrder(['q11', 'q12', 'q13', 'q14']));
+  expect(screen.getByRole('link', { name: 'Ripassa gli errori' }).getAttribute('href')).toBe('/ripasso/sim-itinere');
+});
+
+test('storico: titolo, superati su totale, report e ripasso solo se c’è qualcosa da rifare', async () => {
+  server.history = [
+    { id: 'b', label: 'Terzo appello 2026', submittedAt: '2026-12-22T10:00:00.000Z', passed: 7, total: 12, ungraded: 0 },
+    { id: 'a', label: 'Prova in itinere', submittedAt: '2026-12-20T10:00:00.000Z', passed: 6, total: 6, ungraded: 0 },
+    { id: 'c', label: 'Compito completo', submittedAt: '2026-12-19T10:00:00.000Z', passed: 14, total: 14, ungraded: 1 },
+  ];
+  open('/simulazione');
+  const section = (await screen.findByRole('heading', { name: 'Prove consegnate' })).closest('section')!;
+  const rows = [...section.querySelectorAll('li')];
+  expect(rows.map((li) => li.textContent)).toEqual([
+    expect.stringMatching(/Terzo appello 2026.*7 su 12/), expect.stringMatching(/Prova in itinere.*6 su 6/),
+    expect.stringMatching(/14 su 14, 1 non corretto/),
+  ]);
+  expect(rows[0]!.textContent).not.toContain('non corretto');
+  expect(within(rows[2]!).getByRole('link', { name: 'Ripassa gli errori' })).toBeTruthy();
+  expect(within(rows[0]!).getByRole('link', { name: /Terzo appello/ }).getAttribute('href')).toBe('/simulazione/b');
+  expect(within(rows[0]!).getByRole('link', { name: 'Ripassa gli errori' }).getAttribute('href')).toBe('/ripasso/b');
+  expect(within(rows[1]!).queryByRole('link', { name: 'Ripassa gli errori' })).toBeNull();
+});
+
+test('esami veri: parti della prova, quelle non ancora disponibili non partono; l’avvio chiede la prova, non la modalità', async () => {
+  server.pastExams = [
+    { key: 'finale-2026-06-11', missing: ['il monitor Java non è ancora disponibile'], followUp: false },
+    { key: 'itinere-2026-04-29', missing: [], followUp: false },
+    { key: 'secondo-appello-2026', missing: [], followUp: false },
+    { key: 'terzo-appello-2026', missing: [], followUp: true },
+  ];
+  open('/simulazione');
+  const section = (await screen.findByRole('heading', { name: 'Esami veri' })).closest('section')!;
+  expect(section.textContent!.match(/L’ordine delle parti è quello dell’app, non quello del foglio d’esame/g)).toHaveLength(1);
+  const card = (name: string) => within(section).getByRole('heading', { name }).parentElement!.textContent!;
+  expect(card('Secondo appello 2026')).toMatch(/racconto di uno studente.*interrupt e POSIX.*due blocchi/);
+  expect(card('Terzo appello 2026')).toContain('1 monitor Java, con domande su deadlock e posticipazione indefinita');
+  expect(card('Terzo appello 2026')).not.toContain('racconto');
+  const finale = within(section).getByRole('heading', { name: 'Prova finale 11/06/2026' }).parentElement!;
+  expect(finale.textContent).not.toContain('deadlock');
+  expect(finale.textContent).toMatch(/120 minuti.*1 script bash.*1 monitor Java.*1 domanda di teoria/);
+  expect(finale.textContent).not.toMatch(/esercizio C/);
+  expect(finale.textContent).toContain('Non ancora disponibile: il monitor Java non è ancora disponibile');
+  expect(button('Inizia: Prova finale 11/06/2026').disabled).toBe(true);
+  const itinere = within(section).getByRole('heading', { name: 'Prova in itinere 29/04/2026' }).parentElement!;
+  expect(itinere.textContent).toMatch(/80 minuti.*2 esercizi C.*1 domanda di teoria/);
+  expect(itinere.textContent).not.toMatch(/monitor|script/);
+  fireEvent.click(button('Inizia: Prova in itinere 29/04/2026'));
+  expect((await screen.findByRole('timer')).textContent).toBe('80:00');
+  expect(server.starts).toEqual([{ pastExam: 'itinere-2026-04-29' }]);
+  expect(document.querySelector('.exam-bar strong')!.textContent).toBe('Prova in itinere 29/04/2026');
+});
+
+test('un C con thread fuori dalla modalità solo thread function non si chiama «processi»', async () => {
+  await begin('Prova in itinere');
+  server.view!.programs[0] = exercise('program', 't6', { family: 'pthread' });
+  cleanup();
+  open('/simulazione/sim-itinere');
+  await screen.findByRole('timer');
+  expect(tabs()).toEqual(['C — thread', 'C — thread function', 'Teoria']);
+});
+
+test('report con una parte non corretta e il resto giusto: il ripasso è proposto lo stesso', async () => {
+  (await begin('Prova in itinere')).unmount();
+  const report = makeReport(server.view!);
+  Object.assign(report.code.programs[0]!, { outcome: 'error', infrastructure: true });
+  report.byKind = [{ kind: 'program', passed: 1, total: 1 }, { kind: 'theory', passed: 4, total: 4 }];
+  server.submitted = { report, submission: { code: { programs: {} }, theory: {} } };
+  open('/simulazione/sim-itinere');
+  expect(await screen.findByRole('link', { name: 'Ripassa gli errori' })).toBeTruthy();
 });

@@ -9,6 +9,6 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "uso: %s OUT cmd [args ...]\n", argv[0]);
         return 1;
     }
-    // TODO: fork; il figlio apre OUT, ridirige stdout con dup2 ed esegue il comando con execvp; il padre stampa Stato: S
+    // TODO: Il figlio esegue il comando con lo stdout nel file OUT; il padre stampa "Stato: S"
     return 0;
 }

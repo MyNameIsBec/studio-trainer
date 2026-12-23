@@ -1,5 +1,5 @@
 import Database from 'better-sqlite3';
-import type { Attempt, ExerciseKind, LessonStatus, SimulationReport, SimulationSpec, SimulationSubmission } from '@so/shared';
+import type { Attempt, CodeKind, ExerciseKind, LessonStatus, SimulationReport, SimulationSpec, SimulationSubmission } from '@so/shared';
 import type { LeitnerState } from '../theory/leitner.ts';
 
 export interface AttemptFilter {
@@ -12,6 +12,14 @@ export interface LessonRecord {
   chapter: number;
   sezione: string;
   status: LessonStatus;
+  at: string;
+}
+
+/** Un aiuto consegnato: serve a distinguere gli esercizi risolti da soli. */
+export interface HelpRecord {
+  kind: CodeKind;
+  exerciseId: string;
+  what: 'hint' | 'solution';
   at: string;
 }
 
@@ -41,8 +49,13 @@ export interface ProgressStore {
   submitSimulation(id: string, report: SimulationReport, at: string, submission?: SimulationSubmission): boolean;
   /** Solo se non ancora consegnata. */
   deleteSimulation(id: string): boolean;
+  getSetting(key: string): string | null;
+  setSetting(key: string, value: string): void;
   /** Esegue `fn` in una transazione: se lancia, non resta nulla di scritto. */
   transaction<T>(fn: () => T): T;
+  addHelp(kind: CodeKind, exerciseId: string, what: HelpRecord['what'], at: string): void;
+  /** In ordine di consegna. */
+  listHelp(): HelpRecord[];
   close(): void;
 }
 
@@ -82,6 +95,16 @@ CREATE TABLE IF NOT EXISTS simulations (
   submitted_at TEXT,
   report_json TEXT,
   submission_json TEXT
+);
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS help (
+  kind TEXT NOT NULL,
+  exercise_id TEXT NOT NULL,
+  what TEXT NOT NULL CHECK(what IN ('hint','solution')),
+  at TEXT NOT NULL
 );
 `;
 
@@ -157,6 +180,12 @@ export function openStore(file: string): ProgressStore {
     deleteSimulation(id) {
       return db.prepare('DELETE FROM simulations WHERE id = ? AND submitted_at IS NULL').run(id).changes === 1;
     },
+    getSetting(key) {
+      return (db.prepare('SELECT value FROM settings WHERE key = ?').pluck().get(key) as string | undefined) ?? null;
+    },
+    setSetting(key, value) {
+      db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(key, value);
+    },
     transaction(fn) {
       return db.transaction(fn)();
     },
@@ -181,6 +210,12 @@ export function openStore(file: string): ProgressStore {
         at: r.at,
         simulationId: r.simulation_id,
       }));
+    },
+    addHelp(kind, exerciseId, what, at) {
+      db.prepare('INSERT INTO help (kind, exercise_id, what, at) VALUES (?, ?, ?, ?)').run(kind, exerciseId, what, at);
+    },
+    listHelp() {
+      return db.prepare('SELECT kind, exercise_id AS exerciseId, what, at FROM help ORDER BY rowid').all() as HelpRecord[];
     },
     close() {
       db.close();

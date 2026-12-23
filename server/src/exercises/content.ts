@@ -3,6 +3,10 @@ import path from 'node:path';
 import { z } from 'zod';
 import { STUDY_REF } from '@so/shared';
 
+const Hint = z.string().min(15).max(400);
+/** Suggerimenti graduali: idea, passi, costrutto chiave. */
+export const HintsSchema = z.tuple([Hint, Hint, Hint]);
+
 /** Campi comuni di ogni `exercise.json`. */
 export const BaseExerciseSchema = z.object({
   id: z.string().min(1),
@@ -14,6 +18,8 @@ export const BaseExerciseSchema = z.object({
   originalTrace: z.string(),
   notes: z.array(z.string()),
   errata: z.array(z.string()),
+  /** Obbligatori per script e programmi; per i monitor arrivano in un secondo momento. */
+  hints: HintsSchema.optional(),
   /** Sezioni delle note che servono per risolverlo, dalla più centrale: "11.1.1", "12.approfondimenti" o "lab.8". */
   study: z.array(z.string().regex(STUDY_REF, 'sezione come "11.1.1", "12.approfondimenti" o "lab.8"')).min(1).max(4).optional(),
 });

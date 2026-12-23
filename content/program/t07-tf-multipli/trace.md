@@ -5,7 +5,7 @@
 - divisore 15: imposta a `-1` i multipli di 15 (anche lo 0);
 - divisore 3: imposta a `1` i multipli di 3 che **non** sono multipli di 15.
 
-La funzione restituisce come valore di ritorno il **numero di valori modificati**, come puntatore a `int` allocato con `malloc`.
+La funzione restituisce come valore di ritorno il **numero di valori modificati**, sotto forma di puntatore a `int`: il `main` legge quell'intero dopo il `join` e poi lo libera con `free`.
 
 **Il `main` è fornito** (file `harness.c`): crea i due thread, li attende, stampa il risultato e libera i valori restituiti. Il tuo file `modifica.c` non deve definire `main`. L'header fornito è `multipli.h`:
 
@@ -38,9 +38,7 @@ dove `Array:` mostra l'array dopo la modifica. Se la funzione restituisce `NULL`
 
 ## Vincoli
 
-- Prototipo POSIX `void *modifica(void *arg)`: converti `arg` in `ArgMultipli *` con un cast all'inizio.
-- Il risultato va sull'**heap** (`malloc`), non l'indirizzo di una variabile locale.
-- Nessuna mutex: le categorie sono disgiunte e i valori scritti (`-1`, `1`) non sono multipli di 3.
+- Prototipo POSIX `void *modifica(void *arg)`; `arg` punta a un `ArgMultipli`.
 
 ## Compilatore
 

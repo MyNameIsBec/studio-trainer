@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { INTERVAL_DAYS, isDue, nextState, selectQuiz, type LeitnerState } from '../../src/theory/leitner.ts';
+import { dueQuestions, INTERVAL_DAYS, isDue, nextState, selectQuiz, unseenQuestions, type LeitnerState } from '../../src/theory/leitner.ts';
 
 const NOW = '2026-12-17T09:00:00Z';
 const OLD = '2026-12-01T09:00:00Z';
@@ -53,4 +53,31 @@ test('nuova domanda indovinata 5 volte nello stesso minuto: resta in scatola 2',
   let s: LeitnerState | null = null;
   for (let i = 0; i < 5; i++) s = nextState(s, true, `2026-12-17T09:00:${10 + i}Z`);
   expect(s).toEqual({ box: 2, lastReview: '2026-12-17T09:00:10Z' });
+});
+
+test('le scadenze sono a giorni di calendario a Roma, non a 24 ore', () => {
+  const lastNight = { box: 2, lastReview: '2026-12-23T20:00:00Z' } as const; // le 21 a Roma
+  expect(isDue(lastNight, '2026-12-23T22:00:00Z')).toBe(false); // ancora il 23
+  expect(isDue(lastNight, '2026-12-23T23:30:00Z')).toBe(true); // a Roma è il 24
+  expect(isDue(lastNight, '2026-12-24T08:00:00Z')).toBe(true);
+  expect(nextState(lastNight, true, '2026-12-24T08:00:00Z').box).toBe(3);
+});
+
+test('due risposte giuste nello stesso giorno promuovono una volta sola', () => {
+  const first = nextState({ box: 2, lastReview: '2026-12-20T10:00:00Z' }, true, '2026-12-24T08:00:00Z');
+  expect(nextState(first, true, '2026-12-24T20:00:00Z')).toEqual(first);
+});
+
+test('ripasso di oggi: senza le domande già risposte oggi, prima quelle di argomenti d’esame', () => {
+  const st = states({
+    oggi: [1, '2026-12-17T07:00:00Z'], vecchia: [3, '2026-12-01T00:00:00Z'], errore: [1, '2026-12-16T00:00:00Z'],
+    tema: [4, '2026-12-01T00:00:00Z'], lontana: [5, '2026-12-16T00:00:00Z'],
+  });
+  const ids = ['oggi', 'vecchia', 'errore', 'tema', 'lontana', 'mai'];
+  expect(dueQuestions(ids, st, '2026-12-17T09:00:00Z', (id) => id === 'tema')).toEqual(['tema', 'errore', 'vecchia']);
+});
+
+test('domande mai viste: prima quelle di argomenti d’esame, poi nell’ordine del file', () => {
+  const st = states({ b: [2, '2026-12-16T00:00:00Z'] });
+  expect(unseenQuestions(['a', 'b', 'c', 'd'], st, (id) => id === 'c')).toEqual(['c', 'a', 'd']);
 });

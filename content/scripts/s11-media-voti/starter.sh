@@ -1,6 +1,6 @@
 #!/bin/bash
-# TODO: controlla che l'argomento sia uno solo (il file dei voti), altrimenti messaggio ed exit 1
-# TODO: controlla che il file esista (-f), altrimenti messaggio ed exit 1
-# TODO: con awk stampa l'intestazione "Nome Media" (BEGIN)
-# TODO: per ogni riga stampa "nome media", media dei tre voti ($2, $3, $4), senza printf: formato numerico di default
-# TODO: alla fine (END) stampa "Studenti analizzati: N"
+# TODO: Controlla che l'argomento sia uno solo, altrimenti stampa un messaggio ed esci con codice 1
+# TODO: Controlla che il file esista e sia un file regolare, altrimenti messaggio ed exit 1
+# TODO: Stampa l'intestazione "Nome Media"
+# TODO: Per ogni riga stampa "nome media" (media dei tre voti)
+# TODO: Alla fine stampa "Studenti analizzati: N"

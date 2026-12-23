@@ -98,5 +98,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "Sono quattro filtri `grep` scelti con un `case` sul primo argomento. Ragiona sulla forma del testo: «maggiore di 99» vuol dire almeno tre cifre, la prima non 0; la terza colonna viene dopo due campi con la loro virgola.",
+    "`case \"$1\"`: gt99 cerca quel gruppo di cifre; blu àncora a inizio riga con le due iniziali; terza-lt100 sceglie le righe col 2° campo di 1–2 cifre e un secondo `grep` estrae l'ultimo campo; terza-vuota scarta (`-v`) le righe con un carattere dopo la 2ª virgola; `*)` è l'errore.",
+    "Con `grep -E`, `[^,]+` è un campo non vuoto e `{2}` ripete un gruppo; `-o` stampa solo il pezzo trovato.\n```bash\ngrep -E '^([^,]+,){2}' \"$2\"   # righe coi primi due campi pieni\ngrep -oE '[^,]+$'             # solo l'ultimo campo (in pipe)\n```"
   ]
 }

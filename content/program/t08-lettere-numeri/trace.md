@@ -14,12 +14,6 @@ con X = numero di lettere e Y = numero di cifre (i "numeri" sono le singole cifr
 
 **Chiamate richieste:** `pthread_create`, `pthread_join`.
 
-## Vincoli
-
-- `argc == 2`; la stringa viene passata ai thread tramite puntatore (in una `struct` con anche il tipo di conteggio e il risultato).
-- Ogni thread scrive in un campo separato: nessuna mutex.
-- `pthread_join` prima di stampare.
-
 ## Compilatore
 
 Il programma è compilato con `gcc -Wall -pthread` in modalità **C23** (gcc 16): una thread function deve essere dichiarata `void *f(void *arg)` — con `void *f()` il parametro non è più "qualunque" ma "nessuno" e il passaggio a `pthread_create` non compila — e un `#include` mancante è un **errore** di compilazione, non un avviso. I warning non bocciano l'esercizio.

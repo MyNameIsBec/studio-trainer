@@ -23,5 +23,10 @@
     "waitpid"
   ],
   "repeat": 5,
-  "checkProcesses": true
+  "checkProcesses": true,
+  "hints": [
+    "I processi non condividono variabili: ogni figlio calcola la sua somma e la spedisce al padre in una pipe tutta sua.",
+    "Passi: 1) crea entrambe le pipe prima dei `fork`; 2) due `fork` fatte dal padre (nel figlio fai `exit`, o continuerà il ciclo); 3) il figlio k somma gli elementi delle posizioni k, k+2, … e scrive un `int`; 4) il padre legge le due somme, attende entrambi i figli e stampa. Ognuno chiude i lati che non usa.",
+    "Le posizioni si contano da 0 sui numeri, che partono da `argv[1]`: l'elemento i è `argv[i + 1]`. Nel figlio k:\n```c\nfor (int i = k; i < argc - 1; i += 2) somma += atoi(argv[i + 1]);\nwrite(p[k][1], &somma, sizeof somma);\nexit(0);\n```"
+  ]
 }

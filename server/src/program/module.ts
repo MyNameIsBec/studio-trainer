@@ -3,7 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 import { obsidianLink, type CodeExerciseView, type ExerciseSummary, type ProgramChecker } from '@so/shared';
-import { BaseExerciseSchema } from '../exercises/content.ts';
+import { BaseExerciseSchema, HintsSchema } from '../exercises/content.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import type { Executor } from '../runner/executor.ts';
 import { gradeProgram, type ProgramExercise } from './grader.ts';
@@ -12,6 +12,7 @@ import type { NativeHelpers } from './native.ts';
 const FileName = z.string().regex(/^[A-Za-z0-9_-]+\.(c|h|java)$/, 'nome di file semplice (.c, .h, .java)');
 
 export const ProgramExerciseSchema = BaseExerciseSchema.extend({
+  hints: HintsSchema,
   chapter: z.union([z.literal(3), z.literal(4)]),
   family: z.enum(['fork-pipe', 'pthread', 'java-thread']),
   language: z.enum(['c', 'java']),
@@ -32,7 +33,7 @@ const ext = (ex: ProgramExercise): string => (ex.language === 'c' ? 'c' : 'java'
 const read = (dir: string, file: string): string => fs.readFileSync(path.join(dir, file), 'utf8');
 
 /** Legge `<dir>/exercise.json` (validato) e il default export di `<dir>/check.ts`. */
-export async function loadProgramExercise(dir: string): Promise<{ ex: ProgramExercise; checker: ProgramChecker }> {
+export async function loadProgramExercise(dir: string): Promise<{ ex: ProgramExercise; checker: ProgramChecker; hints: string[] }> {
   const file = path.join(dir, 'exercise.json');
   let raw: unknown;
   try {
@@ -51,13 +52,13 @@ export async function loadProgramExercise(dir: string): Promise<{ ex: ProgramExe
   if (typeof checker?.cases !== 'function' || typeof checker.check !== 'function') {
     throw new Error(`${dir}/check.ts: il default export deve essere un ProgramChecker`);
   }
-  return { ex, checker };
+  return { ex, checker, hints: parsed.data.hints };
 }
 
 /** Legge `<contentDir>/program/*` (cartelle che iniziano con `_` ignorate). */
 export async function createProgramModule(contentDir: string, deps: { executor: Executor; helpers: NativeHelpers }): Promise<CodeExerciseModule> {
   const root = path.join(contentDir, 'program');
-  const items = new Map<string, { ex: ProgramExercise; checker: ProgramChecker }>();
+  const items = new Map<string, Awaited<ReturnType<typeof loadProgramExercise>>>();
   if (fs.existsSync(root)) {
     const dirs = fs.readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith('_'))
       .map((e) => e.name).sort((a, b) => a.localeCompare(b));
@@ -82,7 +83,7 @@ export async function createProgramModule(contentDir: string, deps: { executor: 
       return {
         ...summary(ex),
         trace: read(ex.dir, 'trace.md'), originalTrace: ex.originalTrace, starter: read(ex.dir, `starter.${ext(ex)}`),
-        language: ex.language, fileName: ex.fileName,
+        language: ex.language, fileName: ex.fileName, hintCount: it.hints.length,
         source: { note: ex.source.note, section: ex.source.section, link: obsidianLink(ex.source.note) },
       };
     },
@@ -96,6 +97,7 @@ export async function createProgramModule(contentDir: string, deps: { executor: 
       const it = items.get(id);
       return it ? { code: read(it.ex.dir, `solution.${ext(it.ex)}`), notes: it.ex.notes, errata: it.ex.errata } : null;
     },
+    hint: (id, n) => items.get(id)?.hints[n - 1] ?? null,
     chapterOf: (id) => items.get(id)?.ex.chapter ?? null,
   };
 }

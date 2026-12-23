@@ -22,9 +22,8 @@ con X = PID di F1. Codice d'uscita 0.
 
 ## Vincoli
 
-- Due pipe, `p1` (P → F2) e `p2` (F2 → F1), create da P prima dei due `fork`; in ogni processo si chiudono le estremità inutilizzate (P tiene solo `p1[1]`, F2 `p1[0]` e `p2[1]`, F1 solo `p2[0]`). La correzione segnala le pipe lasciate aperte.
-- F1 toglie il `\n`, esegue `bash <nome>` con `exec` e, se `exec` ritorna, esce con `exit(1)`.
-- P attende F1 e poi F2.
+- I processi comunicano tramite pipe. F1 esegue `bash <nome>` con una funzione `exec*`.
+- P attende F1 e poi F2. La correzione segnala anche le pipe lasciate aperte.
 
 ## Compilatore
 

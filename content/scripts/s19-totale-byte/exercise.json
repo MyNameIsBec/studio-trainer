@@ -8,10 +8,11 @@
     "section": "12.6 AWK — Totale dei byte dei file (escluse le cartelle)"
   },
   "study": ["12.6", "8.4", "12.approfondimenti"],
-  "originalTrace": "Totale dei byte dei file della directory corrente senza contare le cartelle: ls -l | awk '/./ {if (NR==5) { print $0 } ; if ($1 !~ /^d/) {sum+=$5}} END {print \"Total used memory \" sum}'",
+  "originalTrace": "Totale dei byte dei file della directory corrente senza contare le cartelle.",
   "notes": [
     "`$1 !~ /^d/`: il primo campo non inizia con `d`, quindi non è una directory.",
-    "Qui la parte `NR==5 { print $0 }` delle note (solo dimostrativa) è omessa."
+    "Qui la parte `NR==5 { print $0 }` delle note (solo dimostrativa) è omessa.",
+    "Comando delle note: `ls -l | awk '/./ {if (NR==5) { print $0 } ; if ($1 !~ /^d/) {sum+=$5}} END {print \"Total used memory \" sum}'`"
   ],
   "errata": [
     "Il comando delle note stampa anche la quinta riga dell'input (`if (NR==5) { print $0 }`), pensata solo come dimostrazione: qui è omessa e l'output è la sola riga del totale."
@@ -59,5 +60,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "Somma la colonna della dimensione solo per le righe che non descrivono una directory: il tipo è il primo carattere dei permessi.",
+    "Passi: 1) controlli; 2) `awk`: se il 1° campo non inizia con `d`, aggiungi il 5° campo alla somma; 3) in `END` stampa `Total used memory N`. La riga `total N` non ha un 5° campo e non cambia la somma.",
+    "`!~` significa «non corrisponde alla regex». Se non hai sommato nulla la variabile è vuota: `+ 0` stampa 0.\n```awk\n$1 !~ /^d/ { ... }\nEND { print \"Total used memory \" s + 0 }\n```"
   ]
 }

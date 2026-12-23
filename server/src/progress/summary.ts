@@ -120,7 +120,7 @@ export function computeSummary(
   return {
     byChapter: CHAPTERS.map(({ n, title }) => {
       const c = count(chapters.filter((a) => a.chapter === n));
-      return { chapter: n, title, ...c, passRate: c.attempts === 0 ? null : c.passed / c.attempts };
+      return { chapter: n, title, ...c, passRate: c.attempts === 0 ? null : c.passed / c.attempts, due: due.get(n) ?? 0 };
     }),
     byKind: KINDS.map((kind) => ({ kind, ...count(all.filter((a) => a.kind === kind)) })),
     mostFailed: mostFailed(all, titles),

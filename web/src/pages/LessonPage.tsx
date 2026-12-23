@@ -4,6 +4,7 @@ import { lessonPath, sectionName, type LessonView, type PracticeItem, type Theor
 import { api } from '../api.ts';
 import { NoteText } from '../components/NoteText.tsx';
 import { QuestionCard, RichText } from '../components/QuestionCard.tsx';
+import { nextPresentation } from '../presentation.ts';
 import { KIND_PATH } from './ExerciseList.tsx';
 
 export interface LessonPageProps {
@@ -50,10 +51,12 @@ interface CheckState {
   /** Risposte date, nell'ordine di `queue`. */
   answers: { selected: number[]; result: TheoryAnswerResult }[];
   index: number;
+  /** Ordine delle opzioni; manca nelle verifiche salvate prima del mescolamento. */
+  seed?: number;
 }
 
 const newCheck = (questions: TheoryQuestionView[]): CheckState =>
-  ({ questions, queue: questions.map(({ id }) => ({ id, again: false })), answers: [], index: 0 });
+  ({ questions, queue: questions.map(({ id }) => ({ id, again: false })), answers: [], index: 0, seed: nextPresentation() });
 const isComplete = (c: CheckState): boolean => c.answers.length === c.queue.length;
 const firstTryScore = (c: CheckState): number => c.answers.filter((a, i) => a.result.correct && !c.queue[i]!.again).length;
 
@@ -296,7 +299,11 @@ function Check({ state, onChange, active, onBack, onReread, onComplete, onEnd }:
       <p class="progress">Domanda {index + 1} di {queue.length}</p>
       {again && <p class="hint">Di nuovo: l’avevi sbagliata.</p>}
       {/* `onAnswered`: il focus lo prende "Avanti", non l'esito. */}
-      <QuestionCard key={index} question={question} mode="practice" answered={given} grade={grade} onAnswered={() => {}} onReread={() => onReread(question.sezione)} />
+      <QuestionCard
+        key={index} question={question} mode="practice" answered={given}
+        // La ripetizione di un errore ha un ordine suo.
+        presentation={state.seed === undefined ? null : `${state.seed}-${again ? 2 : 1}`}
+        grade={grade} onAnswered={() => {}} onReread={() => onReread(question.sezione)} />
       {given && (
         <Forward key={index} focus onClick={() => { if (last) onEnd(); else onChange({ ...state, index: index + 1 }); }}>
           {last ? 'Concludi' : 'Avanti'}
