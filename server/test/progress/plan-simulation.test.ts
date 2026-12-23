@@ -122,7 +122,7 @@ function simulate(opts: { minutes: number; mode?: ExamMode; monitors?: boolean; 
     if (opts.stepwise) {
       const performed: PlanItem[] = [];
       const tried = new Set<string>();
-      for (let next = plan.items[0]; next; ) {
+      for (let next: PlanItem | undefined = plan.items[0]; next; ) {
         if (next.type === 'code') {
           tried.add(next.exerciseId);
         }
