@@ -13,7 +13,6 @@ import { Markdown } from '../components/Markdown.tsx';
 import { QuestionCard } from '../components/QuestionCard.tsx';
 import { KIND_PATH } from './ExerciseList.tsx';
 
-const GRADING_TIME = 'Può durare un paio di minuti';
 const FOLLOW_UP_TITLE = 'Deadlock e posticipazione indefinita';
 const EMPTY: SimulationSubmission = { code: { programs: {} }, theory: {} };
 
@@ -222,7 +221,7 @@ function OpenSimulation({ sim, onGone }: { sim: SimulationOverview['open'][numbe
     return (
       <section class="open-simulation" role="status">
         <h2>{EXAM_MODES[sim.mode].label}: in correzione</h2>
-        <p>La prova è stata consegnata. {GRADING_TIME}: il report comparirà qui.</p>
+        <p>La prova è stata consegnata. La correzione può durare un paio di minuti: il report comparirà qui.</p>
       </section>
     );
   }
@@ -347,7 +346,7 @@ function Simulation({ id }: { id: string }) {
       {sending && (
         <div class="panel" role="status">
           <h1>{EXAM_MODES[view.spec.mode].label}: prova consegnata</h1>
-          <p>Correzione in corso. {GRADING_TIME}…</p>
+          <p>Correzione in corso. Può durare un paio di minuti…</p>
           <p class="hint">Se chiudi la pagina il report si ritrova comunque in «Simulazione».</p>
         </div>
       )}
