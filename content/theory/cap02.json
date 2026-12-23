@@ -1,0 +1,621 @@
+{
+  "chapter": 2,
+  "title": "Fondamenti di Hardware e Software",
+  "note": "Sistemi Operativi/Teoria/02 - Fondamenti di Hardware e Software.md",
+  "questions": [
+    {
+      "id": "c02-q001",
+      "type": "mcq",
+      "sezione": "2.1",
+      "origine": "autoverifica",
+      "stem": "Quali sono i quattro componenti richiesti da un calcolatore general-purpose?",
+      "options": [
+        "Mainboard, processore, memoria principale e dispositivi di I/O",
+        "Registri, cache L1, cache L2 e memoria secondaria o terziaria",
+        "Compilatore, linker, loader e interprete dei linguaggi usati",
+        "Kernel, shell, file system e scheduler dei processi del sistema"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il § 2.1 indica mainboard, processore/i, memoria principale e dispositivi di input/output. Registri e cache sono livelli della gerarchia di memoria, non l'elenco dei componenti di base."
+    },
+    {
+      "id": "c02-q002",
+      "type": "mcq",
+      "sezione": "2.1.1",
+      "origine": "autoverifica",
+      "stem": "Nel ciclo fetch-decode-execute, che cosa avviene nella fase di decode?",
+      "options": [
+        "Si determina il tipo di istruzione",
+        "Si esegue l'operazione nella ALU",
+        "Si carica l'istruzione nel registro",
+        "Si aggiorna il program counter"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Decode significa determinare il tipo di istruzione (§ 2.1.1). Caricare la prossima istruzione nel registro istruzioni è invece il fetch, che precede."
+    },
+    {
+      "id": "c02-q003",
+      "type": "mcq",
+      "sezione": "2.1.1",
+      "origine": "sezione",
+      "stem": "Un programma deve sommare due valori che si trovano in memoria principale. Che cosa deve accadere prima che il processore li elabori?",
+      "options": [
+        "I dati devono essere copiati sul disco in un'area di swap",
+        "I dati devono essere ricompilati in un nuovo file oggetto",
+        "I dati devono essere trasferiti nel settore di boot del disco",
+        "I dati devono essere caricati nei registri del processore"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "I registri sono memoria ad altissima velocità sul processore e i dati devono essere nei registri prima di essere elaborati (§ 2.1.1)."
+    },
+    {
+      "id": "c02-q004",
+      "type": "mcq",
+      "sezione": "2.1.2",
+      "origine": "sezione",
+      "stem": "Che cos'è un ciclo (tick) di clock?",
+      "options": [
+        "La latenza di un singolo accesso alla memoria secondaria",
+        "Il tempo necessario a eseguire un intero programma utente",
+        "Un'oscillazione completa del segnale del generatore di clock",
+        "Il quanto che il sistema operativo assegna a ciascun processo"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Un ciclo è una completa oscillazione del segnale elettrico fornito dal generatore di clock (§ 2.1.2). Non va confuso con il quanto di tempo assegnato ai processi, che è una scelta del SO."
+    },
+    {
+      "id": "c02-q005",
+      "type": "mcq",
+      "sezione": "2.2",
+      "origine": "sezione",
+      "stem": "Scendendo nella gerarchia di memoria, dai registri verso il disco, che cosa succede?",
+      "options": [
+        "Diminuisce la capacità, aumentano latenza e costo per bit",
+        "Aumentano capacità e latenza, diminuisce il costo per bit",
+        "Diminuiscono capacità e latenza, aumenta il costo per bit",
+        "Aumentano capacità e velocità, aumenta anche il costo per bit"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "In alto stanno le memorie veloci e costose, in basso quelle lente ed economiche: scendendo crescono capacità e latenza e cala il costo per bit (§ 2.2)."
+    },
+    {
+      "id": "c02-q006",
+      "type": "mcq",
+      "sezione": "2.3",
+      "origine": "autoverifica",
+      "stem": "Qual è la differenza tra DRAM e SRAM?",
+      "options": [
+        "La DRAM è persistente anche senza alimentazione; la SRAM perde sempre i dati",
+        "La DRAM è impiegata per le cache L1 e L2; la SRAM per la memoria principale",
+        "La DRAM usa condensatori e va rinfrescata; la SRAM usa flip-flop ed è più veloce",
+        "La DRAM usa flip-flop ed è più veloce; la SRAM usa condensatori e va rinfrescata"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La DRAM memorizza ogni bit in un condensatore e richiede un circuito di refresh, mentre la SRAM, basata su flip-flop, non lo richiede ed è più veloce (§ 2.3). Per questo la SRAM è usata per le cache e la DRAM per la memoria principale, non il contrario."
+    },
+    {
+      "id": "c02-q007",
+      "type": "tf",
+      "sezione": "2.3",
+      "origine": "sezione",
+      "stem": "\"Random access\" significa che il contenuto della RAM può essere letto dai processi in qualsiasi ordine.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Vero: l'accesso è \"casuale\" nel senso che i processi possono accedere al contenuto in qualsiasi ordine (§ 2.3)."
+    },
+    {
+      "id": "c02-q008",
+      "type": "mcq",
+      "sezione": "2.4",
+      "origine": "sezione",
+      "stem": "Perché un disco rigido, pur essendo capiente ed economico, non può essere usato come memoria principale?",
+      "options": [
+        "Perché i suoi tempi di accesso sono troppo elevati",
+        "Perché il file system non può gestirlo",
+        "Perché perde i dati quando viene spento",
+        "Perché non è collegato ad alcun bus"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "I dischi contengono più dati e costano meno, ma i tempi di accesso troppo elevati li rendono inutilizzabili come memoria principale (§ 2.4). La memoria secondaria è invece permanente: non perde i dati allo spegnimento."
+    },
+    {
+      "id": "c02-q009",
+      "type": "mcq",
+      "sezione": "2.5",
+      "origine": "sezione",
+      "stem": "In un bus, qual è il compito del bus indirizzi?",
+      "options": [
+        "Rinfrescare i condensatori della memoria DRAM",
+        "Determinare destinatario o mittente dei dati",
+        "Generare il segnale di clock del processore",
+        "Trasportare il contenuto dei dati scambiati"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il bus indirizzi determina destinatario o mittente, mentre il trasporto dei dati spetta al bus dati (§ 2.5)."
+    },
+    {
+      "id": "c02-q010",
+      "type": "mcq",
+      "sezione": "2.6",
+      "origine": "autoverifica",
+      "stem": "Che cosa migliora il DMA rispetto all'I/O guidato dalle interruzioni?",
+      "options": [
+        "Obbliga il processore ad attendere il completamento di ogni singolo byte trasferito",
+        "Elimina del tutto l'uso dei driver e delle tecniche di buffering del sistema",
+        "Permette di trasferire interi blocchi di dati direttamente da e verso la memoria",
+        "Fa passare ogni parola trasferita attraverso i registri del processore, una per volta"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il DMA consente a dispositivi e controller di trasferire interi blocchi direttamente da/verso la memoria (§ 2.6). L'attesa del singolo byte è tipica dell'I/O programmato, il primo stadio dell'evoluzione."
+    },
+    {
+      "id": "c02-q011",
+      "type": "mcq",
+      "sezione": "2.6",
+      "origine": "autoverifica",
+      "stem": "In quale tecnica di I/O il processore specifica quale byte trasferire e poi resta in attesa del completamento?",
+      "options": [
+        "I/O guidato dalle interruzioni",
+        "I/O programmato",
+        "Spooling su dispositivo intermedio",
+        "Accesso diretto alla memoria"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "È l'I/O programmato dei primi calcolatori (§ 2.6). Con l'I/O a interruzioni, invece, il processore avvia l'operazione e continua a eseguire istruzioni, avvisato poi da un interrupt."
+    },
+    {
+      "id": "c02-q012",
+      "type": "mcq",
+      "sezione": "2.7",
+      "origine": "sezione",
+      "stem": "Quale dei seguenti è un meccanismo di supporto hardware che il sistema operativo usa per proteggere il sistema dai processi utente?",
+      "options": [
+        "Le modalità di esecuzione con istruzioni privilegiate",
+        "L'analisi lessicale del codice sorgente dei programmi",
+        "L'interposizione di un dispositivo per la stampante",
+        "La tabella dei simboli contenuta nei moduli oggetto"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il supporto hardware al SO comprende modalità utente/kernel con istruzioni privilegiate, protezione della memoria e interruzioni (§ 2.7). Tabella dei simboli e analisi lessicale riguardano la compilazione."
+    },
+    {
+      "id": "c02-q013",
+      "type": "mcq",
+      "sezione": "2.7.1",
+      "origine": "sezione",
+      "stem": "Che cosa stabilisce il principio del privilegio minimo?",
+      "options": [
+        "A ogni utente va dato solo l'accesso necessario ai suoi compiti",
+        "A ogni utente va dato l'intero instruction set per flessibilità",
+        "Il sistema operativo deve eseguire sempre in modalità utente",
+        "I processi con meno privilegi devono essere eseguiti per primi"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Va garantita solo la minima quantità di privilegi e accessi necessaria a svolgere i propri compiti (§ 2.7.1). Il SO, al contrario, esegue in modalità kernel con l'intero instruction set."
+    },
+    {
+      "id": "c02-q014",
+      "type": "mcq",
+      "sezione": "2.7.2",
+      "origine": "sezione",
+      "stem": "A che cosa servono i registri limite (bound registers)?",
+      "options": [
+        "A contare i cicli di clock consumati da ciascun processo",
+        "A delimitare la zona di memoria assegnata a un processo",
+        "A memorizzare l'indirizzo del gestore delle interruzioni",
+        "A conservare l'istruzione che il processore sta eseguendo"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La protezione della memoria, che impedisce di accedere a locazioni non assegnate, è realizzata con registri limite che delimitano la zona allocata (§ 2.7.2). L'istruzione corrente sta nel registro istruzioni."
+    },
+    {
+      "id": "c02-q015",
+      "type": "mcq",
+      "sezione": "2.7.3",
+      "origine": "sezione",
+      "stem": "Che cosa sono le exception secondo il § 2.7.3?",
+      "options": [
+        "Segnali inviati dai dispositivi a fine lavoro",
+        "Richieste periodiche di stato ai dispositivi",
+        "Chiamate di procedura tra moduli del kernel",
+        "Interruzioni generate in risposta a errori"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Le exception sono interruzioni generate in risposta a errori (§ 2.7.3). Il segnale di un dispositivo che informa di un evento è un'interruzione, ma non per questo un'exception."
+    },
+    {
+      "id": "c02-q016",
+      "type": "mcq",
+      "sezione": "2.7.4",
+      "origine": "autoverifica",
+      "stem": "Qual è l'ordine corretto delle operazioni di bootstrap?",
+      "options": [
+        "Il SO carica il BIOS dal disco, che inizializza l'hardware ed esegue il codice di boot",
+        "Il BIOS carica direttamente il SO, che poi inizializza l'hardware ed esegue il codice di boot",
+        "Il codice di boot inizializza l'hardware, carica il BIOS e infine avvia le applicazioni",
+        "Il BIOS inizializza l'hardware, carica il codice di boot, che viene eseguito e carica il SO"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "I passi sono: il BIOS raccoglie le informazioni hardware e inizializza; carica in memoria il codice di bootstrap dal settore di boot; il processore lo esegue; tale codice carica il SO dal disco (§ 2.7.4)."
+    },
+    {
+      "id": "c02-q017",
+      "type": "mcq",
+      "sezione": "2.8",
+      "origine": "autoverifica",
+      "stem": "Una stampante è molto più lenta del processo che le invia i dati, quindi tra i due viene interposto un dispositivo intermedio. Come si chiama questa tecnica?",
+      "options": [
+        "Caching",
+        "Spooling",
+        "Rilocazione",
+        "Bootstrap"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Lo spooling interpone un dispositivo intermedio tra il processo e un dispositivo di I/O molto lento (§ 2.8). Il caching invece mantiene copie di informazioni in memorie veloci."
+    },
+    {
+      "id": "c02-q018",
+      "type": "mcq",
+      "sezione": "2.8",
+      "origine": "autoverifica",
+      "stem": "Qual è la differenza tra caching e buffering?",
+      "options": [
+        "La cache tiene copie in memorie veloci; il buffer ospita dati in transito tra velocità diverse",
+        "La cache ospita dati in transito tra velocità diverse; il buffer tiene copie in memorie veloci",
+        "La cache è un'area permanente sul disco; il buffer è un insieme di tracce sulla scheda madre",
+        "La cache serve solo per la stampante; il buffer serve solo per le memorie interne al processore"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Caching significa mantenere copie delle informazioni usate in dispositivi veloci (L1, L2); un buffer conserva temporaneamente i dati durante trasferimenti tra dispositivi o processi a velocità diverse (§ 2.8)."
+    },
+    {
+      "id": "c02-q019",
+      "type": "mcq",
+      "sezione": "2.9",
+      "origine": "sezione",
+      "stem": "Qual è la differenza tra un compilatore e un interprete?",
+      "options": [
+        "Il compilatore traduce in linguaggio macchina; l'interprete esegue direttamente il codice",
+        "Il compilatore lavora solo a runtime; l'interprete produce un file oggetto su memoria",
+        "Il compilatore esegue direttamente il codice; l'interprete traduce in linguaggio macchina",
+        "Il compilatore unisce i moduli di libreria; l'interprete posiziona il programma in memoria"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "I compilatori trasformano il linguaggio ad alto livello in linguaggio macchina, mentre gli interpreti eseguono direttamente il sorgente o un codice di basso livello, come l'interprete Java con il bytecode (§ 2.9). Unire i moduli è compito del linker."
+    },
+    {
+      "id": "c02-q020",
+      "type": "mcq",
+      "sezione": "2.10",
+      "origine": "sezione",
+      "stem": "Quale relazione c'è tra system call e librerie come libc?",
+      "options": [
+        "Le librerie sono l'API di basso livello; le system call offrono astrazioni più comode",
+        "Le librerie girano in modalità kernel; le system call restano in modalità utente",
+        "Le system call sono usate solo in Windows; le librerie sono usate solo nei sistemi POSIX",
+        "Le system call sono l'API di basso livello; le librerie offrono astrazioni più comode"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Le system call sono l'API di basso livello del SO e librerie come libc o la Java API offrono astrazioni più comode (§ 2.10)."
+    },
+    {
+      "id": "c02-q021",
+      "type": "mcq",
+      "sezione": "2.11",
+      "origine": "autoverifica",
+      "stem": "Nella compilazione, quale fase raggruppa i token in istruzioni sintatticamente corrette, costruendo l'abstract syntax tree?",
+      "options": [
+        "Il parser",
+        "Il lexer",
+        "Il generatore di codice",
+        "L'ottimizzatore"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il parser raggruppa i token in istruzioni sintatticamente corrette (§ 2.11). Il lexer si ferma prima: separa i caratteri del sorgente in token."
+    },
+    {
+      "id": "c02-q022",
+      "type": "mcq",
+      "sezione": "2.11",
+      "origine": "autoverifica",
+      "stem": "Quale fase del compilatore ha lo scopo di migliorare l'efficienza di esecuzione e ridurre i requisiti di memoria?",
+      "options": [
+        "Il parser",
+        "L'ottimizzatore",
+        "Il generatore di codice intermedio",
+        "Il lexer"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "È l'ottimizzatore (§ 2.11). Il generatore di codice intermedio converte la struttura sintattica in semplici istruzioni, senza occuparsi di migliorarne l'efficienza."
+    },
+    {
+      "id": "c02-q023",
+      "type": "mcq",
+      "sezione": "2.12",
+      "origine": "esame",
+      "topic": "linking",
+      "stem": "A valle della compilazione, che cosa fa il linker?",
+      "options": [
+        "Posiziona istruzioni e dati in memoria e avvia il programma",
+        "Traduce ogni modulo sorgente in un distinto modulo oggetto",
+        "Integra i moduli oggetto e di libreria in un'unica unità eseguibile",
+        "Separa il sorgente in token e li raggruppa in istruzioni corrette"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il linking integra i moduli referenziati da un programma in una singola unità eseguibile (§ 2.12). Posizionare in memoria è invece il compito del loader, successivo."
+    },
+    {
+      "id": "c02-q024",
+      "type": "mcq",
+      "sezione": "2.12",
+      "origine": "esame",
+      "topic": "linking",
+      "stem": "Il modulo A chiama una funzione definita nel modulo B. Come è rappresentata questa situazione nei moduli oggetto?",
+      "options": [
+        "Token in A, abstract syntax tree in B",
+        "Riferimento esterno in A, nome esterno in B",
+        "Indirizzo assoluto in A, buffer in B",
+        "Nome esterno in A, riferimento esterno in B"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L'uso di funzioni o dati di un altro modulo diventa un riferimento esterno; ciò che un modulo mette a disposizione è un nome esterno (§ 2.12). Lo scambio dei due ruoli è l'errore tipico."
+    },
+    {
+      "id": "c02-q025",
+      "type": "mcq",
+      "sezione": "2.12",
+      "origine": "autoverifica",
+      "topic": "linking",
+      "stem": "Che cosa memorizza la tabella dei simboli di un modulo oggetto?",
+      "options": [
+        "Gli indirizzi fisici dei processi in esecuzione",
+        "I token del sorgente e il relativo albero sintattico",
+        "I gestori di tutti i tipi di interruzione previsti",
+        "I riferimenti esterni e i nomi esterni del modulo"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "I moduli oggetto memorizzano riferimenti e nomi esterni nella tabella dei simboli (§ 2.12). Token e albero sintattico sono strutture intermedie della compilazione."
+    },
+    {
+      "id": "c02-q026",
+      "type": "mcq",
+      "sezione": "2.12",
+      "origine": "esame",
+      "topic": "linking",
+      "stem": "Come si chiama il modulo integrato prodotto dal linker?",
+      "options": [
+        "Modulo di libreria precompilato",
+        "Modulo oggetto (object module)",
+        "Modulo caricabile (load module)",
+        "Codice sorgente intermedio"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il prodotto del linker è il modulo caricabile (§ 2.12). Il modulo oggetto è il suo ingresso, prodotto dalla compilazione; i moduli di libreria sono routine precompilate che il linker integra."
+    },
+    {
+      "id": "c02-q027",
+      "type": "mcq",
+      "sezione": "2.12",
+      "origine": "autoverifica",
+      "topic": "linking",
+      "stem": "Due file oggetto indicano entrambi una propria istruzione all'indirizzo relativo 0. Che cosa garantisce che, dopo il linking, ogni istruzione sia identificata in modo univoco?",
+      "options": [
+        "Il refresh periodico della DRAM",
+        "L'analisi lessicale dei due file",
+        "La rilocazione degli indirizzi",
+        "Lo spooling dei due moduli"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "I file oggetto usano indirizzi relativi all'inizio di ciascun file; la rilocazione assicura che ogni istruzione abbia un indirizzo univoco (§ 2.12)."
+    },
+    {
+      "id": "c02-q028",
+      "type": "mcq",
+      "sezione": "2.12",
+      "origine": "autoverifica",
+      "topic": "linking",
+      "stem": "Qual è la differenza tra linking statico e linking dinamico?",
+      "options": [
+        "Nello statico collega il loader; nel dinamico collega il lexer durante la compilazione",
+        "Nello statico gli indirizzi sono relativi; nel dinamico non esistono riferimenti esterni",
+        "Nello statico le librerie si caricano a runtime; nel dinamico stanno nell'eseguibile",
+        "Nello statico le librerie stanno nell'eseguibile; nel dinamico si caricano a runtime"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Con lo static linking le librerie sono incluse nell'eseguibile, con il dynamic linking le librerie condivise (.so, .dll) sono caricate a runtime (§ 2.12)."
+    },
+    {
+      "id": "c02-q029",
+      "type": "mcq",
+      "sezione": "2.12",
+      "origine": "esame",
+      "topic": "linking",
+      "stem": "Un programma usa una libreria condivisa .so caricata durante l'esecuzione. Che cosa se ne deduce?",
+      "options": [
+        "Che sta usando il linking statico",
+        "Che sta usando il linking dinamico",
+        "Che viene eseguito da un interprete",
+        "Che usa il caricamento assoluto"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Le librerie condivise (.so, .dll) caricate a runtime caratterizzano il dynamic linking (§ 2.12). Con lo statico la libreria sarebbe già dentro l'eseguibile."
+    },
+    {
+      "id": "c02-q030",
+      "type": "mcq",
+      "sezione": "2.12",
+      "origine": "esame",
+      "topic": "linking",
+      "stem": "Quale sequenza descrive correttamente il percorso da sorgente a programma in memoria?",
+      "options": [
+        "Linking, compilazione, loading",
+        "Compilazione, loading, linking",
+        "Loading, compilazione, linking",
+        "Compilazione, linking, loading"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La catena completa è compilazione (sorgente → oggetto), linking (oggetti e librerie → modulo caricabile) e loading (caricamento in memoria e avvio) (§ 2.13)."
+    },
+    {
+      "id": "c02-q031",
+      "type": "mcq",
+      "sezione": "2.12",
+      "origine": "esame",
+      "topic": "linking",
+      "stem": "Quali delle seguenti affermazioni sui moduli e sul linking sono vere? (più di una risposta)",
+      "options": [
+        "I moduli di un programma devono essere scritti tutti in un unico file",
+        "I moduli di libreria raggruppano routine tipiche già precompilate",
+        "Gli indirizzi nei file oggetto sono relativi all'inizio di ciascun file",
+        "Il linker traduce il linguaggio ad alto livello in istruzioni macchina"
+      ],
+      "correct": [
+        1,
+        2
+      ],
+      "spiegazione": "Le routine tipiche sono precompilate in moduli di libreria e i file oggetto usano indirizzi relativi (§ 2.12). La traduzione è compito del compilatore e i moduli sono sviluppati indipendentemente."
+    },
+    {
+      "id": "c02-q032",
+      "type": "mcq",
+      "sezione": "2.13",
+      "origine": "autoverifica",
+      "stem": "Qual è la differenza tra caricamento assoluto e caricamento rilocabile?",
+      "options": [
+        "Nell'assoluto le librerie sono nell'eseguibile; nel rilocabile sono caricate a runtime",
+        "Nell'assoluto il loader converte gli indirizzi; nel rilocabile sono già fisici nel modulo",
+        "Nell'assoluto gli indirizzi sono già fisici; nel rilocabile vanno convertiti dal loader",
+        "Nell'assoluto si carica solo il SO; nel rilocabile si caricano solo i programmi utente"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Con il caricamento assoluto il modulo specifica indirizzi fisici e il loader lo posiziona lì; con quello rilocabile gli indirizzi relativi vengono fatti corrispondere alle locazioni del blocco di memoria ottenuto (§ 2.13). L'inclusione delle librerie riguarda invece static e dynamic linking."
+    },
+    {
+      "id": "c02-q033",
+      "type": "mcq",
+      "sezione": "2.13",
+      "origine": "sezione",
+      "stem": "Come si chiama l'operazione con cui il loader posiziona istruzioni e dati in una zona di memoria?",
+      "options": [
+        "Coalescing dei blocchi",
+        "Analisi sintattica",
+        "Refresh della memoria",
+        "Binding degli indirizzi"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il loader riceve il modulo caricabile dal linker ed è responsabile del binding degli indirizzi (§ 2.13)."
+    },
+    {
+      "id": "c02-q034",
+      "type": "tf",
+      "sezione": "2.7.1",
+      "origine": "sezione",
+      "stem": "In modalità utente un processo può eseguire direttamente qualsiasi istruzione di I/O.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Falso: in modalità utente il sottoinsieme di istruzioni è ristretto e, per esempio, non si possono eseguire direttamente istruzioni di I/O (§ 2.7.1)."
+    },
+    {
+      "id": "c02-q035",
+      "type": "tf",
+      "sezione": "2.1",
+      "origine": "sezione",
+      "stem": "Nei sistemi moderni EFI/UEFI sostituiscono il BIOS, offrendo comunque un supporto legacy.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Vero: EFI/UEFI sostituiscono il BIOS nei sistemi moderni, mantenendo il supporto legacy (§ 2.1)."
+    },
+    {
+      "id": "c02-q036",
+      "type": "tf",
+      "sezione": "approfondimenti",
+      "origine": "autoverifica",
+      "stem": "Il middleware è il software memorizzato in memoria non volatile del dispositivo, come il BIOS.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Falso: quello è il firmware. Il middleware è lo strato tra SO e applicazioni distribuite, per esempio CORBA o un message broker (Approfondimenti, non nel PDF)."
+    }
+  ]
+}

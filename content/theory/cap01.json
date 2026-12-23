@@ -1,0 +1,341 @@
+{
+  "chapter": 1,
+  "title": "Introduzione ai Sistemi Operativi",
+  "note": "Sistemi Operativi/Teoria/01 - Introduzione ai Sistemi Operativi.md",
+  "questions": [
+    {
+      "id": "c01-q001",
+      "type": "mcq",
+      "sezione": "1.1",
+      "origine": "autoverifica",
+      "stem": "Quali sono i due scopi principali di un sistema operativo?",
+      "options": [
+        "Eseguire le istruzioni macchina (processore) e conservare i dati in modo stabile",
+        "Tradurre i programmi in linguaggio macchina (compilatore) e collegarli tra loro",
+        "Fornire un'interfaccia a riga di comando (shell) e applicazioni per l'utente",
+        "Offrire un'astrazione dell'hardware (macchina virtuale) e gestire le risorse"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il § 1.1 indica due scopi: fare da macchina virtuale, cioè nascondere i dettagli fisici dietro un'interfaccia comoda, e fare da gestore di risorse. La shell è solo un'applicazione speciale per interagire con il SO, non uno dei suoi scopi."
+    },
+    {
+      "id": "c01-q002",
+      "type": "mcq",
+      "sezione": "1.1",
+      "origine": "autoverifica",
+      "stem": "Quali delle seguenti sono risorse gestite dal sistema operativo secondo il ruolo di gestore delle risorse? (più di una risposta)",
+      "options": [
+        "File system",
+        "CPU e memoria principale",
+        "Dispositivi di I/O",
+        "Token prodotti dal lexer"
+      ],
+      "correct": [
+        0,
+        1,
+        2
+      ],
+      "spiegazione": "Il § 1.1 elenca CPU, memoria principale, dispositivi di I/O e file system. I token sono il prodotto della prima fase della compilazione e non sono una risorsa allocata dal SO."
+    },
+    {
+      "id": "c01-q003",
+      "type": "mcq",
+      "sezione": "1.1",
+      "origine": "sezione",
+      "stem": "Due processi chiedono la CPU e la stessa zona di memoria. Quale terna di obiettivi guida il sistema operativo quando decide chi usa quale risorsa e quando?",
+      "options": [
+        "Efficienza, equità e sicurezza",
+        "Semplicità, contiguità e condivisione forzata",
+        "Portabilità, modularità e storicità",
+        "Velocità di compilazione, linking e loading"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il § 1.1 indica efficienza (massimo utilizzo), equità (accesso giusto) e sicurezza (isolamento tra processi). Portabilità e modularità non sono gli obiettivi citati per il ruolo di gestore delle risorse."
+    },
+    {
+      "id": "c01-q004",
+      "type": "mcq",
+      "sezione": "1.1",
+      "origine": "autoverifica",
+      "stem": "Un programma in modalità utente tenta di eseguire direttamente un'istruzione privilegiata. Che cosa succede?",
+      "options": [
+        "L'istruzione viene eseguita, ma più lentamente del normale",
+        "L'istruzione resta in coda finché la CPU non diventa inattiva",
+        "Il processore passa in modalità kernel e lascia fare al programma",
+        "L'istruzione genera una trap e non viene eseguita liberamente"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "In modalità utente l'accesso all'hardware è limitato e le istruzioni privilegiate generano una trap (§ 1.1). Il passaggio al kernel non dà al programma libertà d'azione: in modalità kernel esegue il codice del SO."
+    },
+    {
+      "id": "c01-q005",
+      "type": "mcq",
+      "sezione": "1.1",
+      "origine": "autoverifica",
+      "stem": "Qual è la differenza tra modalità utente e modalità kernel?",
+      "options": [
+        "La prima esegue un processo per volta, la seconda più processi insieme",
+        "La prima limita l'accesso all'hardware, la seconda lo consente per intero",
+        "La prima usa la memoria secondaria, la seconda solo la memoria principale",
+        "La prima serve alle applicazioni grafiche, la seconda a quelle testuali"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La modalità utente ha un accesso limitato all'hardware, la modalità kernel (supervisor) un accesso completo ed è quella in cui esegue il SO (§ 1.1). La distinzione riguarda i privilegi, non il tipo di applicazione né la memoria usata."
+    },
+    {
+      "id": "c01-q006",
+      "type": "mcq",
+      "sezione": "1.1",
+      "origine": "sezione",
+      "stem": "Un'applicazione ha bisogno di un servizio riservato al sistema operativo. Qual è il meccanismo con cui si passa da modalità utente a modalità kernel?",
+      "options": [
+        "Una system call, cioè una trap controllata",
+        "Un segnale inviato a un altro processo",
+        "Una ordinaria chiamata di procedura in modalità utente",
+        "Il caricamento di un nuovo driver"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il passaggio utente → kernel avviene tramite system call, una trap controllata (§ 1.1). Una normale chiamata di procedura resta nella modalità corrente."
+    },
+    {
+      "id": "c01-q007",
+      "type": "mcq",
+      "sezione": "1.1",
+      "origine": "sezione",
+      "stem": "Che cosa contiene il kernel?",
+      "options": [
+        "Le applicazioni dell'utente che usano più intensamente la CPU",
+        "Soltanto la shell e le altre interfacce usate per dare comandi",
+        "I componenti del SO con pieno accesso alle risorse del sistema",
+        "I programmi ancora in forma sorgente in attesa di compilazione"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il kernel contiene i componenti software che fanno parte del SO e hanno pieno accesso alle risorse (§ 1.1). La shell è invece un'applicazione con cui l'utente interagisce con il SO."
+    },
+    {
+      "id": "c01-q008",
+      "type": "mcq",
+      "sezione": "1.2",
+      "origine": "autoverifica",
+      "stem": "Che cos'è la shell e in che cosa si distingue dal kernel?",
+      "options": [
+        "È il componente del kernel che decide quale processo eseguire",
+        "È un'applicazione speciale con cui l'utente interagisce con il SO",
+        "È il nucleo del SO, l'unico con pieno accesso a tutte le risorse",
+        "È il driver che traduce i comandi dell'utente in segnali per i dispositivi"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La shell è un'applicazione speciale attraverso cui un utente interagisce con il SO (§ 1.2); il pieno accesso alle risorse è del kernel. Decidere quale processo eseguire spetta allo scheduler."
+    },
+    {
+      "id": "c01-q009",
+      "type": "mcq",
+      "sezione": "1.2",
+      "origine": "sezione",
+      "stem": "Quale componente determina quando e per quanto tempo ogni processo esegue su un certo processore?",
+      "options": [
+        "Il gestore dei dispositivi di I/O",
+        "Lo scheduler dei processi",
+        "Il gestore dell'IPC",
+        "Il gestore della memoria"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "È lo scheduler dei processi, che si occupa anche di creazione, terminazione e sincronizzazione (§ 1.2). Il gestore della memoria decide quando e quanta memoria allocare, non il tempo di CPU."
+    },
+    {
+      "id": "c01-q010",
+      "type": "mcq",
+      "sezione": "1.2",
+      "origine": "sezione",
+      "stem": "Due processi devono scambiarsi dati. Quale componente del SO permette ai processi di comunicare tra loro?",
+      "options": [
+        "Il gestore del file system",
+        "Lo scheduler dei processi",
+        "Il gestore dell'IPC",
+        "Il gestore dei dispositivi di I/O"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La comunicazione tra processi è compito del gestore dell'IPC, interprocess communication (§ 1.2). Il gestore del file system organizza i dati sui dispositivi di memorizzazione."
+    },
+    {
+      "id": "c01-q011",
+      "type": "mcq",
+      "sezione": "1.2",
+      "origine": "sezione",
+      "stem": "Quale attività rientra tipicamente nel gestore dei dispositivi di I/O?",
+      "options": [
+        "Organizzare i file e controllare chi può leggerli",
+        "Decidere quanta memoria assegnare a ciascun processo",
+        "Gestire driver, buffering e scheduling dei dispositivi",
+        "Creare i processi e sincronizzare la loro esecuzione"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il gestore dei dispositivi soddisfa le richieste di I/O usando driver, buffering e scheduling dei dispositivi (§ 1.2). L'organizzazione e la protezione dei file sono compito del gestore del file system."
+    },
+    {
+      "id": "c01-q012",
+      "type": "mcq",
+      "sezione": "1.3",
+      "origine": "autoverifica",
+      "stem": "Confrontando kernel monolitico e microkernel, quale affermazione è corretta?",
+      "options": [
+        "Il monolitico è più efficiente, il microkernel è più modulare",
+        "Il monolitico isola meglio gli errori, il microkernel peggio",
+        "Il monolitico è più modulare, il microkernel è più efficiente",
+        "Il monolitico fa girare i driver in modalità utente, l'altro no"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Nel monolitico i componenti si chiamano direttamente (efficiente, ma difficile isolare i guasti); il microkernel è molto modulare ma paga molte comunicazioni tra moduli (§ 1.3). Sono i driver del microkernel, non del monolitico, a girare in modalità utente."
+    },
+    {
+      "id": "c01-q013",
+      "type": "mcq",
+      "sezione": "1.3",
+      "origine": "sezione",
+      "stem": "Perché un microkernel tende ad avere prestazioni peggiori di un kernel monolitico?",
+      "options": [
+        "Ha un kernel troppo grande, che occupa quasi tutta la memoria",
+        "Richiede molte comunicazioni tra moduli, con più context switch",
+        "Non consente ai processi di usare la modalità kernel in alcun caso",
+        "Deve attraversare tutti gli strati adiacenti a ogni istruzione"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "File system e driver stanno fuori dal kernel, in modalità utente, quindi servono molte comunicazioni e context switch (§ 1.3). L'attraversamento degli strati è il difetto dell'architettura a strati, non del microkernel."
+    },
+    {
+      "id": "c01-q014",
+      "type": "mcq",
+      "sezione": "1.3",
+      "origine": "autoverifica",
+      "stem": "Perché un'architettura a strati può avere prestazioni peggiori di una monolitica?",
+      "options": [
+        "Il codice di ogni strato va ricompilato a ogni richiesta di un servizio",
+        "Ogni strato gira in modalità utente e comunica con scambi di messaggi",
+        "Gli strati superiori chiamano direttamente qualsiasi funzione di quelli inferiori",
+        "Una richiesta può dover attraversare molti strati prima di essere servita"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Ogni strato comunica solo con quello immediatamente inferiore o superiore, quindi una richiesta può attraversarne molti, con overhead di chiamate (§ 1.3). Proprio per questo uno strato non può chiamare direttamente qualsiasi funzione più in basso."
+    },
+    {
+      "id": "c01-q015",
+      "type": "mcq",
+      "sezione": "1.3",
+      "origine": "sezione",
+      "stem": "Un progettista vuole che file system e driver girino in modalità utente, lasciando nel kernel solo pochi servizi di base. Quale architettura sta adottando?",
+      "options": [
+        "Monolitica",
+        "A strati",
+        "A microkernel",
+        "A batch manuale"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il microkernel fornisce pochi servizi (comunicazione, scheduling, memoria di basso livello) e fa girare file system e driver in modalità utente (§ 1.3). Nel monolitico stanno invece tutti nello spazio kernel."
+    },
+    {
+      "id": "c01-q016",
+      "type": "tf",
+      "sezione": "1.3",
+      "origine": "sezione",
+      "stem": "In un kernel monolitico la comunicazione diretta tra componenti rende facile isolare la fonte di un malfunzionamento.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Falso: la comunicazione diretta rende il monolitico molto efficiente, ma proprio per la scarsa modularità può essere molto difficile isolare la fonte di errori (§ 1.3)."
+    },
+    {
+      "id": "c01-q017",
+      "type": "tf",
+      "sezione": "1.3",
+      "origine": "sezione",
+      "stem": "In un'architettura a strati ogni strato comunica solo con quello immediatamente inferiore o superiore.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Vero: è la regola dell'architettura a strati, che la rende semplice da debuggare ma introduce overhead perché le richieste attraversano più livelli (§ 1.3)."
+    },
+    {
+      "id": "c01-q018",
+      "type": "tf",
+      "sezione": "1.1",
+      "origine": "sezione",
+      "stem": "Oggi il sistema operativo è definito soprattutto come gestore di risorse.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Vero: tra i due scopi (macchina virtuale e gestore di risorse), il § 1.1 afferma che oggi il SO è definito soprattutto come gestore di risorse."
+    },
+    {
+      "id": "c01-q019",
+      "type": "tf",
+      "sezione": "1.2",
+      "origine": "sezione",
+      "stem": "Il gestore del file system si limita a leggere e scrivere file: la loro protezione non fa parte delle sue funzioni.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Falso: il gestore del file system fornisce un'interfaccia per creare, leggere, scrivere e proteggere i file (§ 1.2)."
+    },
+    {
+      "id": "c01-q020",
+      "type": "mcq",
+      "sezione": "approfondimenti",
+      "origine": "sezione",
+      "stem": "Secondo la storia sintetica dei sistemi operativi, per quale motivo nascono negli anni '60 i monitor batch e la multiprogrammazione?",
+      "options": [
+        "Per aumentare l'utilizzo della CPU",
+        "Per distribuire le pagine sul web",
+        "Per gestire i dispositivi mobili",
+        "Per offrire interfacce grafiche ai PC"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "I primi SO degli anni '60 (monitor batch, multiprogrammazione) servono ad aumentare l'utilizzo della CPU (Approfondimenti, non nel PDF). PC e interfacce grafiche arrivano negli anni '80."
+    }
+  ]
+}
