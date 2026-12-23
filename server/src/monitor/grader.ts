@@ -42,7 +42,14 @@ export interface MonitorDeps {
 }
 
 /** Dipendenze di compileMonitor/runHarness, con Java già risolto. */
-export interface MonitorRunDeps { executor: Executor; javaBin: string; libDir?: string; jvmProperties?: Record<string, string> }
+export interface MonitorRunDeps {
+  executor: Executor;
+  javaBin: string;
+  libDir?: string;
+  jvmProperties?: Record<string, string>;
+  /** Round di stress; default 5. Con 0 si eseguono solo gli scenari (per i test dei contenuti). */
+  rounds?: number;
+}
 
 const ROUNDS = 5;
 const STDERR_SHOWN = 2000;
@@ -118,7 +125,7 @@ export async function runHarness(build: string, ex: MonitorExercise, seed: numbe
       '-Xmx256m', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1',
       // proprietà del correttore dopo quelle aggiuntive: a parità di nome vince l'ultima
       ...extra, `-Dso.risultato=${resultPath}`, `-Dso.eventi=${ex.requiredEvents.join(',')}`,
-      '-cp', `${lib}:.`, ex.testClass, String(seed), String(ROUNDS),
+      '-cp', `${lib}:.`, ex.testClass, String(seed), String(deps.rounds ?? ROUNDS),
     ], { root, cwd: work, profile: 'java', timeoutMs: JAVA_TIMEOUT_MS, stdin: `${key}\n` });
     return { h: await readHarnessResult(resultPath, key), run };
   });
@@ -129,7 +136,7 @@ export async function runHarness(build: string, ex: MonitorExercise, seed: numbe
  * libreria (`Harness$…`), restano lo stato del thread e i metodi del monitor (e del test) in cui è fermo.
  */
 function monitorDump(dump: string): string {
-  return dump.split('\n').filter((l) => !/^\s+at (java\.base\/|Harness[$.])/.test(l)).join('\n').trimEnd();
+  return dump.split('\n').filter((l) => !/^\s+at (java\.base\/|Harness\w*[$.])/.test(l)).join('\n').trimEnd();
 }
 
 /**
@@ -142,7 +149,7 @@ function explainLinkage(ex: MonitorExercise, text: string): string | null {
   if (!m) return null;
   const [, error, detail] = m as unknown as [string, string, string];
   // solo classi del package di default che deve fornire lo studente (il monitor e le ausiliarie dello scheletro)
-  const own = (cls: string): boolean => !['Harness', 'Traccia', ex.testClass].includes(cls.split('$')[0]!);
+  const own = (cls: string): boolean => !/^(Harness\w*|Traccia)$/.test(cls.split('$')[0]!) && cls.split('$')[0] !== ex.testClass;
   const explain = (): string | null => {
     if (error === 'NoClassDefFoundError') {
       return /^[\w$]+$/.test(detail) && own(detail) ? `Il sorgente deve definire la classe ${detail.replaceAll('$', '.')}` : null;
@@ -164,6 +171,34 @@ function explainLinkage(ex: MonitorExercise, text: string): string | null {
   };
   const why = explain();
   return why === null ? null : `${why}\n(errore della JVM: ${error}: ${detail})`;
+}
+
+/** Eccezioni tipiche di un errore di sincronizzazione → causa probabile; null per le altre. */
+function explainException(message: string): string | null {
+  const first = message.split('\n')[0]!;
+  if (/IllegalMonitorStateException/.test(first)) {
+    return 'Causa probabile: `wait()`, `notify()` o `notifyAll()` chiamati fuori da un metodo `synchronized` dello stesso oggetto (con `Lock`/`Condition`: senza avere il lock, o `wait()` al posto di `await()`).';
+  }
+  if (/IndexOutOfBoundsException|NoSuchElementException|NullPointerException|NegativeArraySize/.test(first)) {
+    return 'Causa probabile: `if` al posto di `while` attorno a `wait()`. Al risveglio la condizione può essere di nuovo falsa (un altro thread ha già preso il posto o svuotato la coda): va ricontrollata.';
+  }
+  if (/ConcurrentModificationException/.test(first)) {
+    return 'Causa probabile: la stessa collezione è modificata mentre la si scorre, o da un metodo non `synchronized`.';
+  }
+  return null;
+}
+
+const POLLING_WARNING = 'Attesa attiva a intervalli: i thread si svegliano da soli (`wait(ms)` o `sleep`) e nessun metodo chiama `notifyAll()` o `signalAll()`. '
+  + 'Il risultato è giusto, ma non è il modo in cui funziona un monitor: chi cambia lo stato deve svegliare chi attende. All\'esame perderesti punti.';
+
+/**
+ * Il sorgente attende a tempo senza che nessuno segnali mai: è polling. Si guarda il sorgente e non lo stato dei thread
+ * (TIMED_WAITING), che è lo stesso con un aging a tempo legittimo: lì però `notifyAll` c'è.
+ */
+export function isPolling(source: string): boolean {
+  const code = source.replace(/\/\*[\s\S]*?\*\/|\/\/.*$|"(?:\\.|[^"\\\n])*"/gm, ' ');
+  const timed = /\bwait\s*\(\s*[^)\s]|\bawait(?:Nanos|Until)?\s*\(\s*[^)\s]|\bsleep\s*\(|\bparkNanos\s*\(|\bonSpinWait\s*\(|\byield\s*\(/.test(code);
+  return timed && !/\b(?:notify|notifyAll|signal|signalAll|release|unpark|countDown)\s*\(/.test(code);
 }
 
 /**
@@ -217,7 +252,8 @@ export function harnessToReport(ex: MonitorExercise, h: HarnessResult | null, ru
     if (c.passed) return check(c.name, true, c.message);
     const linkage = c.name === 'eccezione' ? explainLinkage(ex, c.message.split('\n')[0]!) : null;
     if (linkage !== null) return check(SIGNATURE_CHECK, false, linkage);
-    const parts = [c.name === 'deadlock' ? `Deadlock: ${c.message}` : c.message];
+    const cause = c.name === 'eccezione' ? explainException(c.message) : null;
+    const parts = [c.name === 'deadlock' ? `Deadlock: ${c.message}` : cause ? `${c.message.split('\n')[0]}\n${cause}\n${c.message.split('\n').slice(1).join('\n')}`.trimEnd() : c.message];
     if ((c.name === 'deadlock' || c.name === 'terminazione') && h.dump.trim()) {
       const head = c.name === 'deadlock' ? 'Thread fermi' : 'Thread non terminati';
       parts.push(`${head} (stato e chiamate in corso):\n${monitorDump(h.dump)}`);
@@ -229,7 +265,9 @@ export function harnessToReport(ex: MonitorExercise, h: HarnessResult | null, ru
     return check(c.name, false, parts.join('\n'));
   });
   const anyFailed = checks.some((c) => !c.passed);
-  let outcome: GradeReport['outcome'] = h.esito === 'error' ? 'error' : h.esito === 'pass' && !anyFailed ? 'pass' : 'fail';
+  // un'eccezione nel monitor è un difetto del codice dello studente: `error` resta per ciò che non si è potuto correggere
+  const wrongSignature = checks.some((c) => c.name === SIGNATURE_CHECK);
+  let outcome: GradeReport['outcome'] = wrongSignature ? 'error' : h.esito === 'pass' && !anyFailed ? 'pass' : 'fail';
   if (outcome !== 'pass' && !anyFailed) checks.push(check(RESULT_CHECK, false, `Esito del harness "${h.esito}" senza controlli falliti`));
   // Il harness finisce sempre con halt(0): scaduto o ucciso dopo aver scritto il risultato non è mai un pass.
   // Nella sandbox un SIGKILL può arrivare come codice 137, quindi conta qualunque uscita diversa da 0.
@@ -271,6 +309,6 @@ export async function gradeMonitor(ex: MonitorExercise, exDir: string, source: s
     }
     const { h, run } = await runHarness(build, ex, deps.seed, runDeps);
     const { exerciseId: _id, kind: _kind, notices: _n, durationMs: _d, ...rest } = harnessToReport(ex, h, run);
-    return done(rest);
+    return done(rest.outcome === 'pass' && isPolling(source) ? { ...rest, warnings: [POLLING_WARNING, ...rest.warnings] } : rest);
   });
 }

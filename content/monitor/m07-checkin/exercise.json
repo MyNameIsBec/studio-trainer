@@ -1,0 +1,30 @@
+{
+  "id": "m07-checkin",
+  "title": "Check-in in aeroporto",
+  "chapter": 11,
+  "family": "monitor",
+  "className": "CheckIn",
+  "testClass": "CheckInTest",
+  "requiredEvents": [
+    "RICHIESTA",
+    "ASSISTITO",
+    "SELFDROP",
+    "RILASCIO_A",
+    "RILASCIO_S"
+  ],
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Simulazione Prova Finale.md",
+    "section": "Quesito 1 - Check-in aeroporto (monitor Java)"
+  },
+  "originalTrace": "N postazioni divise in parti uguali tra check-in assistito e self-drop. Il bagaglio ordinario può usare entrambe, il bagaglio grande solo il check-in assistito; i gruppi non possono usare il self-drop e hanno priorità maggiore.",
+  "notes": [
+    "Due risorse indipendenti, due contatori: chi attende il self-drop non deve essere influenzato dalle code dell'assistito.",
+    "La precedenza si realizza contando chi attende: un ordinario attende se una postazione è occupata **o** se c'è un gruppo o un bagaglio grande in attesa. Incrementa il contatore prima del `while` e decrementalo dopo.",
+    "`notifyAll()` serve anche dopo essere passati: chi aveva ceduto il passo può avere un'altra postazione libera e altrimenti resterebbe in attesa fino al prossimo rilascio.",
+    "Deadlock: ogni passeggero attende una sola risorsa e non ne tiene altre.",
+    "Starvation: con precedenze rigide un flusso continuo di gruppi blocca per sempre gli ordinari. Rimedi: aging, oppure una quota (dopo K passeggeri prioritari ne passa uno ordinario)."
+  ],
+  "errata": [
+    "Nelle note: `richiediAssistito` non chiama `notifyAll()` dopo aver occupato la postazione e decrementato il contatore di chi attende. Qui: chi passa sveglia gli altri. Motivo: se si liberano due postazioni quasi insieme, un ordinario che cede il passo a un gruppo torna in attesa e non viene più svegliato quando il gruppo è passato: la seconda postazione resta vuota fino al rilascio successivo."
+  ]
+}

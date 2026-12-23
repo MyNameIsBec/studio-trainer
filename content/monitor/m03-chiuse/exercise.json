@@ -1,0 +1,28 @@
+{
+  "id": "m03-chiuse",
+  "title": "Le chiuse",
+  "chapter": 11,
+  "family": "monitor",
+  "className": "Chiusa",
+  "testClass": "ChiusaTest",
+  "requiredEvents": [
+    "ARRIVA",
+    "ENTRA",
+    "ESCE"
+  ],
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Monitor.md",
+    "section": "3. Chiuse"
+  },
+  "originalTrace": "Risorse: chiusa con capienza MAX, N canali a livelli d'acqua diversi. Un'imbarcazione entra quando il livello della chiusa è pari a quello del suo canale e c'è spazio; esce quando il livello è pari a quello del canale di destinazione; ordine FIFO per canale.",
+  "notes": [
+    "Il caso delicato è la chiusa **vuota** al livello sbagliato: se il livello cambia solo quando una barca esce, nessuno esce e nessuno entra. È un deadlock senza hold-and-wait: tutti attendono un evento che nessuno può più causare.",
+    "Chi cambia il livello deve essere uno solo: la barca che attende da più tempo. Se lo facesse chiunque, con barche dentro o a turno, il livello oscillerebbe senza far entrare nessuno.",
+    "`while` attorno a `wait()`: tra la notifica e il risveglio il livello può essere cambiato di nuovo. `notifyAll()` anche dopo un ingresso: la prossima barca dello stesso canale può avere posto.",
+    "Starvation: la coda FIFO per canale evita i sorpassi nello stesso canale. Un flusso continuo da un canale potrebbe però tenere la chiusa sempre al suo livello: si può limitare con una quota di ingressi consecutivi."
+  ],
+  "errata": [
+    "Nelle note: il livello cambia solo in `esci`: se la chiusa è vuota e il livello è diverso da quello di tutte le barche in attesa, nessuna può entrare e nessuna uscirà mai (deadlock). Qui: a chiusa vuota la barca che attende da più tempo porta il livello al proprio canale; `esci` imposta il livello del canale di destinazione. Motivo: senza questa regola il modello delle note si blocca già all'inizio, se il livello iniziale non è quello di un canale.",
+    "Nelle note: la regola \"ordine FIFO per canale\" è enunciata ma il codice non ha code: tra le barche dello stesso canale passa la prima che si sveglia. Qui: una lista delle barche in attesa, in ordine di arrivo; entra solo la prima del proprio canale. Motivo: `notifyAll()` non garantisce l'ordine di risveglio."
+  ]
+}

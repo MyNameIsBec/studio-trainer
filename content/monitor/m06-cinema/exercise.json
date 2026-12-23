@@ -1,0 +1,27 @@
+{
+  "id": "m06-cinema",
+  "title": "Cinema",
+  "chapter": 11,
+  "family": "monitor",
+  "className": "Cinema",
+  "testClass": "CinemaTest",
+  "requiredEvents": [
+    "CODA",
+    "COMPRA"
+  ],
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Monitor.md",
+    "section": "6. Cinema"
+  },
+  "originalTrace": "Risorse: 4 zone con N posti ciascuna, code con al massimo MAX clienti, fidelity card (fino a 4 biglietti). Il cliente attende nella coda della zona se ci sono meno di MAX clienti, altrimenti va via; al suo turno compra 1 biglietto (4 se fidelity) se disponibili.",
+  "notes": [
+    "\"Al suo turno\" significa FIFO: servono una coda per zona e un `while` che attende di essere il primo. Un contatore basta per il limite `maxCoda`, non per il turno.",
+    "`entraInCoda` non attende mai: a coda piena restituisce subito `false`. `compra` invece attende.",
+    "Le quattro zone condividono lo stesso monitor, quindi serve `notifyAll()`: `notify()` potrebbe svegliare un cliente di un'altra zona, che tornerebbe in attesa mentre il vero prossimo resta fermo.",
+    "Chi compra 0 biglietti (posti esauriti) lascia comunque la coda, altrimenti bloccherebbe chi è dietro.",
+    "Deadlock: chi è in coda non tiene altre risorse. Starvation: il FIFO per zona la evita, purché chi è in testa compri in tempo finito."
+  ],
+  "errata": [
+    "Nelle note: `compra` decrementa il contatore e vende subito: non attende il turno, quindi l'ordine della coda non conta nulla. Qui: una coda di id per zona; `compra` attende che il cliente sia il primo della sua coda. Motivo: la traccia dice \"al suo turno\" e le note stesse indicano code FIFO per zona contro la starvation."
+  ]
+}

@@ -49,6 +49,13 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .check.ok > strong { color: var(--ok); }
 .check.ko.error > strong, .check.ko.error > p { color: var(--ko); }
 .check.ko.warning > strong, .check.ko.warning > p { color: var(--warn); }
+/* I messaggi hanno righe che contano: elenchi di eventi e dump dei thread scorrono nel loro riquadro. */
+.check > p { white-space: pre-line; overflow-wrap: anywhere; }
+.check-detail { max-height: 18rem; overflow: auto; font-size: 0.85rem; }
+.warnings { border: 2px solid var(--warn); border-radius: 6px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; }
+.warnings > strong { color: var(--warn); }
+.warnings > ul { margin: 0.25rem 0 0; padding-left: 1.25rem; }
+.solution li > .markdown > p { margin: 0.25rem 0; }
 .check.ok > strong::before { content: '✓ '; }
 .check.ko > strong::before { content: '✗ '; }
 /* minmax(0, …): una riga lunga scorre nel suo <pre>, non allarga la pagina */

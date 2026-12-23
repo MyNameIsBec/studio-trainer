@@ -1,0 +1,27 @@
+{
+  "id": "m13-scambio",
+  "title": "Scambio ferroviario",
+  "chapter": 11,
+  "family": "monitor",
+  "exam": "Compito completo 26/06/2023",
+  "className": "Scambio",
+  "testClass": "ScambioTest",
+  "requiredEvents": [
+    "ARRIVA",
+    "ENTRA",
+    "ESCE"
+  ],
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Compito completo - 26/06/2023, Quesito 1 - Monitor (scambio ferroviario)"
+  },
+  "originalTrace": "(Riassunto della traccia d'esame, non il testo letterale.) Un tratto ferroviario attraversato da due binari è interrotto a causa di alcuni lavori: uno scambio automatizzato regola il transito dei treni nelle due direzioni. Un treno può restare sullo stesso binario (categoria A) o spostarsi sull'altro (categoria B). Regole, nell'ordine: 1) i treni da SUD hanno precedenza su quelli da NORD; 2) quelli del binario 1 su quelli del binario 2; 3) quelli di categoria A su quelli di categoria B. Modellare lo scenario con thread Java e monitor; definire deadlock e posticipazione indefinita e fornire una soluzione che li eviti.",
+  "notes": [
+    "Le tre regole \"nell'ordine\" sono un confronto lessicografico: classe = direzione·4 + (binario−1)·2 + categoria, da 0 (SUD-1-A) a 7 (NORD-2-B). Così si evita di scrivere otto casi diversi. A parità di classe passa il primo arrivato: la lista è in ordine di arrivo e il confronto usa `<`, non `<=`.",
+    "La condizione di attesa va in un `while`, mai in un `if`: dopo `notifyAll()` si svegliano tutti e solo uno può entrare, gli altri devono ricontrollare e tornare in attesa.",
+    "`esci` deve chiamare `notifyAll()` e non `notify()`: con una sola notifica si potrebbe svegliare un treno che non è il prossimo, che torna in attesa, e il tratto resterebbe libero per sempre. Dopo un ingresso invece `notifyAll()` non serve: il tratto è appena stato occupato e nessun altro può entrare.",
+    "Deadlock: ogni treno prende una sola risorsa (il tratto) e la rilascia sempre, quindi non c'è hold-and-wait né attesa circolare.",
+    "Posticipazione indefinita (starvation): con la sola priorità un NORD-2-B può non passare mai se continuano ad arrivare treni più prioritari. Qui si usa l'aging: ogni 4 sorpassi subiti un treno sale di una classe, quindi prima o poi passa. In alternativa una quota: dopo K sorpassi consecutivi passa il più vecchio in attesa."
+  ],
+  "errata": []
+}

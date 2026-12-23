@@ -91,3 +91,48 @@ Correzioni apportate agli esercizi rispetto a come compaiono nelle note. Ogni vo
 - **Nelle note:** `Soluzioni/processo.c` instrada il nome F2 → P → F1 con due pipe (la traccia dell'itinere chiede F2 → F1 diretto, con una pipe creata prima dei due `fork`); usa `#include <wait.h>` (non è lo header POSIX: `<sys/wait.h>`); il `printf` di F1 prima di `execl` va perso quando stdout non è un terminale (serve `fflush` o niente `printf`); dopo `execl` fallita manca `exit` e F1 termina con stato 0; `read` e `fgets` non sono controllati (`n < 0` scrive in `filepath[-1]`, `fgets` può restituire `NULL` e F2 invia spazzatura); `pipe` e `fork` non sono controllati.
 - **Corretto in content/:** una sola pipe F2 → F1; `<sys/wait.h>`; nessuna stampa di F1 prima di `exec`; `exit(1)` dopo `execl` fallita; `read` con controllo `n > 0` e `fgets` con controllo `NULL`; `pipe` e `fork` controllati; P attende F2, stampa il PID e poi attende anche F1.
 - **Motivo:** ognuno di questi punti produce un comportamento errato o non portabile (output perso, scrittura fuori dal buffer, esecuzione di un path vuoto) che la correzione automatica rileverebbe.
+
+## m01-aeroporto — Esercizi - Monitor § 1. Aeroporto (condizione di atterraggio)
+- **Nelle note:** la condizione di attesa di `atterraggio` contiene `(attesaDecollo > 0 && postiTerra == 0)`, già coperta da `postiTerra == 0`.
+- **Corretto in content/:** `while (pisteLibere == 0 || postiLiberi == 0) wait();`.
+- **Motivo:** il termine è ridondante e fa pensare a una regola che non esiste.
+
+## m01-aeroporto — Esercizi - Monitor § 1. Aeroporto (risvegli)
+- **Nelle note:** `atterraggio` e `decollo` non chiamano `notifyAll()` dopo essere passati.
+- **Corretto in content/:** chi passa sveglia gli altri.
+- **Motivo:** un decollo che aveva ceduto il passo a un atterraggio resterebbe fermo, anche con un'altra pista libera, fino al successivo `fineAtterraggio` o `fineDecollo`. La correzione lo verifica dopo `atterraggio`; dopo `decollo` il risveglio è solo più rapido, perché `fineDecollo` arriva comunque.
+
+## m02-barbiere — Esercizi - Monitor § 2. Barbiere
+- **Nelle note:** il codice ha solo un contatore di posti: mancano i barbieri (nessuno chiama i clienti, `fineTaglio()` non dice chi è stato servito) e l'ordine di arrivo è lasciato a `wait()`/`notifyAll()`, che non lo garantiscono.
+- **Corretto in content/:** due code FIFO (in piedi, divano), i metodi `prossimoCliente`, `fineTaglio(barbiere, id)` e `attendiTaglio(id)`.
+- **Motivo:** la traccia chiede clienti serviti in ordine di arrivo da N barbieri.
+
+## m03-chiuse — Esercizi - Monitor § 3. Chiuse
+- **Nelle note:** il livello cambia solo in `esci`: se la chiusa è vuota e il livello è diverso da quello di tutte le barche in attesa, nessuna può entrare e nessuna uscirà mai (deadlock).
+- **Corretto in content/:** a chiusa vuota la barca che attende da più tempo porta il livello al proprio canale; `esci` imposta il livello del canale di destinazione.
+- **Motivo:** senza questa regola il modello delle note si blocca già all'inizio, se il livello iniziale non è quello di un canale.
+
+## m03-chiuse — Esercizi - Monitor § 3. Chiuse (FIFO per canale)
+- **Nelle note:** la regola "ordine FIFO per canale" è enunciata ma il codice non ha code: tra le barche dello stesso canale passa la prima che si sveglia.
+- **Corretto in content/:** una lista delle barche in attesa, in ordine di arrivo; entra solo la prima del proprio canale.
+- **Motivo:** `notifyAll()` non garantisce l'ordine di risveglio.
+
+## m04-biblioteca — Esercizi - Monitor § 4. Biblioteca
+- **Nelle note:** `prendiPostazione()` è `void`: il cliente non sa se ha avuto una stanza o un tavolo, ma `liberaPostazione(boolean stanza)` glielo chiede.
+- **Corretto in content/:** `boolean prendiPostazione(int id)` restituisce `true` per la stanza e `false` per il tavolo.
+- **Motivo:** senza questa informazione il cliente non può liberare la postazione giusta.
+
+## m05-pizzeria — Esercizi - Monitor § 5. Pizzeria
+- **Nelle note:** il codice è incompleto e non compila: `postazioneLibera()` e `esiste()` sono usati sia come booleani sia come indici, e `sforna` non fa nulla.
+- **Corretto in content/:** `cerca` restituisce l'indice della casella o -1; `sforna` libera il forno e segna la pizza come pronta; ci sono anche `ordina` e `ritira`.
+- **Motivo:** servono tutte le fasi perché il cliente riceva la propria pizza.
+
+## m06-cinema — Esercizi - Monitor § 6. Cinema
+- **Nelle note:** `compra` decrementa il contatore e vende subito: non attende il turno, quindi l'ordine della coda non conta nulla.
+- **Corretto in content/:** una coda di id per zona; `compra` attende che il cliente sia il primo della sua coda.
+- **Motivo:** la traccia dice "al suo turno" e le note stesse indicano code FIFO per zona contro la starvation.
+
+## m07-checkin — Simulazione Prova Finale § Quesito 1 - Check-in aeroporto
+- **Nelle note:** `richiediAssistito` non chiama `notifyAll()` dopo aver occupato la postazione e decrementato il contatore di chi attende.
+- **Corretto in content/:** chi passa sveglia gli altri.
+- **Motivo:** se si liberano due postazioni quasi insieme, un ordinario che cede il passo a un gruppo torna in attesa e non viene più svegliato quando il gruppo è passato: la seconda postazione resta vuota fino al rilascio successivo.

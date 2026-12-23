@@ -82,6 +82,36 @@ async function harness(id: string, variant: string, opts: { source?: string; see
 
 const check = (h: HarnessResult, name: string): HarnessResult['checks'][number] | undefined => h.checks.find((c) => c.name === name);
 
+describe.runIf(JAVA_BIN !== null)('aiuti di Harness per le classi di test (Java puro)', () => {
+  test('scavalcamento', () => {
+    writeFileSync(join(scratch, 'Prova.java'), `
+import java.util.*;
+public class Prova extends Harness {
+    protected String nome() { return "prova"; }
+    protected void stress(Random r, Attori a) { }
+    protected List<String> verificaInvarianti(List<Traccia.Evento> e) { return List.of(); }
+    public static void main(String[] args) {
+        List<Integer> coda = new ArrayList<>(List.of(5, 6, 7));
+        System.out.println(scavalcamento(coda, 7, 1) + " " + coda);  // un posto solo: 7 lo toglie a 5
+        System.out.println(scavalcamento(coda, 6, 2) + " " + coda);  // due posti: c'è anche per 5
+        System.out.println(scavalcamento(coda, 5, 0) + " " + coda);  // primo della coda
+        System.out.println(scavalcamento(coda, 9, 1) + " " + coda);  // mai arrivato
+    }
+}
+`);
+    const files = ['Traccia.java', 'Harness.java'].map((f) => join(libDir, f));
+    const c = spawnSync(join(JAVA_BIN!, 'javac'), ['-encoding', 'UTF-8', '-d', scratch, ...files, join(scratch, 'Prova.java')], { encoding: 'utf8' });
+    expect(c.stderr).toBe('');
+    const r = spawnSync(join(JAVA_BIN!, 'java'), ['-Dstdout.encoding=UTF-8', `-Dso.marker=${marker}`, '-cp', scratch, 'Prova'], { encoding: 'utf8' });
+    expect(r.stdout.trim().split('\n')).toEqual([
+      '7 scavalca 5, arrivato prima e ancora in attesa [5, 6]',
+      'null [5]',
+      'null []',
+      'null []',
+    ]);
+  });
+});
+
 describe.runIf(JAVA_BIN !== null)('libreria harness Java (t-mutex)', () => {
   test('soluzione corretta → pass', async () => {
     const r = await runHarness('t-mutex', 'solution');

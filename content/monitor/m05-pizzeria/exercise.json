@@ -1,0 +1,31 @@
+{
+  "id": "m05-pizzeria",
+  "title": "Pizzeria",
+  "chapter": 11,
+  "family": "monitor",
+  "className": "Pizzeria",
+  "testClass": "PizzeriaTest",
+  "requiredEvents": [
+    "ORDINE",
+    "STESA",
+    "CONDITA",
+    "INFORNATA",
+    "SFORNATA",
+    "RITIRATA"
+  ],
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Monitor.md",
+    "section": "5. Pizzeria"
+  },
+  "originalTrace": "Risorse: 3 forni, 5 postazioni di preparazione, 2 operatori. Fasi: stesura (operatore 1, occupa una postazione), condimento (operatore 2, postazione ancora occupata), cottura (l'operatore 2 mette in forno e libera la postazione), ritiro. Suggerimento: stato della postazione 0 = libera, -clientID = impasto steso, +clientID = pizza condita.",
+  "notes": [
+    "È una catena di produttori e consumatori: ogni fase attende il prodotto della precedente **e** una risorsa libera. Le due condizioni vanno nello stesso `while`.",
+    "La postazione si libera solo quando la pizza entra in forno: `inforna` occupa il forno e libera la postazione nello stesso metodo `synchronized`.",
+    "L'operatore 2 attende un forno mentre la pizza occupa una postazione (hold-and-wait), ma chi sforna non ha bisogno di postazioni: niente attesa circolare, quindi niente deadlock. Lo si avrebbe se per sfornare servisse una postazione libera.",
+    "Il cliente attende la **propria** pizza: la condizione usa il suo id, non un contatore di pizze pronte. Per questo serve `notifyAll()`: con `notify()` si potrebbe svegliare il cliente sbagliato.",
+    "La codifica 0/−id/+id della traccia funziona solo con id diversi da 0: per questo qui gli id partono da 1. Starvation: con le code FIFO tra una fase e l'altra nessuna pizza viene scavalcata."
+  ],
+  "errata": [
+    "Nelle note: il codice è incompleto e non compila: `postazioneLibera()` e `esiste()` sono usati sia come booleani sia come indici, e `sforna` non fa nulla. Qui: `cerca` restituisce l'indice della casella o -1; `sforna` libera il forno e segna la pizza come pronta; ci sono anche `ordina` e `ritira`. Motivo: servono tutte le fasi perché il cliente riceva la propria pizza."
+  ]
+}
