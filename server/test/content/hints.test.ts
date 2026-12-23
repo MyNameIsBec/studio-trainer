@@ -40,6 +40,14 @@ describe.each(withHints)('suggerimenti di $id', (ex) => {
     for (const h of ex.hints!) expect(h).not.toMatch(/^\s*\d+[.)]\s/m);
   });
 
+  test('ogni blocco di codice si apre e si chiude su una riga a sé', () => {
+    for (const h of ex.hints!) {
+      const fences = h.split('\n').filter((l) => l.includes('```'));
+      expect(fences.length % 2, h).toBe(0);
+      fences.forEach((l, i) => expect(l, h).toMatch(i % 2 ? /^```$/ : /^```\w*$/));
+    }
+  });
+
   test('al più 3 righe di codice, e mai più di 3 righe di fila della soluzione', () => {
     const solution = solutionLines(ex).map(norm).filter((l) => l !== '' && !/^(#|\/\/|\/\*)/.test(l));
     const joined = `\n${solution.join('\n')}\n`;

@@ -1,14 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ChapterPath, CodeExerciseView, ExerciseSummary, GradeReport, PathStep, SolutionView } from '@so/shared';
 
-vi.mock('../src/components/CodeEditor', () => ({
-  CodeEditor: (p: { value: string; onChange(v: string): void; readOnly?: boolean }) => (
-    <textarea value={p.value} readOnly={p.readOnly} onInput={(e) => p.onChange((e.target as HTMLTextAreaElement).value)} />
-  ),
-}));
+// Come l'editor vero, riferisce con onChange anche il testo che gli arriva da fuori.
+vi.mock('../src/components/CodeEditor', async () => {
+  const { useLayoutEffect, useRef } = await import('preact/hooks');
+  return {
+    CodeEditor: (p: { value: string; onChange(v: string): void; readOnly?: boolean }) => {
+      const doc = useRef(p.value);
+      useLayoutEffect(() => { if (doc.current !== p.value) { doc.current = p.value; p.onChange(p.value); } }, [p.value]);
+      return <textarea value={p.value} readOnly={p.readOnly} onInput={(e) => { doc.current = (e.target as HTMLTextAreaElement).value; p.onChange(doc.current); }} />;
+    },
+  };
+});
 
 import { CodeExercisePage } from '../src/pages/CodeExercisePage.tsx';
 import { ExerciseList, familyName } from '../src/pages/ExerciseList.tsx';
@@ -459,3 +465,55 @@ test.each([['ripristino', () => reset()], ['«Annulla»', () => click(SWAP)]] as
     expect(stored()).toContain('echo di B');
     expect(`${stored()}\n${editorText()}`).toContain('echo di A');
   });
+
+/** Ciò che il browser manda a questa scheda quando un'altra scrive (o toglie) una chiave. */
+const otherTab = async (key: string, value: string | null) => {
+  if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+  await act(() => { window.dispatchEvent(Object.assign(new Event('storage'), { key, newValue: value })); });
+};
+
+test('due schede: quella vecchia segue la bozza dell’altra senza riscriverla', async () => {
+  await open(); type('echo vecchio');
+  const spy = vi.spyOn(localStorage, 'setItem');
+  await otherTab(KEY, 'echo di B');
+  expect(editorText()).toBe('echo di B');
+  expect(spy.mock.calls).toEqual([[KEY, 'echo di B']]); // solo la scrittura di B: nessun rimbalzo
+  spy.mockRestore();
+  await otherTab(KEY, null);
+  expect(editorText()).toBe(view.starter);
+  expect(localStorage.getItem(KEY)).toBeNull();
+  type('echo poi');
+  expect(localStorage.getItem(KEY)).toBe('echo poi');
+});
+
+test('due schede: un testo non salvato non viene sostituito', async () => {
+  await open();
+  const spy = full(); type('echo non salvato'); spy.mockRestore();
+  await otherTab(KEY, 'echo di B');
+  expect(editorText()).toBe('echo non salvato');
+  type('a posto');
+});
+
+test('due schede: la copia messa da parte dall’altra compare e sparisce', async () => {
+  await open();
+  await otherTab(BACKUP, JSON.stringify(['echo di B']));
+  expect(has(UNDO)).toBe(true);
+  await otherTab(BACKUP, null);
+  expect(has(UNDO)).toBe(false);
+});
+
+test('due schede: cambiando esercizio o chiudendo la pagina non si ascolta più quella di prima', async () => {
+  const base = fetch;
+  vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => (url.endsWith('/script/b') ? Promise.resolve(json({ ...view, id: 'b', trace: 'Traccia di B' })) : base(url, init))));
+  const removed = vi.spyOn(window, 'removeEventListener');
+  const r = render(<CodeExercisePage kind="script" id="s01-conteggio-match" />);
+  await screen.findByText(/match\(es\)/);
+  r.rerender(<CodeExercisePage kind="script" id="b" />);
+  await screen.findByText('Traccia di B');
+  await otherTab(KEY, 'echo del primo');
+  expect(editorText()).toBe(view.starter);
+  removed.mockClear();
+  r.unmount();
+  expect(removed.mock.calls.map((c) => c[0])).toContain('storage');
+  removed.mockRestore();
+});

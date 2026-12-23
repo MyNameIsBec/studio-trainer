@@ -3,7 +3,7 @@
 *Compito completo 26/06/2025 (traccia riscritta).* Scrivi un programma C che genera un processo F1 a partire da un processo P:
 
 - **F1** invia a P, tramite una pipe, la stringa `mydirectory`;
-- **P** legge la stringa, esegue il comando di sistema necessario per cancellare la directory `mydirectory` e tutto il suo contenuto.
+- **P** legge la stringa ed esegue il comando di sistema necessario per cancellare la directory `mydirectory` e tutto il suo contenuto.
 
 **Invocazione:** `./prog` (nella cartella corrente ci sono la directory `mydirectory` con file e sottocartelle e il file `altro.txt`, che **non** va toccato).
 

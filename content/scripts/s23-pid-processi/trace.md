@@ -8,7 +8,7 @@ Scrivi uno script bash `script.sh` che stampa il **PID di tutti i processi** il 
 
 ## Processi finti e sandbox
 
-Per rendere il risultato indipendente da cosa gira sul tuo PC, lo script viene eseguito in una sandbox con uno spazio dei PID **isolato**: vede solo i processi finti avviati per il caso (`server1`, `server22`, `sx`, `s3cret`, `backup3`) più quelli di servizio della sandbox (`bash`, `ps`, `awk`, `sleep`, `seq`, `grep`...), nessuno dei quali termina con una cifra. Questo esercizio richiede `bwrap` (bubblewrap): senza, non viene eseguito.
+Per rendere il risultato indipendente da cosa gira sul tuo PC, lo script viene eseguito in una sandbox con uno spazio dei PID **isolato**: vede solo i processi finti avviati per il caso (`server1`, `server22`, `sx`, `s3cret`, `backup3`) più quelli di servizio della sandbox, nessuno dei quali termina con una cifra. Questo esercizio richiede `bwrap` (bubblewrap): senza, non viene eseguito.
 
 ## Scelte interpretative (dichiarate)
 

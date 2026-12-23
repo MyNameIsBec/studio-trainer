@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { lessonPath, nextStep, promemoriaFor, sectionName, type CodeExerciseView, type CodeKind, type GradeReport, type PathPosition, type SolutionView, type StudyLink } from '@so/shared';
 import { api } from '../api.ts';
 import { CheatSheet } from '../components/CheatSheet.tsx';
@@ -89,6 +89,9 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
   const backupKey = `${draftKey}:prima`;
   const current = useRef(draftKey);
   current.current = draftKey;
+  /** Il testo che questa scheda ha mostrato o scritto per ultimo: l'editor che lo ripete non è lo studente che scrive. */
+  const shown = useRef(code);
+  shown.current = code;
 
   useEffect(() => {
     let cancelled = false;
@@ -105,10 +108,22 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
     return () => { cancelled = true; };
   }, [kind, id]);
 
+  // Un'altra scheda ha scritto: si segue, a meno che qui ci sia testo non salvato.
+  // useLayoutEffect: in ascolto subito, senza finestra dopo la prima lettura.
+  useLayoutEffect(() => {
+    if (!view || view.id !== id || view.kind !== kind) return;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === backupKey) setBackup(readBackup(backupKey));
+      if (e.key === draftKey && !isUnsaved(draftKey)) setCode(readSaved(draftKey) ?? view.starter);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [view, kind, id]);
+
   if (loadError) return <p class="error">Errore: {loadError}</p>;
   if (!view) return <p>Caricamento…</p>;
 
-  const edit = (v: string) => { setCode(v); setRefused(null); setSaved(writeText(draftKey, v)); };
+  const edit = (v: string) => { shown.current = v; setCode(v); setRefused(null); setSaved(writeText(draftKey, v)); };
   /**
    * I testi da non perdere, riletti ora perché un'altra scheda può averli cambiati: quello salvato e quello sullo
    * schermo (lo scheletro non conta). Se il salvato è rimasto indietro, viene dopo.
@@ -196,7 +211,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       )}
       {refused && <p class="error" role="alert">{refused}</p>}
       <div class={sheet ? 'editor-row with-sheet' : 'editor-row'}>
-        <div><CodeEditor value={code} language={view.language} onChange={edit} /></div>
+        <div><CodeEditor value={code} language={view.language} onChange={(v) => { if (v !== shown.current) edit(v); }} /></div>
         {sheet && <CheatSheet key={draftKey} keys={promemoriaFor(view.kind, view.family)} />}
       </div>
       <div class="actions">
