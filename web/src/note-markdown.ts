@@ -53,12 +53,16 @@ export const isSafeHref = (href: string): boolean => /^(https?:|obsidian:|mailto
 /** Parole in grassetto solo per enfasi: coprirle toglierebbe senso alla frase senza far ricordare nulla. */
 const EMPHASIS = new Set(['non', 'e', 'o', 'solo', 'tutti', 'tutte', 'prima', 'dopo', 'quando', 'dove', 'quale', 'quali', 'sua', 'altro', 'altri', 'più', 'una', 'uno', 'un', 'se']);
 
+/** Oltre questa lunghezza il grassetto è una frase intera: coperta, non resterebbe nulla da cui ricordarla. */
+const MAX_TERM = 60;
+
 const contains = (tokens: NoteToken[], types: string[]): boolean =>
   tokens.some((t) => types.includes(t.type) || ('tokens' in t && t.tokens !== undefined && contains(t.tokens, types)));
 
 function isKeyTerm(strong: Tokens.Strong): boolean {
   const text = strong.text.trim();
-  return !text.endsWith(':') && !EMPHASIS.has(text.toLowerCase()) && !contains(strong.tokens, ['codespan', 'formula']);
+  // "(a)", "(b)"… numerano una figura.
+  return text.length <= MAX_TERM && !/^\(\w\)$/.test(text) && !text.endsWith(':') && !EMPHASIS.has(text.toLowerCase()) && !contains(strong.tokens, ['codespan', 'formula']);
 }
 
 /** I grassetti da coprire: solo nel testo, mai in titoli, tabelle, link, codice e formule. */

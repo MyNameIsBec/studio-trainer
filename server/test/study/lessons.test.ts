@@ -188,6 +188,8 @@ describe('resumeStep', () => {
     expect(at(path1(step('1.1', 'iniziata', '2026-01-01'), step('1.2', 'iniziata', '2026-01-02'), step('1.3', 'fatta', '2026-01-03')))).toBe('1.2');
     expect(at(path1(step('1.1', 'da-fare'), step('1.2', 'fatta', '2026-01-02'), step('1.3', 'da-fare')))).toBe('1.3');
     expect(at(path1(step('1.1', 'da-fare'), step('1.2', 'fatta', '2026-01-02'), step('approfondimenti', 'da-fare')))).toBe('1.1');
+    // una lezione solo aperta tempo fa non scavalca quello che si sta studiando adesso
+    expect(at(path1(step('1.1', 'fatta', '2026-01-05'), step('1.2', 'da-fare'), step('1.3', 'iniziata', '2026-01-02')))).toBe('1.2');
     expect(at(path1(step('1.1', 'da-fare')))).toBe('1.1');
     expect(at(path1(step('1.1', 'fatta', '2026-01-02')))).toBeUndefined();
   });

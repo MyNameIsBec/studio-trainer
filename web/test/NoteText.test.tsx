@@ -34,9 +34,15 @@ describe('termini coperti', () => {
   });
 
   test('etichette e parole senza contenuto restano leggibili', () => {
-    const c = show('**Attenzione:** unsafe **non** significa **deadlock**.');
+    const c = show('**(a)** **Attenzione:** unsafe **non** significa **deadlock**.');
     expect(covers()).toHaveLength(1);
-    expect(c.textContent).toContain('Attenzione: unsafe non significa');
+    expect(c.textContent).toContain('(a) Attenzione: unsafe non significa');
+  });
+
+  test('una frase intera in grassetto non è un termine: resta leggibile', () => {
+    const c = show('**Maggiore è la dimensione media dei blocchi, minori sono le informazioni**, ma **cresce** lo spreco.');
+    expect(covers()).toHaveLength(1);
+    expect(c.textContent).toContain('Maggiore è la dimensione');
   });
 
   test('si scopre un termine alla volta, il focus resta sul termine', async () => {

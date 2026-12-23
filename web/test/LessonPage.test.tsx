@@ -82,9 +82,23 @@ test('percorso intero: verifica con lo stesso invio del quiz, poi tappa fatta ed
   await waitFor(() => expect(posts('/status').at(-1)).toEqual({ status: 'fatta' }));
   fireEvent.click(await button('Concludi'));
   expect(await screen.findByText(/2 su 2 alla prima/)).toBeTruthy();
-  expect(screen.getByRole('link', { name: /Fai ora/ }).getAttribute('href')).toBe('/script/a');
+  const now = screen.getByRole('link', { name: 'Fai ora' });
+  expect(now.getAttribute('href')).toBe('/script/a');
+  await waitFor(() => expect(document.activeElement).toBe(now)); // Invio fa l'esercizio, non lo salta
   expect(screen.getByRole('link', { name: /Più tardi/ }).getAttribute('href')).toBe('/studia/7/7.6');
   expect(screen.getByText('già superato')).toBeTruthy();
+});
+
+test('"Rifai la tappa" ricarica le domande e riparte dalla prova iniziale', async () => {
+  view = { ...view, check: [q('q1')], practice: [] };
+  await toCheck();
+  await answer('due');
+  fireEvent.click(await button('Concludi'));
+  view = { ...view, pretest: q('q3'), check: [q('q3')], status: 'fatta' };
+  fireEvent.click(await button('Rifai la tappa'));
+  expect(await screen.findByText('Domanda q3')).toBeTruthy();
+  expect(await button('Salta e leggi')).toBeTruthy();
+  expect(screen.getByText(/già fatta/)).toBeTruthy();
 });
 
 test('errore: la domanda torna una volta sola in fondo, senza un nuovo tentativo', async () => {
@@ -114,6 +128,7 @@ test('"Rileggi il passaggio" apre il testo in chiaro e torna alla stessa domanda
   fireEvent.click(await button('Torna alla verifica'));
   expect(await screen.findByText('Perché q1.')).toBeTruthy();
   expect(screen.getByText('Domanda 1 di 3')).toBeTruthy();
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Avanti' })));
   expect(screen.queryByRole('link', { name: /Ripassa/ })).toBeNull(); // porterebbe via dalla verifica
 });
 

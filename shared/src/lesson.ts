@@ -81,13 +81,16 @@ export function lessonPath(chapter: number, sezione: string, read = false): stri
   return `/studia/${chapter}/${encodeURIComponent(sezione)}${read ? '?passo=leggi' : ''}`;
 }
 
-/** Da dove riprendere: l'ultima tappa lasciata a metà, altrimenti la prima non fatta dopo l'ultima fatta. */
+/**
+ * Da dove riprendere: conta l'ultima cosa fatta. Se è una tappa lasciata a metà, quella; se è una tappa finita,
+ * la prossima ancora da finire. Una lezione solo aperta tempo fa vale unicamente se dopo non c'è altro.
+ */
 export function resumeStep(paths: ChapterPath[]): { chapter: number; step: PathStep } | null {
   const all = paths.flatMap((p) => p.steps.map((step) => ({ chapter: p.chapter, step })));
-  const latest = (status: LessonStatus): number =>
-    all.reduce((best, x, i) => (x.step.status === status && (best < 0 || (x.step.at ?? '') >= (all[best]!.step.at ?? '')) ? i : best), -1);
-  const open = latest('iniziata');
-  if (open >= 0) return all[open]!;
-  const todo = (x: { step: PathStep }): boolean => x.step.status === 'da-fare' && !isOptionalStep(x.step.sezione);
-  return all.slice(latest('fatta') + 1).find(todo) ?? all.find(todo) ?? null;
+  const latest = (statuses: LessonStatus[]): number =>
+    all.reduce((best, { step }, i) => (statuses.includes(step.status) && (best < 0 || (step.at ?? '') >= (all[best]!.step.at ?? '')) ? i : best), -1);
+  const last = latest(['iniziata', 'fatta']);
+  if (all[last]?.step.status === 'iniziata') return all[last];
+  const following = all.slice(last + 1).find(({ step }) => step.status !== 'fatta' && !isOptionalStep(step.sezione));
+  return following ?? all[latest(['iniziata'])] ?? all.find(({ step }) => step.status === 'da-fare' && !isOptionalStep(step.sezione)) ?? null;
 }
