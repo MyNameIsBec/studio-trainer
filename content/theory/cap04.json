@@ -81,17 +81,17 @@
       "sezione": "4.1",
       "origine": "esame",
       "topic": "stati-thread",
-      "stem": "Che cosa riporta un thread dallo stato sleeping allo stato ready?",
+      "stem": "Un thread ha chiamato sleep; l'intervallo scade mentre tutti i processori sono occupati. In quale stato si trova?",
       "options": [
-        "La preemption del thread in esecuzione",
-        "La scadenza dell'intervallo di sleep",
-        "Il completamento di una richiesta di I/O",
-        "La notifica inviata da un altro thread"
+        "Running",
+        "Ready",
+        "Sleeping",
+        "Waiting"
       ],
       "correct": [
         1
       ],
-      "spiegazione": "Il thread sleeping torna ready quando scade l'intervallo richiesto con sleep (§ 4.1). La notify è l'evento che riguarda lo stato waiting."
+      "spiegazione": "Alla scadenza dell'intervallo il thread passa da sleeping a ready (§ 4.1); diventa running solo con il dispatch, quando ottiene un processore."
     },
     {
       "id": "c04-q006",
@@ -117,7 +117,7 @@
       "sezione": "4.1",
       "origine": "esame",
       "topic": "stati-thread",
-      "stem": "Quali delle seguenti transizioni partono dallo stato running secondo il diagramma degli stati dei thread? (più di una risposta)",
+      "stem": "Quali delle seguenti transizioni dallo stato running sono previste dal diagramma degli stati dei thread? (più di una risposta)",
       "options": [
         "Running → sleeping, con una chiamata sleep",
         "Running → dead, al completamento del compito",
@@ -137,7 +137,7 @@
       "sezione": "4.1",
       "origine": "esame",
       "topic": "stati-thread",
-      "stem": "Un thread bloccato per I/O torna direttamente in running non appena l'operazione si completa.",
+      "stem": "Un thread ready può passare direttamente nello stato blocked, senza essere prima mandato in esecuzione.",
       "options": [
         "Vero",
         "Falso"
@@ -145,24 +145,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "Falso: con l'I/O completion il thread passa da blocked a ready; per eseguire deve poi essere scelto con il dispatch (§ 4.1)."
-    },
-    {
-      "id": "c04-q009",
-      "type": "mcq",
-      "sezione": "4.1",
-      "origine": "sezione",
-      "stem": "Un thread deve attendere che un altro thread termini prima di proseguire. Quale operazione usa?",
-      "options": [
-        "Detach",
-        "Cancellazione",
-        "Join",
-        "Sleep"
-      ],
-      "correct": [
-        2
-      ],
-      "spiegazione": "La join fa attendere a un thread la terminazione di un altro (pthread_join, Thread.join) (§ 4.1). Il detach rende invece il thread non più joinable."
+      "spiegazione": "Falso: si passa in blocked da running, quando il thread emette una richiesta di I/O; da ready si va in running con il dispatch (§ 4.1)."
     },
     {
       "id": "c04-q010",
@@ -546,13 +529,13 @@
       "options": [
         "Lo inoltra a tutti i thread, maschere comprese",
         "Lo inoltra sempre al thread main del processo",
-        "Lo inoltra al thread che non lo maschera",
+        "Lo inoltra a un thread che non lo maschera",
         "Lo inoltra al thread che ha la priorità minima"
       ],
       "correct": [
         2
       ],
-      "spiegazione": "La libreria inoltra il segnale non specifico al thread che non lo maschera (§ 4.5). La maschera individuale conta proprio per decidere chi lo riceve."
+      "spiegazione": "La libreria inoltra il segnale non specifico a un thread che non lo maschera (§ 4.5). La maschera individuale conta proprio per decidere chi può riceverlo."
     },
     {
       "id": "c04-q032",
@@ -628,19 +611,21 @@
     },
     {
       "id": "c04-q036",
-      "type": "tf",
+      "type": "mcq",
       "sezione": "4.5",
       "origine": "esame",
       "topic": "posix",
-      "stem": "In POSIX ogni thread di un processo ha i propri gestori dei segnali, distinti da quelli degli altri.",
+      "stem": "Due thread POSIX eseguono la stessa funzione, che usa una variabile locale i e incrementa una globale g. Che cosa è condiviso tra i due?",
       "options": [
-        "Vero",
-        "Falso"
+        "i è condivisa; ciascun thread ha la propria copia di g",
+        "g e i sono condivise, perché la funzione eseguita è la stessa",
+        "g è condivisa; ciascun thread ha la propria i sul suo stack",
+        "g e i sono private, perché ogni thread lavora su copie proprie"
       ],
       "correct": [
-        1
+        2
       ],
-      "spiegazione": "Falso: sono le maschere a essere individuali; i gestori dei segnali sono comuni a tutti i thread (§ 4.5)."
+      "spiegazione": "POSIX rende individuali registri, stack e maschera dei segnali; il resto, comprese le variabili globali, è accessibile a tutti i thread (§ 4.5). La variabile locale sta sullo stack del singolo thread."
     },
     {
       "id": "c04-q037",
@@ -694,18 +679,18 @@
       "id": "c04-q040",
       "type": "mcq",
       "sezione": "approfondimenti",
-      "origine": "autoverifica",
-      "stem": "In Java, quando si usa join()?",
+      "origine": "sezione",
+      "stem": "In Java due thread incrementano lo stesso contatore. Quale costrutto protegge l'incremento come sezione critica?",
       "options": [
-        "Quando si vogliono risvegliare tutti i thread in attesa sul monitor",
-        "Quando si deve proteggere una sezione critica con un lock implicito",
-        "Quando si vuole sospendere il thread corrente per un tempo fissato",
-        "Quando si deve attendere che un thread termini prima di proseguire"
+        "La parola chiave volatile sul contatore",
+        "Una chiamata join prima di ogni incremento",
+        "Una chiamata sleep dopo ogni incremento",
+        "Un blocco o metodo synchronized"
       ],
       "correct": [
         3
       ],
-      "spiegazione": "join() attende la terminazione di un thread (Approfondimenti, non nel PDF). La sospensione temporizzata è sleep, la sezione critica synchronized, il risveglio notifyAll."
+      "spiegazione": "synchronized protegge una sezione critica con il lock implicito dell'oggetto; volatile garantisce solo la visibilità delle modifiche tra thread (Approfondimenti, non nel PDF)."
     },
     {
       "id": "c04-q041",
@@ -746,17 +731,17 @@
       "type": "mcq",
       "sezione": "4",
       "origine": "sezione",
-      "stem": "Perché il cambio di contesto tra thread è più leggero di quello tra processi, secondo il confronto della nota?",
+      "stem": "Perché il cambio di contesto tra due thread dello stesso processo è più leggero di quello tra due processi?",
       "options": [
-        "Tra thread il processore resta sempre in modalità utente",
-        "Tra thread non occorre salvare né ripristinare alcun registro",
-        "Tra thread lo stack è unico e quindi non va mai cambiato",
-        "Quello tra processi è costoso per gli effetti su TLB e cache"
+        "Non si salvano né si ripristinano registri, che i due thread condividono",
+        "Non si cambia stack, perché i due thread usano lo stesso stack",
+        "Non interviene mai il sistema operativo, qualunque sia il modello usato",
+        "Non si cambia spazio di indirizzi, evitando i costi su TLB e cache"
       ],
       "correct": [
         3
       ],
-      "spiegazione": "La nota indica come costoso il context switch tra processi, per TLB e cache, e più leggero quello tra thread (§ 4). Registri e stack restano comunque propri di ogni thread."
+      "spiegazione": "I thread di un processo condividono lo spazio di indirizzi; il cambio tra processi è costoso per TLB e cache, quello tra thread è più leggero (§ 4). Registri e stack restano propri di ogni thread."
     },
     {
       "id": "c04-q044",

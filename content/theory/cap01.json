@@ -25,19 +25,17 @@
       "type": "mcq",
       "sezione": "1.1",
       "origine": "autoverifica",
-      "stem": "Quali delle seguenti sono risorse gestite dal sistema operativo secondo il ruolo di gestore delle risorse? (più di una risposta)",
+      "stem": "Quale di queste decisioni spetta al sistema operativo nel suo ruolo di gestore delle risorse?",
       "options": [
-        "File system",
-        "CPU e memoria principale",
-        "Dispositivi di I/O",
-        "Token prodotti dal lexer"
+        "Quale algoritmo usa un programma per ordinare i dati",
+        "Quali istruzioni macchina ricavare da un sorgente",
+        "Quale processo usa la CPU e in quale momento",
+        "In quale formato un'applicazione salva i suoi documenti"
       ],
       "correct": [
-        0,
-        1,
         2
       ],
-      "spiegazione": "Il § 1.1 elenca CPU, memoria principale, dispositivi di I/O e file system. I token sono il prodotto della prima fase della compilazione e non sono una risorsa allocata dal SO."
+      "spiegazione": "Come gestore delle risorse il SO decide chi usa quale risorsa (CPU, memoria, I/O, file system) e quando (§ 1.1). Algoritmi e formato dei dati sono scelte dell'applicazione, la generazione delle istruzioni è del compilatore."
     },
     {
       "id": "c01-q003",
@@ -63,15 +61,15 @@
       "origine": "autoverifica",
       "stem": "Un programma in modalità utente tenta di eseguire direttamente un'istruzione privilegiata. Che cosa succede?",
       "options": [
-        "L'istruzione viene eseguita, ma più lentamente del normale",
-        "L'istruzione resta in coda finché la CPU non diventa inattiva",
-        "Il processore passa in modalità kernel e lascia fare al programma",
-        "L'istruzione genera una trap e non viene eseguita liberamente"
+        "Il processore la esegue e annota l'accesso per un controllo successivo",
+        "Il processore passa in modalità kernel e prosegue il programma con pieni privilegi",
+        "Il processore la salta senza segnalare nulla e passa all'istruzione seguente",
+        "Si genera una trap e il programma non riesce a eseguirla"
       ],
       "correct": [
         3
       ],
-      "spiegazione": "In modalità utente l'accesso all'hardware è limitato e le istruzioni privilegiate generano una trap (§ 1.1). Il passaggio al kernel non dà al programma libertà d'azione: in modalità kernel esegue il codice del SO."
+      "spiegazione": "In modalità utente l'accesso all'hardware è limitato e le istruzioni privilegiate generano una trap (§ 1.1). La trap non concede privilegi al programma: in modalità kernel esegue il codice del SO."
     },
     {
       "id": "c01-q005",
@@ -131,15 +129,15 @@
       "origine": "autoverifica",
       "stem": "Che cos'è la shell e in che cosa si distingue dal kernel?",
       "options": [
-        "È il componente del kernel che decide quale processo eseguire",
-        "È un'applicazione speciale con cui l'utente interagisce con il SO",
-        "È il nucleo del SO, l'unico con pieno accesso a tutte le risorse",
-        "È il driver che traduce i comandi dell'utente in segnali per i dispositivi"
+        "È la parte del kernel che legge i comandi ed esegue con pieno accesso",
+        "È un'applicazione con cui l'utente usa il SO; il pieno accesso è del kernel",
+        "È il kernel visto dall'utente: i due nomi indicano lo stesso componente",
+        "È un driver del kernel che gestisce la tastiera e lo schermo del terminale"
       ],
       "correct": [
         1
       ],
-      "spiegazione": "La shell è un'applicazione speciale attraverso cui un utente interagisce con il SO (§ 1.2); il pieno accesso alle risorse è del kernel. Decidere quale processo eseguire spetta allo scheduler."
+      "spiegazione": "La shell è un'applicazione speciale attraverso cui l'utente interagisce con il SO (§ 1.2); è il kernel che contiene i componenti con pieno accesso alle risorse (§ 1.1)."
     },
     {
       "id": "c01-q009",
@@ -325,17 +323,17 @@
       "type": "mcq",
       "sezione": "approfondimenti",
       "origine": "sezione",
-      "stem": "Secondo la storia sintetica dei sistemi operativi, per quale motivo nascono negli anni '60 i monitor batch e la multiprogrammazione?",
+      "stem": "Nella storia dei sistemi operativi, con quale scopo principale nascono negli anni '60 i monitor batch e la multiprogrammazione?",
       "options": [
-        "Per aumentare l'utilizzo della CPU",
-        "Per distribuire le pagine sul web",
-        "Per gestire i dispositivi mobili",
-        "Per offrire interfacce grafiche ai PC"
+        "Aumentare l'utilizzo della CPU del calcolatore",
+        "Permettere a molti utenti un uso interattivo",
+        "Scambiare dati tra calcolatori collegati in rete",
+        "Offrire un'interfaccia grafica ai personal computer"
       ],
       "correct": [
         0
       ],
-      "spiegazione": "I primi SO degli anni '60 (monitor batch, multiprogrammazione) servono ad aumentare l'utilizzo della CPU (Approfondimenti, non nel PDF). PC e interfacce grafiche arrivano negli anni '80."
+      "spiegazione": "I primi SO degli anni '60 (monitor batch, multiprogrammazione) servono ad aumentare l'utilizzo della CPU; il time-sharing è collocato negli anni '70, PC, interfacce grafiche e reti negli anni '80 (Approfondimenti, non nel PDF)."
     }
   ]
 }

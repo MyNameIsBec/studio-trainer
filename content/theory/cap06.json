@@ -159,7 +159,7 @@
       "type": "mcq",
       "sezione": "6.3",
       "origine": "autoverifica",
-      "stem": "Quali delle seguenti informazioni fanno parte di una page table entry secondo la nota? (più di una risposta)",
+      "stem": "Quali delle seguenti informazioni fanno parte di una page table entry? (più di una risposta)",
       "options": [
         "Numero del frame e protezione",
         "Lo spiazzamento d dell'ultimo accesso",

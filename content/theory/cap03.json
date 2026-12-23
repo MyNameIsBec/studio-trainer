@@ -76,15 +76,15 @@
       "origine": "sezione",
       "stem": "Quale dei seguenti è un servizio fondamentale che il SO fornisce per la gestione dei processi?",
       "options": [
-        "Tradurre il sorgente in codice oggetto",
-        "Sospendere un processo e poi riprenderlo",
-        "Unire i moduli oggetto in un unico eseguibile",
-        "Rinfrescare le celle della memoria DRAM"
+        "Fondere due processi per evitare context switch",
+        "Cambiare la priorità di un processo",
+        "Portare un processo blocked subito in running",
+        "Modificare il codice di un processo in esecuzione"
       ],
       "correct": [
         1
       ],
-      "spiegazione": "Tra i servizi ci sono creazione, distruzione, sospensione, ripresa, cambio di priorità, risveglio, dispatching e abilitazione all'IPC (§ 3.2). Traduzione e collegamento sono compiti di compilatore e linker."
+      "spiegazione": "Tra i servizi ci sono creazione, distruzione, sospensione, ripresa, cambio di priorità, risveglio, dispatching e IPC (§ 3.2). Un processo blocked deve prima tornare ready, non passa direttamente in running."
     },
     {
       "id": "c03-q006",
@@ -195,7 +195,7 @@
       "origine": "sezione",
       "stem": "In UNIX un processo termina. Quali operazioni descrivono correttamente la sua distruzione?",
       "options": [
-        "Il processo chiama exit; memoria e PCB vengono liberati e il padre può fare wait",
+        "Il processo chiama exit; la sua memoria viene liberata e il PCB è rimosso dopo la wait del padre",
         "Il processo chiama fork; il padre viene rimosso e il figlio ne eredita memoria e PCB",
         "Il processo chiama wait; il padre termina e libera le risorse di entrambi",
         "Il processo chiama exec; la sua memoria resta riservata e il PCB viene copiato"
@@ -203,7 +203,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "Distruggere un processo significa restituire memoria e risorse, toglierlo da liste e tabelle e rimuovere il PCB; in UNIX il processo chiama exit e il padre può fare wait (§ 3.2.3)."
+      "spiegazione": "Distruggere un processo significa restituirne memoria e risorse ed eliminarlo dalle tabelle di sistema. In UNIX il processo chiama exit; finché il padre non esegue wait resta zombie, con la sua voce nella tabella dei processi, poi anche il PCB viene rimosso (§ 3.2.3 e § 3.5)."
     },
     {
       "id": "c03-q013",
@@ -297,8 +297,8 @@
       "stem": "Qual è la differenza principale tra interrupt e polling?",
       "options": [
         "L'interrupt riguarda solo gli errori software; il polling riguarda solo il timer",
-        "Il polling è il dispositivo che avvisa; con l'interrupt il processore chiede di continuo",
-        "L'interrupt è il dispositivo che avvisa; nel polling il processore chiede di continuo",
+        "Con il polling è il dispositivo che avvisa; con l'interrupt il processore chiede di continuo",
+        "Con l'interrupt è il dispositivo che avvisa; nel polling il processore chiede di continuo",
         "Il polling è asincrono e a basso costo; l'interrupt ripete richieste a ogni device"
       ],
       "correct": [
@@ -312,17 +312,17 @@
       "sezione": "3.3",
       "origine": "autoverifica",
       "topic": "interrupt",
-      "stem": "Quale dei seguenti eventi è un'interruzione sincrona?",
+      "stem": "Un programma in esecuzione invoca una system call. Come si classifica l'interruzione che ne deriva, e perché?",
       "options": [
-        "La pressione di un tasto mentre il processo sta facendo calcoli",
-        "Una trap causata dall'istruzione che il processo sta eseguendo",
-        "Il completamento di un I/O richiesto in precedenza al disco",
-        "Il segnale del timer che scade durante un ciclo di elaborazione"
+        "Asincrona, perché chiede un servizio che riguarda i dispositivi",
+        "Sincrona, perché è generata dall'istruzione in esecuzione",
+        "Asincrona, perché il processo non sa quando il SO la servirà",
+        "Sincrona, perché viene consegnata al successivo scatto del timer"
       ],
       "correct": [
         1
       ],
-      "spiegazione": "Sono sincrone le interruzioni generate dall'istruzione corrente (trap, fault, eccezioni, system call). Tastiera, timer e I/O sono eventi asincroni rispetto al processo (§ 3.3)."
+      "spiegazione": "Sono sincrone le interruzioni generate dall'istruzione corrente: trap, fault, eccezioni e system call (§ 3.3). Le asincrone vengono da dispositivi indipendenti, come il timer."
     },
     {
       "id": "c03-q020",
@@ -342,24 +342,6 @@
         3
       ],
       "spiegazione": "Timer e tastiera sono dispositivi indipendenti dall'istruzione corrente, quindi generano interruzioni asincrone; system call e fault sono prodotti dall'istruzione in esecuzione e sono sincroni (§ 3.3.2)."
-    },
-    {
-      "id": "c03-q021",
-      "type": "mcq",
-      "sezione": "3.3",
-      "origine": "esame",
-      "topic": "interrupt",
-      "stem": "Perché le interruzioni sono considerate un mezzo a basso costo rispetto al polling?",
-      "options": [
-        "Evitano al processore di interrogare ripetutamente ogni dispositivo",
-        "Evitano al processore di dover salvare qualunque stato del processo",
-        "Permettono di eseguire il gestore senza fermare il processo corrente",
-        "Eliminano la necessità di avere un gestore per ciascun tipo di evento"
-      ],
-      "correct": [
-        0
-      ],
-      "spiegazione": "Con il polling il processore chiede di continuo lo stato ai dispositivi; con le interruzioni è il dispositivo a richiamare la sua attenzione solo quando serve (§ 3.3). Lo stato del processo interrotto va comunque salvato."
     },
     {
       "id": "c03-q022",
@@ -450,24 +432,6 @@
         1
       ],
       "spiegazione": "IA-32 distingue le interruzioni, che comunicano che è accaduto un evento, dalle eccezioni, che indicano un errore hardware o risultante da un'istruzione software (§ 3.3.2)."
-    },
-    {
-      "id": "c03-q027",
-      "type": "mcq",
-      "sezione": "3.3.2",
-      "origine": "esame",
-      "topic": "interrupt",
-      "stem": "Nella classificazione generale, quali sono dette interruzioni esterne?",
-      "options": [
-        "Quelle dovute a un fault durante l'esecuzione",
-        "Quelle generate da una system call del processo",
-        "Quelle sincrone, generate dall'istruzione che è in esecuzione",
-        "Quelle asincrone, generate da dispositivi indipendenti"
-      ],
-      "correct": [
-        3
-      ],
-      "spiegazione": "Le asincrone sono dette esterne e vengono da dispositivi indipendenti (timer, I/O, tastiera); trap, fault, eccezioni e system call sono sincrone, cioè interne (§ 3.3.2)."
     },
     {
       "id": "c03-q028",
@@ -660,7 +624,7 @@
       "type": "mcq",
       "sezione": "3",
       "origine": "autoverifica",
-      "stem": "Dato il frammento C: int tot; void f(void) { int i = 0; } — dove tot è dichiarata fuori da ogni funzione. In quali regioni si trovano tot e, durante la chiamata di f, la variabile i?",
+      "stem": "Dato il frammento C `int tot; void f(void) { int i = 0; }`, dove `tot` è dichiarata fuori da ogni funzione: in quali regioni si trovano `tot` e, durante la chiamata di `f`, la variabile `i`?",
       "options": [
         "tot nella sezione dati (data/BSS), i nello stack",
         "tot nello stack, i nella sezione dati (data/BSS)",
@@ -677,7 +641,7 @@
       "type": "mcq",
       "sezione": "3",
       "origine": "autoverifica",
-      "stem": "In una funzione si esegue: int *v = malloc(100 * sizeof(int)); con v variabile locale. Dove si trovano il puntatore v e il blocco allocato?",
+      "stem": "In una funzione si esegue `int *v = malloc(100 * sizeof(int));` con `v` variabile locale. Dove si trovano il puntatore `v` e il blocco allocato?",
       "options": [
         "v nell'area della memoria dinamica (heap); il blocco nello stack",
         "v nello stack; il blocco nell'area della memoria dinamica (heap)",

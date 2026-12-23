@@ -195,15 +195,15 @@
       "origine": "sezione",
       "stem": "Quale dei seguenti è un meccanismo di supporto hardware che il sistema operativo usa per proteggere il sistema dai processi utente?",
       "options": [
-        "L'analisi lessicale del codice sorgente dei programmi",
-        "L'interposizione di un dispositivo per la stampante",
+        "La memoria cache integrata dentro il processore",
+        "Il trasferimento di blocchi di dati tramite DMA",
         "Le modalità di esecuzione con istruzioni privilegiate",
-        "La tabella dei simboli contenuta nei moduli oggetto"
+        "Il generatore di clock presente sulla scheda madre"
       ],
       "correct": [
         2
       ],
-      "spiegazione": "Il supporto hardware al SO comprende modalità utente/kernel con istruzioni privilegiate, protezione della memoria e interruzioni (§ 2.7). Tabella dei simboli e analisi lessicale riguardano la compilazione."
+      "spiegazione": "Il supporto hardware al SO comprende modalità utente/kernel con istruzioni privilegiate, protezione della memoria e interruzioni (§ 2.7). Cache e DMA servono alle prestazioni, non alla protezione."
     },
     {
       "id": "c02-q013",
@@ -244,17 +244,17 @@
       "type": "mcq",
       "sezione": "2.7.3",
       "origine": "sezione",
-      "stem": "Che cosa sono le exception secondo il § 2.7.3?",
+      "stem": "Un dispositivo invia un'interruzione per un evento che alcuni processi stavano aspettando. Come può rispondere il sistema operativo?",
       "options": [
-        "Segnali inviati dai dispositivi a fine lavoro",
-        "Richieste periodiche di stato ai dispositivi",
-        "Interruzioni generate in risposta a errori",
-        "Chiamate di procedura tra moduli del kernel"
+        "Terminando i processi in attesa e riavviandoli da capo",
+        "Interrogando il dispositivo finché non ripete il segnale",
+        "Notificando l'evento ai processi che lo attendevano",
+        "Spostando i processi in attesa nell'area di swap"
       ],
       "correct": [
         2
       ],
-      "spiegazione": "Le exception sono interruzioni generate in risposta a errori (§ 2.7.3). Il segnale di un dispositivo che informa di un evento è un'interruzione, ma non per questo un'exception."
+      "spiegazione": "Quando un dispositivo segnala un evento con un'interruzione, il SO può rispondere notificando i processi in attesa di tale evento (§ 2.7.3)."
     },
     {
       "id": "c02-q016",
@@ -489,17 +489,17 @@
       "sezione": "2.12",
       "origine": "esame",
       "topic": "linking",
-      "stem": "Un programma usa una libreria condivisa .so caricata durante l'esecuzione. Che cosa se ne deduce?",
+      "stem": "Un eseguibile deve funzionare anche su un computer dove le librerie che usa non sono installate. Quale scelta lo garantisce?",
       "options": [
-        "Che sta usando il linking statico",
-        "Che sta usando il linking dinamico",
-        "Che viene eseguito da un interprete",
-        "Che usa il caricamento assoluto"
+        "Il linking dinamico, che carica le librerie durante l'esecuzione",
+        "Il linking statico, che include le librerie nell'eseguibile",
+        "Il caricamento rilocabile, che converte gli indirizzi relativi",
+        "Il caricamento assoluto, che fissa in anticipo gli indirizzi fisici"
       ],
       "correct": [
         1
       ],
-      "spiegazione": "Le librerie condivise (.so, .dll) caricate a runtime caratterizzano il dynamic linking (§ 2.12). Con lo statico la libreria sarebbe già dentro l'eseguibile."
+      "spiegazione": "Con lo static linking le librerie sono incluse nell'eseguibile, mentre con quello dinamico vanno trovate e caricate a runtime (§ 2.12). Il tipo di caricamento riguarda gli indirizzi, non le librerie."
     },
     {
       "id": "c02-q030",

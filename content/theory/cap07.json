@@ -382,7 +382,7 @@
       "type": "mcq",
       "sezione": "7.6",
       "origine": "autoverifica",
-      "stem": "Quali delle seguenti sono cause di thrashing indicate dalla nota? (più di una risposta)",
+      "stem": "Quali delle seguenti sono cause di thrashing? (più di una risposta)",
       "options": [
         "Troppi processi attivi",
         "Memoria insufficiente per i working set",

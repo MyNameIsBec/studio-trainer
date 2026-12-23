@@ -306,18 +306,18 @@
       "sezione": "5.5.1",
       "origine": "esame",
       "topic": "frammentazione",
-      "stem": "Quali delle seguenti sono contromisure alla frammentazione esterna che non ricorrono all'allocazione non contigua? (più di una risposta)",
+      "stem": "Quali sono le contromisure alla frammentazione esterna nelle partizioni variabili? (più di una risposta)",
       "options": [
         "Coalescing dei buchi adiacenti",
         "Compattazione della memoria",
-        "Segmentazione dello spazio dei processi",
-        "Paginazione dello spazio dei processi"
+        "Scelta sistematica del buco più grande (worst-fit)",
+        "Uso degli overlay all'interno di ogni programma"
       ],
       "correct": [
         0,
         1
       ],
-      "spiegazione": "Il § 5.5.1 indica coalescing e compattazione. Paginazione e segmentazione risolvono il problema di trovare spazio spezzando il processo, cioè con allocazione non contigua, esclusa dalla domanda."
+      "spiegazione": "Le contromisure sono il coalescing, che unisce i buchi adiacenti, e la compattazione, che riloca le aree occupate lasciando un unico buco (§ 5.5.1). Il worst-fit è una strategia di posizionamento che in genere peggiora l'utilizzo della memoria (§ 5.5.2); gli overlay servono a eseguire programmi più grandi della RAM (§ 5.3)."
     },
     {
       "id": "c05-q019",
