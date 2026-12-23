@@ -28,7 +28,7 @@ const report: GradeReport = {
   ],
   warnings: [], notices: [],
 };
-const solution: SolutionView = { code: 'grep -c x', notes: ['nota modello'], errata: ['errata uno'] };
+const solution: SolutionView = { code: 'grep -c x', notes: ['nota modello', '**Deadlock:** serve `notifyAll()`'], errata: ['errata uno'] };
 const list: ExerciseSummary[] = [
   { id: 'a', kind: 'script', title: 'Uno', chapter: 14, family: 'grep', exam: 'Prova finale 11/06/2026' },
   { id: 'b', kind: 'script', title: 'Due', chapter: 14, family: 'awk' },
@@ -89,6 +89,8 @@ test('soluzione modello con note ed errata, link alla nota e traccia originale',
   fireEvent.click(await screen.findByRole('button', { name: 'Mostra soluzione modello' }));
   expect(await screen.findByText('nota modello')).toBeTruthy();
   expect(screen.getByText('errata uno')).toBeTruthy();
+  expect(screen.getByText('Deadlock:').tagName).toBe('STRONG');
+  expect(screen.getByText('notifyAll()').tagName).toBe('CODE');
   const areas = screen.getAllByRole('textbox') as HTMLTextAreaElement[];
   expect(areas.some((a) => a.value === 'grep -c x' && a.readOnly)).toBe(true);
 });
