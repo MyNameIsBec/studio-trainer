@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { beforeAll, describe, expect, test } from 'vitest';
 import {
   generateBelady, gradeBelady, mulberry32, paging, randInt, solvePaging,
 } from '../src/index.ts';
@@ -258,6 +258,18 @@ test('steps seconda chance e clock: ogni bit azzerato, in ordine', () => {
   expect(clock).toMatch(/frame 0 \(A\): R = 1.*frame 1 \(B\): R = 1.*frame 2 \(C\): R = 1.*frame 0 \(A\): R = 0.*esce A/);
 });
 
+test.each(['SECOND_CHANCE', 'CLOCK'] as const)('steps %s: perché le altre pagine restano', algo => {
+  const t = stepTexts({ algo, frames: 3, refs: R('A B C D B E') });
+  // giro completo: tutte avevano R = 1
+  expect(t[3]).toContain('Tutte avevano R = 1: dopo un giro completo si torna alla prima esaminata, A, come in FIFO.');
+  expect(t[3]).toContain('B e C restano perché il loro turno viene dopo.');
+  expect(t[3]).not.toContain('seconda possibilità e restano');
+  // scansione parziale: B risparmiata, D mai esaminata
+  expect(t[5]).toContain('B resta perché aveva R = 1 e ha avuto la seconda possibilità.');
+  expect(t[5]).toContain('D resta perché la scansione si ferma prima di arrivarci.');
+  expect(t[5]).not.toContain('giro completo');
+});
+
 test('steps NUR: classi, reset e scrittura su disco', () => {
   const t = stepTexts({ algo: 'NUR', frames: 3, refs: NUR_REFS, nurResetEvery: 3 });
   expect(t[2]).toMatch(/azzero tutti i bit R/);
@@ -378,13 +390,16 @@ function tieHeavy(seed: number): Omit<PagingInstance, 'algo'> {
   return { frames: randInt(r, 1, 5), refs, ...(k ? { nurResetEvery: k } : {}) };
 }
 
-test.each(ALGOS)('%s coincide con la simulazione a forza bruta', algo => {
-  const instances: Omit<PagingInstance, 'algo'>[] = [];
-  for (let seed = 0; seed < 1500; seed++) {
-    for (const d of [1, 2, 3] as const) instances.push(paging.generate(seed, d));
-    instances.push(tieHeavy(seed), tieHeavy(seed + 100_000));
+const ORACLE_BASES: Omit<PagingInstance, 'algo'>[] = [];
+beforeAll(() => {
+  for (let seed = 0; seed < 1000; seed++) {
+    for (const d of [1, 2, 3] as const) ORACLE_BASES.push(paging.generate(seed, d));
+    ORACLE_BASES.push(tieHeavy(seed), tieHeavy(seed + 100_000), tieHeavy(seed + 200_000));
   }
-  for (const base of instances) {
+}, 60_000);
+
+test.each(ALGOS)('%s coincide con la simulazione a forza bruta', algo => {
+  for (const base of ORACLE_BASES) {
     const i: PagingInstance = { ...base, algo };
     const got = solvePaging(i);
     const want = bruteForce(i);

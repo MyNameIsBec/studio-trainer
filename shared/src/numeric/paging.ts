@@ -106,17 +106,39 @@ export function solvePaging(i: PagingInstance): PagingSolution & { steps: Step[]
     ];
   };
 
+  /** Perché restano le altre pagine, in base a quali sono state esaminate dalla scansione. */
+  const whyOthersStay = (victim: Page, spared: Page[]): string[] => {
+    const out: string[] = [];
+    const fullLap = spared.includes(victim);
+    const saved = spared.filter(p => p !== victim).map(p => p.id);
+    const unseen = (slots as Page[]).filter(p => p !== victim && !spared.includes(p)).map(p => p.id);
+    const one = (xs: string[]) => xs.length === 1;
+    if (fullLap) {
+      out.push(`Tutte avevano R = 1: dopo un giro completo si torna alla prima esaminata, ${victim.id}, come in FIFO.`);
+      if (saved.length) out.push(`${listIt(saved)} ${one(saved) ? 'resta perché il suo' : 'restano perché il loro'} turno viene dopo.`);
+    } else {
+      if (saved.length) out.push(`${listIt(saved)} ${one(saved)
+        ? 'resta perché aveva R = 1 e ha avuto la seconda possibilità.'
+        : 'restano perché avevano R = 1 e hanno avuto la seconda possibilità.'}`);
+      if (unseen.length) out.push(`${listIt(unseen)} ${one(unseen) ? 'resta' : 'restano'} `
+        + 'perché la scansione si ferma prima di arrivarci.');
+    }
+    return out;
+  };
+
   /** Seconda chance e clock: azzera i bit R finché non trova una pagina con R = 0. */
   const secondChance = (): { victim: Page; why: string } => {
     const log: string[] = [];
+    const spared: Page[] = []; // pagine a cui è stato azzerato il bit, nell'ordine
     for (;;) {
       const p = algo === 'CLOCK' ? slots[hand]! : queue[0]!;
       const who = algo === 'CLOCK' ? `Lancetta sul frame ${hand} (${p.id}): R = ${p.r}` : `${p.id} ha R = ${p.r}`;
       if (p.r === 0) {
-        log.push(`${who}, non ha più seconde possibilità: esce ${p.id}.`);
+        log.push(`${who}, non ha più seconde possibilità: esce ${p.id}.`, ...whyOthersStay(p, spared));
         return { victim: p, why: log.join(' ') };
       }
       p.r = 0;
+      spared.push(p);
       if (algo === 'CLOCK') {
         hand = (hand + 1) % slots.length;
         log.push(`${who}, seconda possibilità: azzero il bit e la lancetta avanza.`);
