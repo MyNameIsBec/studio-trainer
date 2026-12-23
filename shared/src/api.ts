@@ -122,7 +122,7 @@ export interface TheoryChaptersView {
 /** Riepilogo della dashboard (`GET /api/progress/summary`). */
 export interface ProgressSummary {
   /** I 13 capitoli, su tutti i tentativi; `passRate` è `null` se non ce ne sono. */
-  byChapter: { chapter: number; title: string; attempts: number; passed: number; passRate: number | null }[];
+  byChapter: { chapter: number; title: string; attempts: number; passed: number; passRate: number | null; due: number }[];
   byKind: { kind: ExerciseKind; attempts: number; passed: number }[];
   /** `recovered`: l'ultimo tentativo è superato. */
   mostFailed: { kind: CodeKind | 'numeric'; exerciseId: string; title: string; fails: number; attempts: number; recovered: boolean }[];

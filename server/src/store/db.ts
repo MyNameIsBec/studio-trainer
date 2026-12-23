@@ -41,6 +41,8 @@ export interface ProgressStore {
   submitSimulation(id: string, report: SimulationReport, at: string, submission?: SimulationSubmission): boolean;
   /** Solo se non ancora consegnata. */
   deleteSimulation(id: string): boolean;
+  getSetting(key: string): string | null;
+  setSetting(key: string, value: string): void;
   /** Esegue `fn` in una transazione: se lancia, non resta nulla di scritto. */
   transaction<T>(fn: () => T): T;
   close(): void;
@@ -82,6 +84,10 @@ CREATE TABLE IF NOT EXISTS simulations (
   submitted_at TEXT,
   report_json TEXT,
   submission_json TEXT
+);
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
 );
 `;
 
@@ -156,6 +162,12 @@ export function openStore(file: string): ProgressStore {
     },
     deleteSimulation(id) {
       return db.prepare('DELETE FROM simulations WHERE id = ? AND submitted_at IS NULL').run(id).changes === 1;
+    },
+    getSetting(key) {
+      return (db.prepare('SELECT value FROM settings WHERE key = ?').pluck().get(key) as string | undefined) ?? null;
+    },
+    setSetting(key, value) {
+      db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(key, value);
     },
     transaction(fn) {
       return db.transaction(fn)();

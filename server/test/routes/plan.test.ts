@@ -1,0 +1,84 @@
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, expect, test } from 'vitest';
+import type { FastifyInstance } from 'fastify';
+import type { ExerciseSummary, StudyPlan } from '@so/shared';
+import { buildApp } from '../../src/app.ts';
+import { loadConfig } from '../../src/config.ts';
+import type { CodeExerciseModule } from '../../src/exercises/types.ts';
+import { romeDay } from '../../src/progress/plan.ts';
+import { openStore, type ProgressStore } from '../../src/store/db.ts';
+import { loadTheoryBank } from '../../src/theory/bank.ts';
+
+const bank = loadTheoryBank(path.join(loadConfig({}).contentDir, 'theory'));
+const scripts: ExerciseSummary[] = [{ id: 's1', kind: 'script', title: 'Uno', chapter: 12, family: 'bash' }];
+const module_: CodeExerciseModule = {
+  kind: 'script', list: () => scripts, view: () => null, solution: () => null, chapterOf: () => 12,
+  grade: () => Promise.reject(new Error('non serve')),
+};
+
+let app: FastifyInstance;
+let store: ProgressStore;
+beforeEach(() => {
+  store = openStore(':memory:');
+  // Senza vault: il piano deve uscire lo stesso, senza lezioni.
+  app = buildApp({ config: loadConfig({ SO_DATA_DIR: os.tmpdir(), SO_VAULT_DIR: '/inesistente' }), store, bank, modules: [module_] });
+});
+afterEach(async () => {
+  await app.close();
+  store.close();
+});
+
+const get = async () => (await app.inject({ method: 'GET', url: '/api/plan' })).json() as StudyPlan;
+const put = (payload: unknown) => app.inject({ method: 'PUT', url: '/api/settings', payload: payload as object });
+const good = { examDate: '2027-01-21', mode: 'completo', minutesPerDay: 60 };
+
+test('senza impostazioni: nessuna data, prova finale, 90 minuti', async () => {
+  const plan = await get();
+  expect(plan.settings).toEqual({ examDate: null, mode: 'finale', minutesPerDay: 90 });
+  expect(plan.daysLeft).toBeNull();
+  expect(plan.items.some((i) => i.type === 'code' && i.exerciseId === 's1')).toBe(true);
+  expect(plan.items.some((i) => i.type === 'lesson')).toBe(false);
+  expect(plan.readiness.map((r) => r.area)).toEqual(['script', 'c', 'monitor', 'theory']);
+});
+
+test('PUT /api/settings salva e il piano le usa', async () => {
+  const r = await put(good);
+  expect(r.statusCode).toBe(200);
+  expect(r.json()).toEqual(good);
+  expect((await get()).settings).toEqual(good);
+  expect(store.getSetting('study')).not.toBeNull();
+});
+
+test('una data passata si salva, e i giorni escono negativi', async () => {
+  expect((await put({ ...good, examDate: '2020-01-01' })).statusCode).toBe(200);
+  expect((await get()).daysLeft).toBeLessThan(0);
+});
+
+test.each([
+  { ...good, examDate: '2027-02-30' }, { ...good, examDate: '21/01/2027' }, { ...good, examDate: '' },
+  { ...good, minutesPerDay: 14 }, { ...good, minutesPerDay: 481 }, { ...good, minutesPerDay: 30.5 },
+  { ...good, mode: 'altro' }, { examDate: null }, { ...good, altro: 1 },
+])('400 per %o, senza salvare nulla', async (body) => {
+  const r = await put(body);
+  expect(r.statusCode).toBe(400);
+  expect(r.json().error).toBeTruthy();
+  expect(store.getSetting('study')).toBeNull();
+});
+
+test('un’impostazione salvata illeggibile vale come assente', async () => {
+  store.setSetting('study', '{"minutesPerDay":');
+  expect((await get()).settings.minutesPerDay).toBe(90);
+});
+
+test('nessuna simulazione se la modalità non si può comporre', async () => {
+  await put({ ...good, examDate: romeDay(new Date(Date.now() + 5 * 86_400_000).toISOString()) });
+  expect((await get()).items.some((i) => i.type === 'simulation')).toBe(false);
+});
+
+test('le domande di coda dei monitor non fanno parte del piano', async () => {
+  const plan = await get();
+  const all = bank.chapters().reduce((n, c) => n + bank.byChapter(c.chapter).length, 0)
+    + bank.extraSets().reduce((n, s) => n + bank.byExtra(s.key).length, 0);
+  expect(plan.readiness.find((r) => r.area === 'theory')!.total).toBe(all);
+});
