@@ -10,8 +10,15 @@ export interface NumericModule<I, S, A> {
   chapter: number;
   generate(seed: number, d: Difficulty): I;
   solve(i: I): S & { steps: Step[] };
-  /** Valuta solo i campi presenti (non `undefined`) nella risposta; un campo vuoto ('' o NaN) è errato. */
+  /**
+   * Restituisce sempre tutti i campi di una risposta completa: uno mancante, vuoto ('' o NaN) o
+   * malformato è errato. Non lancia mai per una risposta malformata.
+   */
   grade(i: I, answer: A): FieldResult[];
   /** Regole adottate, da mostrare nella traccia. */
   convention(i: I): string[];
 }
+
+/** Parte di una risposta che dovrebbe essere un oggetto: se non lo è, tutti i suoi campi mancano. */
+export const asRecord = (x: unknown): Record<string, unknown> =>
+  typeof x === 'object' && x !== null ? x as Record<string, unknown> : {};

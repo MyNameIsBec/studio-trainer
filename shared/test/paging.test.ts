@@ -138,14 +138,53 @@ describe('grade', () => {
     c.rows[1]!.frames = ['A', 'B', null, 'C'];
     expect(bad(c)).toEqual(['rows[1].frames[3]']);
   });
-  test('campo assente non valutato; vuoto o NaN sbagliato', () => {
-    expect(paging.grade(i, { faults: 5 } as PagingAnswer)).toHaveLength(1);
-    expect(paging.grade(i, { rows: exact().rows.map(r => ({ fault: r.fault })) })).toHaveLength(6);
+  test('vuoto, NaN o null sbagliato', () => {
     const a = exact();
     a.faults = NaN;
     a.rows[0]!.fault = '' as unknown as boolean;
     a.rows[3]!.fault = null as unknown as boolean;
     expect(bad(a)).toEqual(['rows[0].fault', 'rows[3].fault', 'faults']);
+  });
+
+  const all = paging.grade(i, s).map(f => f.field);
+  const rowFields = (k: number) => all.filter(f => f.startsWith(`rows[${k}].`));
+  const check = (answer: unknown, wrong: string[]) => {
+    const r = paging.grade(i, answer as PagingAnswer);
+    expect(r.map(f => f.field)).toEqual(all);
+    expect(r.filter(f => !f.ok).map(f => f.field)).toEqual(wrong);
+  };
+  test.each([
+    ['null', null], ['undefined', undefined], ['un numero', 7], ['una stringa', 'x'], ['vuota', {}],
+  ])('risposta malformata (%s): tutti i campi, tutti errati', (_, answer) => {
+    check(answer, all);
+  });
+  test.each([undefined, null, 'AAA', 6, { length: 6 }])('rows non è un array (%j): righe tutte errate', rows => {
+    check({ rows, faults: s.faults }, all.filter(f => f !== 'faults'));
+  });
+  test.each([null, undefined, 5, 'A', [true]])('riga che non è un oggetto (%j)', row => {
+    const a = exact();
+    a.rows[2] = row as unknown as PagingAnswer['rows'][number];
+    check(a, rowFields(2));
+  });
+  test('campi mancanti dentro una riga o nel totale: errati', () => {
+    check({ rows: exact().rows.map(r => ({ fault: r.fault })) }, all.filter(f => !f.endsWith('.fault')));
+    check({ rows: exact().rows }, ['faults']);
+    for (const frames of [undefined, null, 'ABC']) {
+      const a = exact();
+      a.rows[1]!.frames = frames as unknown as string[];
+      check(a, rowFields(1).filter(f => f.includes('frames')));
+    }
+  });
+  test('oggetto in una cella: errata, senza eccezioni', () => {
+    const hostile = Object.create(null) as string;
+    const a = exact();
+    a.rows[1]!.frames![0] = hostile;
+    a.rows[1]!.fault = hostile as unknown as boolean;
+    a.faults = hostile as unknown as number;
+    check(a, ['rows[1].fault', 'rows[1].frames[0]', 'faults']);
+    const extra = exact();
+    extra.rows[1]!.frames!.push(hostile);
+    expect(bad(extra)).toEqual(['rows[1].frames[3]']);
   });
 });
 
@@ -195,14 +234,14 @@ test('solveBelady: totali, conclusione e perché, nei tre casi', () => {
   const yes = run(CLASSIC);
   expect([yes.faultsSmall, yes.faultsLarge, yes.anomaly]).toEqual([9, 10, true]);
   expect(last(yes)).toContain('con 3 frame 9 page fault, con 4 frame 10');
-  expect(last(yes)).toContain('strettamente più fault: c\'è l\'anomalia di Belady');
+  expect(last(yes)).toContain('si hanno strettamente più fault: c\'è l\'anomalia di Belady');
   expect(last(yes)).toContain('FIFO non è un algoritmo a pila');
   const equal = run(['1', '2', '3', '4', '5', '1', '2', '3', '4', '5']);
   expect([equal.anomaly, equal.faultsSmall, equal.faultsLarge]).toEqual([false, 10, 10]);
-  expect(last(equal)).toContain('lo stesso numero di fault: non c\'è l\'anomalia');
+  expect(last(equal)).toContain('si ha lo stesso numero di fault: non c\'è l\'anomalia');
   const fewer = run(['1', '2', '3', '4', '1']);
   expect([fewer.anomaly, fewer.faultsSmall, fewer.faultsLarge]).toEqual([false, 5, 4]);
-  expect(last(fewer)).toContain('meno fault: non c\'è l\'anomalia');
+  expect(last(fewer)).toContain('si hanno meno fault: non c\'è l\'anomalia');
   for (const s of [equal, fewer]) expect(last(s)).toContain('FIFO non è un algoritmo a pila');
   // il primo istante in cui la memoria piccola ha una pagina che la grande non ha
   expect(last(yes)).toContain('dopo il riferimento 7 con 3 frame c\'è la pagina 1, che con 4 frame manca');
@@ -230,6 +269,10 @@ test('gradeBelady', () => {
   expect(ok({ faultsSmall: 10, faultsLarge: NaN, anomaly: false }))
     .toEqual([['faultsSmall', false], ['faultsLarge', false], ['anomaly', false]]);
   expect(ok({ faultsSmall: 9, faultsLarge: 10, anomaly: '' as unknown as boolean })[2]).toEqual(['anomaly', false]);
+  // malformata o incompleta: sempre tre campi, errati dove manca la risposta
+  for (const a of [null, undefined, 'x', 7, {}, { faultsSmall: {}, faultsLarge: null, anomaly: 'sì' }])
+    expect(ok(a as unknown as Parameters<typeof gradeBelady>[1]))
+      .toEqual([['faultsSmall', false], ['faultsLarge', false], ['anomaly', false]]);
   // senza anomalia la risposta giusta è "no"
   const flat = { refs: ['1', '2'], small: 1, large: 2 };
   expect(gradeBelady(flat, { faultsSmall: 2, faultsLarge: 2, anomaly: false }).every(f => f.ok)).toBe(true);
@@ -254,6 +297,8 @@ test('convention: regole implicite esplicitate', () => {
   for (const algo of ['LFU', 'NUR', 'OPT'] as const) expect(text(algo)).toMatch(/caricata da più tempo/);
   expect(text('LFU')).toMatch(/riparte da 1|si azzera/);
   expect(text('SECOND_CHANCE')).toMatch(/R = 1 al caricamento e a ogni accesso/);
+  expect(paging.convention({ algo: 'SECOND_CHANCE', frames: 3, refs: B })).toContain(
+    'Un accesso senza fault mette R = 1 ma non cambia il posto in coda; la pagina caricata entra in fondo.');
   expect(text('CLOCK')).toMatch(/lancetta.*non si muove/i);
   expect(text('NUR')).toMatch(/\(0,0\).*\(0,1\).*\(1,0\).*\(1,1\)/);
   expect(text('NUR')).toMatch(/ogni 4 riferimenti/);

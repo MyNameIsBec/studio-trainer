@@ -162,17 +162,49 @@ describe('grade', () => {
     expect(avg(3.35)).toEqual(['avg.waiting']);
   });
   test('timeline corta, vuota o più lunga non passa', () => {
-    expect(bad({ timeline: [], perProc: {}, avg: {} })).toHaveLength(9);
+    expect(bad({ timeline: [], perProc: {}, avg: {} })).toHaveLength(9 + 3 * 4 + 3);
     expect(bad({ ...s, timeline: s.timeline.slice(0, 8) })).toEqual(['timeline[8]']);
     expect(bad({ ...s, timeline: [...s.timeline, 'P1'] })).toEqual(['timeline[9]']);
     expect(bad({ ...s, timeline: [...s.timeline, null] })).toEqual([]);
   });
-  test('campo vuoto, NaN o null sbagliato; campo assente non valutato', () => {
+  test('campo vuoto, NaN, null o assente: sbagliato', () => {
     const blank = { completion: NaN, turnaround: '' as unknown as number, waiting: null as unknown as number };
-    expect(bad({ ...s, perProc: { P1: blank } })).toEqual(['P1.completion', 'P1.turnaround', 'P1.waiting']);
+    expect(bad({ ...s, perProc: { ...s.perProc, P1: blank } }))
+      .toEqual(['P1.completion', 'P1.turnaround', 'P1.waiting', 'P1.response']);
     // il valore atteso è 0: un campo vuoto non deve valere 0
-    expect(bad({ ...s, perProc: { P1: { response: null as unknown as number } } })).toEqual(['P1.response']);
-    expect(scheduling.grade(i, { timeline: s.timeline, perProc: { P2: { waiting: 4 } }, avg: {} })).toHaveLength(10);
+    const P1 = { ...s.perProc.P1!, response: null as unknown as number };
+    expect(bad({ ...s, perProc: { ...s.perProc, P1 } })).toEqual(['P1.response']);
+  });
+
+  const all = scheduling.grade(i, s).map(f => f.field);
+  const check = (answer: unknown, wrong: string[]) => {
+    const r = scheduling.grade(i, answer as typeof s);
+    expect(r.map(f => f.field)).toEqual(all);
+    expect(r.filter(f => !f.ok).map(f => f.field)).toEqual(wrong);
+  };
+  test.each([
+    ['null', null], ['undefined', undefined], ['un numero', 7], ['una stringa', 'x'], ['vuota', {}],
+  ])('risposta malformata (%s): tutti i campi, tutti errati', (_, answer) => {
+    check(answer, all);
+  });
+  test('parti malformate: errate, con lo stesso numero di campi', () => {
+    const timeline = all.filter(f => f.startsWith('timeline'));
+    for (const t of [undefined, null, '111112223', 9, { length: 9 }]) check({ ...s, timeline: t }, timeline);
+    for (const perProc of [undefined, null, 'x']) check({ ...s, perProc }, all.filter(f => /^P\d\./.test(f)));
+    for (const P2 of [null, 3, 'x']) check({ ...s, perProc: { ...s.perProc, P2 } }, all.filter(f => f.startsWith('P2.')));
+    for (const avg of [undefined, null, 2]) check({ ...s, avg }, all.filter(f => f.startsWith('avg.')));
+  });
+  test('cella della timeline che non è testo né null: errata, anche dove la CPU è inattiva', () => {
+    const idle: SchedInstance = { algo: 'FIFO', procs: procs([2, 1]) };
+    const exact = solveScheduling(idle);
+    const hostile = Object.create(null) as string;
+    for (const cell of [hostile, {} as string, 3 as unknown as string, undefined as unknown as string]) {
+      const r = scheduling.grade(idle, { ...exact, timeline: [cell, null, 'P1'] });
+      expect(r.filter(f => !f.ok).map(f => [f.field, f.actual])).toEqual([['timeline[0]', '']]);
+    }
+    // buchi dell'array: non valgono «CPU inattiva»
+    const r = scheduling.grade(idle, { ...exact, timeline: new Array<string>(3) });
+    expect(r.filter(f => !f.ok)).toHaveLength(3);
   });
 });
 

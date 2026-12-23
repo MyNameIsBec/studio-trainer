@@ -1,4 +1,5 @@
 import { mulberry32, pick, randInt } from '../rng.ts';
+import { asRecord } from './types.ts';
 import type { Difficulty, FieldResult, NumericModule, Step } from './types.ts';
 
 export type PagingAlgo = 'FIFO' | 'LRU' | 'LFU' | 'NUR' | 'SECOND_CHANCE' | 'CLOCK' | 'OPT';
@@ -243,25 +244,23 @@ function cellField(field: string, expected: string | null, actual: unknown): Fie
 function grade(i: PagingInstance, answer: PagingAnswer): FieldResult[] {
   const solution = solvePaging(i);
   const out: FieldResult[] = [];
-  if (answer.rows !== undefined) {
-    solution.rows.forEach((row, k) => {
-      // una riga mancante è tutta sbagliata; in una riga presente si valutano solo i campi presenti
-      const given = answer.rows[k] ?? { fault: '' as unknown as boolean, frames: [] };
-      if (given.fault !== undefined) out.push(boolField(`rows[${k}].fault`, row.fault, given.fault));
-      if (given.frames === undefined) return;
-      const cells = Array.isArray(given.frames) ? given.frames : [];
-      for (let j = 0; j < Math.max(i.frames, cells.length); j++) {
-        const field = `rows[${k}].frames[${j}]`;
-        const cell = j < cells.length ? cells[j] : '';
-        out.push(j < i.frames
-          ? cellField(field, row.frames[j]!, cell)
-          : { field, expected: '', actual: String(cell ?? '-'), ok: false });
-      }
-    });
-    for (let k = solution.rows.length; k < answer.rows.length; k++)
-      out.push({ field: `rows[${k}]`, expected: '', actual: 'riga in più', ok: false });
-  }
-  if (answer.faults !== undefined) out.push(countField('faults', solution.faults, answer.faults));
+  const given = asRecord(answer);
+  const rows: unknown[] = Array.isArray(given.rows) ? given.rows : [];
+  solution.rows.forEach((row, k) => {
+    const r = asRecord(rows[k]);
+    out.push(boolField(`rows[${k}].fault`, row.fault, r.fault));
+    const cells: unknown[] = Array.isArray(r.frames) ? r.frames : [];
+    for (let j = 0; j < Math.max(i.frames, cells.length); j++) {
+      const field = `rows[${k}].frames[${j}]`;
+      const cell = cells[j];
+      out.push(j < i.frames
+        ? cellField(field, row.frames[j]!, cell)
+        : { field, expected: '', actual: typeof cell === 'string' ? cell : '', ok: false });
+    }
+  });
+  for (let k = solution.rows.length; k < rows.length; k++)
+    out.push({ field: `rows[${k}]`, expected: '', actual: 'riga in più', ok: false });
+  out.push(countField('faults', solution.faults, given.faults));
   return out;
 }
 
@@ -287,6 +286,7 @@ function convention(i: PagingInstance): string[] {
     SECOND_CHANCE: [
       'Seconda chance: coda FIFO con bit di riferimento R = 1 al caricamento e a ogni accesso.',
       'Si esamina la pagina in testa: con R = 1 il bit viene azzerato e la pagina va in fondo alla coda; con R = 0 esce.',
+      'Un accesso senza fault mette R = 1 ma non cambia il posto in coda; la pagina caricata entra in fondo.',
       'Dà sempre gli stessi risultati dell\'algoritmo dell\'orologio.',
     ],
     CLOCK: [
@@ -434,8 +434,8 @@ export function solveBelady(i: BeladyInstance): BeladySolution & { steps: Step[]
     ],
   });
 
-  const compared = large.faults === small.faults ? 'lo stesso numero di fault'
-    : anomaly ? 'strettamente più fault' : 'meno fault';
+  const compared = large.faults === small.faults ? 'si ha lo stesso numero di fault'
+    : anomaly ? 'si hanno strettamente più fault' : 'si hanno meno fault';
   const verdict = anomaly ? 'c\'è l\'anomalia di Belady'
     : 'non c\'è l\'anomalia di Belady, che richiede strettamente più fault con più frame';
   const out = firstNotIncluded(small.rows, large.rows);
@@ -457,7 +457,7 @@ export function solveBelady(i: BeladyInstance): BeladySolution & { steps: Step[]
       trace(i.large, large),
       {
         text: `Confronto: con ${i.small} frame ${small.faults} page fault, con ${i.large} frame ${large.faults}. `
-          + `Con più memoria si ha ${compared}: ${verdict}. ${why}`,
+          + `Con più memoria ${compared}: ${verdict}. ${why}`,
       },
     ],
   };
@@ -476,9 +476,10 @@ export function gradeBelady(
   i: BeladyInstance, a: { faultsSmall: number; faultsLarge: number; anomaly: boolean },
 ): FieldResult[] {
   const { faultsSmall, faultsLarge, anomaly } = solveBelady(i);
-  const out: FieldResult[] = [];
-  if (a.faultsSmall !== undefined) out.push(countField('faultsSmall', faultsSmall, a.faultsSmall));
-  if (a.faultsLarge !== undefined) out.push(countField('faultsLarge', faultsLarge, a.faultsLarge));
-  if (a.anomaly !== undefined) out.push(boolField('anomaly', anomaly, a.anomaly));
-  return out;
+  const given = asRecord(a);
+  return [
+    countField('faultsSmall', faultsSmall, given.faultsSmall),
+    countField('faultsLarge', faultsLarge, given.faultsLarge),
+    boolField('anomaly', anomaly, given.anomaly),
+  ];
 }
