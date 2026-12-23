@@ -114,3 +114,13 @@ export interface TheoryChaptersView {
   chapters: { chapter: number; title: string; count: number; correctPct: number | null }[];
   extraSets: { key: string; chapter: number; title: string; count: number; correctPct: number | null }[];
 }
+
+/** Riepilogo della dashboard (`GET /api/progress/summary`). */
+export interface ProgressSummary {
+  /** I 13 capitoli, su tutti i tentativi; `passRate` è `null` se non ce ne sono. */
+  byChapter: { chapter: number; title: string; attempts: number; passed: number; passRate: number | null }[];
+  byKind: { kind: ExerciseKind; attempts: number; passed: number }[];
+  mostFailed: { kind: CodeKind | 'numeric'; exerciseId: string; title: string; fails: number; attempts: number }[];
+  /** `link` è la pagina di studio nell'app, `noteLink` la nota in Obsidian, `due` le domande da ripassare. */
+  today: { chapter: number; title: string; priority: number; reason: string; link: string; noteLink: string; due: number }[];
+}
