@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { lessonPath, nextStep, sectionName, type CodeExerciseView, type CodeKind, type GradeReport, type PathPosition, type SolutionView, type StudyLink } from '@so/shared';
+import { lessonPath, nextStep, promemoriaFor, sectionName, type CodeExerciseView, type CodeKind, type GradeReport, type PathPosition, type SolutionView, type StudyLink } from '@so/shared';
 import { api } from '../api.ts';
+import { CheatSheet } from '../components/CheatSheet.tsx';
 import { CodeEditor } from '../components/CodeEditor.tsx';
 import { GradeReportView } from '../components/GradeReportView.tsx';
+import { HintPanel } from '../components/HintPanel.tsx';
 import { Markdown } from '../components/Markdown.tsx';
 import { MonitorFollowUp } from '../components/MonitorFollowUp.tsx';
 
@@ -58,12 +60,17 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
   const [solution, setSolution] = useState<SolutionView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [sheet, setSheet] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  /** Il testo sostituito da «Ricomincia da capo», per riprenderlo una volta. */
+  const [replaced, setReplaced] = useState<string | null>(null);
   const current = useRef(draftKey);
   current.current = draftKey;
 
   useEffect(() => {
     let cancelled = false;
     setView(null); setReport(null); setSolution(null); setLoadError(null); setActionError(null); setBusy(false);
+    setSheet(false); setConfirmReset(false); setReplaced(null);
     api.getExercise(kind, id).then(
       (v) => { if (!cancelled) { setView(v); setCode(localStorage.getItem(draftKey) ?? v.starter); } },
       (e: Error) => { if (!cancelled) setLoadError(e.message); },
@@ -75,6 +82,8 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
   if (!view) return <p>Caricamento…</p>;
 
   const edit = (v: string) => { setCode(v); localStorage.setItem(draftKey, v); };
+  const reset = () => { setReplaced(code); edit(view.starter); setConfirmReset(false); };
+  const undo = () => { if (replaced !== null) edit(replaced); setReplaced(null); };
   const run = async () => {
     const key = draftKey;
     setBusy(true); setActionError(null);
@@ -105,11 +114,29 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       </details>
       <p><a href={view.source.link}>Ripassa la nota: {view.source.note} §{view.source.section}</a></p>
       <StudyLinks intro="Ti serve:" links={view.studyLinks ?? []} />
-      <CodeEditor value={code} language={view.language} onChange={edit} />
+      <div class="editor-tools">
+        <button type="button" aria-expanded={sheet} aria-controls="promemoria" onClick={() => setSheet(!sheet)}>Promemoria</button>
+        <button type="button" disabled={code === view.starter} onClick={() => setConfirmReset(true)}>Ricomincia da capo</button>
+        {replaced !== null && <button type="button" onClick={undo}>Annulla il ripristino</button>}
+      </div>
+      {confirmReset && (
+        <div class="confirm" role="alert">
+          <p>Sostituire il tuo codice con lo scheletro iniziale?</p>
+          <div class="actions">
+            <button type="button" onClick={reset}>Sì, ricomincia</button>
+            <button type="button" onClick={() => setConfirmReset(false)}>No, tienilo</button>
+          </div>
+        </div>
+      )}
+      <div class={sheet ? 'editor-row with-sheet' : 'editor-row'}>
+        <div><CodeEditor value={code} language={view.language} onChange={edit} /></div>
+        {sheet && <CheatSheet key={draftKey} keys={promemoriaFor(view.kind, view.family)} />}
+      </div>
       <div class="actions">
         <button type="button" disabled={busy} onClick={run}>{busy ? 'Correzione in corso…' : 'Esegui e correggi'}</button>
         {report && !solution && <button type="button" onClick={showSolution}>Mostra soluzione modello</button>}
       </div>
+      <HintPanel key={draftKey} kind={kind} id={id} count={view.hintCount} />
       {actionError && <p class="error" role="alert">{actionError}</p>}
       {report && <GradeReportView report={report} />}
       {report && report.outcome !== 'pass' && <StudyLinks read intro="Prima di riprovare, ripassa:" links={view.studyLinks ?? []} />}

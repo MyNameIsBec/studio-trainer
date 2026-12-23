@@ -195,3 +195,24 @@ body:has(.simulation > div:not([hidden]) .exam-bar) header nav { display: none; 
   :is(.simulation, .simulation-report) .numeric-form .numeric-table :is(th, td) { padding: 0.2rem 0.1rem; font-size: 0.85rem; }
 }
 .editor-hint { font-size: 0.85rem; margin: -0.5rem 0 0.75rem; }
+
+/* suggerimenti e promemoria */
+.editor-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.editor-tools button[aria-expanded='true'], .sheet-tabs button[aria-pressed='true'] { border-color: var(--accent); font-weight: 600; }
+.editor-tools button:disabled { cursor: default; }
+.editor-row > div { min-width: 0; }
+.cheatsheet { border: 1px solid var(--border); border-radius: 4px; padding: 0 0.75rem; margin: 0.75rem 0; max-height: 20rem; overflow: auto; font-size: 0.9rem; }
+.cheatsheet h2 { font-size: 1.1rem; }
+.cheatsheet .markdown h2 { font-size: 1rem; }
+.cheatsheet table { border-collapse: collapse; display: block; overflow-x: auto; }
+.cheatsheet th, .cheatsheet td { border: 1px solid var(--border); padding: 0.2rem 0.4rem; text-align: left; vertical-align: top; }
+.sheet-tabs { display: flex; gap: 0.5rem; padding-top: 0.6rem; }
+/* stretto: la scheda sta sopra l'editor, così si vedono tutti e due */
+.editor-row { display: flex; flex-direction: column-reverse; }
+@media (min-width: 1000px) {
+  .editor-row.with-sheet { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0.75rem; }
+  .cheatsheet { max-height: 30rem; }
+}
+.hints { margin-bottom: 1rem; }
+.hints li { border-left: 4px solid var(--accent); padding-left: 0.6rem; margin-bottom: 0.5rem; }
+.hints li > .markdown > p { margin: 0.25rem 0; }

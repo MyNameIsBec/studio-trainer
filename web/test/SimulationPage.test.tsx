@@ -20,7 +20,7 @@ const MIN = 60_000;
 
 const exercise = (kind: CodeKind, id: string, extra: Partial<CodeExerciseView> = {}): CodeExerciseView => ({
   id, kind, title: `Titolo ${id}`, chapter: 3, family: kind, trace: `Traccia di ${id}`, originalTrace: '', starter: `scheletro ${id}`,
-  language: 'c', fileName: 'a.c', source: { note: '', section: '', link: '' }, ...extra,
+  language: 'c', fileName: 'a.c', source: { note: '', section: '', link: '' }, hintCount: 0, ...extra,
 });
 const question = (id: string, extra: Partial<TheoryQuestionView> = {}): TheoryQuestionView => ({
   id, chapter: 4, type: 'mcq', sezione: '4.1', stem: `Testo ${id}`, options: ['A', 'B', 'C', 'D'].map((o) => `${o} ${id}`), multiple: false, extra: false, ...extra,
@@ -101,7 +101,7 @@ async function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
       last: server.submitted ? { id: v!.spec.id, mode: v!.spec.mode, submittedAt: '2026-12-23T10:30:00.000Z' } : null,
     });
   }
-  if (url.endsWith('/solution')) return json({ code: 'modello', notes: [], errata: ['errata del modello'] });
+  if (url.endsWith('/solution?da=report')) return json({ code: 'modello', notes: [], errata: ['errata del modello'] });
   if (!v || !url.startsWith(`/api/simulations/${v.spec.id}`)) return json({ error: 'simulazione non trovata' }, 404);
   if (method === 'DELETE') { server.view = null; return new Response(null, { status: 204 }); }
   if (url.endsWith('/submit')) {

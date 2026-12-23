@@ -70,7 +70,7 @@ function GradedCode({ part, report, code }: { part: CodePart; report: GradeRepor
   const [error, setError] = useState<string | null>(null);
   const show = () => {
     setError(null);
-    api.solution(exercise.kind, exercise.id).then(setSolution, (e) => setError(`Soluzione non disponibile: ${reason(e)}`));
+    api.solution(exercise.kind, exercise.id, true).then(setSolution, (e) => setError(`Soluzione non disponibile: ${reason(e)}`));
   };
   return (
     <section class="graded-code">

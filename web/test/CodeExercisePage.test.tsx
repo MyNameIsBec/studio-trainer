@@ -222,3 +222,63 @@ test('percorso finito o non leggibile: resta il ritorno al percorso; dall’elen
   expect(screen.queryByRole('link', { name: /percorso/ })).toBeNull();
   expect((fetch as ReturnType<typeof vi.fn>).mock.calls.filter((c) => c[0] === '/api/study')).toHaveLength(1);
 });
+
+const editorText = () => (screen.getByRole('textbox') as HTMLTextAreaElement).value;
+const open = async () => {
+  render(<CodeExercisePage kind="script" id="s01-conteggio-match" />);
+  await screen.findByText(/match\(es\)/);
+};
+
+test('ricomincia da capo: chiede conferma, e il testo sostituito si riprende una volta', async () => {
+  await open();
+  const reset = () => screen.getByRole('button', { name: 'Ricomincia da capo' }) as HTMLButtonElement;
+  expect(reset().disabled).toBe(true); // c'è già lo scheletro
+  fireEvent.input(screen.getByRole('textbox'), { target: { value: 'echo mio' } });
+  fireEvent.click(reset());
+  expect(editorText()).toBe('echo mio');
+  fireEvent.click(screen.getByRole('button', { name: 'No, tienilo' }));
+  expect(editorText()).toBe('echo mio');
+  expect(screen.queryByRole('button', { name: 'Sì, ricomincia' })).toBeNull();
+
+  fireEvent.click(reset());
+  fireEvent.click(screen.getByRole('button', { name: 'Sì, ricomincia' }));
+  expect(editorText()).toBe(view.starter);
+  expect(localStorage.getItem('draft:script:s01-conteggio-match')).toBe(view.starter);
+  fireEvent.click(screen.getByRole('button', { name: 'Annulla il ripristino' }));
+  expect(editorText()).toBe('echo mio');
+  expect(localStorage.getItem('draft:script:s01-conteggio-match')).toBe('echo mio');
+  expect(screen.queryByRole('button', { name: 'Annulla il ripristino' })).toBeNull();
+});
+
+test('suggerimenti e promemoria del tipo di esercizio', async () => {
+  const base = fetch;
+  vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => (url.startsWith('/api/promemoria/')
+    ? Promise.resolve(json({ title: `Scheda ${url.split('/').at(-1)}`, markdown: `testo di ${url.split('/').at(-1)}` }))
+    : base(url, init))));
+  await open();
+  expect(screen.getByRole('button', { name: 'Suggerimento 1 di 3' })).toBeTruthy();
+  const toggle = screen.getByRole('button', { name: 'Promemoria' });
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  fireEvent.click(toggle);
+  expect(await screen.findByText('testo di bash')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Scheda grep-awk' }));
+  expect(screen.getByText('testo di grep-awk').closest('[hidden]')).toBeNull();
+  expect(screen.getByText('testo di bash').closest('[hidden]')).toBeTruthy();
+  fireEvent.click(toggle);
+  expect(screen.queryByText('testo di grep-awk')).toBeNull();
+});
+
+test.each([
+  ['program', 'fork-pipe', 'c-processi'], ['program', 'pthread', 'c-pthread'], ['program', 'java-thread', 'java-monitor'], ['monitor', 'monitor', 'java-monitor'],
+] as const)('%s %s: promemoria %s', async (kind, family, key) => {
+  const urls: string[] = [];
+  vi.stubGlobal('fetch', vi.fn((url: string) => {
+    urls.push(url);
+    return Promise.resolve(json(url.startsWith('/api/promemoria/') ? { title: 'Scheda', markdown: 'testo' } : { ...view, kind, family, hintCount: 0 }));
+  }));
+  render(<CodeExercisePage kind={kind} id={view.id} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Promemoria' }));
+  await screen.findByText('testo');
+  expect(urls.filter((u) => u.startsWith('/api/promemoria/'))).toEqual([`/api/promemoria/${key}`]);
+  expect(screen.queryByRole('button', { name: /Suggerimento/ })).toBeNull();
+});
