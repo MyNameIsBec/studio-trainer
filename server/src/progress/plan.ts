@@ -53,6 +53,8 @@ const NUMERIC_FROM_BUDGET = 60;
 const THEORY_TURN = 10;
 /** Dopo quanti giorni senza attività un'area passa davanti alle altre. */
 const STALE_DAYS = 3;
+/** Per le aree che nella prova pesano meno. */
+const STALE_DAYS_MINOR = 6;
 const REVIEW_AFTER: Record<'con-aiuto' | 'padroneggiato', number> = { 'con-aiuto': 2, padroneggiato: 7 };
 const SIMULATION_FROM = 14;
 const SIMULATION_EVERY = 3;
@@ -160,9 +162,11 @@ export function buildPlan(input: PlanInput, now: string): StudyPlan {
   // Quello che è già stato fatto oggi non si ripresenta come tempo libero. Le consegne contano per la loro durata.
   const todays = attempts.filter((a) => a.simulationId === null && romeDay(a.at) === today);
   const lessonsToday = steps.filter((s) => done(s) && s.at !== undefined && romeDay(s.at) === today);
+  // Un esercizio provato oggi conta una volta, riuscito o no: ogni «Correggi» lascia un tentativo.
   const codeToday = new Map(todays.flatMap((a): [string, number][] =>
     a.kind === 'script' || a.kind === 'program' || a.kind === 'monitor' ? [[keyOf(a.kind, a.exerciseId), CODE_MINUTES[a.kind]]] : []));
-  const numericToday = new Set(todays.filter((a) => a.kind === 'numeric').map((a) => a.exerciseId.split(':')[0]!));
+  const numericModule = (a: Attempt) => a.exerciseId.split(':')[0]!;
+  const numericToday = new Set(todays.filter((a) => a.kind === 'numeric').map(numericModule));
   // Le domande di verifica di una lezione sono già nei minuti della lezione.
   const theoryToday = Math.max(0, todays.filter((a) => a.kind === 'theory').length
     - lessonsToday.reduce((n, s) => n + Math.min(5, s.questions), 0));
@@ -181,7 +185,12 @@ export function buildPlan(input: PlanInput, now: string): StudyPlan {
   const fits = (minutes: number): boolean => used + minutes <= left;
   // Il primo esercizio del giorno entra anche se sfora, se no un monitor non uscirebbe mai con pochi minuti; e il primo
   // nuovo, se ci sta almeno per metà, se no i ripassi lo terrebbero fuori.
-  let newCode = false;
+  /** Esercizi conosciuti fuori da una simulazione, con il giorno: il materiale nuovo davvero studiato. */
+  const firstTries = states.flatMap((st) => {
+    const first = history.get(keyOf(st.e.kind, st.e.id))?.[0];
+    return first && first.simulationId === null ? [{ area: areaOf(st.e.kind), day: romeDay(first.at) }] : [];
+  });
+  let newCode = firstTries.some((t) => t.day === today);
   const fitsCode = (minutes: number, fresh = false): boolean => fits(minutes) || (used < left && (
     (codeToday.size === 0 && !items.some((i) => i.type === 'code')) || (fresh && !newCode && left - used >= minutes / 2)));
 
@@ -203,7 +212,8 @@ export function buildPlan(input: PlanInput, now: string): StudyPlan {
   }
   const dueOf = (ids: string[]) => ids.filter((id) => {
     const s = boxes.get(id);
-    return s !== undefined && isDue(s, now);
+    // Quelle appena sbagliate tornano da domani: la lezione fatta ora non riapre il ripasso.
+    return s !== undefined && isDue(s, now) && romeDay(s.lastReview) < today;
   });
   const due = [...groups.values()].map((g) => ({ ...g, due: dueOf(g.ids).length }));
   const priority = new Map(chapterPriorities(attempts, new Map(due.filter((g) => !g.set).map((g) => [g.chapter, g.due])))
@@ -244,6 +254,22 @@ export function buildPlan(input: PlanInput, now: string): StudyPlan {
 
   addReview(theoryCap);
 
+  // --- lezioni -------------------------------------------------------------------------------------------------------
+  const planned = new Set<Step>();
+  const addLesson = (s: Step, reason: string): boolean => {
+    if (!fits(s.minutes) && (items.length > 0 || spent > 0)) return false;
+    planned.add(s);
+    add({ type: 'lesson', chapter: s.chapter, sezione: s.sezione, title: s.title, minutes: s.minutes, reason });
+    return true;
+  };
+  const pending = (s: Step) => !done(s) && !planned.has(s);
+  /** Le tappe non fatte che l'esercizio chiede, nell'ordine del percorso. Un riferimento che non si trova non lo blocca. */
+  const lessonsFor = (e: ExerciseSummary): Step[] => [...new Set((e.study ?? []).flatMap((ref) => {
+    const r = parseStudyRef(ref);
+    const found = r && steps.find((s) => s.chapter === r.chapter && s.sezioni.includes(r.sezione));
+    return found && pending(found) ? [found] : [];
+  }))].sort((a, b) => a.order - b.order);
+
   // --- codice da rifare e da ripassare -------------------------------------------------------------------------------
   const listed = new Set<string>();
   const addCode = (s: (typeof states)[number], reason: string): void => {
@@ -262,11 +288,23 @@ export function buildPlan(input: PlanInput, now: string): StudyPlan {
       s, reason: s.mastery === 'con-aiuto' ? 'ripasso: l’avevi fatto con un suggerimento' : `ripasso: superato ${s.since} giorni fa`,
     })),
   ];
+  // Ciò che oggi non è ancora passato resta in elenco finché non riesce: il suo tempo è già contato.
+  const addRetries = (): void => {
+    for (const s of redo) {
+      if (s.last!.simulationId !== null || romeDay(s.last!.at) !== today) continue;
+      addCode(s, 'da rifare: oggi non è ancora passato, riprovalo');
+      used -= CODE_MINUTES[s.e.kind];
+    }
+  };
+  addRetries();
   let reviewMinutes = 0;
   const addReviews = (cap: number): void => {
     for (const { s, reason } of toReview) {
       const minutes = CODE_MINUTES[s.e.kind];
       if (listed.has(keyOf(s.e.kind, s.e.id)) || !fitsCode(minutes) || (reviewMinutes > 0 && reviewMinutes + minutes > cap)) continue;
+      // Un esercizio visto solo in simulazione può chiedere tappe mai lette.
+      if (!reviewOnly && s.mastery === 'da-rifare' && !lessonsFor(s.e).every((l) => addLesson(l, `serve per «${s.e.title}»`))) continue;
+      if (!fitsCode(minutes)) continue;
       reviewMinutes += minutes;
       addCode(s, reason);
     }
@@ -282,21 +320,6 @@ export function buildPlan(input: PlanInput, now: string): StudyPlan {
   }
 
   // --- materiale nuovo -----------------------------------------------------------------------------------------------
-  const planned = new Set<Step>();
-  const addLesson = (s: Step, reason: string): boolean => {
-    if (!fits(s.minutes) && (items.length > 0 || spent > 0)) return false;
-    planned.add(s);
-    add({ type: 'lesson', chapter: s.chapter, sezione: s.sezione, title: s.title, minutes: s.minutes, reason });
-    return true;
-  };
-  const pending = (s: Step) => !done(s) && !planned.has(s);
-  /** Le tappe non fatte che l'esercizio chiede, nell'ordine del percorso. Un riferimento che non si trova non lo blocca. */
-  const lessonsFor = (e: ExerciseSummary): Step[] => [...new Set((e.study ?? []).flatMap((ref) => {
-    const r = parseStudyRef(ref);
-    const found = r && steps.find((s) => s.chapter === r.chapter && s.sezioni.includes(r.sezione));
-    return found && pending(found) ? [found] : [];
-  }))].sort((a, b) => a.order - b.order);
-
   const exerciseTurn = (area: StudyArea) => (): boolean => {
     const next = states.find((s) => areaOf(s.e.kind) === area && s.mastery === 'nuovo' && !s.solutionToday && !listed.has(keyOf(s.e.kind, s.e.id)));
     if (!next) return false;
@@ -362,9 +385,10 @@ export function buildPlan(input: PlanInput, now: string): StudyPlan {
   };
 
   const numericTries = new Map<string, Attempt>();
-  for (const a of attempts) if (a.kind === 'numeric') numericTries.set(a.exerciseId.split(':')[0]!, a);
+  for (const a of attempts) if (a.kind === 'numeric') numericTries.set(numericModule(a), a);
   const numericTurn = (): boolean => {
     if (numericToday.size > 0 || items.some((i) => i.type === 'numeric') || !fits(NUMERIC_MINUTES)) return false;
+    if (redo.some((s) => !listed.has(keyOf(s.e.kind, s.e.id)))) return false;
     const candidates = NUMERIC.filter((m) => inChapters(m.chapter)).flatMap((m) => {
       const last = numericTries.get(m.module);
       if (!last) return [{ m, order: 1, reason: 'esercizio numerico non ancora provato' }];
@@ -379,10 +403,6 @@ export function buildPlan(input: PlanInput, now: string): StudyPlan {
   };
 
   // Si alternano le aree: prima quelle senza niente di nuovo da giorni, poi la meno coperta per quanto pesa.
-  const firstTries = states.flatMap((st) => {
-    const first = history.get(keyOf(st.e.kind, st.e.id))?.[0];
-    return first ? [{ area: areaOf(st.e.kind), day: romeDay(first.at) }] : [];
-  });
   /** L'ultimo giorno, prima di oggi, con materiale nuovo nell'area (per i numerici: con un tentativo). */
   const lastDayOf = (area: StudyArea | 'numeric'): string | undefined => {
     const days = area === 'numeric' ? attempts.filter((a) => a.kind === 'numeric').map((a) => romeDay(a.at))
@@ -405,27 +425,27 @@ export function buildPlan(input: PlanInput, now: string): StudyPlan {
   const turns = AREAS.filter((area) => WEIGHT[mode][area] > 0)
     .map((area) => ({
       take: area === 'theory' ? theoryTurn : exerciseTurn(area),
-      key: [idle(area) >= STALE_DAYS ? 0 : 1, coverage(area) / WEIGHT[mode][area], -WEIGHT[mode][area]],
+      key: [idle(area) >= (WEIGHT[mode][area] < Math.max(...Object.values(WEIGHT[mode])) - 1 ? STALE_DAYS_MINOR : STALE_DAYS) ? 0 : 1, coverage(area) / WEIGHT[mode][area], -WEIGHT[mode][area]],
     }))
     .sort((a, b) => a.key.reduce((r, v, i) => r || v - b.key[i]!, 0))
     .map((t) => t.take);
   if (budget >= NUMERIC_FROM_BUDGET && idle('numeric') >= NUMERIC_EVERY) turns.splice(1, 0, numericTurn);
 
-  const addNew = (): void => {
-    let active = turns;
-    // `numericTurn` ne mette al massimo uno: al secondo giro esce da sé.
-    while (active.length > 0 && used < left) active = active.filter((take) => take());
-    numericTurn();
-  };
-
   // Se l'ultimo giorno di studio non ha portato esercizi nuovi, oggi il materiale nuovo passa davanti ai ripassi.
   const lastDay = [...attempts.map((a) => romeDay(a.at)), ...steps.flatMap((s) => (done(s) && s.at ? [romeDay(s.at)] : []))]
     .filter((d) => d < today).sort().at(-1);
   const starved = lastDay !== undefined && !firstTries.some((t) => t.day === lastDay);
+  const addNew = (): void => {
+    let active = starved ? turns.filter((take) => take !== numericTurn) : turns;
+    // `numericTurn` ne mette al massimo uno: al secondo giro esce da sé.
+    while (active.length > 0 && used < left) active = active.filter((take) => take());
+  };
+
   const reviewCap = Math.floor(left * REVIEW_SHARE);
   if (starved) addNew();
   addReviews(reviewCap);
   if (!starved) addNew();
+  numericTurn();
   // Tempo avanzato senza altro di nuovo: il resto dei ripassi.
   addReviews(Infinity);
   return result();

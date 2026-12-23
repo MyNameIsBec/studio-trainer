@@ -96,6 +96,60 @@ describe('buildPlan: ordine e budget', () => {
   });
 });
 
+describe('buildPlan: durante la giornata', () => {
+  test('un «Correggi» fallito non consuma il budget: l’esercizio resta nel piano', () => {
+    const p = buildPlan(input({
+      settings: settings({ minutesPerDay: 30 }), exercises: [ex('monitor', 'm1'), ex('monitor', 'm2')],
+      attempts: [att({ kind: 'monitor', exerciseId: 'm1', outcome: 'fail', at: NOW })],
+    }), NOW);
+    expect(p.doneMinutes).toBe(35);
+    expect(keys(p)).toEqual(['m1']);
+    expect(p.items[0]!.reason).toContain('riprovalo');
+  });
+
+  test('dopo un fallimento resta quell’esercizio, non se ne aggiunge un altro che sfora', () => {
+    const p = buildPlan(input({
+      settings: settings({ minutesPerDay: 30 }), exercises: [ex('script', 's1'), ex('monitor', 'm1')],
+      attempts: [att({ outcome: 'fail', at: NOW })],
+    }), NOW);
+    expect(p.items.flatMap((i) => (i.type === 'code' ? [i.exerciseId] : []))).toEqual(['s1']);
+  });
+
+  test('le domande sbagliate oggi tornano da domani, non in cima al piano appena fatta la lezione', () => {
+    const [today, yesterday] = q(10, 2);
+    const p = buildPlan(input({
+      questions: [today!, yesterday!],
+      boxes: new Map([[today!.id, { box: 1, lastReview: NOW }], [yesterday!.id, { box: 1, lastReview: ago(1) }]]),
+    }), NOW);
+    expect(p.items.filter((i) => i.type === 'theory')).toMatchObject([{ review: true, count: 1 }]);
+  });
+
+  test('il primo nuovo può sforare una volta sola al giorno, non a ogni ricarica', () => {
+    const exercises = [ex('script', 'old'), ex('monitor', 'm1'), ex('monitor', 'm2')];
+    const attempts = [att({ exerciseId: 'old', at: ago(9) }), att({ exerciseId: 'old', at: NOW }), att({ kind: 'monitor', exerciseId: 'm1', at: NOW })];
+    const p = buildPlan(input({ settings: settings({ minutesPerDay: 70 }), exercises, attempts }), NOW);
+    expect(p.items.filter((i) => i.type === 'code')).toEqual([]);
+  });
+
+  test('anche quando il nuovo passa davanti, il numerico viene dopo il codice da rifare', () => {
+    // ieri solo un ripasso: oggi il nuovo passa davanti
+    const p = buildPlan(input({
+      exercises: [ex('script', 'r'), ex('script', 'n')],
+      attempts: [att({ exerciseId: 'r', outcome: 'fail', at: ago(3) }), att({ exerciseId: 'r', outcome: 'fail', at: ago(1) })],
+    }), NOW);
+    expect(keys(p).filter((k) => k !== 'n')).toEqual(['r', 'scheduling']);
+    expect(keys(p)[0]).toBe('n');
+  });
+
+  test('un esercizio fallito in simulazione torna con davanti le lezioni non lette', () => {
+    const p = buildPlan(input({
+      lessons: [path(12, [step('12.6')])], exercises: [ex('script', 's1', { study: ['12.6'] })],
+      attempts: [att({ outcome: 'fail', simulationId: 'sim' })],
+    }), NOW);
+    expect(keys(p).slice(0, 2)).toEqual(['L12.6', 's1']);
+  });
+});
+
 describe('buildPlan: lezioni, aree, contenuti', () => {
   const lessons = [path(12, [step('12.1'), step('12.5'), step('12.6')]), path(10, [step('10.1'), step('10.2')]), path(1, [step('1.1')])];
 

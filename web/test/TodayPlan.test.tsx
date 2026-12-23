@@ -42,7 +42,7 @@ test('elenco di oggi con motivo, minuti e link diretti', async () => {
   const { container } = render(<TodayPlan />);
   expect(await screen.findByText('Mancano 29 giorni all’esame')).toBeTruthy();
   expect(hrefs(container)).toEqual(expect.arrayContaining([
-    '/teoria/capitolo/10?ripasso=1&n=12', '/teoria/extra/extra?n=4', '/studia/3/lab.3', '/c/f06', '/numerici/banker', '/simulazione',
+    '/teoria/capitolo/10?ripasso=1&n=12', '/teoria/extra/extra?nuove=1&n=4', '/studia/3/lab.3', '/c/f06', '/numerici/banker', '/simulazione',
   ]));
   expect(container.textContent).toContain('ripasso: 20 domande scadute');
   expect(container.textContent).toContain('25 min');

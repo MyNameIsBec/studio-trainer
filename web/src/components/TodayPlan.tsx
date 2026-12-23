@@ -16,7 +16,7 @@ const questions = (n: number): string => `${n} ${n === 1 ? 'domanda' : 'domande'
 function linkOf(item: PlanItem): { href: string; label: string } {
   switch (item.type) {
     case 'theory': {
-      const query = `${item.review ? 'ripasso=1&' : ''}n=${item.count}`;
+      const query = `${item.review ? 'ripasso' : 'nuove'}=1&n=${item.count}`;
       const where = item.set === undefined ? `cap. ${item.chapter}. ${chapterTitle(item.chapter)}` : 'argomenti extra';
       return {
         href: item.set === undefined ? `/teoria/capitolo/${item.chapter}?${query}` : `/teoria/extra/${encodeURIComponent(item.set)}?${query}`,

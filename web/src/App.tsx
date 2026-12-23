@@ -81,8 +81,8 @@ export function App() {
               <LessonPage chapter={p.chapter} sezione={p.sezione} passo={p.query.passo} />}
           />
           <Route path="/teoria" component={() => <TheoryPage />} />
-          <Route path="/teoria/capitolo/:chapter" component={(p: { chapter: string; query: Record<string, string> }) => <TheoryPage chapter={p.chapter} ripasso={p.query.ripasso === '1'} n={p.query.n} />} />
-          <Route path="/teoria/extra/:set" component={(p: { set: string; query: Record<string, string> }) => <TheoryPage set={p.set} ripasso={p.query.ripasso === '1'} n={p.query.n} />} />
+          <Route path="/teoria/capitolo/:chapter" component={(p: { chapter: string; query: Record<string, string> }) => <TheoryPage chapter={p.chapter} ripasso={p.query.ripasso === '1'} nuove={p.query.nuove === '1'} n={p.query.n} />} />
+          <Route path="/teoria/extra/:set" component={(p: { set: string; query: Record<string, string> }) => <TheoryPage set={p.set} ripasso={p.query.ripasso === '1'} nuove={p.query.nuove === '1'} n={p.query.n} />} />
           <Route path="/simulazione" component={() => <SimulationPage />} />
           <Route path="/simulazione/:id" component={(p: { id: string }) => <SimulationPage id={p.id} />} />
           {SECTIONS.filter((s) => s.path !== '/studia' && s.path !== '/teoria' && s.path !== '/numerici' && s.path !== '/simulazione' && s.path !== '/dashboard' && !CODE_ROUTES.some((r) => r.path === s.path)).map((s) => (

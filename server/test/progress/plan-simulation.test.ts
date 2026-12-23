@@ -47,6 +47,7 @@ const basePaths = (): ChapterPath[] => {
   return paths;
 };
 
+const REFERENCE = vault ? basePaths() : [];
 const DAY = 86_400_000;
 const START = Date.parse('2026-12-23T17:00:00Z');
 const EXAM = '2027-01-21';
@@ -56,7 +57,8 @@ const dayLabel = (d: number) => new Date(START + d * DAY).toISOString().slice(5,
 interface Day { day: number; plan: StudyPlan | null; again: StudyPlan | null }
 interface Run { days: Day[]; exercises: ExerciseSummary[]; doneBefore: Set<string>[]; attempts: Attempt[] }
 
-function simulate(opts: { minutes: number; mode?: ExamMode; monitors?: boolean; skip?: (day: number) => boolean; seed?: number }): Run {
+/** `stepwise`: come sulla home vera, si fa la prima voce, si ricarica, e così via finché il piano ha voci nuove. */
+function simulate(opts: { minutes: number; mode?: ExamMode; monitors?: boolean; skip?: (day: number) => boolean; seed?: number; stepwise?: boolean }): Run {
   const rng = mulberry32(opts.seed ?? 7);
   const right = () => rng() < 0.7;
   const mode = opts.mode ?? 'finale';
@@ -116,8 +118,23 @@ function simulate(opts: { minutes: number; mode?: ExamMode; monitors?: boolean; 
       run.days.push({ day, plan: null, again: null });
       continue;
     }
-    const plan = buildPlan(input(), new Date(clock).toISOString());
-    for (const item of plan.items) perform(item, day);
+    let plan = buildPlan(input(), new Date(clock).toISOString());
+    if (opts.stepwise) {
+      const performed: PlanItem[] = [];
+      const tried = new Set<string>();
+      for (let next = plan.items[0]; next; ) {
+        if (next.type === 'code') {
+          tried.add(next.exerciseId);
+        }
+        performed.push(next);
+        expect(performed.length, `${dayLabel(day)}: il piano non finisce`).toBeLessThan(80);
+        perform(next, day);
+        const now = buildPlan(input(), new Date(clock += 1000).toISOString());
+        // Un esercizio non superato resta in elenco: lo studente va avanti con il resto.
+        next = now.items.find((i) => i.type !== 'code' || !tried.has(i.exerciseId));
+      }
+      plan = { ...plan, items: performed };
+    } else plan.items.forEach((item) => perform(item, day));
     run.days.push({ day, plan, again: buildPlan(input(), new Date(clock += 60_000).toISOString()) });
   }
   return run;
@@ -142,7 +159,7 @@ function table(title: string, run: Run): void {
 }
 
 function check(run: Run, minutes: number): void {
-  const lastItem = new Map<string, { day: number; passed: boolean }>();
+  const lastDay = new Map<string, number>();
   for (const { day, plan, again } of run.days) {
     if (!plan || !again) continue;
     const at = `${dayLabel(day)} (mancano ${plan.daysLeft})`;
@@ -155,7 +172,8 @@ function check(run: Run, minutes: number): void {
     } else {
       expect(total - Math.max(0, ...plan.items.map((i) => i.minutes)), at).toBeLessThanOrEqual(minutes);
       // Fatto tutto, ricaricando la pagina il piano non ricomincia.
-      expect(again.doneMinutes + again.items.reduce((n, i) => n + i.minutes, 0), at).toBeLessThanOrEqual(minutes + 35);
+      const rest = again.items.filter((i) => i.type !== 'code' || !plan.items.some((p) => p.type === 'code' && p.exerciseId === i.exerciseId));
+      expect(again.doneMinutes + rest.reduce((n, i) => n + i.minutes, 0), at).toBeLessThanOrEqual(minutes + 35);
     }
     const done = new Set(run.doneBefore[day]);
     for (const item of plan.items) {
@@ -164,13 +182,12 @@ function check(run: Run, minutes: number): void {
       const ex = run.exercises.find((e) => e.kind === item.kind && e.id === item.exerciseId)!;
       for (const ref of ex.study ?? []) {
         const r = parseStudyRef(ref)!;
-        const step = basePaths().find((p) => p.chapter === r.chapter)?.steps.find((s) => s.sezioni.includes(r.sezione));
-        // Solo per il materiale nuovo: un ripasso viene dopo che l'esercizio è già stato fatto, anche in una simulazione.
-        if (step && item.reason.startsWith('nuovo')) expect(done.has(`${r.chapter}/${step.sezione}`), `${at}: §${ref} prima di ${ex.id}`).toBe(true);
+        const step = REFERENCE.find((p) => p.chapter === r.chapter)?.steps.find((s) => s.sezioni.includes(r.sezione));
+        // Negli ultimi due giorni non si aprono tappe nuove, nemmeno per ciò che torna da una simulazione.
+        if (step && plan.daysLeft! > 1 && !item.reason.startsWith('ripasso')) expect(done.has(`${r.chapter}/${step.sezione}`), `${at}: §${ref} prima di ${ex.id}`).toBe(true);
       }
-      const before = lastItem.get(ex.id);
-      if (before?.day === day - 1) expect(item.reason, `${at}: ${ex.id} due giorni di fila`).toMatch(/^da rifare/);
-      lastItem.set(ex.id, { day, passed: false });
+      if (lastDay.get(ex.id) === day - 1) expect(item.reason, `${at}: ${ex.id} due giorni di fila`).toMatch(/^da rifare/);
+      lastDay.set(ex.id, day);
     }
     if (plan.daysLeft! <= 1) {
       expect(sim, at).toBe(false);
@@ -183,9 +200,11 @@ function check(run: Run, minutes: number): void {
 /** Gli argomenti d'esame di cui si è vista almeno una domanda prima della vigilia. */
 const topicsSeen = (run: Run) => new Set(run.attempts.filter((a) => a.kind === 'theory' && a.at < '2027-01-20').map((a) => bank.get(a.exerciseId)!.topic).filter(Boolean));
 
-/** Le aree toccate in ciascuna delle quattro settimane (l'ultima arriva alla vigilia). */
+/** Le aree che ricevono materiale nuovo (non ripassi, non simulazioni) in ciascuna delle quattro settimane. */
 const weeks = (run: Run): string[][] => [0, 1, 2, 3].map((w) => [...new Set(
-  run.days.slice(w * 7, w === 3 ? DAYS - 1 : w * 7 + 7).flatMap((d) => d.plan?.items ?? []).flatMap((i) => (i.type === 'simulation' ? ['script', 'monitor', 'theory'] : areaOf(i) ?? [])),
+  run.days.slice(w * 7, w === 3 ? DAYS - 1 : w * 7 + 7).flatMap((d) => d.plan?.items ?? [])
+    .filter((i) => i.type === 'lesson' || (i.type === 'theory' && !i.review) || (i.type === 'code' && i.reason.startsWith('nuovo')))
+    .flatMap((i) => areaOf(i) ?? []),
 )].sort());
 const simulationDays = (run: Run) => run.days.filter((d) => d.plan?.items.some((i) => i.type === 'simulation')).map((d) => d.plan!.daysLeft);
 const newExercises = (run: Run) => new Set(run.days.flatMap((d) => d.plan?.items ?? []).flatMap((i) => (i.type === 'code' && i.reason.startsWith('nuovo') ? [i.exerciseId] : [])));
@@ -198,7 +217,9 @@ describe.skipIf(!vault)('tutto il periodo', { timeout: 120_000 }, () => {
     const run = simulate({ minutes: 90 });
     table('90 minuti al giorno, prova finale', run);
     check(run, 90);
-    for (const week of weeks(run)) expect(week).toEqual(ALL);
+    // Finché ce n'è: script e C di nuovi finiscono, incontrati anche nelle simulazioni.
+    for (const week of weeks(run).slice(0, 2)) expect(week).toEqual(ALL);
+    for (const week of weeks(run)) expect(week).toEqual(expect.arrayContaining(['monitor', 'theory']));
     expect(simulationDays(run)).toEqual([14, 11, 8, 5, 2]);
     // Quello che pesa di più all'esame non resta fuori.
     const seen = new Set(run.attempts.map((a) => a.exerciseId));
@@ -211,12 +232,16 @@ describe.skipIf(!vault)('tutto il periodo', { timeout: 120_000 }, () => {
     const run = simulate({ minutes: 30 });
     table('30 minuti al giorno, prova finale', run);
     check(run, 30);
-    for (const week of weeks(run)) expect(week).toEqual(expect.arrayContaining(['monitor', 'script', 'theory']));
-    expect(weeks(run).flat().filter((a) => a === 'c').length).toBeGreaterThanOrEqual(3);
+    // In 30 minuti le prove simulate (120 minuti l'una) si mangiano le ultime due settimane: un monitor nuovo a settimana
+    // c'è solo nelle prime tre.
+    for (const week of weeks(run)) expect(week).toEqual(expect.arrayContaining(['script', 'theory']));
+    for (const week of weeks(run).slice(0, 3)) expect(week).toContain('monitor');
+    // Il C nella finale è facoltativo: con poco tempo riceve materiale nuovo solo un paio di volte.
+    expect(weeks(run).flat().filter((a) => a === 'c').length).toBeGreaterThanOrEqual(2);
     expect(simulationDays(run)).toEqual([14, 11, 8, 5, 2]);
     expect(planned(run, /^m/)).toBeGreaterThanOrEqual(3);
     // In 30 minuti al giorno non ci sta tutto: gli script nuovi sono pochi, ma vengono dagli esami.
-    expect(planned(run, /^s/)).toBeGreaterThanOrEqual(4);
+    expect(planned(run, /^s/)).toBeGreaterThanOrEqual(6);
     expect(topicsSeen(run).size).toBeGreaterThanOrEqual(10);
   });
 
@@ -226,6 +251,20 @@ describe.skipIf(!vault)('tutto il periodo', { timeout: 120_000 }, () => {
     check(run, 90);
     for (const [i, week] of weeks(run).entries()) if (i !== 1) expect(week).toEqual(ALL);
     expect(simulationDays(run)).toEqual([14, 11, 8, 5, 2]);
+  });
+
+  test.each([90, 30])('come sulla home, una voce alla volta e ricaricando (%i minuti): finisce e resta nel budget', (minutes) => {
+    const run = simulate({ minutes, stepwise: true });
+    table(`${minutes} minuti al giorno, una voce alla volta`, run);
+    for (const { day, plan } of run.days) {
+      const at = `${dayLabel(day)} (mancano ${plan!.daysLeft})`;
+      const items = plan!.items;
+      const codes = items.flatMap((i) => (i.type === 'code' ? [i.exerciseId] : []));
+      expect(new Set(codes).size, `${at}: esercizio riproposto`).toBe(codes.length);
+      if (items.some((i) => i.type === 'simulation')) continue;
+      const total = items.reduce((n, i) => n + i.minutes, 0);
+      expect(total - Math.max(0, ...items.map((i) => i.minutes)), at).toBeLessThanOrEqual(minutes);
+    }
   });
 
   test('i contenuti di oggi, senza monitor: nessun monitor e nessuna simulazione finale', () => {
@@ -240,7 +279,8 @@ describe.skipIf(!vault)('tutto il periodo', { timeout: 120_000 }, () => {
     const run = simulate({ minutes: 90, mode: 'itinere' });
     table('90 minuti al giorno, prova in itinere', run);
     check(run, 90);
-    for (const week of weeks(run)) expect(week).toEqual(expect.arrayContaining(['c', 'theory']));
+    // Dopo, i capitoli 1–5 sono finiti: restano i ripassi.
+    for (const week of weeks(run).slice(0, 2)) expect(week).toEqual(expect.arrayContaining(['c', 'theory']));
     for (const i of run.days.flatMap((d) => d.plan?.items ?? [])) {
       if (i.type === 'code') expect(i.kind).toBe('program');
       if (i.type === 'theory') expect(i.chapter).toBeLessThanOrEqual(5);

@@ -76,6 +76,15 @@ test('nessuna simulazione se la modalità non si può comporre', async () => {
   expect((await get()).items.some((i) => i.type === 'simulation')).toBe(false);
 });
 
+test('quiz «nuove=1»: solo domande mai viste, come le promette il piano', async () => {
+  const [first, second] = bank.byChapter(4);
+  store.setBox(first!.id, { box: 1, lastReview: '2020-01-01T00:00:00.000Z' });
+  const ids = (await app.inject({ method: 'GET', url: '/api/theory/quiz?chapter=4&size=3&nuove=1' })).json().map((q: { id: string }) => q.id);
+  expect(ids).toHaveLength(3);
+  expect(ids).not.toContain(first!.id);
+  expect(ids[0]).toBe(second!.id);
+});
+
 test('le domande di coda dei monitor non fanno parte del piano', async () => {
   const plan = await get();
   const all = bank.chapters().reduce((n, c) => n + bank.byChapter(c.chapter).length, 0)
