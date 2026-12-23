@@ -16,6 +16,17 @@ function languageExtension(language: Language): LanguageSupport | StreamLanguage
   return language === 'c' ? cpp() : java();
 }
 
+/**
+ * CodeMirror misura l'altezza delle righe solo se l'editor è sullo schermo; aperto più in basso usa una stima e i
+ * numeri di riga restano sfasati. Lo si porta sullo schermo, invisibile, per la sola prima misura.
+ */
+function measureOnScreen(host: HTMLElement, v: EditorView): void {
+  const { width } = host.getBoundingClientRect();
+  host.style.cssText = `position:fixed;top:0;left:0;width:${width}px;visibility:hidden`;
+  v.coordsAtPos(0); // misura subito, prima che il browser disegni
+  host.style.cssText = '';
+}
+
 export function CodeEditor(p: { value: string; language: Language; onChange(v: string): void; readOnly?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -40,6 +51,7 @@ export function CodeEditor(p: { value: string; language: Language; onChange(v: s
       }),
     });
     view.current = v;
+    measureOnScreen(host.current!, v);
     return () => { v.destroy(); view.current = null; };
   }, [p.language, p.readOnly]);
 

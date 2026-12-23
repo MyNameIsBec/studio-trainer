@@ -26,42 +26,48 @@ export function PlacementForm({ instance, onSubmit, results }: NumericFormProps<
 
   return (
     <FormShell fields={f} names={[...assigned, ...after]} onSubmit={submit}>
-      <table class="numeric-table" aria-label="Buchi liberi">
-        <tbody>
-          <tr><th>Buco</th>{holes.map((_, j) => <td key={j}>{j}</td>)}</tr>
-          <tr><th>Dimensione</th>{holes.map((h, j) => <td key={j}>{h}</td>)}</tr>
-        </tbody>
-      </table>
+      <div class="scroll">
+        <table class="numeric-table" aria-label="Buchi liberi">
+          <tbody>
+            <tr><th>Buco</th>{holes.map((_, j) => <td key={j}>{j}</td>)}</tr>
+            <tr><th>Dimensione</th>{holes.map((h, j) => <td key={j}>{h}</td>)}</tr>
+          </tbody>
+        </table>
+      </div>
       <p>Richieste, nell'ordine: <span class="refs">{requests.map((r, k) => <span key={k}>{r}</span>)}</span></p>
       <Rules />
 
       <h3>Dove va ogni richiesta</h3>
       <p class="hint">Con la tastiera: il numero del buco o «-» e si passa alla richiesta dopo.</p>
-      <table class="numeric-table" data-grid>
-        <thead><tr><th>Richiesta</th><th>Dimensione</th><th>Buco assegnato</th></tr></thead>
-        <tbody>
-          {requests.map((size, k) => (
-            <tr key={k} onKeyDown={(e) => type(e, k)}>
-              <th>{k}</th>
-              <td>{size}</td>
-              <td><SelectField f={f} field={assigned[k]!} label={`Buco della richiesta ${k} (${size})`} at={{ row: k, col: 0 }} options={options} /></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div class="scroll">
+        <table class="numeric-table" data-grid>
+          <thead><tr><th>Richiesta</th><th>Dimensione</th><th>Buco assegnato</th></tr></thead>
+          <tbody>
+            {requests.map((size, k) => (
+              <tr key={k} onKeyDown={(e) => type(e, k)}>
+                <th>{k}</th>
+                <td>{size}</td>
+                <td><SelectField f={f} field={assigned[k]!} label={`Buco della richiesta ${k} (${size})`} at={{ row: k, col: 0 }} options={options} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <h3>Dimensioni dei buchi alla fine</h3>
-      <table class="numeric-table" data-grid>
-        <thead><tr><th>Buco</th>{holes.map((_, j) => <th key={j}>{j}</th>)}</tr></thead>
-        <tbody>
-          <tr>
-            <th>Libero</th>
-            {after.map((name, j) => (
-              <td key={name}><TextField f={f} field={name} label={`Spazio libero finale del buco ${j}`} at={{ row: 0, col: j }} numeric /></td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
+      <div class="scroll">
+        <table class="numeric-table" data-grid>
+          <thead><tr><th>Buco</th>{holes.map((_, j) => <th key={j}>{j}</th>)}</tr></thead>
+          <tbody>
+            <tr>
+              <th>Libero</th>
+              {after.map((name, j) => (
+                <td key={name}><TextField f={f} field={name} label={`Spazio libero finale del buco ${j}`} at={{ row: 0, col: j }} numeric /></td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </FormShell>
   );
 }

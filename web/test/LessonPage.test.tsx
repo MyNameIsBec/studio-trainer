@@ -100,6 +100,7 @@ test('"Rifai la tappa" ricarica le domande e riparte dalla prova iniziale', asyn
   fireEvent.click(await button('Rifai la tappa'));
   expect(await screen.findByText('Domanda q3')).toBeTruthy();
   expect(await button('Salta e leggi')).toBeTruthy();
+  expect(location.pathname + location.search).toBe('/studia/7/7.5.3'); // ricaricando si resta all'inizio
   expect(screen.getByText(/già fatta/)).toBeTruthy();
 });
 

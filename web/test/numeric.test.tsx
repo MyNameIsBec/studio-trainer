@@ -908,3 +908,16 @@ describe('indice e rotte', () => {
     expect(screen.getByText('Modulo inesistente.')).toBeTruthy();
   });
 });
+
+// jsdom non misura le larghezze: qui si controlla la struttura, le misure vere si fanno nel browser
+test.each(MODULES)('%s: ogni tabella scorre nel suo riquadro, mai la pagina', (module) => {
+  for (const v of VARIANTS[module]) {
+    open(module, v, 2, 7);
+    correct();
+    fireEvent.click(screen.getByRole('button', { name: 'Soluzione passo passo' }));
+    const tables = [...document.querySelectorAll('table')];
+    if (v !== 'BELADY') expect(tables.length).toBeGreaterThan(0);
+    expect(tables.filter((t) => !t.closest('.scroll')).map((t) => t.getAttribute('aria-label') ?? t.textContent)).toEqual([]);
+    cleanup();
+  }
+});

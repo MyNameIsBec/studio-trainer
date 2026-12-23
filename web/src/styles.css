@@ -7,6 +7,7 @@
   --accent: #1f5fbf;
   --ok: #1a7f37;
   --ko: #b3261e;
+  --warn: #8a5a00;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -17,6 +18,7 @@
     --accent: #6ea4f4;
     --ok: #4ac26b;
     --ko: #ff7b72;
+    --warn: #e3b341;
   }
 }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
@@ -34,19 +36,26 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .code-editor .cm-editor { max-height: 28rem; }
 .actions { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
 .badge { display: inline-block; padding: 0 0.5rem; margin-left: 0.5rem; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--border); }
-.badge.pass { color: #1a7f37; border-color: #1a7f37; font-size: 1rem; }
-.badge.fail { color: #b3261e; border-color: #b3261e; font-size: 1rem; margin-left: 0; }
-.badge.error { color: #9a6700; border-color: #9a6700; font-size: 1rem; }
+.badge.pass { color: var(--ok); border-color: var(--ok); font-size: 1rem; }
+.badge.fail { color: var(--ko); border-color: var(--ko); font-size: 1rem; margin-left: 0; }
+.badge.error { color: var(--warn); border-color: var(--warn); font-size: 1rem; }
 .checks { list-style: none; padding: 0; }
 .check { border-left: 4px solid var(--border); padding: 0.25rem 0.75rem; margin: 0.5rem 0; }
-.check.ok { border-color: #1a7f37; }
-.check.ko.error { border-color: #b3261e; }
-.check.ko.warning { border-color: #9a6700; }
+.check.ok { border-color: var(--ok); }
+.check.ko.error { border-color: var(--ko); }
+.check.ko.warning { border-color: var(--warn); }
+/* il colore sta su nome e messaggio; atteso e ottenuto restano da leggere */
 .check.error { color: inherit; }
-.compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem; }
+.check.ok > strong { color: var(--ok); }
+.check.ko.error > strong, .check.ko.error > p { color: var(--ko); }
+.check.ko.warning > strong, .check.ko.warning > p { color: var(--warn); }
+.check.ok > strong::before { content: '✓ '; }
+.check.ko > strong::before { content: '✗ '; }
+/* minmax(0, …): una riga lunga scorre nel suo <pre>, non allarga la pagina */
+.compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 .compare h4 { margin: 0.25rem 0; }
 .exercise-list ul { padding-left: 1.2rem; }
-.error { color: #b3261e; }
+.error { color: var(--ko); }
 .stats { color: var(--muted); margin-left: 0.75rem; }
 .question-card { margin: 1rem 0; }
 .stem { font-weight: 600; margin-bottom: 0.5rem; }
@@ -126,7 +135,9 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .numeric-table th, .numeric-table td { border: 1px solid var(--border); padding: 0.2rem 0.5rem; text-align: center; vertical-align: top; }
 .numeric-table caption { font-weight: 600; }
 .numeric-table.trace th, .numeric-table.trace td { padding: 0.2rem; }
-.numeric-table.trace th:first-child { white-space: nowrap; position: sticky; left: 0; z-index: 1; background: var(--bg); }
+/* scorrendo di lato, la riga su cui si scrive resta riconoscibile */
+.numeric-table th:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); }
+.numeric-table.trace th:first-child { white-space: nowrap; }
 .numeric-table.trace input { text-align: center; min-width: 1.4rem; padding: 0.1rem; }
 .tables { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
 .gantt { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.5rem; }
@@ -143,7 +154,7 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 fieldset.numeric-form { border: 0; padding: 0; margin: 0; min-width: 0; }
 /* corretta e non più modificabile, ma da leggere come le altre */
 .numeric fieldset:disabled input, .numeric fieldset:disabled select { color: var(--fg); opacity: 1; }
-.question { display: flex; align-items: baseline; gap: 0.75rem; }
+.question { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
 .question .label { min-width: 14rem; }
 .question .field { align-items: flex-start; }
 .summary { font-weight: 600; }

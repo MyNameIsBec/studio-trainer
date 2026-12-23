@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ChapterPath, CodeExerciseView, ExerciseSummary, GradeReport, PathStep, SolutionView } from '@so/shared';
@@ -9,7 +11,7 @@ vi.mock('../src/components/CodeEditor', () => ({
 }));
 
 import { CodeExercisePage } from '../src/pages/CodeExercisePage.tsx';
-import { ExerciseList } from '../src/pages/ExerciseList.tsx';
+import { ExerciseList, familyName } from '../src/pages/ExerciseList.tsx';
 import { memoryStorage } from './storage.ts';
 
 const view: CodeExerciseView = {
@@ -94,8 +96,8 @@ test('soluzione modello con note ed errata, link alla nota e traccia originale',
 test('elenco raggruppato per famiglia con badge', async () => {
   render(<ExerciseList kind="script" />);
   expect(await screen.findByText('Uno')).toBeTruthy();
-  expect(screen.getByRole('heading', { name: 'grep' })).toBeTruthy();
-  expect(screen.getByRole('heading', { name: 'awk' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Filtri con grep' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Filtri con awk' })).toBeTruthy();
   expect(screen.getByText('Prova finale 11/06/2026')).toBeTruthy();
   expect(screen.getByText('solo thread function')).toBeTruthy();
   expect(screen.getByRole('link', { name: /Uno/ }).getAttribute('href')).toBe('/script/a');
@@ -221,4 +223,26 @@ test('percorso finito o non leggibile: resta il ritorno al percorso; dall’elen
   await screen.findByText(/match\(es\)/);
   expect(screen.queryByRole('link', { name: /percorso/ })).toBeNull();
   expect((fetch as ReturnType<typeof vi.fn>).mock.calls.filter((c) => c[0] === '/api/study')).toHaveLength(1);
+});
+
+test('il titolo compare una volta sola: quello della traccia, se c’è', async () => {
+  const base = fetch;
+  vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) =>
+    (url.endsWith('/con-titolo') ? Promise.resolve(json({ ...view, trace: '# Conteggio match (solo `grep`)\n\nTesto.' })) : base(url, init))));
+  const r = render(<CodeExercisePage kind="script" id="con-titolo" />);
+  await screen.findByText('Testo.');
+  expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Conteggio match (solo grep)']);
+  r.unmount();
+  render(<CodeExercisePage kind="script" id="s01-conteggio-match" />);
+  expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Conteggio match');
+});
+
+test('ogni famiglia dei contenuti ha un nome leggibile', () => {
+  const root = path.join(import.meta.dirname, '../../content');
+  const families = ['scripts', 'program'].flatMap((d) => fs.readdirSync(path.join(root, d)).map((e) => path.join(root, d, e, 'exercise.json')))
+    .filter((f) => fs.existsSync(f)).map((f) => (JSON.parse(fs.readFileSync(f, 'utf8')) as { family: string }).family);
+  expect(families.length).toBeGreaterThan(0);
+  for (const f of new Set(families)) expect(familyName(f), f).not.toBe(f);
+  expect(familyName('fork-pipe')).toBe('Processi: fork e pipe');
+  expect(familyName('sconosciuta')).toBe('sconosciuta');
 });
