@@ -48,5 +48,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "I campi sono separati da `:` e la shell è il settimo. Il filtro deve guardare solo quello: cercando `bin/sh` in tutta la riga prenderesti anche certe directory home.",
+    "1) controlli su `$#` e sul file; 2) `awk` con separatore `:`; 3) come condizione una regex applicata al solo 7° campo e ancorata alla fine; 4) come azione stampa il 1° campo. Valgono le shell che finiscono con `bin/sh`, `bin/bash` o `bin/zsh`.",
+    "`campo ~ /regex/` applica la regex a un solo campo; lo `/` va scritto `\\/`, `(x|y)?` rende facoltativo un pezzo, `$` ancora alla fine. Questo trova solo bash, generalizzalo:\n```bash\nawk -F ':' '$7 ~ /bin\\/bash$/ { print $1 }' \"$1\"\n```"
   ]
 }

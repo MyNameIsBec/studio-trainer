@@ -146,5 +146,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "`awk` con separatore virgola può leggere la colonna il cui numero arriva dallo script. La parte lunga sono i controlli: C intero positivo e non oltre il numero di colonne.",
+    "1) `$#` e file; 2) C di sole cifre e maggiore di 0; 3) conta le colonne sulla prima riga (`NF`) e confronta con C; 4) `awk`: salta l'intestazione, somma il campo C e conta le righe; in `END` `printf \"%.2f\\n\"`; 5) redirigi con `>` in report.txt.",
+    "Dentro `awk` le variabili della shell non si vedono: passale con `-v`. `$c` è il campo numero c.\n```bash\ncols=$(head -n 1 \"$1\" | awk -F',' '{print NF}')\nawk -F',' -v c=\"$2\" 'NR>1 {s+=$c; n++} END {…}' \"$1\"\n```"
   ]
 }

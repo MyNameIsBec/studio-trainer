@@ -46,5 +46,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "Se prima ordini le righe, quelle con la stessa chiave diventano vicine: `awk` deve solo accorgersi di quando la chiave cambia.",
+    "1) controlli; 2) `sort` del file in pipe con `awk`; 3) se la chiave è diversa da quella corrente, stampa il gruppo precedente (se esiste) e ricomincia, altrimenti accoda il valore con una virgola; 4) in `END` stampa l'ultimo gruppo: è la dimenticanza più facile.",
+    "In `awk` si concatena scrivendo le stringhe una accanto all'altra; una variabile mai assegnata è la stringa vuota.\n```awk\nv = v \",\" $3              # stessa chiave: accoda\nEND { print k, v }        # l'ultimo gruppo\n```"
   ]
 }

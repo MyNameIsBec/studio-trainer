@@ -60,5 +60,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "Nella riga numero i della matrice l'elemento della diagonale è il campo numero i: `awk` sa già a che riga è, oppure puoi contarle tu.",
+    "1) controlli su `$#` e sul file; 2) un programma `awk` con una sola regola: per ogni riga stampa il campo che ha lo stesso numero della riga; 3) il numero di riga è `NR`, oppure una tua variabile che parte da 1 e cresce.",
+    "`$` davanti a una variabile legge il campo con quel numero. Qui esce sempre la 2ª colonna: fai dipendere `i` dalla riga.\n```awk\n{ i = 2; print $i }\n```"
   ]
 }

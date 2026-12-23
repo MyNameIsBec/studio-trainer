@@ -88,5 +88,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "Si filtra il testo, non il valore: scomponi ogni intervallo in casi secondo il numero di cifre e uniscili con `|`. Ogni alternativa va ancorata con `^` e `$`, altrimenti basta un pezzo della riga per farla passare.",
+    "`case` sul modo. lt10: zeri e una cifra, oppure un negativo. gt35: tre o più cifre significative, oppure 40–99, oppure 36–39. lt255: 0–199, oppure 200–249, oppure 250–254. Gli zeri iniziali sono ammessi (`0*`); in gt35 e lt255 non ci va il segno meno.",
+    "Con `grep -E`: `{2,}` = almeno due volte, `[4-9]` = una cifra da 4 a 9. Ecco il solo caso 40–99; gli altri si aggiungono con `|`.\n```bash\ngrep -E '^0*[4-9][0-9]$' \"$2\"\n```"
   ]
 }

@@ -48,5 +48,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "Ogni riga utile è fatta di due campi separati da `=`: è un lavoro da `awk` con un separatore scelto da te. Prima scarta commenti e righe vuote, poi guarda il valore.",
+    "1) controlli su `$#` e sul file (`-f`); 2) una regola `awk` che salta con `next` le righe vuote o che iniziano con `#`, anche dopo spazi; 3) chiave = 1° campo, valore = 2°; 4) togli gli spazi ai due lati di entrambi; 5) stampa `chiave:valore` solo se il valore è > 0.",
+    "Con `-F '='` gli spazi restano nei campi: toglili con `gsub`. Dopo `gsub` il valore è una stringa: `+ 0` forza il confronto tra numeri.\n```awk\nk = $1; gsub(/^[ \\t]+|[ \\t]+$/, \"\", k)\nif (v + 0 > 0) print k \":\" v\n```"
   ]
 }

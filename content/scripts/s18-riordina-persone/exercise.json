@@ -48,5 +48,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "Il problema è lo spazio dopo le virgole: se lo includi nel separatore di campo non devi ripulire niente. Poi stampi i campi in un altro ordine.",
+    "1) controlli; 2) `awk` con un separatore che comprende la virgola e gli eventuali spazi attorno; 3) stampa cognome (2°) e nome (1°) separati da uno spazio, poi l'email (3°) dopo una virgola senza spazi.",
+    "Il separatore può essere una regex: `' *, *'` è una virgola con spazi facoltativi. In `print` due valori affiancati si concatenano, la virgola mette OFS.\n```awk\nBEGIN { FS = \" *, *\"; OFS = \",\" }\n```"
   ]
 }

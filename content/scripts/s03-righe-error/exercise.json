@@ -65,5 +65,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "Due compiti: scegliere le righe con `error` ignorando maiuscole e minuscole, e contarle. Tutto finisce in `error_count.txt`, con il totale come ultima riga.",
+    "1) controlli su `$#` e sul file; 2) filtra le righe con `grep`; 3) passale in pipe ad `awk`, che le stampa, le conta e in `END` stampa il totale; 4) redirigi tutto il risultato in `error_count.txt` con `>` (con `>>` si accumulerebbe).",
+    "`grep -i` ignora maiuscole e minuscole. Se non c'è nessuna riga, il contatore di `awk` non è mai stato assegnato e il totale uscirebbe vuoto: sommagli 0.\n```awk\nEND { print \"Totale righe ERROR:\", n + 0 }\n```"
   ]
 }

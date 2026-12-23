@@ -71,5 +71,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "Per ogni file `.txt` ti serve il numero di righe che contengono il pattern: `grep` sa contarle da solo. Scorri i file con un ciclo e stampa solo quelli con conteggio maggiore di 0.",
+    "1) controlla `$#` e che il secondo argomento sia una directory; 2) azzera results.txt prima del ciclo, non dentro; 3) per ogni `DIR/*.txt` salta ciò che non è un file regolare (`-f`); 4) conta e, se il numero è > 0, manda la riga sia a video sia in coda al file.",
+    "`grep -c` conta le righe, `tee -a` scrive a video e in coda a un file. Per il controllo usa `if`: con `&&` come ultimo comando lo script può uscire con 1.\n```bash\nfor f in \"$2\"/*.txt; do\n    n=$(grep -c -- \"$1\" \"$f\")\ndone\n```"
   ]
 }

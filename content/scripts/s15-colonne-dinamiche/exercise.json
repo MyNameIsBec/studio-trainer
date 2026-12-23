@@ -49,5 +49,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "`awk` deve ricordare il numero di colonna dell'ultima intestazione e usarlo per le righe successive: `$col` legge il campo il cui numero è nella variabile `col`.",
+    "1) controlli; 2) regola per le righe che iniziano con `#`: salva il 3° campo, stampa una riga vuota e passa alla riga dopo; 3) regola per tutte le altre: stampa il 1° campo, il numero di colonna salvato e il campo che ha quel numero.",
+    "`next` impedisce che l'intestazione passi anche dalla seconda regola.\n```awk\n/^#/ { col = $3; print \"\"; next }\n```"
   ]
 }

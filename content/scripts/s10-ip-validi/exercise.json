@@ -51,5 +51,10 @@
         "message": true
       }
     }
+  ],
+  "hints": [
+    "Un IPv4 è un ottetto seguito da tre volte «punto e ottetto», e la riga non deve contenere altro. Il difficile è l'ottetto: dividilo in intervalli secondo le cifre.",
+    "1) controlli su `$#` e sul file; 2) metti in una variabile la regex di un ottetto: 250–255, 200–249, 100–199 e 0–99 senza zero davanti, unite con `|`; 3) componi la riga intera; 4) ancorala con `^` e `$` e usa `grep -E` tra doppi apici, così la variabile si espande.",
+    "Il punto va protetto (`\\.`), altrimenti vale «un carattere qualsiasi»; `{3}` ripete il gruppo che lo precede. Schema da completare:\n```bash\nott='(25[0-5]|...)'\ngrep -E \"^$ott(...){3}$\" \"$1\"\n```"
   ]
 }
