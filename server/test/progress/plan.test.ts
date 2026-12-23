@@ -1,0 +1,254 @@
+import { describe, expect, test } from 'vitest';
+import type { Attempt, ChapterPath, ExerciseSummary, HelpEvent, PathStep, PlanItem, StudyPlan, StudySettings } from '@so/shared';
+import { buildPlan, masteryOf, romeDay, type PlanInput } from '../../src/progress/plan.ts';
+
+const NOW = '2026-12-23T09:00:00.000Z';
+const ago = (days: number, base = NOW): string => new Date(Date.parse(base) - days * 86_400_000).toISOString();
+const att = (p: Partial<Attempt> = {}): Attempt => ({
+  kind: 'script', exerciseId: 's1', chapter: 12, outcome: 'pass', durationMs: 0, at: ago(1), simulationId: null, ...p,
+});
+const help = (p: Partial<HelpEvent> = {}): HelpEvent => ({ kind: 'script', exerciseId: 's1', what: 'hint', at: ago(1), ...p });
+
+describe('masteryOf', () => {
+  test('nessun tentativo (o solo errori del computer) → nuovo', () => {
+    expect(masteryOf([], [])).toBe('nuovo');
+    expect(masteryOf([att({ outcome: 'error' })], [])).toBe('nuovo');
+  });
+  test('ultimo tentativo non superato → da-rifare', () => {
+    expect(masteryOf([att({ at: ago(3) }), att({ outcome: 'fail', at: ago(1) })], [])).toBe('da-rifare');
+    // un errore del computer dopo non cambia l'esito
+    expect(masteryOf([att({ at: ago(3) }), att({ outcome: 'error', at: ago(1) })], [])).toBe('padroneggiato');
+  });
+  test('superato dopo la soluzione nelle 24 h → da-rifare', () => {
+    expect(masteryOf([att({ at: NOW })], [help({ what: 'solution', at: ago(0.9) })])).toBe('da-rifare');
+  });
+  test('superato dopo un suggerimento nelle 24 h → con-aiuto', () => {
+    expect(masteryOf([att({ at: NOW })], [help({ at: ago(0.9) })])).toBe('con-aiuto');
+  });
+  test('aiuto vecchio più di 24 h, o successivo al superamento → padroneggiato', () => {
+    expect(masteryOf([att({ at: NOW })], [help({ what: 'solution', at: ago(1.1) })])).toBe('padroneggiato');
+    expect(masteryOf([att({ at: ago(1) })], [help({ what: 'solution', at: NOW })])).toBe('padroneggiato');
+  });
+});
+
+const ex = (kind: ExerciseSummary['kind'], id: string, p: Partial<ExerciseSummary> = {}): ExerciseSummary => ({
+  id, kind, title: `Titolo ${id}`, chapter: kind === 'script' ? 12 : kind === 'program' ? 3 : 11,
+  family: kind === 'script' ? 'bash' : kind === 'program' ? 'fork-pipe' : 'monitor', ...p,
+});
+const step = (sezione: string, p: Partial<PathStep> = {}): PathStep => ({
+  sezione, sezioni: [sezione], title: `Tappa ${sezione}`, minutes: 3, status: 'da-fare', optional: false, questions: 0, practice: 0, ...p,
+});
+const path = (chapter: number, steps: PathStep[]): ChapterPath => ({ chapter, title: `C${chapter}`, steps });
+const settings = (p: Partial<StudySettings> = {}): StudySettings => ({ examDate: null, mode: 'finale', minutesPerDay: 90, ...p });
+const input = (p: Partial<PlanInput> = {}): PlanInput => ({
+  settings: settings(), attempts: [], help: [], exercises: [], questions: [], boxes: new Map(), lessons: [], simulations: [],
+  simulationAvailable: true, ...p,
+});
+const q = (chapter: number, n: number) => Array.from({ length: n }, (_, i) => ({ id: `c${chapter}-${i}`, chapter }));
+const boxesDue = (ids: string[], box: 1 | 2 | 3 = 1) => new Map(ids.map((id) => [id, { box, lastReview: ago(5) }]));
+const key = (i: PlanItem): string =>
+  i.type === 'code' ? i.exerciseId : i.type === 'lesson' ? `L${i.sezione}` : i.type === 'theory' ? `T${i.set ?? i.chapter}` : i.type === 'numeric' ? i.module : 'SIM';
+const keys = (p: StudyPlan): string[] => p.items.map(key);
+const total = (p: StudyPlan): number => p.items.reduce((n, i) => n + i.minutes, 0);
+
+describe('buildPlan: ordine e budget', () => {
+  const full = () => input({
+    questions: q(10, 40), boxes: boxesDue(q(10, 40).map((x) => x.id)),
+    exercises: [ex('script', 'redo'), ex('script', 'old'), ex('script', 'new1'), ex('script', 'new2', { exam: 'Appello' })],
+    attempts: [att({ exerciseId: 'redo', outcome: 'fail' }), att({ exerciseId: 'old', at: ago(8) })],
+  });
+
+  test('teoria dovuta (max 25%), poi da rifare, poi ripasso, poi nuovo con gli esami davanti', () => {
+    const p = buildPlan(full(), NOW);
+    expect(keys(p).slice(0, 2)).toEqual(['T10', 'redo']);
+    const theory = p.items.filter((i) => i.type === 'theory' && i.review);
+    expect(theory.reduce((n, i) => n + i.minutes, 0)).toBe(22);
+    expect(theory).toMatchObject([{ chapter: 10, count: 22, review: true }]);
+    expect(keys(p).indexOf('old')).toBeGreaterThan(keys(p).indexOf('redo'));
+    expect(keys(p).indexOf('new2')).toBeGreaterThan(keys(p).indexOf('old'));
+    expect(total(p)).toBeLessThanOrEqual(90 + 15);
+    expect(p.items.every((i) => i.reason.length > 0)).toBe(true);
+  });
+
+  test('pochi minuti: almeno una voce, e il budget si sfora di una voce sola', () => {
+    const p = buildPlan(input({ settings: settings({ minutesPerDay: 15 }), exercises: [ex('monitor', 'm1'), ex('monitor', 'm2')] }), NOW);
+    expect(keys(p)).toEqual(['m1']);
+  });
+
+  test('il lavoro fatto oggi si toglie dal budget: finito il piano non se ne riapre un altro', () => {
+    const exercises = [ex('script', 'a'), ex('script', 'b'), ex('script', 'c')];
+    const s = settings({ minutesPerDay: 30 });
+    const before = buildPlan(input({ settings: s, exercises }), NOW);
+    expect(keys(before)).toEqual(['a', 'b']);
+    const after = buildPlan(input({ settings: s, exercises, attempts: [att({ exerciseId: 'a', at: NOW }), att({ exerciseId: 'b', at: NOW })] }), NOW);
+    expect(after.items).toEqual([]);
+    expect(after.doneMinutes).toBe(30);
+  });
+
+  test('il ripasso non soffoca il materiale nuovo', () => {
+    const old = Array.from({ length: 12 }, (_, i) => `o${i}`);
+    const p = buildPlan(input({
+      exercises: [...old.map((id) => ex('script', id)), ex('script', 'nuovo')],
+      attempts: old.map((id) => att({ exerciseId: id, at: ago(9) })),
+    }), NOW);
+    expect(keys(p)).toContain('nuovo');
+    expect(p.items.filter((i) => i.type === 'code' && i.exerciseId.startsWith('o')).length).toBeGreaterThan(0);
+  });
+});
+
+describe('buildPlan: lezioni, aree, contenuti', () => {
+  const lessons = [path(12, [step('12.1'), step('12.5'), step('12.6')]), path(10, [step('10.1'), step('10.2')]), path(1, [step('1.1')])];
+
+  test('le lezioni non fatte di un esercizio nuovo lo precedono, in ordine di percorso', () => {
+    const p = buildPlan(input({ lessons, exercises: [ex('script', 's1', { study: ['12.6', '12.1', '99.9'] })] }), NOW);
+    const k = keys(p);
+    expect(k.indexOf('L12.1')).toBeGreaterThanOrEqual(0);
+    expect(k.indexOf('L12.1')).toBeLessThan(k.indexOf('L12.6'));
+    expect(k.indexOf('L12.6')).toBeLessThan(k.indexOf('s1'));
+  });
+
+  test('per la teoria i capitoli con argomenti d’esame vengono prima', () => {
+    const p = buildPlan(input({ lessons }), NOW);
+    expect(keys(p).filter((k) => k.startsWith('L'))[0]).toBe('L10.1');
+    expect(keys(p).indexOf('L1.1')).toBeGreaterThan(keys(p).indexOf('L10.2'));
+  });
+
+  const all = [ex('script', 's'), ex('program', 'fp'), ex('program', 'pt', { family: 'pthread', chapter: 4 }), ex('program', 'jv', { family: 'java-thread', chapter: 4 }), ex('monitor', 'm')];
+  const codes = (mode: StudySettings['mode']) => buildPlan(input({ settings: settings({ mode, minutesPerDay: 480 }), exercises: all }), NOW)
+    .items.flatMap((i) => (i.type === 'code' ? [i.exerciseId] : [])).sort();
+
+  test('solo le aree della modalità', () => {
+    expect(codes('itinere')).toEqual(['fp', 'pt']);
+    expect(codes('finale')).toEqual(['fp', 'm', 's']);
+    expect(codes('completo')).toEqual(['fp', 'jv', 'm', 'pt', 's']);
+    const areas = buildPlan(input({ settings: settings({ mode: 'itinere' }) }), NOW).readiness.map((r) => r.area);
+    expect(areas).toEqual(['c', 'theory']);
+  });
+
+  test('nessun esercizio di un tipo senza contenuti, e nessuna simulazione non componibile', () => {
+    const p = buildPlan(input({
+      settings: settings({ examDate: '2027-01-02' }), exercises: [ex('script', 's')], simulationAvailable: false,
+    }), NOW);
+    expect(p.items.filter((i) => i.type === 'code' || i.type === 'simulation').map(key)).toEqual(['s']);
+    expect(p.readiness.find((r) => r.area === 'monitor')).toEqual({ area: 'monitor', done: 0, total: 0 });
+  });
+
+  test('preparazione: esercizi padroneggiati e domande dalla scatola 3', () => {
+    const questions = q(10, 3);
+    const p = buildPlan(input({
+      exercises: [ex('script', 's1'), ex('script', 's2')], attempts: [att({ at: ago(2) })], questions,
+      boxes: new Map([[questions[0]!.id, { box: 3, lastReview: NOW }], [questions[1]!.id, { box: 2, lastReview: NOW }]]),
+    }), NOW);
+    expect(p.readiness.find((r) => r.area === 'script')).toEqual({ area: 'script', done: 1, total: 2 });
+    expect(p.readiness.find((r) => r.area === 'theory')).toEqual({ area: 'theory', done: 1, total: 3 });
+  });
+
+  test('gli insiemi extra, senza lezioni, si presentano come domande nuove', () => {
+    const questions = [{ id: 'x08-q001', chapter: 8, set: 'extra', sezione: 'extra', topic: 'inode' as const }];
+    const p = buildPlan(input({ questions }), NOW);
+    expect(p.items.filter((i) => i.type === 'theory')).toMatchObject([{ type: 'theory', set: 'extra', chapter: 8, review: false, count: 1 }]);
+    expect(buildPlan(input({ questions, settings: settings({ mode: 'itinere' }) }), NOW).items.filter((i) => i.type === 'theory')).toEqual([]);
+  });
+
+  test('il numerico: al massimo uno, solo capitoli della modalità, dopo teoria dovuta e codice da rifare', () => {
+    const base = { exercises: [ex('script', 'r')], attempts: [att({ exerciseId: 'r', outcome: 'fail' })], questions: q(10, 4), boxes: boxesDue(q(10, 4).map((x) => x.id)) };
+    const p = buildPlan(input(base), NOW);
+    const numeric = p.items.filter((i) => i.type === 'numeric');
+    expect(numeric).toHaveLength(1);
+    expect(numeric[0]!.minutes).toBe(15);
+    expect(keys(p).slice(0, 2)).toEqual(['T10', 'r']);
+    const it = buildPlan(input({ settings: settings({ mode: 'itinere' }) }), NOW);
+    expect(it.items.filter((i) => i.type === 'numeric').map(key)).toEqual(['placement']);
+  });
+});
+
+test('la teoria gira fra gli argomenti d’esame, partendo dalle tappe che li trattano', () => {
+  const topic = (chapter: number, sezione: string, t: 'deadlock' | 'posix' | 'linking') => ({ id: `q${sezione}`, chapter, sezione, topic: t });
+  const data = input({
+    lessons: [path(2, [step('2.1'), step('2.12')]), path(4, [step('4.5')]), path(10, [step('10.1', { minutes: 4 }), step('10.3', { minutes: 4 })])],
+    questions: [topic(2, '2.12', 'linking'), topic(4, '4.5', 'posix'), topic(10, '10.1', 'deadlock'), topic(10, '10.3', 'deadlock'),
+      { id: 'x08-q001', chapter: 8, set: 'extra', sezione: 'extra', topic: 'inode' }],
+  });
+  const p = buildPlan(data, NOW);
+  // un passo per argomento prima del secondo sullo stesso; il 2.1, senza argomenti, per ultimo
+  expect(keys(p).filter((k) => k !== 'scheduling').slice(0, 4)).toEqual(['L10.1', 'L4.5', 'L2.12', 'Textra']);
+  expect(keys(p).indexOf('L2.1')).toBeGreaterThan(keys(p).indexOf('L10.3'));
+});
+
+describe('buildPlan: ripasso distanziato', () => {
+  const one = (attempts: Attempt[], h: HelpEvent[] = [], now = NOW) =>
+    buildPlan(input({ exercises: [ex('script', 's1')], attempts, help: h }), now).items.flatMap((i) => (i.type === 'code' ? [i.exerciseId] : []));
+
+  test('padroneggiato torna dopo 7 giorni, con-aiuto dopo 2', () => {
+    expect(one([att({ at: ago(6) })])).toEqual([]);
+    expect(one([att({ at: ago(7) })])).toEqual(['s1']);
+    expect(one([att({ at: ago(1) })], [help({ at: ago(1.1) })])).toEqual([]);
+    expect(one([att({ at: ago(2) })], [help({ at: ago(2.1) })])).toEqual(['s1']);
+  });
+  test('da rifare subito; dal giorno dopo se si è vista la soluzione', () => {
+    expect(one([att({ outcome: 'fail', at: ago(0.01) })])).toEqual(['s1']);
+    expect(one([att({ outcome: 'fail', at: ago(0.02) })], [help({ what: 'solution', at: ago(0.01) })])).toEqual([]);
+    expect(one([att({ outcome: 'fail' })], [help({ what: 'solution', at: ago(1) })])).toEqual(['s1']);
+  });
+});
+
+describe('buildPlan: avvicinandosi all’esame', () => {
+  const material = (examDate: string, p: Partial<PlanInput> = {}) => input({
+    settings: settings({ examDate }), questions: q(10, 8), boxes: boxesDue(q(10, 8).map((x) => x.id)),
+    exercises: [ex('script', 'redo'), ex('script', 'done'), ex('script', 'fresh')],
+    attempts: [att({ exerciseId: 'redo', outcome: 'fail' }), att({ exerciseId: 'done', at: ago(3) })],
+    lessons: [path(10, [step('10.1')])], ...p,
+  });
+  const sim = (daysAgo: number) => [{ mode: 'finale' as const, durationMin: 120, submittedAt: ago(daysAgo) }];
+
+  test('≤ 14 giorni: la simulazione è la prima voce, oltre alla teoria l’unica', () => {
+    const p = buildPlan(material('2027-01-06'), NOW);
+    expect(p.daysLeft).toBe(14);
+    expect(keys(p)).toEqual(['SIM', 'T10']);
+    expect(p.items[0]).toMatchObject({ type: 'simulation', mode: 'finale', minutes: 120 });
+  });
+  test('a 15 giorni, o con una consegnata da meno di 3 giorni, niente simulazione', () => {
+    expect(keys(buildPlan(material('2027-01-07'), NOW))).not.toContain('SIM');
+    expect(keys(buildPlan(material('2027-01-06', { simulations: sim(2) }), NOW))).not.toContain('SIM');
+    expect(keys(buildPlan(material('2027-01-06', { simulations: sim(3) }), NOW))).toContain('SIM');
+  });
+  test('consegnata oggi: la giornata è fatta', () => {
+    const p = buildPlan(material('2027-01-06', { simulations: sim(0) }), NOW);
+    expect(p.items).toEqual([]);
+    expect(p.doneMinutes).toBe(120);
+  });
+  test.each(['2026-12-24', '2026-12-23'])('vigilia e giorno dell’esame (%s): solo ripasso', (date) => {
+    const p = buildPlan(material(date), NOW);
+    expect(keys(p)).toEqual(['T10', 'redo', 'done']);
+  });
+  test('data passata: giorni negativi, nessuna simulazione', () => {
+    const p = buildPlan(material('2026-12-20'), NOW);
+    expect(p.daysLeft).toBe(-3);
+    expect(keys(p)).not.toContain('SIM');
+    expect(keys(p)).toContain('fresh');
+  });
+});
+
+describe('giorni di calendario a Roma', () => {
+  test('alle 23:30Z a Roma è già domani', () => {
+    expect(romeDay('2026-12-23T23:30:00Z')).toBe('2026-12-24');
+    expect(buildPlan(input({ settings: settings({ examDate: '2026-12-25' }) }), '2026-12-23T23:30:00Z').daysLeft).toBe(1);
+  });
+  test('cambio dell’ora legale: i giorni restano interi', () => {
+    // la notte del 29 marzo 2026 dura 23 ore, quella del 25 ottobre 25
+    expect(buildPlan(input({ settings: settings({ examDate: '2026-03-30' }) }), '2026-03-28T22:30:00Z').daysLeft).toBe(2);
+    expect(buildPlan(input({ settings: settings({ examDate: '2026-10-26' }) }), '2026-10-24T22:30:00Z').daysLeft).toBe(1);
+    expect(romeDay('2026-03-28T23:00:00Z')).toBe('2026-03-29');
+    expect(romeDay('2026-10-24T22:00:00Z')).toBe('2026-10-25');
+  });
+});
+
+test('deterministico, senza toccare l’input', () => {
+  const make = () => input({
+    exercises: [ex('script', 'a'), ex('monitor', 'm'), ex('program', 'p')], questions: q(9, 5),
+    lessons: [path(9, [step('9.1')])],
+  });
+  const data = make();
+  expect(buildPlan(data, NOW)).toEqual(buildPlan(data, NOW));
+  expect(buildPlan(data, NOW)).toEqual(buildPlan(make(), NOW));
+});

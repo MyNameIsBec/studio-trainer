@@ -11,3 +11,4 @@ export * from './numeric/placement.ts';
 export * from './numeric/translation.ts';
 export * from './lesson.ts';
 export * from './percent.ts';
+export * from './study.ts';
