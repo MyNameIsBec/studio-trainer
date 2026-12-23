@@ -24,5 +24,11 @@
   "errata": [
     "Nelle note: il livello cambia solo in `esci`: se la chiusa è vuota e il livello è diverso da quello di tutte le barche in attesa, nessuna può entrare e nessuna uscirà mai (deadlock). Qui: a chiusa vuota la barca che attende da più tempo porta il livello al proprio canale; `esci` imposta il livello del canale di destinazione. Motivo: senza questa regola il modello delle note si blocca già all'inizio, se il livello iniziale non è quello di un canale.",
     "Nelle note: la regola \"ordine FIFO per canale\" è enunciata ma il codice non ha code: tra le barche dello stesso canale passa la prima che si sveglia. Qui: una lista delle barche in attesa, in ordine di arrivo; entra solo la prima del proprio canale. Motivo: `notifyAll()` non garantisce l'ordine di risveglio."
+  ],
+  "study": ["11.2", "11.1.1", "10.3", "10.2"],
+  "hints": [
+    "Con la chiusa vuota e il livello sbagliato nessuno uscirebbe più: qualcuno deve poter cambiare il livello, e uno solo, chi attende da più tempo. Serve quindi un ordine per canale e uno generale.",
+    "Stato: barche dentro, livello, una FIFO per canale e una di tutti. `entra`: accodati in entrambe. Puoi entrare se: sei primo del tuo canale, c'è posto, e (il livello è il tuo, oppure la chiusa è vuota e sei il primo di tutti); altrimenti `wait`. Poi esci dalle code, livello del tuo canale, una barca in più, `notifyAll`. `esci`: una in meno, livello della destinazione, `notifyAll`.",
+    "Scrivi la condizione di ingresso come una variabile, per leggerla bene; il livello si cambia solo dopo il `while` e prima di registrare l'ingresso.\n```java\nboolean mio = livello == livelli[canale];\nboolean cambio = dentro == 0 && tutti.peek() == id;\n// esci dal while se primo del canale, posto e (mio || cambio)\n```"
   ]
 }

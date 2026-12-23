@@ -26,5 +26,11 @@
   ],
   "errata": [
     "Nelle note: il codice ha solo un contatore di posti: mancano i barbieri (nessuno chiama i clienti, `fineTaglio()` non dice chi è stato servito) e l'ordine di arrivo è lasciato a `wait()`/`notifyAll()`, che non lo garantiscono. Qui: due code FIFO (in piedi, divano), i metodi `prossimoCliente`, `fineTaglio(barbiere, id)` e `attendiTaglio(id)`. Motivo: la traccia chiede clienti serviti in ordine di arrivo da N barbieri."
+  ],
+  "study": ["11.2", "11.1.3", "11.1.1", "10.2"],
+  "hints": [
+    "Servono due code in ordine di arrivo, quella di chi è in piedi e quella del divano: `notifyAll` non garantisce alcun ordine, quindi ognuno deve controllare se è davvero il primo. Il barbiere è un consumatore del divano.",
+    "Stato: coda in piedi, coda divano, insieme dei tagli finiti, cassa occupata. `entra`: in coda; `while` non sei primo o il divano è pieno `wait`; passa sul divano. Barbiere: `while` divano vuoto `wait`; toglie il primo. `fineTaglio` segna l'id; `attendiTaglio` aspetta finché c'è il proprio; cassa: `while` occupata `wait`. Chi cambia lo stato fa `notifyAll`.",
+    "La condizione di `entra` unisce turno e posto; anche dopo essersi seduti e in `prossimoCliente` serve `notifyAll`, perché cambia il primo della coda o si libera un posto.\n```java\ninPiedi.add(id);\nwhile (inPiedi.peek() != id || divano.size() == posti) wait();\ndivano.add(inPiedi.remove());\n```"
   ]
 }

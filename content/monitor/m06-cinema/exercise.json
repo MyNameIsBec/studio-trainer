@@ -23,5 +23,11 @@
   ],
   "errata": [
     "Nelle note: `compra` decrementa il contatore e vende subito: non attende il turno, quindi l'ordine della coda non conta nulla. Qui: una coda di id per zona; `compra` attende che il cliente sia il primo della sua coda. Motivo: la traccia dice \"al suo turno\" e le note stesse indicano code FIFO per zona contro la starvation."
+  ],
+  "study": ["11.1.2", "11.2", "10.2"],
+  "hints": [
+    "\"Il suo turno\" significa FIFO: un contatore basta per il limite della coda, ma non per l'ordine. Serve una coda per zona, e chi compra controlla di esserne il primo.",
+    "Stato: per ogni zona posti rimasti e una coda di id. `entraInCoda`: se la coda ha già `maxCoda` elementi ritorna `false`, altrimenti aggiungi (non si attende). `compra`: `while` non sei il primo della tua zona `wait`; prendi il minimo tra richiesti e rimasti, scalali, togli te dalla coda (anche con 0 biglietti), `notifyAll`.",
+    "Le zone condividono il monitor, quindi `notify` potrebbe svegliare un cliente di un'altra zona: usa `notifyAll`. Turno e acquisto:\n```java\nwhile (code[zona].peek() != id) wait();\nint n = Math.min(quanti, posti[zona]);\ncode[zona].remove();\n```"
   ]
 }

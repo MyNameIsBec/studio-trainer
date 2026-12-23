@@ -24,5 +24,11 @@
   ],
   "errata": [
     "Nelle note: `prendiPostazione()` è `void`: il cliente non sa se ha avuto una stanza o un tavolo, ma `liberaPostazione(boolean stanza)` glielo chiede. Qui: `boolean prendiPostazione(int id)` restituisce `true` per la stanza e `false` per il tavolo. Motivo: senza questa informazione il cliente non può liberare la postazione giusta."
+  ],
+  "study": ["11.1.2", "11.2", "10.3"],
+  "hints": [
+    "Sono due risorse con regole diverse: per il libro non si attende mai, per la postazione sì. Bastano dei contatori: copie per titolo, stanze libere, tavoli liberi.",
+    "Stato: una mappa titolo → copie rimaste, stanze e tavoli liberi. `prendiLibro`: se le copie sono 0 ritorna `false`, altrimenti scala. `restituisciLibro`: rimette la copia. `prendiPostazione`: `while` stanze e tavoli sono entrambi 0 `wait`; poi stanza se ce n'è, altrimenti tavolo, scala quella presa. `liberaPostazione`: rimetti quella giusta e `notifyAll`.",
+    "La preferenza si decide dopo il `while`, quando almeno una postazione c'è di sicuro; il valore restituito dice quale contatore scalare ora e quale rimettere poi.\n```java\nwhile (stanze == 0 && tavoli == 0) wait();\nboolean stanza = stanze > 0;\nif (stanza) stanze--; else tavoli--;\n```"
   ]
 }
