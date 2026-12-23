@@ -250,6 +250,16 @@ test('ricomincia da capo: chiede conferma, e il testo sostituito si riprende una
   expect(screen.queryByRole('button', { name: 'Annulla il ripristino' })).toBeNull();
 });
 
+test('dopo aver scritto sullo scheletro «Annulla» sparisce: non cancella il lavoro nuovo', async () => {
+  await open();
+  fireEvent.input(screen.getByRole('textbox'), { target: { value: 'echo vecchio' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Ricomincia da capo' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Sì, ricomincia' }));
+  expect(screen.getByRole('button', { name: 'Annulla il ripristino' })).toBeTruthy();
+  fireEvent.input(screen.getByRole('textbox'), { target: { value: 'echo nuovo' } });
+  expect(screen.queryByRole('button', { name: 'Annulla il ripristino' })).toBeNull();
+});
+
 test('suggerimenti e promemoria del tipo di esercizio', async () => {
   const base = fetch;
   vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => (url.startsWith('/api/promemoria/')

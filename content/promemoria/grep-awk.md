@@ -21,7 +21,7 @@ printf 'uno,due,tre\n' > f.csv
 grep -oE '^([^,]+,){2}[^,]+' f.csv | grep -oE '[^,]+$'   # terza colonna
 grep -c 'due' f.csv                                      # 1
 grep -o -w -F 'due' f.csv | wc -l                        # occorrenze
-grep -E '^(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])$' f.csv || echo "nessun numero 0-255"
+grep -E '^[1-5]?[0-9]$' f.csv || echo "nessun numero 0-59"
 ```
 
 ## awk

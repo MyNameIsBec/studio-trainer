@@ -62,7 +62,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
   const [actionError, setActionError] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
-  /** Il testo sostituito da «Ricomincia da capo», per riprenderlo una volta. */
+  /** Il testo sostituito da «Ricomincia da capo»: si riprende una volta, finché non si scrive altro. */
   const [replaced, setReplaced] = useState<string | null>(null);
   const current = useRef(draftKey);
   current.current = draftKey;
@@ -117,7 +117,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       <div class="editor-tools">
         <button type="button" aria-expanded={sheet} aria-controls="promemoria" onClick={() => setSheet(!sheet)}>Promemoria</button>
         <button type="button" disabled={code === view.starter} onClick={() => setConfirmReset(true)}>Ricomincia da capo</button>
-        {replaced !== null && <button type="button" onClick={undo}>Annulla il ripristino</button>}
+        {replaced !== null && code === view.starter && <button type="button" onClick={undo}>Annulla il ripristino</button>}
       </div>
       {confirmReset && (
         <div class="confirm" role="alert">
