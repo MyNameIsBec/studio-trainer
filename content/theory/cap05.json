@@ -44,13 +44,13 @@
       "origine": "autoverifica",
       "stem": "La strategia di sostituzione della memoria decide:",
       "options": [
+        "Quale sezione rimuovere per fare posto a una nuova",
         "In quale buco libero collocare un processo",
         "Quando portare in memoria la sezione successiva del programma",
-        "Quanto a lungo un processo può usare la CPU",
-        "Quale sezione rimuovere per fare posto a una nuova"
+        "Quanto a lungo un processo può usare la CPU"
       ],
       "correct": [
-        3
+        0
       ],
       "spiegazione": "La sostituzione determina quale sezione di programma o dati rimuovere (§ 5.2). \"Quando portare in memoria\" è il fetch, \"in quale buco\" è il posizionamento."
     },
@@ -164,13 +164,13 @@
       "topic": "frammentazione",
       "stem": "Come vengono definite le partizioni in un sistema a partizioni variabili?",
       "options": [
-        "Sono create dinamicamente in base alla dimensione dei processi",
         "Sono scelte dal compilatore prima che il programma sia caricato",
+        "Sono create dinamicamente in base alla dimensione dei processi",
         "Sono costituite da pagine uguali sparse in qualsiasi punto della RAM",
         "Sono fissate all'avvio in numero e dimensione uguali per tutti"
       ],
       "correct": [
-        0
+        1
       ],
       "spiegazione": "Con le partizioni variabili i processi occupano solo lo spazio necessario e le partizioni sono create dinamicamente in base alla loro dimensione (§ 5.5). Dimensioni prefissate caratterizzano le partizioni fisse."
     },
@@ -220,11 +220,11 @@
       "options": [
         "Processi più piccoli della loro partizione fissa lasciano avanzi",
         "Il refresh della DRAM rende inutilizzabili alcune celle di memoria",
-        "Creazioni e terminazioni lasciano buchi via via più piccoli",
-        "La compattazione divide un grande buco in tanti buchi più piccoli"
+        "La compattazione divide un grande buco in tanti buchi più piccoli",
+        "Creazioni e terminazioni lasciano buchi via via più piccoli"
       ],
       "correct": [
-        2
+        3
       ],
       "spiegazione": "Man mano che i processi vengono creati e terminano, i buchi diventano più piccoli, fino a non poter ospitare nessun processo (§ 5.5.1). La compattazione fa l'opposto: riunisce lo spazio libero."
     },
@@ -359,12 +359,12 @@
       "stem": "Una lista di buchi liberi, in ordine di indirizzo, contiene: 100 KB, 500 KB, 200 KB, 300 KB, 600 KB. Arriva un processo di 212 KB. Quale buco sceglie best-fit?",
       "options": [
         "Quello di 500 KB",
-        "Quello di 300 KB",
         "Quello di 600 KB",
+        "Quello di 300 KB",
         "Quello di 200 KB"
       ],
       "correct": [
-        1
+        2
       ],
       "spiegazione": "Best-fit sceglie il buco che contiene il processo lasciando il minimo spazio inutilizzato: tra 500, 300 e 600 KB è quello da 300 KB (§ 5.5.2). Quello da 200 KB è più piccolo della richiesta."
     },
@@ -410,12 +410,12 @@
       "stem": "Quale strategia di posizionamento è indicata come quella che permette decisioni veloci?",
       "options": [
         "Worst-fit",
-        "First-fit",
         "Best-fit",
-        "Ricerca del buco minimo"
+        "Ricerca del buco minimo",
+        "First-fit"
       ],
       "correct": [
-        1
+        3
       ],
       "spiegazione": "First-fit si ferma al primo buco sufficiente e permette decisioni veloci; best-fit e worst-fit richiedono un sovraccarico di ricerca (§ 5.5.2)."
     },
@@ -426,13 +426,13 @@
       "origine": "autoverifica",
       "stem": "Qual è il principale costo dello swapping?",
       "options": [
-        "Le operazioni di I/O su disco, che lo rendono lento",
         "La necessità di avere due processori per poterlo eseguire",
+        "Le operazioni di I/O su disco, che lo rendono lento",
         "La frammentazione interna di ogni partizione",
         "La perdita del PCB del processo scaricato"
       ],
       "correct": [
-        0
+        1
       ],
       "spiegazione": "Lo swapping richiede operazioni di I/O su disco ed è quindi lento (§ 5.6). Il PCB non va perso: è conservato insieme al contenuto della memoria del processo."
     },
@@ -478,15 +478,32 @@
       "origine": "autoverifica",
       "stem": "Un processo usa registri base e limite. Quale condizione deve soddisfare un indirizzo perché l'accesso sia consentito?",
       "options": [
+        "base ≤ indirizzo < base + limite",
         "limite ≤ indirizzo < base",
         "indirizzo = base + limite",
-        "indirizzo ≥ base oppure indirizzo < limite",
-        "base ≤ indirizzo < base + limite"
+        "indirizzo ≥ base oppure indirizzo < limite"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Ogni accesso è verificato con la condizione base ≤ indirizzo < base + limite (Approfondimenti, non nel PDF)."
+    },
+    {
+      "id": "c05-q029",
+      "type": "mcq",
+      "sezione": "5",
+      "origine": "sezione",
+      "stem": "Perché la memoria principale richiede una gestione particolarmente accurata da parte del sistema operativo?",
+      "options": [
+        "È la più veloce in assoluto ma non accessibile alla CPU",
+        "È molto ampia ma troppo lenta per contenere processi",
+        "È persistente e va protetta dalla perdita di alimentazione",
+        "È veloce ma relativamente costosa e di capacità limitata"
       ],
       "correct": [
         3
       ],
-      "spiegazione": "Ogni accesso è verificato con la condizione base ≤ indirizzo < base + limite (Approfondimenti, non nel PDF)."
+      "spiegazione": "La RAM è una risorsa ad alte prestazioni, relativamente costosa e limitata, e contiene i processi in esecuzione (§ 5). Ampia, lenta e persistente è invece la memoria secondaria."
     }
   ]
 }

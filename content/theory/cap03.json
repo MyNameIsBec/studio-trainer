@@ -10,13 +10,13 @@
       "origine": "autoverifica",
       "stem": "Un processo in esecuzione richiede una lettura da disco. In quale stato passa?",
       "options": [
-        "Terminated, finché il disco non ha risposto",
-        "Blocked, in attesa del completamento dell'I/O",
+        "New, in attesa di essere ammesso dal sistema",
         "Ready, in attesa di avere di nuovo il processore",
-        "New, in attesa di essere ammesso dal sistema"
+        "Blocked, in attesa del completamento dell'I/O",
+        "Terminated, finché il disco non ha risposto"
       ],
       "correct": [
-        1
+        2
       ],
       "spiegazione": "La richiesta di I/O o l'attesa di un evento porta da running a blocked (§ 3.2.1). In ready va invece il processo a cui viene tolta la CPU pur potendo proseguire."
     },
@@ -27,13 +27,13 @@
       "origine": "autoverifica",
       "stem": "Il disco completa l'operazione attesa da un processo blocked. Quale transizione avviene?",
       "options": [
-        "Da blocked a running",
-        "Da blocked a terminated",
+        "Da ready a blocked",
         "Da blocked a ready",
-        "Da ready a blocked"
+        "Da blocked a running",
+        "Da blocked a terminated"
       ],
       "correct": [
-        2
+        1
       ],
       "spiegazione": "Al completamento dell'evento il processo passa da blocked a ready (§ 3.2.1); per tornare running deve poi essere scelto dal dispatcher."
     },
@@ -44,13 +44,13 @@
       "origine": "autoverifica",
       "stem": "Perché la ready list è ordinata per priorità mentre la blocked list non è ordinata?",
       "options": [
-        "I processi si sbloccano secondo l'ordine degli eventi, non per priorità",
+        "Il SO non conserva un PCB per i processi che sono in stato blocked",
         "La blocked list contiene un solo processo per volta, quindi non serve",
-        "I processi bloccati hanno tutti per definizione la medesima priorità di partenza",
-        "Il SO non conserva un PCB per i processi che sono in stato blocked"
+        "I processi si sbloccano secondo l'ordine degli eventi, non per priorità",
+        "I processi bloccati hanno tutti per definizione la medesima priorità di partenza"
       ],
       "correct": [
-        0
+        2
       ],
       "spiegazione": "La ready list è ordinata perché il primo è quello che otterrà il processore; i processi bloccati si risvegliano quando arriva l'evento che attendono, indipendentemente dalla priorità (§ 3.1)."
     },
@@ -76,13 +76,13 @@
       "origine": "sezione",
       "stem": "Quale dei seguenti è un servizio fondamentale che il SO fornisce per la gestione dei processi?",
       "options": [
-        "Rinfrescare le celle della memoria DRAM",
         "Tradurre il sorgente in codice oggetto",
         "Sospendere un processo e poi riprenderlo",
-        "Unire i moduli oggetto in un unico eseguibile"
+        "Unire i moduli oggetto in un unico eseguibile",
+        "Rinfrescare le celle della memoria DRAM"
       ],
       "correct": [
-        2
+        1
       ],
       "spiegazione": "Tra i servizi ci sono creazione, distruzione, sospensione, ripresa, cambio di priorità, risveglio, dispatching e abilitazione all'IPC (§ 3.2). Traduzione e collegamento sono compiti di compilatore e linker."
     },
@@ -93,10 +93,10 @@
       "origine": "autoverifica",
       "stem": "Che cos'è il dispatching?",
       "options": [
-        "Lo spostamento di un processo dalla memoria all'area di swap",
-        "L'assegnazione del processore al primo processo della ready list",
         "Il passaggio di un processo da running alla lista dei bloccati",
-        "L'inserimento di un processo appena creato in coda alla ready list"
+        "L'assegnazione del processore al primo processo della ready list",
+        "L'inserimento di un processo appena creato in coda alla ready list",
+        "Lo spostamento di un processo dalla memoria all'area di swap"
       ],
       "correct": [
         1
@@ -110,13 +110,13 @@
       "origine": "autoverifica",
       "stem": "Perché il SO imposta un clock per le interruzioni e assegna a ogni processo un quanto?",
       "options": [
-        "Per impedire che un processo monopolizzi il sistema",
-        "Per garantire che un processo non venga mai interrotto",
         "Per evitare che i processi richiedano operazioni di I/O",
-        "Per ordinare la blocked list in base ai tempi di attesa"
+        "Per ordinare la blocked list in base ai tempi di attesa",
+        "Per garantire che un processo non venga mai interrotto",
+        "Per impedire che un processo monopolizzi il sistema"
       ],
       "correct": [
-        0
+        3
       ],
       "spiegazione": "La temporizzazione a intervallo lascia eseguire un processo al più per un quanto, così nessuno può monopolizzare il processore, per errore o di proposito (§ 3.2.1)."
     },
@@ -129,11 +129,11 @@
       "options": [
         "Suspended",
         "Blocked",
-        "Terminated",
-        "Ready"
+        "Ready",
+        "Terminated"
       ],
       "correct": [
-        3
+        2
       ],
       "spiegazione": "Alla scadenza del quanto si ha la transizione running → ready (§ 3.2.1): il processo può ancora eseguire, quindi non è bloccato."
     },
@@ -178,13 +178,13 @@
       "origine": "autoverifica",
       "stem": "A che cosa serve la tabella dei processi?",
       "options": [
-        "A conservare l'ordine dei processi pronti, indicizzato per priorità",
-        "A conservare i gestori delle interruzioni, indicizzati per tipo di evento",
         "A conservare un puntatore al PCB di ogni processo, indicizzato per PID",
-        "A conservare le pagine di codice di ogni processo, indicizzate per indirizzo"
+        "A conservare le pagine di codice di ogni processo, indicizzate per indirizzo",
+        "A conservare l'ordine dei processi pronti, indicizzato per priorità",
+        "A conservare i gestori delle interruzioni, indicizzati per tipo di evento"
       ],
       "correct": [
-        2
+        0
       ],
       "spiegazione": "Il SO memorizza nella tabella dei processi un puntatore a ogni PCB, indicizzato per PID (§ 3.2.2). L'ordinamento per priorità è quello della ready list."
     },
@@ -195,13 +195,13 @@
       "origine": "sezione",
       "stem": "In UNIX un processo termina. Quali operazioni descrivono correttamente la sua distruzione?",
       "options": [
+        "Il processo chiama exit; memoria e PCB vengono liberati e il padre può fare wait",
         "Il processo chiama fork; il padre viene rimosso e il figlio ne eredita memoria e PCB",
         "Il processo chiama wait; il padre termina e libera le risorse di entrambi",
-        "Il processo chiama exec; la sua memoria resta riservata e il PCB viene copiato",
-        "Il processo chiama exit; memoria e PCB vengono liberati e il padre può fare wait"
+        "Il processo chiama exec; la sua memoria resta riservata e il PCB viene copiato"
       ],
       "correct": [
-        3
+        0
       ],
       "spiegazione": "Distruggere un processo significa restituire memoria e risorse, toglierlo da liste e tabelle e rimuovere il PCB; in UNIX il processo chiama exit e il padre può fare wait (§ 3.2.3)."
     },
@@ -227,13 +227,13 @@
       "origine": "sezione",
       "stem": "Che cosa distingue un processo sospeso da un processo distrutto?",
       "options": [
+        "È rimosso per sempre, ma il suo PCB resta a disposizione del padre",
         "È ancora in esecuzione sul processore, ma con la priorità più bassa fra tutti i processi",
         "È tolto dalla contesa per il processore ma può essere riportato in gioco",
-        "È rimosso per sempre, ma il suo PCB resta a disposizione del padre",
         "È fermo in attesa di un I/O e torna ready solo quando questo finisce"
       ],
       "correct": [
-        1
+        2
       ],
       "spiegazione": "Un processo sospeso è rimosso indefinitamente dalla contesa per il processore ma non distrutto, e può essere ripreso (§ 3.2.4). L'attesa di un I/O definisce invece lo stato blocked."
     },
@@ -244,13 +244,13 @@
       "origine": "sezione",
       "stem": "Un processo blocked viene sospeso da un altro processo. In quale stato passa?",
       "options": [
-        "Suspended-blocked",
-        "Suspended-ready",
         "Terminated",
-        "Ready senza sospensione"
+        "Ready senza sospensione",
+        "Suspended-blocked",
+        "Suspended-ready"
       ],
       "correct": [
-        0
+        2
       ],
       "spiegazione": "Un processo blocked che viene sospeso diventa suspended-blocked (§ 3.2.4): resta in attesa del suo evento, oltre a essere sospeso."
     },
@@ -261,13 +261,13 @@
       "origine": "autoverifica",
       "stem": "Che cosa fa il kernel durante un context switch?",
       "options": [
-        "Salva nel PCB il contesto del processo uscente e carica quello del processo entrante",
         "Distrugge il PCB del processo uscente e ne crea uno nuovo per il processo entrante",
+        "Lascia i registri come sono e cambia soltanto il PID associato al processore",
         "Copia l'intero spazio di indirizzi del processo uscente in quello del processo entrante",
-        "Lascia i registri come sono e cambia soltanto il PID associato al processore"
+        "Salva nel PCB il contesto del processo uscente e carica quello del processo entrante"
       ],
       "correct": [
-        0
+        3
       ],
       "spiegazione": "Il kernel memorizza nel PCB registri, PC e stato del processo running e carica dal PCB del processo ready il contesto precedente (§ 3.2.5)."
     },
@@ -278,13 +278,13 @@
       "origine": "autoverifica",
       "stem": "Perché il context switch è considerato overhead?",
       "options": [
-        "Perché richiede al programmatore di salvare i registri",
-        "Perché può avvenire solo quando il processo è terminato",
+        "Perché mentre avviene il processore non produce lavoro utile",
         "Perché ogni volta fa perdere i dati raccolti dal processo interrotto",
-        "Perché mentre avviene il processore non produce lavoro utile"
+        "Perché può avvenire solo quando il processo è terminato",
+        "Perché richiede al programmatore di salvare i registri"
       ],
       "correct": [
-        3
+        0
       ],
       "spiegazione": "Il context switch non produce lavoro utile; il costo dipende dall'hardware (registri, TLB, cache) (§ 3.2.5). Deve anzi essere trasparente ai processi: il programmatore non salva nulla."
     },
@@ -296,13 +296,13 @@
       "topic": "interrupt",
       "stem": "Qual è la differenza principale tra interrupt e polling?",
       "options": [
-        "L'interrupt è il dispositivo che avvisa; nel polling il processore chiede di continuo",
         "L'interrupt riguarda solo gli errori software; il polling riguarda solo il timer",
-        "Il polling è asincrono e a basso costo; l'interrupt ripete richieste a ogni device",
-        "Il polling è il dispositivo che avvisa; con l'interrupt il processore chiede di continuo"
+        "Il polling è il dispositivo che avvisa; con l'interrupt il processore chiede di continuo",
+        "L'interrupt è il dispositivo che avvisa; nel polling il processore chiede di continuo",
+        "Il polling è asincrono e a basso costo; l'interrupt ripete richieste a ogni device"
       ],
       "correct": [
-        0
+        2
       ],
       "spiegazione": "Le interruzioni sono un mezzo a basso costo per richiamare l'attenzione del processore; l'alternativa, il polling, consiste nel chiedere ripetutamente lo stato a ogni dispositivo (§ 3.3)."
     },
@@ -315,12 +315,12 @@
       "stem": "Quale dei seguenti eventi è un'interruzione sincrona?",
       "options": [
         "La pressione di un tasto mentre il processo sta facendo calcoli",
-        "Il segnale del timer che scade durante un ciclo di elaborazione",
+        "Una trap causata dall'istruzione che il processo sta eseguendo",
         "Il completamento di un I/O richiesto in precedenza al disco",
-        "Una trap causata dall'istruzione che il processo sta eseguendo"
+        "Il segnale del timer che scade durante un ciclo di elaborazione"
       ],
       "correct": [
-        3
+        1
       ],
       "spiegazione": "Sono sincrone le interruzioni generate dall'istruzione corrente (trap, fault, eccezioni, system call). Tastiera, timer e I/O sono eventi asincroni rispetto al processo (§ 3.3)."
     },
@@ -332,10 +332,10 @@
       "topic": "interrupt",
       "stem": "Quali delle seguenti sono interruzioni asincrone rispetto al processo in esecuzione? (più di una risposta)",
       "options": [
-        "La scadenza del timer",
+        "La segnalazione di un tasto premuto sulla tastiera",
         "Una system call invocata dal processo",
         "Un fault provocato da un'istruzione del processo",
-        "La segnalazione di un tasto premuto sulla tastiera"
+        "La scadenza del timer"
       ],
       "correct": [
         0,
@@ -351,13 +351,13 @@
       "topic": "interrupt",
       "stem": "Perché le interruzioni sono considerate un mezzo a basso costo rispetto al polling?",
       "options": [
-        "Eliminano la necessità di avere un gestore per ciascun tipo di evento",
         "Evitano al processore di interrogare ripetutamente ogni dispositivo",
+        "Evitano al processore di dover salvare qualunque stato del processo",
         "Permettono di eseguire il gestore senza fermare il processo corrente",
-        "Evitano al processore di dover salvare qualunque stato del processo"
+        "Eliminano la necessità di avere un gestore per ciascun tipo di evento"
       ],
       "correct": [
-        1
+        0
       ],
       "spiegazione": "Con il polling il processore chiede di continuo lo stato ai dispositivi; con le interruzioni è il dispositivo a richiamare la sua attenzione solo quando serve (§ 3.3). Lo stato del processo interrotto va comunque salvato."
     },
@@ -369,9 +369,9 @@
       "topic": "interrupt",
       "stem": "Arriva un'interruzione da un dispositivo mentre il processore sta eseguendo un'istruzione. Che cosa fa il processore per prima cosa?",
       "options": [
-        "Abbandona l'istruzione a metà e termina il processo",
         "Porta a termine tutto il processo e solo dopo serve l'interruzione",
         "Attende la fine del quanto prima di servire il segnale",
+        "Abbandona l'istruzione a metà e termina il processo",
         "Completa l'istruzione corrente e poi arresta il processo"
       ],
       "correct": [
@@ -387,13 +387,13 @@
       "topic": "interrupt",
       "stem": "Come viene individuato il gestore (ISR) a cui passare il controllo dopo un'interruzione?",
       "options": [
-        "Tramite la tabella delle pagine del processo",
-        "Tramite la tabella dei simboli del modulo oggetto",
         "Tramite la tabella dei vettori delle interruzioni",
-        "Tramite la tabella dei processi indicizzata per PID"
+        "Tramite la tabella delle pagine del processo",
+        "Tramite la tabella dei processi indicizzata per PID",
+        "Tramite la tabella dei simboli del modulo oggetto"
       ],
       "correct": [
-        2
+        0
       ],
       "spiegazione": "Il gestore appropriato è individuato con la tabella dei vettori (§ 3.3.1). La tabella dei processi punta ai PCB e non serve a scegliere il gestore."
     },
@@ -405,13 +405,13 @@
       "topic": "interrupt",
       "stem": "Quale sequenza descrive correttamente l'elaborazione di un'interruzione hardware?",
       "options": [
-        "Gestore eseguito, segnale sulla linea, stato salvato, stato ripristinato",
         "Segnale sulla linea, stato salvato, gestore eseguito, stato ripristinato",
+        "Segnale sulla linea, gestore eseguito, stato salvato, stato ripristinato",
         "Stato ripristinato, segnale sulla linea, gestore eseguito, stato salvato",
-        "Segnale sulla linea, gestore eseguito, stato salvato, stato ripristinato"
+        "Gestore eseguito, segnale sulla linea, stato salvato, stato ripristinato"
       ],
       "correct": [
-        1
+        0
       ],
       "spiegazione": "Il dispositivo attiva la linea; il processore completa l'istruzione e salva lo stato; il gestore agisce; infine lo stato è ripristinato e il processo riprende (§ 3.3.1). Lo stato va salvato prima di eseguire il gestore."
     },
@@ -423,13 +423,13 @@
       "topic": "interrupt",
       "stem": "Terminato il gestore di un'interruzione, che cosa accade normalmente al processo interrotto?",
       "options": [
-        "Riparte dalla prima istruzione del programma",
-        "Il suo stato viene ripristinato e torna in esecuzione",
         "Passa nello stato new e va riammesso",
-        "Viene distrutto e il suo PCB è rimosso dalla tabella dei processi"
+        "Viene distrutto e il suo PCB è rimosso dalla tabella dei processi",
+        "Riparte dalla prima istruzione del programma",
+        "Il suo stato viene ripristinato e torna in esecuzione"
       ],
       "correct": [
-        1
+        3
       ],
       "spiegazione": "Dopo il gestore viene ripristinato lo stato del processo interrotto, che torna in esecuzione (§ 3.3.1)."
     },
@@ -442,12 +442,12 @@
       "stem": "Nella specifica IA-32, qual è la differenza tra interruzioni ed eccezioni?",
       "options": [
         "Le prime riguardano solo la memoria; le seconde riguardano solo tastiera e mouse",
-        "Le prime sono gestite dal processo utente; le seconde sono sempre ignorate dal SO",
+        "Le prime comunicano un evento; le seconde indicano un errore hardware o software",
         "Le prime indicano un errore di un'istruzione; le seconde comunicano un evento esterno",
-        "Le prime comunicano un evento; le seconde indicano un errore hardware o software"
+        "Le prime sono gestite dal processo utente; le seconde sono sempre ignorate dal SO"
       ],
       "correct": [
-        3
+        1
       ],
       "spiegazione": "IA-32 distingue le interruzioni, che comunicano che è accaduto un evento, dalle eccezioni, che indicano un errore hardware o risultante da un'istruzione software (§ 3.3.2)."
     },
@@ -492,8 +492,8 @@
       "origine": "sezione",
       "stem": "Che cosa serve a due processi cooperanti per lavorare insieme?",
       "options": [
-        "Il medesimo PID assegnato al momento della fork",
         "Un unico PCB condiviso nella tabella dei processi",
+        "Il medesimo PID assegnato al momento della fork",
         "La stessa priorità e lo stesso quanto di tempo",
         "Meccanismi di comunicazione tra processi (IPC)"
       ],
@@ -509,13 +509,13 @@
       "origine": "autoverifica",
       "stem": "Un processo vuole che, all'arrivo di un certo segnale, venga eseguita una propria procedura. Che cosa deve fare?",
       "options": [
-        "Catturare il segnale specificando un handler",
-        "Inviare a sé stesso un segnale di ritorno",
+        "Ignorare il segnale lasciando fare al SO",
         "Mascherare il segnale fino al momento del suo arrivo",
-        "Ignorare il segnale lasciando fare al SO"
+        "Catturare il segnale specificando un handler",
+        "Inviare a sé stesso un segnale di ritorno"
       ],
       "correct": [
-        0
+        2
       ],
       "spiegazione": "Catturare un segnale significa indicare la procedura che il SO richiamerà quando il segnale arriva (§ 3.4.1). Mascherandolo, invece, il segnale non viene consegnato."
     },
@@ -526,13 +526,13 @@
       "origine": "autoverifica",
       "stem": "Che cosa succede a un segnale di un tipo che il processo ha mascherato?",
       "options": [
+        "Il SO richiama subito l'handler senza tenere conto della maschera",
         "Il SO non lo consegna finché la maschera non viene rimossa",
-        "Il SO lo trasforma in un messaggio inviato su una pipe",
         "Il SO termina il processo che ha impostato la maschera",
-        "Il SO richiama subito l'handler senza tenere conto della maschera"
+        "Il SO lo trasforma in un messaggio inviato su una pipe"
       ],
       "correct": [
-        0
+        1
       ],
       "spiegazione": "Bloccare un segnale mascherandolo significa che, finché la maschera non è rimossa, il SO non invia segnali di quel tipo (§ 3.4.1)."
     },
@@ -543,10 +543,10 @@
       "origine": "autoverifica",
       "stem": "Un processo esegue una receive bloccante e nessun messaggio è stato ancora inviato. Che cosa succede?",
       "options": [
-        "Il processo prosegue e riproverà più tardi",
-        "Il processo si pone in attesa del messaggio",
         "Il mittente viene creato automaticamente",
-        "Il processo termina segnalando un errore di ricezione"
+        "Il processo si pone in attesa del messaggio",
+        "Il processo termina segnalando un errore di ricezione",
+        "Il processo prosegue e riproverà più tardi"
       ],
       "correct": [
         1
@@ -560,13 +560,13 @@
       "origine": "autoverifica",
       "stem": "Che cos'è una pipe?",
       "options": [
-        "Un segnale software che interrompe un processo e ne richiama l'handler",
-        "Una zona di memoria condivisa che i processi usano senza alcun controllo",
+        "Un file eseguibile che il padre carica nello spazio di indirizzi del figlio",
         "Una regione di memoria protetta dal SO che fa da buffer tra processi",
-        "Un file eseguibile che il padre carica nello spazio di indirizzi del figlio"
+        "Un segnale software che interrompe un processo e ne richiama l'handler",
+        "Una zona di memoria condivisa che i processi usano senza alcun controllo"
       ],
       "correct": [
-        2
+        1
       ],
       "spiegazione": "La pipe è una regione di memoria protetta dal SO che opera come buffer per lo scambio di dati tra processi (§ 3.4.2). La memoria condivisa è l'alternativa, più veloce ma da sincronizzare."
     },
@@ -577,13 +577,13 @@
       "origine": "sezione",
       "stem": "Subito dopo una fork riuscita, quale valore di ritorno vede il processo figlio?",
       "options": [
+        "Meno uno",
         "Il proprio PID",
         "Il PID del padre",
-        "Zero",
-        "Meno uno"
+        "Zero"
       ],
       "correct": [
-        2
+        3
       ],
       "spiegazione": "fork ritorna 0 nel figlio, il PID del figlio nel padre e -1 in caso di errore (§ 3.5)."
     },
@@ -594,13 +594,13 @@
       "origine": "sezione",
       "stem": "Un processo vuole sostituire la propria immagine con un nuovo programma letto da un file. Quale chiamata usa?",
       "options": [
-        "exit",
+        "fork",
         "wait",
-        "exec",
-        "fork"
+        "exit",
+        "exec"
       ],
       "correct": [
-        2
+        3
       ],
       "spiegazione": "exec carica da file istruzioni e dati nello spazio di indirizzamento del processo, sostituendone l'immagine (§ 3.5). fork invece crea un nuovo processo con una copia delle risorse del padre."
     },
@@ -620,6 +620,108 @@
         0
       ],
       "spiegazione": "Zombie è il figlio terminato ma non ancora raccolto con wait; il figlio il cui padre è terminato è invece un orfano, adottato da init/systemd (§ 3.5)."
+    },
+    {
+      "id": "c03-q037",
+      "type": "mcq",
+      "sezione": "3",
+      "origine": "autoverifica",
+      "stem": "Lo stesso file eseguibile viene lanciato due volte e le due esecuzioni sono attive insieme. Che cosa si ha?",
+      "options": [
+        "Due processi distinti, ciascuno con un proprio spazio di indirizzamento",
+        "Un solo processo con due stack, uno per ciascun lancio del programma",
+        "Due programmi distinti, che diventano processi solo quando terminano",
+        "Un solo processo, perché il codice sul disco da cui si parte è lo stesso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il programma è un'entità inanimata, il processo è un'istanza di programma in esecuzione con un proprio spazio di indirizzamento (§ 3). Due esecuzioni sono quindi due istanze, cioè due processi."
+    },
+    {
+      "id": "c03-q038",
+      "type": "mcq",
+      "sezione": "3",
+      "origine": "sezione",
+      "stem": "Quale sezione dello spazio di indirizzamento di un processo contiene il codice che viene eseguito?",
+      "options": [
+        "La sezione dati",
+        "La tabella dei processi",
+        "La sezione stack",
+        "La sezione testo"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La sezione testo contiene il codice eseguito dal processo; lo stack serve alle chiamate a procedura attive e i dati alle variabili (§ 3). La tabella dei processi è una struttura del SO, non parte dello spazio del processo."
+    },
+    {
+      "id": "c03-q039",
+      "type": "mcq",
+      "sezione": "3",
+      "origine": "autoverifica",
+      "stem": "Dato il frammento C: int tot; void f(void) { int i = 0; } — dove tot è dichiarata fuori da ogni funzione. In quali regioni si trovano tot e, durante la chiamata di f, la variabile i?",
+      "options": [
+        "tot nella sezione dati (data/BSS), i nello stack",
+        "tot nello stack, i nella sezione dati (data/BSS)",
+        "tot nella sezione testo, i nello stack insieme a f",
+        "tot e i entrambe nello stack della funzione f"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Le variabili globali e statiche stanno nella sezione dati (data/BSS); le variabili locali delle chiamate attive stanno nello stack (§ 3). La sezione testo contiene istruzioni, non variabili."
+    },
+    {
+      "id": "c03-q040",
+      "type": "mcq",
+      "sezione": "3",
+      "origine": "autoverifica",
+      "stem": "In una funzione si esegue: int *v = malloc(100 * sizeof(int)); con v variabile locale. Dove si trovano il puntatore v e il blocco allocato?",
+      "options": [
+        "v nell'area della memoria dinamica (heap); il blocco nello stack",
+        "v nello stack; il blocco nell'area della memoria dinamica (heap)",
+        "Sia v sia il blocco nello stack, finché la funzione resta attiva",
+        "v nella sezione testo; il blocco nello stack della funzione chiamante"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "v è una variabile locale e sta nello stack; il blocco ottenuto con malloc è memoria allocata dinamicamente, che la tabella del § 3 colloca nello heap. Il blocco non sparisce al ritorno della funzione come le variabili locali."
+    },
+    {
+      "id": "c03-q041",
+      "type": "mcq",
+      "sezione": "3",
+      "origine": "autoverifica",
+      "stem": "Nel layout di memoria di un processo, in quali direzioni crescono heap e stack?",
+      "options": [
+        "Nessuno dei due, perché hanno dimensione fissa",
+        "Entrambi verso l'alto, uno sopra l'altro",
+        "Lo heap verso l'alto, lo stack verso il basso",
+        "Lo heap verso il basso, lo stack verso l'alto"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Lo heap cresce verso l'alto e lo stack verso il basso; tra i due si trova la memoria libera (§ 3). A dimensione fissa è la sezione testo."
+    },
+    {
+      "id": "c03-q042",
+      "type": "mcq",
+      "sezione": "3",
+      "origine": "sezione",
+      "stem": "Una funzione ricorsiva si richiama molte volte senza ancora ritornare. Quale regione del processo cresce per effetto delle chiamate attive?",
+      "options": [
+        "La sezione testo",
+        "Il registro istruzioni",
+        "Lo stack",
+        "La tabella dei processi"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Lo stack contiene variabili locali e indirizzi di ritorno delle chiamate attive e cresce con esse (§ 3). Il testo ha dimensione fissa anche se la stessa funzione è chiamata più volte."
     }
   ]
 }

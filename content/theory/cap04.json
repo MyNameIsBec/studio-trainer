@@ -11,13 +11,13 @@
       "topic": "stati-thread",
       "stem": "Un thread è stato creato ma il programma non lo ha ancora avviato. In quale stato si trova?",
       "options": [
-        "Born (new)",
         "Ready (runnable)",
-        "Waiting",
-        "Sleeping"
+        "Born (new)",
+        "Sleeping",
+        "Waiting"
       ],
       "correct": [
-        0
+        1
       ],
       "spiegazione": "Born è lo stato iniziale: il thread vi rimane finché il programma non lo avvia con start, che lo porta in ready (§ 4.1)."
     },
@@ -30,9 +30,9 @@
       "stem": "Quale evento porta un thread dallo stato ready allo stato running?",
       "options": [
         "Il dispatch: gli viene assegnato un processore",
-        "La preemption da parte di un altro thread",
+        "La notifica dell'evento che stava attendendo",
         "La chiamata start fatta dal programma",
-        "La notifica dell'evento che stava attendendo"
+        "La preemption da parte di un altro thread"
       ],
       "correct": [
         0
@@ -47,10 +47,10 @@
       "topic": "stati-thread",
       "stem": "Un thread running emette una richiesta di I/O. Quale percorso di stati segue fino a tornare in esecuzione?",
       "options": [
+        "Waiting, poi ready, poi running",
         "Sleeping, poi ready, poi running",
-        "Blocked, poi direttamente running",
         "Blocked, poi ready, poi running",
-        "Waiting, poi ready, poi running"
+        "Blocked, poi direttamente running"
       ],
       "correct": [
         2
@@ -65,13 +65,13 @@
       "topic": "stati-thread",
       "stem": "Un thread in stato waiting, che attende un evento, come torna eseguibile?",
       "options": [
-        "Alla scadenza del suo quanto di tempo di CPU",
         "Con una notify (wake), che lo riporta in ready",
         "Con un dispatch, che lo porta subito in running",
-        "Con il completamento di un I/O, che lo rende born"
+        "Con il completamento di un I/O, che lo rende born",
+        "Alla scadenza del suo quanto di tempo di CPU"
       ],
       "correct": [
-        1
+        0
       ],
       "spiegazione": "Da waiting si torna a ready con notify o wake (§ 4.1). Il dispatch agisce solo su thread ready, mentre l'I/O completion riguarda i thread blocked."
     },
@@ -83,13 +83,13 @@
       "topic": "stati-thread",
       "stem": "Che cosa riporta un thread dallo stato sleeping allo stato ready?",
       "options": [
-        "La notifica inviata da un altro thread",
         "La preemption del thread in esecuzione",
+        "La scadenza dell'intervallo di sleep",
         "Il completamento di una richiesta di I/O",
-        "La scadenza dell'intervallo di sleep"
+        "La notifica inviata da un altro thread"
       ],
       "correct": [
-        3
+        1
       ],
       "spiegazione": "Il thread sleeping torna ready quando scade l'intervallo richiesto con sleep (§ 4.1). La notify è l'evento che riguarda lo stato waiting."
     },
@@ -101,13 +101,13 @@
       "topic": "stati-thread",
       "stem": "Un thread running viene prelazionato (preemption) prima di aver finito. In quale stato si trova subito dopo?",
       "options": [
-        "Dead",
         "Ready",
         "Waiting",
+        "Dead",
         "Blocked"
       ],
       "correct": [
-        1
+        0
       ],
       "spiegazione": "Con la preemption un thread torna da running a ready (§ 4.1): può proseguire appena riottiene un processore, quindi non è in attesa di nulla."
     },
@@ -119,15 +119,15 @@
       "topic": "stati-thread",
       "stem": "Quali delle seguenti transizioni partono dallo stato running secondo il diagramma degli stati dei thread? (più di una risposta)",
       "options": [
-        "Running → waiting, per attendere un evento",
         "Running → sleeping, con una chiamata sleep",
         "Running → dead, al completamento del compito",
-        "Running → born, quando viene prelazionato"
+        "Running → born, quando viene prelazionato",
+        "Running → waiting, per attendere un evento"
       ],
       "correct": [
         0,
         1,
-        2
+        3
       ],
       "spiegazione": "Da running si va in ready (preemption), blocked (I/O), waiting (attesa di evento), sleeping (sleep) e dead (§ 4.1). Born è solo lo stato iniziale: la preemption porta in ready."
     },
@@ -154,13 +154,13 @@
       "origine": "sezione",
       "stem": "Un thread deve attendere che un altro thread termini prima di proseguire. Quale operazione usa?",
       "options": [
-        "Join",
+        "Detach",
         "Cancellazione",
-        "Sleep",
-        "Detach"
+        "Join",
+        "Sleep"
       ],
       "correct": [
-        0
+        2
       ],
       "spiegazione": "La join fa attendere a un thread la terminazione di un altro (pthread_join, Thread.join) (§ 4.1). Il detach rende invece il thread non più joinable."
     },
@@ -172,12 +172,12 @@
       "stem": "Quale effetto ha il detach su un thread?",
       "options": [
         "Ottiene un proprio spazio di indirizzi separato da quello del processo",
-        "Resta nello stato born finché un altro thread non ne fa la join",
         "Termina subito il proprio compito e rilascia i file del processo",
-        "Non è più joinable e le sue risorse sono liberate da sole alla fine"
+        "Non è più joinable e le sue risorse sono liberate da sole alla fine",
+        "Resta nello stato born finché un altro thread non ne fa la join"
       ],
       "correct": [
-        3
+        2
       ],
       "spiegazione": "Dopo il detach il thread non è più joinable e le risorse sono liberate automaticamente quando finisce (§ 4.1). Non viene terminato in anticipo: per quello c'è la cancellazione."
     },
@@ -191,8 +191,8 @@
       "options": [
         "Il primo attende la fine di un I/O; il secondo un evento segnalato con notify",
         "Il primo ha terminato il suo compito; il secondo non è ancora stato avviato",
-        "Il primo attende che scada un intervallo; il secondo di ottenere un processore",
-        "Il primo attende un evento segnalato con notify; il secondo la fine di un I/O"
+        "Il primo attende un evento segnalato con notify; il secondo la fine di un I/O",
+        "Il primo attende che scada un intervallo; il secondo di ottenere un processore"
       ],
       "correct": [
         0
@@ -207,13 +207,13 @@
       "topic": "stati-thread",
       "stem": "Quale coppia associa correttamente uno stato all'evento che ne fa uscire il thread verso ready?",
       "options": [
-        "Blocked: arriva il dispatch dello scheduler",
         "Waiting: termina l'operazione di I/O",
-        "Born: un altro thread esegue la notify",
-        "Sleeping: scade l'intervallo di sleep"
+        "Blocked: arriva il dispatch dello scheduler",
+        "Sleeping: scade l'intervallo di sleep",
+        "Born: un altro thread esegue la notify"
       ],
       "correct": [
-        3
+        2
       ],
       "spiegazione": "Da sleeping si torna ready alla scadenza dell'intervallo; da waiting con notify, da blocked con l'I/O completion e da born con start (§ 4.1)."
     },
@@ -225,13 +225,13 @@
       "topic": "modelli-thread",
       "stem": "Come vede il sistema operativo un processo multithread realizzato con thread a livello utente?",
       "options": [
-        "Come un unico contesto di esecuzione, avviato come singola entità",
         "Come tanti processi pesanti, ciascuno con il proprio spazio di indirizzi",
         "Come tanti thread kernel, distribuibili subito su processori diversi",
+        "Come un unico contesto di esecuzione, avviato come singola entità",
         "Come un insieme di thread che il kernel schedula uno per uno per priorità"
       ],
       "correct": [
-        0
+        2
       ],
       "spiegazione": "I thread utente sono trasparenti al SO, che tratta il processo come un solo contesto di esecuzione: associazione molti a uno (§ 4.2.1)."
     },
@@ -243,13 +243,13 @@
       "topic": "modelli-thread",
       "stem": "In un modello molti a uno, un thread esegue una system call bloccante. Che cosa succede agli altri thread del processo?",
       "options": [
-        "Continuano a eseguire, perché ognuno ha un proprio contesto kernel",
         "Si bloccano anche loro, perché il kernel vede un solo processo",
         "Vengono terminati dalla libreria per liberare le risorse",
+        "Continuano a eseguire, perché ognuno ha un proprio contesto kernel",
         "Passano su un altro processore e proseguono in parallelo"
       ],
       "correct": [
-        1
+        0
       ],
       "spiegazione": "Con molti a uno il kernel conosce un solo contesto: se la system call lo blocca, si ferma tutto il processo (§ 4.2.1). Il comportamento \"gli altri continuano\" è tipico dell'uno a uno."
     },
@@ -261,9 +261,9 @@
       "topic": "modelli-thread",
       "stem": "Quali sono i vantaggi dei thread a livello utente?",
       "options": [
+        "Gestione individuale di ogni thread da parte del kernel",
         "Indipendenza dei blocchi: un thread non ferma gli altri",
         "Vero parallelismo su multicore, oltre alla portabilità",
-        "Gestione individuale di ogni thread da parte del kernel",
         "Creazione e switch molto veloci, oltre alla portabilità"
       ],
       "correct": [
@@ -279,14 +279,14 @@
       "topic": "modelli-thread",
       "stem": "Quali delle seguenti sono proprietà del modello uno a uno (thread a livello kernel)? (più di una risposta)",
       "options": [
+        "Il kernel tratta il processo come un solo contesto di esecuzione",
         "Un thread bloccato non impedisce agli altri di proseguire",
-        "I thread di un processo possono eseguire insieme su più processori",
         "Creazione e switch costano meno che con i thread utente",
-        "Il kernel tratta il processo come un solo contesto di esecuzione"
+        "I thread di un processo possono eseguire insieme su più processori"
       ],
       "correct": [
-        0,
-        1
+        1,
+        3
       ],
       "spiegazione": "Con un contesto kernel per ogni thread si ha vero parallelismo e i blocchi restano individuali; il prezzo è che creazione e switch sono più costosi (§ 4.2.2)."
     },
@@ -316,13 +316,13 @@
       "topic": "modelli-thread",
       "stem": "Che cosa distingue un thread a livello kernel da un processo pesante?",
       "options": [
-        "Possiede heap e variabili globali separati da quelli degli altri",
-        "Non può essere schedulato individualmente dal sistema operativo",
         "Condivide lo spazio di indirizzamento del processo a cui appartiene",
-        "Viene creato da librerie che non usano primitive del kernel"
+        "Viene creato da librerie che non usano primitive del kernel",
+        "Non può essere schedulato individualmente dal sistema operativo",
+        "Possiede heap e variabili globali separati da quelli degli altri"
       ],
       "correct": [
-        2
+        0
       ],
       "spiegazione": "I thread kernel differiscono dai processi pesanti perché condividono lo spazio di indirizzamento del processo; il kernel può però gestirli e schedularli uno per uno (§ 4.2.2)."
     },
@@ -334,13 +334,13 @@
       "topic": "modelli-thread",
       "stem": "Che cosa significa associazione molti a molti?",
       "options": [
+        "Diversi thread utente sono associati a un insieme di thread kernel",
         "Ogni thread kernel è condiviso da tutti i processi presenti nel sistema",
         "Tutti i thread utente del processo stanno su un solo contesto kernel",
-        "Diversi thread utente sono associati a un insieme di thread kernel",
         "Ogni thread utente è associato a un proprio thread kernel dedicato"
       ],
       "correct": [
-        2
+        0
       ],
       "spiegazione": "Nell'implementazione ibrida diversi thread utente sono associati a un insieme di thread kernel, e ogni thread kernel può servirne uno o più (§ 4.2.3). Il thread kernel dedicato è il modello uno a uno."
     },
@@ -352,9 +352,9 @@
       "topic": "modelli-thread",
       "stem": "Quale modello di threading cerca di combinare l'efficienza dei thread utente con il parallelismo dei thread kernel?",
       "options": [
-        "Molti a uno (utente)",
-        "Molti a molti (ibrido)",
         "Uno a uno (kernel)",
+        "Molti a molti (ibrido)",
+        "Molti a uno (utente)",
         "Un solo contesto per processo"
       ],
       "correct": [
@@ -402,12 +402,12 @@
       "stem": "Qual è la differenza tra un segnale sincrono e uno asincrono?",
       "options": [
         "Il sincrono è generato dall'hardware del disco; l'asincrono dal clock del processore",
-        "Il sincrono è sempre ignorato dal processo; l'asincrono viene sempre consegnato",
         "Il sincrono deriva da un'istruzione eseguita; l'asincrono da un evento indipendente",
+        "Il sincrono è sempre ignorato dal processo; l'asincrono viene sempre consegnato",
         "Il sincrono deriva da un evento indipendente; l'asincrono da un'istruzione eseguita"
       ],
       "correct": [
-        2
+        1
       ],
       "spiegazione": "Un segnale sincrono è il risultato diretto di un'istruzione eseguita da un processo o thread; uno asincrono dipende da un evento indipendente e per il destinatario deve indicare un ID di processo (§ 4.3)."
     },
@@ -418,9 +418,9 @@
       "origine": "autoverifica",
       "stem": "Perché con il modello uno a uno il mascheramento dei segnali POSIX è semplice?",
       "options": [
-        "I segnali vengono gestiti interamente dalla libreria senza il kernel",
         "Il sistema scarta ogni segnale che arriva a un thread mascherato",
         "Tutti i thread del processo usano per forza la stessa maschera",
+        "I segnali vengono gestiti interamente dalla libreria senza il kernel",
         "Ogni thread utente corrisponde a un thread kernel con la sua maschera"
       ],
       "correct": [
@@ -435,13 +435,13 @@
       "origine": "autoverifica",
       "stem": "Modello molti a molti: arriva un segnale asincrono per il processo e l'unico thread che non lo maschera non è running. Che cosa può fare il SO?",
       "options": [
-        "Metterlo in una lista di segnali in attesa oppure scartarlo",
         "Terminare il thread che non lo maschera e crearne uno nuovo in esecuzione",
         "Consegnarlo subito a un thread che lo ha mascherato, ignorando la maschera",
+        "Metterlo in una lista di segnali in attesa oppure scartarlo",
         "Trasformarlo in un segnale sincrono destinato al thread in esecuzione"
       ],
       "correct": [
-        0
+        2
       ],
       "spiegazione": "In questa situazione il SO può scegliere se aggiungere il segnale a una lista di segnali in attesa o scartarlo (§ 4.3). È il caso che rende complesso il mascheramento nel modello molti a molti."
     },
@@ -452,13 +452,13 @@
       "origine": "autoverifica",
       "stem": "Qual è la differenza tra cancellazione asincrona e differita di un thread?",
       "options": [
-        "L'asincrona riguarda i processi; la differita riguarda i soli thread utente",
-        "L'asincrona è immediata; la differita avviene ai cancellation point",
+        "L'asincrona avviene ai cancellation point; la differita è immediata",
         "L'asincrona è disabilitata; la differita non può essere disabilitata",
-        "L'asincrona avviene ai cancellation point; la differita è immediata"
+        "L'asincrona riguarda i processi; la differita riguarda i soli thread utente",
+        "L'asincrona è immediata; la differita avviene ai cancellation point"
       ],
       "correct": [
-        1
+        3
       ],
       "spiegazione": "La cancellazione asincrona agisce subito, quella differita solo ai cancellation point; stato (enable/disable) e tipo (deferred/asynchronous) la controllano (§ 4.4)."
     },
@@ -469,14 +469,14 @@
       "origine": "sezione",
       "stem": "Quali delle seguenti sono cause di terminazione prematura di un thread? (più di una risposta)",
       "options": [
-        "La chiamata pthread_exit fatta dal thread stesso",
         "Il ritorno dalla funzione eseguita dal thread",
         "Un'eccezione sollevata durante l'esecuzione",
-        "Un segnale di cancellazione inviato da un altro thread"
+        "Un segnale di cancellazione inviato da un altro thread",
+        "La chiamata pthread_exit fatta dal thread stesso"
       ],
       "correct": [
-        2,
-        3
+        1,
+        2
       ],
       "spiegazione": "La terminazione prematura è dovuta a un'eccezione o a un segnale di cancellazione (pthread_cancel); ritorno dalla funzione e pthread_exit sono terminazione normale (§ 4.4)."
     },
@@ -488,10 +488,10 @@
       "topic": "posix",
       "stem": "Secondo POSIX, quali informazioni sono memorizzate individualmente per ogni thread?",
       "options": [
-        "File descriptor, ambiente e gestori dei segnali",
+        "Spazio di indirizzi, heap e variabili globali",
         "Registri del processore, stack e maschera dei segnali",
-        "Codice del programma, heap e descrittori dei file",
-        "Spazio di indirizzi, heap e variabili globali"
+        "File descriptor, ambiente e gestori dei segnali",
+        "Codice del programma, heap e descrittori dei file"
       ],
       "correct": [
         1
@@ -506,14 +506,14 @@
       "topic": "posix",
       "stem": "Quali delle seguenti risorse sono condivise tra i thread di uno stesso processo POSIX? (più di una risposta)",
       "options": [
-        "Le variabili globali",
         "Lo heap",
         "Lo stack delle chiamate",
-        "I gestori dei segnali"
+        "I gestori dei segnali",
+        "Le variabili globali"
       ],
       "correct": [
         0,
-        1,
+        2,
         3
       ],
       "spiegazione": "Stack, registri e maschera dei segnali sono individuali; il resto, comprese variabili globali, heap e gestori dei segnali, è comune (§ 4.5)."
@@ -527,12 +527,12 @@
       "stem": "Un thread compie un accesso illegale alla memoria e viene generato un segnale sincrono. A chi viene inoltrato?",
       "options": [
         "A un thread a caso che non lo maschera",
-        "Solo al thread che ha causato l'eccezione",
         "Al thread che ha creato il processo",
+        "Solo al thread che ha causato l'eccezione",
         "A tutti i thread dello stesso processo"
       ],
       "correct": [
-        1
+        2
       ],
       "spiegazione": "Un segnale sincrono generato da un'eccezione è inoltrato solo a quel thread (§ 4.5). La consegna a un thread che non maschera il segnale riguarda i segnali non specifici di un thread."
     },
@@ -544,13 +544,13 @@
       "topic": "posix",
       "stem": "Un segnale non specifico di un thread, per esempio inviato con kill, raggiunge un processo multithread POSIX. Che cosa fa la libreria di threading?",
       "options": [
-        "Lo inoltra al thread che ha la priorità minima",
         "Lo inoltra a tutti i thread, maschere comprese",
         "Lo inoltra sempre al thread main del processo",
-        "Lo inoltra al thread che non lo maschera"
+        "Lo inoltra al thread che non lo maschera",
+        "Lo inoltra al thread che ha la priorità minima"
       ],
       "correct": [
-        3
+        2
       ],
       "spiegazione": "La libreria inoltra il segnale non specifico al thread che non lo maschera (§ 4.5). La maschera individuale conta proprio per decidere chi lo riceve."
     },
@@ -580,13 +580,13 @@
       "topic": "posix",
       "stem": "Che cosa sono i Pthread?",
       "options": [
-        "I thread che usano le API di threading dello standard POSIX",
+        "I thread definiti in Java estendendo la classe Thread o Runnable",
         "I processi pesanti generati con fork nei sistemi di tipo UNIX",
-        "I thread che il kernel Linux crea senza alcuna libreria di supporto",
-        "I thread definiti in Java estendendo la classe Thread o Runnable"
+        "I thread che usano le API di threading dello standard POSIX",
+        "I thread che il kernel Linux crea senza alcuna libreria di supporto"
       ],
       "correct": [
-        0
+        2
       ],
       "spiegazione": "Pthread sono i thread che usano le API POSIX, lo standard per i thread in C su Linux, macOS e altri sistemi (§ 4.5)."
     },
@@ -598,13 +598,13 @@
       "topic": "posix",
       "stem": "Nel main si chiama pthread_create e subito dopo pthread_join sul thread creato. A che cosa serve la join?",
       "options": [
-        "Ad avviare il thread, che altrimenti resterebbe nello stato born",
-        "A far attendere al main la terminazione del thread creato",
         "A chiedere la cancellazione del thread prima che finisca il lavoro",
-        "A staccare il thread, così che nessuno debba più attenderlo"
+        "Ad avviare il thread, che altrimenti resterebbe nello stato born",
+        "A staccare il thread, così che nessuno debba più attenderlo",
+        "A far attendere al main la terminazione del thread creato"
       ],
       "correct": [
-        1
+        3
       ],
       "spiegazione": "pthread_join fa attendere la terminazione del thread indicato (§ 4.1 e § 4.5). pthread_detach lo rende non joinable e pthread_cancel ne chiede la terminazione anticipata."
     },
@@ -616,13 +616,13 @@
       "topic": "posix",
       "stem": "Quale funzione Pthread permette a un thread di terminare sé stesso in modo normale?",
       "options": [
-        "pthread_exit",
         "pthread_detach",
-        "pthread_self",
-        "pthread_cancel"
+        "pthread_exit",
+        "pthread_cancel",
+        "pthread_self"
       ],
       "correct": [
-        0
+        1
       ],
       "spiegazione": "La terminazione normale avviene con il ritorno dalla funzione o con pthread_exit (§ 4.4 e § 4.5). pthread_cancel è la richiesta di cancellazione, cioè una terminazione prematura."
     },
@@ -680,13 +680,13 @@
       "origine": "autoverifica",
       "stem": "In Java, che cosa succede se si chiama direttamente run() invece di start()?",
       "options": [
-        "Il thread viene creato ma resta in attesa di una successiva join",
-        "Il programma non compila, perché run può invocarlo solo la JVM",
         "Il codice di run è eseguito nel thread corrente, senza crearne uno nuovo",
-        "Viene creato un nuovo thread che esegue run con priorità più alta"
+        "Viene creato un nuovo thread che esegue run con priorità più alta",
+        "Il thread viene creato ma resta in attesa di una successiva join",
+        "Il programma non compila, perché run può invocarlo solo la JVM"
       ],
       "correct": [
-        2
+        0
       ],
       "spiegazione": "start() crea il thread e invoca run(); chiamare run() direttamente esegue il codice nel thread corrente (Approfondimenti, non nel PDF)."
     },
@@ -697,13 +697,13 @@
       "origine": "autoverifica",
       "stem": "In Java, quando si usa join()?",
       "options": [
-        "Quando si vuole sospendere il thread corrente per un tempo fissato",
+        "Quando si vogliono risvegliare tutti i thread in attesa sul monitor",
         "Quando si deve proteggere una sezione critica con un lock implicito",
-        "Quando si deve attendere che un thread termini prima di proseguire",
-        "Quando si vogliono risvegliare tutti i thread in attesa sul monitor"
+        "Quando si vuole sospendere il thread corrente per un tempo fissato",
+        "Quando si deve attendere che un thread termini prima di proseguire"
       ],
       "correct": [
-        2
+        3
       ],
       "spiegazione": "join() attende la terminazione di un thread (Approfondimenti, non nel PDF). La sospensione temporizzata è sleep, la sezione critica synchronized, il risveglio notifyAll."
     },
@@ -714,15 +714,133 @@
       "origine": "autoverifica",
       "stem": "Come implementa Linux i thread?",
       "options": [
-        "Come oggetti di libreria invisibili al kernel, sempre molti a uno",
         "Come gestori di segnale eseguiti dentro lo stack del processo padre",
         "Come task creati con clone, i cui flag scelgono che cosa condividere",
+        "Come oggetti di libreria invisibili al kernel, sempre molti a uno",
         "Come processi creati con fork, ciascuno con memoria copiata a parte"
       ],
       "correct": [
-        2
+        1
       ],
       "spiegazione": "Linux non distingue concettualmente processi e thread: sono task, creati con clone, i cui flag (CLONE_VM, CLONE_FILES, ...) decidono la condivisione; pthread_create si basa su clone (Approfondimenti, non nel PDF)."
+    },
+    {
+      "id": "c04-q042",
+      "type": "mcq",
+      "sezione": "4",
+      "origine": "autoverifica",
+      "stem": "Perché creare un thread costa meno che creare un processo?",
+      "options": [
+        "Il nuovo thread condivide lo spazio di indirizzi del processo esistente",
+        "Il nuovo thread non ha bisogno di registri né di uno stack propri",
+        "Il nuovo thread non viene mai schedulato dal sistema sulla CPU",
+        "Il nuovo thread riceve una copia compressa dello spazio del padre"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La condivisione dello spazio di indirizzi rende più economico creare e terminare un thread rispetto a un processo (§ 4). Ogni thread ha comunque registri e stack propri."
+    },
+    {
+      "id": "c04-q043",
+      "type": "mcq",
+      "sezione": "4",
+      "origine": "sezione",
+      "stem": "Perché il cambio di contesto tra thread è più leggero di quello tra processi, secondo il confronto della nota?",
+      "options": [
+        "Tra thread il processore resta sempre in modalità utente",
+        "Tra thread non occorre salvare né ripristinare alcun registro",
+        "Tra thread lo stack è unico e quindi non va mai cambiato",
+        "Quello tra processi è costoso per gli effetti su TLB e cache"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La nota indica come costoso il context switch tra processi, per TLB e cache, e più leggero quello tra thread (§ 4). Registri e stack restano comunque propri di ogni thread."
+    },
+    {
+      "id": "c04-q044",
+      "type": "mcq",
+      "sezione": "4",
+      "origine": "sezione",
+      "stem": "Un thread scrive per errore con un puntatore sbagliato su una variabile globale usata da un altro thread dello stesso processo. Perché il danno è possibile?",
+      "options": [
+        "Lo stack di ogni thread contiene anche le variabili globali comuni",
+        "Il sistema operativo disattiva la protezione quando crea un thread",
+        "Ogni thread ha una propria copia delle variabili globali del processo",
+        "Tra thread dello stesso processo non c'è isolamento della memoria"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "I thread condividono lo spazio di indirizzi e non c'è isolamento tra loro, a differenza dei processi che sono fortemente isolati (§ 4)."
+    },
+    {
+      "id": "c04-q045",
+      "type": "mcq",
+      "sezione": "4",
+      "origine": "autoverifica",
+      "stem": "Quali delle seguenti risorse sono private di ogni thread? (più di una risposta)",
+      "options": [
+        "I file descriptor aperti",
+        "Le variabili di ambiente",
+        "Il program counter",
+        "I dati specifici del thread (TSD)"
+      ],
+      "correct": [
+        2,
+        3
+      ],
+      "spiegazione": "Sono privati registri, stack, maschera dei segnali, TSD e program counter; file descriptor e ambiente sono condivisi nel processo (§ 4)."
+    },
+    {
+      "id": "c04-q046",
+      "type": "mcq",
+      "sezione": "4",
+      "origine": "sezione",
+      "stem": "Un thread apre un file e ottiene un file descriptor. Che cosa vale per un altro thread dello stesso processo?",
+      "options": [
+        "Deve farselo inviare tramite una pipe prima di poterlo usare",
+        "Può usare lo stesso descriptor, perché è una risorsa condivisa",
+        "Ne riceve una copia solo se chi lo ha aperto esegue una fork",
+        "Non può usarlo, perché i descriptor sono privati di chi li apre"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "I file descriptor sono condivisi tra i thread dello stesso processo (§ 4). Pipe e altri meccanismi di IPC servono tra processi."
+    },
+    {
+      "id": "c04-q047",
+      "type": "mcq",
+      "sezione": "4",
+      "origine": "sezione",
+      "stem": "Quale confronto sulla comunicazione è corretto tra processi e thread dello stesso processo?",
+      "options": [
+        "I processi usano direttamente le variabili globali; i thread usano l'IPC",
+        "I processi usano l'IPC; i thread usano direttamente la memoria condivisa",
+        "Entrambi devono usare le pipe, perché la memoria è sempre separata",
+        "I processi non possono comunicare; i thread comunicano solo con segnali"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "I processi comunicano con meccanismi di IPC (pipe, segnali, memoria condivisa), i thread tramite la memoria che già condividono, con necessità di sincronizzazione (§ 4)."
+    },
+    {
+      "id": "c04-q048",
+      "type": "tf",
+      "sezione": "4",
+      "origine": "sezione",
+      "stem": "I thread possono esistere da soli, senza appartenere ad alcun processo.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Falso: i thread non sono pensati per esistere da soli, appartengono a processi tradizionali, detti anche processi pesanti (§ 4)."
     }
   ]
 }
