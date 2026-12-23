@@ -103,7 +103,7 @@
       "correct": [
         3
       ],
-      "spiegazione": "> sovrascrive il file, >> aggiunge in coda (12.3): l'ultimo > azzera quanto scritto dai due comandi precedenti."
+      "spiegazione": "`>` sovrascrive il file, `>>` aggiunge in coda (12.3): l'ultimo `>` azzera quanto scritto dai due comandi precedenti."
     },
     {
       "id": "c12-q007",
@@ -308,7 +308,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "Due gruppi «campo più virgola» a inizio riga seguiti da un terzo campo senza virgola, e -o stampa solo la parte corrispondente (12.5). Per avere solo il terzo campo serve un secondo grep -o '[^,]+$'."
+      "spiegazione": "Due gruppi «campo più virgola» a inizio riga seguiti da un terzo campo senza virgola, e `-o` stampa solo la parte corrispondente (12.5). Per avere solo il terzo campo serve un secondo `grep -o -E '[^,]+$'`."
     },
     {
       "id": "c12-q019",

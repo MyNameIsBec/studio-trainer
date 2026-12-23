@@ -453,7 +453,7 @@
       "correct": [
         3
       ],
-      "spiegazione": "Un limite ai sorpassi consecutivi, con gli standard in ordine di anzianità, assicura che ciascuno arrivi al suo turno: è un rimedio alla posticipazione indefinita come l'aging (10.2). Scegliere tra gli standard quello più breve può ancora scavalcare sempre lo stesso cliente."
+      "spiegazione": "Un limite ai sorpassi consecutivi, con gli standard in ordine di anzianità, assicura che ciascuno arrivi al suo turno: è un rimedio alla posticipazione indefinita come l'aging (10.2). Scegliere tra gli standard quello più breve non limita i premium, che continuano a passare per primi, e può scavalcare sempre lo stesso cliente."
     },
     {
       "id": "c10-q026",
@@ -461,7 +461,7 @@
       "sezione": "10.2",
       "origine": "esame",
       "topic": "posticipazione",
-      "stem": "Con l'aging la priorità di P, che parte da 2, cresce di 1 per ogni unità di tempo di attesa. Arrivano di continuo processi di priorità 5 e viene servito chi ha la priorità strettamente maggiore. Dopo quante unità di attesa P li supera?",
+      "stem": "Con l'aging la priorità di P, che parte da 2, cresce di 1 per ogni unità di tempo di attesa. Arrivano di continuo nuovi processi, la cui priorità resta 5, e viene servito chi ha la priorità strettamente maggiore. Dopo quante unità di attesa P li supera?",
       "options": [
         "2",
         "3",
@@ -621,17 +621,17 @@
       "sezione": "10.6.1",
       "origine": "autoverifica",
       "topic": "deadlock",
-      "stem": "Banchiere con t = 12, a = 2 e (max, loan) = P1 (4, 1), P2 (6, 4), P3 (8, 5). Si completano nell'ordine P2, P1, P3. Quanto vale a dopo ciascun completamento?",
+      "stem": "Banchiere con t = 14, a = 3 e (max, loan) = P1 (8, 2), P2 (9, 6), P3 (12, 3). Si completano nell'ordine P2, P1, P3. Quanto vale a dopo ciascun completamento?",
       "options": [
-        "4, poi 7, poi 10",
-        "8, poi 12, poi 20",
-        "6, poi 7, poi 12",
-        "6, poi 9, poi 14"
+        "9, poi 15, poi 24",
+        "12, poi 20, poi 32",
+        "9, poi 11, poi 14",
+        "6, poi 12, poi 21"
       ],
       "correct": [
         2
       ],
-      "spiegazione": "Ogni processo che termina restituisce il suo loan: a = 2 + 4 = 6, poi 6 + 1 = 7, infine 7 + 5 = 12 = t (10.6.1). Sommare il claim (2 + 2 = 4) sbaglia, perché il claim viene prima prestato e poi reso: il saldo netto è il loan."
+      "spiegazione": "Ogni processo che termina restituisce il suo loan: a = 3 + 6 = 9, poi 9 + 2 = 11, infine 11 + 3 = 14 = t (10.6.1). Sommare il claim (3 + 3 = 6) sbaglia, perché il claim viene prima prestato e poi reso: il saldo netto è il loan."
     }
   ]
 }

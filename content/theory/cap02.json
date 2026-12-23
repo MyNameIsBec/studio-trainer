@@ -198,12 +198,12 @@
         "La memoria cache integrata dentro il processore",
         "Il trasferimento di blocchi di dati tramite DMA",
         "Le modalità di esecuzione con istruzioni privilegiate",
-        "Il generatore di clock presente sulla scheda madre"
+        "Il bus che collega il processore alla memoria centrale"
       ],
       "correct": [
         2
       ],
-      "spiegazione": "Il supporto hardware al SO comprende modalità utente/kernel con istruzioni privilegiate, protezione della memoria e interruzioni (§ 2.7). Cache e DMA servono alle prestazioni, non alla protezione."
+      "spiegazione": "Il supporto hardware al SO comprende modalità utente/kernel con istruzioni privilegiate, protezione della memoria e interruzioni (§ 2.7). Cache, DMA e bus riguardano prestazioni e trasferimento dei dati, non la protezione."
     },
     {
       "id": "c02-q013",

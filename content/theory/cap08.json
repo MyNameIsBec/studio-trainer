@@ -359,7 +359,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "* vale zero o più caratteri, quindi tra file1 e il punto può non esserci nulla oppure esserci lo 0, seguito dal punto e da un'estensione (8.6). file2.jpg non inizia con file1."
+      "spiegazione": "`*` vale zero o più caratteri, quindi tra `file1` e il punto può non esserci nulla oppure esserci lo 0, seguito dal punto e da un'estensione (8.6). `file2.jpg` non inizia con `file1`."
     },
     {
       "id": "c08-q022",
