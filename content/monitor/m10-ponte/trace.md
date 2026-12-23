@@ -29,10 +29,11 @@ Ogni `id` è un intero diverso, usato per un solo attraversamento. Lo scheletro 
 - Il senso cambia solo a ponte vuoto, e sempre passando da `cambiaSenso()`.
 - FIFO tra i normali dello stesso senso e tra gli speciali dello stesso senso.
 - Uno speciale in attesa passa prima dei normali del suo senso.
-- Dopo P ingressi, se dall'altra parte qualcuno attende, il prossimo a entrare è dell'altro senso.
+- Dopo P ingressi, se dall'altra parte qualcuno attende, il prossimo a entrare è dell'altro senso. Se non attende nessuno si continua.
 - Con la coda del senso attuale vuota, il senso cambia appena il ponte è vuoto.
+- Quando un veicolo scende, chi può salire sale senza aspettare altri eventi. Se i posti sono due, salgono in due.
 
-La traccia d'esame chiede anche di **evitare la posticipazione indefinita**. Puoi quindi far passare un normale dopo 3 o più speciali consecutivi, ma mai cambiare l'ordine di arrivo tra veicoli dello stesso tipo e senso.
+La traccia d'esame chiede anche di **evitare la posticipazione indefinita**. Il limite di **P ingressi per turno** è la nostra interpretazione del testo d'esame, che non fissa la regola del vigile in modo preciso. Puoi far passare un normale dopo 3 o più speciali consecutivi, ma mai cambiare l'ordine di arrivo tra veicoli dello stesso tipo e senso. Una soluzione che non la evita passa lo stesso, ma con un avviso.
 
 ## Eventi
 
@@ -48,7 +49,7 @@ Le chiamate a `Traccia.evento` sono già nello scheletro, dentro i metodi `synch
 ## Come viene corretto
 
 1. **Stress:** 24 veicoli per volta, 3 attraversamenti ciascuno, P = 3, pause casuali, per 5 volte.
-2. **Scenari:** ponte occupato da veicoli normali; un normale e uno speciale in attesa; P ingressi con veicoli in attesa dai due lati; un solo veicolo che arriva dal senso opposto, con il ponte occupato e con il ponte vuoto.
+2. **Scenari:** ponte occupato da veicoli normali; un normale e uno speciale in attesa; P ingressi con veicoli in attesa dai due lati; un solo veicolo che arriva dal senso opposto, con il ponte occupato e con il ponte vuoto; tre veicoli in fila; due posti liberati insieme; speciali che arrivano senza sosta davanti a un normale.
 
 Se i thread restano fermi per 2 secondi l'esito è **deadlock**, e vedi in quali metodi sono bloccati.
 

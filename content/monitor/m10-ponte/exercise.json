@@ -15,7 +15,7 @@
     "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
     "section": "Terzo appello 2026, Quesito 1 - Monitor (ponte a corsia unica)"
   },
-  "originalTrace": "Un ponte è dotato di una sola corsia, che può sostenere al massimo P veicoli. L'accesso è regolato con una coda FIFO. Oltre ai veicoli normali esistono i veicoli speciali (polizia, ambulanze, ecc.) che hanno la precedenza sugli altri. Un vigile cambia il verso della carreggiata quando la coda di quel senso di marcia è vuota oppure quando si raggiunge il numero di P veicoli sul ponte. Definire deadlock e posticipazione indefinita e fornire una soluzione che eviti entrambi i fenomeni.",
+  "originalTrace": "(Riassunto della traccia d'esame, non il testo letterale.) Un ponte è dotato di una sola corsia, che può sostenere al massimo P veicoli. L'accesso è regolato con una coda FIFO. Oltre ai veicoli normali esistono i veicoli speciali (polizia, ambulanze, ecc.) che hanno la precedenza sugli altri. Un vigile cambia il verso della carreggiata quando la coda di quel senso di marcia è vuota oppure quando si raggiunge il numero di P veicoli sul ponte. Definire deadlock e posticipazione indefinita e fornire una soluzione che eviti entrambi i fenomeni.",
   "notes": [
     "Il vigile non è un thread ma una regola del monitor: ogni volta che il ponte si svuota, o che qualcuno arriva a ponte vuoto, si controlla se il senso va invertito. Dimenticare il secondo caso blocca il primo veicolo che arriva dal senso opposto.",
     "Il limite P si conta sugli **ingressi del turno**, non solo sui veicoli presenti: altrimenti un senso con traffico continuo terrebbe il ponte per sempre (posticipazione indefinita dell'altro senso).",

@@ -20,7 +20,8 @@ public class Ponte {
     }
 
     public synchronized void esci(int senso, int id) {
-        // TODO: lascia il ponte; se serve fai cambiare il senso al vigile; sveglia chi attende
+        // TODO: lascia il ponte
         Traccia.evento("ESCE", id, senso); // non rimuovere: serve alla correzione
+        // TODO: se serve fai cambiare il senso al vigile; sveglia chi attende
     }
 }
