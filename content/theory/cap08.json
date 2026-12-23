@@ -18,7 +18,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "La nota: UNIX (1969, AT&T e Bell Laboratories) è proprietario e monolitico; il kernel Linux fu scritto da Torvalds nel 1991 ed è open source (8.1, 8.2)."
+      "spiegazione": "La nota: UNIX (1969, AT&T e Bell Laboratories) è proprietario e monolitico; il kernel Linux fu scritto da Torvalds nel 1991 ed è open source (8.1, 8.2). Sono errate le versioni che scambiano le date o attribuiscono a Linux il microkernel, che era di Minix."
     },
     {
       "id": "c08-q002",
@@ -152,7 +152,7 @@
       "correct": [
         3
       ],
-      "spiegazione": "Le colonne sono: tipo e permessi, link, proprietario, gruppo, dimensione in byte, data di modifica, nome (8.4)."
+      "spiegazione": "Le colonne sono: tipo e permessi, link, proprietario, gruppo, dimensione in byte, data di modifica, nome (8.4). La dimensione in byte è una colonna successiva, dopo proprietario e gruppo."
     },
     {
       "id": "c08-q010",
@@ -220,7 +220,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "Gruppo e altri non hanno alcun permesso: la directory è inaccessibile (8.5). Per le directory x significa percorribile."
+      "spiegazione": "Gruppo e altri non hanno alcun permesso: la directory è inaccessibile (8.5). Per le directory x significa percorribile. Elencare senza entrare richiederebbe il permesso r per il gruppo o per gli altri, che qui manca."
     },
     {
       "id": "c08-q014",

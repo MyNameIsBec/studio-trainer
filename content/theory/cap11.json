@@ -54,7 +54,7 @@
       "correct": [
         3
       ],
-      "spiegazione": "Ai thread esterni l'accesso diretto ai dati del monitor è precluso (11.1): si passa dalle sue operazioni, che incapsulano l'uso della risorsa."
+      "spiegazione": "Ai thread esterni l'accesso diretto ai dati del monitor è precluso (11.1): si passa dalle sue operazioni, che incapsulano l'uso della risorsa. Non basta che le modifiche avvengano una alla volta: dall'esterno i dati non si possono nemmeno leggere direttamente."
     },
     {
       "id": "c11-q004",

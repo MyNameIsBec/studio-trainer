@@ -94,7 +94,7 @@
         2,
         3
       ],
-      "spiegazione": "In 13.3 compaiono throughput, processi interattivi con tempi accettabili, uso delle risorse, assenza di posticipazioni indefinite, priorità, overhead minimo e predicibilità. Molti di questi obiettivi sono in conflitto."
+      "spiegazione": "In 13.3 compaiono throughput, processi interattivi con tempi accettabili, uso delle risorse, assenza di posticipazioni indefinite, priorità, overhead minimo e predicibilità. Molti di questi obiettivi sono in conflitto. Usare il minor numero di processori è il contrario di massimizzare l'uso delle risorse."
     },
     {
       "id": "c13-q006",
@@ -277,17 +277,17 @@
       "type": "mcq",
       "sezione": "13.5.4",
       "origine": "autoverifica",
-      "stem": "HRRN: priorità = (attesa + servizio) / servizio. P1 ha attesa 6 e servizio 3, P2 attesa 8 e servizio 8, P3 attesa 2 e servizio 1. Quale viene scelto?",
+      "stem": "HRRN: priorità = (attesa + servizio) / servizio. P1 ha attesa 6 e servizio 3, P2 attesa 8 e servizio 8, P3 attesa 1 e servizio 1. Quale viene scelto?",
       "options": [
-        "P1 da solo, che ha il rapporto più alto tra i tre processi",
+        "P2, che ha il rapporto più alto perché ha il servizio più lungo",
         "P2, che ha il rapporto più alto perché aspetta da più tempo",
-        "P1 e P3 hanno rapporto 3 e precedono P2, che ha rapporto 2",
-        "P3 da solo, che ha il rapporto più alto per il servizio breve"
+        "P1, che ha il rapporto più alto tra i tre processi",
+        "P3, che ha il rapporto più alto perché ha il servizio più breve"
       ],
       "correct": [
         2
       ],
-      "spiegazione": "P1: (6+3)/3 = 3; P2: (8+8)/8 = 2; P3: (2+1)/1 = 3. Vince il rapporto maggiore, non l'attesa assoluta più lunga (13.5.4): P2 aspetta di più ma ha un servizio grande."
+      "spiegazione": "P1: (6+3)/3 = 3; P2: (8+8)/8 = 2; P3: (1+1)/1 = 2. Vince il rapporto maggiore, non l'attesa assoluta più lunga né il servizio più breve (13.5.4): P2 aspetta di più ma ha un servizio grande, P3 è breve ma ha atteso poco."
     },
     {
       "id": "c13-q017",
@@ -447,7 +447,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "Serve la pianificazione anticipata delle risorse, l'overhead può essere sostanziale e il servizio agli altri utenti non va compromesso (13.6)."
+      "spiegazione": "Serve la pianificazione anticipata delle risorse, l'overhead può essere sostanziale e il servizio agli altri utenti non va compromesso (13.6). Non si eliminano gli altri utenti: il loro servizio non deve essere compromesso."
     },
     {
       "id": "c13-q026",
@@ -498,7 +498,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "laxity = tempo alla deadline − tempo residuo = 0: non c'è margine di attesa (13.7)."
+      "spiegazione": "laxity = tempo alla deadline − tempo residuo = 0: non c'è margine di attesa (13.7). Il valore 8 è solo il tempo alla deadline, senza sottrarre il tempo residuo."
     },
     {
       "id": "c13-q029",
@@ -532,7 +532,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "yield dà spazio ai thread di pari priorità; se gli altri sono tutti inferiori il chiamante prosegue (13.8)."
+      "spiegazione": "yield dà spazio ai thread di pari priorità; se gli altri sono tutti inferiori il chiamante prosegue (13.8). yield non fa passare avanti thread di priorità inferiore."
     },
     {
       "id": "c13-q031",

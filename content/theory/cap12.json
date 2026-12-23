@@ -171,7 +171,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "head -2 passa le prime due righe e tail -1 ne tiene l'ultima: è l'esempio di 12.4."
+      "spiegazione": "head -2 passa le prime due righe e tail -1 ne tiene l'ultima: è l'esempio di 12.4. La riga 4 sarebbe il risultato di tail -1 applicato all'intero file, non all'uscita di head."
     },
     {
       "id": "c12-q011",

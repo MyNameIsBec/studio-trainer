@@ -18,7 +18,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "Concorrenti sono i thread presenti contemporaneamente; asincroni quelli che procedono in modo indipendente ma che ogni tanto possono comunicare o sincronizzarsi per cooperare."
+      "spiegazione": "Concorrenti sono i thread presenti contemporaneamente; asincroni quelli che procedono in modo indipendente ma che ogni tanto possono comunicare o sincronizzarsi per cooperare. Non significa che si eseguano uno dopo l'altro: esistono contemporaneamente e possono cooperare."
     },
     {
       "id": "c09-q002",
@@ -126,7 +126,7 @@
       "correct": [
         3
       ],
-      "spiegazione": "Un solo thread alla volta esegue la sezione critica per una risorsa: chi arriva fa WAIT, chi esce fa NOTIFY (9.1.2)."
+      "spiegazione": "Un solo thread alla volta esegue la sezione critica per una risorsa: chi arriva fa WAIT, chi esce fa NOTIFY (9.1.2). Lasciarli proseguire entrambi, anche alternati dallo scheduler, violerebbe la mutua esclusione."
     },
     {
       "id": "c09-q008",
@@ -421,7 +421,6 @@
       "type": "mcq",
       "sezione": "9.3.2",
       "origine": "autoverifica",
-      "topic": "primitive-me",
       "stem": "Che cosa fa, in modo indivisibile, l'istruzione testAndSet(a, b)?",
       "options": [
         "Copia in b il valore di a e poi pone a a true",
@@ -456,7 +455,6 @@
       "type": "mcq",
       "sezione": "9.3.3",
       "origine": "autoverifica",
-      "topic": "primitive-me",
       "stem": "Qual è l'effetto dell'istruzione atomica swap(a, b)?",
       "options": [
         "Copia b in a e pone b a true in un'unica operazione",

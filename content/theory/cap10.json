@@ -19,7 +19,7 @@
       "correct": [
         3
       ],
-      "spiegazione": "La nota (10.1) definisce il deadlock come l'attesa di un evento che non accadrà mai. Il processo pronto ma sempre scavalcato è invece il caso della posticipazione indefinita: lì l'evento potrebbe accadere, solo che non arriva il suo turno."
+      "spiegazione": "L'introduzione del capitolo definisce il deadlock come l'attesa di un evento che non accadrà mai. Il processo pronto ma sempre scavalcato è invece il caso della posticipazione indefinita: lì l'evento potrebbe accadere, solo che non arriva il suo turno."
     },
     {
       "id": "c10-q002",
@@ -191,7 +191,7 @@
       "topic": "deadlock",
       "stem": "Alle risorse sono assegnati numeri (stampante = 3, scanner = 5, disco = 8) e si applica l'ordinamento lineare. Un processo detiene lo scanner. Quale richiesta può fare senza violare la regola?",
       "options": [
-        "Richiedere stampante o disco, purché prima rilasci tutte le risorse del sistema",
+        "Richiedere la stampante, ma solo dopo aver ottenuto anche il disco",
         "Nessuna richiesta, perché deve aver ottenuto tutte le risorse fin dall'inizio",
         "Richiedere la stampante, perché ha un numero minore di quello che detiene",
         "Richiedere il disco, perché ha un numero maggiore di quello che già detiene"
