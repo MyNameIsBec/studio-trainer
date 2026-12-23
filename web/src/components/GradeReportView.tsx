@@ -21,17 +21,20 @@ function Check({ c }: { c: CheckResult }) {
   );
 }
 
-export function GradeReportView({ report }: { report: GradeReport }) {
+/** `collapsePassed`: i controlli superati stanno in un riquadro chiuso, restano in vista quelli falliti. */
+export function GradeReportView({ report, collapsePassed = false }: { report: GradeReport; collapsePassed?: boolean }) {
   const o = OUTCOME[report.outcome];
   const failed = report.checks.filter((c) => !c.passed);
   const passed = report.checks.filter((c) => c.passed);
+  const list = (checks: CheckResult[]) => <ul class="checks">{checks.map((c, i) => <Check key={`${c.name}${i}`} c={c} />)}</ul>;
   return (
     <section class="report">
       <span class={`badge ${o.cls}`}>{o.label}</span>
       <small> {report.durationMs} ms</small>
       {report.notices.length > 0 && <ul class="notices">{report.notices.map((n) => <li key={n}>{n}</li>)}</ul>}
       {report.compileOutput && <pre class="compile-output">{report.compileOutput}</pre>}
-      <ul class="checks">{[...failed, ...passed].map((c, i) => <Check key={`${c.name}${i}`} c={c} />)}</ul>
+      {list(collapsePassed ? failed : [...failed, ...passed])}
+      {collapsePassed && passed.length > 0 && <details><summary>Controlli superati ({passed.length})</summary>{list(passed)}</details>}
       {report.warnings.length > 0 && <ul class="warnings">{report.warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
       {report.stdout !== undefined && (
         <div class="stdout">

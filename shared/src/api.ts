@@ -164,6 +164,7 @@ export interface SubmittedSimulation { report: SimulationReport; view: Simulatio
 /** Pagina iniziale: contenuti mancanti per modalità, prove non consegnate, ultima consegnata. */
 export interface SimulationOverview {
   modes: { mode: ExamMode; missing: string[] }[];
-  open: { id: string; mode: ExamMode; startedAt: string; deadline: string }[];
+  /** `grading`: già consegnata, correzione in corso. */
+  open: { id: string; mode: ExamMode; startedAt: string; deadline: string; grading: boolean }[];
   last: { id: string; mode: ExamMode; submittedAt: string } | null;
 }

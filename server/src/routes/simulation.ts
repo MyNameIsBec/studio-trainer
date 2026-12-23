@@ -137,7 +137,7 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
     return {
       modes: MODES.map((mode) => ({ mode, missing: missingContent(p, mode) })),
       open: all.filter((s) => s.submittedAt === null)
-        .map(({ spec: { id, mode, startedAt, deadline } }) => ({ id, mode, startedAt, deadline })),
+        .map(({ spec: { id, mode, startedAt, deadline } }) => ({ id, mode, startedAt, deadline, grading: grading.has(id) })),
       last: last ? { id: last.spec.id, mode: last.spec.mode, submittedAt: last.submittedAt! } : null,
     };
   });

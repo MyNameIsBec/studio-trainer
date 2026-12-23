@@ -175,7 +175,7 @@ test('elenco: prove aperte, poi l’ultima consegnata', async () => {
   expect((await get('/api/simulations')).json()).toMatchObject({ open: [], last: null });
   const v = await start({ mode: 'itinere' });
   const { id, mode, startedAt, deadline } = v.spec;
-  expect((await get('/api/simulations')).json()).toMatchObject({ open: [{ id, mode, startedAt, deadline }], last: null });
+  expect((await get('/api/simulations')).json()).toMatchObject({ open: [{ id, mode, startedAt, deadline, grading: false }], last: null });
   await submit(v);
   expect((await get('/api/simulations')).json()).toMatchObject({ open: [], last: { id, mode } });
 });
@@ -201,6 +201,7 @@ test('due consegne insieme: una sola correzione; durante la correzione la prova 
   await vi.waitFor(() => expect(mods.program.grade).toHaveBeenCalled());
   expect((await get(`/api/simulations/${v.spec.id}`)).json()).toMatchObject({ spec: { id: v.spec.id }, grading: true });
   expect((await app.inject({ method: 'DELETE', url: `/api/simulations/${v.spec.id}` })).statusCode).toBe(409);
+  expect((await get('/api/simulations')).json().open).toMatchObject([{ id: v.spec.id, grading: true }]);
   release();
   expect([(await first).statusCode, (await second).statusCode]).toEqual([200, 409]);
   expect(mods.program.grade).toHaveBeenCalledTimes(2); // un programma alla volta, una volta sola

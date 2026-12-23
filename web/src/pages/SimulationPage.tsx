@@ -1,10 +1,10 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import {
   EXAM_MODES, MAX_DURATION_MIN, MIN_DURATION_MIN, THEORY_BLOCK_SIZE,
   type CodeExerciseView, type ExamMode, type ExamModeSpec, type ExerciseKind, type GradeReport, type ProgramSlot, type SimulationOverview,
-  type SimulationSubmission, type SimulationView, type SubmittedSimulation, type TheoryQuestionView,
+  type SimulationReport,  type SimulationSubmission, type SimulationView, type SolutionView, type SubmittedSimulation, type TheoryQuestionView,
 } from '@so/shared';
 import { ApiError, api } from '../api.ts';
 import { CodeEditor } from '../components/CodeEditor.tsx';
@@ -13,6 +13,7 @@ import { Markdown } from '../components/Markdown.tsx';
 import { QuestionCard } from '../components/QuestionCard.tsx';
 import { KIND_PATH } from './ExerciseList.tsx';
 
+const GRADING_TIME = 'Può durare un paio di minuti';
 const FOLLOW_UP_TITLE = 'Deadlock e posticipazione indefinita';
 const EMPTY: SimulationSubmission = { code: { programs: {} }, theory: {} };
 
@@ -39,15 +40,45 @@ function parseDraft(json: string | null): SimulationSubmission | null {
     return null;
   }
 }
-const readDraft = (id: string): SimulationSubmission | null => parseDraft(localStorage.getItem(draftKey(id)));
 
-/** `false` se il browser non può salvare (spazio esaurito). */
-function writeDraft(id: string, d: SimulationSubmission): boolean {
+/** Lavoro che il browser non ha salvato (memoria piena o negata): vive finché la pagina resta aperta. */
+const unsaved = new Map<string, SimulationSubmission>();
+window.addEventListener('beforeunload', (e) => { if (unsaved.size > 0) e.preventDefault(); });
+
+function readDraft(id: string): SimulationSubmission | null {
+  const mine = unsaved.get(id);
+  if (mine) return mine;
   try {
-    localStorage.setItem(draftKey(id), JSON.stringify(d));
-    return true;
+    return parseDraft(localStorage.getItem(draftKey(id)));
+  } catch {
+    return null; // memoria del browser negata
+  }
+}
+
+/** Scrive e rilegge: ciò che non si può rileggere non è salvato. */
+function canStore(key: string, text: string): boolean {
+  try {
+    localStorage.setItem(key, text);
+    return localStorage.getItem(key) === text;
   } catch {
     return false;
+  }
+}
+
+/** `false` se il browser non può salvare: il lavoro resta comunque in memoria. */
+function writeDraft(id: string, d: SimulationSubmission): boolean {
+  const ok = canStore(draftKey(id), JSON.stringify(d));
+  if (ok) unsaved.delete(id);
+  else unsaved.set(id, d);
+  return ok;
+}
+
+function removeDraft(id: string): void {
+  unsaved.delete(id);
+  try {
+    localStorage.removeItem(draftKey(id));
+  } catch {
+    // memoria negata: non c'è nulla da togliere
   }
 }
 
@@ -95,10 +126,15 @@ function StartPage() {
   const starting = useRef(false);
 
   const load = () => {
-    setError(null);
-    api.simulations().then(setData, (e) => setError(`Simulazioni non disponibili: ${reason(e)}`));
+    api.simulations().then((d) => { setData(d); setError(null); }, (e) => setError(`Simulazioni non disponibili: ${reason(e)}`));
   };
   useEffect(load, []);
+  const grading = data?.open.some((s) => s.grading) ?? false;
+  useEffect(() => {
+    if (!grading) return;
+    const timer = setInterval(load, 2000);
+    return () => clearInterval(timer);
+  }, [grading]);
 
   const start = async (body: { mode: ExamMode; durationMin: number; withC?: boolean }) => {
     if (starting.current) return;
@@ -126,7 +162,7 @@ function StartPage() {
         <p><a href={`/simulazione/${data.last.id}`}>Report dell’ultima prova: {EXAM_MODES[data.last.mode].label}, {dateTime(data.last.submittedAt)}</a></p>
       )}
       {data && (data.open.length > 0
-        ? <p class="hint">Per iniziare un’altra prova, consegna o abbandona quella in corso.</p>
+        ? !grading && <p class="hint">Per iniziare un’altra prova, consegna o abbandona quella in corso.</p>
         : (
           <div class="mode-cards">
             {Object.values(EXAM_MODES).map((m) => (
@@ -176,12 +212,20 @@ function OpenSimulation({ sim, onGone }: { sim: SimulationOverview['open'][numbe
   const abandon = async () => {
     try {
       await api.abandonSimulation(sim.id);
-      localStorage.removeItem(draftKey(sim.id));
+      removeDraft(sim.id);
       onGone();
     } catch (e) {
       setError(`Prova non abbandonata: ${reason(e)}`);
     }
   };
+  if (sim.grading) {
+    return (
+      <section class="open-simulation" role="status">
+        <h2>{EXAM_MODES[sim.mode].label}: in correzione</h2>
+        <p>La prova è stata consegnata. {GRADING_TIME}: il report comparirà qui.</p>
+      </section>
+    );
+  }
   return (
     <section class="open-simulation">
       <h2>{EXAM_MODES[sim.mode].label} in corso</h2>
@@ -219,7 +263,6 @@ function Simulation({ id }: { id: string }) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   // Letti da timer ed eventi, che non aspettano il render.
   const current = useRef(draft);
-  const savedNow = useRef(true);
   const sendingNow = useRef(false);
   const alive = useRef(true);
 
@@ -227,12 +270,11 @@ function Simulation({ id }: { id: string }) {
   const edit = (d: SimulationSubmission) => {
     apply(d);
     setHasWork(true);
-    savedNow.current = writeDraft(id, d);
-    setSaved(savedNow.current);
+    setSaved(writeDraft(id, d));
   };
 
   const showReport = (r: SubmittedSimulation) => {
-    localStorage.removeItem(draftKey(id)); // ora il lavoro consegnato è sul server
+    removeDraft(id); // ora il lavoro consegnato è sul server
     setDone(r);
   };
 
@@ -241,8 +283,8 @@ function Simulation({ id }: { id: string }) {
     sendingNow.current = true;
     setSending(true); setSubmitError(null); setConfirming(false);
     try {
-      // La copia salvata comprende le modifiche di un'altra scheda; se il salvataggio non va, vale quella a schermo.
-      const work = (savedNow.current && readDraft(id)) || current.current;
+      // La copia salvata comprende le modifiche di un'altra scheda.
+      const work = readDraft(id) ?? current.current;
       const r = await handIn(id, withStarters(v, work));
       if (alive.current) showReport(r);
     } catch (e) {
@@ -264,6 +306,7 @@ function Simulation({ id }: { id: string }) {
       const work = readDraft(id);
       if (work) apply(work);
       setHasWork(work !== null);
+      setSaved(work ? writeDraft(id, work) : canStore('sim:prova-di-salvataggio', 'x'));
       const over = Date.parse(r.spec.deadline) <= Date.now();
       setExpired(over);
       if (r.grading && !work) return setLoadError('La prova è in correzione da un’altra finestra: riprova tra un minuto.');
@@ -280,6 +323,7 @@ function Simulation({ id }: { id: string }) {
     const onStorage = (e: StorageEvent) => {
       if (e.key !== draftKey(id)) return;
       const other = parseDraft(e.newValue);
+      if (unsaved.has(id)) return; // qui c'è lavoro non salvato: non va sostituito
       if (other) { apply(other); setHasWork(true); }
       else if (!sendingNow.current) void load(); // consegnata o abbandonata dall'altra scheda
     };
@@ -302,8 +346,8 @@ function Simulation({ id }: { id: string }) {
     <article class="simulation">
       {sending && (
         <div class="panel" role="status">
-          <h1>{EXAM_MODES[view.spec.mode].label} consegnata</h1>
-          <p>Correzione in corso (fino a ~1 minuto)…</p>
+          <h1>{EXAM_MODES[view.spec.mode].label}: prova consegnata</h1>
+          <p>Correzione in corso. {GRADING_TIME}…</p>
           <p class="hint">Se chiudi la pagina il report si ritrova comunque in «Simulazione».</p>
         </div>
       )}
@@ -319,19 +363,25 @@ function Simulation({ id }: { id: string }) {
       )}
       {/* Nascosta, non smontata: se la consegna fallisce si riprende con cursore e annulla/ripeti intatti. */}
       <div hidden={sending || expired}>
-        {/* La conferma sta nella barra fissa: si vede anche se la pagina è scorsa. */}
-        <div class="exam-top">
-          <div class="exam-bar">
-            <strong>{EXAM_MODES[view.spec.mode].label}</strong>
-            {!expired && <Timer deadline={view.spec.deadline} onExpire={() => { setExpired(true); if (hasWork) void submit(view); }} />}
-            <button type="button" class="primary" onClick={() => setConfirming(true)}>Consegna</button>
-          </div>
-          {confirming && <ConfirmSubmit pending={pendingParts(view, draft)} onCancel={() => setConfirming(false)} onConfirm={() => submit(view)} />}
-        </div>
-        {submitError && !expired && <p class="error" role="alert">{submitError}</p>}
-        {!saved && <p class="error" role="alert">Il browser non riesce a salvare il lavoro: non chiudere né ricaricare questa pagina prima della consegna.</p>}
-        {!hasWork && !expired && <p class="hint">In questo browser non c’è lavoro salvato per questa prova: si riparte dagli scheletri.</p>}
-        <Exam view={view} draft={draft} current={() => current.current} onEdit={edit} />
+        <Exam
+          view={view} draft={draft} current={() => current.current} onEdit={edit}
+          bar={(
+            <div class="exam-bar">
+              <strong>{EXAM_MODES[view.spec.mode].label}</strong>
+              {!expired && <Timer deadline={view.spec.deadline} onExpire={() => { setExpired(true); if (hasWork) void submit(view); }} />}
+              <button type="button" class="primary" onClick={() => setConfirming(true)}>Consegna</button>
+            </div>
+          )}
+          notices={(
+            <>
+              {confirming && <ConfirmSubmit pending={pendingParts(view, draft)} onCancel={() => setConfirming(false)} onConfirm={() => submit(view)} />}
+              {submitError && !expired && <p class="error" role="alert">{submitError}</p>}
+              {!saved && <p class="error" role="alert">Il browser non riesce a salvare il lavoro: non chiudere né ricaricare la pagina prima della consegna.</p>}
+            </>
+          )}
+        >
+          {!hasWork && !expired && <p class="hint">In questo browser non c’è lavoro salvato per questa prova: si riparte dagli scheletri.</p>}
+        </Exam>
       </div>
     </article>
   );
@@ -418,10 +468,16 @@ function pendingParts(v: SimulationView, d: SimulationSubmission): string[] {
   ];
 }
 
-function Exam({ view, draft, current, onEdit }: {
+/** `bar` e `notices` stanno con le schede nella barra fissa: tempo e avvisi si vedono anche a pagina scorsa. */
+function Exam({ view, draft, current, onEdit, bar, notices, children }: {
   view: SimulationView; draft: SimulationSubmission; current(): SimulationSubmission; onEdit(d: SimulationSubmission): void;
+  bar: ComponentChildren; notices: ComponentChildren; children: ComponentChildren;
 }) {
   const [active, setActive] = useState(0);
+  // Le schede si cambiano da qualunque punto della pagina: ognuna si riapre dove la si era lasciata.
+  const scrolls = useRef<number[]>([]);
+  const open = (i: number) => { scrolls.current[active] = window.scrollY; setActive(i); };
+  useLayoutEffect(() => { window.scrollTo(0, scrolls.current[active] ?? 0); }, [active]);
   const card = (q: TheoryQuestionView) => (
     <QuestionCard
       key={q.id} question={q} mode="exam" selected={draft.theory[q.id] ?? []}
@@ -455,14 +511,19 @@ function Exam({ view, draft, current, onEdit }: {
   }
   return (
     <>
-      <div class="tabs" role="tablist" aria-label="Parti della prova">
-        {parts.map((p, i) => (
-          <button
-            key={p.label} type="button" role="tab" id={`tab-${i}`} aria-selected={i === active} aria-controls={`panel-${i}`}
-            onClick={() => setActive(i)}
-          >{p.label}</button>
-        ))}
+      <div class="exam-top">
+        {bar}
+        <div class="tabs" role="tablist" aria-label="Parti della prova">
+          {parts.map((p, i) => (
+            <button
+              key={p.label} type="button" role="tab" id={`tab-${i}`} aria-selected={i === active} aria-controls={`panel-${i}`}
+              onClick={() => open(i)}
+            >{p.label}</button>
+          ))}
+        </div>
+        {notices}
       </div>
+      {children}
       {/* Tutte montate: cambiando scheda ogni editor tiene il proprio cursore e il proprio annulla. */}
       {parts.map((p, i) => (
         <div key={p.label} role="tabpanel" id={`panel-${i}`} aria-labelledby={`tab-${i}`} hidden={i !== active}>{p.body}</div>
@@ -486,6 +547,7 @@ function ScoreTable({ caption, rows }: { caption: string; rows: { label: string;
 
 function ReportPage({ data: { report, view, submission } }: { data: SubmittedSimulation }) {
   const work = submission ?? EMPTY;
+  const sum = (of: (k: SimulationReport['byKind'][number]) => number) => report.byKind.reduce((n, k) => n + of(k), 0);
   const results = new Map(report.theory.map((t) => [t.questionId, t]));
   const graded = [report.code.script, ...report.code.programs, report.code.monitor].filter((r) => r !== null);
   const card = (q: TheoryQuestionView) => {
@@ -496,7 +558,8 @@ function ReportPage({ data: { report, view, submission } }: { data: SubmittedSim
     <article class="simulation-report">
       <h1>{EXAM_MODES[report.mode].label}: report</h1>
       <p class="hint">Iniziata il {dateTime(view.spec.startedAt)}, durata {view.spec.durationMin} minuti.</p>
-      {report.late && <p>La consegna è arrivata al server dopo la scadenza.</p>}
+      {report.late && <p>La consegna è arrivata dopo la scadenza: la pagina era chiusa, il computer era sospeso o la consegna è stata ripetuta. La correzione è comunque completa.</p>}
+      <p class="total">Totale: {sum((k) => k.passed)} su {sum((k) => k.total)}</p>
       <div class="score-tables">
         <ScoreTable caption="Per tipo" rows={report.byKind.map((k) => ({ ...k, label: KIND_LABEL[k.kind] }))} />
         <ScoreTable caption="Per capitolo" rows={report.byChapter.map((c) => ({ ...c, label: `${c.chapter}. ${c.title}` }))} />
@@ -520,7 +583,7 @@ function ReportPage({ data: { report, view, submission } }: { data: SubmittedSim
 
 function GradedCode({ part, report, code }: { part: CodePart; report: GradeReport; code: string }) {
   const { exercise } = part;
-  const [solution, setSolution] = useState<{ code: string; notes: string[] } | null>(null);
+  const [solution, setSolution] = useState<SolutionView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const show = () => {
     setError(null);
@@ -529,7 +592,7 @@ function GradedCode({ part, report, code }: { part: CodePart; report: GradeRepor
   return (
     <section class="graded-code">
       <h2>{part.label}: {exercise.title}</h2>
-      <GradeReportView report={report} />
+      <GradeReportView report={report} collapsePassed />
       <details><summary>Traccia</summary><Markdown text={exercise.trace} /></details>
       <details><summary>Codice consegnato</summary><pre>{code || '(vuoto)'}</pre></details>
       {solution && (
@@ -537,6 +600,9 @@ function GradedCode({ part, report, code }: { part: CodePart; report: GradeRepor
           <h3>Soluzione modello</h3>
           <pre>{solution.code}</pre>
           {solution.notes.length > 0 && <ul>{solution.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+          {solution.errata.length > 0 && (
+            <div class="errata"><h3>Errata</h3><ul>{solution.errata.map((n) => <li key={n}>{n}</li>)}</ul></div>
+          )}
         </div>
       )}
       {error && <p class="error" role="alert">{error}</p>}

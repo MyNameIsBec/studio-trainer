@@ -90,10 +90,11 @@ async function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
   if (url === '/api/simulations') {
     return json({
       modes: [{ mode: 'itinere', missing: [] }, { mode: 'finale', missing: server.missing }, { mode: 'completo', missing: server.missing }],
-      open: v && !server.submitted ? [v.spec] : [],
+      open: v && !server.submitted ? [{ ...v.spec, grading: v.grading === true }] : [],
       last: server.submitted ? { id: v!.spec.id, mode: v!.spec.mode, submittedAt: '2026-12-23T10:30:00.000Z' } : null,
     });
   }
+  if (url.endsWith('/solution')) return json({ code: 'modello', notes: [], errata: ['errata del modello'] });
   if (!v || !url.startsWith(`/api/simulations/${v.spec.id}`)) return json({ error: 'simulazione non trovata' }, 404);
   if (method === 'DELETE') { server.view = null; return new Response(null, { status: 204 }); }
   if (url.endsWith('/submit')) {
@@ -248,7 +249,7 @@ test('consegna manuale: chiede conferma con ciò che manca, poi mostra il report
   fireEvent.click(button('Consegna'));
   const ok = button('Consegna definitivamente');
   fireEvent.click(ok); fireEvent.click(ok);
-  expect(await screen.findByText(/Correzione in corso \(fino a ~1 minuto\)/)).toBeTruthy();
+  expect(await screen.findByText(/Correzione in corso\. Può durare un paio di minuti/)).toBeTruthy();
   expect(screen.queryByRole('button', { name: /Consegna/ })).toBeNull();
   await waitFor(() => expect(server.submits).toHaveLength(1));
   release();
@@ -451,6 +452,109 @@ test('memoria del browser piena: avvisa, e consegna comunque ciò che è sullo s
   fireEvent.click(button('Consegna definitivamente'));
   await screen.findByText('Da ripassare');
   expect(server.submits[0]!.code.programs.f1).toBe('solo a schermo');
+});
+
+const denied = () => { throw new DOMException('negata', 'SecurityError'); };
+const leaving = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })); // vero = il browser chiede conferma
+const handInNow = async () => {
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  await screen.findByText('Da ripassare');
+};
+
+test.each([
+  ['in scrittura', ['setItem']],
+  ['in lettura', ['getItem']],
+  ['in lettura, scrittura e cancellazione', ['getItem', 'setItem', 'removeItem']],
+] as const)('memoria del browser negata %s: la prova si svolge e si consegna dalla memoria della pagina', async (_name, methods) => {
+  for (const m of methods) localStorage[m] = denied;
+  await begin('Prova in itinere');
+  const bar = document.querySelector('.exam-top') as HTMLElement;
+  expect(within(bar).getByRole('alert').textContent).toMatch(/non riesce a salvare/);
+  fireEvent.input(editor(), { target: { value: 'solo in memoria' } });
+  expect(leaving()).toBe(true);
+  await handInNow();
+  expect(server.submits).toHaveLength(1);
+  expect(server.submits[0]!.code.programs.f1).toBe('solo in memoria');
+  expect(leaving()).toBe(false);
+});
+
+test('memoria negata e uscita verso un’altra pagina del sito: tornando il lavoro c’è ancora', async () => {
+  localStorage.getItem = localStorage.setItem = localStorage.removeItem = denied;
+  const r = await begin('Prova in itinere');
+  fireEvent.input(editor(), { target: { value: 'non perdermi' } });
+  r.unmount();
+  expect(leaving()).toBe(true);
+  open('/simulazione/sim-itinere');
+  await screen.findByRole('timer');
+  expect(editor().value).toBe('non perdermi');
+  await handInNow();
+});
+
+test('memoria negata: «Abbandona» cancella la prova e non dice il contrario', async () => {
+  localStorage.getItem = localStorage.setItem = localStorage.removeItem = denied;
+  (await begin('Prova in itinere')).unmount();
+  open('/simulazione');
+  fireEvent.click(await screen.findByRole('button', { name: 'Abbandona' }));
+  fireEvent.click(button('Sì, abbandona'));
+  await screen.findByRole('button', { name: 'Inizia: Prova in itinere' });
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(leaving()).toBe(false);
+});
+
+test('memoria piena e poi di nuovo libera: l’avviso sparisce e la pagina si può chiudere', async () => {
+  await begin('Prova in itinere');
+  expect(leaving()).toBe(false);
+  const { setItem } = localStorage;
+  localStorage.setItem = () => { throw new DOMException('piena', 'QuotaExceededError'); };
+  fireEvent.input(editor(), { target: { value: 'uno' } });
+  await screen.findByRole('alert');
+  expect(leaving()).toBe(true);
+  localStorage.setItem = setItem;
+  fireEvent.input(editor(), { target: { value: 'uno due' } });
+  await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  expect(leaving()).toBe(false);
+  expect(localStorage.getItem('sim:sim-itinere')).toContain('uno due');
+});
+
+test('prova consegnata e ancora in correzione: la pagina iniziale lo dice, senza «Abbandona», e mostra il report quando è pronto', async () => {
+  (await begin('Prova in itinere')).unmount();
+  server.view = { ...server.view!, grading: true };
+  open('/simulazione');
+  expect(await screen.findByText(/in correzione/)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Abbandona' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Riprendi la prova in corso' })).toBeNull();
+  hand({ code: { programs: {} }, theory: {} });
+  await advance(5000);
+  expect(await screen.findByRole('link', { name: /Report dell’ultima prova/ })).toBeTruthy();
+  expect(screen.queryByText(/in correzione/)).toBeNull();
+});
+
+test('tempo, schede ed errore di consegna stanno nella barra fissa', async () => {
+  await begin('Prova in itinere');
+  const bar = document.querySelector('.exam-top') as HTMLElement;
+  expect(within(bar).getByRole('timer')).toBeTruthy();
+  expect(within(bar).getAllByRole('tab')).toHaveLength(3);
+  server.submitReply = () => Promise.resolve(json({ error: 'disco pieno' }, 500));
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  expect((await within(bar).findByRole('alert')).textContent).toContain('disco pieno');
+});
+
+test('report: totale in testa, controlli superati chiusi, errata nella soluzione, motivo del ritardo', async () => {
+  (await begin('Prova in itinere')).unmount();
+  const report = makeReport(server.view!, true);
+  report.code.programs[0]!.checks.push({ name: 'controllo superato', passed: true, severity: 'error', message: '' });
+  server.submitted = { report, submission: { code: { programs: {} }, theory: {} } };
+  open('/simulazione/sim-itinere');
+  expect(await screen.findByText('Totale: 1 su 6')).toBeTruthy();
+  const details = screen.getByText('controllo superato').closest('details')!;
+  expect(details.open).toBe(false);
+  expect(details.querySelector('summary')!.textContent).toBe('Controlli superati (1)');
+  expect(screen.getAllByText('perché è sbagliato')[0]!.closest('details')).toBeNull();
+  expect(screen.getByText(/dopo la scadenza/).textContent).toMatch(/pagina.*computer.*completa/);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Mostra soluzione modello' })[0]!);
+  expect(await screen.findByText('errata del modello')).toBeTruthy();
 });
 
 test('prova inesistente o server fermo al caricamento: errore e possibilità di riprovare', async () => {
