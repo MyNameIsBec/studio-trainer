@@ -1,6 +1,6 @@
 # SO Trainer — webapp di allenamento per l'esame di Sistemi Operativi
 
-Data: 2026-12-17 · Stato: bozza da approvare
+Data: 2026-12-17 · Stato: approvato, esteso il 2026-12-23 (§6.7)
 
 ## 1. Intento
 
@@ -140,6 +140,18 @@ Tre modalità, con durata di default pari a quella reale (modificabile 10–240 
 |  ...             |  Soluzione passo passo ▸                |
 +------------------+-----------------------------------------+
 ```
+
+### 6.7 Funzioni di studio (aggiunte il 2026-12-23, su delega dell'utente)
+
+Correggere non basta: l'app deve anche guidare la preparazione.
+
+- **Suggerimenti graduali** (3 per esercizio: idea, struttura, costrutto chiave) e **promemoria di sintassi** per tipo, consultabili mentre ci si esercita e assenti nelle simulazioni.
+- **Padronanza**: un esercizio superato subito dopo aver visto la soluzione non conta come imparato e torna da rifare.
+- **Piano di oggi** a partire da data dell'esame, modalità e minuti al giorno: teoria dovuta, esercizi da rifare, nuovi (prima quelli d'esame), simulazioni nelle ultime due settimane.
+- **Esami veri** rifacibili per intero e **ripasso degli errori** dopo ogni simulazione.
+- Le opzioni delle domande sono mescolate, per non memorizzare la posizione.
+
+Queste funzioni precedono gli esercizi numerici, che nelle prove reali non compaiono.
 
 ## 7. Decisioni lasciate al builder
 

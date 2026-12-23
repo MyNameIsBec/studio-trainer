@@ -1590,6 +1590,80 @@ test('report: scheduling sbagliato pesa sul capitolo 13', () => { /* byChapter c
 
 ---
 
+### Task 22: Suggerimenti graduali, promemoria di sintassi, soluzione vista
+
+**Ordine di esecuzione:** dopo il Task 16 e prima del Task 17.
+
+**Files:**
+- Create: `content/promemoria/{bash,grep-awk,c-processi,c-pthread,java-monitor}.md`, `web/src/components/HintPanel.tsx`, `web/src/components/CheatSheet.tsx`, `server/src/routes/promemoria.ts`
+- Modify: tutti gli `content/{scripts,program,monitor}/*/exercise.json` (campo `hints`), gli schemi/moduli server dei tre tipi, `shared/src/api.ts`, `server/src/store/db.ts`, le route degli esercizi, `server/src/app.ts`, `web/src/api.ts`, `web/src/pages/CodeExercisePage.tsx`
+- Test: `server/test/content/hints.test.ts`, `server/test/routes/hints.test.ts`, `web/test/HintPanel.test.tsx`, `web/test/CodeExercisePage.test.tsx`
+
+**Interfaces:**
+- `exercise.json`: `hints: [string, string, string]` = (1) idea risolutiva, (2) struttura/passi, (3) costrutto chiave con un frammento di al più 3 righe; mai la soluzione intera.
+- `CodeExerciseView.hintCount: number` (mai i testi). `GET /api/exercises/:kind/:id/hints/:n` (n = 1..3) → `{ n, text }`; 404 fuori intervallo.
+- Store: tabella `help(kind TEXT, exercise_id TEXT, what TEXT CHECK(what IN ('hint','solution')), at TEXT)`; `addHelp(kind, id, what, at)`, `listHelp(): { kind: CodeKind; exerciseId: string; what: 'hint' | 'solution'; at: string }[]`. La route della soluzione registra `solution`, quella dei suggerimenti `hint`.
+- `Attempt` e la tabella `attempts` NON cambiano: "risolto da solo" si deriva confrontando le date (Task 23).
+- `GET /api/promemoria/:key` → `{ title, markdown }`; chiave non in elenco → 404 (mai un path dal client).
+- UI: "Suggerimento 1 di 3" → il successivo compare solo dopo il precedente; pannello "Promemoria" richiudibile, scelto dal tipo (script → bash + grep-awk; c → c-processi o c-pthread per `family`; java → java-monitor); pulsante "Ricomincia da capo" (ripristina lo scheletro, con conferma). Nella simulazione niente suggerimenti, promemoria o soluzioni.
+- I promemoria sono schede di sintassi d'esame (firme, opzioni, scheletri minimi, errori tipici), basate sulle note del vault, con la sezione citata.
+
+- [ ] Test: ogni esercizio ha 3 hint distinti di 15–400 caratteri, nessuno contiene più di 3 righe non vuote consecutive della soluzione; route (testo, 404, registrazione in `help`); la vista non contiene i testi; UI: un hint per volta, reset con conferma, promemoria giusto per tipo.
+- [ ] FAIL → implementa → PASS → commit `studio: suggerimenti graduali e promemoria di sintassi`.
+
+---
+
+### Task 23: Piano di studio con data dell'esame e ripasso degli esercizi di codice
+
+**Files:**
+- Create: `shared/src/study.ts`, `server/src/progress/plan.ts`, `server/src/routes/plan.ts`, `web/src/components/TodayPlan.tsx`
+- Modify: `server/src/store/db.ts` (tabella `settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)`, `getSetting`, `setSetting`), `shared/src/api.ts`, `shared/src/index.ts`, `server/src/app.ts`, `web/src/api.ts`, `web/src/pages/DashboardPage.tsx`
+- Test: `server/test/progress/plan.test.ts`, `server/test/routes/plan.test.ts`, `web/test/TodayPlan.test.tsx`
+
+**Interfaces:**
+```ts
+export type Mastery = 'nuovo' | 'da-rifare' | 'con-aiuto' | 'padroneggiato';
+export interface StudySettings { examDate: string | null; mode: ExamMode; minutesPerDay: number }   // YYYY-MM-DD; default null, 'finale', 90; minuti 15–480
+export type PlanItem =
+  | { type: 'theory'; count: number; minutes: number; reason: string }
+  | { type: 'code'; kind: CodeKind; exerciseId: string; title: string; minutes: number; reason: string; exam?: string }
+  | { type: 'simulation'; mode: ExamMode; minutes: number; reason: string };
+export interface StudyPlan { settings: StudySettings; daysLeft: number | null; items: PlanItem[]; readiness: { area: 'script' | 'c' | 'monitor' | 'theory'; done: number; total: number }[] }
+export function masteryOf(attempts: Attempt[], help: HelpEvent[]): Mastery;
+export function buildPlan(input: PlanInput, now: string): StudyPlan;   // pura e deterministica
+```
+- `masteryOf` (un esercizio): nessun tentativo → `nuovo`; ultimo tentativo non `pass` → `da-rifare`; ultimo `pass` preceduto da un aiuto `solution` nelle 24 h prima → `da-rifare`; preceduto da `hint` nelle 24 h prima → `con-aiuto`; altrimenti `padroneggiato`. Un aiuto successivo al `pass` non lo degrada.
+- Ripasso: `con-aiuto` torna dovuto dopo 2 giorni, `padroneggiato` dopo 7; `da-rifare` è dovuto subito, dal giorno dopo se l'aiuto era la soluzione.
+- `buildPlan` considera solo le aree della modalità scelta (itinere: C + teoria cap. 1–5; finale: monitor + script + C fork/pipe + teoria; completo: tutto). Riempie `minutesPerDay` in quest'ordine: (1) teoria dovuta, max 25% del tempo, 1 min a domanda; (2) `da-rifare`; (3) `con-aiuto`/`padroneggiato` dovuti; (4) nuovi, prima quelli con `exam`, alternando le aree a partire dalla meno pronta. Tempi: script 15, C 25, monitor 35. Almeno una voce, se esiste qualcosa da fare, anche con pochi minuti.
+- Simulazione: se mancano ≤ 14 giorni e l'ultima simulazione consegnata è di ≥ 3 giorni fa (o non c'è), la prima voce è una simulazione della modalità, anche se supera i minuti, ed è l'unica voce oltre alla teoria. Il giorno prima dell'esame e il giorno stesso: solo ripasso (punti 1–3), niente simulazione né nuovi. Data passata → `daysLeft` negativo e avviso "aggiorna la data".
+- I giorni sono giorni di calendario Europe/Rome, non multipli di 24 h.
+- Route: `GET /api/plan`, `PUT /api/settings` (zod; 400 su data inesistente).
+- UI in cima alla home: data, modalità, minuti; "Mancano N giorni"; elenco di oggi con link diretti; barre di preparazione per area (done = `padroneggiato`; teoria = domande in box ≥ 3).
+
+- [ ] Test: ogni riga di `masteryOf`; ordine e budget; ≤ 14 giorni; vigilia; data passata; cambio d'ora legale; determinismo; UI con salvataggio e link.
+- [ ] FAIL → implementa → PASS → commit `studio: piano giornaliero con data dell'esame e ripasso del codice`.
+
+---
+
+### Task 24: Esami veri e ripasso degli errori
+
+**Files:**
+- Create: `shared/src/past-exams.ts`, `web/src/pages/ReviewPage.tsx`
+- Modify: `server/src/simulation/compose.ts`, `server/src/routes/simulation.ts`, `server/src/routes/theory.ts`, `shared/src/api.ts`, `web/src/api.ts`, `web/src/App.tsx`, `web/src/pages/SimulationPage.tsx`, `web/src/components/QuestionCard.tsx`
+- Test: `server/test/simulation/past-exams.test.ts`, `server/test/routes/simulation.test.ts`, `web/test/ReviewPage.test.tsx`, `web/test/QuestionCard.test.tsx`
+
+**Interfaces:**
+- `PAST_EXAMS: { key: string; label: string; mode: ExamMode; script: string | null; programs: string[]; monitor: string | null; topics: ExamTopicId[] }[]`, compilato da `Esercizi/Esami Passati.md` e dal campo `exam` degli esercizi. Una parte mancante nella fonte resta `null` e la UI la dichiara; mai inventata.
+- `POST /api/simulations` accetta `{ pastExam: key }` al posto di `mode`: esercizi esatti della prova, blocchi di teoria sugli argomenti usciti, durata ufficiale.
+- `GET /api/simulations` → elenco delle consegnate (id, label, data, superati/totale), dalla più recente.
+- Report: "Ripassa gli errori" → `/ripasso/:simulationId`: le domande sbagliate, riproposte senza risposta e poi spiegate, e i link agli esercizi non superati. La risposta data qui aggiorna Leitner.
+- `QuestionCard` mostra le opzioni in ordine mescolato (seed = id domanda + numero di presentazione) per non far memorizzare la posizione; gli indici inviati e ricevuti restano quelli originali. I vero/falso non si mescolano.
+
+- [ ] Test: ogni id di `PAST_EXAMS` esiste nei contenuti e ha lo stesso `exam`; composizione esatta; storico; ripasso con solo gli errori; mescolamento con indici corretti.
+- [ ] FAIL → implementa → PASS → commit `studio: esami veri e ripasso degli errori`.
+
+---
+
 ## Auto-revisione
 
 **Copertura del design**
