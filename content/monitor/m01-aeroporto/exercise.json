@@ -1,0 +1,31 @@
+{
+  "id": "m01-aeroporto",
+  "title": "Aeroporto",
+  "chapter": 11,
+  "family": "monitor",
+  "className": "Aeroporto",
+  "testClass": "AeroportoTest",
+  "requiredEvents": [
+    "RICHIESTA_ATT",
+    "ATTERRA",
+    "FINE_ATT",
+    "RICHIESTA_DEC",
+    "DECOLLA",
+    "FINE_DEC"
+  ],
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Monitor.md",
+    "section": "1. Aeroporto"
+  },
+  "originalTrace": "Risorse: 3 piste (uso esclusivo), 5 posti a terra. Un aereo deve ottenere una pista per atterrare o decollare; dopo l'atterraggio occupa un posto a terra, al decollo lo libera. Priorità all'atterraggio finché c'è spazio a terra.",
+  "notes": [
+    "Un atterraggio ha bisogno di due risorse (pista e posto a terra): controllale nella stessa condizione e prendile insieme. Se l'aereo prendesse la pista e poi aspettasse il posto, terrebbe una risorsa mentre ne attende un'altra: con la terra piena nessuno potrebbe più decollare (deadlock).",
+    "Il decollo cede il passo solo agli atterraggi che possono procedere: `atterraggiInAttesa > 0 && postiLiberi > 0`. Senza la seconda parte, a terra piena atterraggi e decolli si aspetterebbero a vicenda.",
+    "`while` e non `if` attorno a `wait()`: al risveglio la pista può essere già stata presa da un altro. `notifyAll()` e non `notify()`: sullo stesso monitor attendono aerei con condizioni diverse.",
+    "Starvation: gli atterraggi si fermano da soli quando la terra è piena, quindi qualche decollo passa sempre; con molti posti l'attesa può però essere lunga. Rimedio: una quota, per esempio dopo 3 atterraggi consecutivi tocca a un decollo in attesa."
+  ],
+  "errata": [
+    "Nelle note: la condizione di attesa di `atterraggio` contiene `(attesaDecollo > 0 && postiTerra == 0)`, già coperta da `postiTerra == 0`. Qui: `while (pisteLibere == 0 || postiLiberi == 0) wait();`. Motivo: il termine è ridondante e fa pensare a una regola che non esiste.",
+    "Nelle note: `atterraggio` e `decollo` non chiamano `notifyAll()` dopo essere passati. Qui: chi passa sveglia gli altri. Motivo: un decollo che aveva ceduto il passo a un atterraggio resterebbe fermo, anche con un'altra pista libera, fino al successivo `fineAtterraggio` o `fineDecollo`."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "m02-barbiere",
+  "title": "Il barbiere",
+  "chapter": 11,
+  "family": "monitor",
+  "className": "Negozio",
+  "testClass": "NegozioTest",
+  "requiredEvents": [
+    "ARRIVA",
+    "SIEDE",
+    "TAGLIO",
+    "FINE_TAGLIO",
+    "PAGA",
+    "FINE_PAGA"
+  ],
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Monitor.md",
+    "section": "2. Barbiere"
+  },
+  "originalTrace": "Risorse: divano con M posti, N barbieri, una cassa. I clienti si siedono se c'è posto, altrimenti aspettano in piedi; sono serviti in ordine di arrivo; dopo il taglio pagano alla cassa (un cliente alla volta).",
+  "notes": [
+    "Due code FIFO: chi è in piedi e chi è sul divano. La condizione \"sono il primo della coda\" va nel `while` insieme a \"c'è posto\": `notifyAll()` sveglia tutti in un ordine non garantito, quindi il solo `wait()` non dà un ordine FIFO.",
+    "Il barbiere è un thread consumatore: attende in `prossimoCliente` finché il divano è vuoto. Il cliente attende il proprio taglio (`tagliFiniti` contiene il suo id), non un taglio qualsiasi.",
+    "Deadlock: il cliente lascia il divano prima di pagare e non tiene mai una risorsa mentre ne attende un'altra. Se tenesse il posto fino alla cassa, rallenterebbe gli ingressi senza motivo.",
+    "Starvation: con la coda FIFO all'ingresso nessun cliente in piedi può essere scavalcato all'infinito."
+  ],
+  "errata": [
+    "Nelle note: il codice ha solo un contatore di posti: mancano i barbieri (nessuno chiama i clienti, `fineTaglio()` non dice chi è stato servito) e l'ordine di arrivo è lasciato a `wait()`/`notifyAll()`, che non lo garantiscono. Qui: due code FIFO (in piedi, divano), i metodi `prossimoCliente`, `fineTaglio(barbiere, id)` e `attendiTaglio(id)`. Motivo: la traccia chiede clienti serviti in ordine di arrivo da N barbieri."
+  ]
+}
