@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import {
-  EXAM_MODES, EXAM_TOPICS, MAX_DURATION_MIN, MIN_DURATION_MIN, obsidianLink,
+  EXAM_MODES, EXAM_TOPICS, MAX_DURATION_MIN, MIN_DURATION_MIN, examScheduling, obsidianLink, scheduling as schedulingModule,
   type CodeExerciseView, type CodeKind, type ExamMode, type GradeReport, type SimulationOverview, type SimulationReport,
-  type SimulationSpec, type SimulationSubmission, type SimulationView, type SubmittedSimulation, type TheoryAnswerResult,
+  type SimulationSpec, type SimulationSubmission, type SchedAnswer, type SimulationView, type SubmittedSimulation, type TheoryAnswerResult,
 } from '@so/shared';
 import { MAX_SOURCE_BYTES } from '../exercises/routes.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
@@ -25,11 +25,15 @@ const StartBody = z
     durationMin: z.number().int().min(MIN_DURATION_MIN).max(MAX_DURATION_MIN).optional(),
     seed: z.number().int().min(0).max(2 ** 32 - 1).optional(),
     withC: z.boolean().optional(),
+    withScheduling: z.boolean().optional(),
   })
-  .refine((b) => b.withC === undefined || b.mode === 'finale');
+  .refine((b) => b.withC === undefined || b.mode === 'finale')
+  .refine((b) => b.withScheduling === undefined || b.mode !== 'itinere');
 const SubmitBody = z.object({
   code: z.object({ script: z.string().optional(), programs: z.record(z.string(), z.string()), monitor: z.string().optional() }),
   theory: z.record(z.string(), z.array(z.number())),
+  // Senza controlli: una risposta malformata è solo errata, non fa rifiutare la consegna.
+  scheduling: z.unknown().optional().transform((x) => x as SchedAnswer | undefined),
 });
 /** Oltre il default di 1 MB: una consegna non va mai rifiutata perché il codice è lungo. */
 const SUBMIT_BODY_LIMIT = 16 * 1024 * 1024;
@@ -116,7 +120,8 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
 
     const chapterOf = (kind: CodeKind, id: string) => moduleOf(kind)!.chapterOf(id)!;
     const theoryChapter = (id: string) => bank.get(id)!.chapter;
-    const report = buildReport(spec, code, theory, chapterOf, theoryChapter, submittedAt);
+    const scheduling = spec.scheduling && schedulingModule.grade(examScheduling(spec.scheduling), body.scheduling as SchedAnswer);
+    const report = buildReport(spec, code, theory, chapterOf, theoryChapter, submittedAt, scheduling);
     return store.transaction(() => {
       if (!store.submitSimulation(spec.id, report, submittedAt, body)) return null;
       const base = { at: submittedAt, simulationId: spec.id };
@@ -125,6 +130,12 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
       }
       for (const t of theory) {
         store.addAttempt({ ...base, kind: 'theory', exerciseId: t.questionId, chapter: theoryChapter(t.questionId), outcome: t.correct ? 'pass' : 'fail', durationMs: 0 });
+      }
+      if (scheduling) {
+        store.addAttempt({
+          ...base, kind: 'numeric', exerciseId: `scheduling:${spec.scheduling!.algo}`, chapter: schedulingModule.chapter,
+          outcome: scheduling.every((f) => f.ok) ? 'pass' : 'fail', durationMs: 0,
+        });
       }
       return report;
     });
@@ -145,7 +156,7 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
   app.post('/api/simulations', async (req, reply) => {
     const body = StartBody.safeParse(req.body);
     if (!body.success) {
-      return reply.code(400).send({ error: `richiesta non valida: mode tra ${MODES.join(', ')}; durationMin ${MIN_DURATION_MIN}–${MAX_DURATION_MIN}; withC solo per la prova finale` });
+      return reply.code(400).send({ error: `richiesta non valida: mode tra ${MODES.join(', ')}; durationMin ${MIN_DURATION_MIN}–${MAX_DURATION_MIN}; withC solo per la prova finale; withScheduling non per la prova in itinere` });
     }
     const { mode, seed = Math.floor(Math.random() * 2 ** 31), ...opts } = body.data;
     const p = pool();

@@ -1,6 +1,6 @@
 /** Composizione di una simulazione d'esame: tutto deriva dal seed. */
 import {
-  EXAM_MODES, EXAM_TOPICS, MAX_DURATION_MIN, MIN_DURATION_MIN, THEORY_BLOCK_SIZE, mulberry32, pick, shuffle,
+  EXAM_MODES, EXAM_TOPICS, MAX_DURATION_MIN, MIN_DURATION_MIN, SCHED_ALGOS, THEORY_BLOCK_SIZE, mulberry32, pick, shuffle,
   type ExamMode, type ExamTopicId, type ExerciseSummary, type ProgramSlot, type SimulationSpec,
 } from '@so/shared';
 
@@ -15,6 +15,8 @@ export interface ComposeOptions {
   durationMin?: number;
   /** Solo 'finale': aggiunge un esercizio C fork/pipe. */
   withC?: boolean;
+  /** Solo 'finale' e 'completo': aggiunge un esercizio di scheduling della CPU. */
+  withScheduling?: boolean;
 }
 
 const SLOTS: Record<ProgramSlot, { accepts(p: ExerciseSummary): boolean; missing: string }> = {
@@ -58,7 +60,7 @@ export function composeSimulation(seed: number, now: string, mode: ExamMode, poo
   const missing = missingContent(pool, mode, opts);
   if (missing.length > 0) throw new Error(`${m.label} non disponibile: ${missing.join('; ')}`);
 
-  // L'ordine delle estrazioni è fisso (script, programmi, monitor, blocchi): cambiarlo cambia la prova di ogni seed.
+  // L'ordine delle estrazioni è fisso (script, programmi, monitor, blocchi, scheduling): cambiarlo cambia la prova di ogni seed.
   const rng = mulberry32(seed);
   const script = m.script ? pick(rng, pool.scripts).id : null;
   const programs: string[] = [];
@@ -69,11 +71,15 @@ export function composeSimulation(seed: number, now: string, mode: ExamMode, poo
   const theoryBlocks = shuffle(rng, usableTopics(pool, mode)).slice(0, m.theoryBlocks)
     .map(({ topic, questions }) => ({ topic, questions: shuffle(rng, questions).slice(0, THEORY_BLOCK_SIZE) }));
 
+  // Per ultimo: con o senza scheduling il resto della prova è lo stesso.
+  const scheduling = opts.withScheduling ? { seed: Math.floor(rng() * 2 ** 31), algo: pick(rng, SCHED_ALGOS) } : null;
+
   return {
     id: `sim-${mode}-${seed}-${now.replace(/[-:.]/g, '')}`,
     seed, mode, startedAt: now, deadline: new Date(Date.parse(now) + durationMin * 60_000).toISOString(), durationMin,
     script, programs, monitor,
     monitorFollowUp: monitor === null ? [] : pool.theory.filter((q) => q.monitor === monitor).map((q) => q.id),
     theoryBlocks,
+    ...(scheduling && { scheduling }),
   };
 }

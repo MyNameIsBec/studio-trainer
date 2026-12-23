@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   banker, chapterTitle, conventionBelady, gradeBelady, paging, placement, scheduling, solveBelady, solvePaging,
-  solveScheduling, translation,
+  translation,
   type Attempt, type BankerInstance, type BeladyInstance, type Difficulty, type FieldResult, type PagingInstance,
   type PlacementInstance, type SchedInstance, type Step, type TranslationInstance,
 } from '@so/shared';
@@ -14,7 +14,7 @@ import {
 } from './instance.ts';
 import { BeladyForm, PagingForm } from './PagingForm.tsx';
 import { PlacementForm } from './PlacementForm.tsx';
-import { SchedulingForm } from './SchedulingForm.tsx';
+import { SchedulingForm, schedulingSteps, schedulingTask } from './SchedulingForm.tsx';
 import { StepsView } from './StepsView.tsx';
 import { TranslationForm } from './TranslationForm.tsx';
 
@@ -77,16 +77,6 @@ function exerciseOf(module: ModuleId, variant: string, instance: AnyInstance): E
   }
 }
 
-/** I passaggi del solutore, con il Gantt su una riga sola prima della tabella dei tempi e delle medie. */
-function schedulingSteps(i: SchedInstance): Step[] {
-  const { steps, timeline } = solveScheduling(i);
-  const gantt: Step = {
-    text: 'Diagramma di Gantt completo.',
-    table: [timeline.map((_, t) => String(t)), timeline.map((id) => id ?? '–')],
-  };
-  return [...steps.slice(0, -2), gantt, ...steps.slice(-2)];
-}
-
 /** La tabella della soluzione con la forma di quella da compilare: una colonna per riferimento. */
 function pagingGrid(i: PagingInstance): Step {
   const { rows, faults } = solvePaging(i);
@@ -100,8 +90,6 @@ function pagingGrid(i: PagingInstance): Step {
   };
 }
 
-const NUMBER_LIST = new Intl.ListFormat('it');
-
 /** La riga che dice che cosa fare, anche quando la variante è stata sorteggiata. */
 function task(module: ModuleId, variant: string, i: AnyInstance): string {
   if (variant === BELADY) {
@@ -110,12 +98,7 @@ function task(module: ModuleId, variant: string, i: AnyInstance): string {
   }
   const label = MODULES[module].variants[variant]!;
   switch (module) {
-    case 'scheduling': {
-      const { quantum, mlfqQuanta = [] } = i as SchedInstance;
-      const q = variant === 'RR' ? ` con quanto ${quantum}`
-        : variant === 'MLFQ' ? ` con quanti ${NUMBER_LIST.format(mlfqQuanta.map(String))}` : '';
-      return `Applica ${label}${q} e compila la timeline e i tempi.`;
-    }
+    case 'scheduling': return schedulingTask(i as SchedInstance);
     case 'paging': {
       const { frames, nurResetEvery } = i as PagingInstance;
       const reset = variant === 'NUR' && nurResetEvery ? ` (bit R azzerati ogni ${nurResetEvery} riferimenti)` : '';

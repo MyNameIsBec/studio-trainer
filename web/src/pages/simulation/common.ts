@@ -3,6 +3,7 @@ import {
   EXAM_MODES, type CodeExerciseView, type ExamMode, type SimulationSubmission, type SimulationView, type TheoryQuestionView,
 } from '@so/shared';
 import { ApiError } from '../../api.ts';
+import type { Draft } from './draft.ts';
 
 export const FOLLOW_UP_TITLE = 'Deadlock e posticipazione indefinita';
 
@@ -14,8 +15,8 @@ export const dateTime = (iso: string): string => new Date(iso).toLocaleString('i
 export interface CodePart {
   label: string;
   exercise: CodeExerciseView;
-  code(d: SimulationSubmission): string | undefined;
-  withCode(d: SimulationSubmission, code: string): SimulationSubmission;
+  code(d: Pick<SimulationSubmission, 'code'>): string | undefined;
+  withCode(d: Draft, code: string): Draft;
 }
 
 function programLabel(mode: ExamMode, p: CodeExerciseView): string {
