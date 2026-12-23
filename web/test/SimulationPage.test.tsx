@@ -67,6 +67,7 @@ let server: {
   submitReply: (() => Promise<Response>) | null;
   missing: string[];
   starts: Record<string, unknown>[];
+  down: boolean;
 };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } });
 
@@ -76,6 +77,7 @@ function hand(body: SimulationSubmission): Response {
   return json(server.submitted.report);
 }
 async function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
+  if (server.down) throw new TypeError('Failed to fetch');
   const method = init?.method ?? 'GET';
   const v = server.view;
   if (url === '/api/simulations' && method === 'POST') {
@@ -120,7 +122,7 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', memoryStorage());
   vi.stubGlobal('fetch', vi.fn(fakeFetch));
   window.scrollTo = () => {}; // preact-iso; jsdom non lo implementa
-  server = { view: null, submitted: null, submits: [], submitReply: null, missing: [], starts: [] };
+  server = { view: null, submitted: null, submits: [], submitReply: null, missing: [], starts: [], down: false };
 });
 afterEach(() => {
   cleanup();
@@ -328,12 +330,49 @@ test('consegna manuale fallita con tempo residuo: si torna alla prova', async ()
   expect(server.submits[1]!.code.programs.f1).toBe('continuo');
 });
 
-test('risposta persa e poi 409: mostra il report salvato', async () => {
+test('risposta persa ma consegna salvata: mostra subito il report, senza riaprire la prova', async () => {
   await begin('Prova in itinere');
   server.submitReply = () => { hand(server.submits[0]!); return Promise.reject(new TypeError('Failed to fetch')); };
   fireEvent.click(button('Consegna'));
   fireEvent.click(button('Consegna definitivamente'));
-  await screen.findByRole('alert');
+  expect(await screen.findByText('Da ripassare')).toBeTruthy();
+  expect(server.submits).toHaveLength(1);
+});
+
+test('risposta persa mentre il server corregge ancora: attende e mostra il report', async () => {
+  await begin('Prova in itinere');
+  server.submitReply = async () => {
+    if (server.submits.length === 1) { server.view = { ...server.view!, grading: true }; throw new TypeError('Failed to fetch'); }
+    hand(server.submits[0]!);
+    return json({ error: 'simulazione già consegnata' }, 409);
+  };
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  expect(await screen.findByText('Da ripassare')).toBeTruthy();
+  expect(server.submits).toHaveLength(2);
+});
+
+test('l’altra scheda scrive per prima: alla scadenza questa consegna quel lavoro, una volta', async () => {
+  (await begin('Prova in itinere')).unmount();
+  localStorage.clear();
+  open('/simulazione/sim-itinere');
+  await screen.findByRole('timer');
+  const other = JSON.stringify({ code: { programs: { f1: 'scritto di là' } }, theory: {} });
+  localStorage.setItem('sim:sim-itinere', other);
+  await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: 'sim:sim-itinere', newValue: other })); });
+  await advance(81 * MIN);
+  await screen.findByText('Da ripassare');
+  expect(server.submits).toHaveLength(1);
+  expect(server.submits[0]!.code.programs.f1).toBe('scritto di là');
+});
+
+test('risposta persa e server muto: avvisa che può essere arrivata; poi 409 e mostra il report salvato', async () => {
+  await begin('Prova in itinere');
+  server.submitReply = () => { hand(server.submits[0]!); server.down = true; return Promise.reject(new TypeError('Failed to fetch')); };
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  expect((await screen.findByRole('alert')).textContent).toMatch(/potrebbe essere già arrivata/);
+  server.down = false;
   server.submitReply = null;
   fireEvent.click(button('Consegna'));
   fireEvent.click(button('Consegna definitivamente'));

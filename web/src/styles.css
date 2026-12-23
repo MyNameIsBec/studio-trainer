@@ -100,4 +100,4 @@ a.button { padding: 0.35rem 0.9rem; border: 1px solid var(--border); border-radi
 .graded-code { border-top: 1px solid var(--border); margin-top: 1.5rem; }
 .graded-code .actions { align-items: baseline; flex-wrap: wrap; margin-top: 0.75rem; }
 /* Durante la prova niente sezioni del sito: «Script» e «Monitor» si confonderebbero con le schede, e si uscirebbe per sbaglio. */
-body:has(.exam-bar) header nav { display: none; }
+body:has(.simulation > div:not([hidden]) .exam-bar) header nav { display: none; }

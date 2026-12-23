@@ -51,6 +51,26 @@ function writeDraft(id: string, d: SimulationSubmission): boolean {
   }
 }
 
+/** La consegna è fallita e non si sa se il server l'abbia ricevuta. */
+class UnknownOutcome extends Error {}
+
+/**
+ * Consegna e restituisce il report salvato. Se la risposta si perde chiede al server com'è andata: riaprire una prova
+ * già consegnata farebbe lavorare lo studente su qualcosa che non verrebbe mai corretto.
+ */
+async function handIn(id: string, work: SimulationSubmission, retry = true): Promise<SubmittedSimulation> {
+  let failure: unknown = new Error('report assente');
+  try {
+    await api.submitSimulation(id, work);
+  } catch (e) {
+    failure = e; // anche 409: già consegnata, il report è sul server
+  }
+  const now = await api.getSimulation(id).catch(() => { throw new UnknownOutcome(); });
+  if ('report' in now) return now;
+  if (now.grading && retry) return handIn(id, work, false); // il server attende la correzione in corso, senza rifarla
+  throw failure;
+}
+
 // --- Avvio ------------------------------------------------------------------------------------------
 
 const PROGRAM_TEXT: Record<ProgramSlot, string> = {
@@ -223,17 +243,12 @@ function Simulation({ id }: { id: string }) {
     try {
       // La copia salvata comprende le modifiche di un'altra scheda; se il salvataggio non va, vale quella a schermo.
       const work = (savedNow.current && readDraft(id)) || current.current;
-      try {
-        await api.submitSimulation(id, withStarters(v, work));
-      } catch (e) {
-        // 409: già consegnata (risposta persa, altra scheda). Il report è sul server.
-        if (!(e instanceof ApiError && e.status === 409)) throw e;
-      }
-      const r = await api.getSimulation(id);
-      if (!('report' in r)) throw new Error('report assente');
+      const r = await handIn(id, withStarters(v, work));
       if (alive.current) showReport(r);
     } catch (e) {
-      if (alive.current) setSubmitError(`Consegna non riuscita: ${reason(e)}. Il tuo lavoro è conservato.`);
+      if (alive.current) setSubmitError(e instanceof UnknownOutcome
+        ? 'Il server non risponde: la consegna potrebbe essere già arrivata. Il tuo lavoro è conservato: riprova la consegna prima di continuare.'
+        : `Consegna non riuscita: ${reason(e)}. Il tuo lavoro è conservato.`);
     } finally {
       sendingNow.current = false;
       if (alive.current) setSending(false);
@@ -265,7 +280,7 @@ function Simulation({ id }: { id: string }) {
     const onStorage = (e: StorageEvent) => {
       if (e.key !== draftKey(id)) return;
       const other = parseDraft(e.newValue);
-      if (other) apply(other);
+      if (other) { apply(other); setHasWork(true); }
       else if (!sendingNow.current) void load(); // consegnata o abbandonata dall'altra scheda
     };
     window.addEventListener('storage', onStorage);
