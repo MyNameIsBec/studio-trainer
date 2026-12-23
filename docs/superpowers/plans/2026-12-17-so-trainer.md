@@ -1626,6 +1626,7 @@ export type Mastery = 'nuovo' | 'da-rifare' | 'con-aiuto' | 'padroneggiato';
 export interface StudySettings { examDate: string | null; mode: ExamMode; minutesPerDay: number }   // YYYY-MM-DD; default null, 'finale', 90; minuti 15–480
 export type PlanItem =
   | { type: 'theory'; count: number; minutes: number; reason: string }
+  | { type: 'lesson'; chapter: number; sezione: string; title: string; minutes: number; reason: string }
   | { type: 'code'; kind: CodeKind; exerciseId: string; title: string; minutes: number; reason: string; exam?: string }
   | { type: 'simulation'; mode: ExamMode; minutes: number; reason: string };
 export interface StudyPlan { settings: StudySettings; daysLeft: number | null; items: PlanItem[]; readiness: { area: 'script' | 'c' | 'monitor' | 'theory'; done: number; total: number }[] }
@@ -1634,7 +1635,7 @@ export function buildPlan(input: PlanInput, now: string): StudyPlan;   // pura e
 ```
 - `masteryOf` (un esercizio): nessun tentativo → `nuovo`; ultimo tentativo non `pass` → `da-rifare`; ultimo `pass` preceduto da un aiuto `solution` nelle 24 h prima → `da-rifare`; preceduto da `hint` nelle 24 h prima → `con-aiuto`; altrimenti `padroneggiato`. Un aiuto successivo al `pass` non lo degrada.
 - Ripasso: `con-aiuto` torna dovuto dopo 2 giorni, `padroneggiato` dopo 7; `da-rifare` è dovuto subito, dal giorno dopo se l'aiuto era la soluzione.
-- `buildPlan` considera solo le aree della modalità scelta (itinere: C + teoria cap. 1–5; finale: monitor + script + C fork/pipe + teoria; completo: tutto). Riempie `minutesPerDay` in quest'ordine: (1) teoria dovuta, max 25% del tempo, 1 min a domanda; (2) `da-rifare`; (3) `con-aiuto`/`padroneggiato` dovuti; (4) nuovi, prima quelli con `exam`, alternando le aree a partire dalla meno pronta. Tempi: script 15, C 25, monitor 35. Almeno una voce, se esiste qualcosa da fare, anche con pochi minuti.
+- `buildPlan` considera solo le aree della modalità scelta (itinere: C + teoria cap. 1–5; finale: monitor + script + C fork/pipe + teoria; completo: tutto). Riempie `minutesPerDay` in quest'ordine: (1) teoria dovuta, max 25% del tempo, 1 min a domanda; (2) `da-rifare`; (3) `con-aiuto`/`padroneggiato` dovuti; (4) nuovo materiale, alternando le aree dalla meno pronta: per un esercizio nuovo (prima quelli con `exam`) precedono le lezioni del suo campo `study` non ancora fatte (Task 25), così la teoria arriva insieme alla pratica che la usa; per l'area teoria, le lezioni dei capitoli con argomenti d'esame prima delle altre. Tempi: script 15, C 25, monitor 35. Almeno una voce, se esiste qualcosa da fare, anche con pochi minuti.
 - Simulazione: se mancano ≤ 14 giorni e l'ultima simulazione consegnata è di ≥ 3 giorni fa (o non c'è), la prima voce è una simulazione della modalità, anche se supera i minuti, ed è l'unica voce oltre alla teoria. Il giorno prima dell'esame e il giorno stesso: solo ripasso (punti 1–3), niente simulazione né nuovi. Data passata → `daysLeft` negativo e avviso "aggiorna la data".
 - I giorni sono giorni di calendario Europe/Rome, non multipli di 24 h.
 - Route: `GET /api/plan`, `PUT /api/settings` (zod; 400 su data inesistente).
@@ -1661,6 +1662,43 @@ export function buildPlan(input: PlanInput, now: string): StudyPlan;   // pura e
 
 - [ ] Test: ogni id di `PAST_EXAMS` esiste nei contenuti e ha lo stesso `exam`; composizione esatta; storico; ripasso con solo gli errori; mescolamento con indici corretti.
 - [ ] FAIL → implementa → PASS → commit `studio: esami veri e ripasso degli errori`.
+
+---
+
+### Task 25: Studia — percorso interattivo sulle note
+
+**Ordine di esecuzione:** dopo il Task 14 e prima del Task 15. È il centro dell'app: studiare e mettersi alla prova sono la stessa attività, non due momenti separati.
+
+**Files:**
+- Create: `shared/src/lesson.ts`, `server/src/study/lessons.ts`, `server/src/routes/study.ts`, `web/src/pages/StudyIndexPage.tsx`, `web/src/pages/LessonPage.tsx`, `web/src/components/NoteText.tsx`
+- Modify: gli `exercise.json` di `content/{scripts,program,monitor}` (campo `study`), i loro schemi e moduli, `shared/src/api.ts`, `shared/src/index.ts`, `server/src/store/db.ts` (tabella `lessons(chapter INTEGER, sezione TEXT, status TEXT, at TEXT, PRIMARY KEY(chapter, sezione))`), `server/src/app.ts`, `server/src/main.ts`, `web/src/api.ts`, `web/src/App.tsx`, `web/src/pages/CodeExercisePage.tsx`
+- Test: `server/test/study/lessons.test.ts`, `server/test/routes/study.test.ts`, `server/test/content/study-links.test.ts`, `web/test/LessonPage.test.tsx`, `web/test/NoteText.test.tsx`
+
+**Come funziona una sezione (4 passi, 3–8 minuti):**
+1. **Prova prima**: una domanda della sezione, prima di leggere. Sbagliare è normale e la UI lo dice; l'esito non tocca Leitner né i tentativi, e la risposta giusta non viene mostrata: "Cercala nel testo".
+2. **Leggi**: il testo della sezione, preso dalla nota del vault. I termini in grassetto sono coperti, si scoprono con un clic o da tastiera, uno alla volta o tutti insieme; un interruttore ricordato in locale disattiva la copertura.
+3. **Verifica**: di nuovo la domanda iniziale, poi le altre della sezione (max 4, prima le mai viste). Queste contano: Leitner e tentativi come nel quiz. Errore → spiegazione e "Rileggi il passaggio", poi la domanda torna in fondo alla sezione, una volta sola e senza un nuovo tentativo.
+4. **Metti in pratica**: gli esercizi di codice legati alla sezione, prima i non ancora superati, con "Fai ora" / "Più tardi". Senza esercizi il passo non compare.
+
+**Interfaces:**
+```ts
+export interface LessonStep { chapter: number; sezione: string; title: string; markdown: string; minutes: number; link: string }
+export type LessonStatus = 'da-fare' | 'iniziata' | 'fatta';
+export interface LessonView extends LessonStep { status: LessonStatus; pretest: TheoryQuestionView | null; check: TheoryQuestionView[]; practice: ExerciseSummary[]; prev: string | null; next: string | null }
+export interface ChapterPath { chapter: number; title: string; steps: { sezione: string; title: string; minutes: number; status: LessonStatus; questions: number; practice: number }[] }
+export function buildSteps(note: string, chapter: number): Omit<LessonStep, 'link'>[];   // pura
+```
+- `buildSteps`: una tappa per sezione numerata con testo proprio; una sezione con meno di 40 parole proprie si unisce alla successiva dello stesso ramo, e la tappa dichiara tutte le sezioni che copre (le loro domande confluiscono lì). Il testo prima della prima sezione è la tappa `intro`. Escluse "Riepilogo per l'esame" e "Autoverifica"; "Approfondimenti (non nel PDF)" è l'ultima tappa, facoltativa. Minuti = max(2, parole/180 + 0,5 per domanda), arrotondati per eccesso.
+- Le note si leggono dal vault a ogni richiesta (cache per mtime), sola lettura. Vault assente o sezione rinominata → messaggio chiaro in italiano, mai un 500.
+- `study: string[]` in `exercise.json`: sezioni (`"11.1.1"`) che servono per risolverlo, 1–4, tutte esistenti nelle note. Nella pagina dell'esercizio: "Ti serve: §11.1.1 Variabile condition", con link alla lezione dentro l'app. Quando un esercizio fallisce gli stessi link compaiono sotto l'esito.
+- Nelle domande sbagliate il link "Ripassa" apre la lezione nell'app; `obsidian://` resta come link secondario.
+- Route: `GET /api/study` → `ChapterPath[]`; `GET /api/study/:chapter/:sezione` → `LessonView`; `POST /api/study/:chapter/:sezione/pretest` `{ questionId, selected }` → `{ correct }`, senza effetti; `POST /api/study/:chapter/:sezione/status` `{ status }`.
+- `fatta` = verifica completata, anche con errori: gli errori tornano con Leitner. Una lezione fatta si può rifare.
+- `NoteText`: markdown con tabelle, codice, wikilink (nota di teoria → lezione nell'app; altre → `obsidian://`), matematica (KaTeX) e diagrammi Mermaid, tutto da dipendenze npm locali, niente CDN; un diagramma o una formula non valida mostra il sorgente, non rompe la pagina. Dentro codice, tabelle, formule e titoli niente viene coperto.
+- UI: `/studia` elenca i 13 capitoli con avanzamento e "Riprendi da dove eri"; Invio e frecce per avanzare. La home offre "Studia" come prima azione.
+
+- [ ] Test: `buildSteps` su tutte le 13 note reali (nessun testo perso, ogni domanda della banca raggiungibile da una tappa); pretest senza effetti su store; ripetizione dell'errore senza doppio tentativo; ogni `study` esiste; vault assente; coperture solo su grassetto nel testo; tastiera.
+- [ ] FAIL → implementa → PASS → prova nel browser di 3 lezioni vere (§6 con formule, §10 con tabelle e Mermaid, §12 con codice) → commit `studia: percorso interattivo sulle note`.
 
 ---
 
