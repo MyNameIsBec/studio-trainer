@@ -1,0 +1,398 @@
+{
+  "chapter": 11,
+  "title": "Programmazione Concorrente",
+  "note": "Sistemi Operativi/Teoria/11 - Programmazione Concorrente.md",
+  "questions": [
+    {
+      "id": "c11-q001",
+      "type": "mcq",
+      "sezione": "11.1",
+      "origine": "autoverifica",
+      "stem": "Quali dei seguenti sono limiti dell'approccio basato sui semafori indicati nella nota? (più di una risposta)",
+      "options": [
+        "La correttezza dipende interamente dal programmatore",
+        "Omettendo una V un thread può restare in attesa per sempre",
+        "Omettendo una P la mutua esclusione non è più garantita",
+        "Un semaforo può proteggere sezioni critiche di due soli thread"
+      ],
+      "correct": [
+        0,
+        1,
+        2
+      ],
+      "spiegazione": "Le P e V sono esplicite e facili da sbagliare; inoltre un thread attende su un solo semaforo alla volta (inizio della nota e 11.1). Il limite dei due thread riguarda Dekker e Peterson, non i semafori."
+    },
+    {
+      "id": "c11-q002",
+      "type": "mcq",
+      "sezione": "11.1",
+      "origine": "autoverifica",
+      "stem": "Perché un monitor garantisce la mutua esclusione?",
+      "options": [
+        "Perché il programmatore deve chiamare P all'ingresso e V all'uscita di ogni metodo",
+        "Perché ogni thread che vi entra riceve una copia privata dei dati da modificare",
+        "Perché ogni thread che vi entra disabilita le interruzioni di tutti i processori",
+        "Perché ai suoi confini è imposto che dentro ci sia un solo thread"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La mutua esclusione è rigidamente forzata ai confini del monitor, che incapsula dati e procedure (11.1). Chiamare P e V a mano è proprio ciò che il monitor evita."
+    },
+    {
+      "id": "c11-q003",
+      "type": "mcq",
+      "sezione": "11.1",
+      "origine": "sezione",
+      "stem": "Che cosa si intende dicendo che il monitor realizza l'information hiding?",
+      "options": [
+        "Le sue procedure vengono nascoste allo scheduler per evitare la preemption",
+        "I thread in attesa non possono sapere quale risorsa il monitor stia gestendo",
+        "I suoi dati sono leggibili da tutti i thread ma modificabili solo da uno alla volta",
+        "I suoi dati si raggiungono solo tramite le sue procedure interne"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Ai thread esterni l'accesso diretto ai dati del monitor è precluso (11.1): si passa dalle sue operazioni, che incapsulano l'uso della risorsa. Non basta che le modifiche avvengano una alla volta: dall'esterno i dati non si possono nemmeno leggere direttamente."
+    },
+    {
+      "id": "c11-q004",
+      "type": "mcq",
+      "sezione": "11.1.1",
+      "origine": "autoverifica",
+      "stem": "Che cosa fa un thread che, dentro un monitor, esegue wait su una variabile condition?",
+      "options": [
+        "Termina e viene ricreato quando la condizione è vera",
+        "Entra nella coda della condizione e rilascia il monitor",
+        "Entra nella coda della condizione, mantenendo però il lock",
+        "Resta nel monitor e controlla la condizione in un ciclo"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "wait mette il thread nella coda associata alla variabile, fuori dal monitor, così un altro può entrare e fare signal (11.1.1). Se tenesse il lock nessuno potrebbe mai segnalare."
+    },
+    {
+      "id": "c11-q005",
+      "type": "mcq",
+      "sezione": "11.1.1",
+      "origine": "autoverifica",
+      "stem": "Un thread esegue signal su una variabile condition sulla cui coda non c'è nessuno; subito dopo un altro thread esegue wait sulla stessa variabile. Che cosa succede al secondo?",
+      "options": [
+        "Prosegue senza attendere, perché il segnale precedente è rimasto memorizzato",
+        "Riceve un errore, perché non si può attendere su una condizione già segnalata",
+        "Si mette in attesa: il primo segnale non ha avuto effetto",
+        "Attende soltanto finché il primo thread non esce, poi riprende da solo"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Se nessuno attende, signal non ha effetto (11.1.1): la condition non conta i segnali. Un semaforo invece ha un valore che la V incrementa e che una P successiva trova."
+    },
+    {
+      "id": "c11-q006",
+      "type": "mcq",
+      "sezione": "11.1.1",
+      "origine": "autoverifica",
+      "stem": "Qual è la differenza tra un monitor signal-and-exit e uno signal-and-continue?",
+      "options": [
+        "Nel primo chi segnala lascia subito il monitor; nel secondo lo tiene finché non esce",
+        "Nel primo il risvegliato lascia subito il monitor; nel secondo vi rimane in attesa",
+        "Nel primo si risvegliano tutti i thread in coda; nel secondo se ne risveglia uno",
+        "Nel primo chi segnala termina l'esecuzione; nel secondo torna nella coda di condizione"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La differenza riguarda il segnalante: esce immediatamente oppure mantiene il lock, e allora il risvegliato deve aspettare che esca (11.1.1). Risvegliare tutti è broadcast/notifyAll."
+    },
+    {
+      "id": "c11-q007",
+      "type": "mcq",
+      "sezione": "11.1.1",
+      "origine": "autoverifica",
+      "stem": "In un monitor signal-and-continue, perché la wait va racchiusa in un while e non in un if?",
+      "options": [
+        "Perché il while impedisce al thread di rilasciare il monitor mentre attende",
+        "Perché al rientro la condizione può essere di nuovo falsa",
+        "Perché il while garantisce che i thread escano dalla coda in ordine di arrivo",
+        "Perché con l'if il segnale resterebbe memorizzato e verrebbe usato due volte"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Tra il risveglio e il rientro altri thread possono intervenire, e sono possibili risvegli spuri (11.1.1). Il while non cambia il rilascio del lock né dà garanzie di ordine."
+    },
+    {
+      "id": "c11-q008",
+      "type": "mcq",
+      "sezione": "11.1.2",
+      "origine": "sezione",
+      "stem": "Nel monitor di allocazione di una risorsa (getResource/returnResource), in quale caso l'uso di if al posto di while è corretto?",
+      "options": [
+        "In un monitor signal-and-continue, dove il segnalante libera subito il monitor",
+        "In qualunque monitor, purché i thread che chiedono la risorsa siano più di due",
+        "In nessun caso, perché con l'if il thread non rilascerebbe il monitor in attesa",
+        "In un monitor signal-and-exit, dove chi è risvegliato la trova libera"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Con signal-and-exit nessuno può intromettersi tra il segnale e la ripresa del risvegliato, che trova inUse falso (11.1.2). Con signal-and-continue il segnalante trattiene il monitor e conviene il while."
+    },
+    {
+      "id": "c11-q009",
+      "type": "mcq",
+      "sezione": "11.1.2",
+      "origine": "sezione",
+      "stem": "Nel monitor di una singola risorsa, quali operazioni compie returnResource?",
+      "options": [
+        "Pone inUse a false e segnala la condizione available",
+        "Attende finché inUse è true e poi la pone a false",
+        "Pone inUse a false e attende sulla condizione available",
+        "Pone inUse a true e segnala la condizione available"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Restituire la risorsa significa segnarla libera e svegliare un eventuale thread in attesa (11.1.2). L'attesa sta in getResource."
+    },
+    {
+      "id": "c11-q010",
+      "type": "mcq",
+      "sezione": "11.1.3",
+      "origine": "autoverifica",
+      "stem": "Nel buffer circolare gestito da monitor, chi segnala la condizione hasSpace?",
+      "options": [
+        "Il produttore, dopo aver inserito un elemento",
+        "Il consumatore, quando trova il buffer vuoto",
+        "Il consumatore, dopo aver prelevato un elemento",
+        "Il produttore, quando trova il buffer pieno"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "getChar libera una cella e segnala hasSpace; putChar segnala hasData (11.1.3). Chi trova il buffer pieno o vuoto esegue wait, non signal."
+    },
+    {
+      "id": "c11-q011",
+      "type": "mcq",
+      "sezione": "11.1.3",
+      "origine": "sezione",
+      "stem": "Buffer circolare con BUFFER_SIZE = 5 e contatore occupiedSlots. writerPosition vale 4 e c'è spazio libero. Dopo un inserimento, quanto vale writerPosition?",
+      "options": [
+        "4, perché l'indice avanza soltanto quando si preleva",
+        "1, perché dopo l'ultima cella si riparte dalla seconda",
+        "0, perché l'indice si avvolge con l'operazione modulo 5",
+        "5, perché l'indice cresce di uno a ogni inserimento"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "writerPosition = (4 + 1) % 5 = 0: è il wrap-around (11.1.3). Il valore 5 sarebbe fuori dall'array."
+    },
+    {
+      "id": "c11-q012",
+      "type": "mcq",
+      "sezione": "11.1.3",
+      "origine": "sezione",
+      "stem": "In un buffer circolare di N celle gestito con i soli indici in e out, senza contatore, quale condizione indica che il buffer è pieno?",
+      "options": [
+        "(out + 1) % N == in",
+        "in == out",
+        "in == N - 1",
+        "(in + 1) % N == out"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Senza contatore si sacrifica una cella: pieno se (in + 1) % N == out, vuoto se in == out (11.1.3)."
+    },
+    {
+      "id": "c11-q013",
+      "type": "mcq",
+      "sezione": "11.1.4",
+      "origine": "autoverifica",
+      "stem": "Nel problema dei lettori e scrittori, quale regola di accesso vale?",
+      "options": [
+        "Lettori e scrittori accedono insieme se gli scrittori modificano dati diversi",
+        "Più lettori possono accedere insieme, mentre uno scrittore ha accesso esclusivo",
+        "Più scrittori possono accedere insieme, mentre un lettore ha accesso esclusivo",
+        "Un solo thread alla volta accede ai dati, sia esso un lettore o uno scrittore"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Le letture non modificano i dati e possono essere concorrenti; chi scrive deve essere solo (11.1.4). Ammettere un solo thread di qualunque tipo sarebbe corretto ma sprecherebbe la concorrenza dei lettori."
+    },
+    {
+      "id": "c11-q014",
+      "type": "mcq",
+      "sezione": "11.1.4",
+      "origine": "esame",
+      "stem": "Politica con priorità ai lettori: i lettori non si bloccano finché c'è almeno un lettore attivo. Quale problema può nascere?",
+      "options": [
+        "Gli scrittori possono subire posticipazione indefinita",
+        "Un lettore e uno scrittore finiscono in attesa circolare",
+        "Due scrittori possono scrivere nello stesso momento",
+        "I lettori possono subire posticipazione indefinita"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con un flusso continuo di lettori ce n'è sempre uno attivo e lo scrittore non entra mai (11.1.4). La mutua esclusione degli scrittori resta garantita."
+    },
+    {
+      "id": "c11-q015",
+      "type": "mcq",
+      "sezione": "11.1.4",
+      "origine": "sezione",
+      "stem": "Nel monitor lettori/scrittori descritto, c'è uno scrittore in attesa e arriva un nuovo lettore. Che cosa succede al lettore?",
+      "options": [
+        "Entra in modo esclusivo, al posto dello scrittore che stava aspettando",
+        "Entra subito e fa attendere lo scrittore fino al lettore successivo",
+        "Entra subito se in quel momento sono già presenti altri lettori attivi",
+        "Attende, così lo scrittore non è rimandato all'infinito"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "I lettori possono leggere solo se nessuno scrive e nessuno scrittore è in attesa (11.1.4). Farlo entrare perché ci sono altri lettori è la priorità ai lettori, che affama gli scrittori."
+    },
+    {
+      "id": "c11-q016",
+      "type": "mcq",
+      "sezione": "11.1.4",
+      "origine": "autoverifica",
+      "stem": "Che cosa si intende per «reazione a catena» nei lettori?",
+      "options": [
+        "Lo scrittore segnala uno per uno tutti i lettori prima di uscire dal monitor",
+        "Ogni lettore entrato segnala il successivo, fino all'ultimo in attesa",
+        "Ogni lettore che termina segnala uno scrittore, che a sua volta segnala un lettore",
+        "I lettori vengono eseguiti uno dopo l'altro, ciascuno attendendo la fine del precedente"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Quando uno scrittore termina e segnala, un lettore entra, segnala il successivo e così via (11.1.4). I lettori poi leggono insieme: non aspettano ciascuno la fine dell'altro."
+    },
+    {
+      "id": "c11-q017",
+      "type": "mcq",
+      "sezione": "11.2",
+      "origine": "autoverifica",
+      "stem": "In un monitor Java, qual è la differenza tra entry set e wait set?",
+      "options": [
+        "Nell'entry set sta chi ha chiamato notify; nel wait set chi ha chiamato notifyAll",
+        "Nell'entry set sta chi ha chiamato wait; nel wait set chi vuole entrare per la prima volta",
+        "Entry set: chi vuole entrare; wait set: chi ha chiamato wait",
+        "Nell'entry set sta il thread dentro il monitor; nel wait set tutti i thread terminati"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "L'entry set raccoglie i thread in attesa di acquisire il monitor, il wait set quelli che dall'interno hanno rilasciato il lock con wait (11.2)."
+    },
+    {
+      "id": "c11-q018",
+      "type": "mcq",
+      "sezione": "11.2",
+      "origine": "autoverifica",
+      "stem": "Qual è la differenza tra notify() e notifyAll()?",
+      "options": [
+        "notify risveglia un thread del wait set scelto dalla JVM; notifyAll li risveglia tutti",
+        "notify cede subito il monitor al risvegliato; notifyAll lo cede alla fine del metodo",
+        "notify risveglia un thread dell'entry set; notifyAll quelli di tutti gli oggetti",
+        "notify risveglia il thread che attende da più tempo; notifyAll li risveglia in ordine"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "notify ne sveglia uno, quale dipende dall'implementazione; notifyAll tutti, poi lo scheduler decide chi acquisisce il monitor (11.2). Non c'è alcuna garanzia sull'ordine di anzianità."
+    },
+    {
+      "id": "c11-q019",
+      "type": "mcq",
+      "sezione": "11.2",
+      "origine": "autoverifica",
+      "stem": "Che cosa comporta il fatto che in Java le variabili condition siano implicite, una sola per oggetto?",
+      "options": [
+        "Un risvegliato può trovare falsa la propria condizione, perciò la ricontrolla",
+        "Il programmatore deve dichiarare le condition e passarle a wait e notify",
+        "Ogni condizione diversa ha una coda separata che notify sa riconoscere",
+        "In un oggetto con due condizioni basta sempre notify per svegliare chi serve"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Tutti i thread attendono nello stesso wait set, quindi un segnale può raggiungere chi aspettava altro: serve il while, e spesso notifyAll (11.2)."
+    },
+    {
+      "id": "c11-q020",
+      "type": "mcq",
+      "sezione": "11.2",
+      "origine": "esame",
+      "stem": "Produttori e consumatori attendono nello stesso wait set di un buffer Java. Perché conviene usare notifyAll() invece di notify()?",
+      "options": [
+        "notify può essere invocato solo dai consumatori, notifyAll da qualunque thread",
+        "notify non rilascia il monitor, mentre notifyAll lo rilascia prima di risvegliare",
+        "notify fa uscire il chiamante dal metodo e gli impedisce di aggiornare il buffer",
+        "notify può svegliare chi non può proseguire e lasciare fermo chi poteva"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Con condizioni diverse sullo stesso wait set, un solo risveglio può toccare al thread sbagliato (11.2). Né notify né notifyAll rilasciano il monitor al momento della chiamata."
+    },
+    {
+      "id": "c11-q021",
+      "type": "mcq",
+      "sezione": "11.2",
+      "origine": "sezione",
+      "stem": "Che cosa è richiesto per poter chiamare wait(), notify() e notifyAll() su un oggetto Java?",
+      "options": [
+        "Che la classe dell'oggetto estenda la classe Thread",
+        "Trovarsi in un blocco o metodo synchronized su quell'oggetto",
+        "Che il chiamante abbia la priorità massima tra i thread",
+        "Che l'oggetto dichiari una variabile di tipo Condition"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Sono metodi di Object e vanno invocati dentro synchronized (11.2), cioè possedendo il monitor. Non serve estendere Thread."
+    },
+    {
+      "id": "c11-q022",
+      "type": "mcq",
+      "sezione": "11.2",
+      "origine": "sezione",
+      "stem": "Una classe Java ha i metodi synchronized a() e b(). T1 sta eseguendo x.a(). Quale chiamata di un altro thread T2 può entrare subito?",
+      "options": [
+        "y.a(), dove y è un'altra istanza della classe",
+        "x.b(), perché è un metodo diverso da a()",
+        "x.a(), perché quel metodo è già in esecuzione",
+        "x.b(), purché T2 abbia priorità maggiore di T1"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il monitor è associato all'oggetto, non al metodo: finché T1 è dentro x, ogni metodo synchronized di x fa attendere nell'entry set; y ha un proprio monitor (11.2). Avere un nome di metodo diverso non basta."
+    },
+    {
+      "id": "c11-q023",
+      "type": "tf",
+      "sezione": "11.1.1",
+      "origine": "sezione",
+      "stem": "Le variabili condition sono normali variabili intere che un thread può leggere per sapere quanti segnali sono stati inviati.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Falso: sono diverse dalle variabili convenzionali, hanno una coda associata e un signal senza thread in attesa non ha effetto (11.1.1)."
+    }
+  ]
+}

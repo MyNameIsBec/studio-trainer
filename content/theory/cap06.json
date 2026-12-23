@@ -1,0 +1,445 @@
+{
+  "chapter": 6,
+  "title": "Organizzazione della Memoria Virtuale",
+  "note": "Sistemi Operativi/Teoria/06 - Organizzazione della Memoria Virtuale.md",
+  "questions": [
+    {
+      "id": "c06-q001",
+      "type": "mcq",
+      "sezione": "6.1",
+      "origine": "autoverifica",
+      "stem": "Perché la memoria virtuale permette di eseguire un programma più grande della RAM?",
+      "options": [
+        "Il compilatore riduce il programma finché ha meno indirizzi della RAM",
+        "Il SO tiene in RAM solo la parte che serve e il resto sul disco",
+        "La MMU comprime il programma finché entra tutto nella RAM disponibile",
+        "La CPU esegue le istruzioni direttamente dal disco, senza usare la RAM"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La memoria virtuale dà l'illusione di uno spazio ampio: parte dei dati sta in RAM e parte su disco (swap), caricando solo ciò che serve (§ 6.1)."
+    },
+    {
+      "id": "c06-q002",
+      "type": "mcq",
+      "sezione": "6.1",
+      "origine": "autoverifica",
+      "stem": "Che cosa indica la \"contiguità artificiale\"?",
+      "options": [
+        "Indirizzi fisici contigui corrispondono sempre a indirizzi virtuali sparsi",
+        "I processi devono occupare un unico blocco di memoria fisica senza buchi",
+        "Il SO compatta periodicamente la RAM per rendere contigui i processi",
+        "Indirizzi virtuali contigui possono non essere contigui nella memoria fisica"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La contiguità artificiale significa che indirizzi contigui nello spazio virtuale non devono esserlo in quello fisico, così il programmatore non si occupa del posizionamento (§ 6.1)."
+    },
+    {
+      "id": "c06-q003",
+      "type": "mcq",
+      "sezione": "6.1",
+      "origine": "autoverifica",
+      "stem": "Quale coppia associa correttamente MMU e DAT?",
+      "options": [
+        "La MMU è il meccanismo di swap; la DAT è il disco su cui si salvano le pagine",
+        "La MMU è il componente hardware; la DAT è la traduzione degli indirizzi a runtime",
+        "La MMU è la tabella delle pagine; la DAT è la memoria associativa che la contiene",
+        "La MMU è il compilatore rilocabile; la DAT è il loader che carica il programma"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La MMU è l'hardware dedicato che trasforma rapidamente gli indirizzi virtuali in reali; la DAT è il meccanismo che li converte a runtime (§ 6.1)."
+    },
+    {
+      "id": "c06-q004",
+      "type": "tf",
+      "sezione": "6.1",
+      "origine": "sezione",
+      "stem": "Lo spazio di indirizzamento virtuale di un processo è in genere molto maggiore dello spazio reale disponibile.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Vero: V è l'intervallo di indirizzi virtuali, R quello degli indirizzi reali, e lo spazio virtuale è molto maggiore di quello reale (§ 6.1)."
+    },
+    {
+      "id": "c06-q005",
+      "type": "mcq",
+      "sezione": "6.2",
+      "origine": "sezione",
+      "stem": "Perché la mappa di traduzione lavora a blocchi invece che tenere traccia di ogni singolo indirizzo virtuale?",
+      "options": [
+        "Una mappa di tutti gli indirizzi non permetterebbe la condivisione",
+        "I blocchi eliminano del tutto ogni tipo di frammentazione",
+        "I blocchi evitano di dover usare il disco come memoria",
+        "Una mappa di tutti gli indirizzi occuperebbe troppa memoria"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Se la mappa contenesse tutti gli indirizzi di V richiederebbe più spazio della RAM disponibile; raggruppando in blocchi le informazioni diventano una piccola frazione (§ 6.2)."
+    },
+    {
+      "id": "c06-q006",
+      "type": "mcq",
+      "sezione": "6.2",
+      "origine": "sezione",
+      "stem": "Che cosa succede se si aumenta la dimensione media dei blocchi?",
+      "options": [
+        "Servono più informazioni di mappatura, ma cala la frammentazione interna",
+        "Servono meno informazioni di mappatura e cala anche la frammentazione interna",
+        "Le informazioni di mappatura restano uguali e cambia solo la velocità del disco",
+        "Servono meno informazioni di mappatura, ma cresce la frammentazione interna"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Blocchi più grandi riducono le informazioni di mappatura ma comportano maggiore frammentazione interna (§ 6.2)."
+    },
+    {
+      "id": "c06-q007",
+      "type": "mcq",
+      "sezione": "6.2",
+      "origine": "sezione",
+      "stem": "Con mapping a blocchi, un indirizzo virtuale è v = (b, d) e la riga del blocco b contiene l'indirizzo reale b'. Qual è l'indirizzo reale?",
+      "options": [
+        "r = a + b",
+        "r = b' + d",
+        "r = b' + b",
+        "r = b + d"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La riga della tabella, all'indirizzo a + b, contiene l'indirizzo reale b' del blocco, a cui si somma lo spiazzamento: r = b' + d (§ 6.2). a + b è l'indirizzo della riga, non del dato."
+    },
+    {
+      "id": "c06-q008",
+      "type": "mcq",
+      "sezione": "6.2",
+      "origine": "sezione",
+      "stem": "Che cosa contiene il registro origine della tabella dei blocchi?",
+      "options": [
+        "Lo spiazzamento dell'ultimo indirizzo tradotto",
+        "Il numero del blocco richiesto più di recente",
+        "L'indirizzo reale della tabella del processo in esecuzione",
+        "L'indirizzo reale del primo blocco del programma"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Al cambio di contesto il sistema determina l'indirizzo reale della tabella dei blocchi del nuovo processo e lo carica in questo registro ad alta velocità (§ 6.2)."
+    },
+    {
+      "id": "c06-q009",
+      "type": "mcq",
+      "sezione": "6.3",
+      "origine": "autoverifica",
+      "stem": "Qual è la differenza tra una pagina e un page frame?",
+      "options": [
+        "La pagina ha dimensione variabile; il frame ha sempre una dimensione fissa",
+        "La pagina è un blocco di memoria fisica; il frame un blocco dello spazio virtuale",
+        "La pagina sta soltanto nel TLB; il frame sta soltanto nella tabella delle pagine",
+        "La pagina è un blocco dello spazio virtuale; il frame un blocco di memoria fisica"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La pagina è il blocco a dimensione fissa della memoria virtuale; quando viene portata in RAM è posta in un blocco di memoria principale detto page frame (§ 6.3)."
+    },
+    {
+      "id": "c06-q010",
+      "type": "mcq",
+      "sezione": "6.3",
+      "origine": "autoverifica",
+      "stem": "Quali delle seguenti informazioni fanno parte di una page table entry? (più di una risposta)",
+      "options": [
+        "Numero del frame e protezione",
+        "Lo spiazzamento d dell'ultimo accesso",
+        "Bit dirty e referenced",
+        "Bit di validità"
+      ],
+      "correct": [
+        0,
+        2,
+        3
+      ],
+      "spiegazione": "La page table mappa p → f e ogni entry contiene anche validità, protezione, dirty e referenced (§ 6.3). Lo spiazzamento fa parte dell'indirizzo virtuale, non della PTE."
+    },
+    {
+      "id": "c06-q011",
+      "type": "mcq",
+      "sezione": "6.3",
+      "origine": "esame",
+      "stem": "Quale tipo di frammentazione resta possibile con la paginazione pura?",
+      "options": [
+        "Interna, in ogni pagina del processo",
+        "Esterna, tra le pagine dello stesso processo",
+        "Esterna, tra frame di dimensioni diverse",
+        "Interna, nell'ultima pagina del processo"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Tutti i frame hanno la stessa dimensione, quindi non c'è frammentazione esterna; resta quella interna solo nell'ultima pagina (§ 6.3)."
+    },
+    {
+      "id": "c06-q012",
+      "type": "mcq",
+      "sezione": "6.3.1",
+      "origine": "autoverifica",
+      "stem": "Con la mappatura diretta, dove si trova la PTE della pagina p, se b è il contenuto del page table origin register?",
+      "options": [
+        "All'indirizzo b + p in memoria principale",
+        "All'indirizzo b + d in memoria principale",
+        "All'indirizzo p + d sul disco di swap",
+        "In un registro della memoria associativa"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La base della tabella b si somma al numero di pagina: b + p è l'indirizzo della PTE, da cui si ottiene il frame p' (§ 6.3.1)."
+    },
+    {
+      "id": "c06-q013",
+      "type": "mcq",
+      "sezione": "6.3.1",
+      "origine": "autoverifica",
+      "stem": "La pagina 3 è caricata nel frame 9. Come si ottiene l'indirizzo reale dell'indirizzo virtuale (3, 40)?",
+      "options": [
+        "Si sostituisce lo spiazzamento 40 con il frame 9",
+        "Si concatena la pagina 3 con lo spiazzamento 40",
+        "Si concatena il frame 9 con lo spiazzamento 40",
+        "Si sommano il frame 9 e il numero di pagina 3"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La PTE fornisce il frame p', che viene concatenato a d: r = (9, 40) (§ 6.3.1). Lo spiazzamento resta invariato nella traduzione."
+    },
+    {
+      "id": "c06-q014",
+      "type": "mcq",
+      "sezione": "6.3.1",
+      "origine": "sezione",
+      "stem": "Perché la mappatura diretta pura rallenta l'esecuzione?",
+      "options": [
+        "La ricerca confronta tutte le righe in sequenza",
+        "La tabella va ricostruita a ogni riferimento",
+        "Ogni accesso richiede due accessi in memoria",
+        "Ogni accesso richiede un accesso al disco"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Serve un accesso per leggere la PTE e uno per il dato (§ 6.3.1). La riga si individua direttamente con b + p, senza scorrere la tabella."
+    },
+    {
+      "id": "c06-q015",
+      "type": "mcq",
+      "sezione": "6.3.2",
+      "origine": "sezione",
+      "stem": "Come viene cercata la pagina p in una memoria associativa?",
+      "options": [
+        "Sommando p al registro origine per trovare direttamente la riga giusta",
+        "Usando lo spiazzamento d come indice all'interno della tabella",
+        "Confrontando tutte le righe contemporaneamente in base al contenuto",
+        "Scorrendo le righe una alla volta a partire da quella più vecchia"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La memoria associativa è indirizzata per contenuto e confronta tutte le righe contemporaneamente (§ 6.3.2). La somma b + p è la mappatura diretta."
+    },
+    {
+      "id": "c06-q016",
+      "type": "mcq",
+      "sezione": "6.3.3",
+      "origine": "autoverifica",
+      "stem": "Che cosa succede in caso di TLB miss?",
+      "options": [
+        "Si genera sempre un page fault e la pagina viene riletta dal disco",
+        "Si esegue la mappatura diretta sulla tabella completa e si aggiorna il TLB",
+        "Si termina il processo perché la pagina richiesta non gli appartiene",
+        "Si concatena lo spiazzamento al numero di pagina e si accede alla RAM"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "In caso di miss si usa b + p sulla tabella completa e si aggiorna il TLB (§ 6.3.3). Un miss non significa che la pagina manchi dalla RAM."
+    },
+    {
+      "id": "c06-q017",
+      "type": "mcq",
+      "sezione": "6.3.3",
+      "origine": "autoverifica",
+      "stem": "Perché un TLB che contiene solo una piccola parte della tabella delle pagine funziona comunque bene?",
+      "options": [
+        "Perché contiene sempre tutte le pagine di ogni processo attivo",
+        "Perché la memoria principale è più veloce della memoria associativa",
+        "Perché la località degli accessi garantisce un alto hit rate",
+        "Perché le pagine non presenti nel TLB non vengono mai richieste"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La località fa sì che gli accessi si concentrino sulle pagine più attive, quindi anche un TLB piccolo ha un alto hit rate (§ 6.3.3)."
+    },
+    {
+      "id": "c06-q018",
+      "type": "mcq",
+      "sezione": "6.3.4",
+      "origine": "autoverifica",
+      "stem": "Che cosa sono le procedure pure?",
+      "options": [
+        "Procedure non modificabili, rientranti, che possono essere condivise",
+        "Procedure che girano solo in modalità kernel e non sono condivisibili",
+        "Procedure senza variabili locali, caricate una sola volta sul disco",
+        "Procedure copiate in ogni processo per poterle modificare liberamente"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Le procedure non modificabili sono dette pure (riutilizzabili, rientranti) e possono essere condivise tra più utenti, riducendo la memoria necessaria (§ 6.3.4)."
+    },
+    {
+      "id": "c06-q019",
+      "type": "mcq",
+      "sezione": "6.3.4",
+      "origine": "sezione",
+      "stem": "Con copy-on-write, che cosa succede alle pagine subito dopo una fork?",
+      "options": [
+        "Restano condivise finché uno dei due processi non scrive",
+        "Restano al figlio, mentre il padre ne riceve di nuove vuote",
+        "Vengono spostate su disco finché il figlio non le richiede",
+        "Vengono copiate tutte immediatamente nel processo figlio"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Dopo fork le pagine restano condivise finché uno dei due processi scrive (§ 6.3.4)."
+    },
+    {
+      "id": "c06-q020",
+      "type": "mcq",
+      "sezione": "6.4",
+      "origine": "autoverifica",
+      "stem": "Quale confronto tra paginazione e segmentazione è corretto?",
+      "options": [
+        "Le pagine sono a dimensione fissa; i segmenti variabili e legati alla logica",
+        "La paginazione ha frammentazione esterna; la segmentazione non ne ha mai",
+        "Entrambe richiedono che il processo occupi un unico blocco contiguo in RAM",
+        "Le pagine seguono la logica del programma; i segmenti sono a dimensione fissa"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La paginazione usa blocchi fissi ed elimina la frammentazione esterna; la segmentazione usa blocchi variabili che riflettono la struttura logica e soffre di frammentazione esterna (§ 6.3 e § 6.4)."
+    },
+    {
+      "id": "c06-q021",
+      "type": "mcq",
+      "sezione": "6.4.1",
+      "origine": "autoverifica",
+      "stem": "Il segmento 2 inizia in memoria principale all'indirizzo 4000. Qual è l'indirizzo reale di v = (2, 120)?",
+      "options": [
+        "2120",
+        "4122",
+        "4120",
+        "4002"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Nella segmentazione lo spiazzamento si somma all'indirizzo iniziale del segmento: r = s' + d = 4000 + 120 = 4120 (§ 6.4.1)."
+    },
+    {
+      "id": "c06-q022",
+      "type": "mcq",
+      "sezione": "6.4.1",
+      "origine": "autoverifica",
+      "stem": "Perché nella segmentazione l'indirizzo reale si calcola come s' + d invece che per concatenazione?",
+      "options": [
+        "Perché i segmenti hanno dimensione variabile",
+        "Perché i segmenti hanno tutti la stessa dimensione",
+        "Perché i segmenti stanno sempre sul disco di swap",
+        "Perché la segmentazione non usa alcuna tabella"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con segmenti di dimensione variabile non si può concatenare d all'indirizzo iniziale come si fa con i frame: occorre sommare (§ 6.4.1)."
+    },
+    {
+      "id": "c06-q023",
+      "type": "mcq",
+      "sezione": "6.5",
+      "origine": "autoverifica",
+      "stem": "Nei sistemi con segmentazione e paginazione, come è fatto l'indirizzo virtuale?",
+      "options": [
+        "Una coppia (p, d): pagina e spiazzamento",
+        "Una tripla (s, p, d): segmento, pagina, spiazzamento",
+        "Una tripla (p, s, f): pagina, segmento, frame",
+        "Una coppia (s, d): segmento e spiazzamento"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L'indirizzo è v = (s, p, d), con s numero di segmento, p numero di pagina nel segmento e d spiazzamento nella pagina (§ 6.5)."
+    },
+    {
+      "id": "c06-q024",
+      "type": "tf",
+      "sezione": "6.5",
+      "origine": "sezione",
+      "stem": "Nella segmentazione con paginazione tutte le pagine di un segmento devono trovarsi in RAM e in frame contigui.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Falso: le pagine di un segmento non sono necessariamente tutte in RAM, e pagine contigue nello spazio virtuale non devono esserlo in memoria fisica (§ 6.5)."
+    },
+    {
+      "id": "c06-q025",
+      "type": "mcq",
+      "sezione": "6.5.1",
+      "origine": "autoverifica",
+      "stem": "Segmentazione con paginazione: in caso di miss nel TLB, in quale ordine si consultano le tabelle?",
+      "options": [
+        "Solo la tabella dei segmenti (b + s), sommando poi d alla base trovata",
+        "Solo la tabella delle pagine globale (b + d), senza guardare il segmento",
+        "Tabella delle pagine (b + p), poi tabella dei segmenti del processo (p' + s)",
+        "Tabella dei segmenti (b + s), poi tabella delle pagine del segmento (s' + p)"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Con b + s si trova s', base della tabella delle pagine del segmento; con p + s' si trova la riga che indica il frame p'; infine r = (p', d) (§ 6.5.1)."
+    },
+    {
+      "id": "c06-q026",
+      "type": "tf",
+      "sezione": "6.5.1",
+      "origine": "sezione",
+      "stem": "Nella segmentazione con paginazione, la ricerca nel TLB avviene sulla coppia (s, p).",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Vero: si esegue una ricerca associativa di (s, p); se ha successo restituisce p', concatenato a d (§ 6.5.1)."
+    }
+  ]
+}

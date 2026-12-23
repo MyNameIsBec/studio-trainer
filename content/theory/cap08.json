@@ -1,0 +1,397 @@
+{
+  "chapter": 8,
+  "title": "Linux",
+  "note": "Sistemi Operativi/Teoria/08 - Linux.md",
+  "questions": [
+    {
+      "id": "c08-q001",
+      "type": "mcq",
+      "sezione": "8.1",
+      "origine": "sezione",
+      "stem": "Quale coppia di affermazioni su UNIX e Linux è corretta?",
+      "options": [
+        "UNIX nasce nel 1991 con Torvalds ed è open source; Linux è del 1969 ed è proprietario",
+        "UNIX nasce nel 1969 ed è un microkernel; il kernel Linux è del 1991 ed è anch'esso un microkernel",
+        "UNIX nasce nel 1969 ai Bell Labs ed è proprietario; il kernel Linux è del 1991 ed è open source",
+        "UNIX nasce nel 1969 ed è open source; Linux nasce nel 1991 ai Bell Labs ed è proprietario"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La nota: UNIX (1969, AT&T e Bell Laboratories) è proprietario e monolitico; il kernel Linux fu scritto da Torvalds nel 1991 ed è open source (8.1, 8.2). Sono errate le versioni che scambiano le date o attribuiscono a Linux il microkernel, che era di Minix."
+    },
+    {
+      "id": "c08-q002",
+      "type": "mcq",
+      "sezione": "8.2",
+      "origine": "autoverifica",
+      "stem": "Che tipo di architettura hanno il kernel Linux e Minix?",
+      "options": [
+        "Linux è a microkernel, Minix è monolitico",
+        "Sono entrambi a kernel monolitico",
+        "Sono entrambi a struttura a microkernel",
+        "Linux è monolitico, Minix è a microkernel"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Linux nasce come risposta a Minix, che aveva struttura a microkernel, ma adotta un kernel monolitico (8.1, 8.2)."
+    },
+    {
+      "id": "c08-q003",
+      "type": "mcq",
+      "sezione": "8.2",
+      "origine": "autoverifica",
+      "stem": "Che cosa si intende per software libero?",
+      "options": [
+        "Software senza alcuna licenza, di cui chiunque può rivendicare la proprietà",
+        "Software che si può usare, copiare, studiare, modificare e ridistribuire",
+        "Software che si può usare gratuitamente ma non modificare né studiare",
+        "Software distribuito soltanto in forma eseguibile e senza alcun costo"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Libero si riferisce alle libertà concesse, e richiede la disponibilità del codice sorgente; non significa necessariamente gratuito (8.2). Il software gratuito ma non modificabile non è libero."
+    },
+    {
+      "id": "c08-q004",
+      "type": "mcq",
+      "sezione": "8.2",
+      "origine": "autoverifica",
+      "stem": "Che cosa impone una licenza copyleft come la GPL?",
+      "options": [
+        "Che l'opera e i suoi derivati restino liberi, senza restrizioni aggiuntive",
+        "Che il software non possa mai essere venduto da chi lo ridistribuisce",
+        "Che le modifiche siano approvate dall'autore originale prima dell'uso",
+        "Che i derivati possano essere richiusi da chi li ridistribuisce a terzi"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il copyleft impedisce ai redistributori di aggiungere restrizioni (8.2). Non vieta di far pagare: libero non vuol dire gratuito."
+    },
+    {
+      "id": "c08-q005",
+      "type": "mcq",
+      "sezione": "8.2",
+      "origine": "sezione",
+      "stem": "Debian, Fedora e Arch sono distribuzioni GNU/Linux. Che cosa mette insieme una distribuzione?",
+      "options": [
+        "Kernel Minix, strumenti GNU, compilatore e un insieme di macchine virtuali",
+        "Kernel UNIX di AT&T, strumenti GNU, shell bash e ambiente desktop",
+        "Kernel Linux, strumenti GNU, gestore di pacchetti e ambiente desktop",
+        "Il solo kernel Linux, compilato per l'architettura di ciascun computer"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Una distribuzione è l'insieme di kernel Linux, strumenti GNU, gestore di pacchetti e ambiente desktop (8.2). Il kernel da solo non basta, e quello di UNIX è software proprietario."
+    },
+    {
+      "id": "c08-q006",
+      "type": "mcq",
+      "sezione": "8.3",
+      "origine": "autoverifica",
+      "stem": "In un'installazione virtualizzata, qual è la differenza tra host OS e guest OS?",
+      "options": [
+        "Il guest gira sulla macchina reale; l'host gira nell'ambiente virtuale da esso ospitato",
+        "L'host gira sulla macchina reale; il guest gira nell'ambiente virtuale da esso ospitato",
+        "L'host accede all'hardware solo tramite il guest, che ne controlla le periferiche",
+        "L'host è il sistema installato da chiavetta; il guest quello installato su partizione"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L'host OS viene eseguito sul computer reale e ospita altri sistemi; il guest OS gira in un ambiente virtuale credendo di essere su hardware reale (8.3). Chiavetta e partizione riguardano l'installazione nativa."
+    },
+    {
+      "id": "c08-q007",
+      "type": "mcq",
+      "sezione": "8.3",
+      "origine": "autoverifica",
+      "stem": "Come definisce la nota una Virtual Machine (VM)?",
+      "options": [
+        "Un interprete di comandi che traduce le richieste dirette al kernel",
+        "Una partizione del disco su cui si installa Linux in modo nativo",
+        "Un insieme di file che costituiscono un sistema operativo guest",
+        "Un processore fisico aggiuntivo riservato al sistema operativo host"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La VM è l'insieme di file che costituiscono il guest (8.3). L'interprete di comandi è la shell; la partizione serve all'installazione nativa."
+    },
+    {
+      "id": "c08-q008",
+      "type": "mcq",
+      "sezione": "8.3",
+      "origine": "sezione",
+      "stem": "Nel prompt della shell, che cosa indica il simbolo `#` in fondo, al posto di `$`?",
+      "options": [
+        "Che si sta lavorando come amministratore (root)",
+        "Che la directory corrente è la home dell'utente",
+        "Che il comando precedente è terminato con errore",
+        "Che si sta lavorando come utente normale"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "$ indica un utente normale, # l'amministratore; la home è indicata da ~ (8.3)."
+    },
+    {
+      "id": "c08-q009",
+      "type": "mcq",
+      "sezione": "8.4",
+      "origine": "autoverifica",
+      "stem": "In una riga di `ls -l`, che cosa indica il numero che compare subito dopo i permessi?",
+      "options": [
+        "La dimensione del file espressa in blocchi del disco",
+        "Il numero di processi che in quel momento lo tengono aperto",
+        "Il codice numerico dell'utente proprietario del file",
+        "Il numero di collegamenti fisici al file o alla directory"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Le colonne sono: tipo e permessi, link, proprietario, gruppo, dimensione in byte, data di modifica, nome (8.4). La dimensione in byte è una colonna successiva, dopo proprietario e gruppo."
+    },
+    {
+      "id": "c08-q010",
+      "type": "mcq",
+      "sezione": "8.4",
+      "origine": "autoverifica",
+      "stem": "Quale carattere, in prima posizione nell'output di `ls -l`, identifica un collegamento simbolico?",
+      "options": [
+        "`l`",
+        "`p`",
+        "`c`",
+        "`s`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "l indica il link simbolico; s un socket, p una named pipe, c un dispositivo a caratteri (8.4)."
+    },
+    {
+      "id": "c08-q011",
+      "type": "mcq",
+      "sezione": "8.4",
+      "origine": "sezione",
+      "stem": "Che cosa aggiunge `ls -a` rispetto a `ls`?",
+      "options": [
+        "Il contenuto di tutte le sottodirectory, visitate ricorsivamente",
+        "I file nascosti, il cui nome inizia con il punto, oltre a `.` e `..`",
+        "I permessi, il proprietario e la dimensione di ciascun file elencato",
+        "Le dimensioni in formato leggibile, con i suffissi K, M oppure G"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "-a include i file nascosti (8.4). Il formato lungo è -l e le dimensioni leggibili -h."
+    },
+    {
+      "id": "c08-q012",
+      "type": "mcq",
+      "sezione": "8.5",
+      "origine": "autoverifica",
+      "stem": "Un file ha permessi `-rw-r--r--`. Chi può modificarne il contenuto, in base ai permessi?",
+      "options": [
+        "Il proprietario e il gruppo",
+        "Il gruppo e gli altri utenti",
+        "Tutti gli utenti del sistema",
+        "Soltanto il proprietario"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Le terne sono proprietario rw-, gruppo r--, altri r--: la w è solo nella prima (8.4, 8.5). Tutti possono però leggerlo."
+    },
+    {
+      "id": "c08-q013",
+      "type": "mcq",
+      "sezione": "8.5",
+      "origine": "sezione",
+      "stem": "Che cosa può fare sulla directory con permessi `drwx------` un utente diverso dal proprietario e non amministratore?",
+      "options": [
+        "Può leggerne i file ma non modificarli",
+        "Può entrarvi ma non crearvi nuovi file",
+        "Niente: non può leggerla, scriverla né percorrerla",
+        "Può elencarne i file ma non entrarvi"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Gruppo e altri non hanno alcun permesso: la directory è inaccessibile (8.5). Per le directory x significa percorribile. Elencare senza entrare richiederebbe il permesso r per il gruppo o per gli altri, che qui manca."
+    },
+    {
+      "id": "c08-q014",
+      "type": "mcq",
+      "sezione": "8.5.1",
+      "origine": "autoverifica",
+      "stem": "Che permessi assegna `chmod 734 file`?",
+      "options": [
+        "rwx al proprietario, -wx al gruppo, --x agli altri",
+        "rwx al proprietario, -wx al gruppo, r-- agli altri",
+        "rwx al proprietario, r-x al gruppo, r-- agli altri",
+        "rw- al proprietario, -wx al gruppo, r-- agli altri"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "r = 4, w = 2, x = 1: 7 = rwx, 3 = wx, 4 = r (8.5.1). Il 5, non il 3, corrisponderebbe a r-x."
+    },
+    {
+      "id": "c08-q015",
+      "type": "mcq",
+      "sezione": "8.5.1",
+      "origine": "autoverifica",
+      "stem": "Un file ha permessi `rw-r--r--`. Che permessi ha dopo `chmod o+x file`?",
+      "options": [
+        "`rw-r--r-x`",
+        "`rw-r-xr--`",
+        "`------r-x`",
+        "`rwxr--r--`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "o è la classe degli altri e + aggiunge senza togliere nulla (8.5.1): agli altri si somma la x alla lettura che avevano. Il proprietario è u, non o."
+    },
+    {
+      "id": "c08-q016",
+      "type": "mcq",
+      "sezione": "8.5.1",
+      "origine": "autoverifica",
+      "stem": "Un file ha permessi `rwxrw-r--`. Che permessi ha dopo `chmod g=r file`?",
+      "options": [
+        "`rwxr-----`",
+        "`r--rw-r--`",
+        "`rwxrw-r--`",
+        "`rwxr--r--`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "= imposta esattamente i permessi indicati per la classe g, togliendo la w; le altre classi restano invariate (8.5.1)."
+    },
+    {
+      "id": "c08-q017",
+      "type": "mcq",
+      "sezione": "8.5.1",
+      "origine": "autoverifica",
+      "stem": "Quali delle seguenti affermazioni sugli operatori di `chmod` simbolico sono corrette? (più di una risposta)",
+      "options": [
+        "`+` aggiunge i permessi senza rimuovere quelli già concessi",
+        "`+` sostituisce i permessi precedenti con quelli indicati",
+        "`=` imposta esattamente i permessi indicati per le classi",
+        "`-` imposta i permessi indicati e concede tutti quelli restanti"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "spiegazione": "+ aggiunge, - rimuove i soli permessi specificati, = sostituisce (8.5.1)."
+    },
+    {
+      "id": "c08-q018",
+      "type": "mcq",
+      "sezione": "8.5.2",
+      "origine": "autoverifica",
+      "stem": "Come si cambia soltanto il gruppo di `demo.txt`, portandolo a `ftp`?",
+      "options": [
+        "`chown ftp: demo.txt`",
+        "`chown :ftp demo.txt`",
+        "`chmod g=ftp demo.txt`",
+        "`chown ftp demo.txt`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La sintassi è chown utente:gruppo file; lasciando vuoto l'utente, :ftp, cambia solo il gruppo (8.5.2). chown ftp cambierebbe il proprietario."
+    },
+    {
+      "id": "c08-q019",
+      "type": "mcq",
+      "sezione": "8.5.2",
+      "origine": "sezione",
+      "stem": "`demo.txt` appartiene a `root:root`. Che cosa mostra `ls -l` dopo il comando `chown marco demo.txt` eseguito da root?",
+      "options": [
+        "Proprietario marco, gruppo marco",
+        "Proprietario root, gruppo marco",
+        "Proprietario marco, gruppo root",
+        "Proprietario e gruppo root invariati"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Con il solo nome utente si cambia il proprietario e il gruppo resta quello di prima (8.5.2). Per entrambi si usa chown marco:marco."
+    },
+    {
+      "id": "c08-q020",
+      "type": "mcq",
+      "sezione": "8.6",
+      "origine": "autoverifica",
+      "stem": "Nella directory ci sono `file1.jpg`, `file2.jpg`, `file10.jpg`, `file11.jpg` e `file12.jpg`. Che cosa elimina `rm file1?.jpg` ?",
+      "options": [
+        "`file1.jpg`, `file10.jpg`, `file11.jpg`, `file12.jpg`",
+        "`file1.jpg` soltanto, perché `?` è opzionale",
+        "`file11.jpg` e `file12.jpg`, ma non `file10.jpg`",
+        "`file10.jpg`, `file11.jpg` e `file12.jpg`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "? vale esattamente un carattere: serve qualcosa tra file1 e .jpg, quindi file1.jpg è escluso (8.6). La coppia 11 e 12 si otterrebbe con file1[12].jpg."
+    },
+    {
+      "id": "c08-q021",
+      "type": "mcq",
+      "sezione": "8.6",
+      "origine": "autoverifica",
+      "stem": "Nella directory ci sono `file1.txt`, `file1.jpg`, `file2.jpg` e `file10.jpg`. Che cosa elimina `rm file1*.*` ?",
+      "options": [
+        "Solo `file10.jpg`",
+        "`file1.txt`, `file1.jpg` e `file10.jpg`",
+        "Tutti e quattro i file",
+        "`file1.txt` e `file1.jpg`, ma non `file10.jpg`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "`*` vale zero o più caratteri, quindi tra `file1` e il punto può non esserci nulla oppure esserci lo 0, seguito dal punto e da un'estensione (8.6). `file2.jpg` non inizia con `file1`."
+    },
+    {
+      "id": "c08-q022",
+      "type": "mcq",
+      "sezione": "8.6",
+      "origine": "sezione",
+      "stem": "Chi espande il metacarattere `*` nel comando `rm *.log`?",
+      "options": [
+        "Il kernel, al momento di cancellare ciascun file",
+        "Il file system, quando riceve il nome con l'asterisco",
+        "La shell, prima di passare gli argomenti al comando",
+        "Il comando `rm`, mentre legge la directory corrente"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La shell è un interprete di metacaratteri e li espande prima di passare l'input ai comandi (8.6): rm riceve già l'elenco dei nomi."
+    },
+    {
+      "id": "c08-q023",
+      "type": "tf",
+      "sezione": "8.5.1",
+      "origine": "sezione",
+      "stem": "Il comando `chmod -R 777 cartella` applica tutti i permessi a tutti in modo ricorsivo sull'intera directory.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Vero: -R agisce ricorsivamente e 777 concede rwx a proprietario, gruppo e altri (8.5.1)."
+    }
+  ]
+}
