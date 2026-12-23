@@ -11,6 +11,9 @@ import { KIND_PATH } from '../pages/ExerciseList.tsx';
 const CODE_LABEL: Record<CodeKind, string> = { script: 'Script', program: 'C / Thread', monitor: 'Monitor' };
 const AREA_LABEL: Record<StudyArea, string> = { script: 'Script', c: 'C / Thread', monitor: 'Monitor', theory: 'Teoria' };
 
+const rome = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' });
+const romeDay = (d: Date): string => rome.format(d);
+
 const questions = (n: number): string => `${n} ${n === 1 ? 'domanda' : 'domande'}`;
 
 function linkOf(item: PlanItem): { href: string; label: string } {
@@ -34,35 +37,88 @@ function linkOf(item: PlanItem): { href: string; label: string } {
   }
 }
 
+type Lesson = Extract<PlanItem, { type: 'lesson' }>;
+interface Row { item: PlanItem; lessons: Lesson[] }
+
+/** Le lezioni che preparano un esercizio dell'elenco stanno sotto di lui: il primo giorno non sono diciassette cose. */
+function rowsOf(items: PlanItem[]): Row[] {
+  const codes = new Set(items.flatMap((i) => (i.type === 'code' ? [`${i.kind}/${i.exerciseId}`] : [])));
+  const under = (i: PlanItem): string | null => {
+    if (i.type !== 'lesson' || !i.prepares) return null;
+    const key = `${i.prepares.kind}/${i.prepares.exerciseId}`;
+    return codes.has(key) ? key : null;
+  };
+  return items.filter((i) => under(i) === null).map((item) => ({
+    item,
+    lessons: item.type === 'code' ? items.filter((i): i is Lesson => under(i) === `${item.kind}/${item.exerciseId}`) : [],
+  }));
+}
+
+function Entry({ item }: { item: PlanItem }) {
+  const { href, label } = linkOf(item);
+  return (
+    <>
+      <a href={href}>{label}</a>
+      <span class="minutes">{item.done ? 'Fatto' : `${item.minutes} min`}</span>
+    </>
+  );
+}
+
+function Before({ lessons }: { lessons: Lesson[] }) {
+  const done = lessons.filter((l) => l.done).length;
+  const minutes = lessons.reduce((n, l) => n + l.minutes, 0);
+  return (
+    <details class="plan-lessons">
+      <summary>{`Prima ${lessons.length === 1 ? '1 lezione breve' : `${lessons.length} lezioni brevi`}: ${minutes} min${done ? ` (${done} ${done === 1 ? 'fatta' : 'fatte'})` : ''}`}</summary>
+      <ol>
+        {lessons.map((l) => <li key={`${l.chapter}/${l.sezione}`} class={l.done ? 'done' : ''}><Entry item={l} /></li>)}
+      </ol>
+    </details>
+  );
+}
+
 function Items({ items }: { items: PlanItem[] }) {
   return (
     <ol class="plan-items">
-      {items.map((item) => {
-        const { href, label } = linkOf(item);
-        return (
-          <li key={href}>
-            <a href={href}>{label}</a>
-            <span class="minutes">{item.minutes} min</span>
-            <small class="why">{item.reason}</small>
-          </li>
-        );
-      })}
+      {rowsOf(items).map(({ item, lessons }, n) => (
+        <li key={`${n} ${linkOf(item).href}`} class={item.done ? 'done' : ''}>
+          <Entry item={item} />
+          {!item.done && <small class="why">{item.reason}</small>}
+          {lessons.length > 0 && <Before lessons={lessons} />}
+        </li>
+      ))}
     </ol>
   );
 }
 
+function Reread({ links }: { links: StudyPlan['reread'] }) {
+  return (
+    <>
+      <p>Se hai tempo, rileggi gli argomenti d’esame:</p>
+      <ul class="plan-reread">{links.map((r) => <li key={r.link}><a href={r.link}>{r.label}</a></li>)}</ul>
+    </>
+  );
+}
+
 function Today({ plan }: { plan: StudyPlan }) {
-  const { items, doneMinutes, settings } = plan;
-  const total = items.reduce((n, i) => n + i.minutes, 0);
-  if (items.length === 0) {
-    return <p class="plan-done">{doneMinutes > 0 ? `Per oggi hai finito: circa ${doneMinutes} minuti fatti.` : 'Oggi non c’è niente in scadenza.'}</p>;
+  const { items, doneMinutes, settings, reread } = plan;
+  const todo = items.filter((i) => !i.done);
+  const total = todo.reduce((n, i) => n + i.minutes, 0);
+  if (todo.length === 0) {
+    return (
+      <>
+        <p class="plan-done">{doneMinutes > 0 ? `Per oggi hai finito: circa ${doneMinutes} minuti fatti.` : 'Oggi non c’è niente in scadenza.'}</p>
+        {reread.length > 0 && <Reread links={reread} />}
+        {items.length > 0 && <Items items={items} />}
+      </>
+    );
   }
   return (
     <>
       <p class="hint">
         Da fare: circa {total} minuti{doneMinutes > 0 && `, dopo i ${doneMinutes} già fatti`} (ne hai previsti {settings.minutesPerDay} al giorno).
       </p>
-      <p><a class="primary" href={linkOf(items[0]!).href}>Comincia dalla prima voce</a></p>
+      <p><a class="primary" href={linkOf(todo[0]!).href}>{todo.length < items.length ? 'Continua da dove sei' : 'Comincia dalla prima voce'}</a></p>
       <Items items={items} />
     </>
   );
@@ -139,6 +195,22 @@ export function TodayPlan() {
     return () => { cancelled = true; };
   }, [version]);
 
+  // Una pagina lasciata aperta oltre la mezzanotte di Roma mostrerebbe l'elenco di ieri.
+  const day = plan?.day;
+  useEffect(() => {
+    if (!day) return;
+    let asked = romeDay(new Date());
+    const check = () => {
+      const now = romeDay(new Date());
+      if (now === asked) return;
+      asked = now;
+      setVersion((v) => v + 1);
+    };
+    const timer = setInterval(check, 60_000);
+    document.addEventListener('visibilitychange', check);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', check); };
+  }, [day]);
+
   // Senza il piano la home resta quella di prima.
   if (failed) return <TodayBrief />;
   if (!plan) return null;
@@ -165,6 +237,7 @@ export function TodayPlan() {
       {past
         ? <p class="error" role="alert">La data dell’esame è passata: aggiorna la data.</p>
         : <p class="countdown">{countdown(plan.daysLeft)}</p>}
+      {plan.notices.map((n) => <p key={n} class="hint plan-notice">{n}</p>)}
       {!past && plan.daysLeft <= 1 && <p>Solo ripasso: oggi niente di nuovo.</p>}
       <Today plan={plan} />
       <Readiness rows={plan.readiness} />

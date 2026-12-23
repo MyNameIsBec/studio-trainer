@@ -110,3 +110,54 @@ test('errore del salvataggio mostrato; se il piano non arriva resta il riepilogo
   render(<TodayPlan />);
   expect(await screen.findByText('Cosa ripassare oggi')).toBeTruthy();
 });
+
+test('voci fatte segnate come fatte: restano in elenco, e «Comincia» porta alla prima da fare', async () => {
+  serve(plan({ items: [{ ...ITEMS[0]!, done: true }, ITEMS[4]!], doneMinutes: 12 }));
+  const { container } = render(<TodayPlan />);
+  await screen.findByText('Mancano 29 giorni all’esame');
+  expect(container.querySelectorAll('.plan-items > li.done')).toHaveLength(1);
+  expect(container.querySelector('li.done')!.textContent).toContain('Fatto');
+  expect(screen.getByRole('link', { name: /Comincia|Continua/ }).getAttribute('href')).toBe('/c/f06');
+  expect(container.textContent).toContain('circa 25 minuti');
+});
+
+test('tutto fatto: lo dice, con l’elenco sotto', async () => {
+  serve(plan({ items: [{ ...ITEMS[0]!, done: true }], doneMinutes: 40 }));
+  const { container } = render(<TodayPlan />);
+  expect(await screen.findByText(/Per oggi hai finito: circa 40 minuti/)).toBeTruthy();
+  expect(container.querySelectorAll('.plan-items > li')).toHaveLength(1);
+  expect(screen.queryByRole('link', { name: /Comincia|Continua/ })).toBeNull();
+});
+
+test('le lezioni brevi che preparano un esercizio stanno sotto di lui, in una riga che si apre', async () => {
+  const prepares = { kind: 'program' as const, exerciseId: 'f06', title: 'Pipe' };
+  const lesson = (sezione: string, minutes: number, done = false): PlanItem => ({ type: 'lesson', chapter: 3, sezione, title: `S${sezione}`, minutes, reason: 'serve per «Pipe»', prepares, ...(done && { done }) });
+  serve(plan({ items: [lesson('3.1', 2, true), lesson('3.2', 3), lesson('3.3', 4), ITEMS[4]!] }));
+  const { container } = render(<TodayPlan />);
+  await screen.findByText('Mancano 29 giorni all’esame');
+  expect(container.querySelectorAll('.plan-items > li')).toHaveLength(1);
+  expect(container.querySelector('summary')!.textContent).toBe('Prima 3 lezioni brevi: 9 min (1 fatta)');
+  expect(container.querySelectorAll('.plan-lessons li')).toHaveLength(3);
+  expect(screen.getByRole('link', { name: /Comincia|Continua/ }).getAttribute('href')).toBe('/studia/3/3.2');
+});
+
+test('avvisi sotto il conto alla rovescia, e argomenti da rileggere quando non c’è niente', async () => {
+  serve(plan({ items: [], daysLeft: 1, notices: ['La simulazione non viene proposta.'], reread: [{ label: 'Deadlock', link: '/studia/10/10.1?passo=leggi' }] }));
+  const { container } = render(<TodayPlan />);
+  expect(await screen.findByText('La simulazione non viene proposta.')).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Deadlock' }).getAttribute('href')).toBe('/studia/10/10.1?passo=leggi');
+  expect(container.textContent).toContain('rileggi gli argomenti d’esame');
+});
+
+test('passata la mezzanotte il piano si ricarica', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  vi.setSystemTime(new Date('2026-12-23T22:59:00Z'));
+  const calls = serve(plan());
+  render(<TodayPlan />);
+  await screen.findByText('Mancano 29 giorni all’esame');
+  await vi.advanceTimersByTimeAsync(30_000);
+  expect(calls.filter((c) => c.url === '/api/plan')).toHaveLength(1);
+  await vi.advanceTimersByTimeAsync(90_000);
+  expect(calls.filter((c) => c.url === '/api/plan').length).toBeGreaterThan(1);
+  vi.useRealTimers();
+});
