@@ -312,13 +312,22 @@ test('steps seconda chance e clock: ogni bit azzerato, in ordine', () => {
 test.each(['SECOND_CHANCE', 'CLOCK'] as const)('steps %s: perché le altre pagine restano', algo => {
   const t = stepTexts({ algo, frames: 3, refs: R('A B C D B E') });
   // giro completo: tutte avevano R = 1
-  expect(t[3]).toContain('Tutte avevano R = 1: dopo un giro completo si torna alla prima esaminata, A, come in FIFO.');
+  expect(t[3]).toContain('Tutte avevano R = 1: dopo un giro completo si torna alla prima esaminata, A, che ora ha R = 0.');
   expect(t[3]).toContain('B e C restano perché il loro turno viene dopo.');
   expect(t[3]).not.toContain('seconda possibilità e restano');
   // scansione parziale: B risparmiata, D mai esaminata
   expect(t[5]).toContain('B resta perché aveva R = 1 e ha avuto la seconda possibilità.');
   expect(t[5]).toContain('D resta perché la scansione si ferma prima di arrivarci.');
   expect(t[5]).not.toContain('giro completo');
+});
+
+test.each(['SECOND_CHANCE', 'CLOCK'] as const)('steps %s: dopo un giro completo non esce per forza la più vecchia', algo => {
+  // all'ultimo fault tutte hanno R = 1 ed esce D, anche se B è stata caricata prima
+  const s = solvePaging({ algo, frames: 3, refs: R('A B C D B E D B F') });
+  expect(s.rows.at(-1)!.evicted).toBe('D');
+  const last = s.steps.at(-2)!.text;
+  expect(last).toContain('si torna alla prima esaminata, D, che ora ha R = 0.');
+  expect(last).not.toContain('come in FIFO');
 });
 
 test('steps NUR: classi, reset e scrittura su disco', () => {

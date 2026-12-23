@@ -114,7 +114,7 @@ export function solvePaging(i: PagingInstance): PagingSolution & { steps: Step[]
     const unseen = (slots as Page[]).filter(p => p !== victim && !spared.includes(p)).map(p => p.id);
     const one = (xs: string[]) => xs.length === 1;
     if (fullLap) {
-      out.push(`Tutte avevano R = 1: dopo un giro completo si torna alla prima esaminata, ${victim.id}, come in FIFO.`);
+      out.push(`Tutte avevano R = 1: dopo un giro completo si torna alla prima esaminata, ${victim.id}, che ora ha R = 0.`);
       if (saved.length) out.push(`${listIt(saved)} ${one(saved) ? 'resta perché il suo' : 'restano perché il loro'} turno viene dopo.`);
     } else {
       if (saved.length) out.push(`${listIt(saved)} ${one(saved)
