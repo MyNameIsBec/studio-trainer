@@ -9,13 +9,13 @@ public class Autonoleggio {
     /** Ritorna 'A' o 'B' quando il cliente ha sia lo sportello sia il veicolo. */
     public synchronized char noleggia(int id, boolean premium, int passeggeri) throws InterruptedException {
         Traccia.evento("RICHIESTA", id, premium ? 1 : 0, passeggeri); // non rimuovere: serve alla correzione
-        char categoria = 'B'; // TODO: attendi, poi prendi insieme sportello e veicolo
+        char categoria = 'B'; // TODO: attendi il tuo turno, poi scegli la categoria
         Traccia.evento("NOLEGGIO", id, categoria == 'A' ? 0 : 1); // non rimuovere: serve alla correzione
         return categoria;
     }
 
     public synchronized void lasciaSportello(int id) {
-        // TODO
+        // TODO: lo sportello torna libero
         Traccia.evento("LASCIA", id); // non rimuovere: serve alla correzione
     }
 

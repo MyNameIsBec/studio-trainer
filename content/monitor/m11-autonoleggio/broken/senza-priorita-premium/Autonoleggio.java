@@ -35,7 +35,7 @@ public class Autonoleggio {
         Richiesta standard = null;
         for (Richiesta r : attesa) {
             if (veicoloPer(r) == '-') continue; // chi aspetta un veicolo che non c'è non blocca gli altri
-            if (r.sorpassi >= K) return r; // errore: nessuna precedenza ai premium
+            if (r.sorpassi >= K) return r; // errore: i premium non hanno la precedenza
             if (standard == null) standard = r;
         }
         return standard;

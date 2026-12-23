@@ -27,7 +27,7 @@ public class Autonoleggio {
     private char veicoloPer(Richiesta r) {
         if (r.passeggeri > 4) return liberiA > 0 ? 'A' : '-';
         if (liberiB > 0) return 'B';
-        return '-'; // errore: ai premium non viene offerta la classe superiore
+        return '-'; // errore: ai premium non offre la classe superiore
     }
 
     /** Chi può noleggiare adesso: il primo premium (o standard con K sorpassi) che ha un veicolo, altrimenti il primo standard. */

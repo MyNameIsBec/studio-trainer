@@ -26,11 +26,13 @@ Ogni `id` è un intero diverso, usato per un solo noleggio e per la sua riconseg
 
 - Sportelli in uso (da `NOLEGGIO` a `LASCIA`) mai più di `sportelli`; veicoli fuori mai più di `mA` e `mB`.
 - Gruppi da 5 o 6: solo A. Standard fino a 4: solo B. Premium fino a 4: B se disponibile, altrimenti A.
-- FIFO tra gli standard che attendono la stessa categoria. Tra i premium l'ordine non viene verificato.
-- Un premium in attesa passa prima di uno standard che vuole lo stesso veicolo.
+- FIFO tra gli standard che attendono la stessa categoria.
+- Un premium in attesa passa prima di uno standard che vuole lo stesso veicolo, A o B.
 - Chi attende un veicolo non tiene lo sportello e non blocca chi può noleggiare un veicolo dell'altra categoria.
+- Quando si libera uno sportello o torna un veicolo, chi può procedere riparte senza aspettare altri eventi. Se tornano due veicoli, noleggiano in due.
+- Non verificato: l'ordine tra i premium.
 
-La traccia d'esame chiede anche di **evitare la posticipazione indefinita**. Puoi quindi derogare alle precedenze dopo 3 o più sorpassi consecutivi (quota) o per chi attende da troppo (aging), ma mai all'ordine di arrivo dentro la stessa lista standard.
+La traccia d'esame chiede anche di **evitare la posticipazione indefinita**. Puoi quindi derogare alle precedenze contando i **sorpassi** (una quota o un aging, da 3 sorpassi in su), oppure con un aging **a tempo** con soglia tra 2 e 3 secondi: sotto i 2 secondi una pausa normale sembra già un'attesa troppo lunga e la correzione può bocciarti. Non cambiare mai l'ordine di arrivo dentro la stessa lista standard. Una soluzione che non la evita passa lo stesso, ma con un avviso.
 
 ## Eventi
 
@@ -46,7 +48,7 @@ Le chiamate a `Traccia.evento` sono già nello scheletro, dentro i metodi `synch
 ## Come viene corretto
 
 1. **Stress:** 24 clienti per volta, 3 noleggi ciascuno, 2 sportelli, 3 veicoli A e 4 B, pause casuali, per 5 volte.
-2. **Scenari:** uno standard e un premium in attesa dello stesso veicolo; un premium quando torna solo un veicolo A; un cliente in attesa di un B mentre ne arriva uno per un A; sportello occupato con veicoli liberi.
+2. **Scenari:** uno standard e un premium in attesa dello stesso veicolo; un premium quando torna solo un veicolo A; un cliente in attesa di un B mentre ne arriva uno per un A; sportello occupato con veicoli liberi; gruppi da 5 o 6 con soli veicoli B; tre standard in fila; due veicoli tornati insieme; premium che arrivano senza sosta davanti a uno standard.
 
 Se i thread restano fermi per 2 secondi l'esito è **deadlock**, e vedi in quali metodi sono bloccati.
 
