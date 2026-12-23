@@ -738,14 +738,14 @@
       "stem": "Le chiuse, con FIFO per ogni canale: le barche del canale 0 arrivano di continuo ed escono verso il canale 0, così la chiusa non si svuota mai e resta al loro livello. Una barca del canale 1 è in attesa. Quale modifica le garantisce di passare, rispettando la regola che con barche dentro il livello non cambia per far entrare qualcuno?",
       "options": [
         "Niente: la coda FIFO di ciascun canale impedisce già che una barca di un altro canale aspetti per sempre",
-        "Permettere alla barca del canale 1 di cambiare il livello anche con altre barche dentro",
+        "Una quota: dopo K ingressi di fila dal canale 0 la barca del canale 1 entra con le altre ancora dentro",
         "Sostituire `notifyAll()` con `notify()`, così viene svegliata la barca in attesa da più tempo",
-        "Una quota: dopo K ingressi di fila da un canale si fa svuotare la chiusa e si cambia livello"
+        "Una quota: dopo K ingressi di fila da un canale si svuota la chiusa e il turno passa all'altro"
       ],
       "correct": [
         3
       ],
-      "spiegazione": "La FIFO per canale evita i sorpassi solo dentro lo stesso canale. Con la quota si smette di ammettere il canale 0, la chiusa si svuota e la barca che attende da più tempo può cambiare il livello. `notify()` non sceglie chi svegliare in base all'anzianità, e cambiare livello con barche dentro viola la regola della chiusa."
+      "spiegazione": "La FIFO per canale evita i sorpassi solo dentro lo stesso canale. Con la quota giusta si smette di ammettere il canale 0, la chiusa si svuota e il turno passa al canale 1, che può cambiare il livello. Far entrare la barca con altre ancora dentro viola la regola del livello, e `notify()` non sceglie chi svegliare in base all'anzianità."
     },
     {
       "id": "c10-q042",
@@ -840,7 +840,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "La condizione diventa vera, ma nessuno lo avvisa: la notifica persa è un deadlock logico. Uscire da un metodo `synchronized` rilascia il lock ma non sveglia il wait set, `entraInCoda` non notifica e `wait()` senza timeout non si risveglia per controllare da sé."
+      "spiegazione": "La condizione diventa vera, ma nessuno lo avvisa: la notifica mancante è un deadlock logico. Uscire da un metodo `synchronized` rilascia il lock ma non sveglia il wait set, `entraInCoda` non notifica e `wait()` senza timeout non si risveglia per controllare da sé."
     },
     {
       "id": "c10-q047",
@@ -868,7 +868,7 @@
       "origine": "esame",
       "topic": "deadlock",
       "monitor": "m07-checkin",
-      "stem": "Check-in: ogni passeggero attende una sola postazione (assistita oppure self-drop) e mentre attende non ne occupa altre. Quale condizione necessaria per il deadlock manca?",
+      "stem": "Check-in: ogni passeggero attende una sola postazione (assistita oppure self-drop) e mentre attende non ne occupa altre. Quale condizione necessaria per il deadlock da risorse manca?",
       "options": [
         "Hold-and-wait: nessuno tiene una risorsa mentre ne aspetta un'altra",
         "No-preemption: il monitor può togliere la postazione a chi la sta usando per darla a un gruppo",
@@ -878,7 +878,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "Chi aspetta non possiede nulla, quindi nessuno può essere bloccato da chi sta aspettando. Ogni postazione resta a un solo passeggero e non gli viene tolta: la precedenza decide solo chi entra quando si libera. L'attesa per priorità non è circolare: tra chi attende c'è sempre qualcuno che può passare appena c'è posto."
+      "spiegazione": "Chi aspetta non possiede nulla, quindi nessuno attende una risorsa tenuta da chi è in attesa. Ogni postazione resta a un solo passeggero e non gli viene tolta: la precedenza decide solo chi entra quando si libera. L'attesa per priorità non è circolare: tra chi attende c'è sempre qualcuno che può passare appena c'è posto."
     },
     {
       "id": "c10-q049",
@@ -892,12 +892,12 @@
         "Usare `if` al posto di `while`, così al primo risveglio l'ordinario passa senza ricontrollare",
         "Una quota: dopo K passeggeri prioritari passati avanti, il prossimo posto va a un ordinario",
         "Ordinare gli ordinari in una coda FIFO, così il primo arrivato ha la garanzia di passare",
-        "Chiamare `notifyAll()` anche quando un passeggero entra, così l'ordinario si sveglia più spesso"
+        "Una quota: dopo K gruppi passati di fila, il prossimo posto va a un bagaglio grande"
       ],
       "correct": [
         1
       ],
-      "spiegazione": "Con la priorità rigida l'ordinario resta indietro finché c'è qualcuno di più prioritario: serve una regola che a un certo punto rovesci la precedenza (quota o aging). Più risvegli non cambiano la condizione, la FIFO ordina solo gli ordinari tra loro, e l'`if` farebbe entrare anche senza postazioni libere."
+      "spiegazione": "Con la priorità rigida l'ordinario resta indietro finché c'è qualcuno di più prioritario: la quota (o l'aging) deve a un certo punto favorire proprio lui. Una quota tra gruppi e bagagli grandi lo lascia ultimo, la FIFO ordina solo gli ordinari tra loro e l'`if` farebbe entrare anche senza postazioni libere."
     },
     {
       "id": "c10-q050",
@@ -906,17 +906,17 @@
       "origine": "esame",
       "topic": "posticipazione",
       "monitor": "m08-piscina",
-      "stem": "Piscina: finché ci sono abbonati in attesa, gli occasionali cedono il passo, e gli abbonati continuano ad arrivare con le corsie sempre quasi piene. Che cosa può succedere a un occasionale in coda?",
+      "stem": "Piscina: gli occasionali cedono il passo finché ci sono abbonati in attesa, e gli abbonati continuano ad arrivare. Quale definizione di posticipazione indefinita è corretta, e qui può verificarsi?",
       "options": [
-        "Entra comunque, perché è il primo della sua coda FIFO e gli spetta il prossimo posto",
-        "Deadlock: lui e gli abbonati attendono a vicenda un posto che nessuno libera",
-        "Passa agli abbonati dell'altro tipo di corsia e accetta il primo posto libero",
-        "Posticipazione indefinita: la piscina lavora, ma lui viene sempre scavalcato"
+        "È un'attesa molto lunga ma con un termine certo; sì, perché le corsie sono quasi sempre piene",
+        "È l'attesa di un evento che non accadrà mai; sì, perché nessun posto viene più liberato",
+        "È il controllo ripetuto di una condizione senza rilasciare la CPU; no, perché si usa `wait()`",
+        "È il rinvio senza limite di chi è pronto, scavalcato di continuo; sì, per gli occasionali"
       ],
       "correct": [
         3
       ],
-      "spiegazione": "Il sistema avanza (gli abbonati entrano ed escono), ma l'occasionale è pronto e non ottiene mai la corsia: è starvation, non deadlock. La FIFO lo protegge solo dagli altri occasionali dello stesso tipo, non dalla classe prioritaria. Un occasionale non accetta l'altro tipo né cambia categoria."
+      "spiegazione": "Definizione: c'è posticipazione indefinita quando un processo o thread pronto a proseguire è rinviato senza limite perché altri continuano a passargli davanti, mentre il sistema avanza. Qui la piscina lavora, ma un occasionale può essere scavalcato all'infinito. L'attesa di un evento che non accadrà mai è il deadlock; un'attesa lunga con un termine certo non è indefinita; il controllo ripetuto della condizione è attesa attiva."
     },
     {
       "id": "c10-q051",
@@ -944,7 +944,7 @@
       "origine": "esame",
       "topic": "deadlock",
       "monitor": "m08-piscina",
-      "stem": "Piscina: la traccia chiede di evitare deadlock e posticipazione indefinita. Quale descrizione della soluzione a monitor li evita entrambi (assumendo che ogni cliente prima o poi esca)?",
+      "stem": "Piscina: la traccia chiede di evitare deadlock da risorse e posticipazione indefinita. Quale descrizione della soluzione a monitor li evita entrambi (assumendo che ogni cliente prima o poi esca)?",
       "options": [
         "Una corsia per cliente, presa con `while` e `wait()`; code FIFO e quota sugli abbonati consecutivi",
         "Il cliente prenota una corsia e, tenendola, attende la preferita; code FIFO per categoria",
@@ -963,17 +963,17 @@
       "origine": "esame",
       "topic": "deadlock",
       "monitor": "m09-ospedale",
-      "stem": "Ospedale: un programma serve i programmati solo nell'ordine 1, 2, 3, ... e attende il numero successivo a quello appena visitato. Il paziente con quel numero non si presenta mai, e in sala ci sono solo programmati con numeri più alti. Che cosa succede?",
+      "stem": "Ospedale: un programma visita i programmati solo in ordine di numero, senza saltarne. Il prossimo numero non si presenterà mai e in sala ci sono solo numeri più alti. Quale definizione di deadlock è corretta, e qui si verifica?",
       "options": [
-        "Solo il paziente con il numero più alto resta escluso: gli altri sono serviti in ordine di arrivo",
-        "Si bloccano tutti: attendono un arrivo che non avverrà, con i medici liberi",
-        "È una posticipazione indefinita: i presenti sono scavalcati da altri pazienti serviti di continuo",
-        "Il medico libero passa al numero più basso tra i presenti, perché il `while` viene ricontrollato"
+        "È il rinvio di chi viene sempre scavalcato; sì, perché i numeri più alti sono superati dagli altri",
+        "È l'attesa di un evento che non accadrà mai; sì, chi è in sala attende un arrivo che non ci sarà",
+        "È un'attesa circolare che si scioglie da sola; no, perché prima o poi un medico si libera",
+        "È un'attesa molto lunga di una risorsa occupata; no, perché i medici risultano tutti liberi"
       ],
       "correct": [
         1
       ],
-      "spiegazione": "Nessuno viene servito, quindi il sistema non avanza: è un deadlock logico, un'attesa di un evento che non accadrà. Ricontrollare la condizione non serve se la condizione stessa richiede l'assente. La regola corretta sceglie il numero più basso tra chi è presente."
+      "spiegazione": "Definizione: un processo o thread è in deadlock se attende un evento particolare che non accadrà mai. Qui nessuno può essere visitato finché non arriva un paziente che non arriverà, anche con i medici liberi. Non è posticipazione indefinita, perché nessuno passa davanti a nessuno e il sistema è fermo; un deadlock non si scioglie da solo."
     },
     {
       "id": "c10-q054",
@@ -1039,17 +1039,17 @@
       "origine": "esame",
       "topic": "posticipazione",
       "monitor": "m10-ponte",
-      "stem": "Ponte: il senso cambia solo quando nel senso attuale non attende più nessuno. In senso 0 arrivano veicoli di continuo e in senso 1 ce n'è uno in attesa. Quale regola evita la sua posticipazione indefinita senza far incontrare veicoli di senso opposto?",
+      "stem": "Ponte: il senso cambia solo quando nel senso attuale non attende più nessuno. In senso 0 arrivano veicoli di continuo e uno attende in senso 1. Quale definizione di posticipazione indefinita è corretta, e qui può verificarsi?",
       "options": [
-        "Dare la precedenza agli speciali in attesa nel senso 0 rispetto ai normali dello stesso senso",
-        "Dopo P ingressi, se l'altro senso attende, chiudere il senso 0 e invertire a ponte vuoto",
-        "Invertire subito il senso all'arrivo del veicolo, anche con veicoli ancora sul ponte",
-        "Chiamare `notifyAll()` a ogni uscita, così il veicolo in senso 1 ricontrolla la condizione"
+        "È un'attesa circolare in cui ognuno aspetta l'altro; sì, perché i due sensi si bloccano a vicenda",
+        "È il rinvio senza limite di chi è pronto, mentre altri continuano a passare; sì, per il senso 1",
+        "È una qualunque attesa dietro altri processi; no, perché prima o poi il senso 0 si svuota di certo",
+        "È il controllo continuo della condizione senza mai dormire; no, perché il veicolo usa `wait()`"
       ],
       "correct": [
         1
       ],
-      "spiegazione": "Senza un limite per turno il traffico continuo tiene il ponte per sempre. Bloccando gli ingressi dopo P, il ponte si svuota e il senso può cambiare. Gli speciali riguardano l'ordine dentro un senso, invertire a ponte occupato viola la sicurezza, e ricontrollare una condizione sempre falsa non aiuta."
+      "spiegazione": "Definizione: c'è posticipazione indefinita quando un processo o thread pronto a proseguire è rinviato senza limite perché altri continuano a passargli davanti, mentre il sistema avanza. Qui il veicolo in senso 1 resta indietro finché il traffico in senso 0 continua: serve un limite di ingressi per turno. Non è un deadlock, perché il ponte è usato; che il senso 0 si svuoti non è garantito se gli arrivi non si fermano."
     },
     {
       "id": "c10-q058",
@@ -1062,7 +1062,7 @@
       "options": [
         "I normali non possono stare sul ponte insieme agli speciali, che lo occupano da soli",
         "La FIFO tra i normali li fa attendere finché non arriva un altro veicolo normale",
-        "Il limite di P ingressi vale per gli speciali, quindi ai normali non spetta mai un turno",
+        "Il limite di P ingressi conta solo i normali, quindi gli speciali non cedono mai il turno",
         "A ogni nuovo turno del suo senso i posti possono andare di nuovo tutti a speciali"
       ],
       "correct": [
@@ -1073,21 +1073,21 @@
     {
       "id": "c10-q059",
       "type": "mcq",
-      "sezione": "10.3",
+      "sezione": "10.1",
       "origine": "esame",
       "topic": "deadlock",
       "monitor": "m11-autonoleggio",
-      "stem": "Autonoleggio con riconsegna senza sportello. Una variante sbagliata fa occupare lo sportello e poi attendere il veicolo. Tutti gli sportelli sono di standard che aspettano un A, un B è libero, e arriva uno standard per il B; gli A torneranno e saranno presi nell'ordine di arrivo. Che cosa si ha?",
+      "stem": "Autonoleggio, riconsegna senza sportello. Ogni sportello è tenuto da uno standard che aspetta un A, un B è libero e uno standard per il B attende uno sportello; gli A rientreranno e andranno a chi è allo sportello. Quale definizione di deadlock è corretta, e qui si verifica?",
       "options": [
-        "Lo standard per il B attende inutilmente finché un A torna e libera uno sportello",
-        "Un deadlock: nessun veicolo può più essere riconsegnato e tutti restano fermi",
-        "La preemption dello sportello, che passa a chi ha il veicolo già disponibile",
-        "Nessuna attesa: un veicolo B libero basta per noleggiare anche senza sportello"
+        "È l'attesa di un evento che non accadrà mai; no, perché gli A rientrano e liberano gli sportelli",
+        "È il possesso di una risorsa mentre se ne attende un'altra; sì, perché gli sportelli restano tenuti",
+        "È un'attesa lunga mentre una risorsa utile è libera; sì, perché il veicolo B resta inutilizzato",
+        "È il rinvio di chi viene sempre scavalcato; sì, perché lo standard per il B resta fuori"
       ],
       "correct": [
         0
       ],
-      "spiegazione": "C'è hold-and-wait e gli sportelli restano sprecati, ma la riconsegna non ne ha bisogno: gli A tornano, chi aspetta li prende e lascia lo sportello. Quindi non è deadlock. Lo diventerebbe se anche riconsegnare richiedesse uno sportello. La cura è prendere sportello e veicolo insieme, nella stessa condizione. Attenzione: se il veicolo spettasse a qualcuno ancora fuori in attesa di uno sportello (per esempio un premium con la precedenza), chi tiene gli sportelli e chi ha la precedenza si aspetterebbero a vicenda, e allora sarebbe deadlock."
+      "spiegazione": "Definizione: un processo o thread è in deadlock se attende un evento particolare che non accadrà mai. Qui l'evento atteso, il rientro di un A, accadrà e non richiede sportelli: il blocco è temporaneo, anche se spreca sportelli. L'hold-and-wait è solo una delle condizioni necessarie, non la definizione. Se riconsegnare richiedesse uno sportello, o se l'A spettasse a chi è ancora fuori in coda, lo stallo sarebbe definitivo."
     },
     {
       "id": "c10-q060",
@@ -1096,7 +1096,7 @@
       "origine": "esame",
       "topic": "posticipazione",
       "monitor": "m11-autonoleggio",
-      "stem": "Autonoleggio: per aiutare gli standard si conta quanti premium li hanno superati, con un solo contatore azzerato ogni volta che uno standard viene servito. Gli standard per il B passano spesso; uno standard per l'A e i premium che prendono l'A arrivano di continuo. Qual è il rischio?",
+      "stem": "Autonoleggio: per aiutare gli standard si conta quanti premium li hanno superati, con un solo contatore azzerato ogni volta che uno standard viene servito. Gli standard per il B passano spesso; uno standard attende un A, mentre arrivano di continuo premium che prendono l'A. Qual è il rischio?",
       "options": [
         "I premium restano bloccati per sempre, perché il contatore non torna mai a crescere",
         "Lo standard per l'A ottiene un B appena il contatore raggiunge il limite",
@@ -1130,21 +1130,21 @@
     {
       "id": "c10-q062",
       "type": "mcq",
-      "sezione": "10.3",
+      "sezione": "10.1",
       "origine": "esame",
       "topic": "deadlock",
       "monitor": "m12-autonoleggio-riconsegna",
-      "stem": "Autonoleggio con riconsegna allo sportello: un cliente occupa lo sportello e poi attende il veicolo. Tutti gli sportelli sono occupati da clienti in attesa e tutti i veicoli sono fuori. Che cosa succede?",
+      "stem": "Autonoleggio con riconsegna allo sportello: tutti gli sportelli sono occupati da clienti che attendono un veicolo, e tutti i veicoli sono fuori. Quale definizione di deadlock è corretta, e qui si verifica?",
       "options": [
-        "Deadlock: chi potrebbe riportare un veicolo attende uno sportello che non si libererà",
-        "Attesa lunga ma finita: i veicoli fuori tornano senza bisogno di uno sportello",
-        "Il monitor assegna alle riconsegne lo sportello di un cliente in attesa, che lo perde",
-        "Posticipazione indefinita: le riconsegne hanno la precedenza e scavalcano i noleggi"
+        "È l'attesa di un evento che non accadrà mai; sì, nessuno potrà riconsegnare e liberare un veicolo",
+        "È un'attesa lunga ma destinata a finire; no, perché prima o poi i veicoli fuori vengono restituiti",
+        "È il rinvio di chi viene sempre scavalcato; sì, perché le riconsegne passano prima dei noleggi",
+        "È un'attesa circolare che si scioglie da sola; no, perché `wait()` rilascia il lock del monitor"
       ],
       "correct": [
         0
       ],
-      "spiegazione": "Chi è allo sportello attende un veicolo, chi ha il veicolo attende uno sportello: hold-and-wait e attesa circolare, senza prelazione. La precedenza delle riconsegne non aiuta se non c'è uno sportello libero, e il monitor non toglie risorse da solo. Qui, a differenza della versione senza sportello per la riconsegna, il blocco è definitivo."
+      "spiegazione": "Definizione: un processo o thread è in deadlock se attende un evento particolare che non accadrà mai. Chi è allo sportello attende un veicolo, chi può riportarlo attende uno sportello: nessuno dei due eventi accadrà. Valgono mutua esclusione, hold-and-wait, no-preemption e attesa circolare. `wait()` rilascia il lock del monitor, non lo sportello che il programma considera occupato."
     },
     {
       "id": "c10-q063",
@@ -1172,18 +1172,17 @@
       "origine": "esame",
       "topic": "deadlock",
       "monitor": "m12-autonoleggio-riconsegna",
-      "stem": "Autonoleggio con riconsegna allo sportello: quali scelte contribuiscono a evitare il deadlock? (più di una risposta)",
+      "stem": "Autonoleggio con riconsegna allo sportello: quale scelta di progetto evita il deadlock tra chi noleggia e chi riconsegna?",
       "options": [
         "Far occupare lo sportello al cliente finché il suo veicolo non rientra",
         "Prendere sportello e veicolo solo quando sono disponibili entrambi",
-        "Non far attendere un veicolo a chi riconsegna: gli serve solo uno sportello",
+        "Dare precedenza alle riconsegne, lasciando lo sportello a chi attende il veicolo",
         "Sostituire ogni `notifyAll()` con `notify()` per svegliare un solo cliente"
       ],
       "correct": [
-        1,
-        2
+        1
       ],
-      "spiegazione": "Se chi attende non tiene lo sportello, gli sportelli occupati sono solo di chi può concludere e andarsene; chi riconsegna, chiedendo una sola risorsa, prima o poi passa e rimette in circolo il veicolo. Occupare lo sportello in attesa crea lo stallo, e con `notify()` può svegliarsi chi non può procedere, perdendo la notifica."
+      "spiegazione": "Se chi attende non tiene lo sportello, gli sportelli occupati sono solo di chi può concludere e andarsene, e chi riconsegna prima o poi passa. La precedenza non serve a nulla se nessuno sportello si libera, tenerlo in attesa del veicolo crea lo stallo, e con `notify()` può svegliarsi chi non può procedere."
     },
     {
       "id": "c10-q065",
@@ -1211,17 +1210,17 @@
       "origine": "esame",
       "topic": "posticipazione",
       "monitor": "m13-scambio",
-      "stem": "Scambio ferroviario con le precedenze applicate alla lettera (SUD prima di NORD, binario 1 prima del 2, categoria A prima della B). Quale treno è il più esposto alla posticipazione indefinita, e quale rimedio lo protegge?",
+      "stem": "Scambio ferroviario con precedenze applicate alla lettera: treni più prioritari arrivano di continuo e un NORD di binario 2, categoria B, attende. Quale definizione di posticipazione indefinita è corretta, e qui può verificarsi?",
       "options": [
-        "Un SUD di binario 2 e categoria B; `notifyAll()` a ogni ingresso sul tratto",
-        "Un SUD di binario 1 e categoria A; una coda FIFO unica per tutte le classi di treni",
-        "Un NORD di binario 2 e categoria B; una coda FIFO per ciascuna delle otto classi",
-        "Un NORD di binario 2 e categoria B; l'aging, che alza la priorità dopo un certo numero di sorpassi"
+        "È l'attesa di un evento che non potrà accadere; sì, perché il tratto non viene più rilasciato",
+        "È un'attesa lunga che termina da sola; no, perché ogni treno libera il tratto in tempo finito",
+        "È un'attesa circolare tra treni di classi diverse; no, perché la risorsa contesa è una sola",
+        "È il rinvio senza limite di chi è pronto e scavalcato; sì, quel treno può non passare mai"
       ],
       "correct": [
         3
       ],
-      "spiegazione": "È l'ultimo per tutte e tre le regole: basta un flusso di treni più prioritari perché non tocchi mai a lui. Con l'aging (o una quota) dopo un numero finito di sorpassi deve passare. La FIFO dentro la classe ordina solo treni uguali, e `notifyAll()` dopo un ingresso trova il tratto occupato."
+      "spiegazione": "Definizione: c'è posticipazione indefinita quando un processo o thread pronto a proseguire è rinviato senza limite perché altri continuano a passargli davanti, mentre il sistema avanza. Il tratto si libera e viene usato, ma ogni volta da un treno di classe migliore: il rimedio è l'aging o una quota. Che ogni treno esca in tempo finito esclude un blocco del tratto, non che il prossimo scelto sia sempre un altro; con una sola risorsa non c'è attesa circolare, che comunque riguarda il deadlock."
     },
     {
       "id": "c10-q067",

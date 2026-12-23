@@ -746,7 +746,7 @@
       "stem": "Rispetto a `fork` seguito da `exec`, quale svantaggio ha `system()`?",
       "options": [
         "Non permette di usare opzioni e argomenti nel comando da eseguire",
-        "Passa per una shell: c'è un processo in più e si ha un controllo meno fine",
+        "Passa per una shell: ha il costo di avviarla e dà un controllo meno fine",
         "Sostituisce il chiamante, che quindi non può conoscere l'esito del comando",
         "Funziona solo con i comandi interni della shell, non con i programmi su disco"
       ],

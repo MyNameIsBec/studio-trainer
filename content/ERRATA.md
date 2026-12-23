@@ -156,3 +156,13 @@ Correzioni apportate agli esercizi rispetto a come compaiono nelle note. Ogni vo
 - **Nelle note:** la precedenza alle riconsegne può far morire di fame i noleggi, per un flusso continuo di riconsegne.
 - **Corretto in content/:** la domanda sul monitor con riconsegna allo sportello dice il contrario: la precedenza, da sola, non blocca i noleggi per sempre.
 - **Motivo:** ogni riconsegna presuppone un noleggio già concesso e i veicoli sono in numero finito: se non passano noleggi, le riconsegne si esauriscono. Una quota serve solo ad accorciare le attese.
+
+## cap10 — Esami Passati § Risposta modello fissa sui monitor (definizione di deadlock)
+- **Nelle note:** il thread attende un evento che "può essere causato solo da un altro thread dell'insieme, a sua volta bloccato".
+- **Corretto in content/:** le domande usano la definizione della Teoria 10, "attesa di un evento particolare che non accadrà mai".
+- **Motivo:** la clausola non si adatta a notifiche mancanti, attese di un arrivo che non ci sarà o di un thread che aspetta sé stesso: sono blocchi definitivi senza un altro thread bloccato che possa causare l'evento.
+
+## cap10 — Esami Passati § Compito completo 26/06/2025, Quesito 1 (sportelli tenuti in attesa)
+- **Nelle note:** se tutti gli sportelli sono occupati da clienti in attesa, "nessuno può più operare".
+- **Corretto in content/:** la domanda sul monitor dice che, nel caso con soli standard in attesa di un A, il blocco è temporaneo.
+- **Motivo:** in quella traccia la riconsegna non richiede uno sportello: i veicoli rientrano, chi è allo sportello li prende e lo libera. Sarebbe definitivo se anche riconsegnare richiedesse uno sportello, o se il veicolo spettasse a chi è ancora fuori in attesa di uno sportello.

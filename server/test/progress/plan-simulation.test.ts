@@ -254,6 +254,10 @@ describe.skipIf(!vault)('tutto il periodo', { timeout: 120_000 }, () => {
     expect(weeks(run)[0]).toContain('monitor');
     const monitorWork = run.days.slice(7, 14).flatMap((d) => d.plan?.items ?? []).filter((i) => i.type === 'code' && i.exerciseId.startsWith('m'));
     expect(monitorWork.length).toBeGreaterThanOrEqual(1);
+    // Il terzo monitor nuovo entro il quindicesimo giorno (indice 14).
+    const newMonitorDays = run.days.flatMap((d) => (d.plan?.items ?? []).flatMap((i) => (i.type === 'code' && i.kind === 'monitor' && i.reason.startsWith('nuovo') ? [[i.exerciseId, d.day] as const] : [])));
+    const firstSeen = [...new Map(newMonitorDays.toReversed())].map(([, day]) => day).sort((a, b) => a - b);
+    expect(firstSeen[2]).toBeLessThanOrEqual(14);
     // L'ultima settimana: negli ultimi 5 giorni si apre solo materiale d'esame.
     expect(weeks(run)[3]).toContain('theory');
     // Il C nella finale è facoltativo: con poco tempo riceve materiale nuovo solo un paio di volte.

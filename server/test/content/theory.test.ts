@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { CHAPTERS, chapterTitle, EXAM_TOPICS, LAB_CHAPTER, LAB_NOTE } from '@so/shared';
-import { extractAutoverifica, extractSections } from '../../../scripts/theory-sections.ts';
+import { extractSections } from '../../../scripts/theory-sections.ts';
 import { loadConfig } from '../../src/config.ts';
 import { loadMonitorExercises } from '../../src/monitor/module.ts';
 import { buildLabSteps } from '../../src/study/lessons.ts';
@@ -30,14 +30,13 @@ describe.each(CHAPTERS.map((c) => c.n))('capitolo %i', (n) => {
   });
   test('≥ 15 domande, ≤ 30% vero/falso', () => {
     expect(theory.length).toBeGreaterThanOrEqual(15);
-    expect(own.filter((q) => q.type === 'tf').length).toBeLessThanOrEqual(own.length * 0.3);
+    expect(theory.filter((q) => q.type === 'tf').length).toBeLessThanOrEqual(theory.length * 0.3);
   });
   test('sezioni esistenti nella nota', () => {
     const known = new Set([...sections, ...(n === LAB_CHAPTER ? labSections : [])]);
     for (const q of file.questions) expect(known.has(q.sezione), `${q.id}: ${q.sezione}`).toBe(true);
   });
-  test('≥ 6 da Autoverifica, se la nota ne ha', () => {
-    if (extractAutoverifica(note).length === 0) return;
+  test('≥ 6 da Autoverifica', () => {
     expect(theory.filter((q) => q.origine === 'autoverifica').length).toBeGreaterThanOrEqual(6);
   });
   test('copertura ≥ 70% delle sezioni numerate', () => {
