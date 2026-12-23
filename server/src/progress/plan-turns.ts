@@ -7,6 +7,8 @@ import type { TheoryPart } from './plan-theory.ts';
 
 /** Dopo quanti giorni senza materiale nuovo un'area passa davanti alle altre. */
 const STALE_DAYS = 3;
+/** Il C nella finale è facoltativo: può restare fermo di più. */
+const STALE_DAYS_OPTIONAL = 6;
 /** I numerici non sono nelle prove: ogni tanto, e solo se la giornata è abbastanza lunga da non togliere il resto. */
 const NUMERIC_EVERY = 5;
 const NUMERIC_FROM_BUDGET = 60;
@@ -64,13 +66,14 @@ export function newMaterial(ctx: Context, theory: TheoryPart, code: CodePart): v
       const required = steps.filter((s) => inChapters(s.chapter) && !s.optional);
       return required.length ? required.filter(done).length / required.length : 0;
     }
-    const mine = states.filter((s) => areaOf(s.e.kind) === area);
+    // Nella finale il C si misura su fork e pipe: i pthread vengono dopo, e non gli danno più turni.
+    const mine = states.filter((s) => areaOf(s.e.kind) === area && !(mode === 'finale' && s.e.family === 'pthread'));
     return mine.length ? mine.filter((s) => s.mastery !== 'nuovo').length / mine.length : 1;
   };
   const turns = AREAS.filter((area) => WEIGHT[mode][area] > 0)
     .map((area) => ({
       take: area === 'theory' ? theory.turn : exerciseTurn(area),
-      key: [idle(area) >= STALE_DAYS ? 0 : 1, coverage(area) / WEIGHT[mode][area], -WEIGHT[mode][area]],
+      key: [idle(area) >= (mode === 'finale' && area === 'c' ? STALE_DAYS_OPTIONAL : STALE_DAYS) ? 0 : 1, coverage(area) / WEIGHT[mode][area], -WEIGHT[mode][area]],
     }))
     .sort((a, b) => a.key.reduce((r, v, i) => r || v - b.key[i]!, 0))
     .map((t) => t.take);

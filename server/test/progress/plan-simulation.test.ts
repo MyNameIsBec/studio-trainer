@@ -224,7 +224,9 @@ describe.skipIf(!vault)('tutto il periodo', { timeout: 120_000 }, () => {
     check(run, 90);
     // Finché ce n'è: script e C di nuovi finiscono, incontrati anche nelle simulazioni.
     for (const week of weeks(run).slice(0, 2)) expect(week).toEqual(ALL);
-    for (const week of weeks(run)) expect(week).toEqual(expect.arrayContaining(['monitor', 'theory']));
+    for (const week of weeks(run).slice(0, 3)) expect(week).toEqual(expect.arrayContaining(['monitor', 'theory']));
+    // Negli ultimi 5 giorni si apre solo materiale d'esame: l'ultima settimana può non avere monitor nuovi.
+    expect(weeks(run)[3]).toContain('theory');
     expect(simulationDays(run)).toEqual([14, 11, 8, 5, 2]);
     // Quello che pesa di più all'esame non resta fuori.
     const seen = new Set(run.attempts.map((a) => a.exerciseId));
@@ -238,7 +240,9 @@ describe.skipIf(!vault)('tutto il periodo', { timeout: 120_000 }, () => {
     table('30 minuti al giorno, prova finale', run);
     check(run, 30);
     // Una prova (120 minuti) ogni 8 giorni: le altre giornate restano per studiare.
-    for (const week of weeks(run).slice(0, 3)) expect(week).toEqual(expect.arrayContaining(['script', 'monitor', 'theory']));
+    for (const week of weeks(run).slice(0, 3)) expect(week).toEqual(expect.arrayContaining(['script', 'theory']));
+    // Un monitor (35 minuti) in 30 non entra ogni settimana, se ci sono esercizi da rifare.
+    for (const week of weeks(run).slice(0, 2)) expect(week).toContain('monitor');
     // L'ultima settimana: negli ultimi 5 giorni si apre solo materiale d'esame.
     expect(weeks(run)[3]).toContain('theory');
     // Il C nella finale è facoltativo: con poco tempo riceve materiale nuovo solo un paio di volte.
@@ -254,7 +258,8 @@ describe.skipIf(!vault)('tutto il periodo', { timeout: 120_000 }, () => {
     const run = simulate({ minutes: 90, skip: (d) => d >= 7 && d < 14 });
     table('90 minuti al giorno, seconda settimana saltata', run);
     check(run, 90);
-    for (const [i, week] of weeks(run).entries()) if (i !== 1) expect(week).toEqual(ALL);
+    for (const i of [0, 2]) expect(weeks(run)[i]).toEqual(ALL);
+    expect(weeks(run)[3]).toContain('theory');
     expect(simulationDays(run)).toEqual([14, 11, 8, 5, 2]);
   });
 
