@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import {
-  generateBelady, gradeBelady, mulberry32, paging, randInt, solvePaging,
+  conventionBelady, generateBelady, gradeBelady, mulberry32, paging, randInt, solveBelady, solvePaging,
 } from '../src/index.ts';
-import type { PageRef, PagingAlgo, PagingAnswer, PagingInstance, PagingRow } from '../src/index.ts';
+import type { BeladyInstance, PageRef, PagingAlgo, PagingAnswer, PagingInstance, PagingRow } from '../src/index.ts';
 
 const ALGOS: PagingAlgo[] = ['FIFO', 'LRU', 'LFU', 'NUR', 'SECOND_CHANCE', 'CLOCK', 'OPT'];
 const R = (s: string): PageRef[] => s.split(' ').map(page => ({ page }));
@@ -151,25 +151,76 @@ describe('grade', () => {
 
 // ---- Belady ----
 
-test('Belady: generatore trova un\'anomalia vera', () => {
-  for (let s = 0; s < 20; s++) {
-    const i = generateBelady(s);
-    expect(fifo(i.refs, i.large)).toBeGreaterThan(fifo(i.refs, i.small));
+const hasAnomaly = (i: BeladyInstance) => fifo(i.refs, i.large) > fifo(i.refs, i.small);
+const BELADY_SEEDS = Array.from({ length: 2000 }, (_, s) => s);
+let beladyAll: BeladyInstance[] = [];
+beforeAll(() => { beladyAll = BELADY_SEEDS.map(generateBelady); }, 60_000);
+
+test('Belady: il seed decide se c\'è l\'anomalia, circa metà e metà', () => {
+  expect(generateBelady(3)).toEqual(generateBelady(3));
+  const all = beladyAll;
+  const yes = all.filter(hasAnomaly).length / all.length;
+  expect(yes).toBeGreaterThan(0.35);
+  expect(yes).toBeLessThan(0.65);
+  for (const i of all) {
+    expect([i.small, i.large]).toEqual([3, 4]);
+    expect(new Set(i.refs).size).toBe(5);
+  }
+  // non deve ripetersi sempre la stessa sequenza, né in un caso né nell'altro
+  for (const kind of [true, false]) {
+    const some = all.slice(0, 400).filter(i => hasAnomaly(i) === kind);
+    expect(new Set(some.map(i => i.refs.join(''))).size).toBeGreaterThan(some.length * 0.9);
   }
 });
-test('Belady: deterministico e non ripiega (quasi) mai sulla sequenza classica', () => {
-  expect(generateBelady(3)).toEqual(generateBelady(3));
-  const seen = new Set<string>();
-  let fallback = 0;
-  for (let s = 0; s < 200; s++) {
-    const { refs, small, large } = generateBelady(s);
-    expect([small, large]).toEqual([3, 4]);
-    expect(fifo(refs, large)).toBeGreaterThan(fifo(refs, small));
-    seen.add(refs.join(''));
-    if (refs.join('') === CLASSIC.join('')) fallback++;
+test('Belady: la lunghezza non rivela la risposta', () => {
+  const all = beladyAll;
+  for (const length of [16, 17, 18]) {
+    const same = all.filter(i => i.refs.length === length);
+    expect(same.length / all.length).toBeGreaterThan(0.25);
+    const yes = same.filter(hasAnomaly).length / same.length;
+    expect(yes).toBeGreaterThan(0.35);
+    expect(yes).toBeLessThan(0.65);
   }
-  expect(fallback).toBeLessThan(10);
-  expect(seen.size).toBeGreaterThan(150);
+  expect(all.every(i => i.refs.length >= 16 && i.refs.length <= 18)).toBe(true);
+});
+test('Belady senza anomalia: totali vicini, a volte uguali', () => {
+  const gaps = beladyAll.filter(i => !hasAnomaly(i))
+    .map(i => fifo(i.refs, i.small) - fifo(i.refs, i.large));
+  expect([...new Set(gaps)].sort()).toEqual([0, 1, 2]);
+});
+
+test('solveBelady: totali, conclusione e perché, nei tre casi', () => {
+  const run = (refs: string[]) => solveBelady({ refs, small: 3, large: 4 });
+  const last = (s: ReturnType<typeof run>) => s.steps.at(-1)!.text;
+  const yes = run(CLASSIC);
+  expect([yes.faultsSmall, yes.faultsLarge, yes.anomaly]).toEqual([9, 10, true]);
+  expect(last(yes)).toContain('con 3 frame 9 page fault, con 4 frame 10');
+  expect(last(yes)).toContain('strettamente più fault: c\'è l\'anomalia di Belady');
+  expect(last(yes)).toContain('FIFO non è un algoritmo a pila');
+  const equal = run(['1', '2', '3', '4', '5', '1', '2', '3', '4', '5']);
+  expect([equal.anomaly, equal.faultsSmall, equal.faultsLarge]).toEqual([false, 10, 10]);
+  expect(last(equal)).toContain('lo stesso numero di fault: non c\'è l\'anomalia');
+  const fewer = run(['1', '2', '3', '4', '1']);
+  expect([fewer.anomaly, fewer.faultsSmall, fewer.faultsLarge]).toEqual([false, 5, 4]);
+  expect(last(fewer)).toContain('meno fault: non c\'è l\'anomalia');
+  for (const s of [equal, fewer]) expect(last(s)).toContain('FIFO non è un algoritmo a pila');
+  // il primo istante in cui la memoria piccola ha una pagina che la grande non ha
+  expect(last(yes)).toContain('dopo il riferimento 7 con 3 frame c\'è la pagina 1, che con 4 frame manca');
+});
+test('solveBelady: una tabella per ciascun numero di frame', () => {
+  const [small, large] = solveBelady({ refs: CLASSIC, small: 3, large: 4 }).steps;
+  expect(small!.table![0]).toEqual(['Rif.', 'Pagina', 'Frame 0', 'Frame 1', 'Frame 2', 'Fault', 'Esce']);
+  expect(large!.table![0]).toEqual(['Rif.', 'Pagina', 'Frame 0', 'Frame 1', 'Frame 2', 'Frame 3', 'Fault', 'Esce']);
+  expect(small!.table![4]).toEqual(['4', '4', '4', '2', '3', 'sì', '1']);
+  expect(small!.table).toHaveLength(CLASSIC.length + 1);
+  expect(small!.text).toContain('9 page fault');
+});
+test('conventionBelady: stesse regole con o senza anomalia', () => {
+  const text = (refs: string[]) => conventionBelady({ refs, small: 3, large: 4 }).join('\n');
+  expect(text(CLASSIC)).toBe(text(['1', '2']));
+  expect(text(CLASSIC)).toMatch(/strettamente/);
+  expect(text(CLASSIC)).toMatch(/caricamenti iniziali/);
+  expect(text(CLASSIC)).toMatch(/posto fisso/);
 });
 test('gradeBelady', () => {
   const i = { refs: CLASSIC, small: 3, large: 4 };

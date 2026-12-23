@@ -360,10 +360,10 @@ export interface BeladyInstance { refs: string[]; small: number; large: number }
 const CLASSIC_BELADY = ['1', '2', '3', '4', '1', '2', '5', '1', '2', '3', '4', '5'];
 const BELADY_ATTEMPTS = 10_000;
 /**
- * A 12 riferimenti su 5 pagine l'unica sequenza anomala è quella classica (a meno dei nomi delle pagine).
- * Con 16 la ricerca casuale ne trova di diverse, fallendo solo circa nel 2% dei casi.
+ * La lunghezza è estratta prima di decidere l'esito, così non lo rivela. Sotto i 16 riferimenti le
+ * sequenze anomale su 5 pagine sono troppo rare (a 12 c'è solo quella classica).
  */
-const BELADY_LENGTH = 16;
+const BELADY_LENGTH = { min: 16, max: 18 };
 
 /** Solo il conteggio dei fault FIFO, senza passaggi: serve per provare migliaia di sequenze. */
 function fifoFaults(refs: string[], frames: number): number {
@@ -378,24 +378,107 @@ function fifoFaults(refs: string[], frames: number): number {
   return faults;
 }
 
+/**
+ * Sequenza sicura se la ricerca fallisce (circa l'1% dei casi con anomalia; senza, non succede in pratica).
+ * Con anomalia: la classica, allungata con riferimenti a 3, 4, 5, che a quel punto sono in memoria
+ * in entrambi i casi. Senza: 1…5 in ciclo, dove FIFO sbaglia sempre con 3 e con 4 frame.
+ */
+function beladyFallback(anomaly: boolean, length: number): string[] {
+  if (!anomaly) return Array.from({ length }, (_, k) => String(k % 5 + 1));
+  const padding = Array.from({ length: length - CLASSIC_BELADY.length }, (_, k) => String(k % 3 + 3));
+  return [...CLASSIC_BELADY, ...padding];
+}
+
+/** Il seed decide se l'anomalia c'è (circa metà e metà). */
 export function generateBelady(seed: number): BeladyInstance {
   const rng = mulberry32(seed);
   const small = 3, large = 4;
+  const length = randInt(rng, BELADY_LENGTH.min, BELADY_LENGTH.max);
+  const anomaly = rng() < 0.5;
+  // senza anomalia: di quanti fault la memoria grande fa meglio (0 = pareggio)
+  const gap = pick(rng, [0, 1, 1, 2]);
   for (let n = 0; n < BELADY_ATTEMPTS; n++) {
-    const refs = randomRefs(rng, BELADY_LENGTH, 5);
-    if (fifoFaults(refs, large) > fifoFaults(refs, small)) return { refs, small, large };
+    const refs = randomRefs(rng, length, 5);
+    if (new Set(refs).size < 5) continue;
+    const gain = fifoFaults(refs, small) - fifoFaults(refs, large);
+    if (anomaly ? gain < 0 : gain === gap) return { refs, small, large };
   }
-  return { refs: [...CLASSIC_BELADY], small, large };
+  return { refs: beladyFallback(anomaly, length), small, large };
+}
+
+export interface BeladySolution { faultsSmall: number; faultsLarge: number; anomaly: boolean }
+
+/** Primo riferimento dopo il quale una pagina residente con pochi frame manca con più frame. */
+function firstNotIncluded(small: PagingRow[], large: PagingRow[]): { ref: number; page: string } | null {
+  for (let k = 0; k < small.length; k++) {
+    const page = small[k]!.frames.find(p => p !== null && !large[k]!.frames.includes(p));
+    if (page) return { ref: k + 1, page };
+  }
+  return null;
+}
+
+export function solveBelady(i: BeladyInstance): BeladySolution & { steps: Step[] } {
+  const run = (frames: number) =>
+    solvePaging({ algo: 'FIFO', frames, refs: i.refs.map(page => ({ page })) });
+  const small = run(i.small);
+  const large = run(i.large);
+  const anomaly = large.faults > small.faults;
+
+  const trace = (frames: number, s: PagingSolution): Step => ({
+    text: `FIFO con ${frames} frame: ${s.faults} page fault.`,
+    table: [
+      ['Rif.', 'Pagina', ...Array.from({ length: frames }, (_, k) => `Frame ${k}`), 'Fault', 'Esce'],
+      ...s.rows.map((r, k) => [
+        String(k + 1), r.ref, ...r.frames.map(p => p ?? '-'), r.fault ? 'sì' : 'no', r.evicted ?? '-',
+      ]),
+    ],
+  });
+
+  const compared = large.faults === small.faults ? 'lo stesso numero di fault'
+    : anomaly ? 'strettamente più fault' : 'meno fault';
+  const verdict = anomaly ? 'c\'è l\'anomalia di Belady'
+    : 'non c\'è l\'anomalia di Belady, che richiede strettamente più fault con più frame';
+  const out = firstNotIncluded(small.rows, large.rows);
+  const stack = `FIFO non è un algoritmo a pila: non garantisce che le pagine residenti con ${i.small} frame `
+    + `siano sempre fra quelle residenti con ${i.large}`;
+  const why = out
+    ? `${stack}. Qui, per esempio, dopo il riferimento ${out.ref} con ${i.small} frame c'è la pagina ${out.page}, `
+      + `che con ${i.large} frame manca: per questo aggiungere memoria non assicura meno fault. `
+      + (anomaly ? 'In questa sequenza il risultato è che ne aumentano.' : 'In questa sequenza però non ne aumentano.')
+    : `${stack}. In questa sequenza l'inclusione vale a ogni passo, quindi la memoria più grande non può `
+      + 'fare più fault; non è così per tutte le sequenze.';
+
+  return {
+    faultsSmall: small.faults,
+    faultsLarge: large.faults,
+    anomaly,
+    steps: [
+      trace(i.small, small),
+      trace(i.large, large),
+      {
+        text: `Confronto: con ${i.small} frame ${small.faults} page fault, con ${i.large} frame ${large.faults}. `
+          + `Con più memoria si ha ${compared}: ${verdict}. ${why}`,
+      },
+    ],
+  };
+}
+
+/** Regole da mostrare nella traccia: dipendono solo dal numero di frame, mai dall'esito. */
+export function conventionBelady(i: BeladyInstance): string[] {
+  return [
+    ...convention({ algo: 'FIFO', frames: i.small, refs: [] }),
+    `Si confronta la stessa sequenza con ${i.small} e con ${i.large} frame. C'è l'anomalia di Belady solo se `
+      + `con ${i.large} frame i fault sono strettamente di più che con ${i.small}.`,
+  ];
 }
 
 export function gradeBelady(
   i: BeladyInstance, a: { faultsSmall: number; faultsLarge: number; anomaly: boolean },
 ): FieldResult[] {
-  const small = fifoFaults(i.refs, i.small);
-  const large = fifoFaults(i.refs, i.large);
+  const { faultsSmall, faultsLarge, anomaly } = solveBelady(i);
   const out: FieldResult[] = [];
-  if (a.faultsSmall !== undefined) out.push(countField('faultsSmall', small, a.faultsSmall));
-  if (a.faultsLarge !== undefined) out.push(countField('faultsLarge', large, a.faultsLarge));
-  if (a.anomaly !== undefined) out.push(boolField('anomaly', large > small, a.anomaly));
+  if (a.faultsSmall !== undefined) out.push(countField('faultsSmall', faultsSmall, a.faultsSmall));
+  if (a.faultsLarge !== undefined) out.push(countField('faultsLarge', faultsLarge, a.faultsLarge));
+  if (a.anomaly !== undefined) out.push(boolField('anomaly', anomaly, a.anomaly));
   return out;
 }
