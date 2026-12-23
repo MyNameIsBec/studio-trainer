@@ -53,6 +53,6 @@ Le chiamate a `Traccia.evento` sono già nello scheletro, dentro i metodi `synch
 ## Come viene corretto
 
 1. **Stress:** 22 clienti con 3 pizze ciascuno e i 2 operatori, 3 forni e 5 postazioni, pause casuali, per 5 volte.
-2. **Scenari:** due clienti con una sola pizza pronta; una sola postazione, contesa tra due pizze; un solo forno, conteso tra due thread.
+2. **Scenari:** due clienti con una sola pizza pronta; una sola postazione, contesa tra due pizze; un solo forno, conteso tra due thread; in più un caso per ogni altra regola dell'elenco.
 
 Se i thread restano fermi per 2 secondi l'esito è **deadlock**, e vedi in quali metodi sono bloccati.

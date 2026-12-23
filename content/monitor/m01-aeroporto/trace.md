@@ -45,6 +45,6 @@ Le chiamate a `Traccia.evento` sono già nello scheletro, dentro i metodi `synch
 ## Come viene corretto
 
 1. **Stress:** 24 aerei per volta, 3 giri ciascuno, 3 piste e 5 posti, pause casuali, per 5 volte.
-2. **Scenari:** pista occupata da un decollo con un altro decollo e un atterraggio in attesa; terra piena con un atterraggio in attesa e un aereo che vuole decollare.
+2. **Scenari:** pista occupata da un decollo con un altro decollo e un atterraggio in attesa; terra piena con un atterraggio in attesa e un aereo che vuole decollare; in più un caso per ogni altra regola dell'elenco.
 
 Se i thread restano fermi per 2 secondi l'esito è **deadlock**, e vedi in quali metodi sono bloccati.

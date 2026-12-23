@@ -45,6 +45,6 @@ Le chiamate a `Traccia.evento` sono già nello scheletro, dentro i metodi `synch
 ## Come viene corretto
 
 1. **Stress:** 24 passeggeri per volta, 3 richieste ciascuno, 5 postazioni, pause casuali, per 5 volte.
-2. **Scenari:** una sola postazione assistita occupata da un ordinario e due passeggeri di tipo diverso in attesa; self-drop pieno con l'assistito libero.
+2. **Scenari:** una sola postazione assistita occupata da un ordinario e due passeggeri di tipo diverso in attesa; self-drop pieno con l'assistito libero; in più un caso per ogni altra regola dell'elenco.
 
 Se i thread restano fermi per 2 secondi l'esito è **deadlock**, e vedi in quali metodi sono bloccati.

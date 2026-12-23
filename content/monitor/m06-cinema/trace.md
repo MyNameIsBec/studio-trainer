@@ -39,6 +39,6 @@ Le chiamate a `Traccia.evento` sono già nello scheletro, dentro i metodi `synch
 ## Come viene corretto
 
 1. **Stress:** 24 clienti per volta, 3 acquisti ciascuno, 20 posti per zona e code da 3, pause casuali, per 5 volte.
-2. **Scenari:** quattro clienti in coda che chiamano `compra` in ordine inverso; coda piena; posti quasi esauriti. Si controllano anche i valori restituiti.
+2. **Scenari:** quattro clienti in coda che chiamano `compra` in ordine inverso; coda piena; posti quasi esauriti. Si controllano anche i valori restituiti; in più un caso per ogni altra regola dell'elenco.
 
 Se i thread restano fermi per 2 secondi l'esito è **deadlock**, e vedi in quali metodi sono bloccati.

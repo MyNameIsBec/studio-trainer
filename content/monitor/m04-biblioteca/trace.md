@@ -45,6 +45,6 @@ Le chiamate a `Traccia.evento` sono già nello scheletro, dentro i metodi `synch
 ## Come viene corretto
 
 1. **Stress:** 24 clienti per volta, 3 visite ciascuno, 3 libri, 3 tavoli e 2 stanze, pause casuali, per 5 volte.
-2. **Scenari:** una stanza e un tavolo con quattro clienti, prima e dopo che le postazioni si liberano; un libro con una sola copia. Si controllano anche i valori restituiti.
+2. **Scenari:** una stanza e un tavolo con quattro clienti, prima e dopo che le postazioni si liberano; un libro con una sola copia. Si controllano anche i valori restituiti; in più un caso per ogni altra regola dell'elenco.
 
 Se i thread restano fermi per 2 secondi l'esito è **deadlock**, e vedi in quali metodi sono bloccati.

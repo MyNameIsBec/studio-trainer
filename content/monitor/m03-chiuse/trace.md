@@ -43,6 +43,6 @@ Le chiamate a `Traccia.evento` sono già nello scheletro, dentro i metodi `synch
 ## Come viene corretto
 
 1. **Stress:** 24 barche per volta, 3 passaggi ciascuna, 3 canali, capacità 2, pause casuali, per 5 volte.
-2. **Scenari:** chiusa vuota al livello sbagliato, tre barche in fila nello stesso canale, una barca di un altro canale con posto libero ma livello diverso, chiusa piena.
+2. **Scenari:** chiusa vuota al livello sbagliato, tre barche in fila nello stesso canale, una barca di un altro canale con posto libero ma livello diverso, chiusa piena; in più un caso per ogni altra regola dell'elenco.
 
 Se i thread restano fermi per 2 secondi l'esito è **deadlock**, e vedi in quali metodi sono bloccati.
