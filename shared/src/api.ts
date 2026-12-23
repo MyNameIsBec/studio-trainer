@@ -1,4 +1,4 @@
-import type { ExamTopicId } from './exam.ts';
+import type { ExamMode, ExamTopicId } from './exam.ts';
 
 export type ExerciseKind = 'script' | 'program' | 'monitor' | 'theory' | 'numeric';
 export type CodeKind = 'script' | 'program' | 'monitor';
@@ -107,4 +107,63 @@ export interface TheoryAnswerResult {
 export interface TheoryChaptersView {
   chapters: { chapter: number; title: string; count: number; correctPct: number | null }[];
   extraSets: { key: string; chapter: number; title: string; count: number; correctPct: number | null }[];
+}
+
+/** Blocco di teoria della simulazione: THEORY_BLOCK_SIZE id di domande sullo stesso argomento. */
+export interface TheoryBlock { topic: ExamTopicId; questions: string[] }
+
+export interface SimulationSpec {
+  id: string;
+  seed: number;
+  mode: ExamMode;
+  startedAt: string;
+  deadline: string;
+  durationMin: number;
+  script: string | null;
+  programs: string[];
+  monitor: string | null;
+  monitorFollowUp: string[];
+  theoryBlocks: TheoryBlock[];
+}
+
+/** Prima della consegna `originalTrace` e `source` degli esercizi sono vuoti: possono suggerire la soluzione. */
+export interface SimulationView {
+  spec: SimulationSpec;
+  script: CodeExerciseView | null;
+  programs: CodeExerciseView[];
+  monitor: CodeExerciseView | null;
+  monitorFollowUp: TheoryQuestionView[];
+  theory: { topic: ExamTopicId; label: string; questions: TheoryQuestionView[] }[];
+  /** Consegnata, correzione ancora in corso. */
+  grading?: true;
+}
+
+/** `theory`: risposte dei blocchi e delle domande di coda, per id. */
+export interface SimulationSubmission {
+  code: { script?: string; programs: Record<string, string>; monitor?: string };
+  theory: Record<string, number[]>;
+}
+
+export interface ChapterScore { chapter: number; title: string; passed: number; total: number }
+
+export interface SimulationReport {
+  id: string;
+  mode: ExamMode;
+  /** Consegna arrivata più di 30 s dopo la scadenza. */
+  late: boolean;
+  code: { script: GradeReport | null; programs: GradeReport[]; monitor: GradeReport | null };
+  theory: TheoryAnswerResult[];
+  byChapter: ChapterScore[];
+  byKind: { kind: ExerciseKind; passed: number; total: number }[];
+  weak: { chapter: number; title: string; ratio: number; link: string }[];
+}
+
+/** Prova consegnata: il report con la prova completa e ciò che è stato consegnato. */
+export interface SubmittedSimulation { report: SimulationReport; view: SimulationView; submission: SimulationSubmission | null }
+
+/** Pagina iniziale: contenuti mancanti per modalità, prove non consegnate, ultima consegnata. */
+export interface SimulationOverview {
+  modes: { mode: ExamMode; missing: string[] }[];
+  open: { id: string; mode: ExamMode; startedAt: string; deadline: string }[];
+  last: { id: string; mode: ExamMode; submittedAt: string } | null;
 }

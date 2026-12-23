@@ -1,11 +1,19 @@
 import Database from 'better-sqlite3';
-import type { Attempt, ExerciseKind } from '@so/shared';
+import type { Attempt, ExerciseKind, SimulationReport, SimulationSpec, SimulationSubmission } from '@so/shared';
 import type { LeitnerState } from '../theory/leitner.ts';
 
 export interface AttemptFilter {
   kind?: ExerciseKind;
   chapter?: number;
   since?: string;
+}
+
+export interface SavedSimulation {
+  spec: SimulationSpec;
+  /** `null` finché la prova non è consegnata, come `submittedAt`. */
+  report: SimulationReport | null;
+  submission: SimulationSubmission | null;
+  submittedAt: string | null;
 }
 
 export interface ProgressStore {
@@ -16,6 +24,14 @@ export interface ProgressStore {
   allBoxes(): Map<string, LeitnerState>;
   addFlag(questionId: string, reason: string): void;
   listFlags(): { questionId: string; reason: string; at: string }[];
+  saveSimulation(spec: SimulationSpec): void;
+  getSimulation(id: string): SavedSimulation | null;
+  /** In ordine di avvio. */
+  listSimulations(): { spec: SimulationSpec; submittedAt: string | null }[];
+  /** `false` se la simulazione non esiste o è già consegnata: in quel caso non cambia nulla. */
+  submitSimulation(id: string, report: SimulationReport, at: string, submission?: SimulationSubmission): boolean;
+  /** Solo se non ancora consegnata. */
+  deleteSimulation(id: string): boolean;
   /** Esegue `fn` in una transazione: se lancia, non resta nulla di scritto. */
   transaction<T>(fn: () => T): T;
   close(): void;
@@ -44,6 +60,13 @@ CREATE TABLE IF NOT EXISTS flags (
   reason TEXT NOT NULL,
   at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS simulations (
+  id TEXT PRIMARY KEY,
+  spec_json TEXT NOT NULL,
+  submitted_at TEXT,
+  report_json TEXT,
+  submission_json TEXT
+);
 `;
 
 interface AttemptRow {
@@ -54,6 +77,13 @@ interface AttemptRow {
   duration_ms: number;
   at: string;
   simulation_id: string | null;
+}
+
+interface SimulationRow {
+  spec_json: string;
+  submitted_at: string | null;
+  report_json: string | null;
+  submission_json: string | null;
 }
 
 export function openStore(file: string): ProgressStore {
@@ -82,6 +112,26 @@ export function openStore(file: string): ProgressStore {
     },
     listFlags() {
       return db.prepare('SELECT question_id AS questionId, reason, at FROM flags ORDER BY id').all() as { questionId: string; reason: string; at: string }[];
+    },
+    saveSimulation(spec) {
+      db.prepare('INSERT INTO simulations (id, spec_json) VALUES (?, ?)').run(spec.id, JSON.stringify(spec));
+    },
+    getSimulation(id) {
+      const r = db.prepare('SELECT spec_json, submitted_at, report_json, submission_json FROM simulations WHERE id = ?').get(id) as SimulationRow | undefined;
+      if (!r) return null;
+      const parse = (json: string | null) => (json === null ? null : JSON.parse(json));
+      return { spec: JSON.parse(r.spec_json), report: parse(r.report_json), submission: parse(r.submission_json), submittedAt: r.submitted_at };
+    },
+    listSimulations() {
+      const rows = db.prepare('SELECT spec_json, submitted_at FROM simulations ORDER BY rowid').all() as Pick<SimulationRow, 'spec_json' | 'submitted_at'>[];
+      return rows.map((r) => ({ spec: JSON.parse(r.spec_json), submittedAt: r.submitted_at }));
+    },
+    submitSimulation(id, report, at, submission) {
+      return db.prepare('UPDATE simulations SET submitted_at = ?, report_json = ?, submission_json = ? WHERE id = ? AND submitted_at IS NULL')
+        .run(at, JSON.stringify(report), submission ? JSON.stringify(submission) : null, id).changes === 1;
+    },
+    deleteSimulation(id) {
+      return db.prepare('DELETE FROM simulations WHERE id = ? AND submitted_at IS NULL').run(id).changes === 1;
     },
     transaction(fn) {
       return db.transaction(fn)();

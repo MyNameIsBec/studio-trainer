@@ -9,6 +9,8 @@ export interface QuestionCardProps {
   /** Indici originali delle opzioni scelte (selezione controllata, facoltativa). */
   selected?: number[];
   onChange?(s: number[]): void;
+  /** Solo `practice`: esito già noto (report di una simulazione): la domanda è in sola lettura. */
+  result?: TheoryAnswerResult;
   /** Solo `practice`: chiamata quando il server ha corretto la risposta. */
   onAnswered?(r: TheoryAnswerResult): void;
 }
@@ -44,9 +46,9 @@ export function QuestionCard(props: QuestionCardProps) {
   return <Card key={props.question.id} {...props} />;
 }
 
-function Card({ question, mode, selected, onChange, onAnswered }: QuestionCardProps) {
+function Card({ question, mode, selected, onChange, onAnswered, result: known }: QuestionCardProps) {
   const [own, setOwn] = useState<number[]>([]);
-  const [result, setResult] = useState<TheoryAnswerResult | null>(null);
+  const [result, setResult] = useState<TheoryAnswerResult | null>(known ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sending = useRef(false);
@@ -61,7 +63,7 @@ function Card({ question, mode, selected, onChange, onAnswered }: QuestionCardPr
   // la pagina; se intanto lo studente è passato altrove, non lo si sposta.
   useEffect(() => {
     const active = document.activeElement;
-    if (result && !onAnswered && (active === document.body || root.current?.contains(active))) {
+    if (result && !known && !onAnswered && (active === document.body || root.current?.contains(active))) {
       feedback.current?.focus({ preventScroll: true });
     }
   }, [result]);
@@ -133,7 +135,7 @@ function Card({ question, mode, selected, onChange, onAnswered }: QuestionCardPr
         <div role="status">
           {result && (
             <div class={`feedback ${result.correct ? 'ok' : 'ko'}`} ref={feedback} tabIndex={-1}>
-              <strong>{result.correct ? 'Risposta corretta' : 'Risposta sbagliata'}</strong>
+              <strong>{result.correct ? 'Risposta corretta' : chosen.length === 0 ? 'Nessuna risposta' : 'Risposta sbagliata'}</strong>
               <div class="explanation"><RichText text={result.spiegazione} /></div>
               <p><a href={result.link}>{sectionLabel(result.sezione)}</a></p>
             </div>

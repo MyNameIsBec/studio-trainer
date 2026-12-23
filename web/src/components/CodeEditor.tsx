@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { basicSetup } from 'codemirror';
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
@@ -40,8 +40,9 @@ export function CodeEditor(p: { value: string; language: Language; onChange(v: s
     return () => { v.destroy(); view.current = null; };
   }, [p.language, p.readOnly]);
 
-  // Valore cambiato dall'esterno (es. altra bozza): allinea il documento.
-  useEffect(() => {
+  // Valore cambiato dall'esterno (es. altra bozza): allinea il documento. Subito dopo il render, non dopo il
+  // disegno: con un tasto premuto nel frattempo `p.value` sarebbe già vecchio e cancellerebbe quel carattere.
+  useLayoutEffect(() => {
     const v = view.current;
     if (v && v.state.doc.toString() !== p.value) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: p.value } });
   }, [p.value]);
