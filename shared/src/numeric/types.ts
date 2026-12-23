@@ -22,3 +22,6 @@ export interface NumericModule<I, S, A> {
 /** Parte di una risposta che dovrebbe essere un oggetto: se non lo è, tutti i suoi campi mancano. */
 export const asRecord = (x: unknown): Record<string, unknown> =>
   typeof x === 'object' && x !== null ? x as Record<string, unknown> : {};
+
+/** Testo di una risposta senza spazi ai lati; i trattini lunghi («–», «−») valgono «-». */
+export const normalizeText = (s: string): string => s.trim().replace(/^[–−]$/, '-');

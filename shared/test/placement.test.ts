@@ -110,6 +110,29 @@ describe('passaggi', () => {
     expect(texts({ strategy: 'worst', holes: [500, 500], requests: [200] })[0]).toMatch(/parità.*indice minore/i);
     expect(texts(example('best'))[0]).not.toMatch(/parità/i);
   });
+  test('next-fit: l\'ultimo buco usato può essere pieno, e allora non si dice che ha spazio', () => {
+    const full = texts({ strategy: 'next', holes: [100, 300], requests: [100, 50] })[1]!;
+    expect(full).toContain('ora ha dimensione 0, quindi si passa oltre');
+    expect(full).not.toMatch(/ancora spazio/);
+    const notFull = texts({ strategy: 'next', holes: [300, 100], requests: [100, 50] })[1]!;
+    expect(notFull).toContain('ora ha dimensione 200');
+    expect(notFull).not.toMatch(/si passa oltre/);
+  });
+  test('next-fit: il giro è dichiarato solo quando avviene', () => {
+    const t = texts({ strategy: 'next', holes: [300, 500], requests: [400, 50] });
+    expect(t[0]).not.toMatch(/riprende dal buco 0/);
+    expect(t[1]).not.toMatch(/riprende dal buco 0/);
+    expect(texts({ strategy: 'next', holes: [300, 500], requests: [500, 200] })[1]).toMatch(/riprende dal buco 0/);
+  });
+  test('worst-fit: se il buco si riempie non si parla di avanzo utile', () => {
+    const zero = texts({ strategy: 'worst', holes: [200, 100], requests: [200] })[0]!;
+    expect(zero).toContain('200 − 200 = 0');
+    expect(zero).not.toMatch(/utilizzabile|più grande possibile|avanzo maggiore/);
+    expect(texts({ strategy: 'worst', holes: [300], requests: [200] })[0]).toMatch(/l\'avanzo è il più grande possibile/);
+  });
+  test('first-fit: nessun riferimento a buchi «più avanti» che possono non esserci', () => {
+    expect(texts({ strategy: 'first', holes: [100, 300], requests: [200] })[0]).not.toMatch(/più avanti/);
+  });
   test('le tabelle riportano i buchi di quel momento', () => {
     const s = solvePlacement(example('best'));
     expect(s.steps[1]!.table!.slice(1).map(r => r[1])).toEqual(['100', '500', '200', '88', '600']);
@@ -166,6 +189,19 @@ describe('grade', () => {
     const a = exact();
     a.holesAfter!.push({ toString: null, valueOf: null } as unknown as number);
     expect(bad(a)).toEqual(['holesAfter[5]']);
+  });
+  test('actual riporta ciò che è stato scritto; i trattini lunghi valgono «-»', () => {
+    for (const dash of ['–', ' − ']) {
+      const a = exact();
+      a.assignments![3] = dash as unknown as null;
+      expect(bad(a)).toEqual([]);
+      expect(placement.grade(i, a)[3]!.actual).toBe('-');
+    }
+    const a = exact();
+    a.assignments![0] = ' due ' as unknown as number;
+    a.holesAfter![0] = '100' as unknown as number;
+    a.holesAfter![1] = null as unknown as number;
+    expect(placement.grade(i, a).filter(f => !f.ok).map(f => f.actual)).toEqual(['due', '100', '-']);
   });
   test('elementi in più non passano', () => {
     const a = exact();
@@ -229,6 +265,26 @@ describe('generate', () => {
     for (const xs of generated) {
       between(rate(xs, someUnfit));
       for (const strategy of FITS) between(rate(xs.filter(i => i.strategy === strategy), someUnfit));
+    }
+  });
+  test('next-fit: la ricerca fa il giro in circa il 40% dei casi, a ogni difficoltà', () => {
+    // il giro: un'allocazione in un buco che precede quello dell'allocazione prima
+    const wraps = (i: PlacementInstance) => {
+      let last = 0;
+      return oracle(i).assignments.some(k => {
+        if (k === null) return false;
+        const back = k < last;
+        last = k;
+        return back;
+      });
+    };
+    for (const xs of generated) {
+      const next = xs.filter(i => i.strategy === 'next');
+      const share = rate(next, wraps);
+      expect(share).toBeGreaterThanOrEqual(0.33);
+      expect(share).toBeLessThanOrEqual(0.47);
+      // con e senza giro, entrambi gli esiti
+      for (const x of [next.filter(wraps), next.filter(i => !wraps(i))]) between(rate(x, someUnfit));
     }
   });
   test('casi limite presenti: rifiuto prima dell\'ultima richiesta, buco riempito, parità', () => {

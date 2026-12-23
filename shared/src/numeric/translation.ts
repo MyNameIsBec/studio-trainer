@@ -1,5 +1,5 @@
 import { mulberry32, pick, randInt, shuffle } from '../rng.ts';
-import { asRecord } from './types.ts';
+import { asRecord, normalizeText } from './types.ts';
 import type { Difficulty, FieldResult, NumericModule, Step } from './types.ts';
 
 export type TranslationInstance =
@@ -112,7 +112,8 @@ function solveSegmented(i: Of<'segmentation'>): Solved {
       real: 'violazione',
       steps: [lookup, {
         text: `Prima di sommare si controlla d < limite: qui ${d} ≥ ${limit}, e ${range}. `
-          + 'L\'indirizzo è fuori dal segmento e cadrebbe in memoria non sua: l\'hardware blocca l\'accesso. '
+          + 'L\'indirizzo è fuori dal segmento: base + d potrebbe cadere in un altro segmento o in memoria di altri, '
+          + 'quindi l\'hardware blocca l\'accesso. '
           + 'Risultato: violazione (la somma non si fa).',
       }],
     };
@@ -142,9 +143,12 @@ function solveSegPaged(i: Of<'segpaging'>): Solved {
 
   const { pageTable } = segment;
   const n = pageTable.length;
+  const pages = n === 0 ? 'che è vuota: il segmento non ha pagine'
+    : n === 1 ? 'che ha una sola riga: il segmento è fatto della sola pagina 0'
+    : `che ha ${n} righe: il segmento è fatto di ${n} pagine, numerate da 0 a ${n - 1}`;
   const lookup: Step = {
     text: `v = (s, p, d) = (${s}, ${p}, ${d}). La riga ${s} della tabella dei segmenti porta alla tabella delle pagine `
-      + `del segmento ${s}, che ha ${n} righe: il segmento è fatto di ${n} pagine, numerate da 0 a ${n - 1}.`,
+      + `del segmento ${s}, ${pages}.`,
   };
   if (p >= n) {
     return violation([lookup, {
@@ -193,7 +197,7 @@ function valueField(field: string, expected: number | string | null, actual: unk
   const want = expected === null ? '-' : String(expected);
   const got = actual === null ? '-'
     : typeof actual === 'number' && Number.isFinite(actual) ? String(actual)
-    : typeof actual === 'string' ? actual.trim().toLowerCase() : '';
+    : typeof actual === 'string' ? normalizeText(actual).toLowerCase() : '';
   // il tipo conta: la stringa «2120» non è il numero 2120, e «-» scritto a mano vale come null
   const sameType = typeof expected === 'number' ? typeof actual === 'number'
     : expected === null ? actual === null || typeof actual === 'string' : typeof actual === 'string';
@@ -216,6 +220,7 @@ function convention(i: TranslationInstance): string[] {
     ],
     segmentation: [
       'Ogni segmento ha una base (indirizzo reale iniziale) e un limite (la sua lunghezza); i segmenti si numerano da 0.',
+      'Indirizzo virtuale (s, d): segmento, spiazzamento.',
       'Se d ≥ limite la risposta è «violazione»; altrimenti è l\'indirizzo reale in base 10.',
     ],
     segpaging: [
@@ -248,7 +253,7 @@ function generatePaging(rng: () => number, d: Difficulty): Of<'paging'> {
   const hit = rng() < 0.5;
 
   const p = randInt(rng, 0, pages - 1);
-  // una vicina di p è sempre residente: chi sbaglia di uno la pagina trova comunque un frame
+  // una vicina di p è sempre residente: chi sbaglia di uno la pagina può trovare comunque un frame
   const neighbour = p === 0 ? 1 : p === pages - 1 ? p - 1 : p + pick(rng, [-1, 1]);
   const others = shuffle(rng, Array.from({ length: pages }, (_, k) => k).filter(k => k !== p && k !== neighbour));
   // il numero di pagine residenti è lo stesso con e senza page fault

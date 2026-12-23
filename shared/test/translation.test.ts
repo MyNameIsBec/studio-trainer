@@ -139,6 +139,21 @@ describe('passaggi', () => {
     expect(t).not.toContain('2000 + 500');
     expect(text(seg(2, 0))).toMatch(/non esiste/);
   });
+  test('violazione: vale anche se base + d cade in un altro segmento dello stesso processo', () => {
+    const inside: Segmentation = {
+      kind: 'segmentation', segments: [{ base: 100, limit: 50 }, { base: 200, limit: 100 }], s: 0, d: 120,
+    };
+    const t = text(inside);
+    expect(t).toContain('potrebbe cadere in un altro segmento o in memoria di altri');
+    expect(t).not.toMatch(/memoria non sua/);
+  });
+  test('segmentazione+paginazione: tabelle di zero o una pagina', () => {
+    const of = (pageTable: (number | null)[]) =>
+      text({ kind: 'segpaging', pageSize: 256, segments: [{ pageTable }], s: 0, p: 0, d: 0 });
+    expect(of([])).not.toContain('da 0 a -1');
+    expect(of([])).toMatch(/non ha pagine/);
+    expect(of([3])).toMatch(/una sola riga/);
+  });
   test('segmentazione+paginazione: i tre esiti', () => {
     expect(text(sp(1, 2, 3))).toContain('6 × 256 + 3 = 1539');
     expect(text(sp(1, 0, 3))).toMatch(/page fault/i);
@@ -182,6 +197,12 @@ describe('grade', () => {
         expect(r.filter(f => f.ok)).toEqual([]);
       }
   });
+  test('i trattini lunghi valgono «-»', () => {
+    for (const dash of ['–', ' − ']) {
+      expect(translation.grade(faulting, { frame: dash as unknown as null }).find(f => f.field === 'frame'))
+        .toEqual({ field: 'frame', expected: '-', actual: '-', ok: true });
+    }
+  });
   test('esiti scambiati e stringhe', () => {
     const real = (i: TranslationInstance, x: unknown) =>
       translation.grade(i, { real: x as number }).find(f => f.field === 'real')!;
@@ -205,6 +226,7 @@ test('convention: elenca tutti gli esiti possibili e dipende solo dal tipo', () 
   expect(c(example)).toMatch(/page fault/);
   expect(c(example)).toMatch(/non elencate/);
   expect(c(seg(0, 0))).toMatch(/d ≥ limite.*violazione/);
+  expect(c(seg(0, 0))).toContain('Indirizzo virtuale (s, d): segmento, spiazzamento');
   expect(c(sp(0, 0, 0))).toMatch(/page fault/);
   expect(c(sp(0, 0, 0))).toMatch(/violazione/);
 });

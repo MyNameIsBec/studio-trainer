@@ -1,5 +1,5 @@
 import { mulberry32, pick, randInt } from '../rng.ts';
-import { asRecord } from './types.ts';
+import { asRecord, normalizeText } from './types.ts';
 import type { Difficulty, FieldResult, NumericModule, Step } from './types.ts';
 
 export type Fit = 'first' | 'best' | 'worst' | 'next';
@@ -56,8 +56,9 @@ function explain(
   const enough = fitting.length === 0 ? '' : fitting.length === 1
     ? `Solo il buco ${list} è abbastanza grande (dimensione ≥ ${size}). `
     : `Buchi abbastanza grandi (dimensione ≥ ${size}): ${list}. `;
+  const left = free[start]! === 0 ? 'ora ha dimensione 0, quindi si passa oltre' : `ora ha dimensione ${free[start]}`;
   const from = strategy !== 'next' ? '' : allocatedBefore
-    ? `La ricerca parte dal buco ${start}, quello dell'ultima allocazione (incluso: può avere ancora spazio), e fa il giro. `
+    ? `La ricerca parte dal buco ${start}, quello dell'ultima allocazione (incluso: ${left}), e se serve fa il giro. `
     : `La ricerca parte dal buco ${start}: non c'è ancora stata nessuna allocazione. `;
 
   if (k === null) {
@@ -76,14 +77,13 @@ function explain(
   let why: string;
   switch (strategy) {
     case 'first':
-      why = `Il first-fit scorre i buchi dal primo e si ferma al primo che basta: il buco ${k}, `
-        + 'senza cercare se più avanti ce n\'è uno migliore.';
+      why = `Il first-fit scorre i buchi dal primo e si ferma al primo che basta, senza confrontare i candidati: il buco ${k}.`;
       break;
     case 'best':
       why = `Il best-fit sceglie quello che lascia meno spazio inutilizzato, cioè il più piccolo che basta: il buco ${k}.${tie}`;
       break;
     case 'worst':
-      why = `Il worst-fit sceglie il più grande, per lasciare un avanzo ancora utilizzabile: il buco ${k}.${tie}`;
+      why = `Il worst-fit sceglie il più grande${rest > 0 ? ', così l\'avanzo è il più grande possibile' : ''}: il buco ${k}.${tie}`;
       break;
     default: {
       const skipped = scanOrder(free.length, start);
@@ -91,7 +91,8 @@ function explain(
       const passed = before.length === 0 ? ''
         : before.length === 1 ? ` (il buco ${before[0]}, esaminato prima, non basta)`
         : ` (i buchi ${listIt(before)}, esaminati prima, non bastano)`;
-      why = `Il primo che basta a partire da lì è il buco ${k}${passed}.`;
+      const wrapped = k < start ? ' La ricerca arriva in fondo all\'elenco e riprende dal buco 0.' : '';
+      why = `Il primo che basta a partire da lì è il buco ${k}${passed}.${wrapped}`;
     }
   }
   return `${from}${enough}${why} Avanzo: ${free[k]} − ${size} = ${rest}; il buco ${k} resta al suo posto con dimensione ${rest}.`;
@@ -134,18 +135,22 @@ export function solvePlacement(i: PlacementInstance): PlacementSolution & { step
   return { ...solution, steps };
 }
 
-const shown = (x: unknown) => typeof x === 'number' && Number.isFinite(x) ? String(x) : '';
+/** Ciò che è stato scritto, da mostrare accanto al risultato atteso. */
+function echo(x: unknown): string {
+  if (x === null) return '-';
+  if (typeof x === 'string') return normalizeText(x);
+  return typeof x === 'number' && Number.isFinite(x) ? String(x) : '';
+}
 
 /** `null` o «-» («non entra») è una risposta; un campo lasciato in bianco non lo è. */
 function choiceField(field: string, expected: number | null, actual: unknown): FieldResult {
-  const want = expected === null ? '-' : String(expected);
-  const given = typeof actual === 'string' && actual.trim() === '-' ? null : actual;
-  const got = given === null ? '-' : shown(given);
-  return { field, expected: want, actual: got, ok: given === expected };
+  const actualText = echo(actual);
+  const ok = expected === null ? actualText === '-' : actual === expected;
+  return { field, expected: expected === null ? '-' : String(expected), actual: actualText, ok };
 }
 
 function sizeField(field: string, expected: number, actual: unknown): FieldResult {
-  return { field, expected: String(expected), actual: shown(actual), ok: actual === expected };
+  return { field, expected: String(expected), actual: echo(actual), ok: actual === expected };
 }
 
 function grade(i: PlacementInstance, answer: PlacementAnswer): FieldResult[] {
@@ -157,7 +162,7 @@ function grade(i: PlacementInstance, answer: PlacementAnswer): FieldResult[] {
     return [
       ...expected.map((want, k) => f(`${name}[${k}]`, want, actual[k])),
       ...actual.slice(expected.length).map((x, k) => (
-        { field: `${name}[${expected.length + k}]`, expected: '', actual: typeof x === 'string' ? x : shown(x), ok: false })),
+        { field: `${name}[${expected.length + k}]`, expected: '', actual: echo(x), ok: false })),
     ];
   };
   return [
@@ -182,6 +187,12 @@ function convention(i: PlacementInstance): string[] {
   ];
 }
 
+/** Il next-fit fa il giro quando un'allocazione finisce in un buco che precede quello della precedente. */
+function wrapsAround(assignments: (number | null)[]): boolean {
+  const used = assignments.filter(k => k !== null);
+  return used.some((k, n) => k < (used[n - 1] ?? 0));
+}
+
 /** Numero di buchi e di richieste per difficoltà. */
 const SIZES: Record<Difficulty, { holes: number; requests: number }> = {
   1: { holes: 4, requests: 3 },
@@ -194,14 +205,18 @@ function generate(seed: number, d: Difficulty): PlacementInstance {
   const size = SIZES[d];
   const strategy = pick(rng, FITS);
   const unfit = rng() < 0.5; // deciso prima: almeno una richiesta resta fuori
+  const wrap = rng() < 0.4; // solo next-fit: a caso il giro capiterebbe di rado
   // multipli di 50: conti semplici, e capitano sia le parità sia i buchi riempiti del tutto
   const draw = (length: number, min: number, max: number) => Array.from({ length }, () => 50 * randInt(rng, min, max));
+  // con 3 richieste, di cui una fuori, un next-fit che fa il giro coincide sempre col first-fit: ne servono 4
+  const length = strategy === 'next' ? Math.max(size.requests, 4) : size.requests;
   for (;;) {
     const holes = draw(size.holes, 2, 14);
-    const requests = draw(size.requests, 1, 12);
+    const requests = draw(length, 1, 12);
     const results = FITS.map(f => run(f, holes, requests).assignments);
     const own = results[FITS.indexOf(strategy)]!;
     if (own.includes(null) !== unfit || own.filter(k => k !== null).length < 2) continue;
+    if (strategy === 'next' && wrapsAround(own) !== wrap) continue;
     const keys = results.map(r => r.join());
     // applicare un'altra strategia deve dare un risultato diverso
     if (keys.filter(k => k === own.join()).length === 1 && new Set(keys).size >= 3)
