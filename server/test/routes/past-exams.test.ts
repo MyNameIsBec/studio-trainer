@@ -130,3 +130,11 @@ test('ripasso: rispondere aggiorna Leitner; il report dice cosa è stato superat
   expect((await get<SubmittedSimulation>(`/api/simulations/${v.spec.id}`)).redone!.sort())
     .toEqual(['program/f06-itinere-f2-f1-exec', `theory/${q.id}`].sort());
 });
+
+test('anche lo scheduling rifatto dopo la consegna non è più da rifare', async () => {
+  store.saveSimulation({ ...oldSpec('sched'), mode: 'completo', scheduling: { seed: 4, algo: 'RR' } });
+  await post('/api/simulations/sched/submit', empty);
+  await new Promise((r) => setTimeout(r, 5));
+  store.addAttempt({ kind: 'numeric', exerciseId: 'scheduling:RR', chapter: 13, outcome: 'pass', durationMs: 0, at: new Date().toISOString(), simulationId: null });
+  expect((await get<SubmittedSimulation>('/api/simulations/sched')).redone).toEqual(['numeric/scheduling:RR']);
+});

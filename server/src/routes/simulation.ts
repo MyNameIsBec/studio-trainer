@@ -157,10 +157,11 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
   };
 
   /** Esercizi e domande della prova superati almeno una volta dopo la consegna. */
-  const redone = (report: SimulationReport, since: string): string[] => {
+  const redone = (spec: SimulationSpec, report: SimulationReport, since: string): string[] => {
     const asked = new Set([
       ...[report.code.script, ...report.code.programs, report.code.monitor].flatMap((r) => (r ? [`${r.kind}/${r.exerciseId}`] : [])),
       ...report.theory.map((t) => `theory/${t.questionId}`),
+      ...(spec.scheduling ? [`numeric/scheduling:${spec.scheduling.algo}`] : []),
     ]);
     const passed = store.listAttempts({ since }).filter((a) => a.outcome === 'pass' && a.simulationId !== report.id);
     return [...new Set(passed.map((a) => `${a.kind}/${a.exerciseId}`))].filter((key) => asked.has(key));
@@ -219,7 +220,7 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
     const sim = store.getSimulation(id);
     if (!sim) return reply.code(404).send(NOT_FOUND);
     if (sim.report) {
-      return { report: sim.report, view: toView(sim.spec, true), submission: sim.submission, redone: redone(sim.report, sim.submittedAt!) };
+      return { report: sim.report, view: toView(sim.spec, true), submission: sim.submission, redone: redone(sim.spec, sim.report, sim.submittedAt!) };
     }
     return { ...toView(sim.spec, false), ...(grading.has(id) && { grading: true as const }) };
   });
