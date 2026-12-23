@@ -17,7 +17,9 @@
     "@codemirror/view": "^6.44.3",
     "@so/shared": "*",
     "codemirror": "^6.0.2",
+    "katex": "^0.19.1",
     "marked": "^18.4.2",
+    "mermaid": "^13.0.0",
     "preact": "^10.29.8",
     "preact-iso": "^2.12.2"
   }
