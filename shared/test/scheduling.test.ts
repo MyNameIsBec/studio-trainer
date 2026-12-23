@@ -1,0 +1,342 @@
+import { describe, expect, test } from 'vitest';
+import { mulberry32, randInt, scheduling, solveScheduling } from '../src/index.ts';
+import type { Proc, ProcStats, SchedAlgo, SchedInstance } from '../src/index.ts';
+
+const ALGOS: SchedAlgo[] = ['FIFO', 'RR', 'SPF', 'HRRN', 'SRT', 'MLFQ'];
+const tl = (s: string) => s.split('').map(c => c === '-' ? null : 'P' + c);
+/** procs([0, 5], [1, 3]) → P1(0,5), P2(1,3). */
+const procs = (...xs: [number, number][]): Proc[] =>
+  xs.map(([arrival, burst], k) => ({ id: `P${k + 1}`, arrival, burst }));
+const E1 = procs([0, 5], [1, 3], [2, 1]);
+const stats = (completion: number, turnaround: number, waiting: number, response: number): ProcStats =>
+  ({ completion, turnaround, waiting, response });
+const isContiguous = (timeline: (string | null)[], id: string) => {
+  const first = timeline.indexOf(id), last = timeline.lastIndexOf(id);
+  return timeline.slice(first, last + 1).every(x => x === id);
+};
+
+// ---- esempi risolti a mano (brief) ----
+
+test('FIFO E1', () => {
+  const s = solveScheduling({ algo: 'FIFO', procs: E1 });
+  expect(s.timeline).toEqual(tl('111112223'));
+  expect(s.perProc.P3).toEqual(stats(9, 7, 6, 6));
+  expect(s.avg).toEqual({ turnaround: 6.33, waiting: 3.33, response: 3.33 });
+});
+test('RR q=2 E1: arrivo in t=2 entra prima del preempted', () => {
+  const s = solveScheduling({ algo: 'RR', procs: E1, quantum: 2 });
+  expect(s.timeline).toEqual(tl('112231121'));
+  expect(s.perProc.P1).toEqual(stats(9, 9, 4, 0));
+  expect(s.perProc.P2).toEqual(stats(8, 7, 4, 1));
+  expect(s.perProc.P3).toEqual(stats(5, 3, 2, 2));
+});
+test('SPF E1', () => {
+  expect(solveScheduling({ algo: 'SPF', procs: E1 }).timeline).toEqual(tl('111113222'));
+});
+test('SRT E1', () => {
+  const s = solveScheduling({ algo: 'SRT', procs: E1 });
+  expect(s.timeline).toEqual(tl('123221111'));
+  expect(s.perProc.P1).toEqual(stats(9, 9, 4, 0));
+});
+test('HRRN diverso da SPF: P1(0,8) P2(1,4) P3(7,2)', () => {
+  const ps = procs([0, 8], [1, 4], [7, 2]);
+  expect(solveScheduling({ algo: 'HRRN', procs: ps }).timeline).toEqual(tl('11111111222233'));
+  expect(solveScheduling({ algo: 'SPF', procs: ps }).timeline).toEqual(tl('11111111332222'));
+});
+test('MLFQ [1,2,4] E1', () => {
+  const s = solveScheduling({ algo: 'MLFQ', procs: E1, mlfqQuanta: [1, 2, 4] });
+  expect(s.timeline).toEqual(tl('123112211'));
+  expect(s.perProc.P2).toEqual(stats(7, 6, 3, 0));
+});
+test('MLFQ: arrivo in livello alto interrompe senza declassare', () => {
+  const s = solveScheduling({ algo: 'MLFQ', procs: procs([0, 6], [3, 1]), mlfqQuanta: [2, 4] });
+  expect(s.timeline).toEqual(tl('1112111'));
+  expect(s.perProc.P1!.completion).toBe(7);
+});
+test('CPU inattiva', () => {
+  expect(solveScheduling({ algo: 'FIFO', procs: [{ id: 'P1', arrival: 2, burst: 1 }] }).timeline).toEqual([null, null, 'P1']);
+});
+
+// ---- altri esempi risolti a mano ----
+
+// Insieme classico P1(0,3) P2(2,6) P3(4,4) P4(6,5) P5(8,2).
+const S = procs([0, 3], [2, 6], [4, 4], [6, 5], [8, 2]);
+test.each([
+  ['FIFO', '11122222233334444455'],
+  ['SPF', '11122222255333344444'],
+  // t=9: P3 (5+4)/4=2,25 batte P4 1,6 e P5 1,5; t=13: P5 (5+2)/2=3,5 batte P4 2,4
+  ['HRRN', '11122222233335544444'],
+  ['SRT', '11123333552222244444'],
+] as const)('insieme classico: %s', (algo, expected) => {
+  expect(solveScheduling({ algo, procs: S }).timeline).toEqual(tl(expected));
+});
+test('insieme classico: RR q=4 (in t=11 tocca a P4, poi P2)', () => {
+  expect(solveScheduling({ algo: 'RR', procs: S, quantum: 4 }).timeline).toEqual(tl('11122223333444422554'));
+});
+test('RR q=1 E1', () => {
+  const s = solveScheduling({ algo: 'RR', procs: E1, quantum: 1 });
+  expect(s.timeline).toEqual(tl('121321211'));
+  expect(s.perProc.P2).toEqual(stats(7, 6, 3, 0));
+  expect(s.perProc.P3).toEqual(stats(4, 2, 1, 1));
+});
+test('SRT: a parità di residuo il processo in esecuzione non viene interrotto', () => {
+  expect(solveScheduling({ algo: 'SRT', procs: procs([0, 4], [2, 2]) }).timeline).toEqual(tl('111122'));
+});
+test('SPF e HRRN: pareggi per arrivo, poi per id', () => {
+  // t=5: P2 e P3 con burst 2; P3 è arrivato prima
+  const ps = procs([0, 5], [2, 2], [1, 2]);
+  expect(solveScheduling({ algo: 'SPF', procs: ps }).timeline).toEqual(tl('111113322'));
+  const same = procs([0, 2], [1, 2], [1, 2]);
+  expect(solveScheduling({ algo: 'HRRN', procs: same }).timeline).toEqual(tl('112233'));
+  expect(solveScheduling({ algo: 'FIFO', procs: [same[0]!, same[2]!, same[1]!] }).timeline).toEqual(tl('112233'));
+});
+test('CPU inattiva a metà della timeline', () => {
+  const ps = procs([0, 2], [4, 1]);
+  for (const algo of ALGOS)
+    expect(solveScheduling({ algo, procs: ps, quantum: 1, mlfqQuanta: [1, 2, 4] }).timeline).toEqual(tl('11--2'));
+});
+test('MLFQ: quanto esaurito insieme a un arrivo → si declassa comunque', () => {
+  const s = solveScheduling({ algo: 'MLFQ', procs: procs([0, 6], [3, 2]), mlfqQuanta: [1, 2, 4] });
+  expect(s.timeline).toEqual(tl('11122111'));
+});
+test('MLFQ: chi è interrotto va in fondo al proprio livello e riceve un quanto intero', () => {
+  // t=3: arriva P3, P1 (a metà quanto in L2) si accoda dietro P2
+  expect(solveScheduling({ algo: 'MLFQ', procs: procs([0, 5], [0, 4], [3, 1]), mlfqQuanta: [1, 3, 4] }).timeline)
+    .toEqual(tl('1213222111'));
+  // e al turno successivo ha un quanto intero (2), non il solo avanzo (1)
+  expect(solveScheduling({ algo: 'MLFQ', procs: procs([0, 4], [0, 4], [3, 1]), mlfqQuanta: [1, 2, 4] }).timeline)
+    .toEqual(tl('121322112'));
+});
+test('MLFQ: ultimo livello in Round Robin', () => {
+  // L1 q=1, L2 (ultimo) q=2: dopo il primo giro P1 e P2 si alternano a blocchi di 2
+  expect(solveScheduling({ algo: 'MLFQ', procs: procs([0, 6], [0, 6]), mlfqQuanta: [1, 2] }).timeline)
+    .toEqual(tl('121122112212'));
+});
+test('MLFQ a tre livelli [2,4,8]', () => {
+  const s = solveScheduling({ algo: 'MLFQ', procs: procs([0, 10], [2, 5]), mlfqQuanta: [2, 4, 8] });
+  expect(s.timeline).toEqual(tl('112211112221111'));
+  expect(s.perProc.P1).toEqual(stats(15, 15, 5, 0));
+  expect(s.perProc.P2).toEqual(stats(11, 9, 4, 0));
+});
+
+// ---- input non validi ----
+
+test('quanto mancante o non valido: errore, mai una soluzione sbagliata', () => {
+  expect(() => solveScheduling({ algo: 'RR', procs: E1 })).toThrow(RangeError);
+  expect(() => solveScheduling({ algo: 'RR', procs: E1, quantum: 0 })).toThrow(RangeError);
+  expect(() => solveScheduling({ algo: 'MLFQ', procs: E1 })).toThrow(RangeError);
+  expect(() => solveScheduling({ algo: 'MLFQ', procs: E1, mlfqQuanta: [] })).toThrow(RangeError);
+  expect(() => solveScheduling({ algo: 'FIFO', procs: procs([0, 0]) })).toThrow(RangeError);
+  expect(() => solveScheduling({ algo: 'FIFO', procs: procs([0, 1.5]) })).toThrow(RangeError);
+  expect(() => solveScheduling({ algo: 'FIFO', procs: procs([-1, 1]) })).toThrow(RangeError);
+});
+test('l\'istanza non viene modificata', () => {
+  const ps = procs([3, 2], [0, 2]);
+  const copy = structuredClone(ps);
+  solveScheduling({ algo: 'SRT', procs: ps });
+  expect(ps).toEqual(copy);
+});
+
+// ---- grade ----
+
+describe('grade', () => {
+  const i: SchedInstance = { algo: 'FIFO', procs: E1 };
+  const s = solveScheduling(i);
+  const bad = (a: Parameters<typeof scheduling.grade>[1]) => scheduling.grade(i, a).filter(f => !f.ok).map(f => f.field);
+
+  test('campo per campo', () => {
+    expect(bad({ ...s, timeline: tl('111112233') })).toEqual(['timeline[7]']);
+  });
+  test('risposta esatta: tutte le celle, i campi e le medie', () => {
+    const r = scheduling.grade(i, s);
+    expect(r.every(f => f.ok)).toBe(true);
+    expect(r).toHaveLength(9 + 3 * 4 + 3);
+    expect(r.find(f => f.field === 'P2.waiting')).toEqual({ field: 'P2.waiting', expected: '4', actual: '4', ok: true });
+    expect(r.find(f => f.field === 'avg.turnaround')!.expected).toBe('6.33');
+  });
+  test('tolleranza 0,01 sulle medie', () => {
+    const avg = (w: number) => bad({ ...s, avg: { ...s.avg, waiting: w } });
+    expect(avg(3.34)).toEqual([]);
+    expect(avg(3.32)).toEqual([]);
+    expect(avg(10 / 3)).toEqual([]);
+    expect(avg(3.35)).toEqual(['avg.waiting']);
+  });
+  test('timeline corta, vuota o più lunga non passa', () => {
+    expect(bad({ timeline: [], perProc: {}, avg: {} })).toHaveLength(9);
+    expect(bad({ ...s, timeline: s.timeline.slice(0, 8) })).toEqual(['timeline[8]']);
+    expect(bad({ ...s, timeline: [...s.timeline, 'P1'] })).toEqual(['timeline[9]']);
+    expect(bad({ ...s, timeline: [...s.timeline, null] })).toEqual([]);
+  });
+  test('campo vuoto, NaN o null sbagliato; campo assente non valutato', () => {
+    const blank = { completion: NaN, turnaround: '' as unknown as number, waiting: null as unknown as number };
+    expect(bad({ ...s, perProc: { P1: blank } })).toEqual(['P1.completion', 'P1.turnaround', 'P1.waiting']);
+    // il valore atteso è 0: un campo vuoto non deve valere 0
+    expect(bad({ ...s, perProc: { P1: { response: null as unknown as number } } })).toEqual(['P1.response']);
+    expect(scheduling.grade(i, { timeline: s.timeline, perProc: { P2: { waiting: 4 } }, avg: {} })).toHaveLength(10);
+  });
+});
+
+// ---- modulo, convenzioni, passaggi ----
+
+test('modulo: id, capitolo, solve', () => {
+  expect(scheduling.id).toBe('scheduling');
+  expect(scheduling.chapter).toBe(13);
+  expect(scheduling.solve({ algo: 'FIFO', procs: E1 }).timeline).toEqual(tl('111112223'));
+});
+test('convention: regole implicite esplicitate', () => {
+  const text = (algo: SchedAlgo) => scheduling.convention({ algo, procs: E1, quantum: 2, mlfqQuanta: [1, 2, 4] }).join('\n');
+  for (const algo of ALGOS) expect(text(algo)).toMatch(/ordine di arrivo, poi per id/);
+  expect(text('RR')).toMatch(/q = 2/);
+  expect(text('RR')).toMatch(/prima del processo appena interrotto/);
+  expect(text('SRT')).toMatch(/a parità di tempo residuo/i);
+  expect(text('HRRN')).toMatch(/\(attesa \+ burst\) \/ burst/);
+  expect(text('MLFQ')).toMatch(/L1.*q = 1/);
+  expect(text('MLFQ')).toMatch(/in fondo al proprio livello/);
+  expect(text('MLFQ')).toMatch(/quanto intero/);
+});
+test('steps: eventi con lo stato delle code', () => {
+  const texts = (i: SchedInstance) => solveScheduling(i).steps.map(s => s.text).join('\n');
+  const srt = texts({ algo: 'SRT', procs: E1 });
+  expect(srt).toContain('t=1: arriva P2');
+  expect(srt).toContain('t=1: P2 (residuo 3) interrompe P1 (residuo 4)');
+  for (const p of E1) expect(srt.match(new RegExp(`${p.id} termina`, 'g'))).toHaveLength(1);
+  const rr = texts({ algo: 'RR', procs: E1, quantum: 2 });
+  expect(rr).toContain('t=2: quanto esaurito per P1');
+  expect(rr).toContain('coda: [P2, P3, P1]');
+  const hrrn = texts({ algo: 'HRRN', procs: procs([0, 8], [1, 4], [7, 2]) });
+  expect(hrrn).toContain('P2 (7+4)/4 = 2.75');
+  const mlfq = texts({ algo: 'MLFQ', procs: procs([0, 6], [3, 1]), mlfqQuanta: [2, 4] });
+  expect(mlfq).toContain('P1 scende in L2');
+  expect(mlfq).toContain('L2: [P1]');
+  expect(texts({ algo: 'FIFO', procs: procs([2, 1]) })).toContain('t=0: nessun processo pronto');
+  const table = solveScheduling({ algo: 'FIFO', procs: E1 }).steps.find(s => s.table)!.table!;
+  expect(table[0]).toEqual(['Processo', 'Arrivo', 'Burst', 'Completamento', 'Turnaround', 'Attesa', 'Risposta']);
+  expect(table[3]).toEqual(['P3', '2', '1', '9', '7', '6', '6']);
+});
+
+// ---- generatore e invarianti ----
+
+test('generate deterministico e nei limiti; invarianti del risolutore su 200 seed', () => {
+  expect(scheduling.generate(5, 2)).toEqual(scheduling.generate(5, 2));
+  for (let seed = 0; seed < 200; seed++) for (const algo of ALGOS) {
+    const i = { ...scheduling.generate(seed, 3), algo }, s = solveScheduling(i);
+    for (const p of i.procs) expect(s.timeline.filter(x => x === p.id).length).toBe(p.burst);
+    for (const p of i.procs) expect(s.timeline.slice(0, p.arrival)).not.toContain(p.id);
+    if (['FIFO', 'SPF', 'HRRN'].includes(algo)) for (const p of i.procs) expect(isContiguous(s.timeline, p.id)).toBe(true);
+  }
+});
+test('generate: limiti per difficoltà, quantum e mlfqQuanta sempre presenti', () => {
+  const limits = [[1, 3, 5, 4], [2, 4, 8, 8], [3, 5, 10, 12]] as const;
+  const algos = new Set<SchedAlgo>(), quanta = new Set<string>();
+  for (const [d, n, maxBurst, maxArrival] of limits) for (let seed = 0; seed < 300; seed++) {
+    const i = scheduling.generate(seed, d);
+    algos.add(i.algo);
+    quanta.add(String(i.mlfqQuanta));
+    expect(i.procs.map(p => p.id)).toEqual(Array.from({ length: n }, (_, k) => `P${k + 1}`));
+    expect(i.procs.map(p => p.arrival)).toEqual(i.procs.map(p => p.arrival).sort((a, b) => a - b));
+    for (const p of i.procs) {
+      expect(p.burst >= 1 && p.burst <= maxBurst && Number.isInteger(p.burst)).toBe(true);
+      expect(p.arrival >= 0 && p.arrival <= maxArrival && Number.isInteger(p.arrival)).toBe(true);
+    }
+    expect([1, 2, 3, 4]).toContain(i.quantum);
+  }
+  expect([...algos].sort()).toEqual([...ALGOS].sort());
+  expect([...quanta].sort()).toEqual(['1,2,4', '2,4,8']);
+});
+
+// ---- confronto con una simulazione indipendente ----
+
+/**
+ * Oracolo a forza bruta: nessuna coda. A ogni istante sceglie il processo pronto con la chiave
+ * minima; le code di RR e MLFQ sono rappresentate da (livello, istante di accodamento, tipo).
+ */
+function bruteForce(i: SchedInstance) {
+  const ps = i.procs.map(p => ({ ...p, left: p.burst, level: 0, since: p.arrival, preempted: 0 }));
+  const levels = i.algo === 'MLFQ' ? i.mlfqQuanta! : i.algo === 'RR' ? [i.quantum!] : null;
+  const lex = (a: (number | string)[], b: (number | string)[]) => {
+    for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return a[k]! < b[k]! ? -1 : 1;
+    return 0;
+  };
+  const timeline: (string | null)[] = [];
+  let cur: (typeof ps)[number] | undefined;
+  let used = 0;
+  for (let t = 0; ps.some(p => p.left > 0); t++) {
+    const ready = ps.filter(p => p.arrival <= t && p.left > 0);
+    if (cur && cur.left === 0) cur = undefined;
+    if (cur && levels) {
+      if (used === levels[cur.level]) {
+        cur.level = Math.min(cur.level + 1, levels.length - 1);
+        cur.since = t;
+        cur.preempted = 1;
+        cur = undefined;
+      } else if (ready.some(p => p.level < cur!.level)) {
+        cur.since = t;
+        cur.preempted = 1;
+        cur = undefined;
+      }
+    }
+    if (!cur || i.algo === 'SRT') {
+      const key = (p: (typeof ps)[number]): (number | string)[] => {
+        const tie = [p.arrival, p.id];
+        switch (i.algo) {
+          case 'FIFO': return tie;
+          case 'SPF': return [p.burst, ...tie];
+          case 'SRT': return [p.left, ...tie];
+          case 'HRRN': return [-(t - p.arrival + p.burst) / p.burst, ...tie];
+          default: return [p.level, p.since, p.preempted, ...tie];
+        }
+      };
+      const next = [...ready].sort((a, b) => lex(key(a), key(b)))[0];
+      if (next !== cur) used = 0;
+      cur = next;
+    }
+    timeline.push(cur?.id ?? null);
+    if (cur) { cur.left--; used++; }
+  }
+  const mean = (xs: number[]) => Math.round(xs.reduce((a, b) => a + b, 0) / xs.length * 100) / 100;
+  const perProc = Object.fromEntries(i.procs.map(p => {
+    const completion = timeline.lastIndexOf(p.id) + 1;
+    const waiting = timeline.slice(p.arrival, completion).filter(x => x !== p.id).length;
+    return [p.id, stats(completion, completion - p.arrival, waiting, timeline.indexOf(p.id) - p.arrival)];
+  }));
+  const all = Object.values(perProc);
+  return {
+    timeline, perProc,
+    avg: {
+      turnaround: mean(all.map(x => x.turnaround)),
+      waiting: mean(all.map(x => x.waiting)),
+      response: mean(all.map(x => x.response)),
+    },
+  };
+}
+
+/** Istanze piccole e piene di pareggi, ordine dei processi mescolato, quanti arbitrari. */
+function tieHeavy(seed: number): Omit<SchedInstance, 'algo'> {
+  const r = mulberry32(seed);
+  const n = randInt(r, 1, 6);
+  const ps = Array.from({ length: n }, (_, k) => ({ id: `P${k + 1}`, arrival: randInt(r, 0, 6), burst: randInt(r, 1, 4) }));
+  return {
+    procs: ps.reverse(),
+    quantum: randInt(r, 1, 3),
+    mlfqQuanta: Array.from({ length: randInt(r, 1, 4) }, () => randInt(r, 1, 3)),
+  };
+}
+
+test.each(ALGOS)('%s coincide con la simulazione a forza bruta', algo => {
+  const instances = [];
+  for (let seed = 0; seed < 1000; seed++) {
+    for (const d of [1, 2, 3] as const) instances.push(scheduling.generate(seed, d));
+    instances.push(tieHeavy(seed), tieHeavy(seed + 100_000));
+  }
+  for (const base of instances) {
+    const i: SchedInstance = { ...base, algo };
+    const { steps: _steps, ...got } = solveScheduling(i);
+    const want = bruteForce(i);
+    // confronto a stringa: un expect per istanza costerebbe secondi
+    if (JSON.stringify(got.timeline) !== JSON.stringify(want.timeline)
+      || i.procs.some(p => JSON.stringify(got.perProc[p.id]) !== JSON.stringify(want.perProc[p.id]))
+      || JSON.stringify(got.avg) !== JSON.stringify(want.avg)) {
+      expect({ i, got }).toEqual({ i, got: want });
+    }
+  }
+});
