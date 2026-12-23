@@ -72,7 +72,8 @@ export function DashboardPage() {
   const { summary, error } = useSummary();
   if (error) return <p class="error" role="alert">{error}</p>;
   if (!summary) return <p>Caricamento…</p>;
-  const started = summary.byChapter.some((c) => c.attempts > 0);
+  // Anche le risposte extra, che nei capitoli non contano.
+  const started = summary.byKind.some((k) => k.attempts > 0);
   const unproven = summary.byChapter.filter((c) => c.attempts < MIN_EVIDENCE).length;
   return (
     <>

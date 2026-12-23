@@ -51,7 +51,9 @@ export function registerExerciseRoutes(
     const report = await mod.grade(id, body.data.source);
     if (!report.infrastructure) {
       store.addAttempt({
-        kind: mod.kind, exerciseId: id, chapter, outcome: report.outcome, durationMs: report.durationMs,
+        kind: mod.kind, exerciseId: id, chapter, durationMs: report.durationMs,
+        // Un errore di compilazione è un tentativo fallito; `error` salvato resta ambiguo e il riepilogo lo ignora.
+        outcome: report.outcome === 'error' ? 'fail' : report.outcome,
         at: new Date().toISOString(), simulationId: null,
       });
     }

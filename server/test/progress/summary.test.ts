@@ -38,9 +38,9 @@ test('byKind: i cinque tipi, anche quelli mai provati', () => {
   ]);
 });
 
-test('mostFailed: un errore di compilazione è un fallimento; ordine per fails, poi quota, poi id; al massimo 5', () => {
+test('mostFailed: ordine per fails, poi quota, poi id; al massimo 5', () => {
   const at = [
-    a('program', 'b', 3, 'error'), a('program', 'b', 3, 'error'),
+    a('program', 'b', 3, 'fail'), a('program', 'b', 3, 'fail'),
     a('program', 'a', 3, 'pass'), a('program', 'a', 3, 'fail'), a('program', 'a', 3, 'fail'),
     ...['z', 'y', 'x', 'w', 'v'].map((id) => a('script', id, 12, 'fail')),
     a('script', 'ok', 12, 'pass'),
@@ -217,13 +217,12 @@ test('percentuali: mai 100% se qualcosa è fallito, mai 0% se qualcosa è passat
 
 // ---- esiti «error» e domande dovute ----
 
-test('un errore di uno script viene dall’infrastruttura e non conta; uno di compilazione sì', () => {
+test('un «error» salvato non dice se è colpa dello studente: non conta', () => {
   const s = computeSummary([a('script', 's01', 12, 'error'), a('program', 'p', 3, 'error'), a('monitor', 'm', 11, 'error')], new Map(), title);
-  expect(chapterOf(s, 12)).toMatchObject({ attempts: 0, passRate: null });
-  expect(chapterOf(s, 3)).toMatchObject({ attempts: 1, passed: 0 });
-  expect(s.mostFailed.map((m) => m.exerciseId)).toEqual(['m', 'p']);
-  expect(s.byKind[0]).toEqual({ kind: 'script', attempts: 0, passed: 0 });
-  expect(priorityOf([a('script', 's01', 12, 'error')], 12)).toBe(0.5);
+  expect(s.byChapter.every((c) => c.attempts === 0)).toBe(true);
+  expect(s.byKind.every((k) => k.attempts === 0)).toBe(true);
+  expect(s.mostFailed).toEqual([]);
+  expect(priorityOf([a('program', 'p', 3, 'error')], 3)).toBe(0.5);
 });
 
 const content = loadTheoryBank(path.join(import.meta.dirname, '../../../content/theory'));
@@ -275,6 +274,24 @@ test('l’insieme extra: le dovute hanno la loro voce e non cambiano la priorit�
   expect(chapterPriorities([], new Map(s.today.map((t) => [t.chapter, t.due]))).every((c) => c.priority === 0.5)).toBe(true);
   expect(s.today.every((t) => t.due === 0 && t.priority === 0.5)).toBe(true);
   expect((await app.inject('/api/theory/quiz?set=extra&size=10&ripasso=1')).json().map((q: { id: string }) => q.id)).toEqual([x!.id, y!.id]);
+  await app.close();
+  store.close();
+});
+
+test('le risposte all’insieme extra non muovono il capitolo 8, ma il dovuto si vede', async () => {
+  const store = openStore(':memory:');
+  const app = buildApp({ config: loadConfig({ SO_DATA_DIR: os.tmpdir(), SO_VAULT_DIR: '/nessun/vault' }), store, bank: content });
+  for (const q of content.byExtra('extra').slice(0, 3)) {
+    const wrong = [0, 1, 2, 3].find((i) => !q.correct.includes(i) && i < q.options.length)!;
+    const r = await app.inject({ method: 'POST', url: '/api/theory/answer', payload: { questionId: q.id, selected: [wrong] } });
+    expect(r.json().correct).toBe(false);
+  }
+  const s: ProgressSummary = (await app.inject('/api/progress/summary')).json();
+  expect(chapterOf(s, 8)).toMatchObject({ attempts: 0, passRate: null });
+  expect(chapterPriorities(store.listAttempts(), new Map())[7]).toMatchObject({ chapter: 8, attempts: 0, priority: 0.5 });
+  expect(s.today.map((t) => t.chapter)).toEqual([1, 2, 3]);
+  expect(s.byKind.find((k) => k.kind === 'theory')).toMatchObject({ attempts: 3, passed: 0 });
+  expect(s.extraDue).toMatchObject([{ key: 'extra', due: 3 }]);
   await app.close();
   store.close();
 });

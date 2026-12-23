@@ -22,7 +22,7 @@ const summary = (p: { rows?: Record<number, [number, number]>; today?: ProgressS
       const [passed, attempts] = rows[i + 1] ?? [0, 0];
       return { chapter: i + 1, title: `Titolo ${i + 1}`, attempts, passed, passRate: attempts ? passed / attempts : null };
     }),
-    byKind: KINDS.map((kind) => ({ kind, attempts: 0, passed: 0 })),
+    byKind: KINDS.map((kind) => ({ kind, attempts: kind === 'theory' ? Object.values(rows).reduce((n, [, a]) => n + a, 0) : 0, passed: 0 })),
     mostFailed: p.mostFailed ?? [],
     today: p.today ?? [],
     extraDue: p.extraDue ?? [],
@@ -74,6 +74,15 @@ test('barre: mai 100% con un fallimento, mai 0% con un superato', async () => {
   await screen.findByText(/199 su 200/);
   expect(container.textContent).toContain('99% · 199 su 200');
   expect(container.textContent).toContain('1% · 1 su 300');
+});
+
+test('solo risposte extra: non dice che non ci sono tentativi', async () => {
+  const s = summary({ today: [todayItem(1)] });
+  s.byKind[3]!.attempts = 3;
+  serve(s);
+  render(<DashboardPage />);
+  await screen.findByRole('heading', { name: 'Per capitolo' });
+  expect(screen.queryByText(/Non hai ancora fatto tentativi/)).toBeNull();
 });
 
 test('senza «tutto a posto» dice che cosa manca', async () => {

@@ -17,10 +17,12 @@ const TODAY = 3;
 const WEAK = 0.3;
 
 /**
- * Gli script danno `error` solo se non si sono potuti eseguire (sandbox, avvio): non dice nulla dello studente.
- * Per programmi e monitor `error` è anche l'errore di compilazione, e quelli del computer non vengono salvati.
+ * Un `error` salvato non dice se è colpa del codice o del computer, quindi non conta. La route degli esercizi salva
+ * come `fail` gli errori dello studente (compilazione) e non salva quelli del computer.
  */
-const counted = (attempts: Attempt[]): Attempt[] => attempts.filter((a) => !(a.kind === 'script' && a.outcome === 'error'));
+const counted = (attempts: Attempt[]): Attempt[] => attempts.filter((a) => a.outcome !== 'error');
+/** Le domande extra (id `xNN-qNNN`) sono «non nel PDF»: non muovono il capitolo a cui sono appese. */
+const inChapters = (attempts: Attempt[]): Attempt[] => attempts.filter((a) => !(a.kind === 'theory' && /^x\d{2}-q\d{3}$/.test(a.exerciseId)));
 const passedOf = (attempts: Attempt[]): number => attempts.filter((a) => a.outcome === 'pass').length;
 const count = (attempts: Attempt[]) => ({ attempts: attempts.length, passed: passedOf(attempts) });
 
@@ -44,7 +46,7 @@ export interface ChapterPriority {
  * `attempts` in ordine di tempo crescente.
  */
 export function chapterPriorities(attempts: Attempt[], due: Map<number, number>): ChapterPriority[] {
-  const all = counted(attempts);
+  const all = inChapters(counted(attempts));
   return CHAPTERS.map(({ n }) => {
     const recent = all.filter((a) => a.chapter === n).slice(-RECENT);
     const { attempts: tries, passed } = count(recent);
@@ -99,6 +101,7 @@ export function computeSummary(
   extraDue: ProgressSummary['extraDue'] = [],
 ): ProgressSummary {
   const all = counted(attempts);
+  const chapters = inChapters(all);
 
   const today = pickToday(chapterPriorities(all, due)).map((c) => {
     const { title, note } = CHAPTERS[c.chapter - 1]!;
@@ -116,7 +119,7 @@ export function computeSummary(
 
   return {
     byChapter: CHAPTERS.map(({ n, title }) => {
-      const c = count(all.filter((a) => a.chapter === n));
+      const c = count(chapters.filter((a) => a.chapter === n));
       return { chapter: n, title, ...c, passRate: c.attempts === 0 ? null : c.passed / c.attempts };
     }),
     byKind: KINDS.map((kind) => ({ kind, ...count(all.filter((a) => a.kind === kind)) })),

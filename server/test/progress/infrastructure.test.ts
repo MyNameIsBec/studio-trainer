@@ -10,6 +10,9 @@ import { gradeProgram, type ProgramExercise } from '../../src/program/grader.ts'
 import type { Executor } from '../../src/runner/executor.ts';
 import { gradeScript, type ScriptExercise } from '../../src/script/grader.ts';
 import { openStore } from '../../src/store/db.ts';
+import { createExecutor } from '../../src/runner/executor.ts';
+import { detectSandbox, neverStarted, type SandboxCaps } from '../../src/runner/sandbox.ts';
+import { withWorkDir } from '../../src/runner/workdir.ts';
 
 const executor = (status: 'spawn-error' | 'ok'): Executor => ({
   caps: { bwrap: false, systemdRun: false, prlimit: false },
@@ -34,7 +37,30 @@ test('i correttori segnano gli errori che non dipendono dallo studente', async (
     .toMatchObject({ outcome: 'error', infrastructure: true });
 });
 
-test('la route non salva un errore dell’infrastruttura; un errore di compilazione sì', async () => {
+test('con la sandbox vera un comando che manca si riconosce, un errore di gcc no', async () => {
+  const caps = await detectSandbox();
+  const layers: SandboxCaps[] = [caps, { bwrap: false, systemdRun: false, prlimit: false }];
+  if (caps.prlimit) layers.push({ bwrap: false, systemdRun: false, prlimit: true });
+  if (caps.systemdRun) layers.push({ bwrap: false, systemdRun: true, prlimit: false });
+  for (const c of layers) {
+    await withWorkDir([], async (root, work) => {
+      const run = (cmd: string, args: string[]) => createExecutor(c).exec(cmd, args, { root, cwd: work, profile: 'c', timeoutMs: 20_000 });
+      expect(neverStarted(await run('gcc-che-non-esiste', ['a.c'])), JSON.stringify(c)).toBe(true);
+      expect(neverStarted(await run('gcc', ['manca.c'])), JSON.stringify(c)).toBe(false);
+    });
+  }
+});
+
+test('compilatore che manca: non è un errore di compilazione dello studente', async () => {
+  const missing: Executor = {
+    caps: { bwrap: true, systemdRun: false, prlimit: false },
+    exec: async () => ({ status: 'ok', exitCode: 1, signal: null, stdout: '', stderr: 'bwrap: execvp gcc: No such file or directory\n', stdoutTruncated: false, stderrTruncated: false, durationMs: 0 }),
+  };
+  const c = { id: 'p', language: 'c', fileName: 'a.c', requiredCalls: [], dir: os.tmpdir() } as unknown as ProgramExercise;
+  expect(await gradeProgram(c, undefined as never, '', { executor: missing } as never)).toMatchObject({ outcome: 'error', infrastructure: true });
+});
+
+test('la route non salva un errore dell’infrastruttura; uno di compilazione si salva come fallimento', async () => {
   let report: Partial<GradeReport> = {};
   const mod = { kind: 'program', chapterOf: () => 3, grade: async () => report } as unknown as CodeExerciseModule;
   const store = openStore(':memory:');
@@ -47,7 +73,7 @@ test('la route non salva un errore dell’infrastruttura; un errore di compilazi
   expect(store.listAttempts()).toHaveLength(0);
   report = { outcome: 'error', durationMs: 1 };
   await grade();
-  expect(store.listAttempts()).toMatchObject([{ exerciseId: 'p', outcome: 'error' }]);
+  expect(store.listAttempts()).toMatchObject([{ exerciseId: 'p', outcome: 'fail' }]);
   await app.close();
   store.close();
 });

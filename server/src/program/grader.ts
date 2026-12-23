@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { mulberry32, type CheckResult, type GradeReport, type ProcEvent, type ProgramCase, type ProgramChecker, type ProgramRun } from '@so/shared';
 import type { Executor } from '../runner/executor.ts';
 import { COMPILE_TIMEOUT_MS, C_RUN_TIMEOUT_MS, JAVA_TIMEOUT_MS, MAX_OUTPUT_BYTES } from '../runner/limits.ts';
-import { JAVA_BIN } from '../runner/sandbox.ts';
+import { JAVA_BIN, neverStarted } from '../runner/sandbox.ts';
 import { withWorkDir } from '../runner/workdir.ts';
 import type { NativeHelpers } from './native.ts';
 import { checkRequiredCalls, checkThreadFunction } from './static.ts';
@@ -198,7 +198,7 @@ async function compile(ex: ProgramExercise, source: string, root: string, build:
   const output = [r.stdout, r.stderr].filter((s) => s.trim() !== '').join('\n');
   if (r.status === 'timeout') return { ok: false, output: `${output}\nCompilazione interrotta: oltre ${COMPILE_TIMEOUT_MS / 1000} s`.trim() };
   if (r.status !== 'ok' || r.exitCode !== 0) {
-    return { ok: false, output: output || 'Compilazione fallita', ...(r.status === 'spawn-error' && { infrastructure: true }) };
+    return { ok: false, output: output || 'Compilazione fallita', ...(neverStarted(r) && { infrastructure: true }) };
   }
   const warnings = ex.language === 'c' ? r.stderr.split('\n').filter((l) => /\bwarning:/.test(l)) : [];
   const artifacts = ex.language === 'c' ? ['prog'] : (await readdir(build)).filter((f) => f.endsWith('.class'));
