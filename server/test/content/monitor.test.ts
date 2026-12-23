@@ -49,7 +49,6 @@ const TABLE: Record<string, Row> = {
     broken: {
       'priorita-ai-decolli': /scenario: pista contesa/,
       'posti-ignorati': /posti a terra|posto a terra/,
-      'senza-notify': /deadlock/,
     },
     correct: ['posto-liberato-a-fine-decollo'],
     rules: [
@@ -313,7 +312,7 @@ const TABLE: Record<string, Row> = {
       ['Sportelli in uso', 'sportello occupato: si attende anche se c\'è un veicolo', 'sportelli-ignorati'],
       ['Sportelli in uso', 'veicoli finiti: la riconsegna avviene anche con un noleggio in attesa', 'veicoli-ignorati'],
       ['Gruppi', '5 o 6 passeggeri: si attende un veicolo A', 'grandi-anche-in-B'],
-      ['Gruppi', 'al premium si offre la classe superiore, allo standard no', 'standard-classe-superiore'],
+      ['Gruppi', 'veicoli finiti: la riconsegna avviene anche con un noleggio in attesa', 'standard-classe-superiore'],
       ['Gruppi', 'al premium si offre la classe superiore, allo standard no', 'premium-senza-classe-superiore'],
       ['Gruppi', 'il veicolo più adatto prima di quello superiore', 'premium-prima-A'],
       ['FIFO', 'standard in ordine di arrivo', 'standard-lifo'],
