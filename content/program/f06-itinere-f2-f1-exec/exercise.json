@@ -31,7 +31,7 @@
   "fixture": "fixtures",
   "hints": [
     "Una sola pipe basta: F2 scrive e F1 legge, anche se sono fratelli, perché entrambi la ereditano da P. P la crea e poi non la usa.",
-    "Passi: 1) `pipe`, poi i due `fork`; 2) F2: legge il path con `fgets`, lo scrive nella pipe, esce; 3) F1: legge dalla pipe, chiude la stringa con `'\\0'`, toglie il `\\n`, esegue il programma; 4) P: chiude i due lati, attende F2, stampa il suo PID, poi attende anche F1: un figlio non atteso fa fallire l'esercizio.",
+    "Passi: 1) `pipe`, poi i due `fork`; ogni processo chiude i lati che non usa; 2) F2: legge il path con `fgets`, lo scrive nella pipe, esce; 3) F1: legge dalla pipe, aggiunge `'\\0'`, toglie il `\\n`, esegue il programma; 4) P: attende F2, ne stampa il PID, poi attende anche F1 (un figlio non atteso fa fallire l'esercizio).",
     "`read` non aggiunge il terminatore e `fgets` lascia il `\\n`: senza sistemarli `exec` cerca un file che non esiste. Se `execl` ritorna, `perror` e `exit(1)`.\n```c\npath[n] = '\\0';\npath[strcspn(path, \"\\n\")] = '\\0';\nexecl(path, path, (char *)NULL);\n```"
   ]
 }

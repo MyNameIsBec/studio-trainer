@@ -30,6 +30,8 @@ grep -E '^[1-5]?[0-9]$' f.csv || echo "nessun numero 0-59"
 
 `$0` riga, `$1…` campi, `$NF` ultimo, `NF` quanti campi, `NR` numero di riga, `FS`/`OFS` separatori di ingresso/uscita, `RS` separatore di record.
 
+Funzioni: `gsub(/regex/, "nuovo", campo)` sostituisce tutto in `campo` (senza il terzo argomento in `$0`); `index(s, t)` è la posizione di `t` in `s`, da 1, o 0 se manca.
+
 ```bash
 printf 'nome,voto\nAda,28\nBo,17\n' > v.csv
 awk -F ',' 'BEGIN { print "Promossi" }

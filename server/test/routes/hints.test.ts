@@ -54,6 +54,13 @@ test('fuori intervallo o esercizio inesistente: 404 senza registrare', async () 
   expect(store.listHelp()).toEqual([]);
 });
 
+test('HEAD non consegna niente e non registra un aiuto', async () => {
+  for (const url of ['/api/exercises/script/t-eco/hints/1', '/api/exercises/script/t-eco/solution']) {
+    expect((await app.inject({ method: 'HEAD', url })).statusCode).toBe(404);
+  }
+  expect(store.listHelp()).toEqual([]);
+});
+
 test('la soluzione viene registrata, tranne quando la mostra il report di una simulazione', async () => {
   expect((await get('/api/exercises/script/t-eco/solution?da=report')).statusCode).toBe(200);
   expect((await get('/api/exercises/script/nope/solution')).statusCode).toBe(404);

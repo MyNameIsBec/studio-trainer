@@ -41,7 +41,8 @@ export function registerExerciseRoutes(
     return { ...view, ...(view.study && studyLinks && { studyLinks: studyLinks(view.study) }) } satisfies CodeExerciseView;
   });
 
-  app.get('/api/exercises/:kind/:id/solution', async (req, reply) => {
+  // senza HEAD: chiederlo registrerebbe un aiuto che nessuno ha visto
+  app.get('/api/exercises/:kind/:id/solution', { exposeHeadRoute: false }, async (req, reply) => {
     const { kind, id } = req.params as { kind: string; id: string };
     const mod = byKind(kind);
     const sol = mod?.solution(id);
@@ -51,7 +52,7 @@ export function registerExerciseRoutes(
     return sol;
   });
 
-  app.get('/api/exercises/:kind/:id/hints/:n', async (req, reply) => {
+  app.get('/api/exercises/:kind/:id/hints/:n', { exposeHeadRoute: false }, async (req, reply) => {
     const { kind, id, n } = req.params as { kind: string; id: string; n: string };
     const mod = byKind(kind);
     const text = /^[1-3]$/.test(n) ? mod?.hint(id, Number(n)) : null;

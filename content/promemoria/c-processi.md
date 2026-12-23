@@ -7,15 +7,18 @@
 | Firma | Valore di ritorno |
 |---|---|
 | `pid_t fork(void)` | 0 nel figlio, PID del figlio nel padre, -1 errore |
-| `int pipe(int fd[2])` | `fd[0]` lettura, `fd[1]` scrittura |
+| `int pipe(int fd[2])` | 0, -1 errore; `fd[0]` lettura, `fd[1]` scrittura |
 | `ssize_t read(int fd, void *buf, size_t n)` | byte letti, 0 = EOF, -1 errore |
 | `ssize_t write(int fd, const void *buf, size_t n)` | byte scritti, -1 errore |
 | `int open(const char *path, int flags, mode_t mode)` | fd, -1 errore; `mode` serve con `O_CREAT` |
-| `int dup2(int old, int new)` | `new` diventa una copia di `old` |
+| `int dup2(int old, int new)` | `new`, -1 errore; `new` diventa una copia di `old` |
+| `pid_t getpid(void)`, `pid_t getppid(void)` | il proprio PID, quello del padre |
 | `pid_t waitpid(pid_t pid, int *stato, int opz)` | `wait(&stato)` = un figlio qualsiasi |
 | `execl(path, arg0, …, NULL)`, `execlp(file, arg0, …, NULL)`, `execvp(file, argv)` | ritornano solo se falliscono |
 
-Flag di `open`: `O_RDONLY`, `O_WRONLY`, `O_CREAT`, `O_TRUNC`, `O_APPEND`. Stato: `WIFEXITED(s)`, `WEXITSTATUS(s)`.
+Flag di `open`: `O_RDONLY`, `O_WRONLY`, `O_CREAT`, `O_TRUNC`, `O_APPEND`. Stato: `WEXITSTATUS(s)` vale solo se `WIFEXITED(s)`.
+
+Leggere fino in fondo: `while ((n = read(fd[0], buf, sizeof buf)) > 0) …  /* 0 = EOF */`
 
 ## Pipe tra padre e figlio
 
@@ -48,7 +51,7 @@ int main(void) {
     close(fd[1]);                            /* EOF per il figlio */
     int stato;
     waitpid(pid, &stato, 0);
-    printf("figlio uscito con %d\n", WEXITSTATUS(stato));
+    if (WIFEXITED(stato)) printf("figlio uscito con %d\n", WEXITSTATUS(stato));
     return 0;
 }
 ```
