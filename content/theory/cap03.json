@@ -686,6 +686,347 @@
         2
       ],
       "spiegazione": "Lo stack contiene variabili locali e indirizzi di ritorno delle chiamate attive e cresce con esse (§ 3). Il testo ha dimensione fissa anche se la stessa funzione è chiamata più volte."
+    },
+    {
+      "id": "c03-q043",
+      "type": "mcq",
+      "sezione": "lab.1",
+      "origine": "sezione",
+      "stem": "In C un processo vuole stampare il PID del processo che lo ha creato. Quale funzione usa?",
+      "options": [
+        "`getppid()`",
+        "`getpid()`",
+        "`wait()`, che restituisce il PID del padre",
+        "`fork()`, richiamata una seconda volta"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "`getppid()` restituisce il PID del padre, `getpid()` quello del processo chiamante. `wait()` restituisce il PID di un figlio terminato, mai del padre, e `fork()` creerebbe un altro processo invece di interrogare la gerarchia."
+    },
+    {
+      "id": "c03-q044",
+      "type": "mcq",
+      "sezione": "lab.1",
+      "origine": "sezione",
+      "stem": "Quale comando mostra tutti i processi con le sole colonne PID, PID del padre e comando?",
+      "options": [
+        "`ps -p pid,ppid,command`",
+        "`ps -o -e pid ppid command`",
+        "`ps -e pid,ppid,command`",
+        "`ps -e -o pid,ppid,command`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "`-e` seleziona tutti i processi e `-o` sceglie le colonne, in un elenco separato da virgole. Senza `-o` l'elenco non è inteso come formato di uscita, `-o` deve essere seguito subito dalle colonne, e `-p` vuole dei numeri di processo da selezionare."
+    },
+    {
+      "id": "c03-q045",
+      "type": "mcq",
+      "sezione": "lab.2",
+      "origine": "sezione",
+      "stem": "Un programma C esegue `system(\"ls -l /\")`. Che cosa succede?",
+      "options": [
+        "`ls` è eseguito dentro lo stesso processo, come una normale funzione di libreria",
+        "Il comando è avviato in background e `system()` ritorna subito il PID del nuovo processo",
+        "Il comando viene eseguito tramite `/bin/sh`, mentre il programma attende che finisca",
+        "L'immagine del programma è sostituita da `ls` e le istruzioni successive non vengono eseguite"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "`system()` passa la stringa a una shell e ritorna quando il comando è terminato, restituendone lo stato. Sostituire l'immagine del processo è il lavoro di `exec`; `ls` è un programma separato; il valore di ritorno non è un PID."
+    },
+    {
+      "id": "c03-q046",
+      "type": "mcq",
+      "sezione": "lab.2",
+      "origine": "sezione",
+      "stem": "Rispetto a `fork` seguito da `exec`, quale svantaggio ha `system()`?",
+      "options": [
+        "Non permette di usare opzioni e argomenti nel comando da eseguire",
+        "Passa per una shell: c'è un processo in più e si ha un controllo meno fine",
+        "Sostituisce il chiamante, che quindi non può conoscere l'esito del comando",
+        "Funziona solo con i comandi interni della shell, non con i programmi su disco"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La nota indica proprio l'overhead della shell e suggerisce `fork` + `exec` per un controllo più fine. Con `system()` si possono passare opzioni, il chiamante continua e riceve lo stato, e si possono lanciare normali programmi come `ls`."
+    },
+    {
+      "id": "c03-q047",
+      "type": "mcq",
+      "sezione": "lab.3",
+      "origine": "sezione",
+      "stem": "Un processo esegue il ciclo `for (i = 0; i < 3; i++) fork();` e nessuna chiamata fallisce. Quanti processi esistono alla fine del ciclo, compreso l'originale?",
+      "options": [
+        "3",
+        "4",
+        "6",
+        "8"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Ogni processo presente a un giro prosegue il ciclo ed esegue la `fork` successiva, quindi il numero raddoppia: 1, 2, 4, 8. Contare un figlio per iterazione (4 processi) dimentica che anche i figli continuano il ciclo dal punto in cui sono nati."
+    },
+    {
+      "id": "c03-q048",
+      "type": "mcq",
+      "sezione": "lab.3",
+      "origine": "autoverifica",
+      "stem": "`int x = 5;` poi il figlio creato con `fork` esegue `x = 10;` e termina; il padre fa `wait` e stampa `x`. Che cosa stampa il padre, e perché?",
+      "options": [
+        "5: padre e figlio hanno spazi di memoria separati dopo la `fork`",
+        "10: la `wait` copia nel padre la memoria del figlio al momento della sua fine",
+        "10: il figlio eredita i riferimenti alle variabili del padre e le modifica",
+        "Un valore imprevedibile, perché dipende da quale dei due viene eseguito per primo"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Dopo la `fork` il contenuto è identico ma le modifiche restano private (copy-on-write). `wait` riporta solo PID e stato di uscita, non la memoria, e la stampa avviene comunque dopo la fine del figlio su una copia che il figlio non ha toccato."
+    },
+    {
+      "id": "c03-q049",
+      "type": "mcq",
+      "sezione": "lab.3",
+      "origine": "sezione",
+      "stem": "Il codice `printf(\"A\"); fork(); printf(\"B\");` scrive su un terminale e il programma termina normalmente. Quale output è tipico, a meno dell'ordine tra i due processi?",
+      "options": [
+        "`AABB` oppure `AB`, a seconda che la `fork` riesca a svuotare il buffer",
+        "`AB`: solo il padre possiede il buffer di `stdout` creato prima della `fork`",
+        "`ABAB`: la `A` ancora nel buffer viene copiata nel figlio",
+        "`ABB`: la `A` è stata scritta prima della `fork`, quindi compare una volta"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Senza `\\n` il testo resta nel buffer di `stdout`, che è memoria del processo e viene duplicata: entrambi lo stampano insieme alla propria `B`. Con `printf(\"A\\n\")` su terminale il buffer si svuota prima della `fork` e `A` compare una volta sola."
+    },
+    {
+      "id": "c03-q050",
+      "type": "mcq",
+      "sezione": "lab.4",
+      "origine": "sezione",
+      "stem": "Dopo `execl(\"/bin/ls\", \"ls\", \"-l\", NULL);` c'è `printf(\"fine\\n\");`. Quando viene eseguita la `printf`?",
+      "options": [
+        "Solo se `execl` fallisce",
+        "Solo nel processo figlio creato da `execl`",
+        "Sempre, dopo che `ls` è terminato",
+        "Mai, in nessun caso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Se `exec` riesce, il codice del chiamante è sostituito da quello di `ls` e non c'è dove tornare; se fallisce restituisce -1 e l'esecuzione continua. `exec` non crea figli: per eseguire altro dopo il comando serve `fork` prima e `wait` nel padre."
+    },
+    {
+      "id": "c03-q051",
+      "type": "mcq",
+      "sezione": "lab.4",
+      "origine": "sezione",
+      "stem": "Un processo con PID 1200 esegue con successo `execlp(\"wc\", \"wc\", \"-l\", NULL)`. Quale PID ha il processo che esegue `wc`?",
+      "options": [
+        "1200",
+        "Un PID nuovo, assegnato al programma appena caricato",
+        "Il PID del padre, che viene sostituito dal nuovo programma",
+        "Il PID della shell che cerca `wc` nel `PATH`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "`exec` cambia il programma eseguito, non il processo: PID e legami di parentela restano. La ricerca nel `PATH` di `execlp` non passa da una shell e il padre non è toccato. Un PID nuovo nasce solo con `fork`."
+    },
+    {
+      "id": "c03-q052",
+      "type": "mcq",
+      "sezione": "lab.5",
+      "origine": "autoverifica",
+      "stem": "Un padre ha due figli e vuole aspettare proprio il secondo, il cui PID è in `p2`. Quale chiamata usa?",
+      "options": [
+        "`wait(&p2)`",
+        "`waitpid(p2, &status, 0)`",
+        "`waitpid(0, &status, p2)`",
+        "`wait(p2)`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "`waitpid` permette di scegliere il figlio con il primo argomento. `wait` accetta solo il puntatore dove scrivere lo stato e raccoglie il primo figlio che termina: `wait(&p2)` sovrascriverebbe `p2`. Il terzo argomento di `waitpid` contiene le opzioni, non il PID."
+    },
+    {
+      "id": "c03-q053",
+      "type": "mcq",
+      "sezione": "lab.5",
+      "origine": "sezione",
+      "stem": "Il figlio è ancora in esecuzione e il padre chiama `waitpid(pid, &status, WNOHANG)`. Che cosa succede?",
+      "options": [
+        "Il padre si sospende finché il figlio termina",
+        "La chiamata ritorna subito 0",
+        "Il figlio viene terminato senza attendere",
+        "La chiamata ritorna -1, perché non esistono figli da attendere"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "`WNOHANG` chiede di non bloccare: 0 significa che il figlio esiste ma non ha ancora cambiato stato. -1 indica un errore, per esempio nessun figlio da attendere. L'opzione non invia segnali."
+    },
+    {
+      "id": "c03-q054",
+      "type": "mcq",
+      "sezione": "lab.5",
+      "origine": "sezione",
+      "stem": "Il figlio termina con `exit(3)` e il padre chiama `wait(&status)`. Come ricava il valore 3?",
+      "options": [
+        "Leggendo `status`, che contiene esattamente il numero passato a `exit`",
+        "Con `WTERMSIG(status)`, dopo aver controllato `WIFSIGNALED(status)`",
+        "Con `WEXITSTATUS(status)`, dopo aver controllato `WIFEXITED(status)`",
+        "Dal valore di ritorno di `wait`, che è il codice di uscita del figlio"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "`status` è codificato e va letto con le macro: `WIFEXITED` dice se la fine è stata normale e `WEXITSTATUS` estrae il codice. `wait` restituisce il PID del figlio; `WTERMSIG` riguarda i processi terminati da un segnale."
+    },
+    {
+      "id": "c03-q055",
+      "type": "mcq",
+      "sezione": "lab.6",
+      "origine": "autoverifica",
+      "stem": "Il padre termina mentre il figlio è ancora in esecuzione. Che cosa succede al figlio?",
+      "options": [
+        "Resta senza padre, quindi alla sua fine nessuno potrà mai raccoglierne lo stato",
+        "Viene terminato dal kernel insieme al padre, come ogni suo discendente",
+        "Diventa orfano e viene adottato da `init`/`systemd`, che ne raccoglierà lo stato",
+        "Diventa subito zombie e resta tale fino al riavvio della macchina"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "L'orfano continua a eseguire e riceve un nuovo padre che fa `wait`. Zombie è invece chi è già terminato e non è ancora stato raccolto. In UNIX la fine del padre non comporta da sola quella dei figli."
+    },
+    {
+      "id": "c03-q056",
+      "type": "mcq",
+      "sezione": "lab.6",
+      "origine": "autoverifica",
+      "stem": "Un server crea un figlio per ogni richiesta, non chiama mai `wait` e resta in esecuzione per giorni. Che cosa si accumula?",
+      "options": [
+        "Processi sospesi, che occupano la memoria con tutto il loro spazio di indirizzamento",
+        "Zombie: figli terminati di cui il kernel conserva PID e stato di uscita",
+        "Niente: il kernel elimina ogni figlio appena termina, senza bisogno del padre",
+        "Orfani: figli che `init` adotta appena hanno finito la loro richiesta"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Finché il padre vive e non fa `wait`/`waitpid`, di ogni figlio finito resta il minimo indispensabile nella tabella dei processi. Orfano diventa solo chi perde il padre. La memoria del programma è già stata liberata, ma le voci occupate restano."
+    },
+    {
+      "id": "c03-q057",
+      "type": "mcq",
+      "sezione": "lab.7",
+      "origine": "sezione",
+      "stem": "Un processo vuole scrivere un messaggio di errore sullo standard error con `write`. Quale file descriptor usa?",
+      "options": [
+        "3",
+        "1",
+        "2",
+        "0"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Le convenzioni sono 0 per `stdin`, 1 per `stdout`, 2 per `stderr`. Il 3 è in genere il primo descrittore libero che ottiene un `open` o una `pipe`, non un canale standard."
+    },
+    {
+      "id": "c03-q058",
+      "type": "mcq",
+      "sezione": "lab.7",
+      "origine": "sezione",
+      "stem": "`fd` è un file aperto in scrittura. Dopo `dup2(fd, 1);` e `close(fd);`, dove finisce ciò che il processo scrive sul descrittore 1?",
+      "options": [
+        "Sul terminale, perché `dup2` copia il descrittore 1 sopra `fd`, non il contrario",
+        "Da nessuna parte: `close(fd)` chiude il file anche per il descrittore 1",
+        "Sul terminale, perché chiudendo `fd` si annulla la ridirezione",
+        "Nel file, perché il descrittore 1 ne è un duplicato e resta aperto"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "`dup2(old, new)` fa di `new` una copia di `old`: ora 1 si riferisce al file. Chiudere `fd` elimina solo quel riferimento; il file resta aperto finché c'è un altro descrittore che lo usa. È lo schema della ridirezione `>`."
+    },
+    {
+      "id": "c03-q059",
+      "type": "mcq",
+      "sezione": "lab.8",
+      "origine": "autoverifica",
+      "stem": "Per realizzare `ls | wc -l` con `pipe(fd)` e `fork`, quale collegamento è corretto?",
+      "options": [
+        "`ls`: `dup2(fd[1], STDOUT_FILENO)`; `wc`: `dup2(fd[0], STDIN_FILENO)`",
+        "`ls`: `dup2(fd[0], STDOUT_FILENO)`; `wc`: `dup2(fd[1], STDIN_FILENO)`",
+        "`ls`: `dup2(STDOUT_FILENO, fd[1])`; `wc`: `dup2(STDIN_FILENO, fd[0])`",
+        "`ls`: `dup2(fd[1], STDIN_FILENO)`; `wc`: `dup2(fd[0], STDOUT_FILENO)`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "`fd[0]` è l'estremo di lettura e `fd[1]` quello di scrittura. Chi produce porta il proprio standard output su `fd[1]`, chi consuma il proprio standard input su `fd[0]`. In `dup2` il primo argomento è il descrittore da copiare, il secondo quello sostituito."
+    },
+    {
+      "id": "c03-q060",
+      "type": "mcq",
+      "sezione": "lab.8",
+      "origine": "sezione",
+      "stem": "In una pipe tra padre e figlio, chi legge non chiude il proprio `fd[1]` e legge fino a fine file. Che cosa succede quando chi scrive termina?",
+      "options": [
+        "La lettura restituisce subito fine file, perché l'altro processo è terminato",
+        "La fine file non arriva: resta aperto un descrittore di scrittura",
+        "Il kernel chiude `fd[1]` nel lettore appena questi esegue la prima `read`",
+        "La lettura fallisce con un errore e il lettore riceve `SIGKILL`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "`read` su una pipe segnala la fine solo quando tutti i descrittori di scrittura sono chiusi, compresi quelli del lettore stesso. Per questo lo schema corretto chiude in ogni processo gli estremi che non usa, prima di `exec` o della lettura."
+    },
+    {
+      "id": "c03-q061",
+      "type": "mcq",
+      "sezione": "lab.9",
+      "origine": "autoverifica",
+      "stem": "Quali segnali non possono essere catturati né ignorati? (più di una risposta)",
+      "options": [
+        "`SIGKILL`",
+        "`SIGSTOP`",
+        "`SIGINT`",
+        "`SIGTERM`"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "spiegazione": "`SIGKILL` e `SIGSTOP` permettono al sistema di terminare o fermare sempre un processo. `SIGINT` (Ctrl-C) e `SIGTERM` si possono gestire con `signal` o `sigaction`, per esempio per chiudere in ordine prima di uscire."
+    },
+    {
+      "id": "c03-q062",
+      "type": "mcq",
+      "sezione": "lab.9",
+      "origine": "sezione",
+      "stem": "Un programma esegue `alarm(5);` senza installare un gestore e poi continua a lavorare. Che cosa succede dopo 5 secondi?",
+      "options": [
+        "La chiamata `alarm` lo sospende per 5 secondi e poi ritorna",
+        "Riceve `SIGALRM`, che senza un gestore viene ignorato",
+        "Riceve `SIGCHLD`, inviato dal kernel allo scadere del timer",
+        "Riceve `SIGALRM`, che per default lo termina"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "`alarm` programma l'invio di `SIGALRM` e ritorna subito, senza sospendere (quello è `sleep`). L'azione predefinita di `SIGALRM` è terminare il processo, quindi per proseguire serve un handler. `SIGCHLD` riguarda i cambiamenti di stato dei figli."
     }
   ]
 }
