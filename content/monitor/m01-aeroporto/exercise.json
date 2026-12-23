@@ -26,6 +26,6 @@
   ],
   "errata": [
     "Nelle note: la condizione di attesa di `atterraggio` contiene `(attesaDecollo > 0 && postiTerra == 0)`, già coperta da `postiTerra == 0`. Qui: `while (pisteLibere == 0 || postiLiberi == 0) wait();`. Motivo: il termine è ridondante e fa pensare a una regola che non esiste.",
-    "Nelle note: `atterraggio` e `decollo` non chiamano `notifyAll()` dopo essere passati. Qui: chi passa sveglia gli altri. Motivo: un decollo che aveva ceduto il passo a un atterraggio resterebbe fermo, anche con un'altra pista libera, fino al successivo `fineAtterraggio` o `fineDecollo`."
+    "Nelle note: `atterraggio` e `decollo` non chiamano `notifyAll()` dopo essere passati. Qui: chi passa sveglia gli altri. Motivo: un decollo che aveva ceduto il passo a un atterraggio resterebbe fermo, anche con un'altra pista libera, fino al successivo `fineAtterraggio` o `fineDecollo`. La correzione lo verifica dopo `atterraggio`; dopo `decollo` il risveglio è solo più rapido, perché `fineDecollo` arriva comunque."
   ]
 }

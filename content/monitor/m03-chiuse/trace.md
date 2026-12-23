@@ -23,10 +23,12 @@ Ogni `id` è un intero diverso, usato per un solo passaggio.
 ## Regole verificate
 
 - Nella chiusa mai più di `capacita` barche.
-- A ogni ingresso il livello della chiusa è quello del canale della barca.
+- A ogni ingresso il livello della chiusa è quello del canale della barca, a ogni uscita quello del canale di destinazione.
 - Con barche dentro, il livello non cambia per far entrare qualcuno.
-- FIFO tra le barche dello stesso canale. Tra canali diversi l'ordine è libero.
+- FIFO tra le barche dello stesso canale.
 - Con la chiusa vuota chi attende riesce sempre a entrare.
+- Quando si libera posto e il livello è giusto, chi è primo nel suo canale entra senza aspettare altri eventi. Se i posti sono due, entrano in due.
+- Non verificato: l'ordine tra canali diversi.
 
 ## Eventi
 

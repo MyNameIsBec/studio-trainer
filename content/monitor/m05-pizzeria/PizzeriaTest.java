@@ -108,13 +108,52 @@ public class PizzeriaTest extends Harness {
     }
 
     @Override
-    protected List<String> avvisi(List<Traccia.Evento> eventi) {
-        return possibileStarvation(eventi, "pizza", "ORDINE", "STESA");
-    }
-
-    @Override
     protected List<Scenario> scenari() {
         return List.of(
+            scenario("ogni fase attende la precedente", a -> {
+                Pizzeria z = new Pizzeria(1, 1);
+                CountDownLatch cotta = new CountDownLatch(1);
+                Thread op2 = a.attore("Operatore2", () -> {
+                    int id = z.condisci();
+                    z.inforna(id);
+                    cotta.await();
+                    z.sforna(id);
+                });
+                a.attendiBloccato(op2, 3000);
+                a.verifica(ordine("CONDITA").isEmpty(), "l'operatore 2 condisce una pizza che nessuno ha steso");
+                Thread op1 = a.attore("Operatore1", z::stendi);
+                a.restaInAttesa(op1, "STESA", -1, "l'operatore 1 stende una pizza che nessuno ha ordinato");
+                a.verifica(ordine("STESA").isEmpty(), "l'operatore 1 stende una pizza che nessuno ha ordinato");
+                Thread cliente = a.attore("Cliente1", () -> {
+                    z.ordina(1);
+                    z.ritira(1);
+                });
+                a.attendiEvento("STESA", 1, "l'operatore 1 in attesa non stende la pizza 1 appena ordinata");
+                a.attendiEvento("CONDITA", 1, "l'operatore 2 in attesa non condisce la pizza 1 appena stesa");
+                a.restaInAttesa(cliente, "RITIRATA", 1, "il cliente 1 ritira la pizza prima che sia sfornata");
+                cotta.countDown();
+                a.attendiEvento("RITIRATA", 1, "la pizza 1 è sfornata ma il suo cliente non la ritira");
+            }),
+            scenario("pizze diverse, postazioni e forni diversi", a -> {
+                Pizzeria z = new Pizzeria(2, 2);
+                ordinaDue(a, z);
+                a.attore("Operatore1", () -> {
+                    z.stendi();
+                    z.stendi();
+                });
+                a.attendiEventi("STESA", 2, "le due pizze ordinate non vengono stese anche se ci sono due postazioni");
+                a.verifica(primo("STESA", 1).dati()[0] != primo("STESA", 2).dati()[0], "le pizze 1 e 2 sono tutte e due nella postazione " + primo("STESA", 1).dati()[0]);
+                a.attore("Operatore2", () -> {
+                    int una = z.condisci();
+                    z.inforna(una);
+                    int altra = z.condisci();
+                    z.inforna(altra);
+                    z.sforna(una);
+                    z.sforna(altra);
+                });
+                attendiInfornate(a, 2);
+                a.verifica(primo("INFORNATA", 1).dati()[0] != primo("INFORNATA", 2).dati()[0], "le pizze 1 e 2 sono tutte e due nel forno " + primo("INFORNATA", 1).dati()[0]);
+            }),
             scenario("ognuno ritira la propria pizza", a -> {
                 Pizzeria z = new Pizzeria(1, 2);
                 Thread op1 = a.attore("Operatore1", () -> {
@@ -173,7 +212,7 @@ public class PizzeriaTest extends Harness {
                     z.sforna(id);
                 });
                 a.attendiEventi("CONDITA", 1, "l'operatore 2 non condisce la pizza stesa");
-                a.attendiBloccato(op1, 3000);
+                a.restaInAttesa(op1, "STESA", -1, "l'operatore 1 stende una seconda pizza con l'unica postazione occupata");
                 a.verifica(ordine("STESA").size() == 1, "l'operatore 1 stende una seconda pizza con l'unica postazione occupata (la pizza condita non è ancora in forno)");
                 inforna.countDown();
                 a.attendiEventi("STESA", 2, "la prima pizza è in forno ma la sua postazione non si è liberata: l'operatore 1 resta in attesa");
@@ -200,7 +239,7 @@ public class PizzeriaTest extends Harness {
                     z.sforna(id);
                 });
                 a.attendiEventi("CONDITA", 2, "la seconda pizza stesa non viene condita");
-                a.attendiBloccato(aiuto, 3000);
+                a.restaInAttesa(aiuto, "INFORNATA", -1, "una seconda pizza va in forno con l'unico forno occupato");
                 a.verifica(ordine("INFORNATA").size() == 1, "una seconda pizza va in forno con l'unico forno occupato");
                 sforna.countDown();
                 attendiInfornate(a, 2);

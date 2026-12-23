@@ -101,11 +101,6 @@ public class BibliotecaTest extends Harness {
     }
 
     @Override
-    protected List<String> avvisi(List<Traccia.Evento> eventi) {
-        return possibileStarvation(eventi, "cliente", "LIBRO", "STANZA", "TAVOLO");
-    }
-
-    @Override
     protected List<Scenario> scenari() {
         return List.of(
             scenario("prima la stanza, poi il tavolo", a -> {

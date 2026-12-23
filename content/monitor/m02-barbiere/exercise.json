@@ -20,7 +20,7 @@
   "originalTrace": "Risorse: divano con M posti, N barbieri, una cassa. I clienti si siedono se c'è posto, altrimenti aspettano in piedi; sono serviti in ordine di arrivo; dopo il taglio pagano alla cassa (un cliente alla volta).",
   "notes": [
     "Due code FIFO: chi è in piedi e chi è sul divano. La condizione \"sono il primo della coda\" va nel `while` insieme a \"c'è posto\": `notifyAll()` sveglia tutti in un ordine non garantito, quindi il solo `wait()` non dà un ordine FIFO.",
-    "Il barbiere è un thread consumatore: attende in `prossimoCliente` finché il divano è vuoto. Il cliente attende il proprio taglio (`tagliFiniti` contiene il suo id), non un taglio qualsiasi.",
+    "Il barbiere è un thread consumatore: attende in `prossimoCliente` finché il divano è vuoto. Il cliente attende il proprio taglio (`tagliFiniti` contiene il suo id), non un taglio qualsiasi. Svegliare chi è in piedi già in `prossimoCliente`, quando il posto si libera, è solo più rapido: va bene anche farlo alla fine del taglio.",
     "Deadlock: il cliente lascia il divano prima di pagare e non tiene mai una risorsa mentre ne attende un'altra. Se tenesse il posto fino alla cassa, rallenterebbe gli ingressi senza motivo.",
     "Starvation: con la coda FIFO all'ingresso nessun cliente in piedi può essere scavalcato all'infinito."
   ],

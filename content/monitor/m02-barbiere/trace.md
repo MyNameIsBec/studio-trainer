@@ -27,10 +27,12 @@ Ogni `id` di cliente è un intero diverso, tra 0 e 99, usato per una sola visita
 ## Regole verificate
 
 - Sul divano (da `SIEDE` a `TAGLIO`) mai più clienti dei posti. Se liberi il posto solo a fine taglio va bene lo stesso.
-- Tagli in corso mai più dei barbieri; si taglia solo a chi è sul divano.
+- Un barbiere chiama solo chi è sul divano; se non c'è nessuno attende.
 - Un cliente paga solo dopo la fine del proprio taglio.
 - Alla cassa al massimo un cliente.
-- Ci si siede in ordine di arrivo e si viene chiamati in ordine di seduta. L'ordine alla cassa è libero.
+- Ci si siede in ordine di arrivo e si viene chiamati in ordine di seduta.
+- Chi attende riparte appena può: il barbiere quando qualcuno si siede, il cliente quando il suo taglio finisce o la cassa si libera, chi è in piedi al più tardi alla fine di un taglio.
+- Non verificato: l'ordine alla cassa.
 
 ## Eventi
 

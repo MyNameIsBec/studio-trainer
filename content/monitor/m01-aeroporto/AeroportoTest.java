@@ -66,13 +66,6 @@ public class AeroportoTest extends Harness {
     }
 
     @Override
-    protected List<String> avvisi(List<Traccia.Evento> eventi) {
-        List<String> a = new ArrayList<>(possibileStarvation(eventi, "atterraggio", "RICHIESTA_ATT", "ATTERRA"));
-        a.addAll(possibileStarvation(eventi, "decollo", "RICHIESTA_DEC", "DECOLLA"));
-        return a;
-    }
-
-    @Override
     protected List<Scenario> scenari() {
         return List.of(
             scenario("pista contesa: l'atterraggio passa prima del decollo se c'è posto a terra", a -> {
@@ -128,6 +121,51 @@ public class AeroportoTest extends Harness {
                 parte0.countDown();
                 a.attendiEvento("DECOLLA", 0, "a terra è pieno e la pista è libera: l'aereo 0 deve poter decollare anche se un atterraggio è in attesa (altrimenti è deadlock)");
                 a.attendiEvento("ATTERRA", 1, "l'aereo 1 non atterra dopo che il decollo ha liberato pista e posto a terra");
+            }),
+            scenario("pista liberata da un atterraggio: riparte chi attende", a -> {
+                Aeroporto ap = new Aeroporto(1, 3);
+                CountDownLatch via = new CountDownLatch(1);
+                a.attore("Aereo0", () -> {
+                    ap.atterraggio(0);
+                    via.await();
+                    ap.fineAtterraggio();
+                });
+                a.attendiEvento("ATTERRA", 0, "l'aereo 0 non atterra con pista e posti liberi");
+                a.accoda("Aereo1", "RICHIESTA_ATT", "ATTERRA", 1, "l'aereo 1 atterra con l'unica pista occupata", () -> {
+                    ap.atterraggio(1);
+                    ap.fineAtterraggio();
+                });
+                via.countDown();
+                a.attendiEvento("ATTERRA", 1, "l'aereo 0 ha finito l'atterraggio e la pista è libera, ma l'aereo 1 resta in attesa: fineAtterraggio non lo sveglia?");
+            }),
+            scenario("due piste liberate insieme: passano il decollo e l'atterraggio", a -> {
+                Aeroporto ap = new Aeroporto(2, 4);
+                CountDownLatch parte0 = new CountDownLatch(1), via = new CountDownLatch(1);
+                a.attore("Aereo0", () -> {
+                    ap.atterraggio(0);
+                    ap.fineAtterraggio();
+                    parte0.await();
+                    ap.decollo(0);
+                    via.await();
+                    ap.fineDecollo();
+                });
+                a.attendiEvento("FINE_ATT", -1, "l'aereo 0 non atterra con pista e posti liberi");
+                for (int i = 1; i <= 2; i++) {
+                    final int id = i;
+                    a.attore("Aereo" + id, () -> ap.atterraggio(id));
+                    a.attendiEvento("ATTERRA", id, "l'aereo " + id + " non atterra con una pista e un posto a terra liberi");
+                }
+                parte0.countDown();
+                a.attendiEvento("RICHIESTA_DEC", 0, "l'aereo 0 non registra RICHIESTA_DEC");
+                a.accoda("Aereo3", "RICHIESTA_ATT", "ATTERRA", 3, "l'aereo 3 atterra con le due piste occupate", () -> {
+                    ap.atterraggio(3);
+                    via.await();
+                    ap.fineAtterraggio();
+                });
+                a.insieme(ap, ap::fineAtterraggio, ap::fineAtterraggio);
+                a.attendiEvento("ATTERRA", 3, "si sono liberate due piste ma l'aereo 3 non atterra");
+                a.attendiEvento("DECOLLA", 0, "si sono liberate due piste: l'aereo 3 è atterrato e l'altra pista è libera, ma il decollo 0, che gli aveva ceduto il passo, non riparte (manca un notifyAll dopo l'atterraggio?)");
+                via.countDown();
             }));
     }
 }

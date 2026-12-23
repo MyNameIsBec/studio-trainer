@@ -67,11 +67,6 @@ public class CinemaTest extends Harness {
     }
 
     @Override
-    protected List<String> avvisi(List<Traccia.Evento> eventi) {
-        return possibileStarvation(eventi, "cliente", "CODA", "COMPRA");
-    }
-
-    @Override
     protected List<Scenario> scenari() {
         return List.of(
             scenario("turno: si compra in ordine di coda", a -> {

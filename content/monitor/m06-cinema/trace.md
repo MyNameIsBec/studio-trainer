@@ -24,6 +24,7 @@ Ogni `id` è un intero diverso, usato per una sola coda.
 - Un cliente è rifiutato solo se la coda è davvero piena.
 - Biglietti ottenuti = minimo tra richiesti e rimasti; i posti venduti non superano quelli della zona.
 - In ogni zona si compra in ordine di coda, anche se chi è dietro chiama `compra` per primo.
+- Chi diventa il primo della coda compra senza aspettare altri eventi.
 
 ## Eventi
 

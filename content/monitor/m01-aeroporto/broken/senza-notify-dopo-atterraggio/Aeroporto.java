@@ -16,12 +16,13 @@ public class Aeroporto {
         pisteLibere--;
         postiLiberi--;
         Traccia.evento("ATTERRA", id); // non rimuovere: serve alla correzione
+        // errore: il decollo che cedeva il passo non viene risvegliato
     }
 
     public synchronized void fineAtterraggio() {
         pisteLibere++;
         Traccia.evento("FINE_ATT", -1); // non rimuovere: serve alla correzione
-        // errore: nessuno sveglia chi attende
+        notifyAll();
     }
 
     public synchronized void decollo(int id) throws InterruptedException {
@@ -31,11 +32,12 @@ public class Aeroporto {
         pisteLibere--;
         postiLiberi++;
         Traccia.evento("DECOLLA", id); // non rimuovere: serve alla correzione
+        notifyAll(); // si è liberato un posto a terra
     }
 
     public synchronized void fineDecollo() {
         pisteLibere++;
         Traccia.evento("FINE_DEC", -1); // non rimuovere: serve alla correzione
-        // errore: nessuno sveglia chi attende
+        notifyAll();
     }
 }

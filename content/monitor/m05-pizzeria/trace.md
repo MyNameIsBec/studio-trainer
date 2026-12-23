@@ -29,12 +29,13 @@ L'`id` identifica una pizza: è un intero **maggiore di 0**, diverso per ogni pi
 
 ## Regole verificate
 
-- Per ogni pizza le fasi avvengono nell'ordine indicato.
+- Per ogni pizza le fasi avvengono nell'ordine indicato: chi non ha ancora una pizza da lavorare attende.
 - Postazioni occupate (da `STESA` a `INFORNATA`) mai più di `postazioni`; forni occupati (da `INFORNATA` a `SFORNATA`) mai più di `forni`.
 - Due pizze non stanno mai nella stessa postazione o nello stesso forno.
 - La postazione torna libera appena la pizza è in forno.
 - Ogni cliente ritira solo la propria pizza, dopo che è stata sfornata.
-- L'ordine tra pizze diverse è libero (il FIFO è la scelta naturale).
+- Chi attende riparte appena può: l'operatore 1 quando c'è un ordine e una postazione, l'operatore 2 quando c'è una pizza stesa o un forno, il cliente quando la sua pizza è sfornata.
+- Non verificato: l'ordine tra pizze diverse (il FIFO è la scelta naturale).
 
 ## Eventi
 

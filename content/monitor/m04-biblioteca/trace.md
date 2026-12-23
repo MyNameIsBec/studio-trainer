@@ -23,10 +23,11 @@ Ogni `id` è un intero diverso, usato per una sola visita. Il metodo privato `in
 ## Regole verificate
 
 - Per ogni libro, copie in prestito mai più di quelle possedute.
-- `prendiLibro` restituisce `false` solo se le copie sono davvero finite.
+- `prendiLibro` restituisce `false` solo se le copie sono davvero finite; una copia restituita torna disponibile.
 - Stanze e tavoli occupati mai più di quelli esistenti.
 - Si riceve un tavolo solo se nessuna stanza è libera.
-- Non è richiesto un ordine tra chi attende una postazione (una coda FIFO va bene).
+- Quando una postazione si libera, chi attende la riceve senza aspettare altri eventi.
+- Non verificato: l'ordine tra chi attende una postazione (una coda FIFO va bene).
 
 ## Eventi
 

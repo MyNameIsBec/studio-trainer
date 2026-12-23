@@ -64,11 +64,6 @@ public class CheckInTest extends Harness {
     }
 
     @Override
-    protected List<String> avvisi(List<Traccia.Evento> eventi) {
-        return possibileStarvation(eventi, "passeggero", "RICHIESTA", "ASSISTITO", "SELFDROP");
-    }
-
-    @Override
     protected List<Scenario> scenari() {
         return List.of(
             coppia("un gruppo passa prima di un ordinario", 2, 0),
@@ -94,7 +89,68 @@ public class CheckInTest extends Harness {
                 a.attendiEvento("ASSISTITO", 2, "il passeggero 2 non ottiene la postazione assistita libera perché il self-drop è pieno");
                 via.countDown();
                 a.attendiEvento("SELFDROP", 1, "il passeggero 1 non ottiene il self-drop dopo che si è liberato");
+            }),
+            scenario("assistito pieno: il self-drop resta indipendente", a -> {
+                CheckIn c = new CheckIn(2);
+                CountDownLatch via = assistito(a, c, 0);
+                a.accoda("Passeggero1", "RICHIESTA", "ASSISTITO", 1, "il passeggero 1 usa l'unica postazione assistita, già occupata", () -> {
+                    c.richiediAssistito(false, false, 1);
+                    c.rilasciaAssistito();
+                });
+                a.attore("Passeggero2", () -> {
+                    c.richiediSelfDrop(2);
+                    c.rilasciaSelfDrop();
+                });
+                a.attendiEvento("SELFDROP", 2, "il passeggero 2 non ottiene il self-drop libero perché l'assistito è pieno");
+                via.countDown();
+            }),
+            scenario("n dispari: la postazione in più è self-drop", a -> {
+                CheckIn c = new CheckIn(3);
+                CountDownLatch via = assistito(a, c, 0);
+                a.accoda("Passeggero1", "RICHIESTA", "ASSISTITO", 1, "con n = 3 la postazione assistita è una sola, ma il passeggero 1 ne usa una seconda", () -> {
+                    c.richiediAssistito(false, false, 1);
+                    c.rilasciaAssistito();
+                });
+                a.attore("Passeggeri", () -> {
+                    c.richiediSelfDrop(2);
+                    c.richiediSelfDrop(3);
+                });
+                a.attendiEvento("SELFDROP", 3, "con n = 3 i self-drop sono due, ma il secondo non è disponibile");
+                via.countDown();
+            }),
+            scenario("due postazioni liberate insieme: passano entrambi", a -> {
+                CheckIn c = new CheckIn(4);
+                a.attore("Occupanti", () -> {
+                    c.richiediAssistito(false, false, 0);
+                    c.richiediAssistito(false, false, 1);
+                });
+                a.attendiEvento("ASSISTITO", 1, "con n = 4 le postazioni assistite sono due, ma la seconda non è disponibile");
+                CountDownLatch via = new CountDownLatch(1);
+                for (int i = 2; i <= 3; i++) {
+                    final int id = i;
+                    a.accoda("Passeggero" + id, "RICHIESTA", "ASSISTITO", id, "il passeggero " + id + " usa una postazione assistita, ma sono occupate", () -> {
+                        c.richiediAssistito(id == 3, false, id);
+                        via.await();
+                        c.rilasciaAssistito();
+                    });
+                }
+                a.insieme(c, c::rilasciaAssistito, c::rilasciaAssistito);
+                a.attendiEvento("ASSISTITO", 3, "si sono liberate due postazioni ma il gruppo 3 resta in attesa");
+                a.attendiEvento("ASSISTITO", 2, "si sono liberate due postazioni: il gruppo 3 ne usa una e l'altra è libera, ma l'ordinario 2, che gli aveva ceduto il passo, resta in attesa (manca un notifyAll dopo l'ingresso?)");
+                via.countDown();
             }));
+    }
+
+    /** Un ordinario occupa una postazione assistita finché il latch non si apre. */
+    private static CountDownLatch assistito(Attori a, CheckIn c, int id) {
+        CountDownLatch via = new CountDownLatch(1);
+        a.attore("Passeggero" + id, () -> {
+            c.richiediAssistito(false, false, id);
+            via.await();
+            c.rilasciaAssistito();
+        });
+        a.attendiEvento("ASSISTITO", id, "il passeggero " + id + " non ottiene una postazione assistita libera");
+        return via;
     }
 
     private static final String[] TIPI = {"un gruppo", "un passeggero con bagaglio grande", "un ordinario"};
