@@ -230,7 +230,11 @@ test('un correttore che lancia o un sorgente enorme non fanno perdere il resto',
   expect(rep.code.monitor.notices[0]).toMatch(/200 KB/);
   expect(mods.monitor.grade).not.toHaveBeenCalled();
   expect(rep.code.programs[0].outcome).toBe('pass');
-  expect(store.listAttempts()).toHaveLength(13);
+  // il correttore che lancia è un guasto del computer: niente tentativo; il sorgente enorme è dello studente
+  expect(rep.code.script.infrastructure).toBe(true);
+  expect(rep.code.monitor.infrastructure).toBeUndefined();
+  expect(store.listAttempts()).toHaveLength(12);
+  expect(store.listAttempts({ kind: 'monitor' })).toMatchObject([{ outcome: 'fail' }]);
 });
 
 test('se il salvataggio fallisce non resta nulla a metà e si può riprovare', async () => {
@@ -277,4 +281,37 @@ test('riavvio del server a prova aperta, anche con un esercizio tolto dai conten
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('errore di compilazione in prova: salvato come fallimento e contato nel totale', async () => {
+  const v = await start({ mode: 'itinere', seed: 3 });
+  mods.program.grade.mockImplementation(async (id) => ({ ...graded('program', id), outcome: id === 'f-uno' ? 'error' : 'pass' }));
+  const rep = (await submit(v)).json();
+  expect(rep.byKind[0]).toEqual({ kind: 'program', passed: 1, total: 2 });
+  expect(store.listAttempts({ kind: 'program' }).map((a) => a.outcome)).toEqual(['fail', 'pass']);
+});
+
+test('guasto del computer in prova: consegna riuscita, parte fuori dal punteggio e dai tentativi', async () => {
+  const v = await start({ mode: 'completo', seed: 7 });
+  mods.monitor.grade.mockImplementation(async (id) => ({ ...graded('monitor', id), outcome: 'error', infrastructure: true }));
+  const r = await submit(v);
+  expect(r.statusCode).toBe(200);
+  const rep = r.json();
+  expect(rep.code.monitor).toMatchObject({ outcome: 'error', infrastructure: true });
+  expect(rep.byKind.map((k: { kind: string }) => k.kind)).toEqual(['script', 'program', 'theory']);
+  expect(rep.byChapter.some((c: { chapter: number }) => c.chapter === 11)).toBe(false);
+  expect(rep.weak.some((c: { chapter: number }) => c.chapter === 11)).toBe(false);
+  expect(store.listAttempts()).toHaveLength(12);
+  expect(store.listAttempts({ kind: 'monitor' })).toEqual([]);
+  expect((await get(`/api/simulations/${v.spec.id}`)).json().report).toEqual(rep);
+});
+
+test('dashboard: i tentativi di una prova contano come gli altri', async () => {
+  const v = await start({ mode: 'itinere', seed: 3 });
+  mods.program.grade.mockImplementation(async (id) => ({ ...graded('program', id), outcome: id === 'f-uno' ? 'error' : 'pass' }));
+  await submit(v);
+  const s = (await get('/api/progress/summary')).json();
+  expect(s.byChapter[2]).toMatchObject({ chapter: 3, attempts: 2, passed: 1 });
+  expect(s.byKind.find((k: { kind: string }) => k.kind === 'theory')).toMatchObject({ attempts: 4, passed: 0 });
+  expect(s.mostFailed).toEqual([{ kind: 'program', exerciseId: 'f-uno', title: 'Titolo f-uno', fails: 1, attempts: 1, recovered: false }]);
 });

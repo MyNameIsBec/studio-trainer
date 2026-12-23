@@ -39,3 +39,11 @@ test('late solo oltre deadline + 30 s', () => {
   const at = (s: number) => buildReport(spec, code, [], chapterOf, thCh, plus(spec.deadline, s)).late;
   expect([at(-1), at(30), at(31)]).toEqual([false, false, true]);
 });
+
+test('una parte non corretta per un guasto del computer non è né al numeratore né al denominatore', () => {
+  const broken = { ...code, script: { ...graded('script', 's1', 'error'), infrastructure: true } };
+  const r = buildReport(spec, broken, [], chapterOf, thCh, spec.startedAt);
+  expect(r.byKind.map((k) => [k.kind, k.passed, k.total])).toEqual([['program', 0, 1], ['monitor', 1, 1]]);
+  expect(r.byChapter.map((c) => c.chapter)).toEqual([3, 11]);
+  expect(r.code.script).toBe(broken.script);
+});
