@@ -16,6 +16,8 @@ const NOTE_MONITOR = 'Sistemi Operativi/Esercizi/Esercizi - Monitor.md';
 const NOTE_SIMULAZIONE = 'Sistemi Operativi/Esercizi/Simulazione Prova Finale.md';
 const NOTE_ESAMI = 'Sistemi Operativi/Esercizi/Esami Passati.md';
 const SEEDS = [11, 22, 33];
+/** JVM in parallelo: poche, la macchina è condivisa. */
+const PARALLEL = 2;
 
 interface Row {
   className: string;
@@ -26,8 +28,15 @@ interface Row {
   required: string[];
   /** Eventi che uno stress corretto può non emettere: non richiesti, ma presenti nello scheletro. */
   optional?: string[];
-  /** Variante errata → il controllo fallito (nome e messaggio) da cui deve venire la bocciatura, con ogni seed. */
+  /** Variante errata → il controllo fallito (nome e messaggio) da cui viene la bocciatura in una correzione completa. */
   broken: Record<string, RegExp>;
+  /**
+   * [inizio del punto sotto "Regole verificate", scenario, variante errata]: la variante viola solo quella regola e, senza
+   * lo stress, la boccia proprio quello scenario. Ogni punto della traccia e ogni variante errata compaiono qui.
+   */
+  rules: [string, string, string][];
+  /** Varianti che funzionano ma non evitano la posticipazione indefinita: pass con avviso, con ogni seed. */
+  warns?: string[];
   /** Altre soluzioni corrette ma strutturalmente diverse: devono passare. */
   correct?: string[];
 }
@@ -43,6 +52,16 @@ const TABLE: Record<string, Row> = {
       'senza-notify': /deadlock/,
     },
     correct: ['posto-liberato-a-fine-decollo'],
+    rules: [
+      ['Piste in uso', 'pista contesa: l\'atterraggio passa prima del decollo se c\'è posto a terra', 'atterraggio-senza-pista'],
+      ['Piste in uso', 'pista contesa: l\'atterraggio passa prima del decollo se c\'è posto a terra', 'decollo-senza-pista'],
+      ['Aerei a terra', 'terra piena: l\'atterraggio attende e il decollo procede', 'posti-ignorati'],
+      ['Con la pista contesa', 'pista contesa: l\'atterraggio passa prima del decollo se c\'è posto a terra', 'priorita-ai-decolli'],
+      ['Con la terra piena', 'terra piena: l\'atterraggio attende e il decollo procede', 'decollo-cede-sempre'],
+      ['Quando una pista si libera', 'pista contesa: l\'atterraggio passa prima del decollo se c\'è posto a terra', 'senza-notify-in-fineDecollo'],
+      ['Quando una pista si libera', 'pista liberata da un atterraggio: riparte chi attende', 'senza-notify-in-fineAtterraggio'],
+      ['Quando una pista si libera', 'due piste liberate insieme: passano il decollo e l\'atterraggio', 'senza-notify-dopo-atterraggio'],
+    ],
   },
   'm02-barbiere': {
     className: 'Negozio', note: NOTE_MONITOR,
@@ -55,6 +74,17 @@ const TABLE: Record<string, Row> = {
       'taglio-non-atteso': /taglio/,
     },
     correct: ['posto-fino-a-fine-taglio'],
+    rules: [
+      ['Sul divano', 'ordine di arrivo: divano e taglio sono FIFO', 'divano-senza-limite'],
+      ['Un barbiere chiama', 'il barbiere attende un cliente, il cliente attende la fine del taglio', 'barbiere-non-attende'],
+      ['Un cliente paga', 'il barbiere attende un cliente, il cliente attende la fine del taglio', 'taglio-non-atteso'],
+      ['Alla cassa', 'la cassa serve un cliente alla volta', 'cassa-senza-attesa'],
+      ['Ci si siede', 'ordine di arrivo: divano e taglio sono FIFO', 'divano-lifo'],
+      ['Ci si siede', 'ordine di arrivo: divano e taglio sono FIFO', 'in-piedi-lifo'],
+      ['Chi attende riparte', 'il barbiere attende un cliente, il cliente attende la fine del taglio', 'senza-notify-in-entra'],
+      ['Chi attende riparte', 'il barbiere attende un cliente, il cliente attende la fine del taglio', 'senza-notify-in-fineTaglio'],
+      ['Chi attende riparte', 'la cassa serve un cliente alla volta', 'senza-notify-in-finePagamento'],
+    ],
   },
   'm03-chiuse': {
     className: 'Chiusa', note: NOTE_MONITOR,
@@ -65,6 +95,16 @@ const TABLE: Record<string, Row> = {
       'fifo-invertita': /scenario: ordine di arrivo|scavalca/,
       'livello-con-barche-dentro': /livello/,
     },
+    rules: [
+      ['Nella chiusa', 'chiusa piena: la terza barca attende', 'capacita-ignorata'],
+      ['A ogni ingresso', 'chiusa vuota a un livello diverso da quello di chi attende', 'livello-non-cambiato'],
+      ['A ogni ingresso', 'livello diverso: si attende anche se c\'è posto', 'uscita-senza-livello'],
+      ['Con barche dentro', 'livello diverso: si attende anche se c\'è posto', 'livello-con-barche-dentro'],
+      ['FIFO', 'ordine di arrivo nello stesso canale', 'fifo-invertita'],
+      ['Con la chiusa vuota', 'chiusa vuota a un livello diverso da quello di chi attende', 'versione-note'],
+      ['Quando si libera', 'chiusa piena: la terza barca attende', 'senza-notify-in-esci'],
+      ['Quando si libera', 'due posti liberati insieme: entrano entrambe', 'senza-notify-dopo-ingresso'],
+    ],
   },
   'm04-biblioteca': {
     className: 'Biblioteca', note: NOTE_MONITOR,
@@ -77,6 +117,15 @@ const TABLE: Record<string, Row> = {
       'libera-il-tipo-sbagliato': /scenario: attesa di una postazione|tavoli|stanz/,
     },
     correct: ['passaggio-diretto'],
+    rules: [
+      ['Per ogni libro', 'copie finite: si va via senza attendere', 'copie-non-scalate'],
+      ['`prendiLibro` rest', 'copie finite: si va via senza attendere', 'rifiuta-con-una-copia'],
+      ['`prendiLibro` rest', 'copie finite: si va via senza attendere', 'copia-non-restituita'],
+      ['Stanze e tavoli', 'attesa di una postazione: si riceve quella che si libera', 'postazioni-non-attese'],
+      ['Stanze e tavoli', 'attesa di una postazione: si riceve quella che si libera', 'libera-il-tipo-sbagliato'],
+      ['Si riceve un tavolo', 'prima la stanza, poi il tavolo', 'prima-i-tavoli'],
+      ['Quando una postazione', 'attesa di una postazione: si riceve quella che si libera', 'senza-notify'],
+    ],
   },
   'm05-pizzeria': {
     className: 'Pizzeria', note: NOTE_MONITOR,
@@ -88,6 +137,20 @@ const TABLE: Record<string, Row> = {
       'ritira-una-pizza-qualunque': /pizza/,
       'forno-non-atteso': /forn/,
     },
+    rules: [
+      ['Per ogni pizza', 'ogni fase attende la precedente', 'stendi-senza-ordine'],
+      ['Per ogni pizza', 'ogni fase attende la precedente', 'condisci-non-attende'],
+      ['Postazioni occupate', 'la postazione si libera quando la pizza va in forno', 'postazioni-ignorate'],
+      ['Postazioni occupate', 'forni pieni: inforna attende', 'forno-non-atteso'],
+      ['Due pizze', 'pizze diverse, postazioni e forni diversi', 'stessa-postazione'],
+      ['Due pizze', 'pizze diverse, postazioni e forni diversi', 'stesso-forno'],
+      ['La postazione', 'la postazione si libera quando la pizza va in forno', 'postazione-fino-a-sfornata'],
+      ['Ogni cliente', 'ognuno ritira la propria pizza', 'ritira-una-pizza-qualunque'],
+      ['Chi attende', 'ogni fase attende la precedente', 'senza-notify-in-ordina'],
+      ['Chi attende', 'ogni fase attende la precedente', 'senza-notify-in-stendi'],
+      ['Chi attende', 'la postazione si libera quando la pizza va in forno', 'senza-notify-in-inforna'],
+      ['Chi attende', 'ogni fase attende la precedente', 'senza-notify-in-sforna'],
+    ],
   },
   'm06-cinema': {
     className: 'Cinema', note: NOTE_MONITOR,
@@ -98,6 +161,13 @@ const TABLE: Record<string, Row> = {
       'coda-oltre-il-massimo': /coda/,
       'posti-in-negativo': /biglietti|posti/,
     },
+    rules: [
+      ['Nella coda', 'coda piena: il cliente è rifiutato, le altre zone no', 'coda-oltre-il-massimo'],
+      ['Un cliente', 'coda piena: il cliente è rifiutato, le altre zone no', 'rifiuta-prima-del-massimo'],
+      ['Biglietti', 'posti esauriti: si compra solo ciò che resta', 'posti-in-negativo'],
+      ['In ogni zona', 'turno: si compra in ordine di coda', 'versione-note'],
+      ['Chi diventa', 'turno: si compra in ordine di coda', 'senza-notify'],
+    ],
   },
   'm07-checkin': {
     className: 'CheckIn', note: NOTE_SIMULAZIONE,
@@ -110,6 +180,19 @@ const TABLE: Record<string, Row> = {
       'postazioni-non-divise': /assistit|self-drop/,
     },
     correct: ['passaggio-diretto'],
+    rules: [
+      ['Postazioni', 'un gruppo passa prima di un ordinario', 'postazioni-non-divise'],
+      ['Postazioni', 'self-drop pieno: si attende, e l\'assistito resta indipendente', 'self-drop-non-atteso'],
+      ['Postazioni', 'n dispari: la postazione in più è self-drop', 'dispari-all-assistito'],
+      ['Con l\'assistito', 'un gruppo passa prima di un ordinario', 'fifo-senza-priorita'],
+      ['Con l\'assistito', 'un bagaglio grande passa prima di un ordinario', 'grandi-come-ordinari'],
+      ['Con l\'assistito', 'un gruppo passa prima di un bagaglio grande', 'gruppi-come-grandi'],
+      ['Chi attende il self-drop', 'self-drop pieno: si attende, e l\'assistito resta indipendente', 'assistito-attende-self-drop'],
+      ['Chi attende il self-drop', 'assistito pieno: il self-drop resta indipendente', 'self-drop-attende-assistito'],
+      ['Quando una postazione', 'un gruppo passa prima di un ordinario', 'senza-notify-in-rilasciaAssistito'],
+      ['Quando una postazione', 'self-drop pieno: si attende, e l\'assistito resta indipendente', 'senza-notify-in-rilasciaSelfDrop'],
+      ['Quando una postazione', 'due postazioni liberate insieme: passano entrambi', 'senza-notify-dopo-ingresso'],
+    ],
   },
   'm08-piscina': {
     className: 'Piscina', note: NOTE_ESAMI, exam: 'Prova finale 11/06/2026',
@@ -121,7 +204,21 @@ const TABLE: Record<string, Row> = {
       'occasionale-cambia-tipo': /occasionale/,
       'capienza-scambiata': /corsia/,
     },
-    correct: ['passaggio-diretto'],
+    correct: ['lock-condition'],
+    warns: ['passaggio-diretto'],
+    rules: [
+      ['In ogni corsia', 'l\'abbonato in attesa passa prima dell\'occasionale', 'corsia-oltre-la-capienza'],
+      ['In ogni corsia', 'capienza diversa per tipo di corsia', 'capienza-scambiata'],
+      ['Un occasionale', 'all\'abbonato si offre l\'altro tipo di corsia, all\'occasionale no', 'occasionale-cambia-tipo'],
+      ['Un abbonato entra', 'corsie libere: l\'abbonato riceve il tipo preferito', 'abbonato-ignora-preferenza'],
+      ['Un abbonato in lista', 'l\'abbonato in attesa accetta il primo posto che si libera', 'abbonato-in-coda-solo-preferita'],
+      ['FIFO', 'occasionali dello stesso tipo in ordine di arrivo', 'occasionali-lifo'],
+      ['FIFO', 'abbonati in ordine di arrivo', 'abbonati-lifo'],
+      ['Un posto liberato', 'l\'abbonato in attesa passa prima dell\'occasionale', 'senza-priorita-abbonati'],
+      ['Un posto liberato', 'la precedenza degli abbonati vale anche per le corsie veloci', 'priorita-solo-standard'],
+      ['Quando un posto', 'l\'abbonato in attesa passa prima dell\'occasionale', 'senza-notify-in-esci'],
+      ['Quando un posto', 'due posti liberati insieme: entrano entrambi', 'senza-notify-dopo-ingresso'],
+    ],
   },
   'm09-ospedale': {
     className: 'Ospedale', note: NOTE_ESAMI, exam: 'Secondo appello 2026',
@@ -132,7 +229,18 @@ const TABLE: Record<string, Row> = {
       'programmati-in-ordine-di-arrivo': /numero/,
       'programmati-prima-degli-urgenti': /scenario: .*programmato/,
     },
-    correct: ['passaggio-diretto'],
+    warns: ['passaggio-diretto'],
+    rules: [
+      ['Visite', 'un urgente passa prima di un non urgente', 'medici-ignorati'],
+      ['FIFO', 'urgenti in ordine di arrivo', 'urgenti-lifo'],
+      ['FIFO', 'non urgenti in ordine di arrivo', 'non-urgenti-lifo'],
+      ['Tra i programmati', 'programmati in ordine di numero, non di arrivo', 'programmati-in-ordine-di-arrivo'],
+      ['Precedenza', 'un urgente passa prima di un non urgente', 'urgenti-come-non-urgenti'],
+      ['Precedenza', 'un programmato passa prima di un non urgente', 'programmati-dopo-i-non-urgenti'],
+      ['Precedenza', 'un urgente passa prima di un programmato', 'programmati-prima-degli-urgenti'],
+      ['Quando un medico', 'un urgente passa prima di un non urgente', 'senza-notify-in-fineVisita'],
+      ['Quando un medico', 'due medici liberati insieme: visitano entrambi', 'senza-notify-dopo-ingresso'],
+    ],
   },
   'm10-ponte': {
     className: 'Ponte', note: NOTE_ESAMI, exam: 'Terzo appello 2026',
@@ -143,7 +251,22 @@ const TABLE: Record<string, Row> = {
       'senza-limite-per-turno': /scenario: .*P ingressi/,
       'cambio-con-veicoli-sul-ponte': /senso/,
     },
-    correct: ['passaggio-diretto'],
+    correct: ['cambio-prima-di-esce'],
+    warns: ['cambio-pigro', 'passaggio-diretto'],
+    rules: [
+      ['Sul ponte', 'lo speciale in attesa passa prima del normale nello stesso senso', 'ponte-oltre-P'],
+      ['Sul ponte', 'coda del senso attuale vuota: si cambia senso appena il ponte si svuota', 'sensi-opposti-insieme'],
+      ['Il senso cambia', 'coda del senso attuale vuota: si cambia senso appena il ponte si svuota', 'cambio-con-veicoli-sul-ponte'],
+      ['FIFO', 'normali in ordine di arrivo', 'normali-lifo'],
+      ['FIFO', 'speciali in ordine di arrivo', 'speciali-lifo'],
+      ['Uno speciale', 'lo speciale in attesa passa prima del normale nello stesso senso', 'speciali-senza-precedenza'],
+      ['Dopo P', 'dopo P ingressi il turno passa all\'altro senso', 'senza-limite-per-turno'],
+      ['Dopo P', 'lo speciale in attesa passa prima del normale nello stesso senso', 'quota-sempre'],
+      ['Con la coda', 'coda del senso attuale vuota: si cambia senso appena il ponte si svuota', 'vigile-solo-dopo-P'],
+      ['Con la coda', 'ponte vuoto: chi arriva dal senso opposto fa cambiare il senso ed entra', 'vigile-solo-all-uscita'],
+      ['Quando un veicolo', 'un veicolo scende: sale il primo in coda', 'esci-sveglia-solo-a-ponte-vuoto'],
+      ['Quando un veicolo', 'due posti liberati insieme: salgono entrambi', 'senza-notify-dopo-ingresso'],
+    ],
   },
   'm11-autonoleggio': {
     className: 'Autonoleggio', note: NOTE_ESAMI, exam: 'Compito completo 26/06/2025',
@@ -155,7 +278,24 @@ const TABLE: Record<string, Row> = {
       'premium-senza-classe-superiore': /scenario: .*superiore/,
       'sportello-tenuto-in-attesa': /deadlock|sportello/,
     },
-    correct: ['passaggio-diretto'],
+    correct: ['aging-a-tempo'],
+    warns: ['passaggio-diretto'],
+    rules: [
+      ['Sportelli in uso', 'sportello occupato: si attende anche se c\'è un veicolo', 'sportelli-ignorati'],
+      ['Sportelli in uso', 'il premium in attesa passa prima dello standard', 'veicoli-ignorati'],
+      ['Gruppi', '5 o 6 passeggeri: si attende un veicolo A', 'grandi-anche-in-B'],
+      ['Gruppi', 'al premium si offre la classe superiore, allo standard no', 'standard-classe-superiore'],
+      ['Gruppi', 'al premium si offre la classe superiore, allo standard no', 'premium-senza-classe-superiore'],
+      ['Gruppi', 'il veicolo più adatto prima di quello superiore', 'premium-prima-A'],
+      ['FIFO', 'standard in ordine di arrivo', 'standard-lifo'],
+      ['Un premium', 'il premium in attesa passa prima dello standard', 'senza-priorita-premium'],
+      ['Un premium', 'il premium passa prima anche sui veicoli A', 'premium-senza-priorita-su-A'],
+      ['Chi attende', 'chi attende un veicolo non tiene lo sportello', 'sportello-tenuto-in-attesa'],
+      ['Chi attende', 'chi attende un veicolo non tiene lo sportello', 'coda-unica'],
+      ['Quando si libera', 'sportello occupato: si attende anche se c\'è un veicolo', 'senza-notify-in-lasciaSportello'],
+      ['Quando si libera', 'il premium in attesa passa prima dello standard', 'senza-notify-in-riconsegna'],
+      ['Quando si libera', 'due veicoli tornati insieme: noleggiano entrambi', 'senza-notify-dopo-noleggio'],
+    ],
   },
   'm12-autonoleggio-riconsegna': {
     className: 'AutonoleggioRiconsegna', note: NOTE_ESAMI, exam: 'Compito completo 10/07/2023',
@@ -167,7 +307,27 @@ const TABLE: Record<string, Row> = {
       'sportello-tenuto-in-attesa': /deadlock|sportello/,
       'riconsegna-senza-sportello': /sportell/,
     },
-    correct: ['passaggio-diretto'],
+    correct: ['aging-a-tempo'],
+    warns: ['passaggio-diretto'],
+    rules: [
+      ['Sportelli in uso', 'sportello occupato: si attende anche se c\'è un veicolo', 'sportelli-ignorati'],
+      ['Sportelli in uso', 'veicoli finiti: la riconsegna avviene anche con un noleggio in attesa', 'veicoli-ignorati'],
+      ['Gruppi', '5 o 6 passeggeri: si attende un veicolo A', 'grandi-anche-in-B'],
+      ['Gruppi', 'al premium si offre la classe superiore, allo standard no', 'standard-classe-superiore'],
+      ['Gruppi', 'al premium si offre la classe superiore, allo standard no', 'premium-senza-classe-superiore'],
+      ['Gruppi', 'il veicolo più adatto prima di quello superiore', 'premium-prima-A'],
+      ['FIFO', 'standard in ordine di arrivo', 'standard-lifo'],
+      ['Un premium', 'il premium in attesa passa prima dello standard', 'senza-priorita-premium'],
+      ['Un premium', 'il premium passa prima anche sui veicoli A', 'premium-senza-priorita-su-A'],
+      ['Chi attende', 'veicoli finiti: la riconsegna avviene anche con un noleggio in attesa', 'sportello-tenuto-in-attesa'],
+      ['Chi attende', 'chi attende un veicolo non tiene lo sportello', 'coda-unica'],
+      ['Quando si libera', 'sportello occupato: si attende anche se c\'è un veicolo', 'senza-notify-in-lasciaSportello'],
+      ['Quando si libera', 'veicoli finiti: la riconsegna avviene anche con un noleggio in attesa', 'senza-notify-in-riconsegna'],
+      ['Quando si libera', 'due veicoli tornati insieme: noleggiano entrambi', 'senza-notify-dopo-noleggio'],
+      ['Una riconsegna', 'allo sportello la riconsegna passa prima del noleggio', 'riconsegna-senza-sportello'],
+      ['Una riconsegna', 'allo sportello la riconsegna passa prima del noleggio', 'riconsegne-senza-precedenza'],
+      ['Quando si libera', 'allo sportello la riconsegna passa prima del noleggio', 'lascia-sveglia-solo-i-noleggi'],
+    ],
   },
   'm13-scambio': {
     className: 'Scambio', note: NOTE_ESAMI, exam: 'Compito completo 26/06/2023',
@@ -178,10 +338,22 @@ const TABLE: Record<string, Row> = {
       'binario-prima-della-direzione': /scenario: .*direzione/,
       'senza-notify': /deadlock/,
     },
-    correct: ['passaggio-diretto'],
+    warns: ['passaggio-diretto'],
+    rules: [
+      ['Sul tratto', 'SUD prima di NORD', 'tratto-condiviso'],
+      ['FIFO', 'treni della stessa classe in ordine di arrivo', 'stessa-classe-lifo'],
+      ['Le tre', 'SUD prima di NORD', 'fifo-senza-priorita'],
+      ['Le tre', 'binario 1 prima del binario 2', 'binario-ignorato'],
+      ['Le tre', 'categoria A prima della B', 'categoria-ignorata'],
+      ['Le tre', 'la direzione conta più del binario e della categoria', 'binario-prima-della-direzione'],
+      ['Le tre', 'il binario conta più della categoria', 'categoria-prima-del-binario'],
+      ['Quando il tratto', 'SUD prima di NORD', 'senza-notify'],
+    ],
   },
 };
 const IDS = Object.keys(TABLE);
+/** Scenari comuni a m11 e m12. */
+const SHARED = fs.readFileSync(path.join(CONTENT, 'monitor/_lib/HarnessAutonoleggio.java'), 'utf8');
 
 const executor = createExecutor(await detectSandbox());
 const mod = createMonitorModule(CONTENT, executor);
@@ -209,19 +381,29 @@ const subdirs = (id: string, d: string): string[] => {
 };
 
 /** Compila una volta e corregge con ogni seed (F25: stesso codice del correttore, esecuzioni in parallelo). */
-async function gradeSeeds(id: string, source: string, seeds: number[]): Promise<GradeReport[]> {
+async function gradeSeeds(id: string, source: string, seeds: number[], rounds?: number): Promise<GradeReport[]> {
   const { ex, dir } = get(id);
-  const deps = { executor, javaBin: JAVA_BIN!, jvmProperties: { 'so.marker': marker } };
+  const deps = { executor, javaBin: JAVA_BIN!, jvmProperties: { 'so.marker': marker }, rounds };
   return withWorkDir([], async (build) => {
     const c = await compileMonitor(build, ex, dir, source, deps);
     if (!c.ok) throw new Error(`${id}: non compila\n${c.output}`);
-    return Promise.all(seeds.map(async (seed) => {
-      const { h, run } = await runHarness(build, ex, seed, deps);
-      return harnessToReport(ex, h, run);
+    const out: GradeReport[] = [];
+    let next = 0;
+    await Promise.all(Array.from({ length: PARALLEL }, async () => {
+      while (next < seeds.length) {
+        const i = next++;
+        const { h, run } = await runHarness(build, ex, seeds[i]!, deps);
+        out[i] = harnessToReport(ex, h, run);
+      }
     }));
+    return out;
   });
 }
 const failed = (r: GradeReport): CheckResult[] => r.checks.filter((c) => !c.passed);
+const brokenOf = (row: Row): string[] => [...new Set([...Object.keys(row.broken), ...row.rules.map((x) => x[2])])].sort();
+/** Lo scenario in cui è avvenuta la bocciatura: quello del controllo o, per un deadlock, quello citato nel messaggio. */
+const scenarioOf = (c: CheckResult): string | undefined =>
+  c.name.startsWith('scenario: ') ? c.name.slice('scenario: '.length) : /durante lo scenario "(.+?)"/.exec(c.message)?.[1];
 const describeFailure = (r: GradeReport): string => failed(r).map((c) => `${c.name}: ${c.message}`).join('\n');
 const eventTypes = (src: string): string[] => [...new Set([...src.matchAll(/Traccia\.evento\("([A-Z_]+)"/g)].map((m) => m[1]!))].sort();
 /** Codice senza commenti, spazi normalizzati: per cercare le firme. */
@@ -292,9 +474,21 @@ describe.each(IDS)('%s: contenuto', (id) => {
     expect(t).not.toMatch(new RegExp(`static[^(\\n]*=\\s*new ${row.className}\\(`));
   });
   test('varianti presenti: ≥ 2 errate, quelle corrette in più', () => {
-    expect(subdirs(id, 'broken')).toEqual(Object.keys(row.broken).sort());
+    expect(subdirs(id, 'broken')).toEqual(brokenOf(row));
     expect(subdirs(id, 'broken').length).toBeGreaterThanOrEqual(2);
     expect(subdirs(id, 'corrette')).toEqual([...(row.correct ?? [])].sort());
+    expect(subdirs(id, 'avvisi')).toEqual([...(row.warns ?? [])].sort());
+  });
+  test('regole verificate: ognuna ha uno scenario e una variante che viola solo quella', () => {
+    const section = /## Regole verificate\n([\s\S]*?)\n## /.exec(rd(id, 'trace.md'))![1]!;
+    const bullets = [...section.matchAll(/^- (.+)$/gm)].map((m) => m[1]!).filter((b) => !/^\*?Non verificat/.test(b));
+    expect(bullets.length).toBeGreaterThan(0);
+    for (const b of bullets) expect(row.rules.some(([rule]) => b.startsWith(rule)), `senza scenario: ${b}`).toBe(true);
+    for (const [rule, scenario] of row.rules) {
+      expect(bullets.some((b) => b.startsWith(rule)), `non è nella traccia: ${rule}`).toBe(true);
+      expect(testOf(id) + SHARED, scenario).toContain(`"${scenario}"`);
+    }
+    expect([...new Set(row.rules.map((x) => x[2]))].sort(), 'varianti errate senza regola').toEqual(subdirs(id, 'broken'));
   });
 });
 
@@ -313,12 +507,24 @@ describe.runIf(JAVA_BIN !== null).each(IDS)('%s', { timeout: 300_000 }, (id) => 
     expect(r.outcome).toBe('fail');
     expect(describeFailure(r)).not.toContain('rimossa dallo scheletro');
   });
-  test.each(Object.entries(row.broken))('broken/%s: fallisce su 3 seed per il motivo previsto', async (b, why) => {
-    for (const r of await gradeSeeds(id, sourceOf(id, `broken/${b}`), SEEDS)) {
-      expect(r.outcome, describeFailure(r)).toBe('fail');
-      // solo la prima riga: gli eventi e il dump in coda conterrebbero parole qualsiasi
-      const c = failed(r)[0]!;
-      expect(`${c.name}: ${c.message.split('\n')[0]}`).toMatch(why);
+  test.each(brokenOf(row))('broken/%s: fallisce, e senza lo stress la boccia lo scenario della sua regola', async (b) => {
+    const src = sourceOf(id, `broken/${b}`);
+    const [full] = await gradeSeeds(id, src, [11]);
+    expect(full!.outcome, describeFailure(full!)).toBe('fail');
+    // solo la prima riga: gli eventi e il dump in coda conterrebbero parole qualsiasi
+    const c = failed(full!)[0]!;
+    if (row.broken[b]) expect(`${c.name}: ${c.message.split('\n')[0]}`).toMatch(row.broken[b]);
+    const [only] = await gradeSeeds(id, src, [11], 0);
+    expect(only!.outcome, describeFailure(only!)).toBe('fail');
+    const expected = row.rules.filter((x) => x[2] === b).map((x) => x[1]);
+    expect(expected, describeFailure(only!)).toContain(scenarioOf(failed(only!)[0]!));
+  });
+  test.each(row.warns ?? [])('avvisi/%s: pass con l\'avviso sulla posticipazione indefinita', async (v) => {
+    for (const r of await gradeSeeds(id, sourceOf(id, `avvisi/${v}`), SEEDS)) {
+      expect(describeFailure(r)).toBe('');
+      expect(r.outcome).toBe('pass');
+      expect(r.warnings).toHaveLength(1);
+      expect(r.warnings[0]).toMatch(/funziona, ma non evita la posticipazione indefinita/);
     }
   });
   test('soluzione senza le chiamate Traccia.evento del primo tipo richiesto → fail con messaggio dedicato (F23)', async () => {

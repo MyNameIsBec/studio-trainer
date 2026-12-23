@@ -100,7 +100,7 @@ Correzioni apportate agli esercizi rispetto a come compaiono nelle note. Ogni vo
 ## m01-aeroporto — Esercizi - Monitor § 1. Aeroporto (risvegli)
 - **Nelle note:** `atterraggio` e `decollo` non chiamano `notifyAll()` dopo essere passati.
 - **Corretto in content/:** chi passa sveglia gli altri.
-- **Motivo:** un decollo che aveva ceduto il passo a un atterraggio resterebbe fermo, anche con un'altra pista libera, fino al successivo `fineAtterraggio` o `fineDecollo`.
+- **Motivo:** un decollo che aveva ceduto il passo a un atterraggio resterebbe fermo, anche con un'altra pista libera, fino al successivo `fineAtterraggio` o `fineDecollo`. La correzione lo verifica dopo `atterraggio`; dopo `decollo` il risveglio è solo più rapido, perché `fineDecollo` arriva comunque.
 
 ## m02-barbiere — Esercizi - Monitor § 2. Barbiere
 - **Nelle note:** il codice ha solo un contatore di posti: mancano i barbieri (nessuno chiama i clienti, `fineTaglio()` non dice chi è stato servito) e l'ordine di arrivo è lasciato a `wait()`/`notifyAll()`, che non lo garantiscono.
