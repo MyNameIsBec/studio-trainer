@@ -1,4 +1,5 @@
 import { mulberry32, pick, randInt } from '../rng.ts';
+import { asRecord } from './types.ts';
 import type { Difficulty, FieldResult, NumericModule, Step } from './types.ts';
 
 export type SchedAlgo = 'FIFO' | 'RR' | 'SPF' | 'HRRN' | 'SRT' | 'MLFQ';
@@ -211,23 +212,21 @@ function numberField(field: string, expected: number, actual: unknown, tolerance
 function grade(i: SchedInstance, answer: SchedAnswer): FieldResult[] {
   const solution = solveScheduling(i);
   const out: FieldResult[] = [];
-  if (answer.timeline !== undefined) {
-    for (let t = 0; t < Math.max(solution.timeline.length, answer.timeline.length); t++) {
-      const expected = solution.timeline[t] ?? '-';
-      const actual = t < answer.timeline.length ? answer.timeline[t] ?? '-' : '';
-      out.push({ field: `timeline[${t}]`, expected, actual, ok: actual === expected });
-    }
+  const given = asRecord(answer);
+  const timeline: unknown[] = Array.isArray(given.timeline) ? given.timeline : [];
+  for (let t = 0; t < Math.max(solution.timeline.length, timeline.length); t++) {
+    const expected = solution.timeline[t] ?? '-';
+    const cell = timeline[t];
+    // null = CPU inattiva; una casella mancante o di altro tipo non lo è
+    const actual = cell === null ? '-' : typeof cell === 'string' ? cell : '';
+    out.push({ field: `timeline[${t}]`, expected, actual, ok: actual === expected });
   }
   for (const p of i.procs) {
-    for (const key of STAT_KEYS) {
-      const actual = answer.perProc?.[p.id]?.[key];
-      if (actual !== undefined) out.push(numberField(`${p.id}.${key}`, solution.perProc[p.id]![key], actual, 0));
-    }
+    const stats = asRecord(asRecord(given.perProc)[p.id]);
+    for (const key of STAT_KEYS) out.push(numberField(`${p.id}.${key}`, solution.perProc[p.id]![key], stats[key], 0));
   }
-  for (const key of AVG_KEYS) {
-    const actual = answer.avg?.[key];
-    if (actual !== undefined) out.push(numberField(`avg.${key}`, solution.avg[key], actual, AVG_TOLERANCE));
-  }
+  const avg = asRecord(given.avg);
+  for (const key of AVG_KEYS) out.push(numberField(`avg.${key}`, solution.avg[key], avg[key], AVG_TOLERANCE));
   return out;
 }
 
