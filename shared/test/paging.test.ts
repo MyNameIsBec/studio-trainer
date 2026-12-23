@@ -1,0 +1,426 @@
+import { describe, expect, test } from 'vitest';
+import {
+  generateBelady, gradeBelady, mulberry32, paging, randInt, solvePaging,
+} from '../src/index.ts';
+import type { PageRef, PagingAlgo, PagingAnswer, PagingInstance, PagingRow } from '../src/index.ts';
+
+const ALGOS: PagingAlgo[] = ['FIFO', 'LRU', 'LFU', 'NUR', 'SECOND_CHANCE', 'CLOCK', 'OPT'];
+const R = (s: string): PageRef[] => s.split(' ').map(page => ({ page }));
+const B = R('1 2 3 4 1 2 5 1 2 3 4 5');
+const CLASSIC = B.map(r => r.page);
+const evictions = (i: PagingInstance) => solvePaging(i).rows.map(r => r.evicted).filter(x => x !== null);
+const stepTexts = (i: PagingInstance) => solvePaging(i).steps.map(s => s.text);
+
+/** Contatore FIFO indipendente dal risolutore. */
+function fifo(refs: string[], frames: number): number {
+  const q: string[] = [];
+  let faults = 0;
+  for (const p of refs) {
+    if (q.includes(p)) continue;
+    faults++;
+    q.push(p);
+    if (q.length > frames) q.shift();
+  }
+  return faults;
+}
+
+// ---- esempi del brief ----
+
+test('FIFO esempio delle note (7.5.2): A B C A D A, 3 frame', () => {
+  const s = solvePaging({ algo: 'FIFO', frames: 3, refs: R('A B C A D A') });
+  expect(s.rows.map(r => r.fault)).toEqual([true, true, true, false, true, true]);
+  expect(s.rows.map(r => r.evicted)).toEqual([null, null, null, null, 'A', 'B']);
+  expect(s.faults).toBe(5);
+});
+test('Belady FIFO: 9 con 3 frame, 10 con 4 (7.5.3)', () => {
+  expect(solvePaging({ algo: 'FIFO', frames: 3, refs: B }).faults).toBe(9);
+  expect(solvePaging({ algo: 'FIFO', frames: 4, refs: B }).faults).toBe(10);
+});
+test('LRU 3 frame su B: 10', () => {
+  expect(solvePaging({ algo: 'LRU', frames: 3, refs: B }).faults).toBe(10);
+});
+test('OPT 3 frame su B: 7, espulsioni', () => {
+  const s = solvePaging({ algo: 'OPT', frames: 3, refs: B });
+  expect(s.faults).toBe(7);
+  expect(evictions({ algo: 'OPT', frames: 3, refs: B })).toEqual(['3', '4', '1', '2']);
+});
+test('seconda chance e clock 3 frame su B: 9', () => {
+  expect(solvePaging({ algo: 'SECOND_CHANCE', frames: 3, refs: B }).faults).toBe(9);
+  expect(solvePaging({ algo: 'CLOCK', frames: 3, refs: B }).faults).toBe(9);
+});
+test('LFU A B C A D A: espelle B', () => {
+  const s = solvePaging({ algo: 'LFU', frames: 3, refs: R('A B C A D A') });
+  expect(s.rows[4]!.evicted).toBe('B');
+  expect(s.faults).toBe(4);
+});
+const NUR_REFS: PageRef[] = [{ page: 'A' }, { page: 'B', write: true }, { page: 'C' }, { page: 'A' }, { page: 'D' }];
+test('NUR con e senza reset', () => {
+  expect(solvePaging({ algo: 'NUR', frames: 3, refs: NUR_REFS }).rows[4]!.evicted).toBe('A');
+  expect(solvePaging({ algo: 'NUR', frames: 3, refs: NUR_REFS, nurResetEvery: 3 }).rows[4]!.evicted).toBe('C');
+});
+test('slot fissi', () => {
+  expect(solvePaging({ algo: 'FIFO', frames: 3, refs: R('A B C D') }).rows[3]!.frames).toEqual(['D', 'B', 'C']);
+  expect(solvePaging({ algo: 'FIFO', frames: 3, refs: R('A B') }).rows[1]!.frames).toEqual(['A', 'B', null]);
+});
+
+// ---- contatori e spareggi ----
+
+test('LFU: il contatore si azzera all\'espulsione', () => {
+  // A usata 3 volte, poi espulsa mai; B entra, esce e rientra contando da 1
+  expect(evictions({ algo: 'LFU', frames: 2, refs: R('A A A B C B C') })).toEqual(['B', 'C', 'B']);
+});
+test('pareggi: esce la pagina caricata da più tempo, anche se gli accessi successivi dicono altro', () => {
+  // LFU: A e B con 2 usi; B è stata usata meno di recente ma A è caricata prima
+  expect(evictions({ algo: 'LFU', frames: 2, refs: R('A B B A C') })).toEqual(['A']);
+});
+
+test('input non validi', () => {
+  const refs = R('A');
+  for (const frames of [0, 1.5, -1, NaN])
+    expect(() => solvePaging({ algo: 'FIFO', frames, refs })).toThrow(RangeError);
+  for (const nurResetEvery of [0, 2.5])
+    expect(() => solvePaging({ algo: 'NUR', frames: 2, refs, nurResetEvery })).toThrow(RangeError);
+  expect(() => solvePaging({ algo: 'FIFO', frames: 2, refs: [{ page: '' }] })).toThrow(RangeError);
+});
+test('l\'istanza non viene modificata', () => {
+  const i: PagingInstance = { algo: 'NUR', frames: 2, refs: NUR_REFS, nurResetEvery: 2 };
+  const copy = structuredClone(i);
+  solvePaging(i);
+  expect(i).toEqual(copy);
+});
+
+// ---- grade ----
+
+describe('grade', () => {
+  const i: PagingInstance = { algo: 'FIFO', frames: 3, refs: R('A B C A D A') };
+  const s = solvePaging(i);
+  const exact = (): PagingAnswer => ({
+    rows: s.rows.map(r => ({ fault: r.fault, frames: [...r.frames] })), faults: s.faults,
+  });
+  const bad = (a: PagingAnswer) => paging.grade(i, a).filter(f => !f.ok).map(f => f.field);
+
+  test('risposta esatta', () => {
+    const r = paging.grade(i, exact());
+    expect(r.every(f => f.ok)).toBe(true);
+    expect(r).toHaveLength(6 * 4 + 1);
+  });
+  test('una cella sbagliata', () => {
+    const a = exact();
+    a.rows[2]!.frames![1] = 'Z';
+    expect(bad(a)).toEqual(['rows[2].frames[1]']);
+    expect(paging.grade(i, a).find(f => !f.ok)).toEqual({ field: 'rows[2].frames[1]', expected: 'B', actual: 'Z', ok: false });
+  });
+  test('fault e totale sbagliati', () => {
+    const a = exact();
+    a.rows[3]!.fault = true;
+    a.faults = 4;
+    expect(bad(a)).toEqual(['rows[3].fault', 'faults']);
+  });
+  test('slot vuoto: null o "-", mai campo vuoto; maiuscole e spazi ignorati', () => {
+    const a = exact();
+    a.rows[0]!.frames = [' a ', '-', null];
+    expect(bad(a)).toEqual([]);
+    a.rows[0]!.frames = ['A', '', null];
+    expect(bad(a)).toEqual(['rows[0].frames[1]']);
+    a.rows[0]!.frames = [null, null, null];
+    expect(bad(a)).toEqual(['rows[0].frames[0]']);
+  });
+  test('righe o slot mancanti o in più non passano', () => {
+    const a = exact();
+    a.rows.pop();
+    expect(bad(a)).toEqual(['rows[5].fault', 'rows[5].frames[0]', 'rows[5].frames[1]', 'rows[5].frames[2]']);
+    const b = exact();
+    b.rows.push({ fault: true });
+    expect(bad(b)).toEqual(['rows[6]']);
+    const c = exact();
+    c.rows[1]!.frames = ['A', 'B'];
+    expect(bad(c)).toEqual(['rows[1].frames[2]']);
+    c.rows[1]!.frames = ['A', 'B', null, 'C'];
+    expect(bad(c)).toEqual(['rows[1].frames[3]']);
+  });
+  test('campo assente non valutato; vuoto o NaN sbagliato', () => {
+    expect(paging.grade(i, { faults: 5 } as PagingAnswer)).toHaveLength(1);
+    expect(paging.grade(i, { rows: exact().rows.map(r => ({ fault: r.fault })) })).toHaveLength(6);
+    const a = exact();
+    a.faults = NaN;
+    a.rows[0]!.fault = '' as unknown as boolean;
+    a.rows[3]!.fault = null as unknown as boolean;
+    expect(bad(a)).toEqual(['rows[0].fault', 'rows[3].fault', 'faults']);
+  });
+});
+
+// ---- Belady ----
+
+test('Belady: generatore trova un\'anomalia vera', () => {
+  for (let s = 0; s < 20; s++) {
+    const i = generateBelady(s);
+    expect(fifo(i.refs, i.large)).toBeGreaterThan(fifo(i.refs, i.small));
+  }
+});
+test('Belady: deterministico e non ripiega (quasi) mai sulla sequenza classica', () => {
+  expect(generateBelady(3)).toEqual(generateBelady(3));
+  const seen = new Set<string>();
+  let fallback = 0;
+  for (let s = 0; s < 200; s++) {
+    const { refs, small, large } = generateBelady(s);
+    expect([small, large]).toEqual([3, 4]);
+    expect(fifo(refs, large)).toBeGreaterThan(fifo(refs, small));
+    seen.add(refs.join(''));
+    if (refs.join('') === CLASSIC.join('')) fallback++;
+  }
+  expect(fallback).toBeLessThan(10);
+  expect(seen.size).toBeGreaterThan(150);
+});
+test('gradeBelady', () => {
+  const i = { refs: CLASSIC, small: 3, large: 4 };
+  const ok = (a: Parameters<typeof gradeBelady>[1]) => gradeBelady(i, a).map(f => [f.field, f.ok]);
+  expect(ok({ faultsSmall: 9, faultsLarge: 10, anomaly: true }))
+    .toEqual([['faultsSmall', true], ['faultsLarge', true], ['anomaly', true]]);
+  expect(ok({ faultsSmall: 10, faultsLarge: NaN, anomaly: false }))
+    .toEqual([['faultsSmall', false], ['faultsLarge', false], ['anomaly', false]]);
+  expect(ok({ faultsSmall: 9, faultsLarge: 10, anomaly: '' as unknown as boolean })[2]).toEqual(['anomaly', false]);
+  // senza anomalia la risposta giusta è "no"
+  const flat = { refs: ['1', '2'], small: 1, large: 2 };
+  expect(gradeBelady(flat, { faultsSmall: 2, faultsLarge: 2, anomaly: false }).every(f => f.ok)).toBe(true);
+});
+
+// ---- modulo, convenzioni, passaggi ----
+
+test('modulo', () => {
+  expect(paging.id).toBe('paging');
+  expect(paging.chapter).toBe(7);
+  expect(paging.solve({ algo: 'FIFO', frames: 3, refs: B }).faults).toBe(9);
+});
+
+test('convention: regole implicite esplicitate', () => {
+  const text = (algo: PagingAlgo) => paging.convention({ algo, frames: 3, refs: B, nurResetEvery: 4 }).join('\n');
+  for (const algo of ALGOS) {
+    expect(text(algo)).toMatch(/posto fisso/);
+    expect(text(algo)).toMatch(/dalla più recente/);
+    expect(text(algo)).toMatch(/caricamenti iniziali/);
+    expect(text(algo)).toMatch(/«-»/);
+  }
+  for (const algo of ['LFU', 'NUR', 'OPT'] as const) expect(text(algo)).toMatch(/caricata da più tempo/);
+  expect(text('LFU')).toMatch(/riparte da 1|si azzera/);
+  expect(text('SECOND_CHANCE')).toMatch(/R = 1 al caricamento e a ogni accesso/);
+  expect(text('CLOCK')).toMatch(/lancetta.*non si muove/i);
+  expect(text('NUR')).toMatch(/\(0,0\).*\(0,1\).*\(1,0\).*\(1,1\)/);
+  expect(text('NUR')).toMatch(/ogni 4 riferimenti/);
+  expect(paging.convention({ algo: 'NUR', frames: 3, refs: B }).join('\n')).toMatch(/non vengono mai azzerati/);
+});
+
+test('steps: un passo per riferimento con lo stato dei frame', () => {
+  for (const algo of ALGOS) {
+    const s = solvePaging({ algo, frames: 3, refs: B, nurResetEvery: 4 });
+    const tables = s.steps.filter(x => x.table);
+    expect(tables).toHaveLength(B.length);
+    tables.forEach((step, k) => {
+      expect(step.text).toContain(`Riferimento ${k + 1}`);
+      expect(step.table!.slice(1).map(row => row[1])).toEqual(s.rows[k]!.frames.map(f => f ?? '-'));
+    });
+    expect(s.steps.at(-1)!.text).toContain(`${s.faults} page fault`);
+  }
+});
+
+test('steps: perché quella vittima e perché le altre restano', () => {
+  const at = (algo: PagingAlgo, refs: string, k: number) => stepTexts({ algo, frames: 3, refs: R(refs) })[k]!;
+  expect(at('FIFO', 'A B C A D A', 3)).toMatch(/A è già nel frame 0.*nessun page fault/);
+  expect(at('FIFO', 'A B C A D A', 0)).toMatch(/frame libero/);
+  expect(at('FIFO', 'A B C A D A', 4)).toMatch(/esce A.*caricata al rif\. 1.*B al rif\. 2.*C al rif\. 3/);
+  expect(at('LRU', 'A B C A D A', 4)).toMatch(/esce B.*ultimo uso al rif\. 2.*C al rif\. 3.*A al rif\. 4/);
+  const lfu = at('LFU', 'A B C A D A', 4);
+  expect(lfu).toMatch(/esce B.*B: 1, C: 1, A: 2/);
+  expect(lfu).toMatch(/Parità tra B e C.*caricata da più tempo/);
+  expect(at('LFU', 'A B C A B D', 5)).toMatch(/esce C/);
+  expect(at('LFU', 'A B C A B D', 5)).not.toContain('Parità');
+  expect(at('OPT', '1 2 3 4 1 2 5 1 2 3 4 5', 3)).toMatch(/esce 3.*3 al rif\. 10.*2 al rif\. 6.*1 al rif\. 5/);
+  expect(at('OPT', '1 2 3 4 1 2 5 1 2 3 4 5', 9)).toMatch(/Parità tra 1 e 2.*esce 1/);
+});
+
+test('steps: nei pareggi chi resta è spiegato senza contraddizioni', () => {
+  const at = (algo: PagingAlgo, refs: string, k: number) => stepTexts({ algo, frames: 3, refs: R(refs) })[k]!;
+  // B e C non servono più: A serve ancora, C resta solo per lo spareggio
+  const opt = at('OPT', 'A B C D A', 3);
+  expect(opt).toContain('A resta perché serve prima.');
+  expect(opt).toContain('Parità tra B e C: esce B, caricata da più tempo (rif. 2); C resta.');
+  expect(at('OPT', 'A B C D', 3)).not.toContain('serve prima');
+  const lfu = at('LFU', 'A B C A D A', 4);
+  expect(lfu).toContain('A resta perché ha più usi.');
+  expect(lfu).toContain('(rif. 2); C resta.');
+  expect(at('LRU', 'A B C A D A', 4)).toContain('C e A restano perché sono state usate più di recente.');
+  expect(at('FIFO', 'A B C A D A', 4)).toContain('B e C restano perché sono arrivate dopo');
+});
+
+test('steps seconda chance e clock: ogni bit azzerato, in ordine', () => {
+  const sc = stepTexts({ algo: 'SECOND_CHANCE', frames: 3, refs: R('A B C D') })[3]!;
+  expect(sc).toMatch(/A ha R = 1.*in fondo.*B ha R = 1.*C ha R = 1.*A ha R = 0.*esce A/);
+  const clock = stepTexts({ algo: 'CLOCK', frames: 3, refs: R('A B C D') })[3]!;
+  expect(clock).toMatch(/frame 0 \(A\): R = 1.*frame 1 \(B\): R = 1.*frame 2 \(C\): R = 1.*frame 0 \(A\): R = 0.*esce A/);
+});
+
+test('steps NUR: classi, reset e scrittura su disco', () => {
+  const t = stepTexts({ algo: 'NUR', frames: 3, refs: NUR_REFS, nurResetEvery: 3 });
+  expect(t[2]).toMatch(/azzero tutti i bit R/);
+  expect(t[1]).not.toMatch(/azzero/);
+  expect(t[4]).toMatch(/C \(0,0\).*B \(0,1\).*A \(1,0\)/);
+  expect(t[4]).toMatch(/esce C/);
+  const dirty = stepTexts({ algo: 'NUR', frames: 1, refs: [{ page: 'A', write: true }, { page: 'B' }] });
+  expect(dirty[1]).toMatch(/scritta su disco/);
+});
+
+// ---- generatore ----
+
+test('generate: dimensioni per difficoltà, scritture solo NUR, esercizio non banale', () => {
+  expect(paging.generate(7, 2)).toEqual(paging.generate(7, 2));
+  const sizes = { 1: { frames: [3], len: 10, pages: 5 }, 2: { frames: [3, 4], len: 14, pages: 6 }, 3: { frames: [4], len: 18, pages: 7 } };
+  const algos = new Set<PagingAlgo>();
+  for (const d of [1, 2, 3] as const) for (let seed = 0; seed < 300; seed++) {
+    const i = paging.generate(seed, d);
+    const { frames, len, pages } = sizes[d];
+    algos.add(i.algo);
+    expect(frames).toContain(i.frames);
+    expect(i.refs).toHaveLength(len);
+    for (const r of i.refs) expect('ABCDEFG'.slice(0, pages)).toContain(r.page);
+    expect([3, 4, 5]).toContain(i.nurResetEvery);
+    if (i.algo === 'NUR') expect(i.refs.some(r => r.write)).toBe(true);
+    else expect(i.refs.some(r => 'write' in r)).toBe(false);
+    for (const algo of ALGOS) {
+      const s = solvePaging({ ...i, algo });
+      expect(s.rows.some(r => !r.fault)).toBe(true);
+      expect(s.rows.some(r => r.evicted !== null)).toBe(true);
+    }
+  }
+  expect([...algos].sort()).toEqual([...ALGOS].sort());
+});
+
+// ---- oracolo a forza bruta ----
+
+/**
+ * Nessuna struttura mantenuta (code, contatori, bit): a ogni fault i criteri sono ricavati
+ * rileggendo la storia dei riferimenti. Seconda chance usa istanti di accodamento, clock una
+ * lista ruotata la cui testa è la lancetta.
+ */
+function bruteForce(i: PagingInstance): PagingRow[] {
+  const pages = i.refs.map(r => r.page);
+  const slots: (string | null)[] = Array.from({ length: i.frames }, () => null);
+  const loaded = new Map<string, number>();
+  const queuedAt = new Map<string, number>(); // seconda chance
+  const cleared = new Map<string, number>(); // ultimo azzeramento del bit R (seconda chance e clock)
+  let ring = slots.map((_, k) => k); // clock
+  let stamp = 0;
+  const bit = (p: string) => {
+    const last = pages.slice(0, stamp).lastIndexOf(p);
+    return (cleared.get(p) ?? -1) < last * 1000 + 999;
+  };
+  const rows: PagingRow[] = [];
+
+  pages.forEach((page, t) => {
+    stamp = t;
+    if (slots.includes(page)) { rows.push({ ref: page, fault: false, evicted: null, frames: [...slots] }); return; }
+    let target = slots.indexOf(null);
+    let evicted: string | null = null;
+    if (target < 0) {
+      const resident = slots as string[];
+      const oldest = (a: string, b: string) => loaded.get(a)! - loaded.get(b)!;
+      const by = (key: (p: string) => number) => [...resident].sort((a, b) => key(a) - key(b) || oldest(a, b))[0]!;
+      const uses = (p: string) => pages.slice(loaded.get(p)!, t).filter(x => x === p).length;
+      const next = (p: string) => { const n = pages.indexOf(p, t + 1); return n < 0 ? 1e9 : n; };
+      const nurClass = (p: string) => {
+        const k = i.nurResetEvery;
+        const reset = k ? Math.floor(t / k) * k : 0;
+        const r = pages.slice(Math.max(reset, loaded.get(p)!), t).includes(p) ? 1 : 0;
+        const m = i.refs.slice(loaded.get(p)!, t).some(x => x.page === p && x.write) ? 1 : 0;
+        return 2 * r + m;
+      };
+      let victim: string;
+      switch (i.algo) {
+        case 'FIFO': victim = by(() => 0); break;
+        case 'LRU': victim = by(p => pages.slice(0, t).lastIndexOf(p)); break;
+        case 'LFU': victim = by(uses); break;
+        case 'OPT': victim = by(p => -next(p)); break;
+        case 'NUR': victim = by(nurClass); break;
+        case 'SECOND_CHANCE':
+          for (let n = 0; ; n++) {
+            const head = [...resident].sort((a, b) => queuedAt.get(a)! - queuedAt.get(b)!)[0]!;
+            if (!bit(head)) { victim = head; break; }
+            cleared.set(head, t * 1000 + 999);
+            queuedAt.set(head, t + n / 1000);
+          }
+          break;
+        case 'CLOCK':
+          while (bit(slots[ring[0]!]!)) {
+            cleared.set(slots[ring[0]!]!, t * 1000 + 999);
+            ring = [...ring.slice(1), ring[0]!];
+          }
+          victim = slots[ring[0]!]!;
+          break;
+      }
+      target = slots.indexOf(victim);
+      evicted = victim;
+      if (i.algo === 'CLOCK') ring = [...ring.slice(1), ring[0]!];
+    }
+    slots[target] = page;
+    loaded.set(page, t);
+    queuedAt.set(page, t + 0.5);
+    cleared.delete(page);
+    rows.push({ ref: page, fault: true, evicted, frames: [...slots] });
+  });
+  return rows;
+}
+
+/** Istanze piccole, poche pagine, tanti pareggi e scritture, reset anche a ogni riferimento. */
+function tieHeavy(seed: number): Omit<PagingInstance, 'algo'> {
+  const r = mulberry32(seed);
+  const pages = randInt(r, 1, 7);
+  const refs = Array.from({ length: randInt(r, 1, 30) }, () =>
+    ({ page: String(randInt(r, 1, pages)), write: r() < 0.4 }));
+  const k = randInt(r, 0, 6);
+  return { frames: randInt(r, 1, 5), refs, ...(k ? { nurResetEvery: k } : {}) };
+}
+
+test.each(ALGOS)('%s coincide con la simulazione a forza bruta', algo => {
+  const instances: Omit<PagingInstance, 'algo'>[] = [];
+  for (let seed = 0; seed < 1500; seed++) {
+    for (const d of [1, 2, 3] as const) instances.push(paging.generate(seed, d));
+    instances.push(tieHeavy(seed), tieHeavy(seed + 100_000));
+  }
+  for (const base of instances) {
+    const i: PagingInstance = { ...base, algo };
+    const got = solvePaging(i);
+    const want = bruteForce(i);
+    // confronto a stringa: un expect per istanza costerebbe secondi
+    if (JSON.stringify(got.rows) !== JSON.stringify(want) || got.faults !== want.filter(r => r.fault).length)
+      expect({ i, rows: got.rows }).toEqual({ i, rows: want });
+  }
+});
+
+test('seconda chance e clock danno le stesse righe', () => {
+  for (let seed = 0; seed < 3000; seed++) {
+    const i = tieHeavy(seed);
+    const a = solvePaging({ ...i, algo: 'SECOND_CHANCE' }).rows;
+    expect(JSON.stringify(solvePaging({ ...i, algo: 'CLOCK' }).rows)).toBe(JSON.stringify(a));
+  }
+});
+
+test('OPT fa davvero il minimo numero di fault (ricerca esaustiva)', () => {
+  const minFaults = (pages: string[], frames: number) => {
+    const memo = new Map<string, number>();
+    const go = (t: number, mem: string[]): number => {
+      if (t === pages.length) return 0;
+      const key = `${t}|${[...mem].sort().join(',')}`;
+      let best = memo.get(key);
+      if (best !== undefined) return best;
+      const p = pages[t]!;
+      if (mem.includes(p)) best = go(t + 1, mem);
+      else if (mem.length < frames) best = 1 + go(t + 1, [...mem, p]);
+      else best = 1 + Math.min(...mem.map(v => go(t + 1, mem.map(x => x === v ? p : x))));
+      memo.set(key, best);
+      return best;
+    };
+    return go(0, []);
+  };
+  for (let seed = 0; seed < 600; seed++) {
+    const i = tieHeavy(seed);
+    expect(solvePaging({ ...i, algo: 'OPT' }).faults).toBe(minFaults(i.refs.map(r => r.page), i.frames));
+  }
+});
