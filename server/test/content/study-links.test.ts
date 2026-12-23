@@ -41,7 +41,7 @@ const studyOf = (kind: string, prefix: string): string[] => {
 };
 
 test('processi in C: `study` cita le sezioni del laboratorio che la soluzione usa davvero', () => {
-  const uses: [RegExp, string][] = [[/\bpipe\(/, 'lab.8'], [/\bexec[lv]p?\(/, 'lab.4'], [/WEXITSTATUS/, 'lab.5'], [/\bopen\(/, 'lab.7'], [/getpid\(/, 'lab.1']];
+  const uses: [RegExp, string][] = [[/\b(pipe|dup2)\(/, 'lab.8'], [/\bexec[lv]p?\(/, 'lab.4'], [/\bfork\(/, 'lab.3'], [/\bwait(pid)?\(/, 'lab.5'], [/getpid\(/, 'lab.1']];
   const root = path.join(contentDir, 'program');
   for (const d of fs.readdirSync(root).filter((x) => /^f0\d-/.test(x))) {
     const code = fs.readFileSync(path.join(root, d, 'solution.c'), 'utf8');

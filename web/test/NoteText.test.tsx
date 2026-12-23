@@ -61,6 +61,33 @@ describe('termini coperti', () => {
     for (const t of ['risorsa', 'Mutex', 'I/O']) expect(c.textContent).not.toContain(t);
   });
 
+  test('etichette ovunque, simboli e letterali restano leggibili', () => {
+    const c = show([
+      'Poi **Pieno**: tutto occupato.', '**Dimensione del quanto.** La scelta conta.', '**Cosa succede?** Niente.',
+      'Cresce a velocità **a** e vale **true**.', 'Ritorna **0**.', 'Le priorità vanno tra **1 e 10**.',
+      'Il **PC** cambia.', 'Si usa **V** alla fine.',
+    ].join('\n\n'));
+    for (const t of ['Poi Pieno: ', 'Dimensione del quanto.', 'Cosa succede?', 'velocità a e vale true.', 'Ritorna 0.', 'tra 1 e 10.']) expect(c.textContent).toContain(t);
+    expect(covers()).toHaveLength(2); // le sigle maiuscole si ricordano
+    expect(c.textContent).not.toContain('Il PC');
+  });
+
+  test.each([
+    ['Quando si accede a una variabile **modificabile**, si dice che è in una **sezione critica** (o **regione critica**).', 'sezione critica'],
+    ['Il SO imposta un **clock per le interruzioni** (interval timer) per un intervallo specifico, il **quanto**.', 'quanto'],
+    ['Per **decidere** serve un piano: lo **scheduler** è il componente che sceglie.', 'scheduler'],
+    ['Usa istruzioni in **linguaggio macchina** in modo **indivisibile**, dette **atomiche**.', 'atomiche'],
+    ['Attende nell’**entry set** (detto anche **entry queue**), la coda dei thread.', 'entry set'],
+    ['Servono **mainboard**, **processore**, **memoria**.', 'mainboard'],
+    ['I processi possono essere **indipendenti** o **cooperanti**.', 'indipendenti'],
+  ])('con più candidati si copre il termine definito: %s', (text, term) => {
+    const c = show(text);
+    expect(covers()).toHaveLength(1);
+    fireEvent.click(covers()[0]!);
+    expect(c.querySelector('[data-scoperto]')).toBeTruthy();
+    return waitFor(() => expect(document.activeElement?.textContent).toBe(term));
+  });
+
   test('"I termini chiave sono coperti" solo se è vero', async () => {
     const HINT = /I termini chiave sono coperti/;
     show('Il **primo**.');

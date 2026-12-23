@@ -8,7 +8,7 @@ const OUTCOME = {
 
 function Check({ c }: { c: CheckResult }) {
   return (
-    <li class={`check ${c.passed ? 'ok' : 'ko'} ${c.severity}`}>
+    <li class={`check ${c.passed ? 'ok' : `ko ${c.severity}`}`}>
       <strong>{c.name}</strong>
       {c.message && <p>{c.message}</p>}
       {c.expected !== undefined && c.actual !== undefined && (

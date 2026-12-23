@@ -7,6 +7,7 @@
   --accent: #1f5fbf;
   --ok: #1a7f37;
   --ko: #b3261e;
+  --warn: #8a5a00;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -17,6 +18,7 @@
     --accent: #6ea4f4;
     --ok: #4ac26b;
     --ko: #ff7b72;
+  --warn: #e3b341;
   }
 }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
@@ -34,18 +36,25 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .code-editor .cm-editor { max-height: 28rem; }
 .actions { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
 .badge { display: inline-block; padding: 0 0.5rem; margin-left: 0.5rem; border-radius: 999px; font-size: 0.8rem; border: 1px solid var(--border); }
-.badge.pass { color: #1a7f37; border-color: #1a7f37; font-size: 1rem; }
-.badge.fail { color: #b3261e; border-color: #b3261e; font-size: 1rem; margin-left: 0; }
-.badge.error { color: #9a6700; border-color: #9a6700; font-size: 1rem; }
+.badge.pass { color: var(--ok); border-color: var(--ok); font-size: 1rem; }
+.badge.fail { color: var(--ko); border-color: var(--ko); font-size: 1rem; margin-left: 0; }
+.badge.error { color: var(--warn); border-color: var(--warn); font-size: 1rem; }
 .checks { list-style: none; padding: 0; }
 .check { border-left: 4px solid var(--border); padding: 0.25rem 0.75rem; margin: 0.5rem 0; }
-.check.ok { border-color: #1a7f37; }
-.check.ko.error { border-color: #b3261e; }
-.check.ko.warning { border-color: #9a6700; }
+.check.ok { border-color: var(--ok); }
+.check.ko.error { border-color: var(--ko); }
+.check.ko.warning { border-color: var(--warn); }
+/* il colore sta su nome e messaggio; atteso e ottenuto restano da leggere */
+.check.error { color: inherit; }
+.check.ok > strong { color: var(--ok); }
+.check.ko.error > strong, .check.ko.error > p { color: var(--ko); }
+.check.ko.warning > strong, .check.ko.warning > p { color: var(--warn); }
+.check.ok > strong::before { content: '✓ '; }
+.check.ko > strong::before { content: '✗ '; }
 .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .compare h4 { margin: 0.25rem 0; }
 .exercise-list ul { padding-left: 1.2rem; }
-.error { color: #b3261e; }
+.error { color: var(--ko); }
 .stats { color: var(--muted); margin-left: 0.75rem; }
 .question-card { margin: 1rem 0; }
 .stem { font-weight: 600; margin-bottom: 0.5rem; }

@@ -18,7 +18,11 @@ export function LessonPage(props: LessonPageProps) {
   const [round, setRound] = useState(0);
   // "Rifai la tappa" riparte sempre dalla domanda iniziale.
   const passo = round === 0 ? props.passo : undefined;
-  return <Loader key={`${props.chapter}|${props.sezione}|${passo}|${round}`} {...props} passo={passo} onRestart={() => setRound(round + 1)} />;
+  const restart = () => {
+    history.replaceState(history.state, '', location.pathname); // senza ?passo: ricaricando si resta all'inizio
+    setRound(round + 1);
+  };
+  return <Loader key={`${props.chapter}|${props.sezione}|${passo}|${round}`} {...props} passo={passo} onRestart={restart} />;
 }
 
 function Loader({ chapter, sezione, passo, onRestart }: LessonPageProps & { onRestart(): void }) {

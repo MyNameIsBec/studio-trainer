@@ -26,6 +26,14 @@ test('mostra atteso e ottenuto, avvisi e note', () => {
   expect(screen.getByText('errore di compilazione').tagName).toBe('PRE');
 });
 
+test('la gravità colora solo i controlli falliti: uno superato non è mai "error"', () => {
+  render(<GradeReportView report={{ ...base, checks: [...base.checks, { name: 'stile', passed: false, severity: 'warning', message: 'm' }] }} />);
+  const cls = (name: string) => [...screen.getByText(name).closest('li')!.classList].sort();
+  expect(cls('ok: stdout')).toEqual(['check', 'ok']);
+  expect(cls('stdout caso 2')).toEqual(['check', 'error', 'ko']);
+  expect(cls('stile')).toEqual(['check', 'ko', 'warning']);
+});
+
 test('i controlli falliti compaiono prima di quelli superati', () => {
   render(<GradeReportView report={base} />);
   const failed = screen.getByText('stdout caso 2');

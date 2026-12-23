@@ -97,7 +97,8 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
 
   return (
     <article class="code-exercise">
-      <h1>{view.title}</h1>
+      {/* Di solito la traccia si apre con il suo titolo, a volte più preciso. */}
+      {!/^\s*# /.test(view.trace) && <h1>{view.title}</h1>}
       <Markdown text={view.trace} />
       <details>
         <summary>Traccia originale</summary>
