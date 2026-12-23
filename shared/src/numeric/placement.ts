@@ -108,7 +108,7 @@ export function solvePlacement(i: PlacementInstance): PlacementSolution & { step
   let allocatedBefore = false;
   const steps: Step[] = requests.map((size, n) => {
     const k = solution.assignments[n]!;
-    const text = `${NAMES[strategy]}, richiesta ${n} di ${size}: ${explain(strategy, free, size, k, start, allocatedBefore)}`;
+    const text = `${NAMES[strategy]}, richiesta ${n} (dimensione ${size}): ${explain(strategy, free, size, k, start, allocatedBefore)}`;
     const table = [
       ['Buco', 'Libero prima', 'Basta?', 'Libero dopo'],
       ...free.map((f, j) => [
@@ -134,16 +134,18 @@ export function solvePlacement(i: PlacementInstance): PlacementSolution & { step
   return { ...solution, steps };
 }
 
-/** `null` («non entra») è una risposta; un campo lasciato in bianco non lo è. */
+const shown = (x: unknown) => typeof x === 'number' && Number.isFinite(x) ? String(x) : '';
+
+/** `null` o «-» («non entra») è una risposta; un campo lasciato in bianco non lo è. */
 function choiceField(field: string, expected: number | null, actual: unknown): FieldResult {
   const want = expected === null ? '-' : String(expected);
-  const got = actual === null ? '-' : typeof actual === 'number' && Number.isFinite(actual) ? String(actual) : '';
-  return { field, expected: want, actual: got, ok: actual === expected };
+  const given = typeof actual === 'string' && actual.trim() === '-' ? null : actual;
+  const got = given === null ? '-' : shown(given);
+  return { field, expected: want, actual: got, ok: given === expected };
 }
 
 function sizeField(field: string, expected: number, actual: unknown): FieldResult {
-  const got = typeof actual === 'number' && Number.isFinite(actual) ? String(actual) : '';
-  return { field, expected: String(expected), actual: got, ok: actual === expected };
+  return { field, expected: String(expected), actual: shown(actual), ok: actual === expected };
 }
 
 function grade(i: PlacementInstance, answer: PlacementAnswer): FieldResult[] {
@@ -155,7 +157,7 @@ function grade(i: PlacementInstance, answer: PlacementAnswer): FieldResult[] {
     return [
       ...expected.map((want, k) => f(`${name}[${k}]`, want, actual[k])),
       ...actual.slice(expected.length).map((x, k) => (
-        { field: `${name}[${expected.length + k}]`, expected: '', actual: String(x), ok: false })),
+        { field: `${name}[${expected.length + k}]`, expected: '', actual: typeof x === 'string' ? x : shown(x), ok: false })),
     ];
   };
   return [

@@ -154,6 +154,19 @@ describe('grade', () => {
     a.holesAfter![2] = '200' as unknown as number;
     expect(bad(a)).toEqual(['assignments[0]', 'holesAfter[2]']);
   });
+  test('«-» vale come null; dove serve un buco è errato', () => {
+    const a = exact();
+    a.assignments![3] = ' - ' as unknown as null;
+    expect(bad(a)).toEqual([]);
+    a.assignments![0] = '-' as unknown as null;
+    expect(placement.grade(i, a).find(f => !f.ok))
+      .toEqual({ field: 'assignments[0]', expected: '1', actual: '-', ok: false });
+  });
+  test('un elemento in più non convertibile in stringa non fa lanciare', () => {
+    const a = exact();
+    a.holesAfter!.push({ toString: null, valueOf: null } as unknown as number);
+    expect(bad(a)).toEqual(['holesAfter[5]']);
+  });
   test('elementi in più non passano', () => {
     const a = exact();
     a.assignments!.push(0);
