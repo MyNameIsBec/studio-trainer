@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Teoria/12 - Linux Scripting.md",
     "section": "12.6 AWK — Totale dei byte dei file (escluse le cartelle)"
   },
+  "study": ["12.6", "8.4", "12.approfondimenti"],
   "originalTrace": "Totale dei byte dei file della directory corrente senza contare le cartelle: ls -l | awk '/./ {if (NR==5) { print $0 } ; if ($1 !~ /^d/) {sum+=$5}} END {print \"Total used memory \" sum}'",
   "notes": [
     "`$1 !~ /^d/`: il primo campo non inizia con `d`, quindi non è una directory.",

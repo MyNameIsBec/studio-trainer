@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Simulazione Prova Finale.md",
     "section": "Quesito 2 — Script bash (variante che stampa file: riga)"
   },
+  "study": ["12.5", "12.4", "12.approfondimenti", "12.1"],
   "originalTrace": "Data una cartella, per ogni file scrivere il nome seguito dai numeri di riga che contengono @. Controlli appropriati sull'input.",
   "notes": [
     "`grep -n` restituisce `numero:riga`; `cut -d: -f1` estrae solo il numero.",

@@ -42,6 +42,7 @@ export interface ScriptExercise {
   originalTrace: string;
   notes: string[];
   errata: string[];
+  study?: string[];
   cases: ScriptCase[];
 }
 

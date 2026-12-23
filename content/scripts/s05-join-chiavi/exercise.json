@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - Scripting.md",
     "section": "Esercizio 5 — Join tra due file chiave-valore"
   },
+  "study": ["12.6", "12.approfondimenti"],
   "originalTrace": "Dati due file con coppie chiave valore, per ogni chiave del primo file stampare chiave e valore corrispondente nel secondo, se esiste.",
   "notes": [
     "`NR == FNR` è vero solo durante la lettura del primo file passato ad awk: serve a caricare una tabella.",

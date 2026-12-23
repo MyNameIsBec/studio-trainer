@@ -49,7 +49,7 @@ export function createMonitorModule(contentDir: string, executor: Executor, opts
   const items = new Map(loadMonitorExercises(root).map((it) => [it.ex.id, it]));
   const summary = (ex: MonitorExercise): ExerciseSummary => ({
     id: ex.id, kind: 'monitor', title: ex.title, chapter: ex.chapter, family: ex.family,
-    ...(ex.exam !== undefined && { exam: ex.exam }),
+    ...(ex.exam !== undefined && { exam: ex.exam }), ...(ex.study && { study: ex.study }),
   });
   return {
     kind: 'monitor',

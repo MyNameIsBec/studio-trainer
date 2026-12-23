@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - Thread in C e Java.md",
     "section": "Esercizio 1 - Somma di posizioni pari e dispari (C)"
   },
+  "study": ["4.5", "4"],
   "originalTrace": "Dato un array A di n interi, usare due thread per calcolare la somma degli elementi in posizione pari e dispari.",
   "notes": [
     "Ogni thread scrive una variabile distinta: nessuna mutex necessaria.",

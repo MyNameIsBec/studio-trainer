@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { TheoryAnswerResult, TheoryQuestionView } from '@so/shared';
+import { lessonPath, type PretestResult, type TheoryAnswerResult, type TheoryQuestionView } from '@so/shared';
 import { api } from '../api.ts';
 
 export interface QuestionCardProps {
@@ -10,17 +10,26 @@ export interface QuestionCardProps {
   selected?: number[];
   onChange?(s: number[]): void;
   /** Solo `practice`: chiamata quando il server ha corretto la risposta. */
-  onAnswered?(r: TheoryAnswerResult): void;
+  onAnswered?(r: TheoryAnswerResult | PretestResult): void;
+  /**
+   * Chi corregge, al posto dell'invio normale (che conta per tentativi e Leitner). Se restituisce solo
+   * `correct` la risposta giusta non viene mostrata: è la prova prima di leggere.
+   */
+  grade?(selected: number[]): Promise<TheoryAnswerResult | PretestResult>;
+  /** Risposta già data e corretta, da mostrare così com'era. */
+  answered?: { selected: number[]; result: TheoryAnswerResult };
+  /** Dentro una lezione: rilegge il passaggio senza lasciarla. */
+  onReread?(): void;
 }
 
 /**
  * Testo semplice con `codice` e blocchi ```: niente markdown, che mangerebbe `*`, `<` e `$@`.
  * Un backtick spaiato resta com'è; per mostrare dei backtick si racchiudono tra doppi: `` `date` ``.
  */
-function RichText({ text }: { text: string }) {
+export function RichText({ text }: { text: string }) {
   const blocks = text.split(/```(?:\w*\n)?/);
   return (
-    <span class="rich-text">
+    <span class={`rich-text${blocks.length > 1 && blocks[0]!.trim() === '' ? ' starts-with-code' : ''}`}>
       {blocks.map((block, i) =>
         i % 2 === 1
           ? <pre key={i}>{block.replace(/\n$/, '')}</pre>
@@ -36,7 +45,7 @@ function RichText({ text }: { text: string }) {
 const sectionLabel = (sezione: string): string => {
   if (sezione === 'extra') return 'Extra (non nel PDF)';
   if (sezione === 'approfondimenti') return 'Approfondimenti (non nel PDF)';
-  return `Sezione ${sezione}`;
+  return sezione.startsWith('lab.') ? `Laboratorio ${sezione.slice(4)}` : `Sezione ${sezione}`;
 };
 
 /** Cambiando domanda lo stato riparte da zero. */
@@ -44,11 +53,12 @@ export function QuestionCard(props: QuestionCardProps) {
   return <Card key={props.question.id} {...props} />;
 }
 
-function Card({ question, mode, selected, onChange, onAnswered }: QuestionCardProps) {
-  const [own, setOwn] = useState<number[]>([]);
-  const [result, setResult] = useState<TheoryAnswerResult | null>(null);
+function Card({ question, mode, selected, onChange, onAnswered, grade, answered, onReread }: QuestionCardProps) {
+  const [own, setOwn] = useState<number[]>(answered?.selected ?? []);
+  const [result, setResult] = useState<TheoryAnswerResult | PretestResult | null>(answered?.result ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const full = result && 'correctIndices' in result ? result : null;
   const sending = useRef(false);
   const alive = useRef(true);
   useEffect(() => () => { alive.current = false; }, []);
@@ -82,7 +92,7 @@ function Card({ question, mode, selected, onChange, onAnswered }: QuestionCardPr
     sending.current = true;
     setBusy(true); setError(null);
     try {
-      const r = await api.answerTheory(question.id, chosen);
+      const r = await (grade?.(chosen) ?? api.answerTheory(question.id, chosen));
       if (!alive.current) return;
       setResult(r);
       onAnswered?.(r);
@@ -93,8 +103,8 @@ function Card({ question, mode, selected, onChange, onAnswered }: QuestionCardPr
   };
 
   const mark = (i: number): { cls: string; text: string } | null => {
-    if (!result) return null;
-    const right = result.correctIndices.includes(i);
+    if (!full) return null;
+    const right = full.correctIndices.includes(i);
     const mine = chosen.includes(i);
     if (right) return { cls: 'ok', text: mine ? '✓ risposta corretta (la tua)' : '✓ risposta corretta' };
     return mine ? { cls: 'ko', text: '✗ la tua risposta (sbagliata)' } : null;
@@ -131,16 +141,28 @@ function Card({ question, mode, selected, onChange, onAnswered }: QuestionCardPr
       {mode === 'practice' && (
         // La regione live esiste prima del contenuto, altrimenti l'esito non viene annunciato.
         <div role="status">
-          {result && (
-            <div class={`feedback ${result.correct ? 'ok' : 'ko'}`} ref={feedback} tabIndex={-1}>
-              <strong>{result.correct ? 'Risposta corretta' : 'Risposta sbagliata'}</strong>
-              <div class="explanation"><RichText text={result.spiegazione} /></div>
-              <p><a href={result.link}>{sectionLabel(result.sezione)}</a></p>
+          {result && !full && (
+            <div class="feedback" ref={feedback} tabIndex={-1}>
+              {result.correct
+                ? <><strong>Giusto.</strong> Leggi comunque: nel testo c’è il perché.</>
+                : <><strong>Non è questa, ed è normale.</strong> Cercala nel testo.</>}
+            </div>
+          )}
+          {full && (
+            <div class={`feedback ${full.correct ? 'ok' : 'ko'}`} ref={feedback} tabIndex={-1}>
+              <strong>{full.correct ? 'Risposta corretta' : 'Risposta sbagliata'}</strong>
+              <div class="explanation"><RichText text={full.spiegazione} /></div>
+              <p class="actions">
+                {!full.correct && !question.extra && (onReread
+                  ? <button type="button" onClick={onReread}>Rileggi il passaggio</button>
+                  : <a href={lessonPath(question.chapter, full.sezione, true)}>Ripassa: {sectionLabel(full.sezione)}</a>)}
+                <a href={full.link}>{question.extra ? sectionLabel(full.sezione) : `${sectionLabel(full.sezione)} in Obsidian`}</a>
+              </p>
             </div>
           )}
         </div>
       )}
-      {result && <Flag questionId={question.id} />}
+      {full && <Flag questionId={question.id} />}
     </div>
   );
 }
@@ -151,10 +173,11 @@ function Flag({ questionId }: { questionId: string }) {
   const [state, setState] = useState<'idle' | 'busy' | 'sent'>('idle');
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const saved = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
+  // Il modulo sparisce con il pulsante appena premuto: il focus passa alla conferma.
+  useEffect(() => { if (state === 'sent') saved.current?.focus({ preventScroll: true }); }, [state]);
 
-  if (state === 'sent') return <p>Segnalazione salvata.</p>;
-  if (!open) return <button type="button" onClick={() => setOpen(true)}>Segnala</button>;
   const send = async (e: Event) => {
     e.preventDefault();
     if (state === 'busy' || !reason.trim()) return;
@@ -168,10 +191,17 @@ function Flag({ questionId }: { questionId: string }) {
     }
   };
   return (
-    <form class="flag" onSubmit={send}>
-      <label>Motivo della segnalazione <input ref={input} type="text" maxLength={500} value={reason} onInput={(e) => setReason((e.target as HTMLInputElement).value)} /></label>
-      <button type="submit" disabled={state === 'busy' || !reason.trim()}>Invia segnalazione</button>
-      {error && <p class="error" role="alert">{error}</p>}
-    </form>
+    <>
+      {state !== 'sent' && !open && <button type="button" onClick={() => setOpen(true)}>Segnala</button>}
+      {state !== 'sent' && open && (
+        <form class="flag" onSubmit={send}>
+          <label>Motivo della segnalazione <input ref={input} type="text" maxLength={500} value={reason} onInput={(e) => setReason((e.target as HTMLInputElement).value)} /></label>
+          <button type="submit" disabled={state === 'busy' || !reason.trim()}>Invia segnalazione</button>
+          {error && <p class="error" role="alert">{error}</p>}
+        </form>
+      )}
+      {/* Presente da prima, vuota: altrimenti la conferma non viene annunciata. */}
+      <div aria-live="polite">{state === 'sent' && <p ref={saved} tabIndex={-1}>Segnalazione salvata.</p>}</div>
+    </>
   );
 }

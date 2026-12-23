@@ -21,23 +21,38 @@ function parseLines(markdown: string): Line[] {
   });
 }
 
-export function extractSections(markdown: string): NoteSection[] {
-  const sections: { sezione: string; title: string; lines: string[] }[] = [];
-  let current: (typeof sections)[number] | null = null;
+export interface NoteBlock {
+  /** null: testo prima di ogni sezione, o sotto un titolo senza numero. */
+  sezione: string | null;
+  /** Titolo del blocco; vuoto per il testo che precede il primo titolo. */
+  title: string;
+  level: number;
+  text: string;
+}
+
+/** Divide tutta la nota in blocchi, senza perdere testo: anche quello sotto i titoli non numerati. */
+export function splitNote(markdown: string): NoteBlock[] {
+  type Open = Omit<NoteBlock, 'text'> & { lines: string[] };
+  let current: Open = { sezione: null, title: '', level: 0, lines: [] };
+  const blocks: Open[] = [current];
   for (const { text, level, heading } of parseLines(markdown)) {
     // "## 7.5", "### 7.5.3" e il titolo di capitolo "## 3 Processi" (solo di livello 2).
     const numbered = level >= 2 ? /^(\d+(?:\.\d+)+)\s+(.*)$/.exec(heading) ?? (level === 2 ? /^(\d+)\s+(.*)$/.exec(heading) : null) : null;
-    if (numbered) current = { sezione: numbered[1]!, title: numbered[2]!, lines: [] };
-    else if (level >= 2 && heading.startsWith('Approfondimenti')) current = { sezione: 'approfondimenti', title: heading, lines: [] };
+    if (numbered) current = { sezione: numbered[1]!, title: numbered[2]!, level, lines: [] };
+    else if (level >= 2 && heading.startsWith('Approfondimenti')) current = { sezione: 'approfondimenti', title: heading, level, lines: [] };
     // Un titolo non numerato di livello ≤ 2 chiude la sezione; quelli più profondi ne fanno parte.
-    else if (level === 1 || level === 2) current = null;
+    else if (level === 1 || level === 2) current = { sezione: null, title: heading, level, lines: [] };
     else {
-      current?.lines.push(text);
+      current.lines.push(text);
       continue;
     }
-    if (current) sections.push(current);
+    blocks.push(current);
   }
-  return sections.map(({ sezione, title, lines }) => ({ sezione, title, text: lines.join('\n').trim() }));
+  return blocks.map(({ lines, ...b }) => ({ ...b, text: lines.join('\n').trim() }));
+}
+
+export function extractSections(markdown: string): NoteSection[] {
+  return splitNote(markdown).flatMap(({ sezione, title, text }) => (sezione === null ? [] : [{ sezione, title, text }]));
 }
 
 export function extractAutoverifica(markdown: string): string[] {

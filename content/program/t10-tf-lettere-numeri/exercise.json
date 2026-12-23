@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
     "section": "Compito completo 10/07/2023, Quesito 3 (variante \"solo thread function\")"
   },
+  "study": ["4.5", "4"],
   "originalTrace": "Variante dell'esercizio del 10/07/2023 nel formato dell'itinere: scrivere soltanto la thread function che conta le lettere oppure le cifre di una stringa alfanumerica e restituisce il conteggio.",
   "notes": [
     "Cast dell'argomento all'inizio: `ArgConta *a = (ArgConta *)arg;`.",

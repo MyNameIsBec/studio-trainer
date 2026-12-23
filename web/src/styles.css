@@ -20,9 +20,9 @@
   }
 }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
-header { display: flex; align-items: center; gap: 1.5rem; padding: 0.6rem 1.5rem; border-bottom: 1px solid var(--border); }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; padding: 0.6rem 1.5rem; border-bottom: 1px solid var(--border); }
 .brand { font-weight: 700; color: var(--fg); text-decoration: none; }
-nav { display: flex; gap: 1rem; }
+nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
 nav a { color: var(--accent); text-decoration: none; }
 nav a:hover { text-decoration: underline; }
 main { padding: 1rem 1.5rem; max-width: 1200px; margin: 0 auto; }
@@ -57,9 +57,9 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .option input { flex: none; margin: 0; }
 .option-body { flex: 1; min-width: 0; }
 /* un'opzione che inizia con un blocco di codice: l'input resta accanto alla prima riga */
-.option:has(.rich-text > pre:first-child) { align-items: flex-start; }
-.option:has(.rich-text > pre:first-child) input { margin-top: 1rem; }
-.option .rich-text > pre:first-child { margin-top: 0; }
+.option:has(.starts-with-code) { align-items: flex-start; }
+.option:has(.starts-with-code) input { margin-top: 1rem; }
+.option .starts-with-code > pre:first-child { margin-top: 0; }
 .option.ok, .feedback.ok { border-color: var(--ok); }
 .option.ko, .feedback.ko { border-color: var(--ko); }
 .mark { margin-left: 0.75rem; font-size: 0.9rem; }
@@ -67,3 +67,42 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .option.ko .mark { color: var(--ko); }
 .feedback { border-left: 4px solid var(--border); padding: 0.25rem 0.75rem; margin: 0.75rem 0; }
 .flag input { font: inherit; margin: 0 0.5rem; width: 24rem; max-width: 100%; }
+.primary { display: inline-block; font: inherit; font-weight: 600; padding: 0.4rem 1rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--accent); color: var(--bg); text-decoration: none; cursor: pointer; }
+.actions { align-items: center; flex-wrap: wrap; }
+[tabindex="-1"]:focus { outline: none; }
+
+/* Studia: percorso */
+.chapter { border-bottom: 1px solid var(--border); padding: 0.6rem 0; }
+.chapter summary { cursor: pointer; }
+.chapter progress { margin-left: 0.75rem; width: 8rem; vertical-align: middle; accent-color: var(--accent); }
+.chapter ul { list-style: none; padding-left: 1.1rem; }
+.chapter li { padding: 0.15rem 0; }
+.chapter .status { display: inline-block; width: 1.4rem; color: var(--muted); }
+.chapter .fatta .status { color: var(--ok); }
+.chapter .iniziata .status { color: var(--accent); }
+
+/* Studia: lezione. Righe corte: è una pagina da leggere */
+.lesson { max-width: 48rem; }
+.lesson h1 { margin: 0.25rem 0 0.75rem; }
+.phases { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; list-style: none; padding: 0 0 0.5rem; margin: 0 0 1rem; border-bottom: 1px solid var(--border); counter-reset: passo; color: var(--muted); }
+.phases li { counter-increment: passo; }
+.phases li::before { content: counter(passo) '. '; }
+.phases [aria-current] { color: var(--fg); font-weight: 600; }
+.look-for { border-left: 4px solid var(--accent); padding: 0.25rem 0.75rem; margin: 0.75rem 0; }
+.keys { margin-top: 2rem; font-size: 0.85rem; }
+.note-tools { display: flex; align-items: center; gap: 1rem; min-height: 2.2rem; margin-bottom: 0.5rem; }
+.note li { margin: 0.25rem 0; }
+.note code { font-size: 0.92em; }
+.note :not(pre) > code { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.05rem 0.25rem; border-radius: 3px; }
+.note blockquote { margin: 0.75rem 0; padding: 0.1rem 0.75rem; border-left: 4px solid var(--border); color: var(--muted); }
+.note pre { line-height: 1.35; }
+.table-scroll { overflow-x: auto; margin: 0.75rem 0; }
+.note table { border-collapse: collapse; }
+.note th, .note td { border: 1px solid var(--border); padding: 0.3rem 0.6rem; text-align: left; vertical-align: top; }
+.cover { height: 1.25em; max-width: 100%; padding: 0; margin: 0 0.1rem; vertical-align: -0.2em; border: 1px dashed var(--accent); border-radius: 3px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.cover:hover { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.diagram { margin: 0.75rem 0; overflow-x: auto; }
+.diagram svg { max-width: 100%; height: auto; }
+.diagram-pending { opacity: 0.5; }
+.formula-source { color: var(--muted); }
+.katex-display { overflow-x: auto; overflow-y: hidden; }

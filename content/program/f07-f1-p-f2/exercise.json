@@ -8,6 +8,7 @@
     "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
     "section": "Terzo appello 2026, Quesito 4 - C (processi F1 - P - F2)"
   },
+  "study": ["lab.8", "lab.4", "lab.3", "lab.5"],
   "originalTrace": "Generare soltanto i processi F1 - P - F2 (P al centro, F1 e F2 suoi figli): P riceve in input il nome di un file, lo invia a F2 e attende la fine di F1; F2 riceve da P il nome e lo invia a F1; F1 riceve il nome del file ed esegue il comando bash.",
   "notes": [
     "Due pipe, `p1` (P → F2) e `p2` (F2 → F1), create da P prima dei due `fork`: i figli ereditano solo i descrittori già esistenti al momento del `fork`.",

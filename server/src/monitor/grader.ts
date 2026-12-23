@@ -24,6 +24,7 @@ export interface MonitorExercise {
   originalTrace: string;
   notes: string[];
   errata: string[];
+  study?: string[];
 }
 
 /** Libreria comune del harness (Traccia, Harness). */

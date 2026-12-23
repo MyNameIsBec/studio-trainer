@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
-import { EXAM_TOPICS, type ExamTopicId, type TheoryQuestionView } from '@so/shared';
+import { EXAM_TOPICS, LAB_CHAPTER, LAB_NOTE, type ExamTopicId, type TheoryQuestionView } from '@so/shared';
 
 const TOPIC_IDS = EXAM_TOPICS.map((t) => t.id) as [ExamTopicId, ...ExamTopicId[]];
 
@@ -46,7 +46,8 @@ export const TheoryFileSchema = z
           fail('correct', 'servono da 1 a 3 indici distinti in 0..3');
       }
 
-      const sezioneOk = extra ? q.sezione === 'extra' : q.sezione === 'approfondimenti' || /^\d+(\.\d+)*$/.test(q.sezione);
+      const sezioneOk = extra ? q.sezione === 'extra' : q.sezione === 'approfondimenti' || /^\d+(\.\d+)*$/.test(q.sezione)
+        || (file.chapter === LAB_CHAPTER && /^lab\.\d+$/.test(q.sezione));
       if (!sezioneOk) fail('sezione', `sezione non valida: ${q.sezione}`);
 
       const topic = EXAM_TOPICS.find((t) => t.id === q.topic);
@@ -113,7 +114,7 @@ export function loadTheoryBank(dir: string): TheoryBank {
   for (const f of files) {
     for (const q of f.questions) {
       if (all.has(q.id)) throw new Error(`${path.join(dir, `${f.key}.json`)}: id duplicato: ${q.id}`);
-      all.set(q.id, { ...q, chapter: f.chapter, note: f.note });
+      all.set(q.id, { ...q, chapter: f.chapter, note: q.sezione.startsWith('lab.') ? LAB_NOTE : f.note });
     }
   }
 

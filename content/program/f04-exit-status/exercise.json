@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Laboratorio/Programmazione dei Processi in C.md",
     "section": "5. wait() e waitpid()"
   },
+  "study": ["lab.5", "lab.3"],
   "originalTrace": "Il padre crea N figli; il figlio i termina con stato i; il padre li attende in ordine di creazione e stampa lo stato di ciascuno.",
   "notes": [
     "`wait` raccoglie il primo figlio che termina, in un ordine non deterministico: per l'ordine di creazione serve `waitpid` sul PID di ciascun figlio.",

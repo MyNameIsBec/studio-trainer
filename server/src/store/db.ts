@@ -1,11 +1,18 @@
 import Database from 'better-sqlite3';
-import type { Attempt, ExerciseKind } from '@so/shared';
+import type { Attempt, ExerciseKind, LessonStatus } from '@so/shared';
 import type { LeitnerState } from '../theory/leitner.ts';
 
 export interface AttemptFilter {
   kind?: ExerciseKind;
   chapter?: number;
   since?: string;
+}
+
+export interface LessonRecord {
+  chapter: number;
+  sezione: string;
+  status: LessonStatus;
+  at: string;
 }
 
 export interface ProgressStore {
@@ -16,6 +23,8 @@ export interface ProgressStore {
   allBoxes(): Map<string, LeitnerState>;
   addFlag(questionId: string, reason: string): void;
   listFlags(): { questionId: string; reason: string; at: string }[];
+  setLesson(r: LessonRecord): void;
+  listLessons(): LessonRecord[];
   /** Esegue `fn` in una transazione: se lancia, non resta nulla di scritto. */
   transaction<T>(fn: () => T): T;
   close(): void;
@@ -43,6 +52,13 @@ CREATE TABLE IF NOT EXISTS flags (
   question_id TEXT NOT NULL,
   reason TEXT NOT NULL,
   at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS lessons (
+  chapter INTEGER NOT NULL,
+  sezione TEXT NOT NULL,
+  status TEXT NOT NULL CHECK(status IN ('da-fare','iniziata','fatta')),
+  at TEXT NOT NULL,
+  PRIMARY KEY (chapter, sezione)
 );
 `;
 
@@ -82,6 +98,14 @@ export function openStore(file: string): ProgressStore {
     },
     listFlags() {
       return db.prepare('SELECT question_id AS questionId, reason, at FROM flags ORDER BY id').all() as { questionId: string; reason: string; at: string }[];
+    },
+    setLesson({ chapter, sezione, status, at }) {
+      db.prepare(
+        'INSERT INTO lessons (chapter, sezione, status, at) VALUES (?, ?, ?, ?) ON CONFLICT(chapter, sezione) DO UPDATE SET status = excluded.status, at = excluded.at',
+      ).run(chapter, sezione, status, at);
+    },
+    listLessons() {
+      return db.prepare('SELECT chapter, sezione, status, at FROM lessons').all() as LessonRecord[];
     },
     transaction(fn) {
       return db.transaction(fn)();

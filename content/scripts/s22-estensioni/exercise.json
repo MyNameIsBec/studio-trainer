@@ -8,6 +8,7 @@
     "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
     "section": "Terzo appello 2026 — Quesito 3 - Script bash (conteggio per estensione)"
   },
+  "study": ["8.4", "12.4", "12.approfondimenti", "12.3"],
   "originalTrace": "Si scriva uno script bash che dato in input una cartella e due estensioni: trovi solo i file con quelle estensioni; salvi il risultato come estensione : occorrenze in un file ppo.csv.",
   "notes": [
     "`find DIR -type f -name \"*.$ext\" | wc -l` conta ricorsivamente i file regolari.",

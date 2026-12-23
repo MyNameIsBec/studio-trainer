@@ -7,6 +7,7 @@
     "note": "Sistemi Operativi/Esercizi/Esercizi - grep e awk.md",
     "section": "A13. Indirizzi IP validi"
   },
+  "study": ["12.5", "12.approfondimenti"],
   "originalTrace": "Indirizzi IP validi: grep -E '^(25[0-5]|2[0-4][0-9]|0?1?[0-9]{1,2})(\\.(25[0-5]|2[0-4][0-9]|0?1?[0-9]{1,2})){3}$'",
   "notes": [
     "Ogni ottetto è una alternativa: 250-255, 200-249, 100-199, 0-99.",
