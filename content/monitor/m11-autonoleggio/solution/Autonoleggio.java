@@ -1,11 +1,12 @@
 import java.util.LinkedList;
 
 public class Autonoleggio {
-    private static final int MAX_PREMIUM_CONSECUTIVI = 3;
+    private static final int K = 4; // aging: dopo K sorpassi uno standard vale come un premium
 
     private static class Richiesta {
         final boolean premium;
         final int passeggeri;
+        int sorpassi = 0; // clienti arrivati dopo e serviti prima
 
         Richiesta(boolean premium, int passeggeri) {
             this.premium = premium;
@@ -14,19 +15,12 @@ public class Autonoleggio {
     }
 
     private int sportelliLiberi, liberiA, liberiB;
-    private final LinkedList<Richiesta> premium = new LinkedList<>();  // liste di attesa, in ordine di arrivo
-    private final LinkedList<Richiesta> standardA = new LinkedList<>();
-    private final LinkedList<Richiesta> standardB = new LinkedList<>();
-    private int premiumConsecutivi = 0; // serviti di seguito mentre uno standard attendeva
+    private final LinkedList<Richiesta> attesa = new LinkedList<>(); // tutti i clienti in attesa, in ordine di arrivo
 
     public Autonoleggio(int sportelli, int mA, int mB) {
         sportelliLiberi = sportelli;
         liberiA = mA;
         liberiB = mB;
-    }
-
-    private LinkedList<Richiesta> lista(Richiesta r) {
-        return r.premium ? premium : r.passeggeri > 4 ? standardA : standardB;
     }
 
     /** Il veicolo che r può avere adesso, o '-'. */
@@ -36,30 +30,29 @@ public class Autonoleggio {
         return r.premium && liberiA > 0 ? 'A' : '-'; // classe superiore solo ai premium
     }
 
-    private Richiesta primoStandard() {
-        if (!standardA.isEmpty() && liberiA > 0) return standardA.getFirst();
-        if (!standardB.isEmpty() && liberiB > 0) return standardB.getFirst();
-        return null;
-    }
-
-    /** Chi può noleggiare adesso: prima i premium, ma dopo 3 di seguito tocca a uno standard. */
+    /** Chi può noleggiare adesso: il primo premium (o standard con K sorpassi) che ha un veicolo, altrimenti il primo standard. */
     private Richiesta prossimo() {
-        if (premiumConsecutivi >= MAX_PREMIUM_CONSECUTIVI && primoStandard() != null) return primoStandard();
-        for (Richiesta r : premium) {
-            if (veicoloPer(r) != '-') return r; // un premium che aspetta una A non blocca chi può avere una B
+        Richiesta standard = null;
+        for (Richiesta r : attesa) {
+            if (veicoloPer(r) == '-') continue; // chi aspetta un veicolo che non c'è non blocca gli altri
+            if (r.premium || r.sorpassi >= K) return r;
+            if (standard == null) standard = r;
         }
-        return primoStandard();
+        return standard;
     }
 
     public synchronized char noleggia(int id, boolean premium, int passeggeri) throws InterruptedException {
         Traccia.evento("RICHIESTA", id, premium ? 1 : 0, passeggeri); // non rimuovere: serve alla correzione
         Richiesta io = new Richiesta(premium, passeggeri);
-        lista(io).addLast(io);
+        attesa.addLast(io);
         // chi attende non tiene né lo sportello né un veicolo
         while (sportelliLiberi == 0 || prossimo() != io) wait();
         char categoria = veicoloPer(io);
-        lista(io).remove(io);
-        premiumConsecutivi = premium && !(standardA.isEmpty() && standardB.isEmpty()) ? premiumConsecutivi + 1 : 0;
+        for (Richiesta r : attesa) {
+            if (r == io) break;
+            r.sorpassi++; // era arrivato prima di me
+        }
+        attesa.remove(io);
         sportelliLiberi--;
         if (categoria == 'A') liberiA--;
         else liberiB--;

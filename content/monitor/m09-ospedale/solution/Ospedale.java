@@ -9,7 +9,7 @@ public class Ospedale {
     private final LinkedList<Integer> urgenti = new LinkedList<>();
     private final TreeSet<Integer> programmati = new TreeSet<>(); // i numeri di chi attende, ordinati
     private final LinkedList<Integer> nonUrgenti = new LinkedList<>();
-    private int sorpassi = 0; // pazienti visitati di seguito mentre attendeva qualcuno meno prioritario
+    private final int[] sorpassi = new int[3]; // per tipo: pazienti più prioritari passati davanti a chi attende
 
     public Ospedale(int medici) {
         mediciLiberi = medici;
@@ -19,22 +19,18 @@ public class Ospedale {
         return tipo == URGENTE ? !urgenti.isEmpty() : tipo == PROGRAMMATO ? !programmati.isEmpty() : !nonUrgenti.isEmpty();
     }
 
-    /** Il tipo da servire: il più prioritario tra chi attende o, raggiunta la quota, il meno prioritario. */
+    /** Il tipo da servire: il più prioritario tra chi attende o, il primo che ha raggiunto la quota di sorpassi. */
     private int prossimoTipo() {
-        if (sorpassi < QUOTA) {
-            for (int t = URGENTE; t <= NON_URGENTE; t++) if (attende(t)) return t;
-        } else {
-            for (int t = NON_URGENTE; t >= URGENTE; t--) if (attende(t)) return t;
-        }
+        for (int t = URGENTE; t <= NON_URGENTE; t++) if (attende(t) && sorpassi[t] >= QUOTA) return t;
+        for (int t = URGENTE; t <= NON_URGENTE; t++) if (attende(t)) return t;
         return -1;
     }
 
     /** Chiamato da chi ha appena lasciato la propria coda per farsi visitare. */
     private void inizia(int tipo) {
         mediciLiberi--;
-        boolean sorpassa = false;
-        for (int t = tipo + 1; t <= NON_URGENTE; t++) sorpassa = sorpassa || attende(t);
-        sorpassi = sorpassa ? sorpassi + 1 : 0;
+        sorpassi[tipo] = 0;
+        for (int t = tipo + 1; t <= NON_URGENTE; t++) if (attende(t)) sorpassi[t]++;
         notifyAll(); // il prossimo può avere un altro medico libero
     }
 

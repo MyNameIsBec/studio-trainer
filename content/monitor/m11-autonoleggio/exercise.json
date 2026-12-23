@@ -22,7 +22,7 @@
     "La categoria adatta è B fino a 4 passeggeri, A per 5 o 6. Il premium riceve la classe superiore solo se quella adatta è finita; per 5 o 6 passeggeri non esiste una classe superiore.",
     "Un cliente che attende un veicolo A non deve bloccare chi può prendere un B: servono liste separate, o una ricerca del primo cliente **servibile**. Una sola coda FIFO per tutti è sbagliata.",
     "`notifyAll()` a ogni cambiamento, anche dopo un noleggio: sullo stesso monitor attendono clienti con condizioni diverse, e con `notify()` potrebbe svegliarsi quello sbagliato.",
-    "Posticipazione indefinita: un flusso continuo di premium può lasciare gli standard senza veicoli. Qui si usa una quota: dopo 3 premium consecutivi passa uno standard, se c'è un veicolo per lui. In alternativa, l'aging."
+    "Posticipazione indefinita: un flusso continuo di premium può lasciare gli standard senza veicoli. Qui si usa l'aging: uno standard sorpassato 4 volte vale come un premium, e il primo arrivato passa. I sorpassi si contano **per cliente**: con un contatore unico, azzerato da ogni standard servito, chi attende un A potrebbe restare fermo per sempre mentre altri standard prendono i B."
   ],
   "errata": []
 }

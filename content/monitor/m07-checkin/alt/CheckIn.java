@@ -1,6 +1,6 @@
 import java.util.LinkedList;
 
-/** Variante: tre code FIFO e una quota. Dopo 4 passeggeri serviti prima di qualcuno meno prioritario, tocca all'ultima coda non vuota. */
+/** Variante: tre code FIFO e una quota. Una coda sorpassata 4 volte passa davanti alle altre. */
 public class CheckIn {
     private int assistiteLibere;
     private int selfDropLibere;
@@ -8,7 +8,7 @@ public class CheckIn {
 
     @SuppressWarnings("unchecked")
     private final LinkedList<Integer>[] code = new LinkedList[3]; // gruppi, grandi, ordinari: ognuna FIFO
-    private int sorpassi = 0; // passeggeri serviti di seguito mentre qualcuno meno prioritario attendeva
+    private final int[] sorpassi = new int[3]; // per coda: passeggeri più prioritari passati davanti a chi attende
 
     public CheckIn(int n) {
         assistiteLibere = n / 2;
@@ -16,15 +16,11 @@ public class CheckIn {
         for (int i = 0; i < 3; i++) code[i] = new LinkedList<>();
     }
 
-    /** La coda da servire: di norma la più prioritaria non vuota; a quota raggiunta la meno prioritaria. */
+    /** La coda da servire: la prima che ha raggiunto la quota di sorpassi, altrimenti la più prioritaria non vuota. */
     private int prossima() {
-        int scelta = -1;
-        for (int i = 0; i < 3; i++) {
-            if (code[i].isEmpty()) continue;
-            if (sorpassi < QUOTA && scelta != -1) break;
-            scelta = i;
-        }
-        return scelta;
+        for (int i = 0; i < 3; i++) if (!code[i].isEmpty() && sorpassi[i] >= QUOTA) return i;
+        for (int i = 0; i < 3; i++) if (!code[i].isEmpty()) return i;
+        return -1;
     }
 
     public synchronized void richiediAssistito(boolean gruppo, boolean grande, int id) throws InterruptedException {
@@ -34,9 +30,8 @@ public class CheckIn {
         code[classe].addLast(id);
         while (assistiteLibere == 0 || prossima() != classe || code[classe].getFirst() != id) wait();
         code[classe].removeFirst();
-        boolean sorpassa = false;
-        for (int i = classe + 1; i < 3; i++) sorpassa |= !code[i].isEmpty();
-        sorpassi = sorpassa ? sorpassi + 1 : 0;
+        sorpassi[classe] = 0;
+        for (int i = classe + 1; i < 3; i++) if (!code[i].isEmpty()) sorpassi[i]++;
         assistiteLibere--;
         Traccia.evento("ASSISTITO", id, tipo); // non rimuovere: serve alla correzione
         notifyAll();

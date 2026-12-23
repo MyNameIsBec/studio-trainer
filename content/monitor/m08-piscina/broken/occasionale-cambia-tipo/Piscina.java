@@ -1,8 +1,8 @@
 import java.util.LinkedList;
 
 /**
- * Variante: tutti passano dalle code e la quota vale davvero. Dopo 3 abbonati passati davanti a un occasionale, gli
- * abbonati si fermano finché non entra un occasionale che ha un posto libero.
+ * Variante: tutti passano dalle code e la quota vale davvero. C'è un contatore per tipo di corsia: dopo 3
+ * abbonati passati davanti a un occasionale, gli abbonati si fermano appena c'è un posto libero del suo tipo.
  */
 public class Piscina {
     private static final int QUOTA = 3;
@@ -13,7 +13,7 @@ public class Piscina {
     private final LinkedList<Integer> abbonati = new LinkedList<>();
     private final LinkedList<Integer> occasionaliStandard = new LinkedList<>();
     private final LinkedList<Integer> occasionaliVeloci = new LinkedList<>();
-    private int sorpassi = 0;
+    private final int[] sorpassi = new int[2]; // per tipo di corsia: abbonati passati davanti agli occasionali in attesa
 
     public Piscina(int M, int N, int C1, int C2) {
         this.M = M;
@@ -28,9 +28,10 @@ public class Piscina {
         return -1;
     }
 
-    /** C'è un occasionale che potrebbe entrare subito? */
-    private boolean occasionalePronto() {
-        return (!occasionaliStandard.isEmpty() && libera(STANDARD) != -1) || (!occasionaliVeloci.isEmpty() && libera(VELOCE) != -1);
+    /** C'è un occasionale con un posto libero, già sorpassato da almeno `quota` abbonati? */
+    private boolean occasionalePronto(int quota) {
+        return (!occasionaliStandard.isEmpty() && sorpassi[STANDARD] >= quota && libera(STANDARD) != -1)
+                || (!occasionaliVeloci.isEmpty() && sorpassi[VELOCE] >= quota && libera(VELOCE) != -1);
     }
 
     public synchronized int entra(int clienteId, boolean abbonato, boolean preferisceVeloce) throws InterruptedException {
@@ -40,18 +41,19 @@ public class Piscina {
         if (abbonato) {
             abbonati.addLast(clienteId);
             while (abbonati.getFirst() != clienteId || (libera(STANDARD) == -1 && libera(VELOCE) == -1)
-                    || (sorpassi >= QUOTA && occasionalePronto())) {
+                    || occasionalePronto(QUOTA)) {
                 wait();
             }
             abbonati.removeFirst();
-            sorpassi = occasionaliStandard.isEmpty() && occasionaliVeloci.isEmpty() ? 0 : sorpassi + 1;
+            if (!occasionaliStandard.isEmpty()) sorpassi[STANDARD]++;
+            if (!occasionaliVeloci.isEmpty()) sorpassi[VELOCE]++;
             corsia = libera(preferito) != -1 ? libera(preferito) : libera(1 - preferito);
         } else {
             LinkedList<Integer> coda = preferisceVeloce ? occasionaliVeloci : occasionaliStandard;
             coda.addLast(clienteId);
-            while (coda.getFirst() != clienteId || (libera(STANDARD) == -1 && libera(VELOCE) == -1) || (!abbonati.isEmpty() && sorpassi < QUOTA)) wait();
+            while (coda.getFirst() != clienteId || (libera(STANDARD) == -1 && libera(VELOCE) == -1) || (!abbonati.isEmpty() && sorpassi[preferito] < QUOTA)) wait();
             coda.removeFirst();
-            sorpassi = 0;
+            sorpassi[preferito] = 0;
             // errore: anche l'occasionale accetta l'altro tipo di corsia
             corsia = libera(preferito) != -1 ? libera(preferito) : libera(1 - preferito);
         }

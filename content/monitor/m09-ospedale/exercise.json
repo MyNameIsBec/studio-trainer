@@ -20,7 +20,7 @@
     "Tre strutture: due code FIFO e un insieme ordinato (`TreeSet`) dei numeri dei programmati in attesa: `first()` è il prossimo.",
     "\"In base al numero\" significa il numero più basso **tra i presenti**. Se si servisse il numero successivo a quello appena servito, un paziente che non si presenta bloccherebbe tutti: un deadlock logico.",
     "La condizione del `while` ha tre parti: c'è un medico libero, tocca al mio tipo, sono il primo del mio tipo. `notifyAll()` anche dopo essere entrati in visita: può esserci un altro medico libero.",
-    "Posticipazione indefinita: con la sola priorità i non urgenti possono attendere per sempre. Qui si usa una quota: dopo 5 visite consecutive passate davanti a qualcuno, tocca al tipo meno prioritario in attesa. L'alternativa è l'aging, cioè alzare la priorità di chi attende.",
+    "Posticipazione indefinita: con la sola priorità i non urgenti possono attendere per sempre. Qui si usa una quota: dopo 5 sorpassi subiti da un tipo in attesa, tocca a quel tipo. Il contatore è uno **per tipo**: con uno solo, azzerato a ogni non urgente servito, i programmati potrebbero restare fermi per sempre tra urgenti e non urgenti. L'alternativa è l'aging, cioè alzare la priorità di chi attende.",
     "Deadlock: ogni paziente attende un solo medico e non tiene altre risorse; ogni visita prima o poi finisce (assunzione da dichiarare)."
   ],
   "errata": []
