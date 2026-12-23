@@ -28,7 +28,8 @@ Ogni `id` è un intero diverso, usato per un solo passaggio.
 - FIFO tra le barche dello stesso canale.
 - Con la chiusa vuota chi attende riesce sempre a entrare.
 - Quando si libera posto e il livello è giusto, chi è primo nel suo canale entra senza aspettare altri eventi. Se i posti sono due, entrano in due.
-- Non verificato: l'ordine tra canali diversi.
+
+Non verificato: l'ordine tra canali diversi.
 
 ## Eventi
 

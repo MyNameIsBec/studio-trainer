@@ -27,7 +27,8 @@ Ogni `id` è un intero diverso: un aereo atterra una volta e poi decolla una vol
 - Con la pista contesa e un posto a terra libero, l'atterraggio passa prima del decollo.
 - Con la terra piena, un decollo procede anche se c'è un atterraggio in attesa.
 - Quando una pista si libera (`fineAtterraggio`, `fineDecollo`), chi può usarla riparte senza aspettare altri eventi. Se se ne liberano due, ripartono in due.
-- Non verificato: l'ordine tra aerei dello stesso tipo. È ammesso far passare un decollo dopo 3 o più atterraggi consecutivi, per evitare attese troppo lunghe.
+
+Non verificato: l'ordine tra aerei dello stesso tipo. È ammesso far passare un decollo dopo 3 o più atterraggi consecutivi, per evitare attese troppo lunghe.
 
 ## Eventi
 

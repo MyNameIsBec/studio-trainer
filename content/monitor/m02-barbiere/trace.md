@@ -32,7 +32,8 @@ Ogni `id` di cliente è un intero diverso, tra 0 e 99, usato per una sola visita
 - Alla cassa al massimo un cliente.
 - Ci si siede in ordine di arrivo e si viene chiamati in ordine di seduta.
 - Chi attende riparte appena può: il barbiere quando qualcuno si siede, il cliente quando il suo taglio finisce o la cassa si libera, chi è in piedi al più tardi alla fine di un taglio.
-- Non verificato: l'ordine alla cassa.
+
+Non verificato: l'ordine alla cassa.
 
 ## Eventi
 

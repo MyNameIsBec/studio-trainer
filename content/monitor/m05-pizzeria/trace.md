@@ -35,7 +35,8 @@ L'`id` identifica una pizza: è un intero **maggiore di 0**, diverso per ogni pi
 - La postazione torna libera appena la pizza è in forno.
 - Ogni cliente ritira solo la propria pizza, dopo che è stata sfornata.
 - Chi attende riparte appena può: l'operatore 1 quando c'è un ordine e una postazione, l'operatore 2 quando c'è una pizza stesa o un forno, il cliente quando la sua pizza è sfornata.
-- Non verificato: l'ordine tra pizze diverse (il FIFO è la scelta naturale).
+
+Non verificato: l'ordine tra pizze diverse (il FIFO è la scelta naturale).
 
 ## Eventi
 

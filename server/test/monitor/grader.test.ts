@@ -50,6 +50,15 @@ describe.runIf(JAVA_BIN !== null)('gradeMonitor (t-mutex)', () => {
     expect(r.durationMs).toBeGreaterThan(0);
   });
 
+  test('polling senza nessun risveglio → pass con avviso; con un errore l\'avviso non c\'è', async () => {
+    const polling = noNotify.replace(/\bwait\(\)/, 'wait(10)');
+    expect(polling).not.toBe(noNotify);
+    const r = await gradeMonitor(ex, dir, polling, deps);
+    expect(r.outcome).toBe('pass');
+    expect(r.warnings).toEqual([expect.stringMatching(/^Attesa attiva a intervalli/)]);
+    expect((await gradeMonitor(ex, dir, noNotify, deps)).warnings).toEqual([]);
+  });
+
   test('deadlock → fail con controllo "deadlock" e dump', async () => {
     const r = await gradeMonitor(ex, dir, noNotify, deps);
     expect(r.outcome).toBe('fail');

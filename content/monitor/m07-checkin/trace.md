@@ -28,7 +28,8 @@ Ogni `id` è un intero diverso, usato per una sola richiesta.
 - Con l'assistito pieno, chi attende passa secondo le precedenze indicate.
 - Chi attende il self-drop non blocca l'assistito, e viceversa.
 - Quando una postazione si libera, chi può usarla riparte senza aspettare altri eventi. Se se ne liberano due, ripartono in due.
-- Non verificato: l'ordine tra passeggeri dello stesso tipo. È ammesso derogare alle precedenze dopo 3 o più sorpassi consecutivi, per evitare la posticipazione indefinita.
+
+Non verificato: l'ordine tra passeggeri dello stesso tipo. È ammesso derogare alle precedenze dopo 3 o più sorpassi consecutivi, per evitare la posticipazione indefinita.
 
 ## Eventi
 

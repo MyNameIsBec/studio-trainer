@@ -33,7 +33,8 @@ Ogni `id` è un intero diverso, usato per un solo noleggio e per la sua riconseg
 - Chi attende un veicolo non tiene lo sportello e non blocca chi può noleggiare un veicolo dell'altra categoria.
 - Una riconsegna avviene solo con uno sportello libero, e in attesa dello sportello passa prima dei noleggi.
 - Quando si libera uno sportello o torna un veicolo, chi può procedere riparte senza aspettare altri eventi. Se tornano due veicoli, noleggiano in due.
-- Non verificato: l'ordine tra i premium.
+
+Non verificato: l'ordine tra i premium.
 
 La traccia d'esame chiede anche di **evitare la posticipazione indefinita**. Puoi quindi derogare alle precedenze contando i **sorpassi** (una quota o un aging, da 3 sorpassi in su), oppure con un aging **a tempo** con soglia tra 2 e 3 secondi: sotto i 2 secondi una pausa normale sembra già un'attesa troppo lunga e la correzione può bocciarti. Non cambiare mai l'ordine di arrivo dentro la stessa lista standard. Una soluzione che non la evita passa lo stesso, ma con un avviso.
 
