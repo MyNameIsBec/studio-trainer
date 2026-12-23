@@ -170,3 +170,23 @@ test('navigazione durante la correzione: il pulsante di B è abilitato e il risu
   expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('starter B');
   expect((screen.getByRole('button', { name: 'Esegui e correggi' }) as HTMLButtonElement).disabled).toBe(false);
 });
+
+test('CodeExercisePage monitor: dopo la correzione compaiono le domande di coda', async () => {
+  const monitorView: CodeExerciseView = { ...view, id: 'm01-aeroporto', kind: 'monitor', language: 'java' };
+  const question = {
+    id: 'c10-q002', chapter: 10, type: 'mcq', sezione: '10.2', stem: 'Può esserci deadlock?',
+    options: ['sì, sempre', 'no, mai', 'solo senza notifyAll', 'dipende dalla JVM'], multiple: false, extra: false, monitor: 'm01-aeroporto',
+  };
+  vi.stubGlobal('fetch', vi.fn((url: string) => {
+    if (url.endsWith('/grade')) return Promise.resolve(json({ ...report, exerciseId: 'm01-aeroporto', kind: 'monitor' }));
+    if (url === '/api/theory/quiz?monitor=m01-aeroporto') return Promise.resolve(json([question]));
+    return Promise.resolve(json(monitorView));
+  }));
+  render(<CodeExercisePage kind="monitor" id="m01-aeroporto" />);
+  await screen.findByText(/match\(es\)/);
+  expect(screen.queryByText('Deadlock e posticipazione indefinita')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Esegui e correggi' }));
+  expect(await screen.findByRole('heading', { name: 'Deadlock e posticipazione indefinita' })).toBeTruthy();
+  expect(screen.getByText('solo senza notifyAll')).toBeTruthy();
+  expect(screen.getAllByRole('radio')).toHaveLength(4);
+});

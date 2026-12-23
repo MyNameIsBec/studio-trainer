@@ -1,0 +1,56 @@
+{
+  "chapter": 7,
+  "title": "Gestione della Memoria Virtuale",
+  "note": "Sistemi Operativi/Teoria/07 - Gestione della Memoria Virtuale.md",
+  "questions": [
+    {
+      "id": "c07-q001",
+      "type": "mcq",
+      "sezione": "7.5.3",
+      "origine": "autoverifica",
+      "stem": "Che cosa afferma l'anomalia di Belady?",
+      "options": [
+        "Con LRU i page fault aumentano sempre al crescere dei page frame",
+        "Con FIFO, per certe sequenze di riferimenti, aumentando i page frame aumentano i page fault",
+        "Con FIFO il numero di page fault non dipende dal numero di page frame",
+        "La strategia ottima produce più page fault di FIFO se i frame sono pochi"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Belady scoprì che con FIFO certi modelli di riferimento causano più page fault quando si assegnano più page frame: con 1 2 3 4 1 2 5 1 2 3 4 5 si hanno 9 fault con 3 frame e 10 con 4."
+    },
+    {
+      "id": "c07-q002",
+      "type": "mcq",
+      "sezione": "7.5.4",
+      "origine": "sezione",
+      "stem": "Quale pagina sostituisce la strategia LRU (Least-Recently-Used)?",
+      "options": [
+        "Quella in memoria da più tempo, indipendentemente dai riferimenti",
+        "Quella da più tempo in memoria senza essere stata referenziata",
+        "Quella con il contatore di riferimenti più basso",
+        "Una pagina scelta a caso tra quelle residenti"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "LRU sfrutta la località temporale: sostituisce la pagina non referenziata da più tempo. La prima opzione descrive FIFO, la terza LFU, la quarta RAND."
+    },
+    {
+      "id": "c07-q003",
+      "type": "tf",
+      "sezione": "7.5.4",
+      "origine": "sezione",
+      "stem": "In pratica LRU viene spesso approssimata con la strategia a orologio (clock) per ridurre il sovraccarico.",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "LRU richiede contatori, timestamp o uno stack da aggiornare: per questo nei sistemi reali la si approssima con il clock."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "chapter": 8,
+  "title": "Extra (non nel PDF): link e i-node",
+  "note": "Sistemi Operativi/Teoria/08 - Linux.md",
+  "extra": true,
+  "questions": [
+    {
+      "id": "x08-q001",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "stem": "Domanda x08-q001?",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Spiegazione di prova abbastanza lunga.",
+      "topic": "inode"
+    }
+  ]
+}

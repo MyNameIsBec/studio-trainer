@@ -4,16 +4,19 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import type { Config } from './config.ts';
 import { registerProgressRoutes } from './routes/progress.ts';
+import { registerTheoryRoutes } from './routes/theory.ts';
 import { registerExerciseRoutes } from './exercises/routes.ts';
 import type { CodeExerciseModule } from './exercises/types.ts';
 import type { Executor } from './runner/executor.ts';
 import type { ProgressStore } from './store/db.ts';
+import type { TheoryBank } from './theory/bank.ts';
 
 export interface AppDeps {
   config: Config;
   store: ProgressStore;
   executor?: Executor;
   modules?: CodeExerciseModule[];
+  bank?: TheoryBank;
 }
 
 export function buildApp(deps: AppDeps): FastifyInstance {
@@ -24,6 +27,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   registerProgressRoutes(app, { store });
   registerExerciseRoutes(app, deps.modules ?? [], store);
+  if (deps.bank) registerTheoryRoutes(app, { bank: deps.bank, store });
 
   const indexHtml = path.join(config.webDist, 'index.html');
   if (fs.existsSync(indexHtml)) {

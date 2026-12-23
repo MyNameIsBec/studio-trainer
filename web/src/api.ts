@@ -1,4 +1,4 @@
-import type { Attempt, CodeExerciseView, CodeKind, ExerciseSummary, GradeReport, SolutionView } from '@so/shared';
+import type { Attempt, CodeExerciseView, CodeKind, ExerciseSummary, GradeReport, SolutionView, TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView } from '@so/shared';
 
 export async function getJson<T>(url: string): Promise<T> {
   const r = await fetch(url);
@@ -24,6 +24,13 @@ export const api = {
   getExercise: (kind: CodeKind, id: string) => getJson<CodeExerciseView>(ex(kind, id)),
   grade: (kind: CodeKind, id: string, source: string) => postJson<GradeReport>(`${ex(kind, id)}/grade`, { source }),
   solution: (kind: CodeKind, id: string) => getJson<SolutionView>(`${ex(kind, id)}/solution`),
+  theoryChapters: () => getJson<TheoryChaptersView>('/api/theory/chapters'),
+  theoryQuiz: (params: Record<string, string | number>) =>
+    getJson<TheoryQuestionView[]>(`/api/theory/quiz?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`),
+  answerTheory: (questionId: string, selected: number[]) => postJson<TheoryAnswerResult>('/api/theory/answer', { questionId, selected }),
+  flagQuestion: async (questionId: string, reason: string): Promise<void> => {
+    await postJson<unknown>('/api/theory/flag', { questionId, reason });
+  },
   postAttempt: async (a: Omit<Attempt, 'at'>): Promise<void> => {
     await postJson<unknown>('/api/attempts', a);
   },
