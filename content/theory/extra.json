@@ -1,0 +1,389 @@
+{
+  "chapter": 8,
+  "title": "Extra (non nel PDF): link e i-node",
+  "note": "Sistemi Operativi/Teoria/08 - Linux.md",
+  "extra": true,
+  "questions": [
+    {
+      "id": "x08-q001",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "hard-soft-link",
+      "stem": "Qual è il motivo principale per creare un link a un file invece di copiarlo?",
+      "options": [
+        "Proteggere il file impedendo che venga modificato attraverso il nuovo nome",
+        "Raggiungere lo stesso contenuto da un altro nome o percorso senza duplicarlo",
+        "Ottenere una seconda copia indipendente da modificare senza toccare la prima",
+        "Spostare i dati in un altro file system liberando i blocchi di quello di partenza"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Extra (non nel PDF). Un hard link è un secondo riferimento allo stesso i-node, un link simbolico punta a un altro nome (symlink(7)): in entrambi i casi i dati non sono duplicati, quindi le modifiche si vedono da entrambe le vie."
+    },
+    {
+      "id": "x08-q002",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "hard-soft-link",
+      "stem": "Che differenza c'è tra un hard link e un link simbolico?",
+      "options": [
+        "L'hard link è un file che contiene un percorso; il simbolico è un altro nome dello stesso i-node",
+        "L'hard link ha un i-node proprio con gli stessi blocchi; il simbolico condivide quello del file",
+        "L'hard link è un altro nome dello stesso i-node; il simbolico è un file che contiene un percorso",
+        "L'hard link è una copia dei dati del file; il simbolico è un altro nome dello stesso i-node"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Extra (non nel PDF). Un hard link è indistinguibile dal file originale perché riferisce lo stesso i-node; un link simbolico è un puntatore a un nome, non all'oggetto (symlink(7)). Con stat si vede lo stesso numero di i-node solo nel primo caso."
+    },
+    {
+      "id": "x08-q003",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "hard-soft-link",
+      "stem": "Si esegue: echo ciao > a; ln a b; rm a; cat b. Che cosa succede?",
+      "options": [
+        "cat segnala un errore, perché rm rifiuta di cancellare un file con link",
+        "cat segnala che il file non esiste, perché b puntava al nome a",
+        "cat non stampa nulla, perché rm ha svuotato i blocchi condivisi",
+        "cat stampa ciao, perché resta ancora un nome che riferisce l'i-node"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Extra (non nel PDF). rm rimuove un nome; il file è eliminato solo quando è tolto l'ultimo link e nessun processo lo tiene aperto (unlink(2)). Il file mancante è ciò che accade con un link simbolico."
+    },
+    {
+      "id": "x08-q004",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "hard-soft-link",
+      "stem": "Si esegue: echo ciao > a; ln -s a s; rm a; cat s. Che cosa succede?",
+      "options": [
+        "cat fallisce: s esiste ancora ma è un link pendente verso un nome sparito",
+        "cat stampa ciao, perché il link simbolico trattiene i dati del file",
+        "cat stampa la lettera a, cioè il percorso memorizzato nel link",
+        "cat fallisce, perché rm ha cancellato insieme al file anche s"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Extra (non nel PDF). Un link simbolico contiene solo un percorso e può puntare a qualcosa che non esiste (dangling link, symlink(7)). Non incrementa il contatore di link del file, quindi non ne trattiene i dati."
+    },
+    {
+      "id": "x08-q005",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "hard-soft-link",
+      "stem": "Quali delle seguenti cose si possono fare con un link simbolico ma non con un normale hard link?",
+      "options": [
+        "Puntare a un file che si trova in un altro file system",
+        "Puntare a una directory",
+        "Sopravvivere con i dati intatti alla cancellazione del file originale",
+        "Aumentare il contatore dei link registrato nell'i-node del file"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "spiegazione": "Extra (non nel PDF). Gli hard link non possono riferire directory né file di altri file system, i simbolici sì (symlink(7); link(2): EPERM ed EXDEV). Conservare i dati e incrementare il contatore sono proprietà degli hard link."
+    },
+    {
+      "id": "x08-q006",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "hard-soft-link",
+      "stem": "Perché un hard link non può riferire un file di un altro file system?",
+      "options": [
+        "Perché ln richiede i privilegi di root per operare su due file system",
+        "Perché il percorso memorizzato nel link sarebbe troppo lungo per l'i-node",
+        "Perché i permessi di un file non possono essere letti da un altro file system",
+        "Perché riferisce un numero di i-node, che ha senso solo nel suo file system"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Extra (non nel PDF). L'hard link è una voce di directory che associa un nome a un i-node dello stesso file system (symlink(7)); link(2) fallisce con EXDEV tra file system montati diversi. Il percorso memorizzato è invece tipico del link simbolico."
+    },
+    {
+      "id": "x08-q007",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "hard-soft-link",
+      "stem": "Il link simbolico d/sub/rel è stato creato con: ln -s t d/sub/rel. Il file t esiste in d, non in d/sub. Che cosa succede con cat d/sub/rel?",
+      "options": [
+        "Riesce, perché il sistema risale le directory superiori finché trova t",
+        "Riesce, perché il percorso t è cercato nella directory da cui si è eseguito ln",
+        "Fallisce, perché il percorso relativo t è cercato nella directory d/sub",
+        "Fallisce, perché ln -s accetta soltanto percorsi assoluti come destinazione"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Extra (non nel PDF). Un link simbolico relativo è interpretato rispetto alla directory che contiene il link (ln(1)): si cerca d/sub/t. La destinazione corretta sarebbe ../t."
+    },
+    {
+      "id": "x08-q008",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "hard-soft-link",
+      "stem": "Che cosa fa rm s se s è un link simbolico a un file esistente?",
+      "options": [
+        "Rimuove il file di destinazione e lascia s come link pendente",
+        "Rimuove sia il link s sia il file a cui il link fa riferimento",
+        "Rimuove il link s e lascia il file di destinazione al suo posto",
+        "Chiede di rimuovere prima il file di destinazione, poi il link"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Extra (non nel PDF). rm e unlink(2) agiscono sul link stesso e non lo seguono (symlink(7)): la destinazione non viene toccata, quindi non resta alcun link pendente perché è il link a sparire."
+    },
+    {
+      "id": "x08-q009",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "hard-soft-link",
+      "stem": "Nell'output di ls -l un file regolare ha 3 come numero di link. Che cosa significa?",
+      "options": [
+        "Esistono tre nomi (hard link) che riferiscono il suo i-node",
+        "Esistono tre link simbolici che puntano al suo nome",
+        "Il suo contenuto è diviso in tre blocchi sul disco",
+        "Tre processi lo hanno aperto in questo momento"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Extra (non nel PDF). Il link count è il numero di hard link al file (inode(7), st_nlink). I link simbolici non lo incrementano."
+    },
+    {
+      "id": "x08-q010",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "hard-soft-link",
+      "stem": "Quale tra questi è un inconveniente tipico dei link simbolici rispetto agli hard link?",
+      "options": [
+        "Non possono attraversare il confine tra due file system diversi",
+        "Rendono impossibile cancellare il file finché il link esiste",
+        "Non possono essere creati se la destinazione è una directory",
+        "Possono restare pendenti se la destinazione viene spostata o cancellata"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Extra (non nel PDF). Il link simbolico riferisce un nome: se quel nome sparisce resta pendente (symlink(7)). Attraversare file system e puntare a directory gli è consentito, e non impedisce la cancellazione del file."
+    },
+    {
+      "id": "x08-q011",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "hard-soft-link",
+      "stem": "Si esegue: ln f g; chmod 600 g. Che permessi risultano per f?",
+      "options": [
+        "Il valore 777, perché tutti i link hanno sempre permessi completi",
+        "Gli stessi di g (600), perché i permessi stanno nell'i-node condiviso",
+        "Quelli di prima, perché ogni nome conserva i propri permessi",
+        "Quelli di prima, perché chmod agisce solo sull'ultimo link creato"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Extra (non nel PDF). Modo e proprietario sono metadati dell'i-node (inode(7)) e i due nomi riferiscono lo stesso i-node. I permessi sempre 777 sono quelli mostrati per i link simbolici (symlink(7))."
+    },
+    {
+      "id": "x08-q012",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "inode",
+      "stem": "Quale di queste informazioni su un file non è contenuta nel suo i-node?",
+      "options": [
+        "Il proprietario e il gruppo",
+        "Il nome del file",
+        "La dimensione del file",
+        "Il numero di hard link"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Extra (non nel PDF). inode(7) elenca tipo e permessi, proprietario, gruppo, dimensione, blocchi, contatore dei link e date, ma non il nome: l'associazione nome → i-node è nelle directory (documentazione ext4 del kernel, Directory Entries). Per questo un file può avere più nomi."
+    },
+    {
+      "id": "x08-q013",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "inode",
+      "stem": "Quali delle seguenti informazioni sono registrate nell'i-node?",
+      "options": [
+        "Tipo del file e permessi",
+        "Percorso assoluto con cui il file è stato creato",
+        "Date di ultimo accesso e di ultima modifica",
+        "Numero di hard link che lo riferiscono"
+      ],
+      "correct": [
+        0,
+        2,
+        3
+      ],
+      "spiegazione": "Extra (non nel PDF). Sono i campi st_mode, st_atime/st_mtime e st_nlink (inode(7), stat(2)). L'i-node non memorizza nomi né percorsi."
+    },
+    {
+      "id": "x08-q014",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "inode",
+      "stem": "Che cosa contiene, concettualmente, una directory?",
+      "options": [
+        "Voci che associano ciascun nome a un numero di i-node",
+        "I blocchi di dati dei file, uno di seguito all'altro",
+        "Gli i-node completi di tutti i file che vi si trovano",
+        "I percorsi assoluti dei file, con i relativi permessi"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Extra (non nel PDF). Una directory è in sostanza un file che associa nomi a numeri di i-node (documentazione ext4 del kernel, Directory Entries). I metadati stanno negli i-node, non nella directory."
+    },
+    {
+      "id": "x08-q015",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "inode",
+      "stem": "Il file a ha un solo nome e si esegue: ln a b. Che cosa si osserva con stat a b?",
+      "options": [
+        "Due numeri di i-node diversi, ciascuno con contatore dei link pari a 1",
+        "Due numeri di i-node diversi, con contatore 2 per a e 1 per b",
+        "Stesso numero di i-node, ma il contatore di a è 2 e quello di b è 1",
+        "Stesso numero di i-node per i due nomi e contatore dei link pari a 2"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Extra (non nel PDF). Si parte da un file a con un solo nome: ln aggiunge un secondo nome allo stesso i-node (link(2)); il contatore è un campo dell'i-node, quindi è identico da qualunque nome lo si legga (inode(7))."
+    },
+    {
+      "id": "x08-q016",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "inode",
+      "stem": "Quando vengono liberati l'i-node e i blocchi di dati di un file?",
+      "options": [
+        "Quando viene rimosso il primo nome con cui il file era stato creato",
+        "Quando il contatore dei link è zero e nessun processo lo tiene più aperto",
+        "Quando il contatore dei link è zero, anche se un processo lo sta leggendo",
+        "Quando viene rimosso l'ultimo link simbolico che puntava al suo nome"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Extra (non nel PDF). unlink(2): se è l'ultimo link e nessun processo lo ha aperto il file è eliminato; se è ancora aperto resta finché si chiude l'ultimo descrittore."
+    },
+    {
+      "id": "x08-q017",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "inode",
+      "stem": "Con mv si rinomina un file all'interno dello stesso file system. Che cosa accade al suo i-node?",
+      "options": [
+        "Resta lo stesso, ma il nuovo nome viene scritto al suo interno",
+        "Il contatore dei link sale a 2 finché il vecchio nome non è riusato",
+        "Resta lo stesso: cambia la voce di directory che associa il nome",
+        "Ne viene creato uno nuovo e il contenuto è copiato nei suoi blocchi"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Extra (non nel PDF). Il nome sta nella directory e non nell'i-node (documentazione ext4 del kernel; inode(7)): per rinominare basta cambiare la voce, e stat mostra lo stesso numero di i-node prima e dopo."
+    },
+    {
+      "id": "x08-q018",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "inode",
+      "stem": "Che differenza c'è tra stat() e lstat() applicate a un link simbolico?",
+      "options": [
+        "stat descrive il link stesso; lstat segue il link e descrive la destinazione",
+        "stat segue il link e descrive la destinazione; lstat descrive il link stesso",
+        "stat legge il nome del file; lstat legge il numero dei suoi hard link",
+        "stat lavora su un percorso; lstat lavora su un descrittore di file aperto"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Extra (non nel PDF). lstat() è come stat() ma, se il percorso è un link simbolico, restituisce informazioni sul link (stat(2)). La variante che usa un descrittore è fstat()."
+    },
+    {
+      "id": "x08-q019",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "inode",
+      "stem": "Nello schema classico di ext2/ext3 l'i-node ha 12 puntatori diretti, poi uno indiretto singolo, uno doppio e uno triplo. Che cosa contiene il blocco puntato dal puntatore indiretto singolo?",
+      "options": [
+        "I dati del file successivi a quelli dei primi dodici blocchi",
+        "Gli indirizzi di altri blocchi indiretti, non ancora dei dati",
+        "Una copia di riserva dell'i-node da usare in caso di guasto",
+        "Gli indirizzi di altri blocchi, che a loro volta contengono i dati"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Extra (non nel PDF). Il blocco indiretto singolo è una tabella di indirizzi di blocchi dati (documentazione ext4 del kernel, i_block). La tabella di indirizzi di blocchi indiretti è quella del puntatore doppio. ext4 usa di norma gli extent."
+    },
+    {
+      "id": "x08-q020",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "inode",
+      "stem": "Schema ext2/ext3 con blocchi da 4 KiB e 12 puntatori diretti. Quale quantità di dati del file è raggiungibile senza passare per alcun blocco indiretto?",
+      "options": [
+        "12 KiB",
+        "52 KiB",
+        "48 KiB",
+        "4 MiB"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Extra (non nel PDF). 12 puntatori diretti × 4 KiB = 48 KiB (documentazione ext4 del kernel, i_block). Dal tredicesimo blocco in poi si passa per il puntatore indiretto."
+    },
+    {
+      "id": "x08-q021",
+      "type": "mcq",
+      "sezione": "extra",
+      "origine": "esame",
+      "topic": "inode",
+      "stem": "Perché lo schema a puntatori diretti e indiretti è vantaggioso per i file piccoli pur consentendo file molto grandi?",
+      "options": [
+        "I primi blocchi si raggiungono subito, i livelli indiretti servono solo se il file cresce",
+        "I file piccoli vengono scritti nel puntatore triplo, che è il più veloce da leggere",
+        "Ogni file usa sempre tutti i livelli, così l'accesso ha lo stesso costo per tutti",
+        "I blocchi indiretti contengono i dati compressi, perciò occupano meno spazio"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Extra (non nel PDF). Nello schema ext2/ext3 i primi 12 blocchi sono mappati direttamente dall'i-node; indiretto singolo, doppio e triplo coprono via via intervalli molto più ampi, con letture aggiuntive solo per le parti lontane del file (documentazione ext4 del kernel, i_block)."
+    }
+  ]
+}
