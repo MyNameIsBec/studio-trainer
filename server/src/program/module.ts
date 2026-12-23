@@ -3,7 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 import { obsidianLink, type CodeExerciseView, type ExerciseSummary, type ProgramChecker } from '@so/shared';
-import { BaseExerciseSchema, HintsSchema } from '../exercises/content.ts';
+import { BaseExerciseSchema } from '../exercises/content.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import type { Executor } from '../runner/executor.ts';
 import { gradeProgram, type ProgramExercise } from './grader.ts';
@@ -12,7 +12,6 @@ import type { NativeHelpers } from './native.ts';
 const FileName = z.string().regex(/^[A-Za-z0-9_-]+\.(c|h|java)$/, 'nome di file semplice (.c, .h, .java)');
 
 export const ProgramExerciseSchema = BaseExerciseSchema.extend({
-  hints: HintsSchema,
   chapter: z.union([z.literal(3), z.literal(4)]),
   family: z.enum(['fork-pipe', 'pthread', 'java-thread']),
   language: z.enum(['c', 'java']),

@@ -30,7 +30,7 @@ afterEach(async () => {
 
 test('list: con e senza filtro kind', async () => {
   const all = (await app.inject('/api/exercises')).json();
-  expect(all).toEqual([{ id: 't-eco', kind: 'script', title: 'Conta righe e copia', chapter: 12, family: 'file' }]);
+  expect(all).toEqual([{ id: 't-eco', kind: 'script', title: 'Conta righe e copia', study: ['12.5'], chapter: 12, family: 'file' }]);
   expect((await app.inject('/api/exercises?kind=script')).json()).toHaveLength(1);
   expect((await app.inject('/api/exercises?kind=monitor')).json()).toEqual([]);
   expect((await app.inject('/api/exercises?kind=boh')).statusCode).toBe(400);

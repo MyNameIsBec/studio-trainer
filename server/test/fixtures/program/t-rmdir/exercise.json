@@ -13,5 +13,6 @@
   "repeat": 1,
   "checkProcesses": true,
   "fixture": "fixtures",
-  "hints": ["Idea dell'esercizio di prova t-rmdir.", "Passi: leggi i dati, elabora, stampa.", "Costrutto chiave: un ciclo sui dati."]
+  "hints": ["Idea dell'esercizio di prova t-rmdir.", "Passi: leggi i dati, elabora, stampa.", "Costrutto chiave: un ciclo sui dati."],
+  "study": ["lab.4"]
 }

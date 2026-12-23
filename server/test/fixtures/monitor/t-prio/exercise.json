@@ -9,5 +9,7 @@
   "source": { "note": "Sistemi Operativi/Teoria/11 - Programmazione Concorrente.md", "section": "11.2" },
   "originalTrace": "Uno sportello serve un cliente alla volta; gli urgenti in attesa passano prima dei normali.",
   "notes": ["Conta gli urgenti in attesa: un normale entra solo se lo sportello è libero e nessun urgente attende.", "rilascia deve chiamare notifyAll(): con notify() si potrebbe svegliare un normale che torna ad attendere."],
-  "errata": []
+  "errata": [],
+  "hints": ["primo suggerimento di prova", "secondo suggerimento di prova", "terzo suggerimento di prova"],
+  "study": ["11.2"]
 }

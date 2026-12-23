@@ -6,8 +6,7 @@ import { loadConfig } from '../../src/config.ts';
 import { buildLabSteps, buildSteps } from '../../src/study/lessons.ts';
 
 const { contentDir, vaultDir } = loadConfig({});
-// Gli esercizi sui monitor ricevono `study` a parte: finché manca non è un errore.
-const KINDS = [{ kind: 'scripts', required: true }, { kind: 'program', required: true }, { kind: 'monitor', required: false }];
+const KINDS = [{ kind: 'scripts', required: true }, { kind: 'program', required: true }, { kind: 'monitor', required: true }];
 
 const covered = new Map(CHAPTERS.map(({ n, note }) => [n, new Set(buildSteps(fs.readFileSync(path.join(vaultDir, note), 'utf8'), n).flatMap((s) => s.sezioni))]));
 for (const s of buildLabSteps(fs.readFileSync(path.join(vaultDir, LAB_NOTE), 'utf8'))) s.sezioni.forEach((id) => covered.get(3)!.add(id));
@@ -20,7 +19,6 @@ describe.each(KINDS)('study negli esercizi: $kind', ({ kind, required }) => {
     if (required) expect(dirs.length).toBeGreaterThan(0);
     for (const d of dirs) {
       const { study } = JSON.parse(fs.readFileSync(path.join(root, d, 'exercise.json'), 'utf8')) as { study?: string[] };
-      if (study === undefined && !required) continue;
       expect(study, d).toBeInstanceOf(Array);
       expect(new Set(study).size, d).toBe(study!.length);
       expect(study!.length, d).toBeGreaterThanOrEqual(1);
