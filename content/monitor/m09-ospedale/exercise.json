@@ -1,0 +1,27 @@
+{
+  "id": "m09-ospedale",
+  "title": "Ospedale",
+  "chapter": 11,
+  "family": "monitor",
+  "exam": "Secondo appello 2026",
+  "className": "Ospedale",
+  "testClass": "OspedaleTest",
+  "requiredEvents": [
+    "ARRIVA",
+    "VISITA",
+    "FINE"
+  ],
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Secondo appello 2026, Quesito - Monitor (ospedale)"
+  },
+  "originalTrace": "Un ospedale ha tre tipi di pazienti: urgenti, programmati, non urgenti, con questa priorità (urgenti > programmati > non urgenti). I programmati vanno serviti in base al numero loro riservato, gli altri in ordine FIFO. (Traccia ricostruita a memoria: il numero di medici non è noto e qui è un parametro.) Si chiede inoltre la definizione di deadlock e posticipazione indefinita e una soluzione che eviti entrambi.",
+  "notes": [
+    "Tre strutture: due code FIFO e un insieme ordinato (`TreeSet`) dei numeri dei programmati in attesa: `first()` è il prossimo.",
+    "\"In base al numero\" significa il numero più basso **tra i presenti**. Se si servisse il numero successivo a quello appena servito, un paziente che non si presenta bloccherebbe tutti: un deadlock logico.",
+    "La condizione del `while` ha tre parti: c'è un medico libero, tocca al mio tipo, sono il primo del mio tipo. `notifyAll()` anche dopo essere entrati in visita: può esserci un altro medico libero.",
+    "Posticipazione indefinita: con la sola priorità i non urgenti possono attendere per sempre. Qui si usa una quota: dopo 5 visite consecutive passate davanti a qualcuno, tocca al tipo meno prioritario in attesa. L'alternativa è l'aging, cioè alzare la priorità di chi attende.",
+    "Deadlock: ogni paziente attende un solo medico e non tiene altre risorse; ogni visita prima o poi finisce (assunzione da dichiarare)."
+  ],
+  "errata": []
+}
