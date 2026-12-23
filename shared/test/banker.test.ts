@@ -227,21 +227,25 @@ describe('generate', () => {
     }
   });
   test('istanze valide: loan ≤ max ≤ t, modo secondo la difficoltà', () => {
-    for (const d of [1, 2, 3] as const) for (const i of all[d]) {
-      expect(i.mode).toBe(d === 3 ? 'multi' : 'single');
+    // Un solo expect alla fine: decine di migliaia di chiamate superavano i 5 s sotto carico.
+    const broken: string[] = [];
+    for (const d of [1, 2, 3] as const) for (const [seed, i] of all[d].entries()) {
+      const check = (ok: boolean, rule: string) => { if (!ok) broken.push(`difficoltà ${d}, seed ${seed}: ${rule}`); };
+      check(i.mode === (d === 3 ? 'multi' : 'single'), 'modo');
       const v = view(i);
       const total = v.free.map((f, j) => v.held.reduce((s, h) => s + h[j]!, f));
       v.need.forEach((need, k) => need.forEach((n, j) => {
-        expect(n).toBeGreaterThanOrEqual(0);
-        expect(v.held[k]![j]!).toBeGreaterThanOrEqual(0);
-        expect(v.held[k]![j]! + n).toBeLessThanOrEqual(total[j]!);
+        check(n >= 0, 'claim negativo');
+        check(v.held[k]![j]! >= 0, 'loan negativo');
+        check(v.held[k]![j]! + n <= total[j]!, 'max oltre t');
       }));
-      expect(v.free.every(f => f >= 0)).toBe(true);
-      expect(v.need.every(n => n.some(x => x > 0))).toBe(true);
-      if (i.mode === 'single') expect(i.procs.map(p => p.id)).toEqual(i.procs.map((_, k) => `P${k + 1}`));
+      check(v.free.every(f => f >= 0), 'disponibili negativi');
+      check(v.need.every(n => n.some(x => x > 0)), 'processo senza claim');
+      if (i.mode === 'single') check(i.procs.every((p, k) => p.id === `P${k + 1}`), 'nomi dei processi');
       const q = requestOf(i);
-      if (q) expect(q.r.some(x => x > 0) && q.r.every(x => x >= 0)).toBe(true);
+      if (q) check(q.r.some(x => x > 0) && q.r.every(x => x >= 0), 'richiesta');
     }
+    expect(broken).toEqual([]);
   });
   test.each([1, 2, 3] as const)('difficoltà %i: nessuna domanda con risposta quasi fissa', d => {
     const xs = all[d];
