@@ -1,6 +1,6 @@
 import { useMemo } from 'preact/hooks';
 import { solveScheduling, type SchedAnswer, type SchedInstance } from '@so/shared';
-import { focusCell, FormShell, SelectField, TextField, useFields, type NumericFormProps } from './fields.tsx';
+import { advanceTo, FormShell, SelectField, TextField, useFields, type NumericFormProps } from './fields.tsx';
 import { asNumber } from './instance.ts';
 
 const STATS = [
@@ -33,7 +33,7 @@ export function SchedulingForm({ instance, onSubmit, results }: NumericFormProps
     const id = /^[1-9]$/.test(e.key) ? ids.find((x) => x === `P${e.key}`) : /^[-–]$/.test(e.key) ? '-' : undefined;
     if (id !== undefined) {
       f.set(slots[t]!, id);
-      focusCell(cell, 0, t + 1);
+      advanceTo(cell, 0, t + 1);
     } else if (e.key === 'Backspace' || e.key === 'Delete') {
       f.set(slots[t]!, '');
     } else return;

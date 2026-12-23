@@ -1,5 +1,5 @@
 import type { PlacementAnswer, PlacementInstance } from '@so/shared';
-import { focusCell, FormShell, SelectField, TextField, useFields, type NumericFormProps } from './fields.tsx';
+import { advanceTo, FormShell, SelectField, TextField, useFields, type NumericFormProps } from './fields.tsx';
 import { asChoice, asNumber } from './instance.ts';
 
 export function PlacementForm({ instance, onSubmit, results }: NumericFormProps<PlacementInstance, PlacementAnswer>) {
@@ -21,7 +21,7 @@ export function PlacementForm({ instance, onSubmit, results }: NumericFormProps<
     if (value === undefined) return;
     e.preventDefault();
     f.set(assigned[k]!, value);
-    focusCell(e.target as Element, k + 1, 0);
+    advanceTo(e.target as HTMLElement, k + 1, 0);
   };
 
   return (

@@ -81,7 +81,10 @@ export function NumericPage({ module }: { module: ModuleId }) {
       <p><a href="/numerici">Tutti gli esercizi numerici</a></p>
       <h1>{MODULES[module].title}</h1>
       <Controls module={module} state={state} open={open} />
-      <Attempted key={paramsUrl(module, params)} module={module} state={state} />
+      <Attempted
+        key={paramsUrl(module, params)} module={module} state={state}
+        another={() => { open({ seed: randomSeed() }); document.documentElement.scrollIntoView?.(); }}
+      />
     </article>
   );
 }
@@ -139,7 +142,7 @@ function Controls({ module, state, open }: { module: ModuleId; state: State; ope
 type Save = 'no' | 'saving' | 'saved' | 'failed';
 
 /** Un'istanza con la sua correzione: cambiando esercizio si riparte da capo. */
-function Attempted({ module, state }: { module: ModuleId; state: State }) {
+function Attempted({ module, state, another }: { module: ModuleId; state: State; another(): void }) {
   const { instance, variant } = state;
   const key = { ...state.params, variant };
   const exercise = useMemo(() => exerciseOf(module, variant, instance), [instance]);
@@ -153,7 +156,8 @@ function Attempted({ module, state }: { module: ModuleId; state: State }) {
 
   const send = (a: Omit<Attempt, 'at'>) => {
     setSave('saving');
-    api.postAttempt(a).then(() => setSave('saved'), () => setSave('failed'));
+    // «registrato» solo a salvataggio riuscito: altrimenti, riaprendo, si riprova
+    api.postAttempt(a).then(() => { writeMark(module, key, 'corrected'); setSave('saved'); }, () => setSave('failed'));
   };
 
   const correct = (answer: unknown) => {
@@ -162,7 +166,7 @@ function Attempted({ module, state }: { module: ModuleId; state: State }) {
     // un solo tentativo per istanza: conta la prima correzione, anche se fatta in una visita precedente
     const mark = readMark(module, key);
     if (mark === 'corrected' || pending.current) return;
-    writeMark(module, key, 'corrected');
+    writeMark(module, key, 'seen'); // ora i valori attesi sono visibili
     pending.current = {
       kind: 'numeric',
       exerciseId: `${module}:${algoOf(module, variant, instance)}`,
@@ -192,7 +196,7 @@ function Attempted({ module, state }: { module: ModuleId; state: State }) {
         <ul>{exercise.convention.map((c) => <li key={c}>{c}</li>)}</ul>
       </section>
       {before === 'corrected' && <p class="hint">Questo esercizio è già registrato: rifarlo non aggiunge tentativi.</p>}
-      {before === 'seen' && <p class="hint">Hai già aperto la soluzione di questo esercizio: non conterà come superato.</p>}
+      {before === 'seen' && <p class="hint">Di questo esercizio hai già visto la soluzione o i valori attesi: non conterà come superato.</p>}
 
       {exercise.form(correct, results)}
 
@@ -203,6 +207,7 @@ function Attempted({ module, state }: { module: ModuleId; state: State }) {
           {save === 'saved' && <span class="hint"> Tentativo salvato.</span>}
         </p>
       )}
+      {results && <div class="actions"><button type="button" onClick={another}>Un altro esercizio</button></div>}
       {save === 'failed' && (
         <p class="error" role="alert">
           Tentativo non salvato. <button type="button" onClick={() => send(pending.current!)}>Riprova a salvare</button>

@@ -71,6 +71,7 @@ const attrs = (f: Fields, field: string, label: string, at?: At) => {
 
 export function TextField({ f, field, label, at, size = 4, numeric, normalize, onType }: {
   f: Fields; field: string; label: string; at?: At; size?: number; numeric?: boolean;
+  /** Per le celle da un solo tasto: riduce al valore il carattere appena scritto. */
   normalize?(s: string): string;
   /** Chiamata dopo aver scritto un valore non vuoto (per passare da soli al campo dopo). */
   onType?(input: HTMLInputElement): void;
@@ -83,7 +84,10 @@ export function TextField({ f, field, label, at, size = 4, numeric, normalize, o
         onFocus={(e) => e.currentTarget.select()}
         onInput={(e) => {
           const input = e.currentTarget;
-          const value = normalize ? normalize(input.value) : input.value;
+          const { inputType, data } = e as unknown as { inputType?: string; data?: string | null };
+          // in una cella da un tasto il valore vecchio non conta: cancellare svuota, scrivere sostituisce
+          const value = !normalize ? input.value
+            : inputType?.startsWith('delete') ? '' : normalize(data || input.value);
           input.value = value;
           f.set(field, value);
           if (value !== '') onType?.(input);
@@ -122,6 +126,11 @@ export function focusCell(from: Element, row: number, col: number): boolean {
 export function focusNext(from: HTMLElement): void {
   const all = [...from.closest('form')?.querySelectorAll<HTMLElement>('[data-field]') ?? []];
   all[all.indexOf(from) + 1]?.focus();
+}
+
+/** Passa alla cella (row, col); oltre l'ultima, al campo successivo. */
+export function advanceTo(from: HTMLElement, row: number, col: number): void {
+  if (!focusCell(from, row, col)) focusNext(from);
 }
 
 /** In una casella di testo le frecce orizzontali lasciano la cella solo dal bordo (o con tutto selezionato). */

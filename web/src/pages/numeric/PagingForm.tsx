@@ -1,6 +1,6 @@
 import type { BeladyInstance, BeladySolution, PagingAnswer, PagingInstance } from '@so/shared';
 import {
-  focusCell, FormShell, SelectField, TextField, useFields, YES_NO, type NumericFormProps,
+  advanceTo, FormShell, SelectField, TextField, useFields, YES_NO, type NumericFormProps,
 } from './fields.tsx';
 import { asBool, asCell, asNumber, toYesNo } from './instance.ts';
 
@@ -20,10 +20,8 @@ export function PagingForm({ instance, onSubmit, results }: NumericFormProps<Pag
   });
 
   /** Si compila per colonne, come sugli appunti: giù fino a «Fault?», poi il riferimento dopo. */
-  const advance = (from: Element, k: number, row: number) => {
-    if (row < frames) focusCell(from, row + 1, k);
-    else focusCell(from, 0, k + 1);
-  };
+  const advance = (from: HTMLElement, k: number, row: number) =>
+    row < frames ? advanceTo(from, row + 1, k) : advanceTo(from, 0, k + 1);
 
   return (
     <FormShell fields={f} names={names} onSubmit={submit}>
@@ -59,7 +57,7 @@ export function PagingForm({ instance, onSubmit, results }: NumericFormProps<Pag
                     if (e.key !== '=' || k === 0) return;
                     e.preventDefault();
                     f.set(cell(k, j), f.values[cell(k - 1, j)] ?? '');
-                    advance(e.target as Element, k, j);
+                    advance(e.target as HTMLElement, k, j);
                   }}>
                     <TextField
                       f={f} field={cell(k, j)} label={`Riferimento ${k + 1}, frame ${j}`} at={{ row: j, col: k }} size={1}

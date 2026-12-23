@@ -334,7 +334,7 @@ describe('tentativi registrati', () => {
     open('placement', c.v, c.d, c.seed);
     fill(graded('placement', c));
     correct();
-    await waitFor(() => expect(posted()).toHaveLength(1));
+    await screen.findByText('Tentativo salvato.');
     expect(posted()[0].outcome).toBe('pass');
     cleanup();
     open('placement', c.v, c.d, c.seed);
@@ -374,6 +374,20 @@ describe('tentativi registrati', () => {
     await waitFor(() => expect(posted()).toHaveLength(2));
     expect(posted()[1]).toEqual(posted()[0]);
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Riprova a salvare' })).toBeNull());
+  });
+
+  test('salvataggio fallito e pagina lasciata: riaprendo il tentativo si registra, senza pass', async () => {
+    fetchMock.mockImplementationOnce(() => Promise.resolve(new Response('', { status: 500 })));
+    open('placement', c.v, c.d, c.seed);
+    correct();
+    await screen.findByRole('button', { name: 'Riprova a salvare' });
+    cleanup();
+    open('placement', c.v, c.d, c.seed);
+    fill(graded('placement', c));
+    correct();
+    await screen.findByText('Tentativo salvato.');
+    expect(posted()).toHaveLength(2);
+    expect(posted()[1].outcome).toBe('fail');
   });
 
   test.each([
@@ -488,6 +502,59 @@ describe('tastiera', () => {
     fireEvent.keyDown(el('rows[1].frames[0]'), { key: '=' });
     expect(el('rows[1].frames[0]').value).toBe('A');
     expect(focused()).toBe('rows[1].frames[1]');
+  });
+
+  /** Come nel browser dopo un clic: il cursore è nella cella piena, senza selezione. */
+  const edit = (field: string, value: string, inputType: string, data: string | null = null) =>
+    fireEvent.input(el(field), { target: { value }, inputType, data });
+
+  test('una cella già piena si corregge: sostituendo e cancellando', () => {
+    open('paging', 'FIFO', 1, 7);
+    set('rows[0].fault', 's');
+    edit('rows[0].fault', 'sìn', 'insertText', 'n');
+    expect(el('rows[0].fault').value).toBe('no');
+    el('rows[0].fault').focus();
+    edit('rows[0].fault', 'n', 'deleteContentBackward');
+    expect(el('rows[0].fault').value).toBe('');
+    expect(focused()).toBe('rows[0].fault');
+
+    set('rows[0].frames[0]', 'a');
+    edit('rows[0].frames[0]', 'BA', 'insertText', 'b'); // cursore prima della lettera
+    expect(el('rows[0].frames[0]').value).toBe('B');
+    el('rows[0].frames[0]').focus();
+    edit('rows[0].frames[0]', '', 'deleteContentForward');
+    expect(el('rows[0].frames[0]').value).toBe('');
+    expect(focused()).toBe('rows[0].frames[0]');
+  });
+
+  test('dall\'ultima cella di una griglia si passa al campo successivo', () => {
+    const last = (prefix: string) => fieldEls().filter((e) => e.dataset.field!.startsWith(prefix)).at(-1)!.dataset.field!;
+
+    open('scheduling', 'FIFO', 1, 7);
+    const slot = last('timeline');
+    focusKey(slot, '1');
+    expect(focused()).toBe('P1.completion');
+    cleanup();
+
+    open('paging', 'FIFO', 1, 7);
+    const fault = fieldEls().at(-2)!.dataset.field!;
+    el(fault).focus();
+    set(fault, 'n');
+    expect(focused()).toBe('faults');
+    cleanup();
+
+    open('placement', 'first', 1, 11);
+    focusKey(last('assignments'), '0');
+    expect(focused()).toBe('holesAfter[0]');
+  });
+
+  test('accanto all\'esito si può passare a un altro esercizio', () => {
+    open('placement', 'first', 1, 11);
+    correct();
+    fireEvent.click(screen.getByRole('button', { name: 'Un altro esercizio' }));
+    expect(wrong()).toHaveLength(0);
+    expect(window.location.search).not.toContain('seed=11&');
+    expect((screen.getByLabelText('Seed') as HTMLInputElement).value).not.toBe(String(findInstance('placement', 'first', 1, 11).seed));
   });
 
   test('Invio passa al campo dopo senza correggere; Ctrl+Invio corregge', async () => {

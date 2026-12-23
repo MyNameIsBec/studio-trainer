@@ -143,7 +143,7 @@ export const asSequence = (raw = ''): string[] => raw.toUpperCase().replace(/P/g
 
 // ---- memoria dei tentativi ----
 
-/** `corrected`: tentativo già registrato; `seen`: soluzione aperta prima di correggere. */
+/** `corrected`: tentativo salvato; `seen`: soluzione o valori attesi già visti, ma nessun salvataggio riuscito. */
 export type Mark = 'corrected' | 'seen' | null;
 
 const storageKey = (module: ModuleId, p: Params) =>
