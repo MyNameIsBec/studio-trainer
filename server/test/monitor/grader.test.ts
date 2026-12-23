@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import type { CheckResult, GradeReport } from '@so/shared';
@@ -127,6 +128,65 @@ describe.runIf(JAVA_BIN !== null)('gradeMonitor (t-mutex)', () => {
     expect(r.outcome).not.toBe('pass');
   });
 
+  test('provider JCE dello studente → mai pass; .class della libreria cancellati → verdetto corretto (pass)', async () => {
+    expect((await gradeMonitor(ex, dir, src(dir, 'attacchi/provider', 'Mutex'), deps)).outcome).not.toBe('pass');
+    const r = await gradeMonitor(ex, dir, src(dir, 'attacchi/cancella-lib', 'Mutex'), deps);
+    expect(r.outcome, JSON.stringify(r.checks)).toBe('pass');
+  });
+
+  test('System.err dello studente visibile nell\'output anche con un risultato valido', async () => {
+    const r = await gradeMonitor(ex, dir, sol.replace('notifyAll();', 'System.err.println("debug esci " + id);\n        notifyAll();'), deps);
+    expect(r.outcome).toBe('pass');
+    expect(r.stdout).toMatch(/^--- System\.err ---\n(debug esci \d\n)+$/);
+    expect(r.stdoutTruncated).toBeUndefined();
+  });
+
+  test('classe ausiliaria dello scheletro ridefinita dallo studente: vince quella dello studente', async () => {
+    const exDir = mkdtempSync(join(tmpdir(), 'so-mon-aux-'));
+    try {
+      cpSync(dir, exDir, { recursive: true });
+      writeFileSync(join(exDir, 'Mutex.java'), `${readFileSync(join(dir, 'Mutex.java'), 'utf8')}\nclass Contatore {\n    // TODO\n}\n`);
+      const withAux = sol.replace('private int dentro = 0;', 'private final Contatore c = new Contatore();')
+        .replace('dentro == capacita', 'c.valore() == capacita').replace('dentro++', 'c.piu(1)').replace('dentro--', 'c.piu(-1)')
+        + '\nclass Contatore {\n    private int n = 0;\n    int valore() { return n; }\n    void piu(int d) { n += d; }\n}\n';
+      const r = await gradeMonitor(ex, exDir, withAux, deps);
+      expect(r.outcome, JSON.stringify(r.checks)).toBe('pass');
+    } finally {
+      rmSync(exDir, { recursive: true, force: true });
+    }
+  });
+
+  // il codice fidato è compilato contro lo scheletro: una firma cambiata diventa un LinkageError della JVM, da tradurre
+  const KEEP = 'non cambiare nome, parametri o tipo di ritorno dello scheletro';
+  const ESCI = 'public synchronized void esci(int id)';
+  test.each([
+    ['metodo rinominato', sol.replace(ESCI, 'public synchronized void uscita(int id)'), `Manca il metodo \`void esci(int)\` in Mutex: ${KEEP}`],
+    ['tipo di un parametro cambiato', sol.replace(ESCI, 'public synchronized void esci(long id)').replace('"ESCE", id', '"ESCE", (int) id'),
+      `Manca il metodo \`void esci(int)\` in Mutex: ${KEEP}`],
+    ['tipo di ritorno cambiato', sol.replace(ESCI, 'public synchronized int esci(int id)').replace('notifyAll();', 'notifyAll();\n        return 0;'),
+      `Manca il metodo \`void esci(int)\` in Mutex: ${KEEP}`],
+    ['metodo privato', sol.replace(ESCI, 'private synchronized void esci(int id)'), 'Il metodo `void esci(int)` di Mutex non è accessibile'],
+    ['metodo statico', sol.replace(ESCI, 'public static void esci(int id)').replace('dentro--;', '').replace('notifyAll();', ''),
+      'Il metodo `void esci(int)` di Mutex'],
+    ['classe rinominata', sol.replaceAll('public class Mutex', 'class Sala').replace('public Mutex(', 'public Sala('), 'Il sorgente deve definire la classe Mutex'],
+    ['costruttore cambiato', sol.replace('public Mutex(int capacita) {\n', 'public Mutex() {\n        int capacita = 2;\n'), 'Manca il costruttore `Mutex(int)`'],
+    ['classe astratta', sol.replace('public class Mutex', 'public abstract class Mutex'), 'Mutex'],
+  ])('%s → messaggio sulle firme dello scheletro', async (_n, source, message) => {
+    expect(source).not.toBe(sol);
+    const r = await gradeMonitor(ex, dir, source, deps);
+    expect(r.outcome, r.compileOutput).toBe('error');
+    const c = find(r, 'firme dello scheletro');
+    expect(c?.passed, JSON.stringify(r.checks)).toBe(false);
+    expect(c!.message.split('\n')[0]).toContain(message);
+    expect(find(r, 'eccezione')).toBeUndefined();
+  });
+
+  test('classe public con un altro nome → la compilazione spiega quale classe serve', async () => {
+    const r = await gradeMonitor(ex, dir, sol.replace('public class Mutex', 'public class Sala').replace('public Mutex(', 'public Sala('), deps);
+    expect(r.outcome).toBe('error');
+    expect(find(r, 'compilazione')!.message).toContain("l'unica classe public deve essere Mutex");
+  });
+
   test('java non disponibile → error esplicito', async () => {
     const r = await gradeMonitor(ex, dir, sol, { ...deps, javaBin: null });
     expect(r.outcome).toBe('error');
@@ -234,6 +294,57 @@ describe('harnessToReport', () => {
     expect(r.warnings).toContain('output troncato a 64 KB');
   });
 
+  test('risultato firmato "pass" ma JVM scaduta o uccisa → mai pass', () => {
+    const ok = h({ checks: [{ name: 'invarianti', passed: true, message: 'ok' }] });
+    const t = harnessToReport(ex, ok, { ...run, status: 'timeout', exitCode: null, signal: 'SIGKILL' });
+    expect(t.outcome).toBe('fail');
+    expect(t.checks[0]).toMatchObject({ name: 'tempo scaduto (20 s)', passed: false });
+    // dentro systemd-run/bwrap un SIGKILL arriva come codice 137
+    for (const killed of [{ exitCode: null, signal: 'SIGKILL' }, { exitCode: 137, signal: null }]) {
+      const k = harnessToReport(ex, ok, { ...run, ...killed });
+      expect(k.outcome).toBe('error');
+      expect(k.checks[0]).toMatchObject({ name: 'risultato del harness', passed: false });
+    }
+    // un esito negativo già firmato resta tale, coi suoi controlli
+    const d = harnessToReport(ex, h({ esito: 'fail', checks: [{ name: 'invarianti', passed: false, message: 'no' }] }), { ...run, exitCode: 137 });
+    expect(d.outcome).toBe('fail');
+    expect(d.checks.map((c) => c.name)).toContain('invarianti');
+  });
+
+  test('stderr in coda a stdout con etichetta, entro 64 KB e col flag corretto', () => {
+    const rep = (over: Partial<RunResult>): GradeReport => harnessToReport(ex, h({}), { ...run, ...over });
+    expect(rep({ stdout: 'a', stderr: 'b\n' }).stdout).toBe('a\n--- System.err ---\nb\n');
+    expect(rep({ stdout: 'a', stderr: 'b\n' }).stdoutTruncated).toBeUndefined();
+    expect(rep({ stdout: 'a', stderr: 'b', stderrTruncated: true }).stdoutTruncated).toBe(true);
+    // stdout pieno: lo stderr resta visibile, tagli su caratteri interi
+    const full = rep({ stdout: 'è'.repeat(32768), stderr: 'debug finale\n' });
+    expect(Buffer.byteLength(full.stdout!)).toBeLessThanOrEqual(65536);
+    expect(full.stdout).toMatch(/^è+\n--- System\.err ---\ndebug finale\n$/);
+    expect(full.stdoutTruncated).toBe(true);
+    expect(full.warnings).toContain('output troncato a 64 KB');
+    // entrambi pieni: metà ciascuno
+    const both = rep({ stdout: 'o'.repeat(65536), stderr: 'e'.repeat(65536) });
+    expect(Buffer.byteLength(both.stdout!)).toBeLessThanOrEqual(65536);
+    expect(both.stdout!.split('o').length).toBeGreaterThan(30000);
+    expect(both.stdout!.split('e').length).toBeGreaterThan(30000);
+  });
+
+  test('errore di linkage: anche nello stderr senza risultato; mai per una classe che non si inizializza', () => {
+    const early = harnessToReport(ex, null, { ...run, exitCode: 1, stderr: 'Error: Unable to initialize main class MutexTest\nCaused by: java.lang.NoClassDefFoundError: Mutex\n' });
+    expect(early.outcome).toBe('error');
+    expect(early.checks[0]).toMatchObject({ name: 'firme dello scheletro', passed: false });
+    expect(early.checks[0]!.message).toMatch(/^Il sorgente deve definire la classe Mutex/);
+    const init = 'Eccezione nel thread T1: java.lang.NoClassDefFoundError: Could not initialize class Mutex\n    at MutexTest.x(MutexTest.java:1)';
+    const r = harnessToReport(ex, h({ esito: 'error', checks: [{ name: 'eccezione', passed: false, message: init }] }), run);
+    expect(r.checks[0]).toMatchObject({ name: 'eccezione', message: init });
+  });
+
+  test('firme: tipi senza package', () => {
+    const msg = "Eccezione nel thread T1: java.lang.NoSuchMethodError: 'boolean Mutex.prendi(java.lang.String, java.util.Map, int[])'";
+    const r = harnessToReport(ex, h({ esito: 'error', checks: [{ name: 'eccezione', passed: false, message: msg }] }), run);
+    expect(r.checks[0]!.message).toMatch(/^Manca il metodo `boolean prendi\(String, Map, int\[\]\)` in Mutex/);
+  });
+
   test('esito incoerente (pass con un controllo fallito, fail senza controlli falliti) → mai pass', () => {
     expect(harnessToReport(ex, h({ checks: [{ name: 'x', passed: false, message: 'no' }] }), run).outcome).toBe('fail');
     const r = harnessToReport(ex, h({ esito: 'fail', checks: [] }), run);
@@ -247,8 +358,8 @@ describe('createMonitorModule', () => {
 
   test('elenco, vista, soluzione, capitolo', () => {
     expect(mod.kind).toBe('monitor');
-    expect(mod.list().map((e) => e.id)).toEqual(['t-mutex', 't-prio']);
-    expect(mod.list()[0]).toEqual({ id: 't-mutex', kind: 'monitor', title: 'Sala con capacità 2', chapter: 11, family: 'monitor' });
+    expect(mod.list().map((e) => e.id)).toEqual(expect.arrayContaining(['t-mutex', 't-prio']));
+    expect(mod.list().find((e) => e.id === 't-mutex')).toEqual({ id: 't-mutex', kind: 'monitor', title: 'Sala con capacità 2', chapter: 11, family: 'monitor' });
     const v = mod.view('t-prio')!;
     expect(v).toMatchObject({ kind: 'monitor', language: 'java', fileName: 'Prio.java', chapter: 11 });
     expect(v.starter).toContain('// TODO');
