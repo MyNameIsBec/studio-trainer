@@ -19,9 +19,7 @@ con X = PID del padre e Y = PID del figlio, **ricevuti tramite le pipe** (non ot
 
 ## Vincoli
 
-- Due pipe (le pipe sono unidirezionali), una per verso, create prima del `fork`; ogni processo chiude le estremità che non usa.
-- Il PID viaggia come `pid_t` binario (con `sizeof`).
-- Controlla `fork`, `read` e `write`; il padre attende il figlio con `wait`.
+- Il padre attende il figlio con `wait`. La correzione segnala anche le pipe lasciate aperte.
 
 ## Compilatore
 

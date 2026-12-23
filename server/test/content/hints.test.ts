@@ -69,3 +69,25 @@ describe.each(exercises.filter((e) => e.kind !== 'monitor'))('scheletro di $id',
     expect(comments).not.toMatch(GIVEAWAY[ex.kind as 'scripts' | 'program']);
   });
 });
+
+describe('le tracce non regalano la soluzione', () => {
+  const dir = (id: string): string => {
+    const root = path.join(CONTENT, id.startsWith('s') ? 'scripts' : 'program');
+    return path.join(root, fs.readdirSync(root).find((e) => e.startsWith(`${id}-`))!);
+  };
+  const meta = (id: string) => JSON.parse(fs.readFileSync(path.join(dir(id), 'exercise.json'), 'utf8')) as { originalTrace: string; notes: string[] };
+
+  test.each(['s07', 's10', 's17', 's18', 's19'])('%s: il comando delle note è nella soluzione, non nella traccia originale', (id) => {
+    const command = /(grep|awk) -|awk '/;
+    expect(meta(id).originalTrace).not.toMatch(command);
+    expect(meta(id).notes.join('\n')).toMatch(command);
+  });
+
+  test.each([
+    ['s25', /stat -c|\b614\b|\b714\b/], ['s22', /come fa `find`/], ['s23', /ps -e/], ['s24', /pkill/], ['s20', /%\.2f/],
+    ['f06', /Una sola pipe|chiude subito|toglie il `\\n`/], ['f07', /p1\[|Due pipe/], ['f08', /rm -r|snprintf|fd\[0\]/],
+    ['f09', /Due pipe|sizeof/], ['t07', /malloc|cast|mutex/], ['t08', /struct|mutex|pthread_join` prima/],
+  ] as const)('%s: niente scelte di progetto aggiunte', (id, added) => {
+    expect(fs.readFileSync(path.join(dir(id), 'trace.md'), 'utf8')).not.toMatch(added);
+  });
+});

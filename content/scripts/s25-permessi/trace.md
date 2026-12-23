@@ -8,9 +8,9 @@ Scrivi uno script bash `script.sh` che, dato il percorso di una cartella `folder
 
 ## Scelte interpretative (dichiarate)
 
-- I permessi devono essere **esattamente** `rw-` `--x` `r--`, cioè `614` in ottale (non "almeno questi"): un file `714` o `615` non va stampato.
+- I permessi devono essere **esattamente** questi: proprietario lettura e scrittura, gruppo sola esecuzione, altri sola lettura; né più né meno (non "almeno questi"): un file con anche solo un permesso in più non va stampato.
 - Si considerano solo i **file regolari** direttamente dentro `folder` (**non ricorsivo**): le sottocartelle sono escluse e non si guarda al loro interno.
-- I permessi vanno letti dal file (`stat -c %a`), non con `[ -r ]`/`[ -w ]`, che riguardano l'utente che esegue lo script e non il proprietario.
+- I permessi sono quelli del proprietario, del gruppo e degli altri scritti sul file, non quelli di chi esegue lo script.
 
 ## Output atteso (stdout)
 

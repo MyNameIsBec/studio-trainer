@@ -12,7 +12,7 @@ Per rendere il risultato indipendente da cosa gira sul tuo PC, lo script viene e
 
 ## Scelte interpretative (dichiarate)
 
-- Il "nome" del processo è il nome del comando come lo mostra `ps -e -o comm=` (`comm`).
+- Il "nome" del processo è il nome del comando (`comm`), non la riga di comando con i suoi argomenti.
 - Il confronto con la lettera è **case sensitive**.
 - Se nessun processo corrisponde il comportamento non viene verificato.
 

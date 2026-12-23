@@ -8,7 +8,7 @@ Realizza uno script che, dato in ingresso il **nome di un programma**, verifichi
 
 ## Processi finti e sandbox
 
-Lo script viene eseguito in una sandbox con uno spazio dei PID **isolato**: vede solo i processi finti avviati per il caso (ad esempio `firefox` e `firefox-bin`, in realtà `sleep` con un altro nome) e quelli di servizio della sandbox. **Nessun processo reale del tuo PC è visibile né raggiungibile**, quindi puoi usare `pkill`/`kill` senza rischi. Questo esercizio richiede `bwrap` (bubblewrap): senza, non viene eseguito.
+Lo script viene eseguito in una sandbox con uno spazio dei PID **isolato**: vede solo i processi finti avviati per il caso (ad esempio `firefox` e `firefox-bin`, in realtà `sleep` con un altro nome) e quelli di servizio della sandbox. **Nessun processo reale del tuo PC è visibile né raggiungibile**, quindi terminare i processi non comporta rischi. Questo esercizio richiede `bwrap` (bubblewrap): senza, non viene eseguito.
 
 ## Scelte interpretative (dichiarate)
 
