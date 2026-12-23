@@ -26,7 +26,7 @@
   "checkProcesses": false,
   "hints": [
     "I due thread si passano il turno: ognuno aspetta finché non tocca a lui, scrive un carattere, cambia il turno e sveglia l'altro.",
-    "In ciascun thread, in ciclo e dentro `synchronized` sullo stesso oggetto: 1) aspetta finché non è il tuo turno e la stringa non è finita; 2) se è finita, esci; 3) scrivi e avanza `idx`; 4) passa il turno e `notifyAll`. Il `main` avvia i thread e fa `join`.",
+    "In ciascun thread, in ciclo e dentro `synchronized` sullo stesso oggetto: 1) mentre il turno è dell'altro e la stringa non è finita, aspetta; 2) se è finita, esci; 3) scrivi e avanza `idx`; 4) passa il turno e `notifyAll`. Il `main` avvia i thread e fa `join`.",
     "`wait` e `notifyAll` vanno chiamati sull'oggetto del `synchronized`, e `wait` in un `while`. `wait` lancia `InterruptedException`: nella lambda va gestita.\n```java\nsynchronized (StringaAlternata.class) {\n    while (turno != 0 && idx < N) StringaAlternata.class.wait();\n    // sempre qui dentro: fine?, scrivi, cambia turno, notifyAll\n```"
   ]
 }

@@ -27,7 +27,7 @@
   "checkProcesses": false,
   "hints": [
     "I due thread si alternano grazie a `turno`: chi non è di turno dorme sulla condition variable; chi scrive passa il turno e sveglia l'altro.",
-    "In ciclo, in ogni thread: 1) lock; 2) aspetta finché non è il tuo turno e `idx < N`; 3) se `idx >= N`, unlock ed esci; 4) scrivi il carattere, avanza `idx`, cambia `turno`, sveglia l'altro, unlock. Nel `main`: due create, due join, `out[N] = '\\0'` e stampa.",
+    "In ciclo, in ogni thread: 1) lock; 2) mentre il turno è dell'altro e `idx < N`, aspetta (a stringa finita non si aspetta più); 3) se `idx >= N`, unlock ed esci; 4) scrivi il carattere, avanza `idx`, cambia `turno`, sveglia l'altro, unlock. Nel `main`: due create, due join, `out[N] = '\\0'` e stampa.",
     "`pthread_cond_wait` va in un `while` e con la mutex presa. Il `break` deve prima rilasciare la mutex, o l'altro thread resta bloccato.\n```c\nwhile (turno != 0 && idx < N) pthread_cond_wait(&cv, &m);\nif (idx >= N) { pthread_mutex_unlock(&m); break; }\n```"
   ]
 }
