@@ -10,7 +10,7 @@ const STALE_DAYS = 3;
 /** Il C nella finale è facoltativo: può restare fermo di più. */
 const STALE_DAYS_OPTIONAL = 6;
 /** I numerici non sono nelle prove: ogni tanto, e solo se la giornata è abbastanza lunga da non togliere il resto. */
-const NUMERIC_EVERY = 5;
+const NUMERIC_EVERY = 10;
 const NUMERIC_FROM_BUDGET = 60;
 /** I numerici, dal più legato a un argomento d'esame. */
 export const NUMERIC: readonly { module: string; chapter: number; title: string }[] = [
@@ -94,7 +94,6 @@ export function newMaterial(ctx: Context, theory: TheoryPart, code: CodePart): v
   if (starved) addNew();
   code.reviews();
   if (!starved) addNew();
-  numericTurn();
   // Tempo avanzato senza altro di nuovo: il resto dei ripassi.
   code.reviews(Infinity);
 }

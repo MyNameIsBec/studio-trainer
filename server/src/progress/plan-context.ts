@@ -50,8 +50,8 @@ const HELP_WINDOW_MS = 24 * 3_600_000;
 /** Quanto pesa ciascuna area nella prova. */
 export const WEIGHT: Record<ExamMode, Record<StudyArea, number>> = {
   itinere: { theory: 2, c: 3, script: 0, monitor: 0 },
-  finale: { theory: 3, script: 3, monitor: 3, c: 2 },
-  completo: { theory: 3, script: 3, monitor: 3, c: 2 },
+  finale: { theory: 3, script: 4, monitor: 3, c: 2 },
+  completo: { theory: 3, script: 4, monitor: 3, c: 2 },
 };
 export const AREAS: readonly StudyArea[] = ['script', 'c', 'monitor', 'theory'];
 

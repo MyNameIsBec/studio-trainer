@@ -131,13 +131,13 @@ describe('buildPlan: durante la giornata', () => {
     expect(p.items.filter((i) => i.type === 'code')).toEqual([]);
   });
 
-  test('anche quando il nuovo passa davanti, il numerico viene dopo il codice da rifare', () => {
+  test('quando il nuovo passa davanti, il numerico non riempie il tempo', () => {
     // ieri solo un ripasso: oggi il nuovo passa davanti
     const p = buildPlan(input({
       exercises: [ex('script', 'r'), ex('script', 'n')],
       attempts: [att({ exerciseId: 'r', outcome: 'fail', at: ago(3) }), att({ exerciseId: 'r', outcome: 'fail', at: ago(1) })],
     }), NOW);
-    expect(keys(p).filter((k) => k !== 'n')).toEqual(['r', 'scheduling']);
+    expect(keys(p).filter((k) => k !== 'n')).toEqual(['r']);
     expect(keys(p)[0]).toBe('n');
   });
 
@@ -400,5 +400,23 @@ describe('giro 1 della revisione', () => {
   test('le lezioni che preparano un esercizio dicono quale', () => {
     const p = buildPlan(input({ lessons: [path(12, [step('12.1')])], exercises: [ex('script', 's1', { study: ['12.1'] })] }), NOW);
     expect(p.items.find((i) => i.type === 'lesson')).toMatchObject({ prepares: { kind: 'script', exerciseId: 's1' } });
+  });
+});
+
+describe('giro 2: pesi', () => {
+  test('gli script pesano più dei monitor: passano davanti anche se un po’ più coperti', () => {
+    const exercises = [ex('monitor', 'm0'), ex('monitor', 'm1'), ex('monitor', 'm2'), ex('script', 's0'), ex('script', 's1'), ex('script', 's2'), ex('script', 's3'), ex('script', 's4')];
+    const attempts = [att({ exerciseId: 's0' }), att({ exerciseId: 's2' }), att({ kind: 'monitor', exerciseId: 'm0' })];
+    for (const mode of ['finale', 'completo'] as const) {
+      const p = buildPlan(input({ exercises, attempts, settings: settings({ mode, minutesPerDay: 480 }) }), NOW);
+      expect(keys(p).filter((k) => /^[ms]\d/.test(k))[0], mode).toBe('s1');
+    }
+  });
+
+  test('un numerico ogni dieci giorni, e non per riempire il tempo avanzato', () => {
+    // ieri anche un esercizio nuovo: non è il giorno in cui il nuovo passa davanti a tutto
+    const tried = (days: number) => [att({ exerciseId: 'ieri' }), att({ kind: 'numeric', exerciseId: 'paging:1', chapter: 7, at: ago(days) })];
+    const has = (days: number) => buildPlan(input({ attempts: tried(days), exercises: [ex('script', 's1'), ex('script', 'ieri')] }), NOW).items.some((i) => i.type === 'numeric');
+    expect([has(9), has(10)]).toEqual([false, true]);
   });
 });
