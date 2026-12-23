@@ -3,7 +3,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import type { CodeKind, ExerciseSummary, GradeReport, SimulationOverview, SimulationSpec, SimulationView, SubmittedSimulation } from '@so/shared';
+import { PAST_EXAMS } from '@so/shared';
+import type { CodeKind, ExerciseSummary, GradeReport, SimulationOverview, SimulationReview, SimulationSpec, SimulationView, SubmittedSimulation } from '@so/shared';
 import { buildApp } from '../../src/app.ts';
 import { loadConfig } from '../../src/config.ts';
 import type { CodeExerciseModule } from '../../src/exercises/types.ts';
@@ -91,8 +92,8 @@ test('storico: solo le consegnate, dalla più recente, con superati su totale', 
   await start(); // aperta: non è nello storico
   const { history } = await get<SimulationOverview>('/api/simulations');
   expect(history).toEqual([
-    { id: b.spec.id, label: 'Prova in itinere', submittedAt: expect.any(String), passed: 2, total: 6 },
-    { id: a.spec.id, label: 'Prova in itinere 29/04/2026', submittedAt: expect.any(String), passed: 2, total: 6 },
+    { id: b.spec.id, label: 'Prova in itinere', submittedAt: expect.any(String), passed: 2, total: 6, ungraded: 0 },
+    { id: a.spec.id, label: 'Prova in itinere 29/04/2026', submittedAt: expect.any(String), passed: 2, total: 6, ungraded: 0 },
   ]);
   expect(history[0]!.submittedAt > history[1]!.submittedAt).toBe(true);
 });
@@ -115,26 +116,89 @@ test('una prova di prima del cambiamento si riapre, si consegna ed entra nello s
   expect((await get<SimulationOverview>('/api/simulations')).history).toMatchObject([{ id: 'vecchia', label: 'Prova in itinere', passed: 1, total: 5 }]);
 });
 
-test('ripasso: rispondere aggiorna Leitner; il report dice cosa è stato superato dopo la consegna', async () => {
-  const v = await start();
-  const q = v.theory[0]!.questions[0]!;
-  store.addAttempt({ kind: 'program', exerciseId: 't07-tf-multipli', chapter: 3, outcome: 'pass', durationMs: 1, at: '2000-01-01T00:00:00.000Z', simulationId: null });
-  await post(`/api/simulations/${v.spec.id}/submit`, empty);
-  expect((await get<SubmittedSimulation>(`/api/simulations/${v.spec.id}`)).redone).toEqual([]);
-  await new Promise((r) => setTimeout(r, 5));
-  const r = await post('/api/theory/answer', { questionId: q.id, selected: bank.get(q.id)!.correct });
-  expect(r.json()).toMatchObject({ correct: true, box: 2 });
-  expect(store.getBox(q.id)?.box).toBe(2);
-  store.addAttempt({ kind: 'program', exerciseId: 'f06-itinere-f2-f1-exec', chapter: 3, outcome: 'pass', durationMs: 1, at: new Date().toISOString(), simulationId: null });
-  store.addAttempt({ kind: 'script', exerciseId: 's20-media-colonna', chapter: 3, outcome: 'fail', durationMs: 1, at: new Date().toISOString(), simulationId: null });
-  expect((await get<SubmittedSimulation>(`/api/simulations/${v.spec.id}`)).redone!.sort())
-    .toEqual(['program/f06-itinere-f2-f1-exec', `theory/${q.id}`].sort());
-});
-
 test('anche lo scheduling rifatto dopo la consegna non è più da rifare', async () => {
   store.saveSimulation({ ...oldSpec('sched'), mode: 'completo', scheduling: { seed: 4, algo: 'RR' } });
   await post('/api/simulations/sched/submit', empty);
   await new Promise((r) => setTimeout(r, 5));
   store.addAttempt({ kind: 'numeric', exerciseId: 'scheduling:RR', chapter: 13, outcome: 'pass', durationMs: 0, at: new Date().toISOString(), simulationId: null });
-  expect((await get<SubmittedSimulation>('/api/simulations/sched')).redone).toEqual(['numeric/scheduling:RR']);
+  expect((await get<SimulationReview>('/api/simulations/sched/review')).redone).toEqual(['numeric/scheduling:RR']);
+});
+
+const after = () => new Promise((r) => setTimeout(r, 5));
+const attempt = (kind: 'program' | 'script', exerciseId: string, outcome: 'pass' | 'fail' | 'error', at = new Date().toISOString()) =>
+  store.addAttempt({ kind, exerciseId, chapter: 3, outcome, durationMs: 1, at, simulationId: null });
+const reviewOf = (id: string) => get<SimulationReview>(`/api/simulations/${id}/review`);
+
+test('in prova una risposta sbagliata o in bianco torna in scatola 1; quelle giuste non muovono nulla; una sola volta', async () => {
+  const v = await start();
+  const [wrong, blank, right, rightNew] = v.theory[0]!.questions;
+  const before = { box: 5 as const, lastReview: '2026-12-01T00:00:00.000Z' };
+  for (const q of [wrong!, blank!, right!]) store.setBox(q.id, before);
+  const answer = (id: string, ok: boolean) => (ok ? bank.get(id)!.correct : [0, 1, 2, 3].filter((i) => !bank.get(id)!.correct.includes(i)));
+  const theory = { [wrong!.id]: answer(wrong!.id, false), [right!.id]: answer(right!.id, true), [rightNew!.id]: answer(rightNew!.id, true) };
+  const report = (await post(`/api/simulations/${v.spec.id}/submit`, { ...empty, theory })).json();
+  const submittedAt = store.getSimulation(v.spec.id)!.submittedAt!;
+  expect(store.getBox(wrong!.id)).toEqual({ box: 1, lastReview: submittedAt });
+  expect(store.getBox(blank!.id)).toEqual({ box: 1, lastReview: submittedAt });
+  expect(store.getBox(right!.id)).toEqual(before);
+  expect(store.getBox(rightNew!.id)).toBeNull();
+  expect(report.theory.map((t: { box: number }) => t.box)).toEqual([1, 1, 5, 1]);
+
+  // nel ripasso, giusta: scatola 2; una seconda consegna non la riporta indietro
+  const r = await post('/api/theory/answer', { questionId: wrong!.id, selected: answer(wrong!.id, true) });
+  expect(r.json()).toMatchObject({ correct: true, box: 2 });
+  expect((await post(`/api/simulations/${v.spec.id}/submit`, empty)).statusCode).toBe(409);
+  expect(store.getBox(wrong!.id)!.box).toBe(2);
+});
+
+test('la vista del ripasso: solo le domande sbagliate e gli esercizi da riprendere, senza risposte né spiegazioni', async () => {
+  const v = await start();
+  const [first] = v.theory[0]!.questions;
+  expect((await app.inject(`/api/simulations/${v.spec.id}/review`)).statusCode).toBe(409);
+  expect((await app.inject('/api/simulations/boh/review')).statusCode).toBe(404);
+  await post(`/api/simulations/${v.spec.id}/submit`, { ...empty, theory: { [first!.id]: bank.get(first!.id)!.correct } });
+  const body = (await app.inject(`/api/simulations/${v.spec.id}/review`)).body;
+  for (const secret of ['correct', 'spiegazione', '"box"']) expect(body).not.toContain(secret);
+  for (const q of v.theory[0]!.questions) expect(body).not.toContain(bank.get(q.id)!.spiegazione.slice(0, 30));
+  const review = JSON.parse(body) as SimulationReview;
+  expect(review).toMatchObject({ id: v.spec.id, mode: 'itinere', pastExam: 'itinere-2026-04-29', redone: [], scheduling: null });
+  expect(review.questions).toEqual(v.theory[0]!.questions.slice(1));
+  expect(review.exercises).toEqual([]); // lo stub promuove il C
+});
+
+test('vale l’ultimo risultato dopo la consegna, per esercizi e domande; prima della consegna non conta', async () => {
+  const v = await start({ mode: 'itinere', seed: 2 });
+  attempt('program', 't07-tf-multipli', 'pass', '2000-01-01T00:00:00.000Z');
+  await post(`/api/simulations/${v.spec.id}/submit`, empty);
+  const q = v.theory[0]!.questions[0]!;
+  expect((await reviewOf(v.spec.id)).redone).toEqual([]);
+  await after();
+  attempt('program', 'f06-itinere-f2-f1-exec', 'pass');
+  attempt('program', 't07-tf-multipli', 'pass');
+  await post('/api/theory/answer', { questionId: q.id, selected: bank.get(q.id)!.correct });
+  expect((await reviewOf(v.spec.id)).redone.sort()).toEqual(['program/f06-itinere-f2-f1-exec', 'program/t07-tf-multipli', `theory/${q.id}`].sort());
+  await after();
+  attempt('program', 'f06-itinere-f2-f1-exec', 'fail');
+  attempt('program', 't07-tf-multipli', 'error');
+  expect((await reviewOf(v.spec.id)).redone).toEqual([`theory/${q.id}`]);
+});
+
+test('un esercizio non corretto per il computer: contato nello storico e mandato al ripasso', async () => {
+  await app.close();
+  const programs = stub('program', ['f06-itinere-f2-f1-exec', 't07-tf-multipli']);
+  programs.grade = async (id) => (id === 't07-tf-multipli' ? { ...graded('program', id, 'error'), infrastructure: true } : graded('program', id, 'fail'));
+  app = buildApp({ config, store, bank, modules: [programs] });
+  const v = await start();
+  await post(`/api/simulations/${v.spec.id}/submit`, empty);
+  expect((await get<SimulationOverview>('/api/simulations')).history).toMatchObject([{ passed: 0, total: 5, ungraded: 1 }]);
+  const { exercises } = await reviewOf(v.spec.id);
+  expect(exercises.map((e) => [e.view.id, e.ungraded])).toEqual([['f06-itinere-f2-f1-exec', false], ['t07-tf-multipli', true]]);
+});
+
+test('l’elenco delle prove vere dice se il monitor ha le domande di coda', async () => {
+  const { pastExams } = await get<SimulationOverview>('/api/simulations');
+  for (const p of pastExams) {
+    const monitor = PAST_EXAMS.find((e) => e.key === p.key)!.monitor;
+    expect(p.followUp, p.key).toBe(monitor !== null && bank.byMonitor(monitor).length > 0);
+  }
 });

@@ -97,7 +97,9 @@ describe('composizione', () => {
     expect(missingForPastExam({ ...fullPool(), scripts: [], programs: [], theory: [] }, finale))
       .toEqual(['lo script bash non è nei contenuti', 'troppo poche domande di teoria su «Algoritmi di Lamport e Peterson»']);
     expect(missingForPastExam({ ...fullPool(), programs: [] }, pastExam('itinere-2026-04-29')!))
-      .toEqual(['un esercizio C non è nei contenuti']);
+      .toEqual(['un esercizio C non è nei contenuti (f06-itinere-f2-f1-exec, t07-tf-multipli)']);
+    const onlyOne = { ...fullPool(), programs: [summary('program', 'f06-itinere-f2-f1-exec')] };
+    expect(missingForPastExam(onlyOne, pastExam('itinere-2026-04-29')!)).toEqual(['un esercizio C non è nei contenuti (t07-tf-multipli)']);
   });
 
   test('titolo: quello della prova vera, altrimenti della modalità', () => {

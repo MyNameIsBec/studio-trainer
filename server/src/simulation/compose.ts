@@ -98,7 +98,8 @@ function newSpec(
 export function missingForPastExam(pool: SimulationPool, exam: PastExam): string[] {
   const out: string[] = [];
   if (exam.script !== null && !pool.scripts.some((s) => s.id === exam.script)) out.push('lo script bash non è nei contenuti');
-  if (!exam.programs.every((id) => pool.programs.some((p) => p.id === id))) out.push('un esercizio C non è nei contenuti');
+  const absent = exam.programs.filter((id) => !pool.programs.some((p) => p.id === id));
+  if (absent.length > 0) out.push(`un esercizio C non è nei contenuti (${absent.join(', ')})`);
   if (exam.monitor !== null && !pool.monitors.some((m) => m.id === exam.monitor)) out.push('il monitor Java non è ancora disponibile');
   for (const topic of exam.topics) {
     if (questionsOn(pool, topic).length < THEORY_BLOCK_SIZE) {

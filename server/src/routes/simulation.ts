@@ -3,7 +3,7 @@ import { z } from 'zod';
 import {
   EXAM_MODES, EXAM_TOPICS, MAX_DURATION_MIN, MIN_DURATION_MIN, PAST_EXAMS, examScheduling, examTitle, obsidianLink, pastExam,
   scheduling as schedulingModule,
-  type CodeExerciseView, type CodeKind, type ExamMode, type GradeReport, type SimulationHistoryEntry, type SimulationOverview, type SimulationReport,
+  type CodeExerciseView, type CodeKind, type ExamMode, type GradeReport, type SimulationHistoryEntry, type SimulationOverview, type SimulationReport, type SimulationReview,
   type SimulationSpec, type SimulationSubmission, type SchedAnswer, type SimulationView, type SubmittedSimulation, type TheoryAnswerResult,
 } from '@so/shared';
 import { attemptOutcome, MAX_SOURCE_BYTES } from '../exercises/routes.ts';
@@ -12,6 +12,7 @@ import { composePastExam, composeSimulation, missingContent, missingForPastExam,
 import { buildReport } from '../simulation/report.ts';
 import type { ProgressStore } from '../store/db.ts';
 import { isCorrect, toQuestionView, type TheoryBank } from '../theory/bank.ts';
+import { nextState } from '../theory/leitner.ts';
 
 export interface SimulationRoutesDeps {
   modules: CodeExerciseModule[];
@@ -46,6 +47,9 @@ const SubmitBody = z.object({
 const SUBMIT_BODY_LIMIT = 16 * 1024 * 1024;
 
 const NOT_FOUND = { error: 'simulazione non trovata' };
+
+const codeReports = (code: SimulationReport['code']): GradeReport[] =>
+  [code.script, ...code.programs, code.monitor].filter((r) => r !== null);
 
 export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, store }: SimulationRoutesDeps): void {
   const moduleOf = (kind: CodeKind) => modules.find((m) => m.kind === kind);
@@ -112,7 +116,9 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
     const q = bank.get(id)!;
     return {
       questionId: id, correct: isCorrect(q, selected), correctIndices: q.correct, spiegazione: q.spiegazione,
-      sezione: q.sezione, link: obsidianLink(q.note), box: store.getBox(id)?.box ?? 1,
+      sezione: q.sezione, link: obsidianLink(q.note),
+      // Una sbagliata torna in scatola 1 con la consegna; una giusta non si muove.
+      box: isCorrect(q, selected) ? store.getBox(id)?.box ?? 1 : 1,
     };
   };
 
@@ -137,6 +143,8 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
         if (r && outcome) store.addAttempt({ ...base, kind: r.kind, exerciseId: r.exerciseId, chapter: chapterOf(r.kind, r.exerciseId), outcome, durationMs: r.durationMs });
       }
       for (const t of theory) {
+        // Sbagliare in prova conta per il ripasso a intervalli; indovinare in prova no. La consegna è una sola.
+        if (!t.correct) store.setBox(t.questionId, nextState(store.getBox(t.questionId), false, submittedAt));
         store.addAttempt({ ...base, kind: 'theory', exerciseId: t.questionId, chapter: theoryChapter(t.questionId), outcome: t.correct ? 'pass' : 'fail', durationMs: 0 });
       }
       if (scheduling) {
@@ -151,20 +159,39 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
 
   /** Superati e totale di una prova consegnata, come nel suo report. */
   const historyEntry = ({ spec, submittedAt }: { spec: SimulationSpec; submittedAt: string }): SimulationHistoryEntry => {
-    const byKind = store.getSimulation(spec.id)!.report!.byKind;
+    const { byKind, code } = store.getSimulation(spec.id)!.report!;
     const sum = (of: 'passed' | 'total') => byKind.reduce((n, k) => n + k[of], 0);
-    return { id: spec.id, label: examTitle(spec), submittedAt, passed: sum('passed'), total: sum('total') };
+    const ungraded = codeReports(code).filter((r) => r.infrastructure).length;
+    return { id: spec.id, label: examTitle(spec), submittedAt, passed: sum('passed'), total: sum('total'), ungraded };
   };
 
-  /** Esercizi e domande della prova superati almeno una volta dopo la consegna. */
+  /** Esercizi e domande della prova il cui ultimo tentativo dopo la consegna è superato. */
   const redone = (spec: SimulationSpec, report: SimulationReport, since: string): string[] => {
     const asked = new Set([
-      ...[report.code.script, ...report.code.programs, report.code.monitor].flatMap((r) => (r ? [`${r.kind}/${r.exerciseId}`] : [])),
+      ...codeReports(report.code).map((r) => `${r.kind}/${r.exerciseId}`),
       ...report.theory.map((t) => `theory/${t.questionId}`),
       ...(spec.scheduling ? [`numeric/scheduling:${spec.scheduling.algo}`] : []),
     ]);
-    const passed = store.listAttempts({ since }).filter((a) => a.outcome === 'pass' && a.simulationId !== report.id);
-    return [...new Set(passed.map((a) => `${a.kind}/${a.exerciseId}`))].filter((key) => asked.has(key));
+    // In ordine di data: per ogni chiave resta l'ultimo.
+    const latest = new Map(store.listAttempts({ since }).filter((a) => a.simulationId !== report.id).map((a) => [`${a.kind}/${a.exerciseId}`, a.outcome]));
+    return [...latest].flatMap(([key, outcome]) => (outcome === 'pass' && asked.has(key) ? [key] : []));
+  };
+
+  const reviewOf = (saved: SimulationSpec, report: SimulationReport, submittedAt: string): SimulationReview => {
+    const view = toView(saved, true);
+    const byId = new Map([...view.theory.flatMap((b) => b.questions), ...view.monitorFollowUp].map((q) => [q.id, q]));
+    const exercises = [view.script, ...view.programs, view.monitor].flatMap((v) => {
+      const graded = v && codeReports(report.code).find((r) => r.kind === v.kind && r.exerciseId === v.id);
+      return v && graded && (graded.infrastructure || graded.outcome !== 'pass') ? [{ view: v, ungraded: graded.infrastructure === true }] : [];
+    });
+    const failedScheduling = report.scheduling !== undefined && !report.scheduling.every((f) => f.ok) && saved.scheduling;
+    return {
+      id: saved.id, mode: saved.mode, ...(saved.pastExam && { pastExam: saved.pastExam }),
+      questions: report.theory.flatMap((t) => (t.correct ? [] : byId.get(t.questionId) ?? [])),
+      exercises,
+      scheduling: failedScheduling ? { algo: saved.scheduling!.algo } : null,
+      redone: redone(saved, report, submittedAt),
+    };
   };
 
   app.get('/api/simulations', async (): Promise<SimulationOverview> => {
@@ -181,7 +208,9 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
       last: last
         ? { id: last.spec.id, mode: last.spec.mode, ...(last.spec.pastExam && { pastExam: last.spec.pastExam }), submittedAt: last.submittedAt }
         : null,
-      pastExams: PAST_EXAMS.map((e) => ({ key: e.key, missing: missingForPastExam(p, e) })),
+      pastExams: PAST_EXAMS.map((e) => ({
+        key: e.key, missing: missingForPastExam(p, e), followUp: e.monitor !== null && bank.byMonitor(e.monitor).length > 0,
+      })),
       history: submitted.map(historyEntry),
     };
   });
@@ -219,10 +248,16 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
     const { id } = req.params as { id: string };
     const sim = store.getSimulation(id);
     if (!sim) return reply.code(404).send(NOT_FOUND);
-    if (sim.report) {
-      return { report: sim.report, view: toView(sim.spec, true), submission: sim.submission, redone: redone(sim.spec, sim.report, sim.submittedAt!) };
-    }
+    if (sim.report) return { report: sim.report, view: toView(sim.spec, true), submission: sim.submission };
     return { ...toView(sim.spec, false), ...(grading.has(id) && { grading: true as const }) };
+  });
+
+  app.get('/api/simulations/:id/review', async (req, reply) => {
+    const { id } = req.params as { id: string };
+    const sim = store.getSimulation(id);
+    if (!sim) return reply.code(404).send(NOT_FOUND);
+    if (!sim.report) return reply.code(409).send({ error: 'la prova non è ancora consegnata' });
+    return reviewOf(sim.spec, sim.report, sim.submittedAt!);
   });
 
   app.delete('/api/simulations/:id', async (req, reply) => {
