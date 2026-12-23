@@ -954,7 +954,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "Prendendo un solo posto, senza tenerne altri mentre si attende, manca l'hold-and-wait: niente deadlock. La FIFO evita i sorpassi dentro la categoria e la quota quelli tra categorie. Tenere una corsia in attesa della preferita può creare un ciclo; la precedenza senza limite lascia la starvation; con `if` si entra anche senza posto."
+      "spiegazione": "Prendendo un solo posto, senza tenerne altri mentre si attende, manca l'hold-and-wait: niente deadlock da risorse. La FIFO evita i sorpassi dentro la categoria e la quota quelli tra categorie. Tenere una corsia in attesa della preferita può creare un ciclo; la precedenza senza limite lascia la starvation; con `if` si entra anche senza posto."
     },
     {
       "id": "c10-q053",
@@ -1081,7 +1081,7 @@
       "options": [
         "È l'attesa di un evento che non accadrà mai; no, perché gli A rientrano e liberano gli sportelli",
         "È il possesso di una risorsa mentre se ne attende un'altra; sì, perché gli sportelli restano tenuti",
-        "È un'attesa lunga mentre una risorsa utile è libera; sì, perché il veicolo B resta inutilizzato",
+        "È l'attesa di un evento che non accadrà mai; sì, perché gli sportelli restano tenuti per sempre",
         "È il rinvio di chi viene sempre scavalcato; sì, perché lo standard per il B resta fuori"
       ],
       "correct": [
