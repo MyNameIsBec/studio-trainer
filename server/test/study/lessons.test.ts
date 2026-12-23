@@ -155,7 +155,11 @@ describe('percorso sui contenuti reali', () => {
     expect(ready('lab.5')).toEqual(['f04-exit-status']);
     expect(ready('lab.8')).toHaveLength(8);
     const step = lessons.lesson(3, 'lab.8');
-    expect(step).toMatchObject({ pretest: null, check: [], optional: false });
+    expect(step).toMatchObject({ optional: false });
+    // La tappa unisce le sezioni brevi (lab.7 e lab.8): le domande sono di quelle.
+    expect(step.pretest).not.toBeNull();
+    expect(step.check.length).toBeGreaterThanOrEqual(2);
+    for (const q of [step.pretest!, ...step.check]) expect(step.sezioni).toContain(q.sezione);
     expect(step.link).toContain('Laboratorio');
   });
 });
