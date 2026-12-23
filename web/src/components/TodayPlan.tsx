@@ -38,20 +38,30 @@ function linkOf(item: PlanItem): { href: string; label: string } {
 }
 
 type Lesson = Extract<PlanItem, { type: 'lesson' }>;
-interface Row { item: PlanItem; lessons: Lesson[] }
+/** Una voce, con le lezioni che la preparano; oppure solo le lezioni per un esercizio che oggi non c'entra. */
+interface Row { item: PlanItem | null; lessons: Lesson[] }
 
-/** Le lezioni che preparano un esercizio dell'elenco stanno sotto di lui: il primo giorno non sono diciassette cose. */
+/** Le lezioni che preparano un esercizio stanno in una riga sola: il primo giorno non sono diciassette cose. */
 function rowsOf(items: PlanItem[]): Row[] {
-  const codes = new Set(items.flatMap((i) => (i.type === 'code' ? [`${i.kind}/${i.exerciseId}`] : [])));
-  const under = (i: PlanItem): string | null => {
-    if (i.type !== 'lesson' || !i.prepares) return null;
-    const key = `${i.prepares.kind}/${i.prepares.exerciseId}`;
-    return codes.has(key) ? key : null;
-  };
-  return items.filter((i) => under(i) === null).map((item) => ({
-    item,
-    lessons: item.type === 'code' ? items.filter((i): i is Lesson => under(i) === `${item.kind}/${item.exerciseId}`) : [],
-  }));
+  const rows: Row[] = [];
+  const byExercise = new Map<string, Row>();
+  for (const item of items) {
+    const key = item.type === 'code' ? `${item.kind}/${item.exerciseId}`
+      : item.type === 'lesson' && item.prepares ? `${item.prepares.kind}/${item.prepares.exerciseId}` : null;
+    if (key === null) {
+      rows.push({ item, lessons: [] });
+      continue;
+    }
+    let row = byExercise.get(key);
+    if (!row) {
+      row = { item: null, lessons: [] };
+      byExercise.set(key, row);
+      rows.push(row);
+    }
+    if (item.type === 'lesson') row.lessons.push(item);
+    else row.item = item;
+  }
+  return rows;
 }
 
 function Entry({ item }: { item: PlanItem }) {
@@ -64,12 +74,12 @@ function Entry({ item }: { item: PlanItem }) {
   );
 }
 
-function Before({ lessons }: { lessons: Lesson[] }) {
+function Before({ lessons, first }: { lessons: Lesson[]; first: boolean }) {
   const done = lessons.filter((l) => l.done).length;
   const minutes = lessons.reduce((n, l) => n + l.minutes, 0);
   return (
     <details class="plan-lessons">
-      <summary>{`Prima ${lessons.length === 1 ? '1 lezione breve' : `${lessons.length} lezioni brevi`}: ${minutes} min${done ? ` (${done} ${done === 1 ? 'fatta' : 'fatte'})` : ''}`}</summary>
+      <summary>{`${first ? 'Prima ' : ''}${lessons.length === 1 ? '1 lezione breve' : `${lessons.length} lezioni brevi`}: ${minutes} min${done ? ` (${done} ${done === 1 ? 'fatta' : 'fatte'})` : ''}`}</summary>
       <ol>
         {lessons.map((l) => <li key={`${l.chapter}/${l.sezione}`} class={l.done ? 'done' : ''}><Entry item={l} /></li>)}
       </ol>
@@ -80,13 +90,16 @@ function Before({ lessons }: { lessons: Lesson[] }) {
 function Items({ items }: { items: PlanItem[] }) {
   return (
     <ol class="plan-items">
-      {rowsOf(items).map(({ item, lessons }, n) => (
-        <li key={`${n} ${linkOf(item).href}`} class={item.done ? 'done' : ''}>
-          <Entry item={item} />
-          {!item.done && <small class="why">{item.reason}</small>}
-          {lessons.length > 0 && <Before lessons={lessons} />}
-        </li>
-      ))}
+      {rowsOf(items).map(({ item, lessons }, n) => {
+        const done = item ? item.done : lessons.every((l) => l.done);
+        return (
+          <li key={`${n} ${linkOf(item ?? lessons[0]!).href}`} class={done ? 'done' : ''}>
+            {item ? <Entry item={item} /> : <span>Per prepararti a «{lessons[0]!.prepares!.title}»</span>}
+            {item && !done && <small class="why">{item.reason}</small>}
+            {lessons.length > 0 && <Before lessons={lessons} first={item !== null} />}
+          </li>
+        );
+      })}
     </ol>
   );
 }

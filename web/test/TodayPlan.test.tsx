@@ -161,3 +161,15 @@ test('passata la mezzanotte il piano si ricarica', async () => {
   expect(calls.filter((c) => c.url === '/api/plan').length).toBeGreaterThan(1);
   vi.useRealTimers();
 });
+
+test('lezioni per un esercizio che oggi non entra: una riga sola anche loro', async () => {
+  const prepares = { kind: 'program' as const, exerciseId: 'f07', title: 'Due figli' };
+  const lesson = (sezione: string): PlanItem => ({ type: 'lesson', chapter: 3, sezione, title: `S${sezione}`, minutes: 2, reason: 'serve per «Due figli»', prepares });
+  serve(plan({ items: [lesson('lab.3'), lesson('lab.4'), ITEMS[5]!] }));
+  const { container } = render(<TodayPlan />);
+  await screen.findByText('Mancano 29 giorni all’esame');
+  expect(container.querySelectorAll('.plan-items > li')).toHaveLength(2);
+  expect(container.querySelector('.plan-items > li')!.textContent).toContain('Per prepararti a «Due figli»');
+  expect(container.querySelector('summary')!.textContent).toBe('2 lezioni brevi: 4 min');
+  expect(screen.getByRole('link', { name: /Comincia/ }).getAttribute('href')).toBe('/studia/3/lab.3');
+});
