@@ -42,3 +42,18 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .compare h4 { margin: 0.25rem 0; }
 .exercise-list ul { padding-left: 1.2rem; }
 .error { color: #b3261e; }
+.stats { color: var(--muted); margin-left: 0.75rem; }
+.question-card { margin: 1rem 0; }
+.question-card fieldset { border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem 0.75rem 0.75rem; margin: 0 0 0.75rem; min-width: 0; }
+.question-card legend { font-weight: 600; padding: 0 0.25rem; }
+.rich-text { white-space: pre-wrap; }
+.hint, .progress { color: var(--muted); margin: 0.25rem 0; }
+.option { display: block; padding: 0.3rem 0.5rem; border-left: 4px solid transparent; cursor: pointer; }
+.option input { margin-right: 0.5rem; }
+.option.ok, .feedback.ok { border-color: #1a7f37; }
+.option.ko, .feedback.ko { border-color: #b3261e; }
+.mark { margin-left: 0.75rem; font-size: 0.9rem; }
+.option.ok .mark { color: #1a7f37; }
+.option.ko .mark { color: #b3261e; }
+.feedback { border-left: 4px solid var(--border); padding: 0.25rem 0.75rem; margin: 0.75rem 0; }
+.flag input { font: inherit; margin: 0 0.5rem; width: 24rem; max-width: 100%; }

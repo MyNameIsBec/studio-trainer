@@ -4,6 +4,7 @@ import { api } from '../api.ts';
 import { CodeEditor } from '../components/CodeEditor.tsx';
 import { GradeReportView } from '../components/GradeReportView.tsx';
 import { Markdown } from '../components/Markdown.tsx';
+import { MonitorFollowUp } from '../components/MonitorFollowUp.tsx';
 
 export function CodeExercisePage({ kind, id }: { kind: CodeKind; id: string }) {
   const draftKey = `draft:${kind}:${id}`;
@@ -67,6 +68,8 @@ export function CodeExercisePage({ kind, id }: { kind: CodeKind; id: string }) {
       </div>
       {actionError && <p class="error" role="alert">{actionError}</p>}
       {report && <GradeReportView report={report} />}
+      {/* Il confronto con `view.id` evita di usare, cambiando esercizio, l'esito di quello precedente. */}
+      {kind === 'monitor' && view.id === id && report?.exerciseId === id && <MonitorFollowUp key={id} monitorId={id} />}
       {solution && (
         <section class="solution">
           <h2>Soluzione modello</h2>

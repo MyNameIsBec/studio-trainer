@@ -1,0 +1,25 @@
+{
+  "chapter": 7,
+  "title": "Gestione della Memoria Virtuale",
+  "note": "Sistemi Operativi/Teoria/07 - Gestione della Memoria Virtuale.md",
+  "questions": [
+    {
+      "id": "c07-q001",
+      "type": "mcq",
+      "sezione": "7.5.3",
+      "origine": "autoverifica",
+      "stem": "Domanda c07-q001?",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Spiegazione di prova abbastanza lunga.",
+      "topic": "deadlock"
+    }
+  ]
+}

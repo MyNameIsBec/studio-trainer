@@ -1,3 +1,5 @@
+import type { ExamTopicId } from './exam.ts';
+
 export type ExerciseKind = 'script' | 'program' | 'monitor' | 'theory' | 'numeric';
 export type CodeKind = 'script' | 'program' | 'monitor';
 export type Outcome = 'pass' | 'fail' | 'error';
@@ -73,4 +75,36 @@ export interface SolutionView {
   code: string;
   notes: string[];
   errata: string[];
+}
+
+/** Domanda di teoria come la vede il client: senza risposte né spiegazione. */
+export interface TheoryQuestionView {
+  id: string;
+  chapter: number;
+  type: 'mcq' | 'tf';
+  sezione: string;
+  stem: string;
+  options: string[];
+  /** Più di un'opzione corretta: checkbox invece di radio. */
+  multiple: boolean;
+  extra: boolean;
+  topic?: ExamTopicId;
+  /** Domanda di coda di un monitor. */
+  monitor?: string;
+}
+
+export interface TheoryAnswerResult {
+  questionId: string;
+  correct: boolean;
+  correctIndices: number[];
+  spiegazione: string;
+  sezione: string;
+  link: string;
+  box: number;
+}
+
+/** `correctPct`: percentuale di risposte corrette date, `null` se non ce ne sono. */
+export interface TheoryChaptersView {
+  chapters: { chapter: number; title: string; count: number; correctPct: number | null }[];
+  extraSets: { key: string; chapter: number; title: string; count: number; correctPct: number | null }[];
 }

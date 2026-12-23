@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3';
 import type { Attempt, ExerciseKind } from '@so/shared';
+import type { LeitnerState } from '../theory/leitner.ts';
 
 export interface AttemptFilter {
   kind?: ExerciseKind;
@@ -10,6 +11,11 @@ export interface AttemptFilter {
 export interface ProgressStore {
   addAttempt(a: Attempt): void;
   listAttempts(filter?: AttemptFilter): Attempt[]; // ordinati per `at` crescente
+  getBox(questionId: string): LeitnerState | null;
+  setBox(questionId: string, s: LeitnerState): void;
+  allBoxes(): Map<string, LeitnerState>;
+  addFlag(questionId: string, reason: string): void;
+  listFlags(): { questionId: string; reason: string; at: string }[];
   close(): void;
 }
 
@@ -25,6 +31,17 @@ CREATE TABLE IF NOT EXISTS attempts (
   simulation_id TEXT
 );
 CREATE INDEX IF NOT EXISTS attempts_at ON attempts(at);
+CREATE TABLE IF NOT EXISTS leitner (
+  question_id TEXT PRIMARY KEY,
+  box INTEGER NOT NULL CHECK(box BETWEEN 1 AND 5),
+  last_review TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS flags (
+  id INTEGER PRIMARY KEY,
+  question_id TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  at TEXT NOT NULL
+);
 `;
 
 interface AttemptRow {
@@ -43,7 +60,27 @@ export function openStore(file: string): ProgressStore {
   const insert = db.prepare(
     'INSERT INTO attempts (kind, exercise_id, chapter, outcome, duration_ms, at, simulation_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
   );
+  const selectBox = db.prepare('SELECT box, last_review AS lastReview FROM leitner WHERE question_id = ?');
+  const upsertBox = db.prepare(
+    'INSERT INTO leitner (question_id, box, last_review) VALUES (?, ?, ?) ON CONFLICT(question_id) DO UPDATE SET box = excluded.box, last_review = excluded.last_review',
+  );
   return {
+    getBox(questionId) {
+      return (selectBox.get(questionId) as LeitnerState | undefined) ?? null;
+    },
+    setBox(questionId, s) {
+      upsertBox.run(questionId, s.box, s.lastReview);
+    },
+    allBoxes() {
+      const rows = db.prepare('SELECT question_id AS id, box, last_review AS lastReview FROM leitner').all() as (LeitnerState & { id: string })[];
+      return new Map(rows.map(({ id, box, lastReview }) => [id, { box, lastReview }]));
+    },
+    addFlag(questionId, reason) {
+      db.prepare('INSERT INTO flags (question_id, reason, at) VALUES (?, ?, ?)').run(questionId, reason, new Date().toISOString());
+    },
+    listFlags() {
+      return db.prepare('SELECT question_id AS questionId, reason, at FROM flags ORDER BY id').all() as { questionId: string; reason: string; at: string }[];
+    },
     addAttempt(a) {
       insert.run(a.kind, a.exerciseId, a.chapter, a.outcome, a.durationMs, a.at, a.simulationId);
     },
