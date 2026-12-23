@@ -12,3 +12,5 @@ export * from './numeric/translation.ts';
 export * from './lesson.ts';
 export * from './promemoria.ts';
 export * from './percent.ts';
+export * from './past-exams.ts';
+export * from './option-order.ts';

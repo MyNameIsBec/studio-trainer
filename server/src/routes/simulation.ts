@@ -1,13 +1,14 @@
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import {
-  EXAM_MODES, EXAM_TOPICS, MAX_DURATION_MIN, MIN_DURATION_MIN, examScheduling, obsidianLink, scheduling as schedulingModule,
-  type CodeExerciseView, type CodeKind, type ExamMode, type GradeReport, type SimulationOverview, type SimulationReport,
+  EXAM_MODES, EXAM_TOPICS, MAX_DURATION_MIN, MIN_DURATION_MIN, PAST_EXAMS, examScheduling, examTitle, obsidianLink, pastExam,
+  scheduling as schedulingModule,
+  type CodeExerciseView, type CodeKind, type ExamMode, type GradeReport, type SimulationHistoryEntry, type SimulationOverview, type SimulationReport,
   type SimulationSpec, type SimulationSubmission, type SchedAnswer, type SimulationView, type SubmittedSimulation, type TheoryAnswerResult,
 } from '@so/shared';
 import { attemptOutcome, MAX_SOURCE_BYTES } from '../exercises/routes.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
-import { composeSimulation, missingContent, type SimulationPool } from '../simulation/compose.ts';
+import { composePastExam, composeSimulation, missingContent, missingForPastExam, type SimulationPool } from '../simulation/compose.ts';
 import { buildReport } from '../simulation/report.ts';
 import type { ProgressStore } from '../store/db.ts';
 import { isCorrect, toQuestionView, type TheoryBank } from '../theory/bank.ts';
@@ -29,6 +30,12 @@ const StartBody = z
   })
   .refine((b) => b.withC === undefined || b.mode === 'finale')
   .refine((b) => b.withScheduling === undefined || b.mode !== 'itinere');
+/** Prova vera: parti e durata sono quelle dell'esame, non si può scegliere altro. */
+const PastBody = z.strictObject({
+  pastExam: z.string().refine((key) => pastExam(key) !== undefined),
+  seed: z.number().int().min(0).max(2 ** 32 - 1).optional(),
+});
+const randomSeed = () => Math.floor(Math.random() * 2 ** 31);
 const SubmitBody = z.object({
   code: z.object({ script: z.string().optional(), programs: z.record(z.string(), z.string()), monitor: z.string().optional() }),
   theory: z.record(z.string(), z.array(z.number())),
@@ -142,24 +149,63 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
     });
   };
 
+  /** Superati e totale di una prova consegnata, come nel suo report. */
+  const historyEntry = ({ spec, submittedAt }: { spec: SimulationSpec; submittedAt: string }): SimulationHistoryEntry => {
+    const byKind = store.getSimulation(spec.id)!.report!.byKind;
+    const sum = (of: 'passed' | 'total') => byKind.reduce((n, k) => n + k[of], 0);
+    return { id: spec.id, label: examTitle(spec), submittedAt, passed: sum('passed'), total: sum('total') };
+  };
+
+  /** Esercizi e domande della prova superati almeno una volta dopo la consegna. */
+  const redone = (report: SimulationReport, since: string): string[] => {
+    const asked = new Set([
+      ...[report.code.script, ...report.code.programs, report.code.monitor].flatMap((r) => (r ? [`${r.kind}/${r.exerciseId}`] : [])),
+      ...report.theory.map((t) => `theory/${t.questionId}`),
+    ]);
+    const passed = store.listAttempts({ since }).filter((a) => a.outcome === 'pass' && a.simulationId !== report.id);
+    return [...new Set(passed.map((a) => `${a.kind}/${a.exerciseId}`))].filter((key) => asked.has(key));
+  };
+
   app.get('/api/simulations', async (): Promise<SimulationOverview> => {
     const p = pool();
     const all = store.listSimulations();
-    const last = all.filter((s) => s.submittedAt !== null).sort((a, b) => a.submittedAt!.localeCompare(b.submittedAt!)).at(-1);
+    const submitted = all.filter((s): s is typeof s & { submittedAt: string } => s.submittedAt !== null)
+      .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+    const last = submitted[0];
     return {
       modes: MODES.map((mode) => ({ mode, missing: missingContent(p, mode) })),
       open: all.filter((s) => s.submittedAt === null)
-        .map(({ spec: { id, mode, startedAt, deadline } }) => ({ id, mode, startedAt, deadline, grading: grading.has(id) })),
-      last: last ? { id: last.spec.id, mode: last.spec.mode, submittedAt: last.submittedAt! } : null,
+        .map(({ spec: { id, mode, pastExam: key, startedAt, deadline } }) =>
+          ({ id, mode, ...(key && { pastExam: key }), startedAt, deadline, grading: grading.has(id) })),
+      last: last
+        ? { id: last.spec.id, mode: last.spec.mode, ...(last.spec.pastExam && { pastExam: last.spec.pastExam }), submittedAt: last.submittedAt }
+        : null,
+      pastExams: PAST_EXAMS.map((e) => ({ key: e.key, missing: missingForPastExam(p, e) })),
+      history: submitted.map(historyEntry),
     };
   });
 
+  const startPastExam = (req: { body: unknown }, reply: FastifyReply) => {
+    const body = PastBody.safeParse(req.body);
+    if (!body.success) {
+      return reply.code(400).send({ error: `richiesta non valida: pastExam tra ${PAST_EXAMS.map((e) => e.key).join(', ')}, senza altre scelte` });
+    }
+    const exam = pastExam(body.data.pastExam)!;
+    const p = pool();
+    const missing = missingForPastExam(p, exam);
+    if (missing.length > 0) return reply.code(422).send({ error: `${exam.label} non disponibile: ${missing.join('; ')}` });
+    const spec = composePastExam(body.data.seed ?? randomSeed(), new Date().toISOString(), exam, p);
+    store.saveSimulation(spec);
+    return toView(spec, false);
+  };
+
   app.post('/api/simulations', async (req, reply) => {
+    if (typeof req.body === 'object' && req.body !== null && 'pastExam' in req.body) return startPastExam(req, reply);
     const body = StartBody.safeParse(req.body);
     if (!body.success) {
       return reply.code(400).send({ error: `richiesta non valida: mode tra ${MODES.join(', ')}; durationMin ${MIN_DURATION_MIN}–${MAX_DURATION_MIN}; withC solo per la prova finale; withScheduling non per la prova in itinere` });
     }
-    const { mode, seed = Math.floor(Math.random() * 2 ** 31), ...opts } = body.data;
+    const { mode, seed = randomSeed(), ...opts } = body.data;
     const p = pool();
     const missing = missingContent(p, mode, opts);
     if (missing.length > 0) return reply.code(422).send({ error: `${EXAM_MODES[mode].label} non disponibile: ${missing.join('; ')}` });
@@ -172,7 +218,9 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
     const { id } = req.params as { id: string };
     const sim = store.getSimulation(id);
     if (!sim) return reply.code(404).send(NOT_FOUND);
-    if (sim.report) return { report: sim.report, view: toView(sim.spec, true), submission: sim.submission };
+    if (sim.report) {
+      return { report: sim.report, view: toView(sim.spec, true), submission: sim.submission, redone: redone(sim.report, sim.submittedAt!) };
+    }
     return { ...toView(sim.spec, false), ...(grading.has(id) && { grading: true as const }) };
   });
 

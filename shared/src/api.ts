@@ -159,6 +159,10 @@ export interface SimulationSpec {
   theoryBlocks: TheoryBlock[];
   /** Solo se richiesto all'avvio; l'istanza si ricava con `examScheduling`. */
   scheduling?: { seed: number; algo: SchedAlgo };
+  /** Chiave in `PAST_EXAMS`, per le prove d'esame vere. */
+  pastExam?: string;
+  /** Opzioni mescolate (ordine dato da id della prova e della domanda). Manca nelle prove salvate prima. */
+  shuffled?: true;
 }
 
 /** Prima della consegna `originalTrace` e `source` degli esercizi sono vuoti: possono suggerire la soluzione. */
@@ -196,12 +200,24 @@ export interface SimulationReport {
 }
 
 /** Prova consegnata: il report con la prova completa e ciò che è stato consegnato. */
-export interface SubmittedSimulation { report: SimulationReport; view: SimulationView; submission: SimulationSubmission | null }
+export interface SubmittedSimulation {
+  report: SimulationReport;
+  view: SimulationView;
+  submission: SimulationSubmission | null;
+  /** Ciò che dopo la consegna è stato superato almeno una volta, come `kind/id`. */
+  redone?: string[];
+}
 
-/** Pagina iniziale: contenuti mancanti per modalità, prove non consegnate, ultima consegnata. */
+/** Una prova consegnata, nello storico. */
+export interface SimulationHistoryEntry { id: string; label: string; submittedAt: string; passed: number; total: number }
+
+/** Pagina iniziale: contenuti mancanti per modalità e prova vera, prove non consegnate, consegnate. */
 export interface SimulationOverview {
   modes: { mode: ExamMode; missing: string[] }[];
   /** `grading`: già consegnata, correzione in corso. */
-  open: { id: string; mode: ExamMode; startedAt: string; deadline: string; grading: boolean }[];
-  last: { id: string; mode: ExamMode; submittedAt: string } | null;
+  open: { id: string; mode: ExamMode; pastExam?: string; startedAt: string; deadline: string; grading: boolean }[];
+  last: { id: string; mode: ExamMode; pastExam?: string; submittedAt: string } | null;
+  pastExams: { key: string; missing: string[] }[];
+  /** Dalla più recente. */
+  history: SimulationHistoryEntry[];
 }
