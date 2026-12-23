@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { lessonPath, type PretestResult, type TheoryAnswerResult, type TheoryQuestionView } from '@so/shared';
+import { lessonPath, optionOrder, type PretestResult, type TheoryAnswerResult, type TheoryQuestionView } from '@so/shared';
 import { api } from '../api.ts';
+import { nextPresentation } from '../presentation.ts';
 
 export interface QuestionCardProps {
   question: TheoryQuestionView;
   /** `exam`: solo selezione, senza conferma né esito. */
   mode: 'practice' | 'exam';
+  /**
+   * Con l'id decide l'ordine delle opzioni: stessa presentazione, stesso ordine; `null`, l'ordine del file.
+   * Senza, se ne prende una nuova a ogni comparsa. Indici scelti, inviati e ricevuti sono sempre gli originali.
+   */
+  presentation?: number | string | null;
   /** Indici originali delle opzioni scelte (selezione controllata, facoltativa). */
   selected?: number[];
   onChange?(s: number[]): void;
@@ -44,7 +50,7 @@ export function RichText({ text }: { text: string }) {
   );
 }
 
-const sectionLabel = (sezione: string): string => {
+export const sectionLabel = (sezione: string): string => {
   if (sezione === 'extra') return 'Extra (non nel PDF)';
   if (sezione === 'approfondimenti') return 'Approfondimenti (non nel PDF)';
   return sezione.startsWith('lab.') ? `Laboratorio ${sezione.slice(4)}` : `Sezione ${sezione}`;
@@ -55,7 +61,9 @@ export function QuestionCard(props: QuestionCardProps) {
   return <Card key={props.question.id} {...props} />;
 }
 
-function Card({ question, mode, selected, onChange, onAnswered, grade, answered, onReread, result: known }: QuestionCardProps) {
+function Card({ question, mode, selected, onChange, onAnswered, grade, answered, onReread, result: known, presentation }: QuestionCardProps) {
+  const [drawn] = useState(() => (presentation === undefined ? nextPresentation() : null));
+  const order = optionOrder(question, presentation === undefined ? drawn : presentation);
   const [own, setOwn] = useState<number[]>(answered?.selected ?? []);
   const [result, setResult] = useState<TheoryAnswerResult | PretestResult | null>(known ?? answered?.result ?? null);
   const [busy, setBusy] = useState(false);
@@ -119,7 +127,8 @@ function Card({ question, mode, selected, onChange, onAnswered, grade, answered,
         <div class="stem" id={stemId}><RichText text={question.stem} /></div>
         <fieldset disabled={busy || result !== null} aria-labelledby={stemId} aria-describedby={question.multiple ? hintId : undefined}>
           {question.multiple && <p class="hint" id={hintId}>Più risposte corrette: selezionale tutte.</p>}
-          {question.options.map((option, i) => {
+          {order.map((i) => {
+            const option = question.options[i]!;
             const m = mark(i);
             return (
               <label key={i} class={`option ${m?.cls ?? ''}`}>

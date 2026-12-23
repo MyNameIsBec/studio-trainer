@@ -7,6 +7,7 @@ import { LessonPage } from './pages/LessonPage.tsx';
 import { StudyIndexPage } from './pages/StudyIndexPage.tsx';
 import { isModule } from './pages/numeric/instance.ts';
 import { NumericIndex, NumericPage } from './pages/numeric/NumericPage.tsx';
+import { ReviewPage } from './pages/ReviewPage.tsx';
 import { SimulationPage } from './pages/SimulationPage.tsx';
 import { TheoryPage } from './pages/TheoryPage.tsx';
 
@@ -83,6 +84,7 @@ export function App() {
           <Route path="/teoria/extra/:set" component={(p: { set: string; query: Record<string, string> }) => <TheoryPage set={p.set} ripasso={p.query.ripasso === '1'} />} />
           <Route path="/simulazione" component={() => <SimulationPage />} />
           <Route path="/simulazione/:id" component={(p: { id: string }) => <SimulationPage id={p.id} />} />
+          <Route path="/ripasso/:id" component={(p: { id: string }) => <ReviewPage key={p.id} id={p.id} />} />
           {SECTIONS.filter((s) => s.path !== '/studia' && s.path !== '/teoria' && s.path !== '/numerici' && s.path !== '/simulazione' && s.path !== '/dashboard' && !CODE_ROUTES.some((r) => r.path === s.path)).map((s) => (
             <Route key={s.path} path={s.path} component={() => <Placeholder label={s.label} />} />
           ))}

@@ -1,6 +1,6 @@
 import type {
   Attempt, ChapterPath, CodeExerciseView, CodeKind, ExamMode, ExerciseSummary, GradeReport, LessonStatus, LessonView, PretestResult,
-  ProgressSummary, SimulationOverview, SimulationReport, SimulationSubmission, SimulationView, SolutionView, SubmittedSimulation,
+  ProgressSummary, SimulationOverview, SimulationReport, SimulationReview, SimulationSubmission, SimulationView, SolutionView, SubmittedSimulation,
   Hint, Promemoria, PromemoriaKey,
   TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView,
 } from '@so/shared';
@@ -59,8 +59,10 @@ export const api = {
     getJson<TheoryQuestionView[]>(`/api/theory/quiz?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`),
   answerTheory: (questionId: string, selected: number[]) => postJson<TheoryAnswerResult>('/api/theory/answer', { questionId, selected }),
   simulations: () => getJson<SimulationOverview>('/api/simulations'),
-  startSimulation: (body: { mode: ExamMode; durationMin: number; withC?: boolean; withScheduling?: boolean }) => postJson<SimulationView>('/api/simulations', body),
+  startSimulation: (body: { mode: ExamMode; durationMin: number; withC?: boolean; withScheduling?: boolean } | { pastExam: string }) =>
+    postJson<SimulationView>('/api/simulations', body),
   getSimulation: (id: string) => getJson<SimulationView | SubmittedSimulation>(sim(id)),
+  review: (id: string) => getJson<SimulationReview>(`${sim(id)}/review`),
   submitSimulation: (id: string, work: SimulationSubmission) => postJson<SimulationReport>(`${sim(id)}/submit`, work),
   abandonSimulation: async (id: string): Promise<void> => {
     const r = await send(sim(id), { method: 'DELETE' });

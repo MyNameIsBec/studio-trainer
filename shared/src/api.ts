@@ -159,6 +159,10 @@ export interface SimulationSpec {
   theoryBlocks: TheoryBlock[];
   /** Solo se richiesto all'avvio; l'istanza si ricava con `examScheduling`. */
   scheduling?: { seed: number; algo: SchedAlgo };
+  /** Chiave in `PAST_EXAMS`, per le prove d'esame vere. */
+  pastExam?: string;
+  /** Opzioni mescolate (ordine dato da id della prova e della domanda). Manca nelle prove salvate prima. */
+  shuffled?: true;
 }
 
 /** Prima della consegna `originalTrace` e `source` degli esercizi sono vuoti: possono suggerire la soluzione. */
@@ -198,10 +202,43 @@ export interface SimulationReport {
 /** Prova consegnata: il report con la prova completa e ciò che è stato consegnato. */
 export interface SubmittedSimulation { report: SimulationReport; view: SimulationView; submission: SimulationSubmission | null }
 
-/** Pagina iniziale: contenuti mancanti per modalità, prove non consegnate, ultima consegnata. */
+/**
+ * Ripasso di una prova consegnata: solo ciò che non è andato. Le domande arrivano senza risposte né spiegazioni,
+ * che si hanno rispondendo.
+ */
+export interface SimulationReview {
+  id: string;
+  mode: ExamMode;
+  pastExam?: string;
+  /** Sbagliate o lasciate in bianco. */
+  questions: TheoryQuestionView[];
+  /** Non superati, o non corretti per un problema del computer (`ungraded`). */
+  exercises: { view: CodeExerciseView; ungraded: boolean }[];
+  /** Solo se lo scheduling della prova non è stato superato. */
+  scheduling: { algo: SchedAlgo } | null;
+  /** Ciò il cui ultimo tentativo dopo la consegna è superato, come `kind/id`. */
+  redone: string[];
+}
+
+/** Una prova consegnata, nello storico. */
+export interface SimulationHistoryEntry {
+  id: string;
+  label: string;
+  submittedAt: string;
+  passed: number;
+  total: number;
+  /** Esercizi non corretti per un problema del computer: non stanno nel totale. */
+  ungraded: number;
+}
+
+/** Pagina iniziale: contenuti mancanti per modalità e prova vera, prove non consegnate, consegnate. */
 export interface SimulationOverview {
   modes: { mode: ExamMode; missing: string[] }[];
   /** `grading`: già consegnata, correzione in corso. */
-  open: { id: string; mode: ExamMode; startedAt: string; deadline: string; grading: boolean }[];
-  last: { id: string; mode: ExamMode; submittedAt: string } | null;
+  open: { id: string; mode: ExamMode; pastExam?: string; startedAt: string; deadline: string; grading: boolean }[];
+  last: { id: string; mode: ExamMode; pastExam?: string; submittedAt: string } | null;
+  /** `followUp`: il monitor di quella prova ha le domande su deadlock e posticipazione indefinita. */
+  pastExams: { key: string; missing: string[]; followUp: boolean }[];
+  /** Dalla più recente. */
+  history: SimulationHistoryEntry[];
 }

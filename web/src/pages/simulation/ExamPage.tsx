@@ -1,13 +1,13 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { EXAM_MODES, examScheduling, scheduling, type SchedAlgo, type SimulationSubmission, type SimulationView, type SubmittedSimulation, type TheoryQuestionView } from '@so/shared';
+import { examScheduling, examTitle, scheduling, type SchedAlgo, type SimulationSubmission, type SimulationView, type SubmittedSimulation, type TheoryQuestionView } from '@so/shared';
 import { api } from '../../api.ts';
 import { CodeEditor } from '../../components/CodeEditor.tsx';
 import { Markdown } from '../../components/Markdown.tsx';
 import { QuestionCard } from '../../components/QuestionCard.tsx';
 import { ExerciseContext, toFill, type Values } from '../numeric/fields.tsx';
 import { SchedulingForm, schedulingAnswer, schedulingBlanks, schedulingTask } from '../numeric/SchedulingForm.tsx';
-import { FOLLOW_UP_TITLE, allQuestions, codeParts, reason } from './common.ts';
+import { FOLLOW_UP_TITLE, allQuestions, codeParts, presentationOf, reason } from './common.ts';
 import { EMPTY, canStore, draftKey, hasUnsaved, parseDraft, readDraft, removeDraft, writeDraft, type Draft } from './draft.ts';
 import { ReportPage } from './ReportPage.tsx';
 
@@ -129,7 +129,7 @@ export function ExamPage({ id }: { id: string }) {
     <article class="simulation">
       {sending && (
         <div class="panel" role="status">
-          <h1>{EXAM_MODES[view.spec.mode].label}: prova consegnata</h1>
+          <h1>{examTitle(view.spec)}: prova consegnata</h1>
           <p>Correzione in corso. Può durare un paio di minuti…</p>
           <p class="hint">Se chiudi la pagina il report si ritrova comunque in «Simulazione».</p>
         </div>
@@ -150,7 +150,7 @@ export function ExamPage({ id }: { id: string }) {
           view={view} draft={draft} current={() => current.current} onEdit={edit}
           bar={(
             <div class="exam-bar">
-              <strong>{EXAM_MODES[view.spec.mode].label}</strong>
+              <strong>{examTitle(view.spec)}</strong>
               {!expired && <Timer deadline={view.spec.deadline} onExpire={() => { setExpired(true); if (hasWork) void submit(view); }} />}
               <button type="button" class="primary" onClick={() => setConfirming(true)}>Consegna</button>
             </div>
@@ -237,7 +237,7 @@ function Exam({ view, draft, current, onEdit, bar, notices, children }: {
   useLayoutEffect(() => { window.scrollTo(0, scrolls.current[active] ?? 0); }, [active]);
   const card = (q: TheoryQuestionView) => (
     <QuestionCard
-      key={q.id} question={q} mode="exam" selected={draft.theory[q.id] ?? []}
+      key={q.id} question={q} mode="exam" selected={draft.theory[q.id] ?? []} presentation={presentationOf(view.spec)}
       onChange={(s) => onEdit({ ...current(), theory: { ...current().theory, [q.id]: s } })}
     />
   );

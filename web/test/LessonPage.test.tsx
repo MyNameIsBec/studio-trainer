@@ -144,7 +144,7 @@ test('tastiera: frecce e Invio avanzano, ma non dai campi e non per ripetizione'
   fireEvent.keyDown(screen.getByRole('button', { name: /Termine \d+ coperto/ }), { key: 'Enter' });
   expect(screen.queryByText('Domanda 1 di 2')).toBeNull();
   fireEvent.keyDown(document.body, { key: 'ArrowRight' });
-  const first = await screen.findByRole('radio', { name: 'uno' });
+  const first = (await screen.findAllByRole('radio'))[0]!; // la prima in vista
   await waitFor(() => expect(document.activeElement).toBe(first));
   fireEvent.keyDown(first, { key: 'ArrowRight' }); // qui la freccia sceglie l'opzione
   expect(screen.getByText('Domanda 1 di 2')).toBeTruthy();
@@ -359,4 +359,37 @@ test('rotte: la home propone Studia per prima, /studia e la lezione si aprono', 
   render(<App />);
   expect(await button('Passa alla verifica')).toBeTruthy();
   window.history.pushState(null, '', '/');
+});
+
+test('verifica: opzioni mescolate, stesso ordine dopo il ricaricamento; una verifica salvata prima resta com’era', async () => {
+  const texts = () => [...document.querySelectorAll('[data-passo="verifica"] .option .rich-text')].map((e) => e.textContent);
+  let first!: ReturnType<typeof render>;
+  const orders = new Set<string>();
+  for (let i = 0; i < 6; i++) {
+    sessionStorage.clear();
+    first = open('leggi');
+    fireEvent.click(await button('Passa alla verifica'));
+    await screen.findByText('Domanda 1 di 2');
+    orders.add(texts().join());
+    if (i < 5) first.unmount();
+  }
+  expect(orders.size).toBeGreaterThan(1);
+  await answer('due');
+  await screen.findByText('Perché q1.');
+  const order = texts().join();
+  first.unmount();
+  open('verifica');
+  await screen.findByText('Perché q1.');
+  expect(texts().join()).toBe(order);
+  expect((screen.getByRole('radio', { name: /due/ }) as HTMLInputElement).checked).toBe(true);
+  expect(posts('/answer').at(-1)).toEqual({ questionId: 'q1', selected: [1] });
+
+  cleanup();
+  const key = sessionStorage.key(0)!;
+  const saved = JSON.parse(sessionStorage.getItem(key)!);
+  delete saved.seed;
+  sessionStorage.setItem(key, JSON.stringify(saved));
+  open('verifica');
+  await screen.findByText('Perché q1.');
+  expect(texts()).toEqual(['uno', 'due', 'tre', 'quattro']);
 });

@@ -1,7 +1,7 @@
 /** Composizione di una simulazione d'esame: tutto deriva dal seed. */
 import {
   EXAM_MODES, EXAM_TOPICS, MAX_DURATION_MIN, MIN_DURATION_MIN, SCHED_ALGOS, THEORY_BLOCK_SIZE, mulberry32, pick, shuffle,
-  type ExamMode, type ExamTopicId, type ExerciseSummary, type ProgramSlot, type SimulationSpec,
+  type ExamMode, type ExamTopicId, type ExerciseSummary, type PastExam, type ProgramSlot, type SimulationSpec,
 } from '@so/shared';
 
 export interface SimulationPool {
@@ -28,11 +28,15 @@ const SLOTS: Record<ProgramSlot, { accepts(p: ExerciseSummary): boolean; missing
 const slotsOf = (mode: ExamMode, opts: ComposeOptions): ProgramSlot[] =>
   [...EXAM_MODES[mode].programs, ...(opts.withC ? ['fork-pipe' as const] : [])];
 
-/** Argomenti utilizzabili dalla modalità, con le loro domande (mai quelle di coda dei monitor). */
+/** Domande di un argomento (mai quelle di coda dei monitor). */
+const questionsOn = (pool: SimulationPool, topic: ExamTopicId): string[] =>
+  pool.theory.filter((q) => q.topic === topic && !q.monitor).map((q) => q.id);
+
+/** Argomenti utilizzabili dalla modalità, con le loro domande. */
 function usableTopics(pool: SimulationPool, mode: ExamMode): { topic: ExamTopicId; questions: string[] }[] {
   return EXAM_TOPICS
     .filter((t) => t.chapter <= EXAM_MODES[mode].maxTopicChapter)
-    .map((t) => ({ topic: t.id, questions: pool.theory.filter((q) => q.topic === t.id && !q.monitor).map((q) => q.id) }))
+    .map((t) => ({ topic: t.id, questions: questionsOn(pool, t.id) }))
     .filter((t) => t.questions.length >= THEORY_BLOCK_SIZE);
 }
 
@@ -74,12 +78,46 @@ export function composeSimulation(seed: number, now: string, mode: ExamMode, poo
   // Per ultimo: con o senza scheduling il resto della prova è lo stesso.
   const scheduling = opts.withScheduling ? { seed: Math.floor(rng() * 2 ** 31), algo: pick(rng, SCHED_ALGOS) } : null;
 
+  return { ...newSpec(seed, now, mode, durationMin, pool, { script, programs, monitor, theoryBlocks }), ...(scheduling && { scheduling }) };
+}
+
+function newSpec(
+  seed: number, now: string, mode: ExamMode, durationMin: number, pool: SimulationPool,
+  parts: Pick<SimulationSpec, 'script' | 'programs' | 'monitor' | 'theoryBlocks'>,
+): SimulationSpec {
   return {
     id: `sim-${mode}-${seed}-${now.replace(/[-:.]/g, '')}`,
     seed, mode, startedAt: now, deadline: new Date(Date.parse(now) + durationMin * 60_000).toISOString(), durationMin,
-    script, programs, monitor,
-    monitorFollowUp: monitor === null ? [] : pool.theory.filter((q) => q.monitor === monitor).map((q) => q.id),
-    theoryBlocks,
-    ...(scheduling && { scheduling }),
+    ...parts,
+    monitorFollowUp: parts.monitor === null ? [] : pool.theory.filter((q) => q.monitor === parts.monitor).map((q) => q.id),
+    shuffled: true,
+  };
+}
+
+/** Motivi per cui una prova vera non si può rifare per intero; vuoto = si può. */
+export function missingForPastExam(pool: SimulationPool, exam: PastExam): string[] {
+  const out: string[] = [];
+  if (exam.script !== null && !pool.scripts.some((s) => s.id === exam.script)) out.push('lo script bash non è nei contenuti');
+  const absent = exam.programs.filter((id) => !pool.programs.some((p) => p.id === id));
+  if (absent.length > 0) out.push(`un esercizio C non è nei contenuti (${absent.join(', ')})`);
+  if (exam.monitor !== null && !pool.monitors.some((m) => m.id === exam.monitor)) out.push('il monitor Java non è ancora disponibile');
+  for (const topic of exam.topics) {
+    if (questionsOn(pool, topic).length < THEORY_BLOCK_SIZE) {
+      out.push(`troppo poche domande di teoria su «${EXAM_TOPICS.find((t) => t.id === topic)!.label}»`);
+    }
+  }
+  return out;
+}
+
+/** Gli esercizi di quella prova, un blocco per argomento uscito (dal seed solo le domande), durata ufficiale. */
+export function composePastExam(seed: number, now: string, exam: PastExam, pool: SimulationPool): SimulationSpec {
+  const missing = missingForPastExam(pool, exam);
+  if (missing.length > 0) throw new Error(`${exam.label} non disponibile: ${missing.join('; ')}`);
+  const rng = mulberry32(seed);
+  const theoryBlocks = exam.topics.map((topic) => ({ topic, questions: shuffle(rng, questionsOn(pool, topic)).slice(0, THEORY_BLOCK_SIZE) }));
+  const { script, programs, monitor } = exam;
+  return {
+    ...newSpec(seed, now, exam.mode, EXAM_MODES[exam.mode].durationMin, pool, { script, programs: [...programs], monitor, theoryBlocks }),
+    pastExam: exam.key,
   };
 }

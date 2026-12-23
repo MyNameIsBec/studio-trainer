@@ -124,7 +124,7 @@ test('dopo la consegna: report, vista completa e lavoro consegnato', async () =>
   expect(saved.view.theory).toEqual(v.theory);
 });
 
-test('le risposte: insieme esatto; vuote, fuori intervallo o di altre domande non bloccano la consegna; scatole ferme', async () => {
+test('le risposte: insieme esatto; vuote, fuori intervallo o di altre domande non bloccano la consegna; le sbagliate in scatola 1', async () => {
   const v = await start({ mode: 'itinere', seed: 3 });
   const [a, b, c] = questionsOf(v);
   const right = bank.get(a!.id)!.correct;
@@ -134,8 +134,8 @@ test('le risposte: insieme esatto; vuote, fuori intervallo o di altre domande no
   expect(rep.theory.map((t: { correct: boolean }) => t.correct)).toEqual([true, false, false, false]);
   expect(rep.theory[0]).toMatchObject({ questionId: a!.id, correctIndices: right, box: 4, spiegazione: bank.get(a!.id)!.spiegazione });
   expect(rep.theory[1].box).toBe(1);
-  expect(store.getBox(a!.id)).toEqual(before);
-  expect(store.allBoxes().size).toBe(1);
+  expect(store.getBox(a!.id)).toEqual(before); // giusta: non si muove
+  expect([...store.allBoxes()].map(([id, s]) => [id, s.box]).sort()).toEqual([[a!.id, 4], [b!.id, 1], [c!.id, 1], [questionsOf(v)[3]!.id, 1]].sort());
 });
 
 test('400: richiesta non valida; 404 per una prova inesistente', async () => {
