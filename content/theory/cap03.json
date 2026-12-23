@@ -6,7 +6,7 @@
     {
       "id": "c03-q001",
       "type": "mcq",
-      "sezione": "3.1",
+      "sezione": "3.2.1",
       "origine": "autoverifica",
       "stem": "Un processo in esecuzione richiede una lettura da disco. In quale stato passa?",
       "options": [
@@ -18,12 +18,12 @@
       "correct": [
         1
       ],
-      "spiegazione": "La richiesta di I/O o l'attesa di un evento porta da running a blocked (§ 3.1). In ready va invece il processo a cui viene tolta la CPU pur potendo proseguire."
+      "spiegazione": "La richiesta di I/O o l'attesa di un evento porta da running a blocked (§ 3.2.1). In ready va invece il processo a cui viene tolta la CPU pur potendo proseguire."
     },
     {
       "id": "c03-q002",
       "type": "mcq",
-      "sezione": "3.1",
+      "sezione": "3.2.1",
       "origine": "autoverifica",
       "stem": "Il disco completa l'operazione attesa da un processo blocked. Quale transizione avviene?",
       "options": [
@@ -35,7 +35,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "Al completamento dell'evento il processo passa da blocked a ready (§ 3.1); per tornare running deve poi essere scelto dal dispatcher."
+      "spiegazione": "Al completamento dell'evento il processo passa da blocked a ready (§ 3.2.1); per tornare running deve poi essere scelto dal dispatcher."
     },
     {
       "id": "c03-q003",
@@ -327,7 +327,7 @@
     {
       "id": "c03-q020",
       "type": "mcq",
-      "sezione": "3.3",
+      "sezione": "3.3.2",
       "origine": "esame",
       "topic": "interrupt",
       "stem": "Quali delle seguenti sono interruzioni asincrone rispetto al processo in esecuzione? (più di una risposta)",
@@ -341,7 +341,7 @@
         0,
         3
       ],
-      "spiegazione": "Timer e tastiera sono dispositivi indipendenti dall'istruzione corrente, quindi generano interruzioni asincrone; system call e fault sono prodotti dall'istruzione in esecuzione e sono sincroni (§ 3.3)."
+      "spiegazione": "Timer e tastiera sono dispositivi indipendenti dall'istruzione corrente, quindi generano interruzioni asincrone; system call e fault sono prodotti dall'istruzione in esecuzione e sono sincroni (§ 3.3.2)."
     },
     {
       "id": "c03-q021",

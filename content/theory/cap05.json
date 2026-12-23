@@ -310,14 +310,14 @@
       "options": [
         "Coalescing dei buchi adiacenti",
         "Compattazione della memoria",
-        "Passaggio a partizioni fisse più piccole di ogni processo",
+        "Segmentazione dello spazio dei processi",
         "Paginazione dello spazio dei processi"
       ],
       "correct": [
         0,
         1
       ],
-      "spiegazione": "Il § 5.5.1 indica coalescing e compattazione. La paginazione è allocazione non contigua, e partizioni più piccole dei processi non potrebbero ospitarli in modo contiguo."
+      "spiegazione": "Il § 5.5.1 indica coalescing e compattazione. Paginazione e segmentazione risolvono il problema di trovare spazio spezzando il processo, cioè con allocazione non contigua, esclusa dalla domanda."
     },
     {
       "id": "c05-q019",

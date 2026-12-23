@@ -47,8 +47,8 @@
       "stem": "Due processi chiedono la CPU e la stessa zona di memoria. Quale terna di obiettivi guida il sistema operativo quando decide chi usa quale risorsa e quando?",
       "options": [
         "Efficienza, equità e sicurezza",
-        "Semplicità, contiguità e condivisione forzata",
-        "Portabilità, modularità e storicità",
+        "Semplicità, contiguità e condivisione",
+        "Portabilità, modularità e compatibilità",
         "Velocità di compilazione, linking e loading"
       ],
       "correct": [
@@ -248,17 +248,17 @@
       "type": "mcq",
       "sezione": "1.3",
       "origine": "sezione",
-      "stem": "Un progettista vuole che file system e driver girino in modalità utente, lasciando nel kernel solo pochi servizi di base. Quale architettura sta adottando?",
+      "stem": "Quali servizi lascia tipicamente nel kernel un sistema a microkernel?",
       "options": [
-        "Monolitica",
-        "A strati",
-        "A microkernel",
-        "A batch manuale"
+        "File system, driver dei dispositivi e gestione dei protocolli di rete",
+        "Shell, compilatore e librerie di funzioni usate dalle applicazioni",
+        "Comunicazione, scheduling e gestione della memoria di basso livello",
+        "Tutti i componenti del SO, che si richiamano direttamente tra loro"
       ],
       "correct": [
         2
       ],
-      "spiegazione": "Il microkernel fornisce pochi servizi (comunicazione, scheduling, memoria di basso livello) e fa girare file system e driver in modalità utente (§ 1.3). Nel monolitico stanno invece tutti nello spazio kernel."
+      "spiegazione": "Il microkernel fornisce pochi servizi (comunicazione, scheduling, memoria di basso livello), mentre file system e driver girano in modalità utente (§ 1.3). Avere tutto nel kernel con chiamate dirette è l'architettura monolitica."
     },
     {
       "id": "c01-q016",

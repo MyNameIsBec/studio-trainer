@@ -284,7 +284,7 @@
       "options": [
         "Perché contiene sempre tutte le pagine di ogni processo attivo",
         "Perché la memoria principale è più veloce della memoria associativa",
-        "Grazie alla località degli accessi, che dà un alto hit rate",
+        "Perché la località degli accessi garantisce un alto hit rate",
         "Perché le pagine non presenti nel TLB non vengono mai richieste"
       ],
       "correct": [

@@ -161,7 +161,7 @@
       "type": "mcq",
       "sezione": "7.5.2",
       "origine": "autoverifica",
-      "stem": "Con FIFO, 3 frame e la sequenza A, B, C, A, D, A: quale pagina viene rimpiazzata al riferimento D?",
+      "stem": "Con FIFO, 3 frame vuoti all'inizio e la sequenza A, B, C, A, D, A: quale pagina viene rimpiazzata al riferimento D?",
       "options": [
         "C",
         "Nessuna, perché D è già presente",
@@ -333,7 +333,7 @@
       "origine": "autoverifica",
       "stem": "Perché la sostituzione far non è implementata nei sistemi reali?",
       "options": [
-        "Per la sua complessità",
+        "Perché è troppo complessa",
         "Perché ha l'anomalia di Belady",
         "Perché richiede la conoscenza del futuro",
         "Perché sceglie le pagine a caso"
