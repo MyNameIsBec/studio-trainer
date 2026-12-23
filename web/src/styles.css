@@ -79,6 +79,7 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .convention { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 4px; padding: 0.2rem 0.75rem; font-size: 0.85rem; line-height: 1.35; }
 .convention h2 { font-size: 0.85rem; margin: 0.15rem 0; }
 .convention ul { margin: 0.15rem 0; padding-left: 1.1rem; columns: 24rem 2; column-gap: 2rem; }
+.convention li { break-inside: avoid; }
 /* position: gli elementi assoluti (.sr-only) restano dentro l'area che scorre */
 .scroll { position: relative; overflow-x: auto; padding-bottom: 0.25rem; }
 .numeric-table { border-collapse: collapse; margin: 0.5rem 0; }
