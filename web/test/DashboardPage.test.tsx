@@ -13,7 +13,7 @@ afterEach(() => {
 const KINDS = ['script', 'program', 'monitor', 'theory', 'numeric'] as const;
 const todayItem = (chapter: number, extra: Partial<ProgressSummary['today'][number]> = {}) => ({
   chapter, title: `Capitolo ${chapter}`, priority: 0.5, reason: 'Mai esercitato', link: `/studia/${chapter}`,
-  noteLink: `obsidian://open?vault=AppuntiObsidian&file=n${chapter}`, due: 0, ...extra,
+  noteLink: `obsidian://open?vault=AppuntiObsidian&file=n${chapter}`, due: 0, recentAttempts: 0, recentPassed: 0, ...extra,
 });
 const summary = (p: { rows?: Record<number, [number, number]>; today?: ProgressSummary['today']; mostFailed?: ProgressSummary['mostFailed'] } = {}): ProgressSummary => {
   const rows = p.rows ?? {};
@@ -82,6 +82,26 @@ test('niente da ripassare: lo dice, e senza fallimenti non c’è tabella', asyn
   expect(await screen.findByText(/Niente in sospeso/)).toBeTruthy();
   expect(screen.getByText(/Nessun esercizio fallito/)).toBeTruthy();
   expect(container.querySelector('table')).toBeNull();
+});
+
+test('in «Cosa ripassare oggi» ogni percentuale ha i suoi conteggi, su dashboard e home', async () => {
+  serve(summary({
+    today: [
+      todayItem(10, { reason: 'Superato il 0% degli ultimi tentativi', recentAttempts: 1, recentPassed: 0 }),
+      todayItem(9, { reason: 'Superato il 75% degli ultimi tentativi', recentAttempts: 20, recentPassed: 15 }),
+      todayItem(1),
+    ],
+  }));
+  for (const page of [<DashboardPage />, <App />]) {
+    const { container, unmount } = render(page);
+    await screen.findByRole('heading', { name: 'Cosa ripassare oggi' });
+    const rows = [...container.querySelectorAll('.dash-today li')].map((li) => li.textContent);
+    expect(rows[0]).toContain('0 su 1 superati, pochi tentativi');
+    expect(rows[1]).toContain('15 su 20 superati');
+    expect(rows[1]).not.toContain('pochi');
+    expect(rows[2]).not.toContain(' su ');
+    unmount();
+  }
 });
 
 test('errore del server: messaggio', async () => {

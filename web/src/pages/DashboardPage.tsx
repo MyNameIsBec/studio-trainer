@@ -28,6 +28,9 @@ function TodayList({ today }: { today: ProgressSummary['today'] }) {
         <li key={t.chapter}>
           <a href={t.link}>{t.chapter}. {t.title}</a>
           <span class="why">{t.reason}</span>
+          {t.recentAttempts > 0 && (
+            <small class="counts">{t.recentPassed} su {t.recentAttempts} superati{t.recentAttempts < FEW_ATTEMPTS && ', pochi tentativi'}</small>
+          )}
           {t.due > 0 && <small><a href={`/teoria/capitolo/${t.chapter}`}>Quiz</a></small>}
           <small><a href={t.noteLink} aria-label={`Nota in Obsidian del capitolo ${t.chapter}`}>nota in Obsidian</a></small>
         </li>

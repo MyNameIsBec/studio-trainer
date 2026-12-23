@@ -66,7 +66,9 @@ test('today guarda gli ultimi 20 tentativi del capitolo, byChapter tutti', () =>
   const others = Array.from({ length: 13 }, (_, i) => i + 1).filter((n) => n !== 7).flatMap((n) => many(1, n, 'pass'));
   const s = computeSummary([...others, ...many(20, 7, 'fail'), ...many(15, 7, 'pass'), ...many(5, 7, 'fail')], new Map(), title);
   expect(chapterOf(s, 7)).toMatchObject({ attempts: 40, passed: 15 });
-  expect(s.today).toEqual([expect.objectContaining({ chapter: 7, priority: 0.25, reason: 'Superato il 75% degli ultimi tentativi' })]);
+  expect(s.today).toEqual([expect.objectContaining({
+    chapter: 7, priority: 0.25, reason: 'Superato il 75% degli ultimi tentativi', recentAttempts: 20, recentPassed: 15,
+  })]);
 });
 
 test('today: il contributo delle domande dovute si ferma a 0.5, una sola si scrive al singolare, tutto superato = vuoto', () => {

@@ -56,6 +56,7 @@ export function computeSummary(
       : first !== undefined ? 'Da studiare' : 'Mai esercitato';
     return {
       chapter: n, title, priority, due,
+      recentAttempts: recent.length, recentPassed: passedOf(recent),
       reason: due > 0 ? `${why} · ${due} ${due === 1 ? 'domanda' : 'domande'} da ripassare` : why,
       link: first === undefined ? `/studia/${n}` : lessonPath(n, first),
       noteLink: obsidianLink(note),
