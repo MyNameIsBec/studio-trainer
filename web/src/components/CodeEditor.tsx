@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { basicSetup } from 'codemirror';
 import { EditorState } from '@codemirror/state';
-import { EditorView } from '@codemirror/view';
-import { StreamLanguage, type LanguageSupport } from '@codemirror/language';
+import { EditorView, keymap } from '@codemirror/view';
+import { indentWithTab } from '@codemirror/commands';
+import { StreamLanguage, indentUnit, type LanguageSupport } from '@codemirror/language';
 import { shell } from '@codemirror/legacy-modes/mode/shell';
 import { cpp } from '@codemirror/lang-cpp';
 import { java } from '@codemirror/lang-java';
@@ -29,6 +30,8 @@ export function CodeEditor(p: { value: string; language: Language; onChange(v: s
         doc: p.value,
         extensions: [
           basicSetup,
+          keymap.of([indentWithTab]), // Esc e poi Tab esce: lo gestisce già CodeMirror
+          indentUnit.of('    '), // come gli scheletri
           languageExtension(p.language),
           ...(dark ? [oneDark] : []),
           EditorState.readOnly.of(p.readOnly ?? false),
@@ -47,5 +50,10 @@ export function CodeEditor(p: { value: string; language: Language; onChange(v: s
     if (v && v.state.doc.toString() !== p.value) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: p.value } });
   }, [p.value]);
 
-  return <div class="code-editor" ref={host} />;
+  return (
+    <>
+      <div class="code-editor" ref={host} />
+      {!p.readOnly && <p class="hint editor-hint">Tab e Maiusc+Tab spostano il rientro; Esc e poi Tab esce dall’editor.</p>}
+    </>
+  );
 }

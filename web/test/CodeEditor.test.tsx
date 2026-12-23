@@ -1,4 +1,4 @@
-import { cleanup, render } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { useState } from 'preact/hooks';
 import { EditorView } from '@codemirror/view';
 import { afterEach, expect, test } from 'vitest';
@@ -22,4 +22,34 @@ test('un tasto premuto tra il render e gli effetti non viene cancellato', async 
   await new Promise((r) => setTimeout(r, 300));
   expect(view.state.doc.toString()).toBe('ab');
   expect(changes).toBe(2);
+});
+
+const mount = (props: { readOnly?: boolean } = {}) => {
+  const { container } = render(<CodeEditor value={'int a;'} language="c" onChange={() => {}} {...props} />);
+  const view = EditorView.findFromDOM(container.querySelector('.cm-editor') as HTMLElement)!;
+  /** Vero se l'editor ha usato il tasto; falso se resta al browser, che sposta il focus. */
+  const key = (k: string, keyCode: number, shiftKey = false) => !fireEvent.keyDown(view.contentDOM, { key: k, keyCode, shiftKey });
+  return { view, key };
+};
+
+test('Tab rientra di 4 spazi, Maiusc+Tab riporta indietro', () => {
+  const { view, key } = mount();
+  expect(key('Tab', 9)).toBe(true);
+  expect(view.state.doc.toString()).toBe('    int a;');
+  expect(key('Tab', 9, true)).toBe(true);
+  expect(view.state.doc.toString()).toBe('int a;');
+});
+
+test('Esc e poi Tab esce dall’editor senza modificare il codice, e un avviso lo dice', () => {
+  const { view, key } = mount();
+  key('Escape', 27);
+  expect(key('Tab', 9)).toBe(false);
+  expect(view.state.doc.toString()).toBe('int a;');
+  expect(screen.getByText(/Esc e poi Tab/)).toBeTruthy();
+});
+
+test('in sola lettura Tab non è catturato e l’avviso non c’è', () => {
+  const { key } = mount({ readOnly: true });
+  expect(key('Tab', 9)).toBe(false);
+  expect(screen.queryByText(/Esc e poi Tab/)).toBeNull();
 });
