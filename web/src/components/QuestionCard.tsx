@@ -13,14 +13,19 @@ export interface QuestionCardProps {
   onAnswered?(r: TheoryAnswerResult): void;
 }
 
-/** Testo semplice con `codice` e blocchi ```: niente markdown, che mangerebbe `*`, `<` e `$@`. */
+/**
+ * Testo semplice con `codice` e blocchi ```: niente markdown, che mangerebbe `*`, `<` e `$@`.
+ * Un backtick spaiato resta com'è; per mostrare dei backtick si racchiudono tra doppi: `` `date` ``.
+ */
 function RichText({ text }: { text: string }) {
   return (
     <span class="rich-text">
       {text.split(/```(?:\w*\n)?/).map((block, i) =>
         i % 2 === 1
           ? <pre key={i}>{block.replace(/\n$/, '')}</pre>
-          : block.split('`').map((part, j) => (j % 2 === 1 ? <code key={`${i}.${j}`}>{part}</code> : part)),
+          : block.split(/(``.+?``|`[^`]+`)/).map((part, j) => (j % 2 === 1
+              ? <code key={`${i}.${j}`}>{part.startsWith('``') ? part.slice(2, -2).trim() : part.slice(1, -1)}</code>
+              : part)),
       )}
     </span>
   );

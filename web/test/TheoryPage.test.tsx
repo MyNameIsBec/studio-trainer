@@ -79,6 +79,8 @@ test('avanti: domanda successiva senza esito precedente, riepilogo finale e nuov
   fireEvent.click(await screen.findByRole('button', { name: 'Avanti' }));
   expect(screen.getByText('Domanda 2 di 2')).toBeTruthy();
   expect(screen.queryByText(result.spiegazione)).toBeNull();
+  // tutto da tastiera: dopo "Avanti" il focus va sulla prima opzione
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('checkbox', { name: /uno/ })));
   fireEvent.click(screen.getByRole('checkbox', { name: /uno/ }));
   fireEvent.click(screen.getByRole('checkbox', { name: /due/ }));
   answerResponse = () => Promise.resolve(json(result));
@@ -145,4 +147,12 @@ test('QuestionCard in modalità esame: nessuna conferma né esito, selezione con
   fireEvent.click(screen.getByRole('checkbox', { name: /tre/ }));
   await waitFor(() => expect(onChange).toHaveBeenCalledWith([0, 2]));
   expect(calls('/answer')).toHaveLength(0);
+});
+
+test('testo delle domande: backtick letterali conservati', () => {
+  const options = ['`` `date` ``', "l'apice ` da solo", 'usa `ls -l` qui', 'niente'];
+  const { container } = render(<QuestionCard question={q('c07-q001', { stem: 'S', options })} mode="exam" />);
+  const labels = [...container.querySelectorAll('label')];
+  expect(labels.map((l) => l.textContent)).toEqual(['`date`', "l'apice ` da solo", 'usa ls -l qui', 'niente']);
+  expect([...container.querySelectorAll('code')].map((c) => c.textContent)).toEqual(['`date`', 'ls -l']);
 });

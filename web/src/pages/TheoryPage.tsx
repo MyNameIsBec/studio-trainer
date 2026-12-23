@@ -65,6 +65,7 @@ function Quiz({ chapter, set }: { chapter?: string; set?: string }) {
   const [score, setScore] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const next = useRef<HTMLButtonElement>(null);
+  const card = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -76,7 +77,8 @@ function Quiz({ chapter, set }: { chapter?: string; set?: string }) {
     return () => { cancelled = true; };
   }, [round]);
 
-  // Invio prosegue con la domanda successiva.
+  // Tutto da tastiera: a ogni domanda il focus va sulla prima opzione, dopo la risposta su "Avanti".
+  useEffect(() => { card.current?.querySelector('input')?.focus(); }, [questions, index]);
   useEffect(() => { if (answered) next.current?.focus(); }, [answered]);
 
   const back = <p><a href="/teoria">Torna ai capitoli</a></p>;
@@ -96,7 +98,7 @@ function Quiz({ chapter, set }: { chapter?: string; set?: string }) {
     );
   }
   return (
-    <article class="quiz">
+    <article class="quiz" ref={card}>
       {back}
       <p class="progress">Domanda {index + 1} di {questions.length}</p>
       <QuestionCard
