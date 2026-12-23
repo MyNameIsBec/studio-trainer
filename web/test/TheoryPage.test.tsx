@@ -213,3 +213,11 @@ test('server spento: messaggio in italiano, non "Failed to fetch"', async () => 
   const alert = (await screen.findByRole('alert')).textContent;
   expect(alert).toBe('Risposta non inviata: il server non risponde. Controlla che SO Trainer sia avviato e riprova.');
 });
+
+test('ripasso senza domande dovute: lo dice e offre il quiz normale', async () => {
+  vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('[]'))));
+  const { findByText, getByRole, container } = render(<TheoryPage chapter="7" ripasso />);
+  expect(await findByText(/Nessuna domanda da ripassare/)).toBeTruthy();
+  expect(getByRole('link', { name: 'Fai il quiz normale' }).getAttribute('href')).toBe('/teoria/capitolo/7');
+  expect(container.textContent).not.toContain('Nessuna domanda disponibile');
+});

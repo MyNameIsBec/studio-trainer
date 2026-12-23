@@ -1,0 +1,154 @@
+import { useEffect, useState } from 'preact/hooks';
+import { MIN_EVIDENCE, passPercent, type ProgressSummary } from '@so/shared';
+import { api } from '../api.ts';
+import { KIND_PATH } from './ExerciseList.tsx';
+import { attemptTitle } from './numeric/instance.ts';
+
+function useSummary() {
+  const [summary, setSummary] = useState<ProgressSummary | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    api.progressSummary().then(
+      (s) => { if (!cancelled) setSummary(s); },
+      (e: Error) => { if (!cancelled) setError(e.message); },
+    );
+    return () => { cancelled = true; };
+  }, []);
+  return { summary, error };
+}
+
+function TodayList({ today }: { today: ProgressSummary['today'] }) {
+  return (
+    <ol class="dash-today">
+      {today.map((t) => (
+        <li key={t.chapter}>
+          <a href={t.link}>{t.chapter}. {t.title}</a>
+          <span class="why">{t.reason}</span>
+          {t.recentAttempts > 0 && (
+            <small class="counts">{t.recentPassed} su {t.recentAttempts} superati{t.recentAttempts < MIN_EVIDENCE && ', pochi tentativi'}</small>
+          )}
+          {t.due > 0 && <small><a href={`/teoria/capitolo/${t.chapter}?ripasso=1`} aria-label={`Ripassa le domande del capitolo ${t.chapter}`}>Ripassa</a></small>}
+          <small><a href={t.noteLink} aria-label={`Nota in Obsidian del capitolo ${t.chapter}`}>nota in Obsidian</a></small>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function ExtraDue({ sets }: { sets: ProgressSummary['extraDue'] }) {
+  return (
+    <>
+      {sets.map((s) => (
+        <p key={s.key}>
+          {s.title}: {s.due} {s.due === 1 ? 'domanda' : 'domande'} da ripassare.{' '}
+          <a href={`/teoria/extra/${encodeURIComponent(s.key)}?ripasso=1`}>Ripassa</a>
+        </p>
+      ))}
+    </>
+  );
+}
+
+/** Sulla home: solo «cosa faccio adesso». Se il riepilogo non arriva, la home resta com'è. */
+export function TodayBrief() {
+  const { summary } = useSummary();
+  if (!summary) return null;
+  const today = summary.today.slice(0, 3);
+  // In tutto al massimo 3 righe.
+  const extra = summary.extraDue.slice(0, 3 - today.length);
+  if (today.length + extra.length === 0) return null;
+  return (
+    <section>
+      <h2>Cosa ripassare oggi</h2>
+      {today.length > 0 && <TodayList today={today} />}
+      <ExtraDue sets={extra} />
+      <p><a href="/dashboard">Tutti i tuoi progressi</a></p>
+    </section>
+  );
+}
+
+/** `/dashboard`: dove sono debole e cosa faccio adesso. */
+export function DashboardPage() {
+  const { summary, error } = useSummary();
+  if (error) return <p class="error" role="alert">{error}</p>;
+  if (!summary) return <p>Caricamento…</p>;
+  // Anche le risposte extra, che nei capitoli non contano.
+  const started = summary.byKind.some((k) => k.attempts > 0);
+  const unproven = summary.byChapter.filter((c) => c.attempts < MIN_EVIDENCE).length;
+  return (
+    <>
+      <h1>Come stai andando</h1>
+      {!started && <p>Non hai ancora fatto tentativi. Comincia da qui sotto: bastano i primi per vedere dove vai bene e dove no.</p>}
+      <h2>Cosa ripassare oggi</h2>
+      {summary.today.length > 0 && <TodayList today={summary.today} />}
+      {summary.today.length === 0 && summary.extraDue.length === 0 && (
+        <p>Niente in sospeso: in ogni capitolo hai almeno {MIN_EVIDENCE} tentativi, gli ultimi tutti superati, e nessuna domanda da ripassare. Prova una simulazione o un esercizio nuovo.</p>
+      )}
+      <ExtraDue sets={summary.extraDue} />
+      {started && unproven > 0 && (
+        <p class="hint">
+          Per essere a posto servono almeno {MIN_EVIDENCE} tentativi per capitolo, superati: ne mancano in {unproven} {unproven === 1 ? 'capitolo' : 'capitoli'}.
+        </p>
+      )}
+      {started
+        ? <><Chapters rows={summary.byChapter} /><MostFailed rows={summary.mostFailed} /></>
+        : <p>Oppure: <a href="/studia">segui il percorso di studio</a>, <a href="/teoria">fai un quiz di teoria</a> o <a href="/script">prova uno script</a>.</p>}
+    </>
+  );
+}
+
+function Chapters({ rows }: { rows: ProgressSummary['byChapter'] }) {
+  return (
+    <section>
+      <h2>Per capitolo</h2>
+      <p class="hint">Quota di tentativi superati dall'inizio. «Cosa ripassare oggi» guarda invece gli ultimi 20 di ogni capitolo.</p>
+      <ul class="dash-chapters">
+        {rows.map((c) => {
+          const few = c.attempts < MIN_EVIDENCE;
+          const pct = c.attempts === 0 ? 0 : passPercent(c.passed, c.attempts);
+          return (
+            <li key={c.chapter}>
+              <a class="dash-name" href={`/studia/${c.chapter}`}>{c.chapter}. {c.title}</a>
+              {c.passRate === null
+                ? <><span /><span class="hint">non ancora provato</span></>
+                : (
+                  <>
+                    <div class={few ? 'dash-bar few' : 'dash-bar'} aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
+                    <span class="dash-value">{pct}% · {c.passed} su {c.attempts}{few && <small>pochi tentativi</small>}</span>
+                  </>
+                )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function MostFailed({ rows }: { rows: ProgressSummary['mostFailed'] }) {
+  return (
+    <section>
+      <h2>Più sbagliati</h2>
+      {rows.length === 0
+        ? <p>Nessun esercizio fallito finora (le domande di teoria stanno nel ripasso).</p>
+        : (
+          <table class="dash-failed">
+            <thead><tr><th scope="col">Esercizio</th><th scope="col">Non superati</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={`${r.kind}/${r.exerciseId}`}>
+                  <td>
+                    {r.kind === 'numeric'
+                      ? <a href={`/numerici/${encodeURIComponent(r.exerciseId.split(':')[0]!)}`}>{attemptTitle(r.exerciseId)}</a>
+                      : <a href={`${KIND_PATH[r.kind]}/${encodeURIComponent(r.exerciseId)}`}>{r.title}</a>}
+                    {r.recovered && <small class="recovered">poi superato</small>}
+                  </td>
+                  <td>{r.fails} su {r.attempts}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+    </section>
+  );
+}

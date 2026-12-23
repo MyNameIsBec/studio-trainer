@@ -164,6 +164,30 @@ fieldset.numeric-form { border: 0; padding: 0; margin: 0; min-width: 0; }
 .steps summary { cursor: pointer; }
 .actions .hint { align-self: center; }
 
+/* Dashboard */
+.dash-today { padding-left: 1.3rem; }
+.dash-today li { margin: 0.35rem 0; overflow-wrap: anywhere; }
+.dash-today .why { margin-left: 0.5rem; }
+.dash-today small { display: inline-block; margin-left: 0.75rem; white-space: nowrap; }
+.dash-today .counts { color: var(--muted); }
+.dash-chapters { list-style: none; padding: 0; }
+.dash-chapters li { display: grid; grid-template-columns: minmax(0, 18rem) minmax(5rem, 1fr) 17rem; align-items: center; gap: 0.25rem 0.75rem; padding: 0.25rem 0; border-bottom: 1px solid var(--border); }
+.dash-chapters .hint { margin: 0; }
+.dash-bar { height: 0.7rem; border: 1px solid var(--muted); border-radius: 999px; overflow: hidden; }
+.dash-bar span { display: block; height: 100%; background: var(--accent); }
+/* pochi tentativi: barra tratteggiata, il dato non è ancora solido */
+.dash-bar.few { border-style: dashed; }
+.dash-bar.few span { background: repeating-linear-gradient(135deg, var(--accent) 0 3px, transparent 3px 6px); }
+.dash-value { font-variant-numeric: tabular-nums; }
+.dash-value small { display: inline-block; margin-left: 0.5rem; color: var(--muted); }
+.dash-failed { border-collapse: collapse; }
+.dash-failed .recovered { margin-left: 0.5rem; color: var(--ok); white-space: nowrap; }
+.dash-failed th, .dash-failed td { border: 1px solid var(--border); padding: 0.3rem 0.6rem; text-align: left; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .dash-chapters li { grid-template-columns: minmax(0, 1fr) 17rem; }
+  .dash-chapters .dash-name { grid-column: 1 / -1; }
+}
+
 /* simulazione */
 [hidden] { display: none !important; }
 a.button { padding: 0.35rem 0.9rem; border: 1px solid var(--border); border-radius: 4px; text-decoration: none; }

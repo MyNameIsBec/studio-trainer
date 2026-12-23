@@ -5,7 +5,7 @@ import {
   type CodeExerciseView, type CodeKind, type ExamMode, type GradeReport, type SimulationOverview, type SimulationReport,
   type SimulationSpec, type SimulationSubmission, type SchedAnswer, type SimulationView, type SubmittedSimulation, type TheoryAnswerResult,
 } from '@so/shared';
-import { MAX_SOURCE_BYTES } from '../exercises/routes.ts';
+import { attemptOutcome, MAX_SOURCE_BYTES } from '../exercises/routes.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import { composeSimulation, missingContent, type SimulationPool } from '../simulation/compose.ts';
 import { buildReport } from '../simulation/report.ts';
@@ -89,7 +89,7 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
     };
   };
 
-  /** Non lancia mai: un correttore guasto non deve far perdere la consegna delle altre parti. */
+  /** Non lancia mai: un correttore guasto non deve far perdere la consegna delle altre parti (ed è un guasto del computer). */
   const gradeOne = async (kind: CodeKind, id: string, source: string): Promise<GradeReport> => {
     const failed = (notice: string): GradeReport =>
       ({ exerciseId: id, kind, outcome: 'error', checks: [], warnings: [], notices: [notice], durationMs: 0 });
@@ -97,7 +97,7 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
     try {
       return await moduleOf(kind)!.grade(id, source);
     } catch (e) {
-      return failed(`Correzione non riuscita: ${(e as Error).message}`);
+      return { ...failed(`Correzione non riuscita: ${(e as Error).message}`), infrastructure: true };
     }
   };
 
@@ -126,7 +126,8 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
       if (!store.submitSimulation(spec.id, report, submittedAt, body)) return null;
       const base = { at: submittedAt, simulationId: spec.id };
       for (const r of [code.script, ...code.programs, code.monitor]) {
-        if (r) store.addAttempt({ ...base, kind: r.kind, exerciseId: r.exerciseId, chapter: chapterOf(r.kind, r.exerciseId), outcome: r.outcome, durationMs: r.durationMs });
+        const outcome = r && attemptOutcome(r);
+        if (r && outcome) store.addAttempt({ ...base, kind: r.kind, exerciseId: r.exerciseId, chapter: chapterOf(r.kind, r.exerciseId), outcome, durationMs: r.durationMs });
       }
       for (const t of theory) {
         store.addAttempt({ ...base, kind: 'theory', exerciseId: t.questionId, chapter: theoryChapter(t.questionId), outcome: t.correct ? 'pass' : 'fail', durationMs: 0 });

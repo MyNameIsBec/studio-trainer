@@ -19,6 +19,8 @@ test('rotte della teoria: elenco, capitolo, insieme extra', async () => {
     ['/teoria', '/api/theory/chapters'],
     ['/teoria/capitolo/7', '/api/theory/quiz?chapter=7&size=10'],
     ['/teoria/extra/extra', '/api/theory/quiz?set=extra&size=10'],
+    ['/teoria/capitolo/7?ripasso=1', '/api/theory/quiz?chapter=7&size=10&ripasso=1'],
+    ['/teoria/extra/extra?ripasso=1', '/api/theory/quiz?set=extra&size=10&ripasso=1'],
   ]) {
     window.history.pushState(null, '', path);
     const r = render(<App />);

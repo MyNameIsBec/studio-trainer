@@ -28,11 +28,11 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   app.get('/api/health', async () => ({ ok: true }));
 
-  registerProgressRoutes(app, { store });
   const modules = deps.modules ?? [];
   const lessons = deps.bank && createLessons({
     vaultDir: config.vaultDir, bank: deps.bank, store, exercises: () => modules.flatMap((m) => m.list()),
   });
+  registerProgressRoutes(app, { store, bank: deps.bank, modules, lessons });
   registerExerciseRoutes(app, modules, store, lessons?.links);
   if (deps.bank) registerTheoryRoutes(app, { bank: deps.bank, store });
   if (lessons) registerStudyRoutes(app, lessons);

@@ -1,12 +1,21 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import type { CodeExerciseView, CodeKind, StudyLink } from '@so/shared';
+import type { CodeExerciseView, CodeKind, GradeReport, Outcome, StudyLink } from '@so/shared';
 import type { ProgressStore } from '../store/db.ts';
 import type { CodeExerciseModule } from './types.ts';
 
 export const MAX_SOURCE_BYTES = 200 * 1024;
 const GradeBody = z.object({ source: z.string() });
 const KindSchema = z.enum(['script', 'program', 'monitor']);
+
+/**
+ * L'esito da salvare, `null` se non è un tentativo (guasto del computer). Un errore di compilazione è un fallimento:
+ * un `error` salvato resterebbe ambiguo e il riepilogo lo ignora.
+ */
+export function attemptOutcome({ outcome, infrastructure }: GradeReport): Outcome | null {
+  if (infrastructure) return null;
+  return outcome === 'error' ? 'fail' : outcome;
+}
 
 export function registerExerciseRoutes(
   app: FastifyInstance,
@@ -49,10 +58,13 @@ export function registerExerciseRoutes(
       return reply.code(413).send({ error: 'sorgente troppo grande (max 200 KB)' });
     }
     const report = await mod.grade(id, body.data.source);
-    store.addAttempt({
-      kind: mod.kind, exerciseId: id, chapter, outcome: report.outcome, durationMs: report.durationMs,
-      at: new Date().toISOString(), simulationId: null,
-    });
+    const outcome = attemptOutcome(report);
+    if (outcome) {
+      store.addAttempt({
+        kind: mod.kind, exerciseId: id, chapter, outcome, durationMs: report.durationMs,
+        at: new Date().toISOString(), simulationId: null,
+      });
+    }
     return report;
   });
 }

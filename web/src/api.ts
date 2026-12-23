@@ -1,6 +1,6 @@
 import type {
   Attempt, ChapterPath, CodeExerciseView, CodeKind, ExamMode, ExerciseSummary, GradeReport, LessonStatus, LessonView, PretestResult,
-  SimulationOverview, SimulationReport, SimulationSubmission, SimulationView, SolutionView, SubmittedSimulation,
+  ProgressSummary, SimulationOverview, SimulationReport, SimulationSubmission, SimulationView, SolutionView, SubmittedSimulation,
   TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView,
 } from '@so/shared';
 
@@ -71,6 +71,7 @@ export const api = {
     postJson<PretestResult>(`${step(chapter, sezione)}/pretest`, { questionId, selected }),
   lessonStatus: (chapter: number, sezione: string, status: LessonStatus) =>
     postJson<{ status: LessonStatus }>(`${step(chapter, sezione)}/status`, { status }),
+  progressSummary: () => getJson<ProgressSummary>('/api/progress/summary'),
   postAttempt: async (a: Omit<Attempt, 'at'>): Promise<void> => {
     await postJson<unknown>('/api/attempts', a);
   },

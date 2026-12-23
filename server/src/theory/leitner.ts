@@ -24,6 +24,17 @@ export function isDue(s: LeitnerState, now: string): boolean {
   return dueAt(s) <= Date.parse(now);
 }
 
+/** Solo le domande dovute, per il ripasso: scatola 1, poi le più basse, poi le più vecchie. */
+export function dueQuestions(ids: string[], states: Map<string, LeitnerState>, now: string): string[] {
+  return ids
+    .flatMap((id) => {
+      const s = states.get(id);
+      return s && isDue(s, now) ? [{ id, s }] : [];
+    })
+    .sort((a, b) => a.s.box - b.s.box || Date.parse(a.s.lastReview) - Date.parse(b.s.lastReview))
+    .map((x) => x.id);
+}
+
 /** Ordine: errori dovuti (più vecchi prima), mai viste, altre dovute per scatola, non dovute per scadenza. */
 export function selectQuiz(ids: string[], states: Map<string, LeitnerState>, now: string, size: number): string[] {
   const rank = (id: string): [number, number, number] => {

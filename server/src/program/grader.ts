@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { mulberry32, type CheckResult, type GradeReport, type ProcEvent, type ProgramCase, type ProgramChecker, type ProgramRun } from '@so/shared';
 import type { Executor } from '../runner/executor.ts';
 import { COMPILE_TIMEOUT_MS, C_RUN_TIMEOUT_MS, JAVA_TIMEOUT_MS, MAX_OUTPUT_BYTES } from '../runner/limits.ts';
-import { JAVA_BIN } from '../runner/sandbox.ts';
+import { JAVA_BIN, neverStarted } from '../runner/sandbox.ts';
 import { withWorkDir } from '../runner/workdir.ts';
 import type { NativeHelpers } from './native.ts';
 import { checkRequiredCalls, checkThreadFunction } from './static.ts';
@@ -181,7 +181,7 @@ async function runOnce(ex: ProgramExercise, checker: ProgramChecker, c: ProgramC
 }
 
 async function compile(ex: ProgramExercise, source: string, root: string, build: string, executor: Executor, javaBin: string):
-  Promise<{ ok: true; warnings: string[]; artifacts: string[] } | { ok: false; output: string }> {
+  Promise<{ ok: true; warnings: string[]; artifacts: string[] } | { ok: false; output: string; infrastructure?: boolean }> {
   await writeFile(join(build, ex.fileName), source);
   let r;
   if (ex.language === 'c') {
@@ -197,7 +197,9 @@ async function compile(ex: ProgramExercise, source: string, root: string, build:
   }
   const output = [r.stdout, r.stderr].filter((s) => s.trim() !== '').join('\n');
   if (r.status === 'timeout') return { ok: false, output: `${output}\nCompilazione interrotta: oltre ${COMPILE_TIMEOUT_MS / 1000} s`.trim() };
-  if (r.status !== 'ok' || r.exitCode !== 0) return { ok: false, output: output || 'Compilazione fallita' };
+  if (r.status !== 'ok' || r.exitCode !== 0) {
+    return { ok: false, output: output || 'Compilazione fallita', ...(neverStarted(r) && { infrastructure: true }) };
+  }
   const warnings = ex.language === 'c' ? r.stderr.split('\n').filter((l) => /\bwarning:/.test(l)) : [];
   const artifacts = ex.language === 'c' ? ['prog'] : (await readdir(build)).filter((f) => f.endsWith('.class'));
   return { ok: true, warnings, artifacts };
@@ -224,7 +226,7 @@ export async function gradeProgram(ex: ProgramExercise, checker: ProgramChecker,
   const javaBin = deps.javaBin === undefined ? JAVA_BIN : deps.javaBin;
   if (ex.language === 'java' && javaBin === null) {
     return done({
-      outcome: 'error', warnings: [],
+      outcome: 'error', infrastructure: true, warnings: [],
       checks: [...staticChecks, check('java disponibile', false,
         'Java non disponibile: serve un JDK con java e javac nella stessa cartella, raggiungibile dal PATH del server')],
     });
@@ -235,7 +237,7 @@ export async function gradeProgram(ex: ProgramExercise, checker: ProgramChecker,
     if (!comp.ok) {
       const hints = compileHints(comp.output);
       return done({
-        outcome: 'error', compileOutput: comp.output, warnings: [],
+        outcome: 'error', ...(comp.infrastructure && { infrastructure: true }), compileOutput: comp.output, warnings: [],
         checks: [...staticChecks, check('compilazione', false, ['Errore di compilazione', ...hints].join('; '))],
       });
     }
@@ -262,7 +264,7 @@ export async function gradeProgram(ex: ProgramExercise, checker: ProgramChecker,
       failedAt === null ? `Superate ${ex.repeat} ripetizioni su ${ex.repeat}` : `Fallito alla ripetizione ${failedAt} di ${ex.repeat}`);
     const checks = [...staticChecks, ...runChecks, ...carried, reps];
     return done({
-      outcome: last!.error ? 'error' : failed(checks) ? 'fail' : 'pass', checks, warnings,
+      outcome: last!.error ? 'error' : failed(checks) ? 'fail' : 'pass', ...(last!.error && { infrastructure: true }), checks, warnings,
       stdout: last!.stdout, ...(last!.stdoutTruncated && { stdoutTruncated: true }),
     });
   });

@@ -584,6 +584,18 @@ test('dopo la consegna la pagina iniziale porta all’ultimo report', async () =
   expect(button('Inizia: Prova in itinere').disabled).toBe(false);
 });
 
+test('report: una parte non corretta per il computer è detta accanto al totale e sulla parte', async () => {
+  (await begin('Prova in itinere')).unmount();
+  const report = makeReport(server.view!);
+  Object.assign(report.code.programs[0]!, { outcome: 'error', infrastructure: true });
+  report.byKind = [{ kind: 'program', passed: 0, total: 1 }, { kind: 'theory', passed: 1, total: 4 }];
+  server.submitted = { report, submission: { code: { programs: {} }, theory: {} } };
+  open('/simulazione/sim-itinere');
+  const total = await screen.findByText('Totale: 1 su 5');
+  expect(total.nextElementSibling!.textContent).toMatch(/Non contato: C — processi\. .*problema del computer/);
+  expect(screen.getAllByText(/non per il tuo codice/)).toHaveLength(1);
+});
+
 // ---- esercizio di scheduling ----
 
 const beginScheduling = async () => {
