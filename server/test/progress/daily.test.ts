@@ -49,11 +49,12 @@ describe('l’elenco di oggi', () => {
 
   test('un quiz a metà conta le domande che restano; finito, è fatto', () => {
     const { save } = first();
-    const quiz = save.items[0] as Extract<PlanItem, { type: 'theory' }>;
+    const at = save.items.findIndex((i) => i.type === 'theory' && i.review);
+    const quiz = save.items[at] as Extract<PlanItem, { type: 'theory' }>;
     expect(quiz.ids).toHaveLength(5);
     const answered = (n: number) => quiz.ids.slice(0, n).map((id) => att({ kind: 'theory', exerciseId: id, chapter: 10, outcome: 'fail' }));
-    expect(dailyPlan(input({ attempts: answered(2) }), save, LATER).plan.items[0]).toMatchObject({ count: 3, minutes: 3 });
-    expect(dailyPlan(input({ attempts: answered(5) }), save, LATER).plan.items[0]).toMatchObject({ done: true, count: 5 });
+    expect(dailyPlan(input({ attempts: answered(2) }), save, LATER).plan.items[at]).toMatchObject({ count: 3, minutes: 3 });
+    expect(dailyPlan(input({ attempts: answered(5) }), save, LATER).plan.items[at]).toMatchObject({ done: true, count: 5 });
   });
 
   test('il lavoro fuori elenco non toglie voci', () => {
@@ -157,7 +158,7 @@ describe('giro 2: l’ordine dentro la giornata', () => {
       { chapter: 12, title: 'B', steps: [step('12.1')] },
       { chapter: 1, title: 'U', steps: [step('1.1')] },
     ],
-    exercises: [{ ...ex('nuovo'), study: ['12.1'] }, ex('altro'), ex('rifare'), ex('simulato'), ex('vecchio')],
+    exercises: [{ ...ex('altro'), study: ['12.1'] }, ex('nuovo'), ex('rifare'), ex('simulato'), ex('vecchio')],
     attempts: [
       att({ exerciseId: 'simulato', outcome: 'fail', at: '2026-12-22T10:00:00.000Z', simulationId: 'p' }),
       att({ exerciseId: 'rifare', outcome: 'fail', at: '2026-12-22T11:00:00.000Z' }),
@@ -165,12 +166,12 @@ describe('giro 2: l’ordine dentro la giornata', () => {
     ],
   });
 
-  test.skip('prima ciò che pesa: errori in prova, ripasso d’esame, un assaggio degli argomenti, il primo nuovo, poi il resto', () => {
+  test('prima ciò che pesa: errori in prova, ripasso d’esame, un assaggio degli argomenti, il primo nuovo, poi il resto', () => {
     const order = dailyPlan(full(), null, NOW).plan.items.map(key).filter((k) => !['scheduling', 'banker', 'placement', 'translation', 'paging'].includes(k));
     const at = (k: string) => { expect(order, k).toContain(k); return order.indexOf(k); };
-    const sequence = ['simulato', 'T9r', 'L10.1', 'L10.2', 'L12.1', 'nuovo', 'rifare', 'L10.3', 'L10.4'];
+    const sequence = ['simulato', 'T9r', 'L10.1', 'L10.2', 'L12.1', 'altro', 'rifare', 'L10.3', 'L10.4'];
     expect(order.slice(0, sequence.length)).toEqual(sequence);
-    for (const late of ['altro', 'vecchio', 'T1r']) expect(at(late)).toBeGreaterThan(at('L10.4'));
-    expect(at('L1.1')).toBeGreaterThan(Math.max(at('altro'), at('vecchio'), at('T1r')));
+    for (const late of ['nuovo', 'vecchio', 'T1r']) expect(at(late)).toBeGreaterThan(at('L10.4'));
+    expect(at('L1.1')).toBeGreaterThan(Math.max(at('nuovo'), at('vecchio'), at('T1r')));
   });
 });

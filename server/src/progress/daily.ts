@@ -4,6 +4,7 @@
  */
 import type { PlanItem, StudyPlan, StudySettings } from '@so/shared';
 import { romeDay } from '../rome.ts';
+import { inOrder } from './order.ts';
 import { keyOf, numericModule, type PlanInput } from './plan-context.ts';
 import { NUMERIC } from './plan-turns.ts';
 import { buildPlan } from './plan.ts';
@@ -101,7 +102,7 @@ export function dailyPlan(input: PlanInput, saved: SavedDay | null, now: string)
     // Del vecchio elenco di oggi resta ciò che è fatto; i suoi minuti li conta già `buildPlan`.
     const kept = (items ?? []).filter((i) => progress([i], input, today)[0]!.done);
     const keys = new Set(kept.map(itemKey));
-    items = [...kept, ...fresh.items.filter((i) => itemKey(i) === null || !keys.has(itemKey(i)))];
+    items = [...kept, ...inOrder(fresh.items, input).filter((i) => itemKey(i) === null || !keys.has(itemKey(i)))];
   }
   return {
     plan: { ...fresh, items: progress(reachable(markDone(items, input, today), input), input, today) },
