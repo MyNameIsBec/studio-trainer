@@ -7,7 +7,8 @@ import {
   type Attempt, type ChapterPath, type CodeKind, type ExamMode, type ExamTopicId, type ExerciseSummary, type HelpEvent, type Mastery,
   type PathStep, type PlanItem, type StudyArea, type StudyPlan, type StudySettings,
 } from '@so/shared';
-import { isDue, type LeitnerState } from '../theory/leitner.ts';
+import { daysBetween, romeDay } from '../rome.ts';
+import { dueQuestions, unseenQuestions, type LeitnerState } from '../theory/leitner.ts';
 import { chapterPriorities } from './summary.ts';
 
 export interface PlanQuestion {
@@ -77,11 +78,7 @@ const WEIGHT: Record<ExamMode, Record<StudyArea, number>> = {
 };
 const AREAS: readonly StudyArea[] = ['script', 'c', 'monitor', 'theory'];
 
-const rome = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' });
-/** YYYY-MM-DD a Roma. */
-export const romeDay = (iso: string): string => rome.format(new Date(iso));
-/** Differenza fra due giorni di calendario (YYYY-MM-DD). */
-export const daysBetween = (from: string, to: string): number => (Date.parse(to) - Date.parse(from)) / 86_400_000;
+export { daysBetween, romeDay };
 
 const byTime = (a: { at: string }, b: { at: string }): number => Date.parse(a.at) - Date.parse(b.at);
 
@@ -210,11 +207,9 @@ export function buildPlan(input: PlanInput, now: string): StudyPlan {
     const group = groups.get(key) ?? groups.set(key, { chapter: q.chapter, ...(q.set && { set: q.set }), ids: [] }).get(key)!;
     group.ids.push(q.id);
   }
-  const dueOf = (ids: string[]) => ids.filter((id) => {
-    const s = boxes.get(id);
-    // Quelle appena sbagliate tornano da domani: la lezione fatta ora non riapre il ripasso.
-    return s !== undefined && isDue(s, now) && romeDay(s.lastReview) < today;
-  });
+  const topical = new Set(questions.filter((q) => q.topic).map((q) => q.id));
+  const isExam = (id: string) => topical.has(id);
+  const dueOf = (ids: string[]) => dueQuestions(ids, boxes, now, isExam);
   const due = [...groups.values()].map((g) => ({ ...g, due: dueOf(g.ids).length }));
   const priority = new Map(chapterPriorities(attempts, new Map(due.filter((g) => !g.set).map((g) => [g.chapter, g.due])))
     .map((c) => [c.chapter, c.priority]));
@@ -335,7 +330,7 @@ export function buildPlan(input: PlanInput, now: string): StudyPlan {
   const addQuiz = (withSet: boolean, chapter: number): boolean => {
     for (const [key, g] of groups) {
       if (g.chapter !== chapter || (g.set !== undefined) !== withSet || quizzed.has(key) || reviewed.has(key)) continue;
-      const count = Math.min(g.ids.filter((id) => !boxes.has(id)).length, QUIZ_SIZE, left - used);
+      const count = Math.min(unseenQuestions(g.ids, boxes, isExam).length, QUIZ_SIZE, left - used);
       if (count <= 0) continue;
       quizzed.add(key);
       add({ type: 'theory', chapter, ...(g.set && { set: g.set }), review: false, count, minutes: count, reason: withSet ? 'argomenti d’esame fuori dal PDF' : 'domande che non hai ancora visto' });

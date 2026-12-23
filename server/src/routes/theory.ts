@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { obsidianLink, type TheoryAnswerResult, type TheoryChaptersView, type TheoryQuestionView } from '@so/shared';
 import type { ProgressStore } from '../store/db.ts';
 import { isCorrect, toQuestionView, type TheoryBank, type TheoryQuestion } from '../theory/bank.ts';
-import { dueQuestions, nextState, selectQuiz } from '../theory/leitner.ts';
+import { dueQuestions, nextState, selectQuiz, unseenQuestions } from '../theory/leitner.ts';
 
 export interface TheoryRoutesDeps {
   bank: TheoryBank;
@@ -60,8 +60,9 @@ export function registerTheoryRoutes(app: FastifyInstance, { bank, store }: Theo
     const byId = new Map(questions.map((q) => [q.id, q]));
     const [boxes, now] = [store.allBoxes(), new Date().toISOString()];
     const all = [...byId.keys()];
-    const ids = ripasso ? dueQuestions(all, boxes, now).slice(0, size)
-      : nuove ? all.filter((id) => !boxes.has(id)).slice(0, size)
+    const isExam = (id: string) => byId.get(id)!.topic !== undefined;
+    const ids = ripasso ? dueQuestions(all, boxes, now, isExam).slice(0, size)
+      : nuove ? unseenQuestions(all, boxes, isExam).slice(0, size)
         : selectQuiz(all, boxes, now, size);
     return ids.map((id): TheoryQuestionView => toQuestionView(byId.get(id)!, from));
   });
