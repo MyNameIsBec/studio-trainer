@@ -16,6 +16,8 @@ export interface QuestionCardProps {
    * `correct` la risposta giusta non viene mostrata: è la prova prima di leggere.
    */
   grade?(selected: number[]): Promise<TheoryAnswerResult | PretestResult>;
+  /** Risposta già data e corretta, da mostrare così com'era. */
+  answered?: { selected: number[]; result: TheoryAnswerResult };
   /** Dentro una lezione: rilegge il passaggio senza lasciarla. */
   onReread?(): void;
 }
@@ -43,7 +45,7 @@ export function RichText({ text }: { text: string }) {
 const sectionLabel = (sezione: string): string => {
   if (sezione === 'extra') return 'Extra (non nel PDF)';
   if (sezione === 'approfondimenti') return 'Approfondimenti (non nel PDF)';
-  return `Sezione ${sezione}`;
+  return sezione.startsWith('lab.') ? `Laboratorio ${sezione.slice(4)}` : `Sezione ${sezione}`;
 };
 
 /** Cambiando domanda lo stato riparte da zero. */
@@ -51,9 +53,9 @@ export function QuestionCard(props: QuestionCardProps) {
   return <Card key={props.question.id} {...props} />;
 }
 
-function Card({ question, mode, selected, onChange, onAnswered, grade, onReread }: QuestionCardProps) {
-  const [own, setOwn] = useState<number[]>([]);
-  const [result, setResult] = useState<TheoryAnswerResult | PretestResult | null>(null);
+function Card({ question, mode, selected, onChange, onAnswered, grade, answered, onReread }: QuestionCardProps) {
+  const [own, setOwn] = useState<number[]>(answered?.selected ?? []);
+  const [result, setResult] = useState<TheoryAnswerResult | PretestResult | null>(answered?.result ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const full = result && 'correctIndices' in result ? result : null;

@@ -20,9 +20,9 @@
   }
 }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
-header { display: flex; align-items: center; gap: 1.5rem; padding: 0.6rem 1.5rem; border-bottom: 1px solid var(--border); }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; padding: 0.6rem 1.5rem; border-bottom: 1px solid var(--border); }
 .brand { font-weight: 700; color: var(--fg); text-decoration: none; }
-nav { display: flex; gap: 1rem; }
+nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
 nav a { color: var(--accent); text-decoration: none; }
 nav a:hover { text-decoration: underline; }
 main { padding: 1rem 1.5rem; max-width: 1200px; margin: 0 auto; }

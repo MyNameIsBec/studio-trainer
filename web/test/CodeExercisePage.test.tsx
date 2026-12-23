@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { CodeExerciseView, ExerciseSummary, GradeReport, SolutionView } from '@so/shared';
+import type { ChapterPath, CodeExerciseView, ExerciseSummary, GradeReport, PathStep, SolutionView } from '@so/shared';
 
 vi.mock('../src/components/CodeEditor', () => ({
   CodeEditor: (p: { value: string; onChange(v: string): void; readOnly?: boolean }) => (
@@ -194,4 +194,31 @@ test('sezioni che servono: link alla lezione, e di nuovo sotto un esito non supe
     await waitFor(() => expect(screen.getAllByRole('link', { name: '§11.1.1 Variabile condition' })).toHaveLength(links));
   }
   expect(screen.queryByText(/Prima di riprovare/)).toBeNull();
+});
+
+const step = (sezione: string, status: PathStep['status']): PathStep =>
+  ({ sezione, sezioni: [sezione], title: `Titolo ${sezione}`, minutes: 2, status, optional: false, questions: 0, practice: 0 });
+
+test('aperto da una lezione: "Continua il percorso" con la prossima tappa, anche dopo averlo superato', async () => {
+  const paths: ChapterPath[] = [{ chapter: 12, title: 'x', steps: [step('12.5', 'fatta'), step('12.6', 'da-fare')] }];
+  const base = fetch;
+  vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => (url === '/api/study' ? Promise.resolve(json(paths)) : base(url, init))));
+  render(<CodeExercisePage kind="script" id="s01-conteggio-match" step="12/12.5" />);
+  const next = await screen.findByRole('link', { name: 'Continua il percorso: §12.6 Titolo 12.6' });
+  expect(next.getAttribute('href')).toBe('/studia/12/12.6');
+  fireEvent.click(screen.getByRole('button', { name: 'Esegui e correggi' }));
+  await waitFor(() => expect(gradeResolve).not.toBeNull());
+  gradeResolve!(json({ ...report, outcome: 'pass' }));
+  await screen.findByText('Superato');
+  expect(screen.getByRole('link', { name: /Continua il percorso/ }).className).toBe('primary');
+});
+
+test('percorso finito o non leggibile: resta il ritorno al percorso; dall’elenco nessun link', async () => {
+  const r = render(<CodeExercisePage kind="script" id="s01-conteggio-match" step="12/12.5" />); // /api/study risponde altro
+  expect((await screen.findByRole('link', { name: 'Torna al percorso' })).getAttribute('href')).toBe('/studia');
+  r.unmount();
+  render(<CodeExercisePage kind="script" id="s01-conteggio-match" />);
+  await screen.findByText(/match\(es\)/);
+  expect(screen.queryByRole('link', { name: /percorso/ })).toBeNull();
+  expect((fetch as ReturnType<typeof vi.fn>).mock.calls.filter((c) => c[0] === '/api/study')).toHaveLength(1);
 });

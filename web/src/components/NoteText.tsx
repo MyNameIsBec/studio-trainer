@@ -13,9 +13,10 @@ export interface NoteTextProps {
 
 /** Testo di una nota con i termini chiave coperti, da ricordare prima di scoprirli. */
 export function NoteText({ text, cover = true }: NoteTextProps) {
-  const { tokens, terms } = useMemo(() => {
+  const { tokens, terms, numbers } = useMemo(() => {
     const parsed = parseNote(text);
-    return { tokens: parsed, terms: keyTerms(parsed) };
+    const found = keyTerms(parsed);
+    return { tokens: parsed, terms: found, numbers: new Map([...found].map((t, i) => [t, i + 1])) };
   }, [text]);
   const [enabled, setEnabled] = useState(() => localStorage.getItem(COVER_KEY) !== 'no');
   const [revealed, setRevealed] = useState<ReadonlySet<NoteToken>>(new Set());
@@ -38,26 +39,30 @@ export function NoteText({ text, cover = true }: NoteTextProps) {
   };
 
   const strong = (t: NoteToken, children: ComponentChildren): JSX.Element => {
-    if (hidden.includes(t)) return <Cover key="coperto" length={(t as Tokens.Strong).text.length} onReveal={() => reveal(t)} />;
+    if (hidden.includes(t)) return <Cover key="coperto" number={numbers.get(t)!} length={(t as Tokens.Strong).text.length} onReveal={() => reveal(t)} />;
     // Il pulsante sparisce: il focus passa al termine, così lo si legge e con Tab si va al prossimo.
-    return <strong key="visibile" tabIndex={last.current === t ? -1 : undefined} ref={(el) => { if (el && last.current === t) { last.current = null; el.tabIndex = -1; el.focus({ preventScroll: true }); } }}>{children}</strong>;
+    return <strong key="visibile" data-scoperto={terms.has(t) && cover && enabled ? '' : undefined} tabIndex={last.current === t ? -1 : undefined} ref={(el) => { if (el && last.current === t) { last.current = null; el.tabIndex = -1; el.focus({ preventScroll: true }); } }}>{children}</strong>;
   };
 
   return (
     <div class="note">
       {cover && terms.size > 0 && (
+        <>
+        {/* La riga resta, vuota: scoprendo l'ultimo termine il testo non deve saltare. */}
+        <p class="hint">{hidden.length > 0 ? 'I termini chiave sono coperti: prova a dirli a mente, poi scoprili.' : '\u00a0'}</p>
         <div class="note-tools">
           <label><input type="checkbox" checked={enabled} onChange={toggle} /> Copri i termini chiave</label>
           {enabled && <button type="button" onClick={allOrNone}>{hidden.length > 0 ? `Scopri tutti (${hidden.length})` : 'Copri di nuovo'}</button>}
         </div>
+        </>
       )}
       <div class="markdown">{renderAll(tokens, strong)}</div>
     </div>
   );
 }
 
-function Cover({ length, onReveal }: { length: number; onReveal(): void }) {
-  return <button type="button" class="cover" aria-label="Termine coperto: scopri" style={{ width: `${Math.min(24, Math.max(4, length))}ch` }} onClick={onReveal} />;
+function Cover({ number, length, onReveal }: { number: number; length: number; onReveal(): void }) {
+  return <button type="button" class="cover" aria-label={`Termine ${number} coperto, scopri`} style={{ width: `${Math.min(24, Math.max(4, length))}ch` }} onClick={onReveal} />;
 }
 
 type Strong = (t: NoteToken, children: ComponentChildren) => JSX.Element;
@@ -85,7 +90,9 @@ function Node({ token, strong }: { token: NoteToken; strong: Strong }): JSX.Elem
     case 'heading': {
       // Il titolo della pagina è l'unico h1.
       const Tag = `h${Math.max(2, (token as Tokens.Heading).depth)}` as 'h2';
-      return <Tag data-sezione={/^\d+(\.\d+)*(?=\s)/.exec((token as Tokens.Heading).text)?.[0]}>{inner()}</Tag>;
+      const { text } = token as Tokens.Heading;
+      const lab = /^(\d+)\.\s/.exec(text)?.[1];
+      return <Tag data-sezione={lab ? `lab.${lab}` : /^\d+(\.\d+)*(?=\s)/.exec(text)?.[0]}>{inner()}</Tag>;
     }
     case 'list': {
       const { ordered, start, items } = token as Tokens.List;

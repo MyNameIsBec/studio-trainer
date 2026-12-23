@@ -43,6 +43,8 @@ test('schema: vincoli delle domande', () => {
   expect(parse({ type: 'tf', options: ['Vero', 'Falso'], correct: [0] })).toBe(true);
   expect(parse({ sezione: 'approfondimenti' })).toBe(true);
   expect(parse({ sezione: '7' })).toBe(true);
+  expect(parse({ sezione: 'lab.8' })).toBe(false); // il laboratorio è del capitolo 3
+  expect(parse({ id: 'c03-q001', sezione: 'lab.8' }, { chapter: 3 })).toBe(true);
   const bad: object[] = [
     { id: 'c7-q1' }, { id: 'c08-q001' }, { id: 'x07-q001' }, { type: 'altro' }, { options: ['a', 'b', 'c'] },
     { options: ['a', 'a', 'c', 'd'] }, { correct: [] }, { correct: [4] }, { correct: [1, 1] }, { correct: [0, 1, 2, 3] },

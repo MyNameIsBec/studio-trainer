@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { CHAPTERS } from '@so/shared';
+import { CHAPTERS, LAB_NOTE } from '@so/shared';
 import { memoryStorage } from './storage.ts';
 
 const mermaid = vi.hoisted(() => ({
@@ -19,7 +19,7 @@ beforeEach(() => vi.stubGlobal('localStorage', memoryStorage()));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
 const show = (text: string) => render(<NoteText text={text} />).container;
-const covers = () => screen.queryAllByRole('button', { name: /Termine coperto/ });
+const covers = () => screen.queryAllByRole('button', { name: /Termine \d+ coperto, scopri/ });
 
 describe('termini coperti', () => {
   test('solo il grassetto nel testo: non in titoli, tabelle, codice, formule', () => {
@@ -45,8 +45,39 @@ describe('termini coperti', () => {
     expect(c.textContent).toContain('Maggiore è la dimensione');
   });
 
+  test('un solo termine per frase; il punto di "es." e i numeri non chiudono la frase', () => {
+    const c = show('Il **primo** e il **secondo** (es. il **terzo**), v. 3.5 e **quarto**. Poi il **quinto** e il **sesto**.\n\nAltro **settimo**.');
+    expect(covers().map((b) => b.getAttribute('aria-label'))).toEqual(['Termine 1 coperto, scopri', 'Termine 2 coperto, scopri', 'Termine 3 coperto, scopri']);
+    for (const t of ['secondo', 'terzo', 'quarto', 'sesto']) expect(c.textContent).toContain(t);
+    for (const t of ['primo', 'quinto', 'settimo']) expect(c.textContent).not.toContain(t);
+  });
+
+  test('le etichette degli elenchi restano leggibili, il termine dopo si copre', () => {
+    const c = show([
+      '- **Hold**: tiene la **risorsa** occupata', '- **Attesa** (wait): aspetta', '- **Orfano** - senza padre', '- **0** → nel figlio',
+      '- **Mutex** protegge la sezione', '- **I/O**-bound',
+    ].join('\n'));
+    for (const t of ['Hold: tiene la ', 'Attesa (wait)', 'Orfano - senza', '0 → nel figlio']) expect(c.textContent).toContain(t);
+    for (const t of ['risorsa', 'Mutex', 'I/O']) expect(c.textContent).not.toContain(t);
+  });
+
+  test('"I termini chiave sono coperti" solo se è vero', async () => {
+    const HINT = /I termini chiave sono coperti/;
+    show('Il **primo**.');
+    expect(screen.getByText(HINT)).toBeTruthy();
+    fireEvent.click(covers()[0]!);
+    await waitFor(() => expect(screen.queryByText(HINT)).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Copri di nuovo' }));
+    expect(await screen.findByText(HINT)).toBeTruthy();
+    fireEvent.click(screen.getByRole('checkbox'));
+    await waitFor(() => expect(screen.queryByText(HINT)).toBeNull());
+    cleanup();
+    show('Nessun termine.');
+    expect(screen.queryByText(HINT)).toBeNull();
+  });
+
   test('si scopre un termine alla volta, il focus resta sul termine', async () => {
-    const c = show('Il **primo** e il **secondo**.');
+    const c = show('Il **primo**. E il **secondo**.');
     expect(covers()[0]!.tagName).toBe('BUTTON'); // Invio, Spazio e Tab funzionano da soli
     fireEvent.click(covers()[0]!);
     await waitFor(() => expect(covers()).toHaveLength(1));
@@ -56,7 +87,7 @@ describe('termini coperti', () => {
   });
 
   test('tutti insieme, e di nuovo coperti', async () => {
-    const c = show('Il **primo** e il **secondo**.');
+    const c = show('Il **primo**. E il **secondo**.');
     fireEvent.click(screen.getByRole('button', { name: 'Scopri tutti (2)' }));
     await waitFor(() => expect(covers()).toHaveLength(0));
     expect(c.textContent).toContain('secondo');
@@ -101,14 +132,20 @@ describe('testo', () => {
     expect(c.querySelector('blockquote')!.textContent).toBe('nota');
   });
 
+  test('i titoli del laboratorio si ritrovano come lab.N', () => {
+    const c = show('## 3. `fork()`\n\nx\n\n## 7.5 Altro\n\ny');
+    expect([...c.querySelectorAll('h2')].map((h) => h.dataset.sezione)).toEqual(['lab.3', '7.5']);
+  });
+
   test('wikilink: teoria nell’app, il resto in Obsidian', () => {
     show([
       '[[Sistemi Operativi/Teoria/03 - Processi|03 - Processi, sezione 3.3]]', '[[Sistemi Operativi/Teoria/12 - Linux Scripting|Linux Scripting]]',
-      '[[Sistemi Operativi/Esercizi/Esercizi - Monitor|Esercizi]]',
+      '[[Sistemi Operativi/Esercizi/Esercizi - Monitor|Esercizi]]', '[[Sistemi Operativi/Laboratorio/Programmazione dei Processi in C|processi in C]]',
     ].join(' '));
     const href = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
     expect(href('03 - Processi, sezione 3.3')).toBe('/studia/3/3.3?passo=leggi');
     expect(href('Linux Scripting')).toBe('/studia/12');
+    expect(href('processi in C')).toBe('/studia/3/lab.1');
     expect(href('Esercizi')).toBe('obsidian://open?vault=AppuntiObsidian&file=Sistemi%20Operativi%2FEsercizi%2FEsercizi%20-%20Monitor');
   });
 });
@@ -144,8 +181,8 @@ describe('formule e diagrammi', () => {
   });
 });
 
-test('le 13 note reali si leggono senza token sconosciuti né formule rotte', async () => {
-  for (const { n, note } of CHAPTERS) {
+test('le 13 note reali e il laboratorio si leggono senza token sconosciuti né formule rotte', async () => {
+  for (const { n, note } of [...CHAPTERS, { n: 'lab', note: LAB_NOTE }]) {
     const text = fs.readFileSync(path.join(os.homedir(), 'Documents/AppuntiObsidian', note), 'utf8');
     const { container: c, unmount } = render(<NoteText text={text} />);
     await waitFor(() => expect(c.querySelector('.formula-pending'), `cap. ${n}`).toBeNull(), { timeout: 5000 });

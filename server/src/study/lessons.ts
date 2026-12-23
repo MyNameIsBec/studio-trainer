@@ -2,10 +2,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  CHAPTERS, obsidianLink, parseStudyRef,
-  type ChapterPath, type ExerciseSummary, type LessonStatus, type LessonStep, type LessonView, type PracticeItem, type StudyLink,
+  CHAPTERS, LAB_CHAPTER, LAB_NOTE, obsidianLink, parseStudyRef,
+  type ChapterPath, type ExerciseSummary, type LessonStatus, type LessonStep, type LessonView, type PracticeItem, type SectionRef, type StudyLink,
 } from '@so/shared';
-import { extractSections, splitNote, type NoteBlock } from '../../../scripts/theory-sections.ts';
+import { splitNote, type NoteBlock } from '../../../scripts/theory-sections.ts';
 import type { ProgressStore } from '../store/db.ts';
 import { toQuestionView, type TheoryBank, type TheoryQuestion } from '../theory/bank.ts';
 import { selectQuiz, type LeitnerState } from '../theory/leitner.ts';
@@ -15,6 +15,12 @@ const MIN_WORDS = 40;
 /** Nella verifica: la domanda iniziale più al massimo queste. */
 const MORE_QUESTIONS = 4;
 const EXCLUDED = ["Riepilogo per l'esame", 'Autoverifica'];
+
+/**
+ * Gli approfondimenti stanno in fondo alla nota; nel capitolo 12 insegnano a scrivere gli script (argomenti, test,
+ * if, for) e servono prima: dopo grep, che gli esempi usano, e prima di AWK.
+ */
+const APPROFONDIMENTI_BEFORE: Record<number, string> = { 12: '12.6' };
 
 export type Step = Omit<LessonStep, 'link'>;
 
@@ -39,7 +45,7 @@ function withoutHeader(text: string): string {
 }
 
 const withHeading = (b: NoteBlock): string => {
-  const number = b.sezione === null || b.sezione === 'approfondimenti' ? '' : `${b.sezione} `;
+  const number = b.sezione === null || b.sezione === 'approfondimenti' ? '' : b.sezione.startsWith('lab.') ? `${b.sezione.slice(4)}. ` : `${b.sezione} `;
   return [`${'#'.repeat(b.level)} ${number}${b.title}`, b.text].filter((t) => t !== '').join('\n\n');
 };
 
@@ -52,10 +58,10 @@ interface Section {
 }
 
 /** Le sezioni da studiare; il testo sotto un titolo senza numero resta con ciò che lo precede. */
-function sectionsOf(note: string): Section[] {
+function sectionsOf(blocks: NoteBlock[]): Section[] {
   const sections: Section[] = [];
   const intro: string[] = [];
-  splitNote(note).forEach((block, i) => {
+  blocks.forEach((block, i) => {
     if (EXCLUDED.includes(block.title)) return;
     if (block.sezione !== null) {
       sections.push({ sezione: block.sezione, title: block.title, text: block.text, titled: withHeading(block) });
@@ -77,9 +83,28 @@ function sectionsOf(note: string): Section[] {
   return sections;
 }
 
+type Available = (sezioni: string[]) => number;
+
 /** `available`: quante domande ha la banca per un gruppo di sezioni (contano nei minuti). */
-export function buildSteps(note: string, chapter: number, available: (sezioni: string[]) => number = () => 0): Step[] {
-  const sections = sectionsOf(note);
+export function buildSteps(note: string, chapter: number, available: Available = () => 0): Step[] {
+  return stepsOf(splitNote(note), chapter, available);
+}
+
+/** La nota di laboratorio: titoli "## 3. `fork()`", sezioni "lab.3". */
+export function buildLabSteps(note: string, available: Available = () => 0): Step[] {
+  return stepsOf(splitLab(note), LAB_CHAPTER, available);
+}
+
+const splitLab = (note: string): NoteBlock[] => splitNote(note).map((block) => {
+  const m = block.level === 2 ? /^(\d+)\.\s+(.*)$/.exec(block.title) : null;
+  return m ? { ...block, sezione: `lab.${m[1]!}`, title: m[2]! } : block;
+});
+
+/** I titoli si mostrano come testo semplice. */
+const plain = (title: string): string => title.replaceAll('`', '');
+
+function stepsOf(blocks: NoteBlock[], chapter: number, available: Available): Step[] {
+  const sections = sectionsOf(blocks);
   const steps: Step[] = [];
   let group: Section[] = [];
   sections.forEach((section, i) => {
@@ -91,13 +116,21 @@ export function buildSteps(note: string, chapter: number, available: (sezioni: s
     steps.push({
       chapter, sezioni,
       sezione: section.sezione,
-      title: named.map((s) => s.title).join(' · '),
+      title: named.map((s) => plain(s.title)).join(' · '),
       markdown: group.length > 1 ? group.map((s) => s.titled).join('\n\n') : section.text,
       minutes: lessonMinutes(group.reduce((n, s) => n + countWords(s.text), 0), askedQuestions(available(sezioni))),
     });
     group = [];
   });
   return steps;
+}
+
+/** Mette gli approfondimenti dove servono, se il capitolo lo chiede. */
+function reorder(steps: Step[], chapter: number): Step[] {
+  const extra = steps.find((s) => s.sezione === 'approfondimenti');
+  const before = steps.findIndex((s) => s.sezioni.includes(APPROFONDIMENTI_BEFORE[chapter] ?? ''));
+  if (!extra || before < 0) return steps;
+  return [...steps.slice(0, before), extra, ...steps.slice(before).filter((s) => s !== extra)];
 }
 
 /** Errore da mostrare allo studente così com'è. */
@@ -133,8 +166,15 @@ interface LoadedNote {
   titles: Map<string, string>;
 }
 
+interface Chapter {
+  steps: Step[];
+  titles: Map<string, string>;
+  /** Manca la nota di laboratorio: le sue tappe non ci sono, le altre sì. */
+  labError?: StudyError;
+}
+
 export function createLessons({ vaultDir, bank, store, exercises = () => [] }: LessonsDeps): Lessons {
-  const cache = new Map<number, LoadedNote>();
+  const cache = new Map<string, LoadedNote>();
 
   // Le domande di coda dei monitor (byChapter le esclude) hanno senso solo dopo il loro esercizio.
   const questionsOf = (chapter: number, sezioni: string[]): TheoryQuestion[] =>
@@ -147,33 +187,53 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [] }: L
     }
   };
 
-  const load = (chapter: number): LoadedNote => {
+  const loadNote = (note: string, chapter: number, split: (text: string) => NoteBlock[]): LoadedNote => {
+    const file = path.join(vaultDir, note);
+    let mtimeMs: number;
+    let text: string;
+    try {
+      ({ mtimeMs } = fs.statSync(file));
+      const cached = cache.get(note);
+      if (cached?.mtimeMs === mtimeMs) return cached;
+      text = fs.readFileSync(file, 'utf8');
+    } catch {
+      throw new StudyError(503, `Nota non leggibile: «${note}». Forse è stata spostata o rinominata nel vault.`);
+    }
+    const blocks = split(text);
+    const loaded: LoadedNote = {
+      mtimeMs,
+      steps: reorder(stepsOf(blocks, chapter, (sezioni) => questionsOf(chapter, sezioni).length), chapter),
+      titles: new Map(blocks.flatMap((b) => (b.sezione === null ? [] : [[b.sezione, plain(b.title)]]))),
+    };
+    cache.set(note, loaded);
+    return loaded;
+  };
+
+  const load = (chapter: number): Chapter => {
     const info = CHAPTERS[chapter - 1];
     if (!info) throw new StudyError(404, `Questo capitolo non esiste: i capitoli vanno da 1 a ${CHAPTERS.length}.`);
     requireVault();
-    const file = path.join(vaultDir, info.note);
+    const theory = loadNote(info.note, chapter, splitNote);
+    if (chapter !== LAB_CHAPTER) return theory;
     try {
-      const { mtimeMs } = fs.statSync(file);
-      const cached = cache.get(chapter);
-      if (cached?.mtimeMs === mtimeMs) return cached;
-      const note = fs.readFileSync(file, 'utf8');
-      const loaded: LoadedNote = {
-        mtimeMs,
-        steps: buildSteps(note, chapter, (sezioni) => questionsOf(chapter, sezioni).length),
-        titles: new Map(extractSections(note).map((s) => [s.sezione, s.title])),
-      };
-      cache.set(chapter, loaded);
-      return loaded;
-    } catch {
-      throw new StudyError(503, `Nota non leggibile: «${info.note}». Forse è stata spostata o rinominata nel vault.`);
+      const lab = loadNote(LAB_NOTE, chapter, splitLab);
+      const extra = theory.steps.findIndex((s) => s.sezione === 'approfondimenti');
+      const at = extra < 0 ? theory.steps.length : extra;
+      return { steps: [...theory.steps.slice(0, at), ...lab.steps, ...theory.steps.slice(at)], titles: new Map([...theory.titles, ...lab.titles]) };
+    } catch (e) {
+      if (!(e instanceof StudyError)) throw e;
+      return { ...theory, labError: e };
     }
   };
 
   const find = (chapter: number, sezione: string): { step: Step; steps: Step[] } => {
-    const { steps } = load(chapter);
+    const { steps, labError } = load(chapter);
     const step = steps.find((s) => s.sezioni.includes(sezione));
     if (step) return { step, steps };
-    throw new StudyError(404, `La sezione «${sezione}» non c’è nella nota «${path.basename(CHAPTERS[chapter - 1]!.note, '.md')}»: forse è stata rinominata.`);
+    const isLab = sezione.startsWith('lab.');
+    if (isLab && labError) throw labError;
+    const note = isLab && chapter === LAB_CHAPTER ? LAB_NOTE : CHAPTERS[chapter - 1]!.note;
+    throw new StudyError(404, `La sezione «${sezione}» non c’è nella nota «${path.basename(note, '.md')}»: forse è stata rinominata.`);
   };
 
   /** Prima le mai viste, poi quelle da ripassare: nell'ordine del quiz. */
@@ -183,20 +243,47 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [] }: L
     return [...ids.filter((id) => !boxes.has(id)), ...ids.filter((id) => boxes.has(id))].map((id) => byId.get(id)!);
   };
 
-  /** Prima i non superati, poi quelli per cui la tappa è più centrale. */
-  const practiceOf = ({ chapter, sezioni }: Step, all: ExerciseSummary[], passed: Set<string>): PracticeItem[] =>
-    all
-      .map((ex) => ({
-        ex,
-        rank: (ex.study ?? []).findIndex((ref) => {
-          const r = parseStudyRef(ref);
-          return r?.chapter === chapter && sezioni.includes(r.sezione);
-        }),
-      }))
-      .filter((x) => x.rank >= 0)
-      .map(({ ex, rank }) => ({ item: { ...ex, passed: passed.has(`${ex.kind}/${ex.id}`) }, rank }))
-      .sort((a, b) => Number(a.item.passed) - Number(b.item.passed) || a.rank - b.rank)
+  /** Posto di ogni sezione nel percorso, per chiave "capitolo/sezione". */
+  const pathOrder = (): Map<string, number> => {
+    const order = new Map<string, number>();
+    for (const { n } of CHAPTERS) {
+      try {
+        load(n).steps.forEach((s, i) => s.sezioni.forEach((x) => order.set(`${n}/${x}`, n * 1000 + i)));
+      } catch (e) {
+        if (!(e instanceof StudyError)) throw e;
+      }
+    }
+    return order;
+  };
+
+  /**
+   * Gli esercizi che usano la tappa. Sono pronti quelli di cui è l'ultima sezione nel percorso: prima i non superati,
+   * poi quelli che chiedono meno altre sezioni, poi quelli per cui la tappa è più centrale. In coda gli altri.
+   */
+  const practiceOf = ({ chapter, sezioni }: Step, all: ExerciseSummary[], passed: Set<string>, order: Map<string, number>): PracticeItem[] => {
+    // Una sezione che non si trova più non deve trattenere un esercizio per sempre.
+    const position = (r: SectionRef): number => order.get(`${r.chapter}/${r.sezione}`) ?? -1;
+    const here = position({ chapter, sezione: sezioni[0]! });
+    return all
+      .flatMap((ex) => {
+        const refs = (ex.study ?? []).flatMap((ref) => parseStudyRef(ref) ?? []);
+        const rank = refs.findIndex((r) => r.chapter === chapter && sezioni.includes(r.sezione));
+        if (rank < 0) return [];
+        const last = refs.map((ref) => ({ ref, at: position(ref) })).reduce((a, b) => (b.at > a.at ? b : a));
+        const others = refs.filter((r) => r.chapter !== chapter || !sezioni.includes(r.sezione)).length;
+        const late = last.at > here;
+        const item: PracticeItem = { ...ex, passed: passed.has(`${ex.kind}/${ex.id}`), after: late ? last.ref : null };
+        return [{ item, at: late ? last.at : 0, others, rank }];
+      })
+      .sort((a, b) => a.at - b.at || Number(a.item.passed) - Number(b.item.passed) || a.others - b.others || a.rank - b.rank)
       .map((x) => x.item);
+  };
+
+  /** Gli approfondimenti sono facoltativi, tranne quelli che servono a un esercizio. */
+  const isOptional = (chapter: number, sezione: string, all: ExerciseSummary[]): boolean =>
+    sezione === 'approfondimenti' && !all.some((ex) => ex.study?.includes(`${chapter}.approfondimenti`));
+  // "(non nel PDF)" fa pensare a qualcosa che si può saltare.
+  const titleOf = (step: Step, optional: boolean): string => (step.sezione === 'approfondimenti' && !optional ? 'Approfondimenti' : step.title);
 
   const passedExercises = (): Set<string> =>
     new Set(store.listAttempts().filter((a) => a.outcome === 'pass').map((a) => `${a.kind}/${a.exerciseId}`));
@@ -208,16 +295,19 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [] }: L
       const all = exercises();
       const passed = passedExercises();
       const saved = records();
+      const order = pathOrder();
       return CHAPTERS.map(({ n, title }): ChapterPath => {
         try {
+          const { steps, labError } = load(n);
           return {
-            chapter: n, title,
-            steps: load(n).steps.map((s) => {
+            chapter: n, title, ...(labError && { problem: labError.message }),
+            steps: steps.map((s) => {
               const r = saved.get(`${n}/${s.sezione}`);
+              const optional = isOptional(n, s.sezione, all);
               return {
-                sezione: s.sezione, sezioni: s.sezioni, title: s.title, minutes: s.minutes,
+                sezione: s.sezione, sezioni: s.sezioni, title: titleOf(s, optional), minutes: s.minutes, optional,
                 status: r?.status ?? 'da-fare', ...(r && r.status !== 'da-fare' && { at: r.at }),
-                questions: questionsOf(n, s.sezioni).length, practice: practiceOf(s, all, passed).length,
+                questions: questionsOf(n, s.sezioni).length, practice: practiceOf(s, all, passed, order).filter((p) => p.after === null).length,
               };
             }),
           };
@@ -235,15 +325,19 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [] }: L
       const asked = first ? [first, ...ordered.filter((q) => q !== first)].slice(0, askedQuestions(ordered.length)) : [];
       const check = asked.map((q) => toQuestionView(q, chapter));
       const i = steps.indexOf(step);
+      const next = steps[i + 1]?.sezione ?? null;
+      const all = exercises();
+      const optional = isOptional(chapter, step.sezione, all);
       return {
         ...step,
-        link: obsidianLink(CHAPTERS[chapter - 1]!.note),
+        title: titleOf(step, optional), optional,
+        link: obsidianLink(step.sezione.startsWith('lab.') ? LAB_NOTE : CHAPTERS[chapter - 1]!.note),
         status: records().get(`${chapter}/${step.sezione}`)?.status ?? 'da-fare',
         pretest: check[0] ?? null,
         check,
-        practice: practiceOf(step, exercises(), passedExercises()),
+        practice: practiceOf(step, all, passedExercises(), pathOrder()),
         prev: steps[i - 1]?.sezione ?? null,
-        next: steps[i + 1]?.sezione ?? null,
+        next, nextOptional: next !== null && isOptional(chapter, next, all),
       };
     },
     question(chapter, sezione, questionId) {

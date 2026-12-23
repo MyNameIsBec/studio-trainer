@@ -19,6 +19,10 @@ export const CHAPTERS: readonly { n: number; title: string; note: string }[] = T
   return { n, title, note: `Sistemi Operativi/Teoria/${String(n).padStart(2, '0')} - ${title}.md` };
 });
 
+/** Nota di laboratorio che continua il capitolo 3: le sue sezioni si citano come "lab.1"…"lab.9". */
+export const LAB_CHAPTER = 3;
+export const LAB_NOTE = 'Sistemi Operativi/Laboratorio/Programmazione dei Processi in C.md';
+
 export function obsidianLink(notePath: string): string {
   const file = notePath.replace(/\.md$/, '');
   return `obsidian://open?vault=AppuntiObsidian&file=${encodeURIComponent(file)}`;

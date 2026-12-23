@@ -59,14 +59,14 @@ export function App() {
         <Router>
           {CODE_ROUTES.map((r) => [
             <Route key={r.path} path={r.path} component={() => <ExerciseList kind={r.kind} />} />,
-            <Route key={`${r.path}/:id`} path={`${r.path}/:id`} component={(p: { id: string }) => <CodeExercisePage kind={r.kind} id={p.id} />} />,
+            <Route key={`${r.path}/:id`} path={`${r.path}/:id`} component={(p: { id: string; query: Record<string, string> }) => <CodeExercisePage kind={r.kind} id={p.id} step={p.query.tappa} />} />,
           ])}
           <Route path="/studia" component={() => <StudyIndexPage />} />
           <Route path="/studia/:chapter" component={(p: { chapter: string }) => <StudyIndexPage key={p.chapter} chapter={p.chapter} />} />
           <Route
             path="/studia/:chapter/:sezione"
             component={(p: { chapter: string; sezione: string; query: Record<string, string> }) =>
-              <LessonPage chapter={p.chapter} sezione={p.sezione} read={p.query.passo === 'leggi'} />}
+              <LessonPage chapter={p.chapter} sezione={p.sezione} passo={p.query.passo} />}
           />
           <Route path="/teoria" component={() => <TheoryPage />} />
           <Route path="/teoria/capitolo/:chapter" component={(p: { chapter: string }) => <TheoryPage chapter={p.chapter} />} />

@@ -1,5 +1,6 @@
 /** Modalità "Studia": tappe costruite sulle note di teoria. */
 import type { ExerciseSummary, TheoryQuestionView } from './api.ts';
+import { LAB_CHAPTER } from './chapters.ts';
 
 export interface LessonStep {
   chapter: number;
@@ -15,7 +16,16 @@ export interface LessonStep {
 
 export type LessonStatus = 'da-fare' | 'iniziata' | 'fatta';
 
-export type PracticeItem = ExerciseSummary & { passed: boolean };
+export interface SectionRef {
+  chapter: number;
+  sezione: string;
+}
+
+export interface PracticeItem extends ExerciseSummary {
+  passed: boolean;
+  /** Sezione ancora da leggere prima dell'esercizio, l'ultima nell'ordine del percorso; null se questa tappa basta. */
+  after: SectionRef | null;
+}
 
 export interface LessonView extends LessonStep {
   status: LessonStatus;
@@ -23,11 +33,13 @@ export interface LessonView extends LessonStep {
   pretest: TheoryQuestionView | null;
   /** Domande della verifica, nell'ordine in cui vanno poste. */
   check: TheoryQuestionView[];
-  /** Esercizi di codice che usano la tappa, prima i non ancora superati. */
+  /** Esercizi di codice che usano la tappa: prima quelli che si possono già fare, dal più semplice. */
   practice: PracticeItem[];
   /** Tappa precedente e successiva nel capitolo. */
   prev: string | null;
   next: string | null;
+  optional: boolean;
+  nextOptional: boolean;
 }
 
 export interface PathStep {
@@ -38,7 +50,10 @@ export interface PathStep {
   status: LessonStatus;
   /** Ultimo cambio di stato; assente se la tappa è da fare. */
   at?: string;
+  /** Non conta nell'avanzamento: approfondimenti che nessun esercizio richiede. */
+  optional: boolean;
   questions: number;
+  /** Esercizi che si possono fare arrivati a questa tappa. */
   practice: number;
 }
 
@@ -46,7 +61,7 @@ export interface ChapterPath {
   chapter: number;
   title: string;
   steps: PathStep[];
-  /** La nota del capitolo non si può leggere: `steps` è vuoto. */
+  /** Una nota del capitolo non si può leggere: le sue tappe mancano da `steps`. */
   problem?: string;
 }
 
@@ -55,25 +70,28 @@ export interface PretestResult {
 }
 
 /** Sezione che serve per un esercizio; `title` è null se la nota non è leggibile o la sezione non c'è più. */
-export interface StudyLink {
-  chapter: number;
-  sezione: string;
+export interface StudyLink extends SectionRef {
   title: string | null;
 }
 
-/** Gli approfondimenti non contano nell'avanzamento del capitolo. */
-export const isOptionalStep = (sezione: string): boolean => sezione === 'approfondimenti';
-
 /**
- * Riferimento nel campo `study` di un esercizio: "11.1.1", oppure "12.approfondimenti",
- * perché gli approfondimenti non hanno un numero e ogni capitolo ha i suoi.
+ * Riferimento nel campo `study` di un esercizio: "11.1.1"; "12.approfondimenti", perché gli approfondimenti
+ * non hanno un numero e ogni capitolo ha i suoi; "lab.8", dalla nota di laboratorio del capitolo 3.
  */
-export const STUDY_REF = /^(\d+)(?:(?:\.\d+)*|\.approfondimenti)$/;
+export const STUDY_REF = /^(?:(\d+)(?:(?:\.\d+)*|\.approfondimenti)|lab\.\d+)$/;
 
-export function parseStudyRef(ref: string): { chapter: number; sezione: string } | null {
+export function parseStudyRef(ref: string): SectionRef | null {
   const m = STUDY_REF.exec(ref);
   if (!m) return null;
+  if (m[1] === undefined) return { chapter: LAB_CHAPTER, sezione: ref };
   return { chapter: Number(m[1]), sezione: ref.endsWith('.approfondimenti') ? 'approfondimenti' : ref };
+}
+
+/** Nome breve di una sezione, leggibile anche fuori dal suo capitolo. */
+export function sectionName({ chapter, sezione }: SectionRef): string {
+  if (sezione === 'approfondimenti') return `Approfondimenti del capitolo ${chapter}`;
+  if (sezione === 'intro') return `Introduzione del capitolo ${chapter}`;
+  return sezione.startsWith('lab.') ? `Laboratorio ${sezione.slice(4)}` : `§${sezione}`;
 }
 
 /** Indirizzo della lezione nell'app; `read` apre direttamente il testo, senza la domanda iniziale. */
@@ -81,16 +99,27 @@ export function lessonPath(chapter: number, sezione: string, read = false): stri
   return `/studia/${chapter}/${encodeURIComponent(sezione)}${read ? '?passo=leggi' : ''}`;
 }
 
+export interface PathPosition {
+  chapter: number;
+  step: PathStep;
+}
+
+const flatten = (paths: ChapterPath[]): PathPosition[] => paths.flatMap((p) => p.steps.map((step) => ({ chapter: p.chapter, step })));
+const toDo = ({ step }: PathPosition): boolean => step.status !== 'fatta' && !step.optional;
+
 /**
- * Da dove riprendere: conta l'ultima cosa fatta. Se è una tappa lasciata a metà, quella; se è una tappa finita,
- * la prossima ancora da finire. Una lezione solo aperta tempo fa vale unicamente se dopo non c'è altro.
+ * Da dove riprendere: la prima tappa da finire dopo l'ultima completata, poi la prima rimasta indietro.
+ * Una lezione solo aperta (per esempio da "Ti serve") non sposta il percorso.
  */
-export function resumeStep(paths: ChapterPath[]): { chapter: number; step: PathStep } | null {
-  const all = paths.flatMap((p) => p.steps.map((step) => ({ chapter: p.chapter, step })));
-  const latest = (statuses: LessonStatus[]): number =>
-    all.reduce((best, { step }, i) => (statuses.includes(step.status) && (best < 0 || (step.at ?? '') >= (all[best]!.step.at ?? '')) ? i : best), -1);
-  const last = latest(['iniziata', 'fatta']);
-  if (all[last]?.step.status === 'iniziata') return all[last];
-  const following = all.slice(last + 1).find(({ step }) => step.status !== 'fatta' && !isOptionalStep(step.sezione));
-  return following ?? all[latest(['iniziata'])] ?? all.find(({ step }) => step.status === 'da-fare' && !isOptionalStep(step.sezione)) ?? null;
+export function resumeStep(paths: ChapterPath[]): PathPosition | null {
+  const all = flatten(paths);
+  const last = all.reduce((best, { step }, i) => (step.status === 'fatta' && (best < 0 || (step.at ?? '') >= (all[best]!.step.at ?? '')) ? i : best), -1);
+  return all.slice(last + 1).find(toDo) ?? all.find(toDo) ?? null;
+}
+
+/** La prossima tappa da finire dopo quella data, anche nei capitoli seguenti. */
+export function nextStep(paths: ChapterPath[], chapter: number, sezione: string): PathPosition | null {
+  const all = flatten(paths);
+  const here = all.findIndex((p) => p.chapter === chapter && p.step.sezioni.includes(sezione));
+  return here < 0 ? null : all.slice(here + 1).find(toDo) ?? null;
 }

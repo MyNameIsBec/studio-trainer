@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { isOptionalStep, lessonPath, type CodeExerciseView, type CodeKind, type GradeReport, type SolutionView, type StudyLink } from '@so/shared';
+import { lessonPath, nextStep, sectionName, type CodeExerciseView, type CodeKind, type GradeReport, type PathPosition, type SolutionView, type StudyLink } from '@so/shared';
 import { api } from '../api.ts';
 import { CodeEditor } from '../components/CodeEditor.tsx';
 import { GradeReportView } from '../components/GradeReportView.tsx';
@@ -16,7 +16,7 @@ function StudyLinks({ intro, links, read = false }: { intro: string; links: Stud
         <span key={`${chapter}/${sezione}`}>
           {i > 0 && ', '}
           <a href={lessonPath(chapter, sezione, read)}>
-            {isOptionalStep(sezione) ? `Approfondimenti del capitolo ${chapter}` : `§${sezione}${title === null ? '' : ` ${title}`}`}
+            {sectionName({ chapter, sezione })}{title !== null && sezione !== 'approfondimenti' && ` ${title}`}
           </a>
         </span>
       ))}
@@ -24,7 +24,32 @@ function StudyLinks({ intro, links, read = false }: { intro: string; links: Stud
   );
 }
 
-export function CodeExercisePage({ kind, id }: { kind: CodeKind; id: string }) {
+/** Chi arriva da una lezione ritrova qui la strada: la prossima tappa dopo quella (`step`: "12/12.5"). */
+function ContinuePath({ step, primary }: { step: string; primary: boolean }) {
+  const [next, setNext] = useState<PathPosition | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    const [chapter = '', sezione = ''] = step.split('/');
+    api.studyPaths().then((paths) => nextStep(paths, Number(chapter), sezione)).catch(() => null)
+      .then((n) => { if (!cancelled) { setNext(n); setLoaded(true); } });
+    return () => { cancelled = true; };
+  }, [step]);
+  if (!loaded) return null;
+  const cls = primary ? 'primary' : undefined;
+  if (!next) return <p><a class={cls} href="/studia">Torna al percorso</a></p>;
+  const { chapter, step: { sezione, title } } = next;
+  return (
+    <p>
+      <a class={cls} href={lessonPath(chapter, sezione)}>
+        Continua il percorso: {sectionName({ chapter, sezione })}{sezione !== 'approfondimenti' && sezione !== 'intro' && ` ${title}`}
+      </a>
+    </p>
+  );
+}
+
+/** `step`: la tappa ("12/12.5") da cui si è aperto l'esercizio; manca se si arriva dall'elenco. */
+export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: string; step?: string }) {
   const draftKey = `draft:${kind}:${id}`;
   const [view, setView] = useState<CodeExerciseView | null>(null);
   const [code, setCode] = useState('');
@@ -88,6 +113,7 @@ export function CodeExercisePage({ kind, id }: { kind: CodeKind; id: string }) {
       {actionError && <p class="error" role="alert">{actionError}</p>}
       {report && <GradeReportView report={report} />}
       {report && report.outcome !== 'pass' && <StudyLinks read intro="Prima di riprovare, ripassa:" links={view.studyLinks ?? []} />}
+      {step && <ContinuePath step={step} primary={report?.outcome === 'pass'} />}
       {/* Il confronto con `view.id` evita di usare, cambiando esercizio, l'esito di quello precedente. */}
       {kind === 'monitor' && view.id === id && report?.exerciseId === id && <MonitorFollowUp key={id} monitorId={id} />}
       {solution && (

@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { CHAPTERS, resumeStep, type ChapterPath, type PathStep } from '@so/shared';
+import { CHAPTERS, LAB_NOTE, nextStep, resumeStep, parseStudyRef, type ChapterPath, type ExerciseSummary, type PathStep } from '@so/shared';
 import { extractSections } from '../../../scripts/theory-sections.ts';
 import { loadConfig } from '../../src/config.ts';
 import { openStore, type ProgressStore } from '../../src/store/db.ts';
-import { buildSteps, createLessons, lessonMinutes, StudyError } from '../../src/study/lessons.ts';
+import { buildLabSteps, buildSteps, createLessons, lessonMinutes, StudyError } from '../../src/study/lessons.ts';
 import { loadTheoryBank } from '../../src/theory/bank.ts';
 
 const VAULT = loadConfig({}).vaultDir;
@@ -81,6 +81,81 @@ describe('buildSteps sulle 13 note reali', () => {
     const step = buildSteps(noteOf(9), 9).find((s) => s.sezione === '9.2.1');
     expect(step?.sezioni).toEqual(['9.2', '9.2.1']);
     expect(step?.title).toBe('Soluzioni software al problema della mutua esclusione · Algoritmo di Dekker');
+  });
+});
+
+describe('laboratorio: la nota sui processi in C fa parte del capitolo 3', () => {
+  const note = fs.readFileSync(path.join(VAULT, LAB_NOTE), 'utf8');
+
+  test('sezioni 1–9 come lab.N, senza riepilogo e autoverifica, nessun testo perso', () => {
+    const steps = buildLabSteps(note);
+    expect(steps.flatMap((s) => s.sezioni)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `lab.${n}`));
+    const body = note.slice(note.indexOf('\n---\n') + 5, note.indexOf('\n## 10. '));
+    const text = steps.map((s) => `${s.title}\n${s.markdown}`).join('\n');
+    const lost = body.split('\n').map((l) => l.trim()).filter((l) => l !== '' && !l.startsWith('## ')).filter((l) => !text.includes(l.replace(/^#+\s+/, '')));
+    expect(lost).toEqual([]);
+    expect(text).not.toContain('Autoverifica');
+    expect(steps.find((s) => s.sezioni.includes('lab.3'))!.title).toContain('fork()');
+    expect(steps.map((s) => s.title).join()).not.toContain('`'); // il titolo è testo semplice
+  });
+
+  test('stessa regola delle sezioni corte, con i titoli in testa', () => {
+    const [s] = buildLabSteps(`# T\n\n---\n\n## 1. Primo\nbreve\n## 2. \`fork()\`\n${words(60)}\n## 11. Autoverifica\n1. no`);
+    expect(s).toMatchObject({ chapter: 3, sezione: 'lab.2', sezioni: ['lab.1', 'lab.2'], title: 'Primo · fork()' });
+    expect(s!.markdown).toBe(`## 1. Primo\n\nbreve\n\n## 2. \`fork()\`\n\n${words(60)}`);
+  });
+});
+
+describe('percorso sui contenuti reali', () => {
+  const { contentDir } = loadConfig({});
+  const bank = loadTheoryBank(path.join(contentDir, 'theory'));
+  const exercises: ExerciseSummary[] = ([['scripts', 'script'], ['program', 'program'], ['monitor', 'monitor']] as const).flatMap(([dir, kind]) =>
+    fs.readdirSync(path.join(contentDir, dir)).filter((d) => fs.existsSync(path.join(contentDir, dir, d, 'exercise.json'))).sort()
+      .map((d) => ({ ...(JSON.parse(fs.readFileSync(path.join(contentDir, dir, d, 'exercise.json'), 'utf8')) as ExerciseSummary), kind })));
+  let store: ProgressStore;
+  beforeEach(() => { store = openStore(':memory:'); });
+  afterEach(() => store.close());
+  const create = () => createLessons({ vaultDir: VAULT, bank, store, exercises: () => exercises });
+
+  test('un esercizio si propone solo quando tutte le sue sezioni sono già state lette, e una volta sola', () => {
+    const lessons = create();
+    const read = new Set<string>();
+    const offered: string[] = [];
+    for (const { chapter, steps } of lessons.paths()) {
+      for (const s of steps) {
+        s.sezioni.forEach((x) => read.add(`${chapter}/${x}`));
+        for (const it of lessons.lesson(chapter, s.sezione).practice) {
+          const missing = it.study!.map((r) => parseStudyRef(r)!).filter((r) => !read.has(`${r.chapter}/${r.sezione}`));
+          expect(missing.length === 0, `${it.id} in ${chapter}/${s.sezione}`).toBe(it.after === null);
+          if (it.after === null) offered.push(it.id);
+        }
+      }
+    }
+    expect(offered.sort()).toEqual(exercises.filter((e) => e.study).map((e) => e.id).sort());
+  });
+
+  test('approfondimenti obbligatori solo dove un esercizio li usa', () => {
+    const steps = create().paths().flatMap((p) => p.steps.map((s) => ({ ...s, chapter: p.chapter })));
+    const required = steps.filter((s) => s.sezione === 'approfondimenti' && !s.optional);
+    expect(required.map((s) => s.chapter)).toEqual([4, 12]);
+    for (const s of required) expect(s.title).toBe('Approfondimenti');
+    expect(steps.filter((s) => s.optional).every((s) => s.sezione === 'approfondimenti')).toBe(true);
+  });
+
+  test('capitolo 12: gli approfondimenti (test, if, for) vengono dopo grep e prima di AWK', () => {
+    expect(create().paths()[11]!.steps.map((s) => s.sezione).slice(-3)).toEqual(['12.5', 'approfondimenti', '12.6']);
+  });
+
+  test('capitolo 3: il laboratorio segue 3.5 e gli esercizi sui processi stanno lì', () => {
+    const lessons = create();
+    const ids = lessons.paths()[2]!.steps.flatMap((s) => s.sezioni);
+    expect(ids.slice(ids.indexOf('3.5'))).toEqual(['3.5', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `lab.${n}`)]);
+    const ready = (sezione: string) => lessons.lesson(3, sezione).practice.filter((p) => p.after === null).map((p) => p.id);
+    expect(ready('lab.5')).toEqual(['f04-exit-status']);
+    expect(ready('lab.8')).toHaveLength(8);
+    const step = lessons.lesson(3, 'lab.8');
+    expect(step).toMatchObject({ pretest: null, check: [], optional: false });
+    expect(step.link).toContain('Laboratorio');
   });
 });
 
@@ -170,6 +245,22 @@ describe('createLessons', () => {
     }
   });
 
+  test('laboratorio non leggibile: il capitolo 3 resta, e si dice che cosa manca', () => {
+    fs.writeFileSync(path.join(vault, CHAPTERS[2]!.note), `## 3.5 Chiamate\n${words(50)}`);
+    const lessons = createLessons({ vaultDir: vault, bank, store });
+    expect(lessons.paths()[2]).toMatchObject({ steps: [{ sezione: '3.5' }], problem: expect.stringContaining('Programmazione dei Processi in C') });
+    expect(() => lessons.lesson(3, 'lab.3')).toThrow(/Nota non leggibile.*Programmazione dei Processi in C/);
+    fs.mkdirSync(path.dirname(path.join(vault, LAB_NOTE)), { recursive: true });
+    fs.writeFileSync(path.join(vault, LAB_NOTE), `## 1. Uno\n${words(50)}`);
+    expect(lessons.paths()[2]!.steps.map((s) => s.sezione)).toEqual(['3.5', 'lab.1']);
+    expect(lessons.links(['lab.1'])).toEqual([{ chapter: 3, sezione: 'lab.1', title: 'Uno' }]);
+  });
+
+  test('un errore nel costruire le tappe non diventa "nota non leggibile"', () => {
+    const broken = { ...bank, byChapter: () => { throw new TypeError('difetto nel codice'); } };
+    expect(() => createLessons({ vaultDir: vault, bank: broken, store }).lesson(7, '7.6')).toThrow('difetto nel codice');
+  });
+
   test('links: titolo della singola sezione, anche se unita ad altre', () => {
     expect(createLessons({ vaultDir: vault, bank, store }).links(['7.5', '7.5.3', '7.8'])).toEqual([
       { chapter: 7, sezione: '7.5', title: 'Strategia' }, { chapter: 7, sezione: '7.5.3', title: 'Belady' },
@@ -178,19 +269,35 @@ describe('createLessons', () => {
   });
 });
 
-describe('resumeStep', () => {
-  const step = (sezione: string, status: PathStep['status'], at?: string): PathStep =>
-    ({ sezione, sezioni: [sezione], title: sezione, minutes: 2, status, questions: 0, practice: 0, ...(at && { at }) });
+describe('resumeStep e nextStep', () => {
+  const step = (sezione: string, status: PathStep['status'], at?: string, optional = false): PathStep =>
+    ({ sezione, sezioni: [sezione], title: sezione, minutes: 2, status, optional, questions: 0, practice: 0, ...(at && { at }) });
   const path1 = (...steps: PathStep[]): ChapterPath[] => [{ chapter: 1, title: 'x', steps }];
   const at = (paths: ChapterPath[]) => resumeStep(paths)?.step.sezione;
 
-  test('prima l’ultima iniziata, poi la prima da fare dopo l’ultima fatta, poi la prima da fare', () => {
-    expect(at(path1(step('1.1', 'iniziata', '2026-01-01'), step('1.2', 'iniziata', '2026-01-02'), step('1.3', 'fatta', '2026-01-03')))).toBe('1.2');
+  test('la prima obbligatoria non finita dopo l’ultima completata, poi la prima rimasta indietro', () => {
     expect(at(path1(step('1.1', 'da-fare'), step('1.2', 'fatta', '2026-01-02'), step('1.3', 'da-fare')))).toBe('1.3');
-    expect(at(path1(step('1.1', 'da-fare'), step('1.2', 'fatta', '2026-01-02'), step('approfondimenti', 'da-fare')))).toBe('1.1');
-    // una lezione solo aperta tempo fa non scavalca quello che si sta studiando adesso
-    expect(at(path1(step('1.1', 'fatta', '2026-01-05'), step('1.2', 'da-fare'), step('1.3', 'iniziata', '2026-01-02')))).toBe('1.2');
-    expect(at(path1(step('1.1', 'da-fare')))).toBe('1.1');
+    expect(at(path1(step('1.1', 'fatta', '2026-01-01'), step('1.2', 'iniziata', '2026-01-02')))).toBe('1.2');
+    expect(at(path1(step('1.1', 'da-fare'), step('1.2', 'fatta', '2026-01-02'), step('approfondimenti', 'da-fare', undefined, true)))).toBe('1.1');
     expect(at(path1(step('1.1', 'fatta', '2026-01-02')))).toBeUndefined();
+  });
+
+  test('una lezione solo aperta (da "Ti serve") non sposta il percorso, nemmeno se è la più recente', () => {
+    expect(at(path1(step('1.1', 'fatta', '2026-01-01'), step('1.2', 'da-fare'), step('1.3', 'iniziata', '2026-01-09')))).toBe('1.2');
+    expect(at(path1(step('1.1', 'da-fare'), step('1.2', 'iniziata', '2026-01-09')))).toBe('1.1');
+  });
+
+  test('gli approfondimenti obbligatori si propongono', () => {
+    expect(at(path1(step('1.1', 'fatta', '2026-01-01'), step('approfondimenti', 'da-fare'), step('1.2', 'da-fare')))).toBe('approfondimenti');
+  });
+
+  test('nextStep: la prossima da finire dopo una tappa, anche nel capitolo dopo', () => {
+    const paths: ChapterPath[] = [
+      { chapter: 3, title: 'a', steps: [step('3.5', 'fatta', '1'), step('lab.1', 'fatta', '2'), step('approfondimenti', 'da-fare', undefined, true)] },
+      { chapter: 4, title: 'b', steps: [step('4', 'da-fare')] },
+    ];
+    expect(nextStep(paths, 3, 'lab.1')).toMatchObject({ chapter: 4, step: { sezione: '4' } });
+    expect(nextStep(paths, 4, '4')).toBeNull();
+    expect(nextStep(paths, 9, 'boh')).toBeNull();
   });
 });

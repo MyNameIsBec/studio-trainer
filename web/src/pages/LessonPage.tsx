@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { isOptionalStep, lessonPath, type LessonView, type PracticeItem, type TheoryAnswerResult, type TheoryQuestionView } from '@so/shared';
+import { lessonPath, sectionName, type LessonView, type PracticeItem, type TheoryAnswerResult, type TheoryQuestionView } from '@so/shared';
 import { api } from '../api.ts';
 import { NoteText } from '../components/NoteText.tsx';
 import { QuestionCard, RichText } from '../components/QuestionCard.tsx';
@@ -9,19 +9,19 @@ import { KIND_PATH } from './ExerciseList.tsx';
 export interface LessonPageProps {
   chapter: string;
   sezione: string;
-  /** Si arriva per rileggere un passaggio: si parte dal testo, senza la domanda iniziale. */
-  read?: boolean;
+  /** `?passo=`: la fase da cui partire. "leggi" è anche il link per rileggere un passaggio, senza la domanda iniziale. */
+  passo?: string;
 }
 
 /** `/studia/:chapter/:sezione`: prova prima → leggi → verifica → metti in pratica. */
 export function LessonPage(props: LessonPageProps) {
   const [round, setRound] = useState(0);
   // "Rifai la tappa" riparte sempre dalla domanda iniziale.
-  const read = props.read === true && round === 0;
-  return <Loader key={`${props.chapter}|${props.sezione}|${read}|${round}`} {...props} read={read} onRestart={() => setRound(round + 1)} />;
+  const passo = round === 0 ? props.passo : undefined;
+  return <Loader key={`${props.chapter}|${props.sezione}|${passo}|${round}`} {...props} passo={passo} onRestart={() => setRound(round + 1)} />;
 }
 
-function Loader({ chapter, sezione, read = false, onRestart }: LessonPageProps & { onRestart(): void }) {
+function Loader({ chapter, sezione, passo, onRestart }: LessonPageProps & { onRestart(): void }) {
   // Si carica una volta sola: a metà verifica le domande non devono cambiare.
   const [view, setView] = useState<LessonView | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +35,30 @@ function Loader({ chapter, sezione, read = false, onRestart }: LessonPageProps &
   }, []);
   if (error) return <div><p class="error" role="alert">{error}</p><p><a href="/studia">Torna al percorso</a></p></div>;
   if (!view) return <p>Caricamento…</p>;
-  return <Lesson view={view} requested={sezione} read={read} onRestart={onRestart} />;
+  return <Lesson view={view} requested={sezione} passo={passo} onRestart={onRestart} />;
+}
+
+/** La verifica in corso: sta anche in sessionStorage, per ricaricare la pagina senza perdere nulla. */
+interface CheckState {
+  questions: TheoryQuestionView[];
+  /** Domande nell'ordine in cui si fanno; quelle sbagliate tornano una volta in fondo. */
+  queue: { id: string; again: boolean }[];
+  /** Risposte date, nell'ordine di `queue`. */
+  answers: { selected: number[]; result: TheoryAnswerResult }[];
+  index: number;
+}
+
+const newCheck = (questions: TheoryQuestionView[]): CheckState =>
+  ({ questions, queue: questions.map(({ id }) => ({ id, again: false })), answers: [], index: 0 });
+const isComplete = (c: CheckState): boolean => c.answers.length === c.queue.length;
+const firstTryScore = (c: CheckState): number => c.answers.filter((a, i) => a.result.correct && !c.queue[i]!.again).length;
+
+function savedCheck(key: string): CheckState | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(key) ?? 'null') as CheckState | null;
+  } catch {
+    return null;
+  }
 }
 
 type Phase = 'prova' | 'leggi' | 'verifica' | 'pratica';
@@ -46,15 +69,27 @@ const PHASES: { id: Phase; label: string }[] = [
 /** Dove i tasti hanno già un loro significato. */
 const TYPING = 'input, textarea, select, [contenteditable], pre, .table-scroll';
 
-function Lesson({ view, requested, read, onRestart }: { view: LessonView; requested: string; read: boolean; onRestart(): void }) {
+/** Da dove partire: la fase dell'indirizzo, se quello che le serve c'è ancora. */
+function startPhase(view: LessonView, passo: string | undefined, saved: CheckState | null): Phase {
+  if (passo === 'pratica' && (view.status === 'fatta' || (saved && isComplete(saved)))) return 'pratica';
+  if (passo === 'verifica' && saved) return 'verifica';
+  return view.pretest && passo === undefined ? 'prova' : 'leggi';
+}
+
+function Lesson({ view, requested, passo, onRestart }: { view: LessonView; requested: string; passo: string | undefined; onRestart(): void }) {
   const { chapter, sezione } = view;
   const root = useRef<HTMLElement>(null);
-  const [phase, setPhase] = useState<Phase>(view.pretest && !read ? 'prova' : 'leggi');
+  const read = passo === 'leggi';
+  const storageKey = `studia:verifica:${chapter}/${sezione}`;
+  const [check, setCheck] = useState(() => {
+    if (passo === 'verifica' || passo === 'pratica') return savedCheck(storageKey);
+    sessionStorage.removeItem(storageKey); // si riparte da capo
+    return null;
+  });
+  const [phase, setPhase] = useState<Phase>(() => startPhase(view, passo, check));
   const [tried, setTried] = useState<'giusta' | 'sbagliata' | null>(null);
   /** Sezione da rileggere dopo un errore; null alla prima lettura. */
   const [reread, setReread] = useState<string | null>(null);
-  const [started, setStarted] = useState(false);
-  const [score, setScore] = useState(0);
   const [unsaved, setUnsaved] = useState(false);
   const opened = useRef(false);
 
@@ -64,12 +99,26 @@ function Lesson({ view, requested, read, onRestart }: { view: LessonView; reques
     // Serve solo a "Riprendi": se non si salva, la lezione va avanti lo stesso.
     api.lessonStatus(chapter, sezione, 'iniziata').catch(() => {});
   };
-  // Chi apre solo per rileggere un passaggio non sta iniziando la tappa.
-  useEffect(() => { if (!read) markOpened(); }, []);
+  const saveCheck = (c: CheckState) => {
+    sessionStorage.setItem(storageKey, JSON.stringify(c));
+    setCheck(c);
+  };
+  // La fase va nell'indirizzo senza una voce in più nella cronologia: "Indietro" da un esercizio riporta qui.
+  const goTo = (next: Phase) => {
+    history.replaceState(history.state, '', `${location.pathname}?passo=${next}`);
+    setPhase(next);
+  };
   const markDone = () => {
     opened.current = true;
     api.lessonStatus(chapter, sezione, 'fatta').then(() => setUnsaved(false), () => setUnsaved(true));
   };
+
+  useEffect(() => {
+    // Se il salvataggio era fallito, ricaricando si riprova.
+    if (check && isComplete(check) && view.status !== 'fatta') markDone();
+    // Chi apre solo per rileggere un passaggio non sta iniziando la tappa.
+    else if (passo === undefined) markOpened();
+  }, []);
 
   // A ogni passo la pagina riparte dall'alto; "Rileggi" va dritto alla sezione della domanda.
   useEffect(() => {
@@ -92,7 +141,8 @@ function Lesson({ view, requested, read, onRestart }: { view: LessonView; reques
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
       const at = e.target instanceof Element ? e.target : null;
-      if (at?.closest(TYPING)) return;
+      // Sul termine appena scoperto un secondo Invio non deve portare via dal testo.
+      if (at?.closest(`${TYPING}, [data-scoperto]`)) return;
       if (e.key === 'Enter' && at?.closest('button, a, summary, label')) return;
       const action = e.key === 'ArrowRight' || e.key === 'Enter' ? 'avanti' : e.key === 'ArrowLeft' ? 'indietro' : null;
       const control = action && root.current?.querySelector<HTMLElement>(`section:not([hidden]) [data-tasto="${action}"]`);
@@ -104,20 +154,20 @@ function Lesson({ view, requested, read, onRestart }: { view: LessonView; reques
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const toCheck = () => { markOpened(); setStarted(true); setPhase('verifica'); };
-  const finishReading = () => { markDone(); setPhase('pratica'); };
-  const phases = PHASES.filter(({ id }) =>
-    id === 'prova' ? view.pretest && !read : id === 'verifica' ? view.check.length > 0 : id === 'pratica' ? view.practice.length > 0 : true);
+  const toCheck = () => { markOpened(); if (!check) saveCheck(newCheck(view.check)); goTo('verifica'); };
+  const finishReading = () => { markDone(); goTo('pratica'); };
+  const ready = view.practice.filter((p) => !p.after);
+  const phases = PHASES.filter(({ id }) => (id === 'prova' ? view.pretest && !read : id === 'verifica' ? view.check.length > 0 : true));
 
   return (
     <article class="lesson" ref={root}>
       <p class="progress">
         <a href={`/studia/${chapter}`}>Capitolo {chapter}</a> · {sezioniLabel(view.sezioni)} · {view.minutes} min
-        {isOptionalStep(sezione) && ' · facoltativa'}{view.status === 'fatta' && ' · già fatta'}
+        {view.optional && ' · facoltativa'}{view.status === 'fatta' && ' · già fatta'}
       </p>
       <h1>{view.title}</h1>
       <ol class="phases">
-        {phases.map((p) => <li key={p.id} aria-current={p.id === phase ? 'step' : undefined}>{p.label}</li>)}
+        {phases.map((p) => <li key={p.id} aria-current={p.id === phase ? 'step' : undefined}>{p.id === 'pratica' && ready.length === 0 ? 'Completata' : p.label}</li>)}
       </ol>
       {unsaved && <p class="error" role="alert">Tappa non salvata come fatta. <button type="button" onClick={markDone}>Riprova a salvare</button></p>}
 
@@ -127,8 +177,8 @@ function Lesson({ view, requested, read, onRestart }: { view: LessonView; reques
           {!tried && <p class="hint">Rispondi con quello che sai o intuisci. Sbagliare è normale e non conta: serve a sapere cosa cercare nel testo.</p>}
           <QuestionCard question={view.pretest} mode="practice" grade={(s) => api.pretest(chapter, sezione, view.pretest!.id, s)} onAnswered={(r) => setTried(r.correct ? 'giusta' : 'sbagliata')} />
           {tried
-            ? <Forward focus onClick={() => setPhase('leggi')}>Leggi il testo</Forward>
-            : <button type="button" onClick={() => setPhase('leggi')}>Salta e leggi</button>}
+            ? <Forward focus onClick={() => goTo('leggi')}>Leggi il testo</Forward>
+            : <button type="button" onClick={() => goTo('leggi')}>Salta e leggi</button>}
         </section>
       )}
 
@@ -136,28 +186,27 @@ function Lesson({ view, requested, read, onRestart }: { view: LessonView; reques
         // Resta montato: tornando al testo i termini già scoperti rimangono scoperti.
         <section data-passo="leggi" hidden={phase !== 'leggi'}>
           <h2>{reread === null ? 'Leggi' : 'Rileggi il passaggio'}</h2>
-          {reread === null && <p class="hint">I termini chiave sono coperti: prova a dirli a mente, poi scoprili.</p>}
           {reread === null && tried && view.pretest && (
             <aside class="look-for"><strong>Mentre leggi, cerca {tried === 'giusta' ? 'il perché della tua risposta a' : 'la risposta a'}:</strong> <RichText text={view.pretest.stem} /></aside>
           )}
           <NoteText text={view.markdown} cover={reread === null} />
           <div class="actions">
             {view.check.length === 0
-              ? <Forward onClick={finishReading}>Ho finito di leggere</Forward>
+              ? <Forward onClick={finishReading}>Letto, continua</Forward>
               : <Forward onClick={toCheck}>{reread === null ? 'Passa alla verifica' : 'Torna alla verifica'}</Forward>}
             <a href={view.link}>Apri la nota in Obsidian</a>
           </div>
         </section>
       )}
 
-      {started && (
+      {check && (
         <section data-passo="verifica" hidden={phase !== 'verifica'}>
           <Check
-            questions={view.check} active={phase === 'verifica'}
-            onBack={() => { setReread(null); setPhase('leggi'); }}
+            state={check} onChange={saveCheck} active={phase === 'verifica'}
+            onBack={() => { setReread(null); goTo('leggi'); }}
             onReread={(s) => { setReread(s); setPhase('leggi'); }}
             onComplete={markDone}
-            onEnd={(right) => { setScore(right); setPhase('pratica'); }}
+            onEnd={() => goTo('pratica')}
           />
         </section>
       )}
@@ -165,24 +214,24 @@ function Lesson({ view, requested, read, onRestart }: { view: LessonView; reques
       {phase === 'pratica' && (
         <section data-passo="pratica">
           <h2>Tappa completata</h2>
-          {view.check.length > 0 && (
+          {check && isComplete(check) && (
             <p>
-              {score} su {view.check.length} alla prima.
-              {score < view.check.length && ' Le domande sbagliate torneranno nel quiz del capitolo.'}
+              {firstTryScore(check)} su {check.questions.length} alla prima.
+              {firstTryScore(check) < check.questions.length && ' Le domande sbagliate torneranno nel quiz del capitolo.'}
             </p>
           )}
-          <Practice items={view.practice} />
-          <NextStep view={view} later={view.practice.length > 0} />
+          <Practice items={view.practice} step={`${chapter}/${sezione}`} />
+          <NextStep view={view} later={ready.length > 0} />
           <p><button type="button" onClick={onRestart}>Rifai la tappa</button></p>
         </section>
       )}
-      <p class="hint keys"><kbd>→</kbd> o <kbd>Invio</kbd> per avanzare, <kbd>Tab</kbd> per muoverti tra i termini.</p>
+      <p class="hint keys"><kbd>→</kbd> o <kbd>Invio</kbd> per avanzare{phase === 'leggi' && <>, <kbd>Tab</kbd> per muoverti tra i termini</>}.</p>
     </article>
   );
 }
 
 const sezioniLabel = (sezioni: string[]): string => {
-  const names = sezioni.map((s) => (s === 'intro' ? 'introduzione' : s === 'approfondimenti' ? 'approfondimenti' : `§${s}`));
+  const names = sezioni.map((s) => (s === 'intro' ? 'introduzione' : s === 'approfondimenti' ? 'approfondimenti' : s.startsWith('lab.') ? `laboratorio ${s.slice(4)}` : `§${s}`));
   return names.join(', ');
 };
 
@@ -194,71 +243,72 @@ function Forward({ focus = false, onClick, children }: { focus?: boolean; onClic
 }
 
 interface CheckProps {
-  questions: TheoryQuestionView[];
+  state: CheckState;
+  onChange(state: CheckState): void;
   active: boolean;
   /** Prima di aver risposto si può tornare al testo: si avanza anche per sbaglio. */
   onBack(): void;
   onReread(sezione: string): void;
   /** Risposto all'ultima domanda. */
   onComplete(): void;
-  onEnd(right: number): void;
+  onEnd(): void;
 }
 
-function Check({ questions, active, onBack, onReread, onComplete, onEnd }: CheckProps) {
-  const [queue, setQueue] = useState(() => questions.map((question) => ({ question, again: false })));
-  const [index, setIndex] = useState(0);
-  const [answered, setAnswered] = useState(false);
-  const [right, setRight] = useState(0);
-  const results = useRef(new Map<string, TheoryAnswerResult>());
+function Check({ state, onChange, active, onBack, onReread, onComplete, onEnd }: CheckProps) {
+  const { questions, queue, answers, index } = state;
   const root = useRef<HTMLDivElement>(null);
-  const { question, again } = queue[index]!;
+  const { id, again } = queue[index]!;
+  const question = questions.find((q) => q.id === id)!;
+  const given = answers[index];
+  const last = index === queue.length - 1;
 
   useEffect(() => {
     if (!active) return;
     root.current?.scrollIntoView({ block: 'start' });
     // Dopo "Rileggi il passaggio" la domanda ha già risposta: si riparte da "Avanti".
-    root.current?.querySelector<HTMLElement>(answered ? '[data-tasto="avanti"]' : 'input')?.focus({ preventScroll: true });
+    root.current?.querySelector<HTMLElement>(given ? '[data-tasto="avanti"]' : 'input')?.focus({ preventScroll: true });
   }, [index, active]);
 
   const grade = async (selected: number[]): Promise<TheoryAnswerResult> => {
-    const known = results.current.get(question.id);
-    if (again && known) {
-      // La risposta è già nota: niente secondo tentativo, che farebbe anche salire la domanda di scatola.
-      const correct = selected.length === known.correctIndices.length && known.correctIndices.every((i) => selected.includes(i));
-      return { ...known, correct };
-    }
-    const r = await api.answerTheory(question.id, selected);
-    results.current.set(question.id, r);
-    return r;
+    const known = again ? answers[queue.findIndex((q) => q.id === id)]?.result : undefined;
+    // Già risposta: niente secondo tentativo, che farebbe anche salire la domanda di scatola.
+    const result = known
+      ? { ...known, correct: selected.length === known.correctIndices.length && known.correctIndices.every((i) => selected.includes(i)) }
+      : await api.answerTheory(id, selected);
+    // Si salva qui, appena registrata: vale anche se intanto si lascia la pagina.
+    const next: CheckState = {
+      ...state,
+      answers: [...answers, { selected, result }],
+      queue: result.correct || again ? queue : [...queue, { id, again: true }],
+    };
+    onChange(next);
+    if (isComplete(next)) onComplete();
+    return result;
   };
-  const onAnswered = ({ correct }: { correct: boolean }) => {
-    setAnswered(true);
-    if (correct && !again) setRight(right + 1);
-    if (!correct && !again) setQueue([...queue, { question, again: true }]);
-    else if (index === queue.length - 1) onComplete();
-  };
-  const last = index === queue.length - 1;
 
   return (
     <div ref={root}>
       <h2>Verifica</h2>
       <p class="progress">Domanda {index + 1} di {queue.length}</p>
       {again && <p class="hint">Di nuovo: l’avevi sbagliata.</p>}
-      <QuestionCard key={index} question={question} mode="practice" grade={grade} onAnswered={onAnswered} onReread={() => onReread(question.sezione)} />
-      {answered && (
-        <Forward key={index} focus onClick={() => { if (last) onEnd(right); else { setAnswered(false); setIndex(index + 1); } }}>
+      {/* `onAnswered`: il focus lo prende "Avanti", non l'esito. */}
+      <QuestionCard key={index} question={question} mode="practice" answered={given} grade={grade} onAnswered={() => {}} onReread={() => onReread(question.sezione)} />
+      {given && (
+        <Forward key={index} focus onClick={() => { if (last) onEnd(); else onChange({ ...state, index: index + 1 }); }}>
           {last ? 'Concludi' : 'Avanti'}
         </Forward>
       )}
-      {!answered && index === 0 && <button type="button" data-tasto="indietro" onClick={onBack}>Torna al testo</button>}
+      {!given && index === 0 && <button type="button" data-tasto="indietro" onClick={onBack}>Torna al testo</button>}
     </div>
   );
 }
 
-function Practice({ items }: { items: PracticeItem[] }) {
-  const [first, ...others] = items;
-  if (!first) return null;
-  const row = (it: PracticeItem) => (
+/** Esercizi della tappa; `step` ("12/12.5") serve alla pagina dell'esercizio per continuare il percorso. */
+function Practice({ items, step }: { items: PracticeItem[]; step: string }) {
+  const [first, ...others] = items.filter((it) => !it.after);
+  const later = items.filter((it) => it.after);
+  const href = (it: PracticeItem): string => `${KIND_PATH[it.kind]}/${it.id}?tappa=${encodeURIComponent(step)}`;
+  const badges = (it: PracticeItem) => (
     <>
       {it.exam && <span class="badge exam">{it.exam}</span>}
       {it.passed && <span class="badge">già superato</span>}
@@ -266,13 +316,23 @@ function Practice({ items }: { items: PracticeItem[] }) {
   );
   return (
     <div class="practice">
-      <h3>Metti in pratica</h3>
-      <p>{first.title} {row(first)}</p>
-      <p><a class="primary" data-esercizio={first.passed ? 'superato' : 'da-fare'} href={`${KIND_PATH[first.kind]}/${first.id}`}>{first.passed ? 'Rifai ora' : 'Fai ora'}</a></p>
+      {first && (
+        <>
+          <h3>Metti in pratica</h3>
+          <p>{first.title} {badges(first)}</p>
+          <p><a class="primary" data-esercizio={first.passed ? 'superato' : 'da-fare'} href={href(first)}>{first.passed ? 'Rifai ora' : 'Fai ora'}</a></p>
+        </>
+      )}
       {others.length > 0 && (
         <details>
-          <summary>{others.length === 1 ? 'Un altro esercizio usa' : `Altri ${others.length} esercizi usano`} questa sezione</summary>
-          <ul>{others.map((it) => <li key={`${it.kind}/${it.id}`}><a href={`${KIND_PATH[it.kind]}/${it.id}`}>{it.title}</a>{row(it)}</li>)}</ul>
+          <summary>{others.length === 1 ? 'Un altro esercizio che puoi fare ora' : `Altri ${others.length} esercizi che puoi fare ora`}</summary>
+          <ul>{others.map((it) => <li key={`${it.kind}/${it.id}`}><a href={href(it)}>{it.title}</a>{badges(it)}</li>)}</ul>
+        </details>
+      )}
+      {later.length > 0 && (
+        <details>
+          <summary>{later.length === 1 ? 'Un esercizio userà' : `${later.length} esercizi useranno`} questa tappa più avanti</summary>
+          <ul>{later.map((it) => <li key={`${it.kind}/${it.id}`}>Dopo {sectionName(it.after!)}: <a href={href(it)}>{it.title}</a>{badges(it)}</li>)}</ul>
         </details>
       )}
     </div>
@@ -283,6 +343,6 @@ function NextStep({ view, later }: { view: LessonView; later: boolean }) {
   const { chapter, next } = view;
   const prefix = later ? 'Più tardi: ' : '';
   if (next === null) return <p><a data-tasto="avanti" href={`/studia/${chapter}`}>{prefix}{later ? 'torna' : 'Torna'} al percorso del capitolo {chapter}</a></p>;
-  const name = isOptionalStep(next) ? 'approfondimenti, facoltativi' : `§${next}`;
+  const name = next === 'approfondimenti' ? `approfondimenti${view.nextOptional ? ', facoltativi' : ''}` : next.startsWith('lab.') ? sectionName({ chapter, sezione: next }) : `§${next}`;
   return <p><a class={later ? undefined : 'primary'} data-tasto="avanti" href={lessonPath(chapter, next)}>{prefix}{later ? 'vai alla' : 'Vai alla'} prossima tappa ({name})</a></p>;
 }

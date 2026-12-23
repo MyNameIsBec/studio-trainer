@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import { CHAPTERS, type CodeExerciseView, type ExerciseSummary } from '@so/shared';
+import { CHAPTERS, type CodeExerciseView, type ExerciseSummary, type PracticeItem } from '@so/shared';
 import { buildApp } from '../../src/app.ts';
 import { loadConfig } from '../../src/config.ts';
 import type { CodeExerciseModule } from '../../src/exercises/types.ts';
@@ -61,8 +61,8 @@ test('GET /api/study/:chapter/:sezione: testo, vicini, domande ed esercizi della
   });
   expect(v.markdown).toContain('parola399');
   expect(v.pretest.id).toBe(v.check[0].id);
-  // "uno" cita la tappa solo come seconda sezione: viene dopo chi la mette al centro
-  expect(v.practice.map((p: ExerciseSummary) => p.id)).toEqual(['due', 'tre', 'uno']);
+  // "uno" chiede anche 7.6, che viene dopo: qui non si propone ancora
+  expect(v.practice.map((p: PracticeItem) => [p.id, p.after])).toEqual([['due', null], ['tre', null], ['uno', { chapter: 7, sezione: '7.6' }]]);
 });
 
 test('la sezione unita a un’altra apre la stessa tappa', async () => {
@@ -102,7 +102,7 @@ test('verifica: prima le domande mai viste, anche rispetto agli errori da ripass
 test('esercizi: quelli superati vanno in fondo', async () => {
   store.addAttempt({ kind: 'script', exerciseId: 'due', chapter: 12, outcome: 'pass', durationMs: 1, at: new Date().toISOString(), simulationId: null });
   const { practice } = await lesson('7.5.3');
-  expect(practice.map((p: { id: string; passed: boolean }) => [p.id, p.passed])).toEqual([['tre', false], ['uno', false], ['due', true]]);
+  expect(practice.map((p: { id: string; passed: boolean }) => [p.id, p.passed])).toEqual([['tre', false], ['due', true], ['uno', false]]);
 });
 
 test('stato: si salva sulla tappa, compare nel percorso e una tappa fatta resta fatta', async () => {
@@ -112,7 +112,7 @@ test('stato: si salva sulla tappa, compare nel percorso e una tappa fatta resta 
   await set('7.5.3', 'fatta');
   expect((await set('7.5.3', 'iniziata')).json()).toEqual({ status: 'fatta' });
   const chapter = (await get('/api/study')).json()[6];
-  expect(chapter.steps[1]).toMatchObject({ sezione: '7.5.3', status: 'fatta', at: expect.any(String), practice: 3 });
+  expect(chapter.steps[1]).toMatchObject({ sezione: '7.5.3', status: 'fatta', at: expect.any(String), practice: 2 });
   expect(chapter.steps[0]).not.toHaveProperty('at');
   expect((await set('7.5.3', 'boh')).statusCode).toBe(400);
   expect((await set('7.9', 'fatta')).statusCode).toBe(404);

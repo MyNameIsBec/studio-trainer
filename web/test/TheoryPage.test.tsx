@@ -204,3 +204,12 @@ test('l’esito viene annunciato in una regione live già presente e, senza pagi
   expect(live.textContent).toContain('Risposta sbagliata');
   await waitFor(() => expect(live.contains(document.activeElement)).toBe(true));
 });
+
+test('server spento: messaggio in italiano, non "Failed to fetch"', async () => {
+  vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))));
+  render(<QuestionCard question={q('c07-q001')} mode="practice" />);
+  fireEvent.click(screen.getAllByRole('radio')[0]!);
+  fireEvent.click(screen.getByRole('button', { name: 'Conferma' }));
+  const alert = (await screen.findByRole('alert')).textContent;
+  expect(alert).toBe('Risposta non inviata: il server non risponde. Controlla che SO Trainer sia avviato e riprova.');
+});

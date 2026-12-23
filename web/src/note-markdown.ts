@@ -1,6 +1,6 @@
 /** Markdown delle note del vault: HTML disattivato, formule `$…$` e wikilink `[[nota|testo]]`. */
 import { Marked, type Token, type Tokens } from 'marked';
-import { CHAPTERS, lessonPath, obsidianLink } from '@so/shared';
+import { CHAPTERS, LAB_CHAPTER, LAB_NOTE, lessonPath, obsidianLink } from '@so/shared';
 
 // Istanza propria: su quella globale `$1` nelle tracce degli esercizi diventerebbe una formula.
 const notes = new Marked({
@@ -42,6 +42,7 @@ export const parseNote = (text: string): NoteToken[] => notes.lexer(text);
 /** Nota di teoria → lezione nell'app (alla sezione citata, se c'è); ogni altra nota → Obsidian. */
 export function wikilinkHref(target: string, label: string): string {
   const [file = ''] = target.split('#');
+  if (`${file}.md` === LAB_NOTE) return lessonPath(LAB_CHAPTER, 'lab.1');
   const chapter = CHAPTERS.find((c) => c.note === `${file}.md` || c.note.endsWith(`/${file}.md`));
   if (!chapter) return obsidianLink(target);
   const section = /\d+(?:\.\d+)+/.exec(`${target.slice(file.length)} ${label}`)?.[0];
@@ -65,18 +66,49 @@ function isKeyTerm(strong: Tokens.Strong): boolean {
   return text.length <= MAX_TERM && !/^\(\w\)$/.test(text) && !text.endsWith(':') && !EMPHASIS.has(text.toLowerCase()) && !contains(strong.tokens, ['codespan', 'formula']);
 }
 
-/** I grassetti da coprire: solo nel testo, mai in titoli, tabelle, link, codice e formule. */
+/** Fine di una frase: punto seguito da una maiuscola, non quello di "es." o di "3.5". */
+const SENTENCE_END = /(?<!\b(?:es|ecc|cfr|v|pag|cap))[.!?][)»"”]*\s+(?=[(«"“]*\p{Lu})/gu;
+/** Dopo un'etichetta: "**Zombie**: …", "**Attesa** (wait): …", "**Orfano** - …", "**0** → …". */
+const AFTER_LABEL = /^\s*(?:\([^)]*\)\s*)?(?::|[-–—→](?=\s))/;
+
+/** I termini di un paragrafo o di una voce: al più uno per frase, il primo; con più buchi la frase perde senso. */
+function termsOfBlock(tokens: NoteToken[], inItem: boolean): NoteToken[] {
+  let text = '';
+  const bold: { token: NoteToken; start: number; end: number }[] = [];
+  const read = (list: NoteToken[], coverable: boolean): void => {
+    for (const t of list) {
+      const start = text.length;
+      // Codice e formule possono aprire una frase, e la loro punteggiatura non ne chiude una.
+      if (t.type === 'codespan' || t.type === 'formula') text += 'X';
+      else if ('tokens' in t && t.tokens) read(t.tokens, coverable && t.type !== 'link' && t.type !== 'strong');
+      else text += 'text' in t ? String(t.text) : t.type === 'wikilink' ? 'X' : ' ';
+      if (coverable && t.type === 'strong') bold.push({ token: t, start, end: text.length });
+    }
+  };
+  read(tokens, true);
+  const ends = [...text.matchAll(SENTENCE_END)].map((m) => m.index);
+  const used = new Set<number>();
+  return bold.flatMap(({ token, start, end }) => {
+    const label = inItem && text.slice(0, start).trim() === '' && AFTER_LABEL.test(text.slice(end));
+    const sentence = ends.filter((e) => e < start).length;
+    if (label || used.has(sentence) || !isKeyTerm(token as Tokens.Strong)) return [];
+    used.add(sentence);
+    return [token];
+  });
+}
+
+/** I grassetti da coprire, in ordine: solo nel testo, mai in titoli, tabelle, link, codice e formule. */
 export function keyTerms(tokens: NoteToken[]): Set<NoteToken> {
   const found = new Set<NoteToken>();
-  const visit = (list: NoteToken[]): void => {
+  const visit = (list: NoteToken[], inItem = false): void => {
     for (const t of list) {
-      if (t.type === 'heading' || t.type === 'table' || t.type === 'link') continue;
-      // Un paragrafo tutto in grassetto fa da titolo.
-      if (t.type === 'paragraph' && t.tokens?.length === 1 && t.tokens[0]!.type === 'strong') continue;
-      if (t.type === 'strong') {
-        if (isKeyTerm(t as Tokens.Strong)) found.add(t);
-      } else if (t.type === 'list') (t as Tokens.List).items.forEach((item) => visit(item.tokens));
-      else if ('tokens' in t && t.tokens) visit(t.tokens);
+      if (t.type === 'list') (t as Tokens.List).items.forEach((item) => visit(item.tokens, true));
+      else if (t.type === 'blockquote') visit(t.tokens ?? []);
+      else if ((t.type === 'paragraph' || t.type === 'text') && t.tokens) {
+        // Un paragrafo tutto in grassetto fa da titolo.
+        if (t.type === 'paragraph' && t.tokens.length === 1 && t.tokens[0]!.type === 'strong') continue;
+        termsOfBlock(t.tokens, inItem).forEach((term) => found.add(term));
+      }
     }
   };
   visit(tokens);

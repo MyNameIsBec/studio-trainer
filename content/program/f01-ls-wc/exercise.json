@@ -7,7 +7,7 @@
     "note": "Sistemi Operativi/Laboratorio/Programmazione dei Processi in C.md",
     "section": "8. Pipe e ridirezione; 11. Autoverifica, domanda 5"
   },
-  "study": ["3.4.2", "3.5", "12.4"],
+  "study": ["lab.8", "lab.4", "lab.5", "lab.3"],
   "originalTrace": "Come si realizza `ls | wc -l` in C? Con una pipe, `dup2` per collegare l'output di `ls` all'ingresso di `wc` ed `exec` dei due comandi.",
   "notes": [
     "Il padre deve chiudere entrambe le estremità della pipe: se ne tiene aperta una, `wc` non vede mai EOF e il programma non termina.",

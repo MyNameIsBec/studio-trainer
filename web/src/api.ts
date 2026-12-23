@@ -9,14 +9,18 @@ async function failure(url: string, r: Response): Promise<Error> {
   return new Error(typeof body?.error === 'string' ? body.error : `${url}: ${r.status}`);
 }
 
+/** Senza risposta il browser dice "Failed to fetch". */
+const send = (url: string, init?: RequestInit): Promise<Response> =>
+  fetch(url, init).catch(() => { throw new Error('il server non risponde. Controlla che SO Trainer sia avviato e riprova.'); });
+
 export async function getJson<T>(url: string): Promise<T> {
-  const r = await fetch(url);
+  const r = await send(url);
   if (!r.ok) throw await failure(url, r);
   return (await r.json()) as T;
 }
 
 export async function postJson<T>(url: string, body: unknown): Promise<T> {
-  const r = await fetch(url, {
+  const r = await send(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),

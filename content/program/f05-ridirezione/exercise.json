@@ -7,7 +7,7 @@
     "note": "Sistemi Operativi/Laboratorio/Programmazione dei Processi in C.md",
     "section": "7. File descriptor; 8. Pipe e ridirezione"
   },
-  "study": ["3.5", "12.3"],
+  "study": ["lab.7", "lab.8", "lab.4", "lab.5"],
   "originalTrace": "Il programma riceve un file OUT e un comando con i suoi argomenti: il figlio esegue il comando con lo stdout ridiretto su OUT (come `cmd > OUT`), il padre attende e stampa lo stato di uscita.",
   "notes": [
     "`dup2(fd, STDOUT_FILENO)` va fatto nel figlio prima di `exec`: la ridirezione sopravvive alla `exec`.",

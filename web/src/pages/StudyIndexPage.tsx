@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { isOptionalStep, lessonPath, resumeStep, type ChapterPath, type LessonStatus, type PathStep } from '@so/shared';
+import { lessonPath, resumeStep, type ChapterPath, type LessonStatus, type PathStep } from '@so/shared';
 import { api } from '../api.ts';
 
 const STATUS: Record<LessonStatus, { icon: string; label: string }> = {
@@ -27,12 +27,12 @@ export function StudyIndexPage({ chapter }: { chapter?: string }) {
   const shown = chapter === undefined ? paths : paths.filter((p) => String(p.chapter) === chapter);
   if (shown.length === 0) return <p>Questo capitolo non esiste. <a href="/studia">Tutti i capitoli</a></p>;
   const resume = resumeStep(shown);
-  const begun = shown.some((p) => p.steps.some((s) => s.status !== 'da-fare'));
+  const begun = shown.some((p) => p.steps.some((s) => s.status === 'fatta')) || resume?.step.status === 'iniziata';
 
   return (
     <div class="study-index">
       <h1>Studia</h1>
-      <p class="hint">Ogni tappa: una domanda prima di leggere, il testo con i termini coperti, la verifica, un esercizio.</p>
+      <p class="hint">Ogni tappa: una domanda prima di leggere, il testo con i termini coperti, la verifica e, quando hai letto tutto quello che serve, un esercizio.</p>
       {resume
         ? (
           <p>
@@ -48,13 +48,14 @@ export function StudyIndexPage({ chapter }: { chapter?: string }) {
   );
 }
 
-const stepName = (s: PathStep): string => (/^\d/.test(s.sezione) ? `${s.sezione} ${s.title}` : s.title);
+const stepName = ({ sezione, title }: PathStep): string =>
+  (/^\d/.test(sezione) ? `${sezione} ${title}` : sezione.startsWith('lab.') ? `Laboratorio ${sezione.slice(4)}: ${title}` : title);
 const count = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
 function Chapter({ path, open }: { path: ChapterPath; open: boolean }) {
   const name = `${path.chapter}. ${path.title}`;
-  if (path.problem !== undefined) return <div class="chapter"><strong>{name}</strong><p class="error">{path.problem}</p></div>;
-  const required = path.steps.filter((s) => !isOptionalStep(s.sezione));
+  if (path.problem !== undefined && path.steps.length === 0) return <div class="chapter"><strong>{name}</strong><p class="error">{path.problem}</p></div>;
+  const required = path.steps.filter((s) => !s.optional);
   const done = required.filter((s) => s.status === 'fatta').length;
   const left = required.filter((s) => s.status !== 'fatta').reduce((n, s) => n + s.minutes, 0);
   return (
@@ -64,6 +65,7 @@ function Chapter({ path, open }: { path: ChapterPath; open: boolean }) {
         <progress max={required.length} value={done} aria-label={`Avanzamento del capitolo ${path.chapter}`} />
         <small class="stats">{done} di {required.length}{left > 0 && ` · circa ${left} min`}</small>
       </summary>
+      {path.problem !== undefined && <p class="error">{path.problem}</p>}
       <ul>
         {path.steps.map((s) => (
           <li key={s.sezione} class={s.status}>
@@ -71,7 +73,7 @@ function Chapter({ path, open }: { path: ChapterPath; open: boolean }) {
             <a href={lessonPath(path.chapter, s.sezione)}>{stepName(s)}</a>
             <small class="stats">
               {[`${s.minutes} min`, s.questions > 0 && count(s.questions, 'domanda', 'domande'), s.practice > 0 && count(s.practice, 'esercizio', 'esercizi'),
-                isOptionalStep(s.sezione) && 'facoltativi'].filter(Boolean).join(' · ')}
+                s.optional && 'facoltativi'].filter(Boolean).join(' · ')}
             </small>
           </li>
         ))}

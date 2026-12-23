@@ -1,15 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { CHAPTERS, parseStudyRef } from '@so/shared';
+import { CHAPTERS, LAB_NOTE, parseStudyRef } from '@so/shared';
 import { loadConfig } from '../../src/config.ts';
-import { buildSteps } from '../../src/study/lessons.ts';
+import { buildLabSteps, buildSteps } from '../../src/study/lessons.ts';
 
 const { contentDir, vaultDir } = loadConfig({});
 // Gli esercizi sui monitor ricevono `study` a parte: finché manca non è un errore.
 const KINDS = [{ kind: 'scripts', required: true }, { kind: 'program', required: true }, { kind: 'monitor', required: false }];
 
 const covered = new Map(CHAPTERS.map(({ n, note }) => [n, new Set(buildSteps(fs.readFileSync(path.join(vaultDir, note), 'utf8'), n).flatMap((s) => s.sezioni))]));
+for (const s of buildLabSteps(fs.readFileSync(path.join(vaultDir, LAB_NOTE), 'utf8'))) s.sezioni.forEach((id) => covered.get(3)!.add(id));
 
 describe.each(KINDS)('study negli esercizi: $kind', ({ kind, required }) => {
   const root = path.join(contentDir, kind);
@@ -31,4 +32,26 @@ describe.each(KINDS)('study negli esercizi: $kind', ({ kind, required }) => {
       }
     }
   });
+});
+
+const studyOf = (kind: string, prefix: string): string[] => {
+  const root = path.join(contentDir, kind);
+  const dir = fs.readdirSync(root).find((d) => d.startsWith(prefix))!;
+  return (JSON.parse(fs.readFileSync(path.join(root, dir, 'exercise.json'), 'utf8')) as { study: string[] }).study;
+};
+
+test('processi in C: `study` cita le sezioni del laboratorio che la soluzione usa davvero', () => {
+  const uses: [RegExp, string][] = [[/\bpipe\(/, 'lab.8'], [/\bexec[lv]p?\(/, 'lab.4'], [/WEXITSTATUS/, 'lab.5'], [/\bopen\(/, 'lab.7'], [/getpid\(/, 'lab.1']];
+  const root = path.join(contentDir, 'program');
+  for (const d of fs.readdirSync(root).filter((x) => /^f0\d-/.test(x))) {
+    const code = fs.readFileSync(path.join(root, d, 'solution.c'), 'utf8');
+    const study = studyOf('program', d);
+    expect(study.every((s) => s.startsWith('lab.')), d).toBe(true);
+    for (const [call, section] of uses) if (call.test(code)) expect(study, `${d}: ${section}`).toContain(section);
+  }
+});
+
+test('thread: mutua esclusione solo dove serve, produttore/consumatore dove è il tema', () => {
+  for (const id of ['t06', 't07', 't09']) expect(studyOf('program', id), id).not.toContain('9.1.2');
+  expect(studyOf('program', 't05')).toContain('9.1.1');
 });

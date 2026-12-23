@@ -8,7 +8,7 @@
     "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
     "section": "Compito completo 26/06/2025, Quesito 2 - C (F1 invia una stringa a P)"
   },
-  "study": ["3.5", "3.4.2"],
+  "study": ["lab.8", "lab.4", "lab.5", "lab.3"],
   "originalTrace": "Generare un processo F1 a partire da un processo P: F1 invia la stringa \"mydirectory\" a P; P esegue il comando di sistema necessario per cancellare la directory \"mydirectory\" e tutto il suo contenuto (presente nella directory corrente).",
   "notes": [
     "Una pipe creata prima del `fork`: F1 chiude `fd[0]`, scrive il nome e chiude `fd[1]`; P chiude `fd[1]`, legge in un buffer, termina la stringa.",

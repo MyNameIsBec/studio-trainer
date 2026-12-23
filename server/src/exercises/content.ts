@@ -14,8 +14,8 @@ export const BaseExerciseSchema = z.object({
   originalTrace: z.string(),
   notes: z.array(z.string()),
   errata: z.array(z.string()),
-  /** Sezioni delle note che servono per risolverlo, dalla più centrale: "11.1.1" o "12.approfondimenti". */
-  study: z.array(z.string().regex(STUDY_REF, 'sezione come "11.1.1" o "12.approfondimenti"')).min(1).max(4).optional(),
+  /** Sezioni delle note che servono per risolverlo, dalla più centrale: "11.1.1", "12.approfondimenti" o "lab.8". */
+  study: z.array(z.string().regex(STUDY_REF, 'sezione come "11.1.1", "12.approfondimenti" o "lab.8"')).min(1).max(4).optional(),
 });
 
 /**
