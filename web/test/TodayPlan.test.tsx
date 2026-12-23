@@ -9,8 +9,8 @@ afterEach(() => {
 });
 
 const ITEMS: PlanItem[] = [
-  { type: 'theory', chapter: 10, review: true, count: 12, minutes: 12, reason: 'ripasso: 20 domande scadute' },
-  { type: 'theory', chapter: 8, set: 'extra', review: false, count: 4, minutes: 4, reason: 'argomenti d’esame fuori dal PDF' },
+  { type: 'theory', chapter: 10, review: true, count: 12, ids: [], minutes: 12, reason: 'ripasso: 20 domande scadute' },
+  { type: 'theory', chapter: 8, set: 'extra', review: false, count: 4, ids: [], minutes: 4, reason: 'argomenti d’esame fuori dal PDF' },
   { type: 'lesson', chapter: 3, sezione: 'lab.3', title: 'fork()', minutes: 2, reason: 'serve per «Pipe»' },
   { type: 'lesson', chapter: 12, sezione: 'approfondimenti', title: 'Approfondimenti', minutes: 6, reason: 'serve per «Media»' },
   { type: 'code', kind: 'program', exerciseId: 'f06', title: 'Pipe', minutes: 25, reason: 'nuovo, uscito: Prova', exam: 'Prova' },
@@ -18,7 +18,7 @@ const ITEMS: PlanItem[] = [
   { type: 'simulation', mode: 'finale', minutes: 120, reason: 'mancano 9 giorni' },
 ];
 const plan = (p: Partial<StudyPlan> = {}): StudyPlan => ({
-  settings: { examDate: '2027-01-21', mode: 'finale', minutesPerDay: 90 }, daysLeft: 29, items: ITEMS, doneMinutes: 0,
+  settings: { examDate: '2027-01-21', mode: 'finale', minutesPerDay: 90 }, daysLeft: 29, day: '2026-12-23', notices: [], reread: [], items: ITEMS, doneMinutes: 0,
   readiness: [{ area: 'script', done: 3, total: 25 }, { area: 'monitor', done: 0, total: 0 }, { area: 'theory', done: 10, total: 400 }], ...p,
 });
 const summary: ProgressSummary = {

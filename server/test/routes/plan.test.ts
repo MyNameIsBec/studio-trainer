@@ -85,6 +85,38 @@ test('quiz «nuove=1»: solo domande mai viste, come le promette il piano', asyn
   expect(ids[0]).toBe(second!.id);
 });
 
+test('l’elenco di oggi resta lo stesso: la voce fatta è segnata, le altre non cambiano', async () => {
+  const before = await get();
+  expect(store.getSetting('plan-day')).not.toBeNull();
+  store.addAttempt({ kind: 'script', exerciseId: 's1', chapter: 12, outcome: 'pass', durationMs: 1, at: new Date().toISOString(), simulationId: null });
+  const after = await get();
+  expect(after.items.map(({ done: _, ...i }) => i)).toEqual(before.items);
+  expect(after.items.find((i) => i.type === 'code')!.done).toBe(true);
+});
+
+test('un elenco salvato illeggibile si rifà', async () => {
+  store.setSetting('plan-day', '{"day":');
+  expect((await get()).items.length).toBeGreaterThan(0);
+  store.setSetting('plan-day', JSON.stringify({ day: 5 }));
+  expect((await get()).items.length).toBeGreaterThan(0);
+});
+
+test.each([
+  [{ ...good, examDate: '2027-02-30' }, /data/], [{ ...good, minutesPerDay: 14 }, /minuti al giorno/],
+  [{ ...good, mode: 'altro' }, /prova/], [{ ...good, altro: 1 }, /altro/],
+])('il 400 dice quale campo è sbagliato: %o', async (body, message) => {
+  const { error } = (await put(body)).json();
+  expect(error).toMatch(message);
+  expect(error.match(/AAAA-MM-GG/) !== null).toBe(String(message) === '/data/');
+});
+
+test('avvisi: la simulazione che non si può comporre e le note che non si leggono', async () => {
+  await put({ ...good, examDate: romeDay(new Date(Date.now() + 5 * 86_400_000).toISOString()) });
+  const { notices } = await get();
+  expect(notices.join(' ')).toContain('nessun monitor Java');
+  expect(notices.join(' ')).toContain('Cartella delle note non trovata');
+});
+
 test('le domande di coda dei monitor non fanno parte del piano', async () => {
   const plan = await get();
   const all = bank.chapters().reduce((n, c) => n + bank.byChapter(c.chapter).length, 0)

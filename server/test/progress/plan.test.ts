@@ -173,7 +173,7 @@ describe('buildPlan: lezioni, aree, contenuti', () => {
 
   test('solo le aree della modalità', () => {
     expect(codes('itinere')).toEqual(['fp', 'pt']);
-    expect(codes('finale')).toEqual(['fp', 'm', 's']);
+    expect(codes('finale')).toEqual(['fp', 'm', 'pt', 's']);
     expect(codes('completo')).toEqual(['fp', 'jv', 'm', 'pt', 's']);
     const areas = buildPlan(input({ settings: settings({ mode: 'itinere' }) }), NOW).readiness.map((r) => r.area);
     expect(areas).toEqual(['c', 'theory']);
@@ -266,9 +266,9 @@ describe('buildPlan: avvicinandosi all’esame', () => {
     expect(keys(buildPlan(material('2027-01-06', { simulations: sim(2) }), NOW))).not.toContain('SIM');
     expect(keys(buildPlan(material('2027-01-06', { simulations: sim(3) }), NOW))).toContain('SIM');
   });
-  test('consegnata oggi: la giornata è fatta', () => {
+  test('consegnata oggi: resta solo il ripasso di teoria, se è tutto il tempo che c’era', () => {
     const p = buildPlan(material('2027-01-06', { simulations: sim(0) }), NOW);
-    expect(p.items).toEqual([]);
+    expect(keys(p)).toEqual(['T10']);
     expect(p.doneMinutes).toBe(120);
   });
   test.each(['2026-12-24', '2026-12-23'])('vigilia e giorno dell’esame (%s): solo ripasso', (date) => {
@@ -305,4 +305,100 @@ test('deterministico, senza toccare l’input', () => {
   const data = make();
   expect(buildPlan(data, NOW)).toEqual(buildPlan(data, NOW));
   expect(buildPlan(data, NOW)).toEqual(buildPlan(make(), NOW));
+});
+
+describe('giro 1 della revisione', () => {
+  const sub = (days: number, mode: StudySettings['mode'] = 'finale', durationMin = 120) => ({ mode, durationMin, submittedAt: ago(days) });
+  const material = (p: Partial<PlanInput> = {}, s: Partial<StudySettings> = {}) => input({
+    settings: settings({ examDate: '2027-01-06', ...s }), questions: q(10, 40), boxes: boxesDue(q(10, 40).map((x) => x.id)),
+    exercises: [ex('script', 's1'), ex('script', 's2'), ex('script', 's3'), ex('program', 'fp1')], ...p,
+  });
+
+  test('una simulazione consuma solo i suoi minuti, anche se corta o di un’altra modalità', () => {
+    const p = buildPlan(material({ simulations: [sub(0, 'itinere', 45)] }), NOW);
+    expect(p.doneMinutes).toBe(45);
+    expect(keys(p)).toContain('T10');
+    expect(p.items.some((i) => i.type === 'code')).toBe(true);
+    expect(p.items.reduce((n, i) => n + i.minutes, 0)).toBeLessThanOrEqual(45 + 15);
+  });
+
+  test('il giorno dopo la simulazione i suoi errori vengono prima del nuovo, anche oltre la quota dei ripassi', () => {
+    const failed = ['s1', 's2', 's3'].map((id) => att({ exerciseId: id, outcome: 'fail', simulationId: 'prova-7' }));
+    const p = buildPlan(material({ attempts: failed, simulations: [sub(1)], boxes: new Map(), exercises: [ex('script', 's1'), ex('script', 's2'), ex('script', 's3'), ex('script', 's9')] }, { minutesPerDay: 90 }), NOW);
+    expect(keys(p).filter((k) => /^s\d/.test(k))).toEqual(['s1', 's2', 's3', 's9']);
+    expect(p.items.find((i) => i.type === 'code')!.reason).toBe('da rifare: sbagliato in simulazione');
+  });
+
+  test('distanza fra le simulazioni: almeno 3 giorni, e tanti da non prendere più di metà del tempo', () => {
+    const has = (minutesPerDay: number, daysAgo: number) => keys(buildPlan(material({ simulations: [sub(daysAgo)] }, { minutesPerDay }), NOW)).includes('SIM');
+    expect([has(90, 2), has(90, 3)]).toEqual([false, true]);
+    expect([has(60, 3), has(60, 4)]).toEqual([false, true]);
+    expect([has(30, 7), has(30, 8)]).toEqual([false, true]);
+  });
+
+  test('solo un tentativo non passato resta in elenco da riprovare: non un superamento con la soluzione', () => {
+    const p = buildPlan(input({ exercises: [ex('script', 's1')], attempts: [att({ at: ago(0.001) })], help: [help({ what: 'solution', at: ago(1.0001) })] }), NOW);
+    expect(p.items.filter((i) => i.type === 'code')).toEqual([]);
+  });
+
+  test('finale: il C pesa 2 e i pthread vengono dopo fork e pipe', () => {
+    const exercises = [ex('program', 'a-pt', { family: 'pthread', chapter: 4, exam: 'Appello' }), ex('program', 'z-fp')];
+    const p = buildPlan(input({ exercises, settings: settings({ minutesPerDay: 480 }) }), NOW);
+    expect(p.items.flatMap((i) => (i.type === 'code' ? [i.exerciseId] : []))).toEqual(['z-fp', 'a-pt']);
+  });
+
+  test('ripasso: prima i gruppi con domande d’argomento d’esame', () => {
+    const questions = [...q(1, 10), ...q(10, 3).map((x) => ({ ...x, topic: 'deadlock' as const }))];
+    const p = buildPlan(input({ questions, boxes: boxesDue(questions.map((x) => x.id)), settings: settings({ minutesPerDay: 30 }) }), NOW);
+    expect(keys(p)[0]).toBe('T10');
+  });
+
+  test('finite le lezioni sugli argomenti, le loro domande mai viste vengono prima delle altre lezioni', () => {
+    const questions = q(10, 20).map((x) => ({ ...x, sezione: '10.1', topic: 'deadlock' as const }));
+    const p = buildPlan(input({ questions, lessons: [path(10, [step('10.1', { status: 'fatta', at: ago(2) })]), path(1, [step('1.1')])] }), NOW);
+    expect(keys(p).indexOf('T10')).toBeGreaterThanOrEqual(0);
+    expect(keys(p).indexOf('T10')).toBeLessThan(keys(p).indexOf('L1.1'));
+  });
+
+  test('si gira fra gli argomenti per numero di lezioni fatte, non per percentuale', () => {
+    // deadlock: 2 lezioni fatte su 10; monitor... chi ne ha una sola su due passa davanti
+    const topic = (chapter: number, sezione: string, t: string) => ({ id: `${sezione}-q`, chapter, sezione, topic: t as never });
+    const many = Array.from({ length: 10 }, (_, i) => `10.${i + 1}`);
+    const questions = [...many.map((s) => topic(10, s, 'deadlock')), topic(9, '9.1', 'primitive-me'), topic(9, '9.2', 'primitive-me')];
+    const lessons = [path(10, many.map((s, i) => step(s, i < 2 ? { status: 'fatta', at: ago(2) } : {}))), path(9, [step('9.1', { status: 'fatta', at: ago(2) }), step('9.2')])];
+    const p = buildPlan(input({ questions, lessons }), NOW);
+    expect(keys(p).filter((k) => k.startsWith('L'))[0]).toBe('L9.2');
+  });
+
+  test('ultimi 5 giorni: nessuna lezione né esercizio nuovo che non sia materiale d’esame', () => {
+    const questions = [{ id: 'd', chapter: 10, sezione: '10.1', topic: 'deadlock' as const }];
+    const lessons = [path(10, [step('10.1')]), path(1, [step('1.1')])];
+    const exercises = [ex('script', 'mai-uscito'), ex('script', 'uscito', { exam: 'Appello' })];
+    const at = (examDate: string) => keys(buildPlan(input({ questions, lessons, exercises, settings: settings({ examDate }), simulationAvailable: false }), NOW));
+    expect(at('2026-12-28')).toContain('uscito');
+    expect(at('2026-12-28')).not.toContain('mai-uscito');
+    expect(at('2026-12-28')).not.toContain('L1.1');
+    expect(at('2026-12-29')).toEqual(expect.arrayContaining(['mai-uscito', 'L1.1']));
+  });
+
+  test('avvisi: perché non c’è la simulazione, e le note che non si leggono', () => {
+    const p = buildPlan(material({ simulationAvailable: false, simulationMissing: ['8 monitor'], lessonProblems: ['La cartella delle note non si legge.'] }), NOW);
+    expect(p.notices).toHaveLength(2);
+    expect(p.notices[0]).toContain('8 monitor');
+    expect(p.day).toBe('2026-12-23');
+    expect(buildPlan(material(), NOW).notices).toEqual([]);
+  });
+
+  test('vigilia senza niente in scadenza: gli argomenti d’esame da rileggere, con il link', () => {
+    const questions = [{ id: 'd', chapter: 10, sezione: '10.1', topic: 'deadlock' as const }, { id: 'x', chapter: 4, topic: 'inode' as const, set: 'extra' }];
+    const p = buildPlan(input({ questions, lessons: [path(10, [step('10.1', { status: 'fatta', at: ago(2) })])], settings: settings({ examDate: '2026-12-24' }) }), NOW);
+    expect(p.items).toEqual([]);
+    expect(p.reread.map((r) => r.link)).toEqual(expect.arrayContaining(['/studia/10/10.1?passo=leggi', '/teoria/extra/extra']));
+    expect(buildPlan(input({ questions, settings: settings() }), NOW).reread).toEqual([]);
+  });
+
+  test('le lezioni che preparano un esercizio dicono quale', () => {
+    const p = buildPlan(input({ lessons: [path(12, [step('12.1')])], exercises: [ex('script', 's1', { study: ['12.1'] })] }), NOW);
+    expect(p.items.find((i) => i.type === 'lesson')).toMatchObject({ prepares: { kind: 'script', exerciseId: 's1' } });
+  });
 });

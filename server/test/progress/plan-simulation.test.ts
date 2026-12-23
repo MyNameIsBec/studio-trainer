@@ -12,12 +12,14 @@ import {
   type Attempt, type ChapterPath, type ExamMode, type ExerciseSummary, type PlanItem, type StudyPlan,
 } from '@so/shared';
 import { loadConfig } from '../../src/config.ts';
-import { buildPlan, type PlanInput, type PlanQuestion, type PlanSimulation } from '../../src/progress/plan.ts';
+import { dailyPlan, type SavedDay } from '../../src/progress/daily.ts';
+import { type PlanInput, type PlanQuestion, type PlanSimulation } from '../../src/progress/plan.ts';
 import { composeSimulation, type SimulationPool } from '../../src/simulation/compose.ts';
 import { openStore } from '../../src/store/db.ts';
 import { createLessons } from '../../src/study/lessons.ts';
 import { loadTheoryBank } from '../../src/theory/bank.ts';
-import { dueQuestions, nextState, type LeitnerState } from '../../src/theory/leitner.ts';
+import { romeDay } from '../../src/rome.ts';
+import { dueQuestions, nextState, unseenQuestions, type LeitnerState } from '../../src/theory/leitner.ts';
 
 const { contentDir, vaultDir } = loadConfig({});
 const bank = loadTheoryBank(path.join(contentDir, 'theory'));
@@ -54,11 +56,11 @@ const EXAM = '2027-01-21';
 const DAYS = 30; // 23 dicembre … 21 gennaio
 const dayLabel = (d: number) => new Date(START + d * DAY).toISOString().slice(5, 10);
 
-interface Day { day: number; plan: StudyPlan | null; again: StudyPlan | null }
+interface Day { day: number; plan: StudyPlan | null; end: StudyPlan | null }
 interface Run { days: Day[]; exercises: ExerciseSummary[]; doneBefore: Set<string>[]; attempts: Attempt[] }
 
-/** `stepwise`: come sulla home vera, si fa la prima voce, si ricarica, e così via finché il piano ha voci nuove. */
-function simulate(opts: { minutes: number; mode?: ExamMode; monitors?: boolean; skip?: (day: number) => boolean; seed?: number; stepwise?: boolean }): Run {
+/** Come sulla home vera: si fa la prima voce da fare, si ricarica, e così via finché l'elenco del giorno ha voci aperte. */
+function simulate(opts: { minutes: number; mode?: ExamMode; monitors?: boolean; skip?: (day: number) => boolean; seed?: number }): Run {
   const rng = mulberry32(opts.seed ?? 7);
   const right = () => rng() < 0.7;
   const mode = opts.mode ?? 'finale';
@@ -89,8 +91,11 @@ function simulate(opts: { minutes: number; mode?: ExamMode; monitors?: boolean; 
   const perform = (item: PlanItem, day: number) => {
     if (item.type === 'theory') {
       const ids = questions.filter((q) => q.chapter === item.chapter && q.set === item.set).map((q) => q.id);
-      const served = (item.review ? dueQuestions(ids, boxes, new Date(clock).toISOString()) : ids.filter((id) => !boxes.has(id))).slice(0, item.count);
-      expect(served, `${dayLabel(day)} quiz ${item.chapter}`).toHaveLength(item.count);
+      // Quello che serve la route: proprio le domande contate.
+      const isExam = (id: string) => bank.get(id)!.topic !== undefined;
+      const served = (item.review ? dueQuestions(ids, boxes, new Date(clock).toISOString(), isExam) : unseenQuestions(ids, boxes, isExam)).slice(0, item.count);
+      const answered = new Set(attempts.filter((a) => romeDay(a.at) === romeDay(new Date(clock).toISOString()) && a.simulationId === null).map((a) => a.exerciseId));
+      expect(served, `${dayLabel(day)} quiz ${item.chapter}`).toEqual(item.ids.filter((id) => !answered.has(id)));
       served.forEach(answer);
     } else if (item.type === 'lesson') {
       const step = lessons.find((p) => p.chapter === item.chapter)!.steps.find((s) => s.sezione === item.sezione)!;
@@ -111,31 +116,32 @@ function simulate(opts: { minutes: number; mode?: ExamMode; monitors?: boolean; 
     }
   };
 
+  let saved: SavedDay | null = null;
   for (let day = 0; day < DAYS; day++) {
     clock = START + day * DAY;
     run.doneBefore.push(new Set(lessons.flatMap((p) => p.steps.filter((s) => s.status === 'fatta').map((s) => `${p.chapter}/${s.sezione}`))));
     if (opts.skip?.(day)) {
-      run.days.push({ day, plan: null, again: null });
+      run.days.push({ day, plan: null, end: null });
       continue;
     }
-    let plan = buildPlan(input(), new Date(clock).toISOString());
-    if (opts.stepwise) {
-      const performed: PlanItem[] = [];
-      const tried = new Set<string>();
-      for (let next: PlanItem | undefined = plan.items[0]; next; ) {
-        if (next.type === 'code') {
-          tried.add(next.exerciseId);
-        }
-        performed.push(next);
-        expect(performed.length, `${dayLabel(day)}: il piano non finisce`).toBeLessThan(80);
-        perform(next, day);
-        const now = buildPlan(input(), new Date(clock += 1000).toISOString());
-        // Un esercizio non superato resta in elenco: lo studente va avanti con il resto.
-        next = now.items.find((i) => i.type !== 'code' || !tried.has(i.exerciseId));
-      }
-      plan = { ...plan, items: performed };
-    } else plan.items.forEach((item) => perform(item, day));
-    run.days.push({ day, plan, again: buildPlan(input(), new Date(clock += 60_000).toISOString()) });
+    const load = () => {
+      const r = dailyPlan(input(), saved, new Date(clock += 1000).toISOString());
+      saved = r.save;
+      return r.plan;
+    };
+    let now = load();
+    const list = saved!.items;
+    // Un esercizio non superato resta aperto: lo studente va avanti con il resto.
+    const tried = new Set<number>();
+    for (;;) {
+      const i = now.items.findIndex((x, j) => !x.done && !tried.has(j));
+      if (i < 0) break;
+      tried.add(i);
+      perform(now.items[i]!, day);
+      now = load();
+      expect(saved!.items, `${dayLabel(day)}: l’elenco è cambiato`).toEqual(list);
+    }
+    run.days.push({ day, plan: { ...now, items: list }, end: now });
   }
   return run;
 }
@@ -154,14 +160,14 @@ function table(title: string, run: Run): void {
   tables.push([`### ${title}`, '', '| Giorno | Mancano | Minuti | Voci (in ordine) |', '|---|---|---|---|',
     ...run.days.map(({ day, plan }) => `| ${dayLabel(day)} | ${DAYS - 1 - day} | ${plan ? plan.items.reduce((n, i) => n + i.minutes, 0) : '–'} | ${plan ? plan.items.map(short).join(', ') : 'saltato'} |`),
   ].join('\n'));
-  const last = run.days.findLast((d) => d.again)!.again!;
+  const last = run.days.findLast((d) => d.end)!.end!;
   tables.push(`Preparazione alla fine: ${last.readiness.map((r) => `${r.area} ${r.done}/${r.total}`).join(', ')}`);
 }
 
 function check(run: Run, minutes: number): void {
   const lastDay = new Map<string, number>();
-  for (const { day, plan, again } of run.days) {
-    if (!plan || !again) continue;
+  for (const { day, plan, end } of run.days) {
+    if (!plan || !end) continue;
     const at = `${dayLabel(day)} (mancano ${plan.daysLeft})`;
     expect(plan.daysLeft, at).toBe(DAYS - 1 - day);
     const sim = plan.items.some((i) => i.type === 'simulation');
@@ -171,9 +177,8 @@ function check(run: Run, minutes: number): void {
       expect(plan.items.slice(1).every((i) => i.type === 'theory'), at).toBe(true);
     } else {
       expect(total - Math.max(0, ...plan.items.map((i) => i.minutes)), at).toBeLessThanOrEqual(minutes);
-      // Fatto tutto, ricaricando la pagina il piano non ricomincia.
-      const rest = again.items.filter((i) => i.type !== 'code' || !plan.items.some((p) => p.type === 'code' && p.exerciseId === i.exerciseId));
-      expect(again.doneMinutes + rest.reduce((n, i) => n + i.minutes, 0), at).toBeLessThanOrEqual(minutes + 35);
+      const codes = plan.items.flatMap((i) => (i.type === 'code' ? [i.exerciseId] : []));
+      expect(new Set(codes).size, `${at}: esercizio ripetuto`).toBe(codes.length);
     }
     const done = new Set(run.doneBefore[day]);
     for (const item of plan.items) {
@@ -232,10 +237,10 @@ describe.skipIf(!vault)('tutto il periodo', { timeout: 120_000 }, () => {
     const run = simulate({ minutes: 30 });
     table('30 minuti al giorno, prova finale', run);
     check(run, 30);
-    // In 30 minuti le prove simulate (120 minuti l'una) si mangiano le ultime due settimane: un monitor nuovo a settimana
-    // c'è solo nelle prime tre.
-    for (const week of weeks(run)) expect(week).toEqual(expect.arrayContaining(['script', 'theory']));
-    for (const week of weeks(run).slice(0, 3)) expect(week).toContain('monitor');
+    // Una prova (120 minuti) ogni 8 giorni: le altre giornate restano per studiare.
+    for (const week of weeks(run).slice(0, 3)) expect(week).toEqual(expect.arrayContaining(['script', 'monitor', 'theory']));
+    // L'ultima settimana: negli ultimi 5 giorni si apre solo materiale d'esame.
+    expect(weeks(run)[3]).toContain('theory');
     // Il C nella finale è facoltativo: con poco tempo riceve materiale nuovo solo un paio di volte.
     expect(weeks(run).flat().filter((a) => a === 'c').length).toBeGreaterThanOrEqual(2);
     expect(simulationDays(run)).toEqual([14, 11, 8, 5, 2]);
@@ -251,20 +256,6 @@ describe.skipIf(!vault)('tutto il periodo', { timeout: 120_000 }, () => {
     check(run, 90);
     for (const [i, week] of weeks(run).entries()) if (i !== 1) expect(week).toEqual(ALL);
     expect(simulationDays(run)).toEqual([14, 11, 8, 5, 2]);
-  });
-
-  test.each([90, 30])('come sulla home, una voce alla volta e ricaricando (%i minuti): finisce e resta nel budget', (minutes) => {
-    const run = simulate({ minutes, stepwise: true });
-    table(`${minutes} minuti al giorno, una voce alla volta`, run);
-    for (const { day, plan } of run.days) {
-      const at = `${dayLabel(day)} (mancano ${plan!.daysLeft})`;
-      const items = plan!.items;
-      const codes = items.flatMap((i) => (i.type === 'code' ? [i.exerciseId] : []));
-      expect(new Set(codes).size, `${at}: esercizio riproposto`).toBe(codes.length);
-      if (items.some((i) => i.type === 'simulation')) continue;
-      const total = items.reduce((n, i) => n + i.minutes, 0);
-      expect(total - Math.max(0, ...items.map((i) => i.minutes)), at).toBeLessThanOrEqual(minutes);
-    }
   });
 
   test('i contenuti di oggi, senza monitor: nessun monitor e nessuna simulazione finale', () => {

@@ -3,10 +3,11 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import {
   DEFAULT_SETTINGS, EXAM_MODES, MAX_MINUTES_PER_DAY, MIN_MINUTES_PER_DAY,
-  type ChapterPath, type ExamMode, type HelpEvent, type StudyPlan, type StudySettings,
+  type ExamMode, type HelpEvent, type StudyPlan, type StudySettings,
 } from '@so/shared';
 import type { CodeExerciseModule } from '../exercises/types.ts';
-import { buildPlan, type PlanQuestion } from '../progress/plan.ts';
+import { dailyPlan, type SavedDay } from '../progress/daily.ts';
+import type { PlanInput, PlanQuestion } from '../progress/plan.ts';
 import { missingContent } from '../simulation/compose.ts';
 import type { ProgressStore } from '../store/db.ts';
 import { StudyError, type Lessons } from '../study/lessons.ts';
@@ -21,12 +22,31 @@ export interface PlanRoutesDeps {
 }
 
 const SETTINGS_KEY = 'study';
+/** L'elenco di oggi, come è stato composto. */
+const DAY_KEY = 'plan-day';
 const Settings = z.strictObject({
   // `iso.date` rifiuta anche le date che non esistono (30 febbraio).
   examDate: z.iso.date().nullable(),
   mode: z.enum(Object.keys(EXAM_MODES) as [ExamMode, ...ExamMode[]]),
   minutesPerDay: z.number().int().min(MIN_MINUTES_PER_DAY).max(MAX_MINUTES_PER_DAY),
 });
+
+/** Come dire allo studente quale campo non va. */
+const FIELD_ERROR: Record<keyof StudySettings, string> = {
+  examDate: 'la data dell’esame va scritta come AAAA-MM-GG, e deve esistere',
+  mode: `la prova è una fra ${Object.keys(EXAM_MODES).join(', ')}`,
+  minutesPerDay: `i minuti al giorno vanno da ${MIN_MINUTES_PER_DAY} a ${MAX_MINUTES_PER_DAY}, senza decimali`,
+};
+
+function savedDay(store: ProgressStore): SavedDay | null {
+  try {
+    const saved = JSON.parse(store.getSetting(DAY_KEY) ?? 'null') as SavedDay | null;
+    if (typeof saved?.day === 'string' && saved.settings && Array.isArray(saved.items)) return saved;
+  } catch {
+    // Riga illeggibile: l'elenco si rifà.
+  }
+  return null;
+}
 
 function savedSettings(store: ProgressStore): StudySettings {
   try {
@@ -38,12 +58,14 @@ function savedSettings(store: ProgressStore): StudySettings {
   return { ...DEFAULT_SETTINGS };
 }
 
-function paths(lessons: PlanRoutesDeps['lessons']): ChapterPath[] {
+/** Le tappe di «Studia», e ciò che delle note non si legge. */
+function lessonsOf(lessons: PlanRoutesDeps['lessons']): Pick<PlanInput, 'lessons' | 'lessonProblems'> {
   try {
-    return lessons?.paths() ?? [];
+    const paths = lessons?.paths() ?? [];
+    return { lessons: paths, lessonProblems: [...new Set(paths.flatMap((p) => (p.problem ? [p.problem] : [])))] };
   } catch (e) {
     // Senza le note il piano vale lo stesso, senza lezioni.
-    if (e instanceof StudyError) return [];
+    if (e instanceof StudyError) return { lessons: [], lessonProblems: [e.message] };
     throw e;
   }
 }
@@ -60,22 +82,28 @@ export function registerPlanRoutes(app: FastifyInstance, { modules, bank, store,
     const settings = savedSettings(store);
     // ── Aiuti sugli esercizi (Task 22): qui va `store.listHelp()`. ─────────────────────────────────────────────
     const help: HelpEvent[] = [];
-    return buildPlan({
+    const missing = missingContent(simulationPool(modules, bank), settings.mode);
+    const { plan, save } = dailyPlan({
       settings, help,
       attempts: store.listAttempts(),
       exercises: modules.flatMap((m) => m.list()),
       questions: questionsOf(bank),
       boxes: store.allBoxes(),
-      lessons: paths(lessons),
+      ...lessonsOf(lessons),
       simulations: store.listSimulations().map(({ spec, submittedAt }) => ({ mode: spec.mode, durationMin: spec.durationMin, submittedAt })),
-      simulationAvailable: missingContent(simulationPool(modules, bank), settings.mode).length === 0,
-    }, new Date().toISOString());
+      simulationAvailable: missing.length === 0,
+      simulationMissing: missing,
+    }, savedDay(store), new Date().toISOString());
+    store.setSetting(DAY_KEY, JSON.stringify(save));
+    return plan;
   });
 
   app.put('/api/settings', async (req, reply) => {
     const body = Settings.safeParse(req.body);
     if (!body.success) {
-      return reply.code(400).send({ error: `impostazioni non valide: data come AAAA-MM-GG, e da ${MIN_MINUTES_PER_DAY} a ${MAX_MINUTES_PER_DAY} minuti al giorno` });
+      const wrong = [...new Set(body.error.issues.map((i) => FIELD_ERROR[i.path[0] as keyof StudySettings]
+        ?? (i.code === 'unrecognized_keys' ? `campo sconosciuto: ${i.keys.join(', ')}` : 'serve un oggetto con data, prova e minuti')))];
+      return reply.code(400).send({ error: `impostazioni non valide: ${wrong.join('; ')}` });
     }
     store.setSetting(SETTINGS_KEY, JSON.stringify(body.data));
     return body.data;
