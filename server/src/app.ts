@@ -5,6 +5,7 @@ import fastifyStatic from '@fastify/static';
 import type { Config } from './config.ts';
 import { registerProgressRoutes } from './routes/progress.ts';
 import { registerStudyRoutes } from './routes/study.ts';
+import { registerSimulationRoutes } from './routes/simulation.ts';
 import { registerTheoryRoutes } from './routes/theory.ts';
 import { registerExerciseRoutes } from './exercises/routes.ts';
 import type { CodeExerciseModule } from './exercises/types.ts';
@@ -35,6 +36,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   registerExerciseRoutes(app, modules, store, lessons?.links);
   if (deps.bank) registerTheoryRoutes(app, { bank: deps.bank, store });
   if (lessons) registerStudyRoutes(app, lessons);
+  if (deps.bank) registerSimulationRoutes(app, { modules: modules, bank: deps.bank, store });
 
   const indexHtml = path.join(config.webDist, 'index.html');
   if (fs.existsSync(indexHtml)) {

@@ -1,0 +1,578 @@
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type {
+  CodeExerciseView, CodeKind, ExamMode, GradeReport, SimulationReport, SimulationSubmission, SimulationView, TheoryQuestionView,
+} from '@so/shared';
+
+vi.mock('../src/components/CodeEditor', () => ({
+  CodeEditor: (p: { value: string; onChange(v: string): void; readOnly?: boolean }) => (
+    <textarea value={p.value} readOnly={p.readOnly} onInput={(e) => p.onChange((e.target as HTMLTextAreaElement).value)} />
+  ),
+}));
+
+import { App } from '../src/App.tsx';
+
+const NOW = Date.parse('2026-12-23T10:00:00.000Z');
+const MIN = 60_000;
+
+const exercise = (kind: CodeKind, id: string, extra: Partial<CodeExerciseView> = {}): CodeExerciseView => ({
+  id, kind, title: `Titolo ${id}`, chapter: 3, family: kind, trace: `Traccia di ${id}`, originalTrace: '', starter: `scheletro ${id}`,
+  language: 'c', fileName: 'a.c', source: { note: '', section: '', link: '' }, ...extra,
+});
+const question = (id: string, extra: Partial<TheoryQuestionView> = {}): TheoryQuestionView => ({
+  id, chapter: 4, type: 'mcq', sezione: '4.1', stem: `Testo ${id}`, options: ['A', 'B', 'C', 'D'].map((o) => `${o} ${id}`), multiple: false, extra: false, ...extra,
+});
+const block = (topic: 'posix' | 'deadlock', label: string, n: number) =>
+  ({ topic, label, questions: [1, 2, 3, 4].map((i) => question(`q${n}${i}`)) });
+
+function makeView(mode: ExamMode, durationMin: number): SimulationView {
+  const itinere = mode === 'itinere';
+  return {
+    spec: {
+      id: `sim-${mode}`, seed: 1, mode, durationMin, startedAt: new Date(Date.now()).toISOString(), deadline: new Date(Date.now() + durationMin * MIN).toISOString(),
+      script: null, programs: [], monitor: null, monitorFollowUp: [], theoryBlocks: [],
+    },
+    script: itinere ? null : exercise('script', 's1'),
+    programs: itinere
+      ? [exercise('program', 'f1', { family: 'fork-pipe' }), exercise('program', 't1', { family: 'pthread', variant: 'thread-function' })]
+      : mode === 'completo' ? [exercise('program', 'f1', { family: 'fork-pipe' })] : [],
+    monitor: itinere ? null : exercise('monitor', 'm1'),
+    monitorFollowUp: itinere ? [] : [question('coda1'), question('coda2')],
+    theory: itinere ? [block('posix', 'Thread POSIX', 1)] : [block('posix', 'Thread POSIX', 1), block('deadlock', 'Deadlock', 2)],
+  };
+}
+
+const graded = (v: CodeExerciseView): GradeReport => ({
+  exerciseId: v.id, kind: v.kind, outcome: 'fail', durationMs: 3, warnings: [], notices: [],
+  checks: [{ name: `controllo di ${v.id}`, passed: false, severity: 'error', message: 'perché è sbagliato' }],
+});
+function makeReport(v: SimulationView, late = false): SimulationReport {
+  const questions = [...v.theory.flatMap((b) => b.questions), ...v.monitorFollowUp];
+  return {
+    id: v.spec.id, mode: v.spec.mode, late,
+    code: { script: v.script && graded(v.script), programs: v.programs.map(graded), monitor: v.monitor && graded(v.monitor) },
+    theory: questions.map((q, i) => ({
+      questionId: q.id, correct: i === 0, correctIndices: [0], spiegazione: `Spiegazione di ${q.id}`, sezione: '4.1', link: `obsidian://${q.id}`, box: 1,
+    })),
+    byChapter: [{ chapter: 4, title: 'Thread', passed: 1, total: 4 }], byKind: [{ kind: 'program', passed: 0, total: 2 }, { kind: 'theory', passed: 1, total: 4 }],
+    weak: [{ chapter: 4, title: 'Thread', ratio: 0.25, link: 'obsidian://capitolo-4' }],
+  };
+}
+
+/** Server finto con lo stato di una prova; `submitReply` sostituisce la risposta alla consegna. */
+let server: {
+  view: SimulationView | null;
+  submitted: { report: SimulationReport; submission: SimulationSubmission } | null;
+  submits: SimulationSubmission[];
+  submitReply: (() => Promise<Response>) | null;
+  missing: string[];
+  starts: Record<string, unknown>[];
+  down: boolean;
+};
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } });
+
+function hand(body: SimulationSubmission): Response {
+  if (server.submitted) return json({ error: 'simulazione già consegnata' }, 409);
+  server.submitted = { report: makeReport(server.view!), submission: body };
+  return json(server.submitted.report);
+}
+async function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
+  if (server.down) throw new TypeError('Failed to fetch');
+  const method = init?.method ?? 'GET';
+  const v = server.view;
+  if (url === '/api/simulations' && method === 'POST') {
+    const body = JSON.parse(init!.body as string);
+    server.starts.push(body);
+    server.view = makeView(body.mode, body.durationMin);
+    server.submitted = null;
+    return json(server.view);
+  }
+  if (url === '/api/simulations') {
+    return json({
+      modes: [{ mode: 'itinere', missing: [] }, { mode: 'finale', missing: server.missing }, { mode: 'completo', missing: server.missing }],
+      open: v && !server.submitted ? [{ ...v.spec, grading: v.grading === true }] : [],
+      last: server.submitted ? { id: v!.spec.id, mode: v!.spec.mode, submittedAt: '2026-12-23T10:30:00.000Z' } : null,
+    });
+  }
+  if (url.endsWith('/solution')) return json({ code: 'modello', notes: [], errata: ['errata del modello'] });
+  if (!v || !url.startsWith(`/api/simulations/${v.spec.id}`)) return json({ error: 'simulazione non trovata' }, 404);
+  if (method === 'DELETE') { server.view = null; return new Response(null, { status: 204 }); }
+  if (url.endsWith('/submit')) {
+    const body = JSON.parse(init!.body as string);
+    server.submits.push(body);
+    return server.submitReply ? server.submitReply() : hand(body);
+  }
+  return json(server.submitted ? { ...server.submitted, view: v } : v);
+}
+
+// Node 26 espone un `localStorage` globale non funzionante che oscura quello di jsdom.
+function memoryStorage(): Storage {
+  const m = new Map<string, string>();
+  return {
+    get length() { return m.size; },
+    clear: () => m.clear(),
+    getItem: (k) => m.get(k) ?? null,
+    key: (i) => [...m.keys()][i] ?? null,
+    removeItem: (k) => { m.delete(k); },
+    setItem: (k, v) => { m.set(k, String(v)); },
+  };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, now: NOW });
+  vi.stubGlobal('localStorage', memoryStorage());
+  vi.stubGlobal('fetch', vi.fn(fakeFetch));
+  window.scrollTo = () => {}; // preact-iso; jsdom non lo implementa
+  server = { view: null, submitted: null, submits: [], submitReply: null, missing: [], starts: [], down: false };
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  window.history.pushState(null, '', '/');
+});
+
+const open = (path: string) => { window.history.pushState(null, '', path); return render(<App />); };
+const button = (name: string | RegExp) => screen.getByRole('button', { name }) as HTMLButtonElement;
+const begin = async (label: string) => {
+  const r = open('/simulazione');
+  fireEvent.click(await screen.findByRole('button', { name: `Inizia: ${label}` }));
+  await screen.findByRole('timer');
+  return r;
+};
+const tabs = () => screen.getAllByRole('tab').map((t) => t.textContent);
+const editor = () => screen.getByRole('textbox') as HTMLTextAreaElement;
+const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+
+test('avvio: tre modalità con 80, 120, 150 minuti e composizione; itinere mostra le schede C e Teoria', async () => {
+  open('/simulazione');
+  const durations = (await screen.findAllByLabelText(/Durata/)) as HTMLInputElement[];
+  expect(durations.map((i) => i.value)).toEqual(['80', '120', '150']);
+  const finale = screen.getByRole('heading', { name: 'Prova finale' }).closest('section')!;
+  expect(finale.textContent).toMatch(/script bash/i);
+  expect(finale.textContent).toMatch(/monitor java/i);
+  expect(finale.textContent).toMatch(/2 domande di teoria/);
+  expect(screen.getAllByRole('checkbox', { name: /Includi un esercizio C fork\/pipe/ })).toHaveLength(1);
+  fireEvent.click(button('Inizia: Prova in itinere'));
+  expect((await screen.findByRole('timer')).textContent).toBe('80:00');
+  expect(tabs()).toEqual(['C — processi', 'C — thread function', 'Teoria']);
+  expect(server.starts).toEqual([{ mode: 'itinere', durationMin: 80 }]);
+  expect(window.location.pathname).toBe('/simulazione/sim-itinere');
+});
+
+test('finale con esercizio C e durata scelta; la durata fuori intervallo non parte', async () => {
+  open('/simulazione');
+  const card = (await screen.findByRole('heading', { name: 'Prova finale' })).closest('section')!;
+  fireEvent.click(within(card).getByRole('checkbox'));
+  fireEvent.input(within(card).getByLabelText(/Durata/), { target: { value: '5' } });
+  expect(button('Inizia: Prova finale').disabled).toBe(true);
+  fireEvent.input(within(card).getByLabelText(/Durata/), { target: { value: '45' } });
+  fireEvent.click(button('Inizia: Prova finale'));
+  expect((await screen.findByRole('timer')).textContent).toBe('45:00');
+  expect(server.starts).toEqual([{ mode: 'finale', durationMin: 45, withC: true }]);
+});
+
+test('completo: schede Script, C, Monitor (con le domande di coda) e Teoria a riquadri', async () => {
+  await begin('Compito completo');
+  expect(tabs()).toEqual(['Script', 'C', 'Monitor', 'Teoria']);
+  fireEvent.click(screen.getByRole('tab', { name: 'Monitor' }));
+  expect(screen.getByRole('heading', { name: 'Deadlock e posticipazione indefinita' })).toBeTruthy();
+  expect(screen.getAllByRole('radio')).toHaveLength(8);
+  fireEvent.click(screen.getByRole('tab', { name: 'Teoria' }));
+  expect(screen.getByRole('heading', { name: 'Domanda 1 — Thread POSIX' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Domanda 2 — Deadlock' })).toBeTruthy();
+  expect(screen.getAllByRole('radio')).toHaveLength(32);
+});
+
+test('contenuti mancanti: la modalità dice perché e non si può avviare, le altre sì', async () => {
+  server.missing = ['nessun monitor Java'];
+  open('/simulazione');
+  expect(await screen.findAllByText(/nessun monitor Java/)).toHaveLength(2);
+  expect(button('Inizia: Prova finale').disabled).toBe(true);
+  expect(button('Inizia: Compito completo').disabled).toBe(true);
+  expect(button('Inizia: Prova in itinere').disabled).toBe(false);
+});
+
+test('nessun esito visibile prima della consegna, nemmeno per le domande di coda', async () => {
+  const { container } = await begin('Compito completo');
+  fireEvent.click(screen.getByRole('tab', { name: 'Monitor' }));
+  fireEvent.click(screen.getByLabelText('A coda1'));
+  expect(container.textContent).not.toMatch(/Superato|Non superato|Corrett|sbagliat|Spiegazione|Conferma|Ripassa|Traccia originale|soluzione/i);
+});
+
+test('codice e risposte sopravvivono al ricaricamento, il tempo continua dalla scadenza salvata', async () => {
+  const first = await begin('Prova in itinere');
+  fireEvent.input(editor(), { target: { value: 'int main(){}' } });
+  fireEvent.click(screen.getByRole('tab', { name: 'Teoria' }));
+  fireEvent.click(screen.getByLabelText('C q12'));
+  await advance(10 * MIN);
+  first.unmount();
+  vi.setSystemTime(NOW + 30 * MIN);
+  open('/simulazione/sim-itinere');
+  expect((await screen.findByRole('timer')).textContent).toMatch(/^(50:00|49:5\d)$/);
+  expect(editor().value).toBe('int main(){}');
+  fireEvent.click(screen.getByRole('tab', { name: 'C — thread function' }));
+  expect(editor().value).toBe('scheletro t1');
+  fireEvent.click(screen.getByRole('tab', { name: 'Teoria' }));
+  expect((screen.getByLabelText('C q12') as HTMLInputElement).checked).toBe(true);
+  expect(server.submits).toHaveLength(0);
+});
+
+test('la pagina iniziale offre di riprendere la prova aperta, o di abbandonarla con conferma', async () => {
+  (await begin('Prova in itinere')).unmount();
+  const r = open('/simulazione');
+  const link = await screen.findByRole('link', { name: 'Riprendi la prova in corso' });
+  expect(link.getAttribute('href')).toBe('/simulazione/sim-itinere');
+  expect(screen.queryByRole('button', { name: /^Inizia/ })).toBeNull();
+  fireEvent.click(button('Abbandona'));
+  expect(server.view).not.toBeNull();
+  fireEvent.click(button('Sì, abbandona'));
+  await screen.findByRole('button', { name: 'Inizia: Prova in itinere' });
+  expect(server.view).toBeNull();
+  expect(localStorage.getItem('sim:sim-itinere')).toBeNull();
+  r.unmount();
+});
+
+test('consegna manuale: chiede conferma con ciò che manca, poi mostra il report; una sola richiesta', async () => {
+  await begin('Prova in itinere');
+  fireEvent.input(editor(), { target: { value: 'mio codice' } });
+  fireEvent.click(screen.getByRole('tab', { name: 'Teoria' }));
+  fireEvent.click(screen.getByLabelText('A q11'));
+  fireEvent.click(button('Consegna'));
+  expect(screen.getByRole('alertdialog').textContent).toMatch(/3 domande senza risposta/);
+  expect(screen.getByRole('alertdialog').textContent).toMatch(/C — thread function/);
+  fireEvent.click(button('Continua la prova'));
+  expect(screen.queryByRole('alertdialog')).toBeNull();
+
+  let release!: () => void;
+  server.submitReply = () => new Promise((res) => { release = () => res(hand(server.submits[0]!)); });
+  fireEvent.click(button('Consegna'));
+  const ok = button('Consegna definitivamente');
+  fireEvent.click(ok); fireEvent.click(ok);
+  expect(await screen.findByText(/Correzione in corso\. Può durare un paio di minuti/)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /Consegna/ })).toBeNull();
+  await waitFor(() => expect(server.submits).toHaveLength(1));
+  release();
+  expect(await screen.findByRole('heading', { name: 'Da ripassare' })).toBeTruthy();
+  expect(server.submits).toEqual([{ code: { programs: { f1: 'mio codice', t1: 'scheletro t1' } }, theory: { q11: [0] } }]);
+  expect(localStorage.getItem('sim:sim-itinere')).toBeNull();
+});
+
+test('report: esiti, risposta data e giusta, spiegazioni, codice consegnato, link alle note', async () => {
+  await begin('Prova in itinere');
+  fireEvent.input(editor(), { target: { value: 'mio codice' } });
+  fireEvent.click(screen.getByRole('tab', { name: 'Teoria' }));
+  fireEvent.click(screen.getByLabelText('A q11'));
+  fireEvent.click(screen.getByLabelText('B q12'));
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  const weak = (await screen.findByRole('heading', { name: 'Da ripassare' })).closest('section')!;
+  expect(within(weak).getByRole('link', { name: /Thread/ }).getAttribute('href')).toBe('obsidian://capitolo-4');
+  expect(screen.getAllByText('Non superato')).toHaveLength(2);
+  expect(screen.getAllByText('perché è sbagliato')).toHaveLength(2);
+  expect(screen.getByText('mio codice')).toBeTruthy();
+  for (const id of ['q11', 'q12', 'q13', 'q14']) expect(screen.getByText(`Spiegazione di ${id}`)).toBeTruthy();
+  expect(screen.getAllByText('Risposta corretta')).toHaveLength(1);
+  expect(screen.getAllByText('Risposta sbagliata')).toHaveLength(1);
+  expect(screen.getAllByText('Nessuna risposta')).toHaveLength(2);
+  expect(screen.getByText('✗ la tua risposta (sbagliata)').closest('label')!.textContent).toContain('B q12');
+  expect(screen.queryByRole('timer')).toBeNull();
+});
+
+test('allo scadere consegna automaticamente una volta sola e mostra il report', async () => {
+  await begin('Prova in itinere');
+  fireEvent.input(editor(), { target: { value: 'fino all’ultimo' } });
+  await advance(80 * MIN - 5000);
+  expect(server.submits).toHaveLength(0);
+  await advance(10_000);
+  expect(await screen.findByText('Da ripassare')).toBeTruthy();
+  await advance(5 * MIN);
+  expect(server.submits).toHaveLength(1);
+  expect(server.submits[0]!.code.programs.f1).toBe('fino all’ultimo');
+});
+
+test('computer sospeso oltre la scadenza: al risveglio consegna una volta, anche se il timer non è scattato', async () => {
+  await begin('Prova in itinere');
+  vi.setSystemTime(NOW + 200 * MIN);
+  document.dispatchEvent(new Event('visibilitychange'));
+  window.dispatchEvent(new Event('focus'));
+  expect(await screen.findByText('Da ripassare')).toBeTruthy();
+  await advance(MIN);
+  expect(server.submits).toHaveLength(1);
+});
+
+test('server fermo alla scadenza: lavoro tenuto, errore visibile, un solo tentativo automatico, poi si riprova', async () => {
+  await begin('Prova in itinere');
+  fireEvent.input(editor(), { target: { value: 'prezioso' } });
+  server.submitReply = () => Promise.reject(new TypeError('Failed to fetch'));
+  await advance(80 * MIN + 1000);
+  expect((await screen.findByRole('alert')).textContent).toMatch(/server non risponde/);
+  await advance(5 * MIN);
+  expect(server.submits).toHaveLength(1);
+  expect(screen.queryByRole('textbox')).toBeNull(); // tempo scaduto: non si modifica più
+  expect(localStorage.getItem('sim:sim-itinere')).toContain('prezioso');
+  server.submitReply = null;
+  fireEvent.click(button('Riprova la consegna'));
+  expect(await screen.findByText('Da ripassare')).toBeTruthy();
+  expect(server.submits[1]!.code.programs.f1).toBe('prezioso');
+});
+
+test('consegna manuale fallita con tempo residuo: si torna alla prova', async () => {
+  await begin('Prova in itinere');
+  server.submitReply = () => Promise.resolve(json({ error: 'disco pieno' }, 500));
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  expect((await screen.findByRole('alert')).textContent).toContain('disco pieno');
+  fireEvent.input(editor(), { target: { value: 'continuo' } });
+  server.submitReply = null;
+  await advance(80 * MIN);
+  expect(await screen.findByText('Da ripassare')).toBeTruthy();
+  expect(server.submits).toHaveLength(2);
+  expect(server.submits[1]!.code.programs.f1).toBe('continuo');
+});
+
+test('risposta persa ma consegna salvata: mostra subito il report, senza riaprire la prova', async () => {
+  await begin('Prova in itinere');
+  server.submitReply = () => { hand(server.submits[0]!); return Promise.reject(new TypeError('Failed to fetch')); };
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  expect(await screen.findByText('Da ripassare')).toBeTruthy();
+  expect(server.submits).toHaveLength(1);
+});
+
+test('risposta persa mentre il server corregge ancora: attende e mostra il report', async () => {
+  await begin('Prova in itinere');
+  server.submitReply = async () => {
+    if (server.submits.length === 1) { server.view = { ...server.view!, grading: true }; throw new TypeError('Failed to fetch'); }
+    hand(server.submits[0]!);
+    return json({ error: 'simulazione già consegnata' }, 409);
+  };
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  expect(await screen.findByText('Da ripassare')).toBeTruthy();
+  expect(server.submits).toHaveLength(2);
+});
+
+test('l’altra scheda scrive per prima: alla scadenza questa consegna quel lavoro, una volta', async () => {
+  (await begin('Prova in itinere')).unmount();
+  localStorage.clear();
+  open('/simulazione/sim-itinere');
+  await screen.findByRole('timer');
+  const other = JSON.stringify({ code: { programs: { f1: 'scritto di là' } }, theory: {} });
+  localStorage.setItem('sim:sim-itinere', other);
+  await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: 'sim:sim-itinere', newValue: other })); });
+  await advance(81 * MIN);
+  await screen.findByText('Da ripassare');
+  expect(server.submits).toHaveLength(1);
+  expect(server.submits[0]!.code.programs.f1).toBe('scritto di là');
+});
+
+test('risposta persa e server muto: avvisa che può essere arrivata; poi 409 e mostra il report salvato', async () => {
+  await begin('Prova in itinere');
+  server.submitReply = () => { hand(server.submits[0]!); server.down = true; return Promise.reject(new TypeError('Failed to fetch')); };
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  expect((await screen.findByRole('alert')).textContent).toMatch(/potrebbe essere già arrivata/);
+  server.down = false;
+  server.submitReply = null;
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  expect(await screen.findByText('Da ripassare')).toBeTruthy();
+  expect(server.submits).toHaveLength(2);
+});
+
+test('riaperta dopo la scadenza: consegna da sola il lavoro salvato, una volta', async () => {
+  const first = await begin('Prova in itinere');
+  fireEvent.input(editor(), { target: { value: 'salvato' } });
+  first.unmount();
+  vi.setSystemTime(NOW + 300 * MIN);
+  open('/simulazione/sim-itinere');
+  expect(await screen.findByText('Da ripassare')).toBeTruthy();
+  await advance(MIN);
+  expect(server.submits).toHaveLength(1);
+  expect(server.submits[0]!.code.programs.f1).toBe('salvato');
+});
+
+test('scaduta e senza lavoro in questo browser: non consegna in bianco da sola', async () => {
+  (await begin('Prova in itinere')).unmount();
+  localStorage.clear();
+  vi.setSystemTime(NOW + 300 * MIN);
+  open('/simulazione/sim-itinere');
+  expect(await screen.findByText(/non c’è lavoro salvato/)).toBeTruthy();
+  await advance(MIN);
+  expect(server.submits).toHaveLength(0);
+  fireEvent.click(button('Consegna comunque'));
+  expect(await screen.findByText('Da ripassare')).toBeTruthy();
+});
+
+test('aperta in un altro browser e mai toccata: allo scadere non consegna in bianco; se ci si scrive, sì', async () => {
+  (await begin('Prova in itinere')).unmount();
+  localStorage.clear();
+  const r = open('/simulazione/sim-itinere');
+  await screen.findByRole('timer');
+  await advance(81 * MIN);
+  expect(server.submits).toHaveLength(0);
+  expect(button('Consegna comunque')).toBeTruthy();
+  r.unmount();
+  server.view = makeView('itinere', 80);
+  open('/simulazione/sim-itinere');
+  await screen.findByRole('timer');
+  fireEvent.input(editor(), { target: { value: 'qui' } });
+  await advance(81 * MIN);
+  await screen.findByText('Da ripassare');
+  expect(server.submits).toHaveLength(1);
+});
+
+test('pagina riaperta mentre il server corregge: attende e mostra il report', async () => {
+  (await begin('Prova in itinere')).unmount();
+  server.view = { ...server.view!, grading: true };
+  server.submitReply = async () => { hand(server.submits[0]!); return json({ error: 'simulazione già consegnata' }, 409); };
+  open('/simulazione/sim-itinere');
+  expect(await screen.findByText('Da ripassare')).toBeTruthy();
+  expect(server.submits).toHaveLength(1);
+});
+
+test('due schede: le modifiche dell’altra arrivano qui e non vengono sovrascritte alla consegna', async () => {
+  await begin('Prova in itinere');
+  const other = JSON.stringify({ code: { programs: { f1: 'dall’altra scheda' } }, theory: {} });
+  localStorage.setItem('sim:sim-itinere', other);
+  await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: 'sim:sim-itinere', newValue: other })); });
+  expect(editor().value).toBe('dall’altra scheda');
+  await advance(81 * MIN);
+  await screen.findByText('Da ripassare');
+  expect(server.submits[0]!.code.programs.f1).toBe('dall’altra scheda');
+});
+
+test('memoria del browser piena: avvisa, e consegna comunque ciò che è sullo schermo', async () => {
+  await begin('Prova in itinere');
+  localStorage.setItem = () => { throw new DOMException('piena', 'QuotaExceededError'); };
+  fireEvent.input(editor(), { target: { value: 'solo a schermo' } });
+  expect((await screen.findByRole('alert')).textContent).toMatch(/non riesce a salvare/);
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  await screen.findByText('Da ripassare');
+  expect(server.submits[0]!.code.programs.f1).toBe('solo a schermo');
+});
+
+const denied = () => { throw new DOMException('negata', 'SecurityError'); };
+const leaving = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })); // vero = il browser chiede conferma
+const handInNow = async () => {
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  await screen.findByText('Da ripassare');
+};
+
+test.each([
+  ['in scrittura', ['setItem']],
+  ['in lettura', ['getItem']],
+  ['in lettura, scrittura e cancellazione', ['getItem', 'setItem', 'removeItem']],
+] as const)('memoria del browser negata %s: la prova si svolge e si consegna dalla memoria della pagina', async (_name, methods) => {
+  for (const m of methods) localStorage[m] = denied;
+  await begin('Prova in itinere');
+  const bar = document.querySelector('.exam-top') as HTMLElement;
+  expect(within(bar).getByRole('alert').textContent).toMatch(/non riesce a salvare/);
+  fireEvent.input(editor(), { target: { value: 'solo in memoria' } });
+  expect(leaving()).toBe(true);
+  await handInNow();
+  expect(server.submits).toHaveLength(1);
+  expect(server.submits[0]!.code.programs.f1).toBe('solo in memoria');
+  expect(leaving()).toBe(false);
+});
+
+test('memoria negata e uscita verso un’altra pagina del sito: tornando il lavoro c’è ancora', async () => {
+  localStorage.getItem = localStorage.setItem = localStorage.removeItem = denied;
+  const r = await begin('Prova in itinere');
+  fireEvent.input(editor(), { target: { value: 'non perdermi' } });
+  r.unmount();
+  expect(leaving()).toBe(true);
+  open('/simulazione/sim-itinere');
+  await screen.findByRole('timer');
+  expect(editor().value).toBe('non perdermi');
+  await handInNow();
+});
+
+test('memoria negata: «Abbandona» cancella la prova e non dice il contrario', async () => {
+  localStorage.getItem = localStorage.setItem = localStorage.removeItem = denied;
+  (await begin('Prova in itinere')).unmount();
+  open('/simulazione');
+  fireEvent.click(await screen.findByRole('button', { name: 'Abbandona' }));
+  fireEvent.click(button('Sì, abbandona'));
+  await screen.findByRole('button', { name: 'Inizia: Prova in itinere' });
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(leaving()).toBe(false);
+});
+
+test('memoria piena e poi di nuovo libera: l’avviso sparisce e la pagina si può chiudere', async () => {
+  await begin('Prova in itinere');
+  expect(leaving()).toBe(false);
+  const { setItem } = localStorage;
+  localStorage.setItem = () => { throw new DOMException('piena', 'QuotaExceededError'); };
+  fireEvent.input(editor(), { target: { value: 'uno' } });
+  await screen.findByRole('alert');
+  expect(leaving()).toBe(true);
+  localStorage.setItem = setItem;
+  fireEvent.input(editor(), { target: { value: 'uno due' } });
+  await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  expect(leaving()).toBe(false);
+  expect(localStorage.getItem('sim:sim-itinere')).toContain('uno due');
+});
+
+test('prova consegnata e ancora in correzione: la pagina iniziale lo dice, senza «Abbandona», e mostra il report quando è pronto', async () => {
+  (await begin('Prova in itinere')).unmount();
+  server.view = { ...server.view!, grading: true };
+  open('/simulazione');
+  expect(await screen.findByText(/in correzione/)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Abbandona' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Riprendi la prova in corso' })).toBeNull();
+  hand({ code: { programs: {} }, theory: {} });
+  await advance(5000);
+  expect(await screen.findByRole('link', { name: /Report dell’ultima prova/ })).toBeTruthy();
+  expect(screen.queryByText(/in correzione/)).toBeNull();
+});
+
+test('tempo, schede ed errore di consegna stanno nella barra fissa', async () => {
+  await begin('Prova in itinere');
+  const bar = document.querySelector('.exam-top') as HTMLElement;
+  expect(within(bar).getByRole('timer')).toBeTruthy();
+  expect(within(bar).getAllByRole('tab')).toHaveLength(3);
+  server.submitReply = () => Promise.resolve(json({ error: 'disco pieno' }, 500));
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  expect((await within(bar).findByRole('alert')).textContent).toContain('disco pieno');
+});
+
+test('report: totale in testa, controlli superati chiusi, errata nella soluzione, motivo del ritardo', async () => {
+  (await begin('Prova in itinere')).unmount();
+  const report = makeReport(server.view!, true);
+  report.code.programs[0]!.checks.push({ name: 'controllo superato', passed: true, severity: 'error', message: '' });
+  server.submitted = { report, submission: { code: { programs: {} }, theory: {} } };
+  open('/simulazione/sim-itinere');
+  expect(await screen.findByText('Totale: 1 su 6')).toBeTruthy();
+  const details = screen.getByText('controllo superato').closest('details')!;
+  expect(details.open).toBe(false);
+  expect(details.querySelector('summary')!.textContent).toBe('Controlli superati (1)');
+  expect(screen.getAllByText('perché è sbagliato')[0]!.closest('details')).toBeNull();
+  expect(screen.getByText(/dopo la scadenza/).textContent).toMatch(/pagina.*computer.*completa/);
+  fireEvent.click(screen.getAllByRole('button', { name: 'Mostra soluzione modello' })[0]!);
+  expect(await screen.findByText('errata del modello')).toBeTruthy();
+});
+
+test('prova inesistente o server fermo al caricamento: errore e possibilità di riprovare', async () => {
+  open('/simulazione/sim-itinere');
+  expect((await screen.findByRole('alert')).textContent).toContain('simulazione non trovata');
+  server.view = makeView('itinere', 80);
+  fireEvent.click(button('Riprova'));
+  expect(await screen.findByRole('timer')).toBeTruthy();
+});
+
+test('dopo la consegna la pagina iniziale porta all’ultimo report', async () => {
+  const r = await begin('Prova in itinere');
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  await screen.findByText('Da ripassare');
+  r.unmount();
+  open('/simulazione');
+  const link = await screen.findByRole('link', { name: /Report dell’ultima prova/ });
+  expect(link.getAttribute('href')).toBe('/simulazione/sim-itinere');
+  expect(button('Inizia: Prova in itinere').disabled).toBe(false);
+});

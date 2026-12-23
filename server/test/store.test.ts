@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
+import type { SimulationReport, SimulationSpec } from '@so/shared';
 import { openStore } from '../src/store/db.ts';
 
 test('addAttempt/listAttempts con filtri', () => {
@@ -44,4 +45,26 @@ test('persistenza su file', () => {
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('simulazioni: salvate, consegnate una volta sola, cancellabili solo se aperte', () => {
+  const s = openStore(':memory:');
+  const spec: SimulationSpec = {
+    id: 'sim-1', seed: 1, mode: 'itinere', startedAt: '2026-12-17T10:00:00Z', deadline: '2026-12-17T11:20:00Z', durationMin: 80,
+    script: null, programs: [], monitor: null, monitorFollowUp: [], theoryBlocks: [],
+  };
+  const report = { id: 'sim-1', mode: 'itinere', late: false } as SimulationReport;
+  const submission = { code: { programs: {} }, theory: {} };
+  s.saveSimulation(spec);
+  s.saveSimulation({ ...spec, id: 'sim-2' });
+  expect(s.getSimulation('sim-1')).toEqual({ spec, report: null, submission: null, submittedAt: null });
+  expect(s.submitSimulation('sim-1', report, '2026-12-17T11:00:00Z', submission)).toBe(true);
+  expect(s.submitSimulation('sim-1', { ...report, late: true }, '2026-12-17T12:00:00Z', submission)).toBe(false);
+  expect(s.getSimulation('sim-1')).toEqual({ spec, report, submission, submittedAt: '2026-12-17T11:00:00Z' });
+  expect(s.getSimulation('nope')).toBeNull();
+  expect(s.submitSimulation('nope', report, '2026-12-17T11:00:00Z')).toBe(false);
+  expect(s.listSimulations().map((x) => [x.spec.id, x.submittedAt])).toEqual([['sim-1', '2026-12-17T11:00:00Z'], ['sim-2', null]]);
+  expect([s.deleteSimulation('sim-1'), s.deleteSimulation('sim-2')]).toEqual([false, true]);
+  expect(s.listSimulations()).toHaveLength(1);
+  s.close();
 });

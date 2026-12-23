@@ -1,0 +1,77 @@
+{
+  "chapter": 2,
+  "title": "Fondamenti di Hardware e Software",
+  "note": "Sistemi Operativi/Teoria/02 - Fondamenti di Hardware e Software.md",
+  "questions": [
+    {
+      "id": "c02-q001",
+      "type": "mcq",
+      "sezione": "2.1",
+      "origine": "esame",
+      "stem": "Domanda c02-q001?",
+      "options": [
+        "A di c02-q001",
+        "B di c02-q001",
+        "C di c02-q001",
+        "D di c02-q001"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Spiegazione segreta di c02-q001, abbastanza lunga.",
+      "topic": "linking"
+    },
+    {
+      "id": "c02-q002",
+      "type": "mcq",
+      "sezione": "2.1",
+      "origine": "esame",
+      "stem": "Domanda c02-q002?",
+      "options": [
+        "A di c02-q002",
+        "B di c02-q002",
+        "C di c02-q002",
+        "D di c02-q002"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Spiegazione segreta di c02-q002, abbastanza lunga.",
+      "topic": "linking"
+    },
+    {
+      "id": "c02-q003",
+      "type": "mcq",
+      "sezione": "2.1",
+      "origine": "esame",
+      "stem": "Domanda c02-q003?",
+      "options": [
+        "A di c02-q003",
+        "B di c02-q003",
+        "C di c02-q003",
+        "D di c02-q003"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Spiegazione segreta di c02-q003, abbastanza lunga.",
+      "topic": "linking"
+    },
+    {
+      "id": "c02-q004",
+      "type": "tf",
+      "sezione": "2.1",
+      "origine": "esame",
+      "stem": "Vero o falso c02-q004?",
+      "options": [
+        "Vero",
+        "Falso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Spiegazione segreta di c02-q004, abbastanza lunga.",
+      "topic": "linking"
+    }
+  ]
+}

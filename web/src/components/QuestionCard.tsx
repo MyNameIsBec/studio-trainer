@@ -9,6 +9,8 @@ export interface QuestionCardProps {
   /** Indici originali delle opzioni scelte (selezione controllata, facoltativa). */
   selected?: number[];
   onChange?(s: number[]): void;
+  /** Solo `practice`: esito già noto (report di una simulazione): la domanda è in sola lettura. */
+  result?: TheoryAnswerResult;
   /** Solo `practice`: chiamata quando il server ha corretto la risposta. */
   onAnswered?(r: TheoryAnswerResult | PretestResult): void;
   /**
@@ -53,9 +55,9 @@ export function QuestionCard(props: QuestionCardProps) {
   return <Card key={props.question.id} {...props} />;
 }
 
-function Card({ question, mode, selected, onChange, onAnswered, grade, answered, onReread }: QuestionCardProps) {
+function Card({ question, mode, selected, onChange, onAnswered, grade, answered, onReread, result: known }: QuestionCardProps) {
   const [own, setOwn] = useState<number[]>(answered?.selected ?? []);
-  const [result, setResult] = useState<TheoryAnswerResult | PretestResult | null>(answered?.result ?? null);
+  const [result, setResult] = useState<TheoryAnswerResult | PretestResult | null>(known ?? answered?.result ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const full = result && 'correctIndices' in result ? result : null;
@@ -71,7 +73,7 @@ function Card({ question, mode, selected, onChange, onAnswered, grade, answered,
   // la pagina; se intanto lo studente è passato altrove, non lo si sposta.
   useEffect(() => {
     const active = document.activeElement;
-    if (result && !onAnswered && (active === document.body || root.current?.contains(active))) {
+    if (result && !known && !onAnswered && (active === document.body || root.current?.contains(active))) {
       feedback.current?.focus({ preventScroll: true });
     }
   }, [result]);
@@ -150,7 +152,7 @@ function Card({ question, mode, selected, onChange, onAnswered, grade, answered,
           )}
           {full && (
             <div class={`feedback ${full.correct ? 'ok' : 'ko'}`} ref={feedback} tabIndex={-1}>
-              <strong>{full.correct ? 'Risposta corretta' : 'Risposta sbagliata'}</strong>
+              <strong>{full.correct ? 'Risposta corretta' : chosen.length === 0 ? 'Nessuna risposta' : 'Risposta sbagliata'}</strong>
               <div class="explanation"><RichText text={full.spiegazione} /></div>
               <p class="actions">
                 {!full.correct && !question.extra && (onReread

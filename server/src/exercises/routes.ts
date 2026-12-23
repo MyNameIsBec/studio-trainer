@@ -4,7 +4,7 @@ import type { CodeExerciseView, CodeKind, StudyLink } from '@so/shared';
 import type { ProgressStore } from '../store/db.ts';
 import type { CodeExerciseModule } from './types.ts';
 
-const MAX_SOURCE_BYTES = 200 * 1024;
+export const MAX_SOURCE_BYTES = 200 * 1024;
 const GradeBody = z.object({ source: z.string() });
 const KindSchema = z.enum(['script', 'program', 'monitor']);
 
