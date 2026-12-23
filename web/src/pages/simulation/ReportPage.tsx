@@ -1,13 +1,16 @@
 import { useState } from 'preact/hooks';
 import {
-  EXAM_MODES,
-  type ExerciseKind, type GradeReport, type SimulationReport, type SolutionView, type SubmittedSimulation, type TheoryQuestionView,
+  EXAM_MODES, examScheduling, scheduling,
+  type ExerciseKind, type FieldResult, type GradeReport, type SchedAlgo, type SchedAnswer, type SimulationReport, type SolutionView, type SubmittedSimulation, type TheoryQuestionView,
 } from '@so/shared';
 import { api } from '../../api.ts';
 import { GradeReportView } from '../../components/GradeReportView.tsx';
 import { Markdown } from '../../components/Markdown.tsx';
 import { QuestionCard } from '../../components/QuestionCard.tsx';
 import { KIND_PATH } from '../ExerciseList.tsx';
+import { ExerciseContext } from '../numeric/fields.tsx';
+import { SchedulingForm, schedulingSteps, schedulingTask, schedulingValues } from '../numeric/SchedulingForm.tsx';
+import { StepsView } from '../numeric/StepsView.tsx';
 import { FOLLOW_UP_TITLE, codeParts, dateTime, reason, type CodePart } from './common.ts';
 import { EMPTY } from './draft.ts';
 
@@ -53,6 +56,9 @@ export function ReportPage({ data: { report, view, submission } }: { data: Submi
       })}
       {view.monitorFollowUp.length > 0 && <section><h2>{FOLLOW_UP_TITLE}</h2>{view.monitorFollowUp.map(card)}</section>}
       {view.theory.map((b, i) => <section key={b.topic}><h2>Domanda {i + 1} — {b.label}</h2>{b.questions.map(card)}</section>)}
+      {report.scheduling && view.spec.scheduling && (
+        <GradedScheduling exam={view.spec.scheduling} results={report.scheduling} answer={submission?.scheduling} />
+      )}
       <p><a href="/simulazione">Torna alle simulazioni</a></p>
     </article>
   );
@@ -88,6 +94,29 @@ function GradedCode({ part, report, code }: { part: CodePart; report: GradeRepor
         <a href={`${KIND_PATH[exercise.kind]}/${encodeURIComponent(exercise.id)}`}>Rifai l’esercizio</a>
         {exercise.source.link && <a href={exercise.source.link}>Ripassa la nota: {exercise.source.note} §{exercise.source.section}</a>}
       </div>
+    </section>
+  );
+}
+
+function GradedScheduling({ exam, results, answer }: {
+  exam: { seed: number; algo: SchedAlgo }; results: FieldResult[]; answer: SchedAnswer | undefined;
+}) {
+  const instance = examScheduling(exam);
+  const right = results.filter((r) => r.ok).length;
+  const all = right === results.length;
+  return (
+    <section class="numeric">
+      <h2>Scheduling</h2>
+      <p class={`summary ${all ? 'ok' : 'ko'}`}>
+        {all ? '✓ Superato: tutti i campi sono corretti.' : `✗ Non superato: campi corretti ${right} su ${results.length} (il valore atteso è scritto sotto ogni campo errato).`}
+      </p>
+      <p class="task">{schedulingTask(instance)}</p>
+      <ExerciseContext.Provider value={{
+        rules: scheduling.convention(instance), id: null, onEdit: () => {}, own: { values: schedulingValues(instance, answer), set: () => {} },
+      }}>
+        <SchedulingForm instance={instance} results={results} readOnly />
+      </ExerciseContext.Provider>
+      <StepsView steps={schedulingSteps(instance)} />
     </section>
   );
 }

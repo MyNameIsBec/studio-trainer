@@ -140,6 +140,9 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .field.ko .mark { color: var(--ko); }
 .numeric .field.ok input, .numeric .field.ok select { border: 2px solid var(--ok); }
 .numeric .field.ko input, .numeric .field.ko select { border: 2px solid var(--ko); }
+fieldset.numeric-form { border: 0; padding: 0; margin: 0; min-width: 0; }
+/* corretta e non più modificabile, ma da leggere come le altre */
+.numeric fieldset:disabled input, .numeric fieldset:disabled select { color: var(--fg); opacity: 1; }
 .question { display: flex; align-items: baseline; gap: 0.75rem; }
 .question .label { min-width: 14rem; }
 .question .field { align-items: flex-start; }
@@ -188,5 +191,7 @@ body:has(.simulation > div:not([hidden]) .exam-bar) header nav { display: none; 
 @media (max-width: 600px) {
   .exam-bar { gap: 0.75rem; }
   .tabs button { padding: 0.25rem 0.5rem; }
+  /* la tabella dei tempi non deve allargare la pagina */
+  :is(.simulation, .simulation-report) .numeric-form .numeric-table :is(th, td) { padding: 0.2rem 0.1rem; font-size: 0.85rem; }
 }
 .editor-hint { font-size: 0.85rem; margin: -0.5rem 0 0.75rem; }

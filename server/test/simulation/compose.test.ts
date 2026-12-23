@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { EXAM_MODES, EXAM_TOPICS, type ExamMode, type ExerciseSummary } from '@so/shared';
+import { EXAM_MODES, EXAM_TOPICS, SCHED_ALGOS, type ExamMode, type ExerciseSummary } from '@so/shared';
 import { composeSimulation, missingContent, type SimulationPool } from '../../src/simulation/compose.ts';
 
 const NOW = '2026-12-23T10:00:00.123Z';
@@ -96,4 +96,23 @@ test('contenuti mancanti: motivo in italiano, solo per le modalità che ne hanno
   const threeOnly = { ...pool, theory: pool.theory.filter((q) => !/-[45]$/.test(q.id)) };
   expect(missingContent(threeOnly, 'finale')).toEqual(['troppo poche domande di teoria (argomenti con almeno 4 domande: 0, ne servono 2)']);
   expect(missingContent({ scripts: [], programs: [], monitors: [], theory: [] }, 'completo')).toHaveLength(4);
+});
+
+test('scheduling: solo su richiesta, deterministico e senza cambiare il resto della prova', () => {
+  const seen = new Set<string>();
+  for (const [mode, opts] of [['completo', {}], ['finale', {}], ['finale', { withC: true }]] as const) {
+    for (let seed = 0; seed < 50; seed++) {
+      const without = composeSimulation(seed, NOW, mode, pool, opts);
+      expect('scheduling' in without).toBe(false);
+      const a = composeSimulation(seed, NOW, mode, pool, { ...opts, withScheduling: true });
+      expect(composeSimulation(seed, NOW, mode, pool, { ...opts, withScheduling: true })).toEqual(a);
+      const { scheduling, ...rest } = a;
+      expect(rest).toEqual(without);
+      expect(Object.keys(scheduling!).sort()).toEqual(['algo', 'seed']);
+      expect(Number.isSafeInteger(scheduling!.seed)).toBe(true);
+      seen.add(scheduling!.algo);
+    }
+  }
+  expect([...seen].sort()).toEqual([...SCHED_ALGOS].sort());
+  expect('scheduling' in composeSimulation(1, NOW, 'finale', pool, { withScheduling: false })).toBe(false);
 });

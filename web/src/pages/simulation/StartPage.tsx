@@ -40,7 +40,7 @@ export function StartPage() {
     return () => clearInterval(timer);
   }, [grading]);
 
-  const start = async (body: { mode: ExamMode; durationMin: number; withC?: boolean }) => {
+  const start = async (body: { mode: ExamMode; durationMin: number; withC?: boolean; withScheduling?: boolean }) => {
     if (starting.current) return;
     starting.current = true;
     setBusy(true); setError(null);
@@ -79,10 +79,11 @@ export function StartPage() {
 }
 
 function ModeCard({ spec, missing, busy, onStart }: {
-  spec: ExamModeSpec; missing: string[]; busy: boolean; onStart(b: { mode: ExamMode; durationMin: number; withC?: boolean }): void;
+  spec: ExamModeSpec; missing: string[]; busy: boolean; onStart(b: { mode: ExamMode; durationMin: number; withC?: boolean; withScheduling?: boolean }): void;
 }) {
   const [duration, setDuration] = useState(String(spec.durationMin));
   const [withC, setWithC] = useState(false);
+  const [withScheduling, setWithScheduling] = useState(false);
   const minutes = Number(duration);
   const valid = Number.isInteger(minutes) && minutes >= MIN_DURATION_MIN && minutes <= MAX_DURATION_MIN;
   return (
@@ -96,6 +97,12 @@ function ModeCard({ spec, missing, busy, onStart }: {
           <span>Includi un esercizio C fork/pipe (come al terzo appello 2026)</span>
         </label>
       )}
+      {spec.mode !== 'itinere' && (
+        <label class="check-line">
+          <input type="checkbox" checked={withScheduling} onChange={(e) => setWithScheduling((e.target as HTMLInputElement).checked)} />
+          <span>Aggiungi un esercizio di scheduling (non presente negli esami reali)</span>
+        </label>
+      )}
       <label>Durata (minuti) <input
         type="number" min={MIN_DURATION_MIN} max={MAX_DURATION_MIN} value={duration} onInput={(e) => setDuration((e.target as HTMLInputElement).value)}
       /></label>
@@ -103,7 +110,7 @@ function ModeCard({ spec, missing, busy, onStart }: {
       {missing.length > 0 && <p class="error">Non ancora disponibile, mancano dei contenuti: {missing.join('; ')}.</p>}
       <button
         type="button" class="primary" aria-label={`Inizia: ${spec.label}`} disabled={busy || !valid || missing.length > 0}
-        onClick={() => onStart({ mode: spec.mode, durationMin: minutes, ...(withC && { withC }) })}
+        onClick={() => onStart({ mode: spec.mode, durationMin: minutes, ...(withC && { withC }), ...(withScheduling && { withScheduling }) })}
       >{busy ? 'Avvio…' : 'Inizia'}</button>
     </section>
   );

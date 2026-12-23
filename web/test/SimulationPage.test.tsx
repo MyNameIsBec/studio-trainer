@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { examScheduling, scheduling, type FieldResult } from '@so/shared';
 import type {
   CodeExerciseView, CodeKind, ExamMode, GradeReport, SimulationReport, SimulationSubmission, SimulationView, TheoryQuestionView,
 } from '@so/shared';
@@ -11,7 +12,9 @@ vi.mock('../src/components/CodeEditor', () => ({
 }));
 
 import { App } from '../src/App.tsx';
+import { findInstance } from '../src/pages/numeric/instance.ts';
 
+const EXAM = { seed: 42, algo: 'RR' as const };
 const NOW = Date.parse('2026-12-23T10:00:00.000Z');
 const MIN = 60_000;
 
@@ -73,7 +76,10 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 
 function hand(body: SimulationSubmission): Response {
   if (server.submitted) return json({ error: 'simulazione già consegnata' }, 409);
-  server.submitted = { report: makeReport(server.view!), submission: body };
+  const report = makeReport(server.view!);
+  const { scheduling: exam } = server.view!.spec;
+  if (exam) report.scheduling = scheduling.grade(examScheduling(exam), body.scheduling as never);
+  server.submitted = { report, submission: body };
   return json(server.submitted.report);
 }
 async function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
@@ -84,6 +90,7 @@ async function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
     const body = JSON.parse(init!.body as string);
     server.starts.push(body);
     server.view = makeView(body.mode, body.durationMin);
+    if (body.withScheduling) server.view.spec.scheduling = EXAM;
     server.submitted = null;
     return json(server.view);
   }
@@ -163,7 +170,7 @@ test('avvio: tre modalità con 80, 120, 150 minuti e composizione; itinere mostr
 test('finale con esercizio C e durata scelta; la durata fuori intervallo non parte', async () => {
   open('/simulazione');
   const card = (await screen.findByRole('heading', { name: 'Prova finale' })).closest('section')!;
-  fireEvent.click(within(card).getByRole('checkbox'));
+  fireEvent.click(within(card).getByRole('checkbox', { name: /esercizio C/ }));
   fireEvent.input(within(card).getByLabelText(/Durata/), { target: { value: '5' } });
   expect(button('Inizia: Prova finale').disabled).toBe(true);
   fireEvent.input(within(card).getByLabelText(/Durata/), { target: { value: '45' } });
@@ -575,4 +582,149 @@ test('dopo la consegna la pagina iniziale porta all’ultimo report', async () =
   const link = await screen.findByRole('link', { name: /Report dell’ultima prova/ });
   expect(link.getAttribute('href')).toBe('/simulazione/sim-itinere');
   expect(button('Inizia: Prova in itinere').disabled).toBe(false);
+});
+
+// ---- esercizio di scheduling ----
+
+const beginScheduling = async () => {
+  const r = open('/simulazione');
+  const card = (await screen.findByRole('heading', { name: 'Compito completo' })).closest('section')!;
+  fireEvent.click(within(card).getByRole('checkbox', { name: 'Aggiungi un esercizio di scheduling (non presente negli esami reali)' }));
+  fireEvent.click(button('Inizia: Compito completo'));
+  await screen.findByRole('timer');
+  fireEvent.click(screen.getByRole('tab', { name: 'Scheduling' }));
+  return r;
+};
+const reopen = async () => {
+  open('/simulazione/sim-completo');
+  await screen.findByRole('timer');
+  fireEvent.click(screen.getByRole('tab', { name: 'Scheduling' }));
+};
+const cell = (field: string) => document.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-field="${field}"]`)!;
+const put = (field: string, value: string) => {
+  const e = cell(field);
+  if (e instanceof HTMLSelectElement) fireEvent.change(e, { target: { value } });
+  else fireEvent.input(e, { target: { value } });
+};
+const handOver = async () => {
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(button('Consegna definitivamente'));
+  await screen.findByRole('heading', { name: 'Da ripassare' });
+};
+const expected = (): FieldResult[] => scheduling.grade(examScheduling(EXAM), {} as never);
+
+test('scheduling: scelta offerta solo per finale e completo, e inviata solo se spuntata', async () => {
+  open('/simulazione');
+  await screen.findByRole('heading', { name: 'Prova finale' });
+  const boxes = screen.getAllByRole('checkbox', { name: /Aggiungi un esercizio di scheduling/ });
+  expect(boxes.map((b) => b.closest('section')!.querySelector('h2')!.textContent)).toEqual(['Prova finale', 'Compito completo']);
+  fireEvent.click(boxes[1]!);
+  fireEvent.click(button('Inizia: Compito completo'));
+  await screen.findByRole('timer');
+  expect(server.starts).toEqual([{ mode: 'completo', durationMin: 150, withScheduling: true }]);
+  expect(tabs()).toEqual(['Script', 'C', 'Monitor', 'Teoria', 'Scheduling']);
+});
+
+test('scheduling: stessa istanza della pagina numerica', () => {
+  for (const algo of ['FIFO', 'RR', 'SPF', 'HRRN', 'SRT', 'MLFQ'] as const) {
+    expect(examScheduling({ seed: 42, algo })).toEqual(findInstance('scheduling', algo, 2, 42).instance);
+  }
+});
+
+test('scheduling in prova: consegna e convenzioni visibili, nessuna correzione, soluzione o tentativo', async () => {
+  const { container } = await beginScheduling();
+  const i = examScheduling(EXAM);
+  const panel = screen.getByRole('tabpanel');
+  expect(panel.textContent).toContain(`Applica RR con quanto ${i.quantum}`);
+  for (const rule of scheduling.convention(i)) expect(panel.textContent).toContain(rule);
+  put('timeline[0]', 'P1');
+  put('avg.waiting', '99');
+  const form = cell('avg.waiting').closest('form')!;
+  fireEvent.keyDown(cell('avg.waiting'), { key: 'Enter', ctrlKey: true });
+  fireEvent.submit(form);
+  expect(container.querySelector('.field.ok, .field.ko, .mark')).toBeNull();
+  expect(container.textContent).not.toMatch(/Correggi|Soluzione passo passo|atteso|Tentativo/i);
+  const urls = vi.mocked(fetch).mock.calls.map(([u]) => String(u));
+  expect(urls.some((u) => u.includes('/attempts') || u.includes('/submit'))).toBe(false);
+  expect(Object.keys(Object.fromEntries(Array.from({ length: localStorage.length }, (_, k) => [localStorage.key(k), 1]))).filter((k) => k.startsWith('so-numeric'))).toEqual([]);
+});
+
+test('scheduling: ciò che si è scritto sopravvive al ricaricamento tale e quale e si consegna nella forma del correttore', async () => {
+  const first = await beginScheduling();
+  put('timeline[0]', 'P1');
+  put('timeline[2]', '-');
+  put('P1.completion', 'abc');
+  put('P2.waiting', '1 200');
+  put('avg.waiting', '6.0');
+  expect((cell('avg.waiting') as HTMLInputElement).value).toBe('6.0');
+  put('avg.waiting', '6.05');
+  put('avg.response', '3,');
+  first.unmount();
+  await reopen();
+  expect(['timeline[0]', 'timeline[1]', 'timeline[2]', 'P1.completion', 'P2.waiting', 'avg.waiting', 'avg.response'].map((f) => cell(f).value))
+    .toEqual(['P1', '', '-', 'abc', '1 200', '6.05', '3,']);
+  await handOver();
+  const sent = server.submits[0]!;
+  expect(Object.keys(sent).sort()).toEqual(['code', 'scheduling', 'theory']);
+  expect(sent.scheduling!.timeline).toEqual(['P1', '', null]);
+  expect(sent.scheduling!.perProc.P1!.completion).toBe('abc');
+  expect(sent.scheduling!.perProc.P2!.waiting).toBe(1200);
+  expect(sent.scheduling!.avg).toEqual({ turnaround: '', waiting: 6.05, response: '3,' });
+});
+
+test('scheduling: due tasti prima di un nuovo disegno non si cancellano a vicenda', async () => {
+  await beginScheduling();
+  act(() => {
+    cell('timeline[0]').dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true }));
+    cell('timeline[1]').dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true }));
+  });
+  expect([cell('timeline[0]').value, cell('timeline[1]').value]).toEqual(['P1', 'P2']);
+});
+
+test('scheduling: le modifiche di un’altra scheda arrivano nel modulo e si consegnano alla scadenza', async () => {
+  await beginScheduling();
+  put('timeline[0]', 'P2');
+  const other = JSON.parse(localStorage.getItem('sim:sim-completo')!);
+  localStorage.setItem('sim:sim-completo', JSON.stringify(other).replace('"P2"', '"P3"'));
+  await act(async () => {
+    window.dispatchEvent(new StorageEvent('storage', { key: 'sim:sim-completo', newValue: localStorage.getItem('sim:sim-completo') }));
+  });
+  expect(cell('timeline[0]').value).toBe('P3');
+  await advance(151 * MIN);
+  await screen.findByText('Da ripassare');
+  expect(server.submits[0]!.scheduling!.timeline).toEqual(['P3']);
+});
+
+test('scheduling: la conferma dice quanti campi mancano; in bianco si consegna e risulta errato', async () => {
+  await beginScheduling();
+  fireEvent.click(button('Consegna'));
+  expect(screen.getByRole('alertdialog').textContent).toMatch(/Scheduling: \d+ campi da compilare/);
+  fireEvent.click(button('Consegna definitivamente'));
+  await screen.findByRole('heading', { name: 'Da ripassare' });
+  expect(server.submitted!.report.scheduling!.every((f) => !f.ok)).toBe(true);
+  expect(screen.getAllByTestId('field-wrong')).toHaveLength(expected().length);
+});
+
+test('report dello scheduling: campi giusti e sbagliati, testo scritto, svolgimento; non modificabile', async () => {
+  await beginScheduling();
+  for (const f of expected()) put(f.field, f.expected);
+  put('P1.completion', 'abc');
+  await handOver();
+  const section = screen.getByRole('heading', { name: /^Scheduling/ }).closest('section')!;
+  const wrong = within(section).getAllByTestId('field-wrong');
+  expect(wrong).toHaveLength(1);
+  expect(within(section).getAllByTestId('field-ok')).toHaveLength(expected().length - 1);
+  expect(wrong[0]!.textContent).toContain(expected().find((f) => f.field === 'P1.completion')!.expected);
+  expect((cell('P1.completion') as HTMLInputElement).value).toBe('abc');
+  expect(cell('P1.completion').closest('fieldset')!.disabled).toBe(true);
+  expect(within(section).getByText('Diagramma di Gantt completo.')).toBeTruthy();
+  expect(within(section).queryByRole('button', { name: 'Correggi' })).toBeNull();
+});
+
+test('prove senza scheduling, come quelle già salvate: nessuna scheda in più, stessa consegna, report senza sezione', async () => {
+  await begin('Compito completo');
+  expect(tabs()).not.toContain('Scheduling');
+  await handOver();
+  expect(Object.keys(server.submits[0]!).sort()).toEqual(['code', 'theory']);
+  expect(screen.queryByRole('heading', { name: /Scheduling/ })).toBeNull();
 });

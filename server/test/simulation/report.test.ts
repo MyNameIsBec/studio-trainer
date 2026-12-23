@@ -39,3 +39,15 @@ test('late solo oltre deadline + 30 s', () => {
   const at = (s: number) => buildReport(spec, code, [], chapterOf, thCh, plus(spec.deadline, s)).late;
   expect([at(-1), at(30), at(31)]).toEqual([false, false, true]);
 });
+
+test('scheduling: un punto del capitolo 13, superato solo con tutti i campi giusti; assente se non c’era', () => {
+  const none = { script: null, programs: [], monitor: null };
+  const field = (ok: boolean) => ({ field: 'timeline[0]', expected: 'P1', actual: ok ? 'P1' : '', ok });
+  const wrong = buildReport(spec, none, [], chapterOf, thCh, spec.startedAt, [field(true), field(false)]);
+  expect(wrong.byChapter).toMatchObject([{ chapter: 13, passed: 0, total: 1 }]);
+  expect(wrong.byKind).toEqual([{ kind: 'numeric', passed: 0, total: 1 }]);
+  expect(wrong.weak.map((w) => w.chapter)).toEqual([13]);
+  expect(wrong.scheduling).toEqual([field(true), field(false)]);
+  expect(buildReport(spec, none, [], chapterOf, thCh, spec.startedAt, [field(true)]).byKind).toEqual([{ kind: 'numeric', passed: 1, total: 1 }]);
+  expect('scheduling' in buildReport(spec, code, [], chapterOf, thCh, spec.startedAt)).toBe(false);
+});

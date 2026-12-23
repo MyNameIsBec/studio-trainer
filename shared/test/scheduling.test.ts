@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { mulberry32, randInt, scheduling, solveScheduling } from '../src/index.ts';
+import { examScheduling, mulberry32, randInt, scheduling, solveScheduling } from '../src/index.ts';
 import type { Proc, ProcStats, SchedAlgo, SchedInstance } from '../src/index.ts';
 
 const ALGOS: SchedAlgo[] = ['FIFO', 'RR', 'SPF', 'HRRN', 'SRT', 'MLFQ'];
@@ -433,6 +433,17 @@ test.each(ALGOS)('%s coincide con la simulazione a forza bruta', algo => {
       || i.procs.some(p => JSON.stringify(got.perProc[p.id]) !== JSON.stringify(want.perProc[p.id]))
       || JSON.stringify(got.avg) !== JSON.stringify(want.avg)) {
       expect({ i, got }).toEqual({ i, got: want });
+    }
+  }
+});
+
+test('esercizio della simulazione: da seed e algoritmo sempre la stessa istanza, di difficoltà 2 e mai ritoccata', () => {
+  for (const algo of ALGOS) {
+    for (const seed of [0, 1, 42, 2 ** 32 - 1]) {
+      const i = examScheduling({ seed, algo });
+      expect(i.algo).toBe(algo);
+      expect(examScheduling({ seed, algo })).toEqual(i);
+      expect(Array.from({ length: 200 }, (_, k) => scheduling.generate(seed + k, 2))).toContainEqual(i);
     }
   }
 });

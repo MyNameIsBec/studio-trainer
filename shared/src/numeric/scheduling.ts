@@ -284,6 +284,21 @@ function generate(seed: number, d: Difficulty): SchedInstance {
   };
 }
 
+/** Nessun algoritmo manca per più di qualche decina di seed di fila. */
+const MAX_TRIES = 1000;
+
+/**
+ * L'istanza dell'esercizio di una simulazione, uguale per server e pagina: la prima di difficoltà 2 con
+ * l'algoritmo chiesto a partire da `seed`. Si rigenera, senza ritoccare i campi, come fa la pagina degli esercizi.
+ */
+export function examScheduling({ seed, algo }: { seed: number; algo: SchedAlgo }): SchedInstance {
+  for (let k = 0; k < MAX_TRIES; k++) {
+    const i = generate(seed + k, 2);
+    if (i.algo === algo) return i;
+  }
+  throw new Error(`nessun esercizio di scheduling «${algo}» a partire dal seed ${seed}`);
+}
+
 export const scheduling: NumericModule<SchedInstance, SchedSolution, SchedAnswer> = {
   id: 'scheduling',
   chapter: 13,

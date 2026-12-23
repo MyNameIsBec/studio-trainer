@@ -12,8 +12,14 @@ export interface NumericFormProps<I, A> {
 
 export type Values = Record<string, string>;
 
-/** Ciò che la pagina passa ai form: convenzioni da mostrare, istanza, avviso di modifica. */
-export const ExerciseContext = createContext<{ rules: string[]; id: string | null; onEdit(): void }>(
+/** Campi tenuti da chi mostra il form (la prova d'esame li salva con il resto del lavoro). */
+export interface OwnFields { values: Values; set(field: string, value: string): void }
+
+/**
+ * Ciò che la pagina passa ai form: convenzioni da mostrare, istanza, avviso di modifica. Con `own` il form
+ * non tiene né salva nulla da sé.
+ */
+export const ExerciseContext = createContext<{ rules: string[]; id: string | null; onEdit(): void; own?: OwnFields }>(
   { rules: [], id: null, onEdit: () => {} },
 );
 
@@ -30,8 +36,9 @@ export function Rules() {
 }
 
 export function useFields(results: FieldResult[] | null) {
-  const { id, onEdit } = useContext(ExerciseContext);
-  const [values, setValues] = useState<Values>(() => id === null ? {} : readAnswers(id));
+  const { id, onEdit, own } = useContext(ExerciseContext);
+  const [mine, setValues] = useState<Values>(() => id === null ? {} : readAnswers(id));
+  const values = own?.values ?? mine;
   /** Tasto da ignorare se è il prossimo: la seconda lettera di «sì» o «no», scritta dopo l'avanzamento. */
   const swallow = useRef<RegExp | null>(null);
   /** I valori com'erano all'ultima correzione: un campo modificato dopo perde il suo esito. */
@@ -44,6 +51,7 @@ export function useFields(results: FieldResult[] | null) {
     swallow,
     set(field: string, value: string) {
       onEdit();
+      if (own) return own.set(field, value);
       setValues((v) => {
         const next = { ...v, [field]: value };
         if (id !== null) writeAnswers(id, next);
@@ -202,19 +210,22 @@ function arrows(e: KeyboardEvent): void {
   e.preventDefault(); // anche al bordo: in una select sinistra/destra cambierebbero il valore
 }
 
+export const blanks = (names: string[], values: Values): number => names.filter((n) => !values[n]?.trim()).length;
+export const toFill = (n: number): string => `${n} ${n === 1 ? 'campo' : 'campi'} da compilare`;
+
 /**
  * Il form di un esercizio. Si corregge solo col pulsante o con Ctrl+Invio: un Invio scappato non deve
- * registrare il tentativo, quindi passa al campo successivo.
+ * registrare il tentativo, quindi passa al campo successivo. Senza `onSubmit` (prova d'esame) non si corregge.
  */
 export function FormShell({ children, fields, names, order, onSubmit }: {
-  children: ComponentChildren; fields: Fields; names: string[]; onSubmit(): void;
+  children: ComponentChildren; fields: Fields; names: string[]; onSubmit?: () => void;
   /** Ordine di Tab e Invio, se diverso da quello di lettura. */
   order?: string[];
 }) {
-  const blank = names.filter((n) => !fields.values[n]?.trim()).length;
+  const blank = blanks(names, fields.values);
   return (
     <form
-      class="numeric-form" onSubmit={(e) => { e.preventDefault(); onSubmit(); }}
+      class="numeric-form" onSubmit={(e) => { e.preventDefault(); onSubmit?.(); }}
       onMouseDown={() => { fields.swallow.current = null; }}
       onKeyDownCapture={(e) => {
         // prima dei gestori delle singole celle
@@ -234,16 +245,16 @@ export function FormShell({ children, fields, names, order, onSubmit }: {
         }
         if (e.key === 'Enter' && !(target instanceof HTMLButtonElement)) {
           e.preventDefault();
-          if (e.ctrlKey || e.metaKey) onSubmit();
+          if (e.ctrlKey || e.metaKey) onSubmit?.();
           else focusNext(target, order);
         } else if (!e.defaultPrevented) arrows(e);
       }}
     >
       {children}
       <div class="actions">
-        <button type="submit" class="primary">Correggi</button>
+        {onSubmit && <button type="submit" class="primary">Correggi</button>}
         <span class="hint">
-          {blank === 0 ? 'Tutti i campi compilati' : `${blank} ${blank === 1 ? 'campo' : 'campi'} da compilare`}
+          {blank === 0 ? 'Tutti i campi compilati' : toFill(blank)}
         </span>
       </div>
     </form>
