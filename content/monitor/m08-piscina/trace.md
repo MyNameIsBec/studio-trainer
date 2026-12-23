@@ -24,10 +24,12 @@ Ogni `clienteId` è un intero diverso, usato per un solo ingresso.
 - In ogni corsia standard mai più di `C1` nuotatori, in ogni veloce mai più di `C2`.
 - Un occasionale entra solo nel tipo scelto.
 - Un abbonato entra nell'altro tipo solo se nel tipo preferito non c'è posto.
+- Un abbonato in lista accetta il primo posto che si libera, di qualsiasi tipo.
 - FIFO tra gli occasionali dello stesso tipo e FIFO tra gli abbonati in attesa.
-- Un posto liberato va prima a un abbonato in attesa, poi a un occasionale.
+- Un posto liberato, standard o veloce, va prima a un abbonato in attesa, poi a un occasionale.
+- Quando un posto si libera, chi può prenderlo entra senza aspettare altri eventi. Se i posti sono due, entrano in due.
 
-La traccia d'esame chiede anche di **evitare la posticipazione indefinita**. Puoi quindi far passare un occasionale dopo 3 o più abbonati consecutivi, ma mai cambiare l'ordine di arrivo dentro la stessa coda.
+La traccia d'esame chiede anche di **evitare la posticipazione indefinita**. Puoi quindi far passare un occasionale dopo 3 o più abbonati consecutivi, ma mai cambiare l'ordine di arrivo dentro la stessa coda. Una soluzione che non la evita passa lo stesso, ma con un avviso.
 
 ## Eventi
 
@@ -42,7 +44,7 @@ Le chiamate a `Traccia.evento` sono già nello scheletro, dentro i metodi `synch
 ## Come viene corretto
 
 1. **Stress:** 24 clienti per volta, 3 ingressi ciascuno, 2 corsie standard da 2 e 2 veloci da 3, pause casuali, per 5 volte.
-2. **Scenari:** una corsia per tipo, occupate da occasionali. Un occasionale e un abbonato in attesa dello stesso posto; corsia standard piena e veloce libera; tre occasionali in fila; capienze diverse.
+2. **Scenari:** una corsia per tipo, occupate da occasionali. Un occasionale e un abbonato in attesa dello stesso posto; corsia standard piena e veloce libera; tre occasionali o tre abbonati in fila; capienze diverse; due posti liberati insieme; abbonati che arrivano senza sosta davanti a un occasionale.
 
 Se i thread restano fermi per 2 secondi l'esito è **deadlock**, e vedi in quali metodi sono bloccati.
 

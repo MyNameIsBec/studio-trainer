@@ -14,8 +14,10 @@ public class Piscina {
     private int corsieStandard[];
     private int corsieVeloci[];
 
-    private int abbonatiConsecutivi = 0;
-    private final int MAX_ABBONATI_CONSECUTIVI = 3;
+    // abbonati passati davanti agli occasionali in attesa, per tipo di corsia
+    private int sorpassiStandard = 0;
+    private int sorpassiVeloci = 0;
+    private static final int MAX_SORPASSI = 3;
 
     public Piscina(int M, int N, int C1, int C2 ){
         this.M = M;
@@ -40,107 +42,48 @@ public class Piscina {
         return -1;
     }
 
-    public synchronized int entra(int clienteId, boolean abbonato, boolean preferisceVeloce){
+    public synchronized int entra(int clienteId, boolean abbonato, boolean preferisceVeloce) throws InterruptedException {
         Traccia.evento("RICHIESTA", clienteId, abbonato ? 1 : 0, preferisceVeloce ? 1 : 0); // non rimuovere: serve alla correzione
+        int corsia;
         if(abbonato){
-            int corsia;
-            if(codaAbbonati.isEmpty()){
-                if(preferisceVeloce){
-                    corsia = trovaCorsiaVeloceLibera();
-                    if(corsia != -1){
-                        abbonatiConsecutivi++;
-                        return occupaCorsiaVeloce(clienteId, corsia);
-                    }
-                    corsia = trovaCorsiaStandardLibera();
-                    if(corsia != -1){
-                        abbonatiConsecutivi++;
-                        return occupaCorsiaStandard(clienteId, corsia);
-                    }
-                }else{
-                    corsia = trovaCorsiaStandardLibera();
-                    if(corsia != -1){
-                        abbonatiConsecutivi++;
-                        return occupaCorsiaStandard(clienteId, corsia);
-                    }
-                    corsia = trovaCorsiaVeloceLibera();
-                    if(corsia != -1){
-                        abbonatiConsecutivi++;
-                        return occupaCorsiaVeloce(clienteId, corsia);
-                    }
-                }
-            }
-
             codaAbbonati.addLast(clienteId);
-            while(true){
-                boolean possoPassare = (abbonatiConsecutivi < MAX_ABBONATI_CONSECUTIVI) || (codaOccasionaleVeloci.isEmpty() && codaOccasionaleStandard.isEmpty());
-                if(codaAbbonati.peek() == clienteId){
-                    if(preferisceVeloce){
-                        corsia = trovaCorsiaVeloceLibera();
-                        if(corsia != -1){
-                            codaAbbonati.remove(0);
-                            abbonatiConsecutivi++;
-                            return occupaCorsiaVeloce(clienteId, corsia);
-                        }
-                        corsia = trovaCorsiaStandardLibera();
-                        if(corsia != -1){
-                            codaAbbonati.remove(0);
-                            abbonatiConsecutivi++;
-                            return occupaCorsiaStandard(clienteId, corsia);
-                        }
-                    }else{
-                        corsia = trovaCorsiaStandardLibera();
-                        if(corsia != -1){
-                            codaAbbonati.remove(0);
-                            abbonatiConsecutivi++;
-                            return occupaCorsiaStandard(clienteId, corsia);
-                        }
-                        corsia = trovaCorsiaVeloceLibera();
-                        if(corsia != -1){
-                            codaAbbonati.remove(0);
-                            abbonatiConsecutivi++;
-                            return occupaCorsiaVeloce(clienteId, corsia);
-                        }
-                    }
-                }
-                try {
-                    wait();
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
+            while(codaAbbonati.peek() != clienteId || (trovaCorsiaStandardLibera() == -1 && trovaCorsiaVeloceLibera() == -1) || !possoPassare()){
+                wait();
             }
-        }else{
-        //CLIENTE OCCASIONALE
-            if(preferisceVeloce){
-                codaOccasionaleVeloci.addLast(clienteId);
+            codaAbbonati.remove(0);
+            if(!codaOccasionaleStandard.isEmpty()) sorpassiStandard++;
+            if(!codaOccasionaleVeloci.isEmpty()) sorpassiVeloci++;
 
-                while(codaOccasionaleVeloci.peek() != clienteId || (!codaAbbonati.isEmpty() && abbonatiConsecutivi < MAX_ABBONATI_CONSECUTIVI) || trovaCorsiaVeloceLibera() == -1){
-                    try{
-                        wait();
-                    }catch(InterruptedException e){
-                        e.printStackTrace();
-                    }
-                }
-                codaOccasionaleVeloci.remove(0);
-                abbonatiConsecutivi = 0;
-                int corsia = trovaCorsiaVeloceLibera();
+            corsia = trovaCorsiaVeloceLibera();
+            if(corsia != -1 && (preferisceVeloce || trovaCorsiaStandardLibera() == -1)){
                 return occupaCorsiaVeloce(clienteId, corsia);
-            }else{
-                codaOccasionaleStandard.addLast(clienteId);
-
-                while(codaOccasionaleStandard.peek() != clienteId || (!codaAbbonati.isEmpty() && abbonatiConsecutivi < MAX_ABBONATI_CONSECUTIVI) || trovaCorsiaStandardLibera() == -1){
-                    try{
-                        wait();
-                    }catch(InterruptedException e){
-                        e.printStackTrace();
-                    }
-                }
-                codaOccasionaleStandard.remove(0);
-                abbonatiConsecutivi = 0;
-                int corsia = trovaCorsiaStandardLibera();
-                return occupaCorsiaStandard(clienteId, corsia);
             }
-
+            return occupaCorsiaStandard(clienteId, trovaCorsiaStandardLibera());
         }
+        //CLIENTE OCCASIONALE
+        if(preferisceVeloce){
+            codaOccasionaleVeloci.addLast(clienteId);
+            while(codaOccasionaleVeloci.peek() != clienteId || (!codaAbbonati.isEmpty() && sorpassiVeloci < MAX_SORPASSI) || trovaCorsiaVeloceLibera() == -1){
+                wait();
+            }
+            codaOccasionaleVeloci.remove(0);
+            sorpassiVeloci = 0;
+            return occupaCorsiaVeloce(clienteId, trovaCorsiaVeloceLibera());
+        }
+        codaOccasionaleStandard.addLast(clienteId);
+        while(codaOccasionaleStandard.peek() != clienteId || (!codaAbbonati.isEmpty() && sorpassiStandard < MAX_SORPASSI) || trovaCorsiaStandardLibera() == -1){
+            wait();
+        }
+        codaOccasionaleStandard.remove(0);
+        sorpassiStandard = 0;
+        return occupaCorsiaStandard(clienteId, trovaCorsiaStandardLibera());
+    }
+
+    // un abbonato si ferma se un occasionale già sorpassato 3 volte ha un posto libero del suo tipo
+    private boolean possoPassare(){
+        boolean toccaStandard = !codaOccasionaleStandard.isEmpty() && sorpassiStandard >= MAX_SORPASSI && trovaCorsiaStandardLibera() != -1;
+        boolean toccaVeloci = !codaOccasionaleVeloci.isEmpty() && sorpassiVeloci >= MAX_SORPASSI && trovaCorsiaVeloceLibera() != -1;
+        return !toccaStandard && !toccaVeloci;
     }
 
     public synchronized void esci(int clienteId, int corsiaCodificata){

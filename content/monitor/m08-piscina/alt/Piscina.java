@@ -1,7 +1,7 @@
 import java.util.LinkedList;
 
 /**
- * Variante: tutti passano dalle code e la quota vale davvero. C'è un contatore per tipo di corsia: dopo 3
+ * Variante più compatta: un solo array per i posti di tutte le corsie e un contatore di sorpassi per tipo. Dopo 3
  * abbonati passati davanti a un occasionale, gli abbonati si fermano appena c'è un posto libero del suo tipo.
  */
 public class Piscina {
