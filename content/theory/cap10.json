@@ -632,6 +632,615 @@
         2
       ],
       "spiegazione": "Ogni processo che termina restituisce il suo loan: a = 3 + 6 = 9, poi 9 + 2 = 11, infine 11 + 3 = 14 = t (10.6.1). Sommare il claim (3 + 3 = 6) sbaglia, perché il claim viene prima prestato e poi reso: il saldo netto è il loan."
+    },
+    {
+      "id": "c10-q036",
+      "type": "mcq",
+      "sezione": "10.3",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m01-aeroporto",
+      "stem": "Aeroporto: per atterrare un aereo prende prima una pista e, tenendola, attende un posto a terra libero; per decollare serve una pista. La terra è piena e tutte le piste sono occupate da aerei in atterraggio. Che cosa succede?",
+      "options": [
+        "Nessun blocco: ogni `wait()` rilascia il lock del monitor, e con esso anche la pista occupata",
+        "Nessun blocco: basta che ogni `fineAtterraggio` chiami `notifyAll()` perché le piste si liberino",
+        "Deadlock: chi tiene le piste attende un posto, che solo un decollo può liberare",
+        "Posticipazione indefinita: i decolli sono scavalcati dagli atterraggi, ma prima o poi passano"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "È hold-and-wait più attesa circolare: gli atterraggi tengono le piste e attendono un posto a terra, i decolli possono liberare il posto ma attendono una pista. `wait()` rilascia solo il lock del monitor, non la risorsa che il programma ha già segnato come occupata. La cura è controllare pista e posto nella stessa condizione e prenderli insieme."
+    },
+    {
+      "id": "c10-q037",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m01-aeroporto",
+      "stem": "Aeroporto con atterraggio prioritario sul decollo: il decollo attende se non ci sono piste libere oppure se c'è un qualunque atterraggio in attesa. La terra è piena, una pista è libera e un atterraggio è in attesa. Che cosa succede?",
+      "options": [
+        "Il decollo passa, perché il `while` viene ricontrollato a ogni risveglio e prima o poi risulta falso",
+        "L'atterraggio passa per primo, perché ha la precedenza e la pista è libera",
+        "Solo un ritardo: l'atterraggio attende finché lo scheduler sceglie di eseguire il decollo",
+        "Stallo: l'atterraggio attende un posto, e chi può liberarlo si ferma per cedergli il passo"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "L'atterraggio non può procedere senza posto a terra e il decollo, l'unico evento che lo libererebbe, aspetta l'atterraggio: nessuno dei due eventi accadrà mai. Il `while` ricontrolla una condizione che non può più cambiare. Il decollo deve cedere il passo solo agli atterraggi che possono davvero procedere, cioè quando c'è un posto libero."
+    },
+    {
+      "id": "c10-q038",
+      "type": "mcq",
+      "sezione": "10.3",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m02-barbiere",
+      "stem": "Il barbiere: una variante fa tenere al cliente il posto sul divano fino a quando ha finito di pagare. Il barbiere non ha bisogno di un posto e chi è alla cassa non attende nient'altro. Questa variante può andare in deadlock?",
+      "options": [
+        "No: chi è alla cassa finisce e lascia il posto, quindi non si forma un'attesa circolare",
+        "No: il divano è una risorsa condivisibile, quindi la mutua esclusione è negata",
+        "Sì: il divano e la cassa sono due risorse, e con due risorse il ciclo si forma sempre",
+        "Sì: il cliente tiene il divano mentre attende la cassa, e l'hold-and-wait basta da solo"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Hold-and-wait c'è, ma le quattro condizioni sono necessarie tutte insieme: manca l'attesa circolare, perché chi usa la cassa non chiede altro e prima o poi la libera. Il costo è solo che i posti restano occupati più a lungo e gli ingressi rallentano. I posti del divano non sono condivisibili: ognuno ospita un cliente alla volta."
+    },
+    {
+      "id": "c10-q039",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "esame",
+      "topic": "posticipazione",
+      "monitor": "m02-barbiere",
+      "stem": "Il barbiere: l'ingresso al negozio e il divano sono gestiti con code FIFO, mentre `paga` fa solo `while (cassaOccupata) wait();`. Dove può ancora esserci posticipazione indefinita, e come si elimina?",
+      "options": [
+        "Sul divano: il barbiere può saltare sempre lo stesso cliente, e si rimedia con più posti",
+        "Alla cassa: un cliente può essere sempre scavalcato, e si rimedia con una coda FIFO",
+        "In nessun punto: `notifyAll()` risveglia i thread nell'ordine in cui hanno chiamato `wait()`",
+        "In piedi: chi arriva per ultimo può sedersi prima, e si rimedia con `notify()`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Alla cassa chi si sveglia per primo, o chi arriva proprio in quel momento, la occupa: un cliente può perdere ogni volta. `notifyAll()` non garantisce alcun ordine di risveglio, ed è per questo che le altre due attese hanno una coda esplicita. Serve la stessa cosa alla cassa: passa solo chi è in testa e la trova libera."
+    },
+    {
+      "id": "c10-q040",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m03-chiuse",
+      "stem": "Le chiuse: il livello cambia solo quando una barca esce. La chiusa è vuota e il suo livello è diverso da quello di tutte le barche in attesa. Come si classifica la situazione?",
+      "options": [
+        "Deadlock: le barche attendono un cambio di livello che nessuna di loro può più causare",
+        "Deadlock di risorse: ogni barca tiene un posto della chiusa e ne attende un altro",
+        "Posticipazione indefinita: la prima barca in coda viene scavalcata di continuo dalle altre",
+        "Attesa temporanea: il `while` ricontrolla il livello e alla fine una barca riesce a entrare"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il livello cambia solo con un'uscita, ma dentro non c'è nessuno che possa uscire: l'evento atteso non accadrà mai. Nessuna barca tiene risorse, quindi è un blocco senza hold-and-wait, diverso dallo stallo da risorse. La regola che lo evita: a chiusa vuota la barca che attende da più tempo porta il livello al proprio canale."
+    },
+    {
+      "id": "c10-q041",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "esame",
+      "topic": "posticipazione",
+      "monitor": "m03-chiuse",
+      "stem": "Le chiuse, con FIFO per ogni canale: le barche del canale 0 arrivano di continuo ed escono verso il canale 0, così la chiusa non si svuota mai e resta al loro livello. Una barca del canale 1 è in attesa. Quale modifica le garantisce di passare?",
+      "options": [
+        "Niente: la coda FIFO di ciascun canale impedisce già che una barca di un altro canale aspetti per sempre",
+        "Permettere alla barca del canale 1 di cambiare il livello anche con altre barche dentro",
+        "Sostituire `notifyAll()` con `notify()`, così viene svegliata la barca in attesa da più tempo",
+        "Una quota: dopo K ingressi di fila da un canale si fa svuotare la chiusa e si cambia livello"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La FIFO per canale evita i sorpassi solo dentro lo stesso canale. Con la quota si smette di ammettere il canale 0, la chiusa si svuota e la barca che attende da più tempo può cambiare il livello. `notify()` non sceglie chi svegliare in base all'anzianità, e cambiare livello con barche dentro viola la regola della chiusa."
+    },
+    {
+      "id": "c10-q042",
+      "type": "mcq",
+      "sezione": "10.3",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m04-biblioteca",
+      "stem": "Biblioteca: il cliente prende un libro (se le copie sono finite se ne va) e poi, tenendolo, attende una stanza o un tavolo. Perché non può verificarsi un deadlock?",
+      "options": [
+        "Il cliente non tiene mai una risorsa mentre ne attende un'altra, quindi manca l'hold-and-wait",
+        "Le copie di uno stesso libro sono più d'una, quindi la mutua esclusione non esiste",
+        "Nessuno attende un libro: chi siede finisce e libera il posto, quindi non c'è attesa circolare",
+        "`prendiPostazione` è `synchronized`, e i metodi sincronizzati impediscono qualunque deadlock"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "L'hold-and-wait c'è: il libro resta in mano durante l'attesa. Ma chi occupa una postazione non aspetta nulla da chi è in coda, perché una richiesta di libro non blocca mai: il ciclo non si chiude. `synchronized` garantisce la mutua esclusione sui metodi, non l'assenza di stalli sulle risorse."
+    },
+    {
+      "id": "c10-q043",
+      "type": "mcq",
+      "sezione": "10.3",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m04-biblioteca",
+      "stem": "Biblioteca, variante sbagliata: il cliente occupa prima un tavolo o una stanza e poi, se le copie del libro sono finite, attende seduto che ne torni una. Chi ha un libro, invece, deve ancora trovare posto prima di poterlo usare e restituire. Quando può verificarsi un deadlock?",
+      "options": [
+        "Quando tutti i posti sono occupati, anche se chi li occupa ha già il proprio libro",
+        "Quando le copie sono finite, anche se chi le tiene è seduto e sta leggendo",
+        "Quando tutti i posti sono di chi attende un libro, e tutte le copie di chi attende un posto",
+        "Mai: le postazioni e i libri sono risorse di tipo diverso e non possono formare un ciclo"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Serve un ciclo completo: chi tiene i posti aspetta un libro che solo chi è in piedi può restituire, e chi tiene i libri aspetta un posto che solo chi è seduto può lasciare. Se chi ha il libro è seduto, legge, finisce e libera tutto. Un ciclo può benissimo coinvolgere risorse di tipo diverso."
+    },
+    {
+      "id": "c10-q044",
+      "type": "mcq",
+      "sezione": "10.3",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m05-pizzeria",
+      "stem": "Pizzeria: una pizza occupa la sua postazione finché non entra in forno, e l'operatore 2 attende un forno libero. Perché questo hold-and-wait non porta al deadlock, se `sforna` può sempre essere eseguito?",
+      "options": [
+        "L'operatore 1 può togliere la pizza dalla postazione quando i forni sono tutti pieni",
+        "Per sfornare non serve una postazione: il forno si libera e non si chiude nessun ciclo",
+        "Le postazioni sono più numerose dei forni, e questo basta a escludere ogni stallo",
+        "`wait()` libera automaticamente la postazione occupata dalla pizza che attende il forno"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L'attesa circolare richiederebbe che anche chi libera il forno aspettasse una postazione. Non succede: `sforna` non chiede nulla, quindi prima o poi un forno si libera. Il numero di postazioni e forni non conta, e `wait()` rilascia solo il lock del monitor, non le risorse del programma."
+    },
+    {
+      "id": "c10-q045",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m05-pizzeria",
+      "stem": "Pizzeria: c'è un solo operatore 2 ed è l'unico a chiamare `condisci`, `inforna` e `sforna`. Tutti i forni contengono sue pizze ed egli chiama `inforna` per un'altra, senza aver prima sfornato. Che cosa succede?",
+      "options": [
+        "L'operatore 1 si accorge dei forni pieni e sforna la pizza più vecchia",
+        "Nulla di grave: `inforna` attende con `wait()`, quindi il thread può sfornare mentre aspetta",
+        "Deadlock: attende un forno libero, evento che solo lui stesso potrebbe causare con `sforna`",
+        "Posticipazione indefinita: la nuova pizza è scavalcata di continuo da quelle già in forno"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Un thread fermo in `wait()` non esegue altro: il suo `sforna` non verrà mai chiamato e il forno non si libererà. Non serve un secondo processo per avere un evento che non accadrà mai. Per questo l'operatore 2 deve sfornare prima di infornare quando i forni sono pieni."
+    },
+    {
+      "id": "c10-q046",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m06-cinema",
+      "stem": "Cinema: in `compra` il cliente attende di essere il primo della coda, e l'unico `notifyAll()` di tutta la classe è quello eseguito dopo aver lasciato la coda. Se lo si elimina, che cosa succede a chi era già in attesa dietro?",
+      "options": [
+        "Si sveglia appena il cliente davanti esce da `compra` e rilascia il lock del monitor",
+        "Resta bloccato per sempre, anche quando è diventato il primo della coda",
+        "Viene solo rallentato, perché `wait()` ricontrolla periodicamente la sua condizione",
+        "Si sveglia al prossimo `entraInCoda`, perché ogni metodo `synchronized` sveglia i thread in attesa"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La condizione diventa vera, ma nessuno lo avvisa: la notifica persa è un deadlock logico. Uscire da un metodo `synchronized` rilascia il lock ma non sveglia il wait set, `entraInCoda` non notifica e `wait()` senza timeout non si risveglia per controllare da sé."
+    },
+    {
+      "id": "c10-q047",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "esame",
+      "topic": "posticipazione",
+      "monitor": "m06-cinema",
+      "stem": "Cinema: in ogni zona si compra in ordine di coda, e un cliente che trova i posti esauriti riceve 0 biglietti e lascia comunque la coda. Che cosa si può dire sulla posticipazione indefinita, se chi è in testa compra in tempo finito?",
+      "options": [
+        "C'è per chi vuole 1 biglietto: chi ha la fidelity card ne compra 4 e passa sempre avanti",
+        "C'è per le zone meno richieste: `notifyAll()` favorisce sempre i clienti delle zone affollate",
+        "Non c'è: chi è in coda ha davanti un numero finito di clienti, che nessuno può aumentare",
+        "C'è se i posti finiscono: chi riceve 0 biglietti deve restare in coda ad aspettare"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Con la FIFO i nuovi arrivati si mettono dietro, quindi chi attende avanza a ogni acquisto. La fidelity card cambia la quantità, non la posizione; `notifyAll()` sveglia tutti, poi ognuno controlla la propria coda. Un contatore dei posti in coda senza ordine, invece, non darebbe questa garanzia."
+    },
+    {
+      "id": "c10-q048",
+      "type": "mcq",
+      "sezione": "10.3",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m07-checkin",
+      "stem": "Check-in: ogni passeggero attende una sola postazione (assistita oppure self-drop) e mentre attende non ne occupa altre. Quale condizione necessaria per il deadlock manca?",
+      "options": [
+        "Hold-and-wait: nessuno tiene una risorsa mentre ne aspetta un'altra",
+        "No-preemption: il monitor può togliere la postazione a chi la sta usando per darla a un gruppo",
+        "Mutua esclusione: più passeggeri possono usare insieme la stessa postazione",
+        "Nessuna: il deadlock è possibile perché le priorità creano un'attesa circolare tra le classi"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Chi aspetta non possiede nulla, quindi nessuno può essere bloccato da chi sta aspettando. Ogni postazione resta a un solo passeggero e non gli viene tolta: la precedenza decide solo chi entra quando si libera. L'attesa per priorità non è circolare: tra chi attende c'è sempre qualcuno che può passare appena c'è posto."
+    },
+    {
+      "id": "c10-q049",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "esame",
+      "topic": "posticipazione",
+      "monitor": "m07-checkin",
+      "stem": "Check-in con precedenze rigide sull'assistito (gruppi, poi bagagli grandi, poi ordinari). Gruppi e bagagli grandi arrivano di continuo; un ordinario attende l'assistito. Quale rimedio evita la sua posticipazione indefinita?",
+      "options": [
+        "Usare `if` al posto di `while`, così al primo risveglio l'ordinario passa senza ricontrollare",
+        "Una quota: dopo K passeggeri prioritari passati avanti, il prossimo posto va a un ordinario",
+        "Ordinare gli ordinari in una coda FIFO, così il primo arrivato ha la garanzia di passare",
+        "Chiamare `notifyAll()` anche quando un passeggero entra, così l'ordinario si sveglia più spesso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Con la priorità rigida l'ordinario resta indietro finché c'è qualcuno di più prioritario: serve una regola che a un certo punto rovesci la precedenza (quota o aging). Più risvegli non cambiano la condizione, la FIFO ordina solo gli ordinari tra loro, e l'`if` farebbe entrare anche senza postazioni libere."
+    },
+    {
+      "id": "c10-q050",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "esame",
+      "topic": "posticipazione",
+      "monitor": "m08-piscina",
+      "stem": "Piscina: finché ci sono abbonati in attesa, gli occasionali cedono il passo, e gli abbonati continuano ad arrivare con le corsie sempre quasi piene. Che cosa può succedere a un occasionale in coda?",
+      "options": [
+        "Entra comunque, perché è il primo della sua coda FIFO e gli spetta il prossimo posto",
+        "Deadlock: lui e gli abbonati attendono a vicenda un posto che nessuno libera",
+        "Passa agli abbonati dell'altro tipo di corsia e accetta il primo posto libero",
+        "Posticipazione indefinita: la piscina lavora, ma lui viene sempre scavalcato"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il sistema avanza (gli abbonati entrano ed escono), ma l'occasionale è pronto e non ottiene mai la corsia: è starvation, non deadlock. La FIFO lo protegge solo dagli altri occasionali dello stesso tipo, non dalla classe prioritaria. Un occasionale non accetta l'altro tipo né cambia categoria."
+    },
+    {
+      "id": "c10-q051",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "esame",
+      "topic": "posticipazione",
+      "monitor": "m08-piscina",
+      "stem": "Piscina: per non far morire di fame gli occasionali, dopo 3 abbonati passati di seguito l'occasionale smette di cedere il passo. La condizione di attesa degli abbonati però non guarda quel conteggio. Qual è il problema?",
+      "options": [
+        "Nessuno: basta che l'occasionale non ceda più il passo, perché ha chiamato `wait()` prima",
+        "L'abbonato continua a passare: chi prende il posto dipende da chi si sveglia per primo",
+        "L'occasionale entra anche con le corsie del suo tipo piene, superando la capienza",
+        "Si crea un deadlock: l'occasionale e l'abbonato si fermano entrambi per cedersi il posto"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Togliere l'ostacolo all'occasionale non basta: deve anche fermarsi l'abbonato quando tocca a lui. Altrimenti competono alla pari a ogni risveglio e l'abbonato può vincere sempre, perché `notifyAll()` non rispetta l'anzianità. La quota va quindi nel `while` di entrambe le categorie (e vale anche per chi trova la coda vuota)."
+    },
+    {
+      "id": "c10-q052",
+      "type": "mcq",
+      "sezione": "10.3",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m08-piscina",
+      "stem": "Piscina: la traccia chiede di evitare deadlock e posticipazione indefinita. Quale descrizione della soluzione a monitor li evita entrambi (assumendo che ogni cliente prima o poi esca)?",
+      "options": [
+        "Una corsia per cliente, presa con `while` e `wait()`; code FIFO e quota sugli abbonati consecutivi",
+        "Il cliente prenota una corsia e, tenendola, attende la preferita; code FIFO per categoria",
+        "Una corsia per cliente, presa con `while` e `wait()`; gli abbonati hanno sempre la precedenza",
+        "Una corsia per cliente, presa con `if` e `wait()`; nessuna coda, decide `notifyAll()` chi entra"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Prendendo un solo posto, senza tenerne altri mentre si attende, manca l'hold-and-wait: niente deadlock. La FIFO evita i sorpassi dentro la categoria e la quota quelli tra categorie. Tenere una corsia in attesa della preferita può creare un ciclo; la precedenza senza limite lascia la starvation; con `if` si entra anche senza posto."
+    },
+    {
+      "id": "c10-q053",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m09-ospedale",
+      "stem": "Ospedale: un programma serve i programmati solo nell'ordine 1, 2, 3, ... e attende il numero successivo a quello appena visitato. Il paziente con quel numero non si presenta mai, e in sala ci sono solo programmati con numeri più alti. Che cosa succede?",
+      "options": [
+        "Solo il paziente con il numero più alto resta escluso: gli altri sono serviti in ordine di arrivo",
+        "Si bloccano tutti: attendono un arrivo che non avverrà, con i medici liberi",
+        "È una posticipazione indefinita: i presenti sono scavalcati da altri pazienti serviti di continuo",
+        "Il medico libero passa al numero più basso tra i presenti, perché il `while` viene ricontrollato"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Nessuno viene servito, quindi il sistema non avanza: è un deadlock logico, un'attesa di un evento che non accadrà. Ricontrollare la condizione non serve se la condizione stessa richiede l'assente. La regola corretta sceglie il numero più basso tra chi è presente."
+    },
+    {
+      "id": "c10-q054",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "esame",
+      "topic": "posticipazione",
+      "monitor": "m09-ospedale",
+      "stem": "Ospedale con priorità urgenti, programmati, non urgenti. Si usa un solo contatore: conta chi passa davanti a un non urgente e, arrivato a 5, fa visitare un non urgente e si azzera. C'è sempre almeno un urgente in attesa e i non urgenti continuano ad arrivare. Che cosa rimane?",
+      "options": [
+        "Un deadlock: dopo cinque sorpassi i medici attendono sia un programmato sia un non urgente",
+        "I programmati possono restare fermi per sempre: nessuna quota agisce in loro favore",
+        "Gli urgenti possono restare fermi per sempre, perché la quota li mette in coda ai non urgenti",
+        "Nulla: un contatore di sorpassi protegge tutte le categorie meno prioritarie"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La quota protegge solo la categoria per cui conta: qui i non urgenti. Ai programmati, stretti tra urgenti e turni riservati ai non urgenti, non arriva mai un turno garantito. Serve un contatore per ogni tipo in attesa (oppure l'aging). Gli urgenti perdono al più un turno ogni tanto e il sistema continua a visitare."
+    },
+    {
+      "id": "c10-q055",
+      "type": "mcq",
+      "sezione": "10.3",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m09-ospedale",
+      "stem": "Ospedale: la traccia chiede di evitare il deadlock. Perché la soluzione in cui ogni paziente attende un medico con `while` e `wait()` non ha deadlock da risorse, se ogni visita termina?",
+      "options": [
+        "Le code FIFO ordinano le richieste, e questo da solo elimina ogni forma di stallo",
+        "Gli urgenti possono interrompere una visita in corso, quindi manca la no-preemption",
+        "Il paziente chiede una sola risorsa e non ne tiene altre, quindi manca l'hold-and-wait",
+        "Ogni medico può visitare più pazienti insieme, quindi manca la mutua esclusione"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Chi aspetta non possiede nulla e chi è visitato non aspetta nulla: non può nascere un ciclo. La priorità vale solo quando il medico si libera, non interrompe la visita, e ogni medico ha un paziente alla volta. L'ordine delle code non esclude i blocchi logici, per esempio una notifica mancante."
+    },
+    {
+      "id": "c10-q056",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m10-ponte",
+      "stem": "Ponte: il monitor controlla se invertire il senso solo quando un veicolo scende. Il ponte è vuoto, il senso è 0, nessuno attende; arriva un veicolo in senso 1 e poi non arriva più nessuno. Che cosa succede?",
+      "options": [
+        "Sale dopo P tentativi, quando il limite di ingressi fa scattare il cambio di turno",
+        "Si sveglia da sé e inverte il senso, perché il `while` viene rivalutato di continuo",
+        "Aspetta per sempre: l'inversione avverrebbe solo a un'uscita che non ci sarà",
+        "Sale subito, perché a ponte vuoto il senso di marcia non ha più importanza"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Attende che il senso diventi 1, ma l'unico punto che lo cambia è `esci` e sul ponte non c'è nessuno: l'evento non accadrà. Il limite P conta gli ingressi e non sveglia nessuno, e `wait()` non rivaluta da solo la condizione. Il controllo del senso va fatto anche quando un veicolo arriva a ponte vuoto."
+    },
+    {
+      "id": "c10-q057",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "esame",
+      "topic": "posticipazione",
+      "monitor": "m10-ponte",
+      "stem": "Ponte: il senso cambia solo quando nel senso attuale non attende più nessuno. In senso 0 arrivano veicoli di continuo e in senso 1 ce n'è uno in attesa. Quale regola evita la sua posticipazione indefinita?",
+      "options": [
+        "Dare la precedenza agli speciali in attesa nel senso 0 rispetto ai normali dello stesso senso",
+        "Dopo P ingressi, se l'altro senso attende, chiudere il senso 0 e invertire a ponte vuoto",
+        "Invertire subito il senso all'arrivo del veicolo, anche con veicoli ancora sul ponte",
+        "Chiamare `notifyAll()` a ogni uscita, così il veicolo in senso 1 ricontrolla la condizione"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Senza un limite per turno il traffico continuo tiene il ponte per sempre. Bloccando gli ingressi dopo P, il ponte si svuota e il senso può cambiare. Gli speciali riguardano l'ordine dentro un senso, invertire a ponte occupato viola la sicurezza, e ricontrollare una condizione sempre falsa non aiuta."
+    },
+    {
+      "id": "c10-q058",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "esame",
+      "topic": "posticipazione",
+      "monitor": "m10-ponte",
+      "stem": "Ponte: in ogni senso gli speciali hanno la precedenza sui normali. Nel senso di marcia arrivano speciali di continuo, e il solo limite di P ingressi per turno è applicato. Perché un veicolo normale può ancora aspettare per sempre?",
+      "options": [
+        "I normali non possono stare sul ponte insieme agli speciali, che lo occupano da soli",
+        "La FIFO tra i normali li fa attendere finché non arriva un altro veicolo normale",
+        "Il limite di P ingressi vale per gli speciali, quindi ai normali non spetta mai un turno",
+        "A ogni nuovo turno del suo senso i posti possono andare di nuovo tutti a speciali"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il limite P alterna i sensi ma non decide chi usa il turno: se gli speciali in coda bastano sempre a riempirlo, il normale resta indietro. Serve anche una quota dentro il senso, per esempio un normale dopo alcuni speciali consecutivi, senza cambiare l'ordine di arrivo tra veicoli dello stesso tipo."
+    },
+    {
+      "id": "c10-q059",
+      "type": "mcq",
+      "sezione": "10.3",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m11-autonoleggio",
+      "stem": "Autonoleggio con riconsegna senza sportello. Una variante sbagliata fa occupare lo sportello e poi attendere il veicolo. Tutti gli sportelli sono di standard che aspettano un A, un B è libero, e arriva uno standard per il B; gli A torneranno e saranno presi nell'ordine di arrivo. Che cosa si ha?",
+      "options": [
+        "Lo standard per il B attende inutilmente finché un A torna e libera uno sportello",
+        "Un deadlock: nessun veicolo può più essere riconsegnato e tutti restano fermi",
+        "La preemption dello sportello, che passa a chi ha il veicolo già disponibile",
+        "Nessuna attesa: un veicolo B libero basta per noleggiare anche senza sportello"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "C'è hold-and-wait e gli sportelli restano sprecati, ma la riconsegna non ne ha bisogno: gli A tornano, chi aspetta li prende e lascia lo sportello. Quindi non è deadlock. Lo diventerebbe se anche riconsegnare richiedesse uno sportello. La cura è prendere sportello e veicolo insieme, nella stessa condizione."
+    },
+    {
+      "id": "c10-q060",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "esame",
+      "topic": "posticipazione",
+      "monitor": "m11-autonoleggio",
+      "stem": "Autonoleggio: per aiutare gli standard si conta quanti premium li hanno superati, con un solo contatore azzerato ogni volta che uno standard viene servito. Gli standard per il B passano spesso; uno standard per l'A e i premium che prendono l'A arrivano di continuo. Qual è il rischio?",
+      "options": [
+        "I premium restano bloccati per sempre, perché il contatore non torna mai a crescere",
+        "Lo standard per l'A ottiene un B appena il contatore raggiunge il limite",
+        "Si crea un'attesa circolare tra gli standard dei due tipi di veicolo",
+        "Il contatore è azzerato dai noleggi di B, e lo standard per l'A può non passare mai"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il sorpasso subito da chi aspetta l'A viene dimenticato quando passa un altro standard. L'anzianità va misurata per ogni cliente in attesa: chi è stato superato K volte vale come un premium per il veicolo che gli serve. Uno standard per 5 o 6 passeggeri non può usare un B."
+    },
+    {
+      "id": "c10-q061",
+      "type": "mcq",
+      "sezione": "10.3",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m11-autonoleggio",
+      "stem": "Autonoleggio (la riconsegna non richiede sportello): quale soluzione risponde a \"evitare deadlock e posticipazione indefinita\"?",
+      "options": [
+        "Sportello e veicolo presi insieme in un `while`; aging per ogni standard superato dai premium",
+        "Sportello preso per primo, poi attesa del veicolo; aging per ogni standard superato",
+        "Sportello e veicolo presi insieme in un `while`; precedenza assoluta e costante ai premium",
+        "Una sola coda FIFO per tutti, in cui il primo tiene lo sportello finché ha il veicolo"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Prendere insieme le risorse elimina il possesso durante l'attesa; l'aging garantisce che la precedenza dei premium non duri per sempre. Occupare lo sportello in attesa reintroduce hold-and-wait; la precedenza assoluta lascia la starvation; una coda unica con lo sportello occupato blocca anche chi ha il veicolo pronto e ignora la precedenza dei premium."
+    },
+    {
+      "id": "c10-q062",
+      "type": "mcq",
+      "sezione": "10.3",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m12-autonoleggio-riconsegna",
+      "stem": "Autonoleggio con riconsegna allo sportello: un cliente occupa lo sportello e poi attende il veicolo. Tutti gli sportelli sono occupati da clienti in attesa e tutti i veicoli sono fuori. Che cosa succede?",
+      "options": [
+        "Deadlock: chi potrebbe riportare un veicolo attende uno sportello che non si libererà",
+        "Attesa lunga ma finita: i veicoli fuori tornano senza bisogno di uno sportello",
+        "Il monitor assegna alle riconsegne lo sportello di un cliente in attesa, che lo perde",
+        "Posticipazione indefinita: le riconsegne hanno la precedenza e scavalcano i noleggi"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Chi è allo sportello attende un veicolo, chi ha il veicolo attende uno sportello: hold-and-wait e attesa circolare, senza prelazione. La precedenza delle riconsegne non aiuta se non c'è uno sportello libero, e il monitor non toglie risorse da solo. Qui, a differenza della versione senza sportello per la riconsegna, il blocco è definitivo."
+    },
+    {
+      "id": "c10-q063",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "esame",
+      "topic": "posticipazione",
+      "monitor": "m12-autonoleggio-riconsegna",
+      "stem": "Autonoleggio con riconsegna allo sportello: le riconsegne hanno precedenza assoluta sui noleggi. I veicoli sono in numero finito e ogni riconsegna segue un noleggio. Questa precedenza, da sola, può bloccare per sempre chi vuole noleggiare?",
+      "options": [
+        "No: se nessun noleggio passa, i veicoli fuori finiscono di rientrare e le riconsegne si esauriscono",
+        "Sì: le riconsegne arrivano all'infinito anche se non viene concesso nessun nuovo noleggio",
+        "No: le riconsegne non usano lo sportello, quindi non competono con chi noleggia",
+        "Sì: è la definizione di deadlock, perché noleggi e riconsegne attendono lo stesso sportello"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Una nuova riconsegna presuppone un noleggio concesso: bloccando i noleggi, restano al più tante riconsegne quanti i veicoli fuori, poi tocca ai noleggi. La posticipazione da temere qui è quella degli standard rispetto ai premium. Condividere lo sportello non basta a creare un deadlock, e in questa versione la riconsegna lo usa."
+    },
+    {
+      "id": "c10-q064",
+      "type": "mcq",
+      "sezione": "10.3",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m12-autonoleggio-riconsegna",
+      "stem": "Autonoleggio con riconsegna allo sportello: quali scelte contribuiscono a evitare il deadlock? (più di una risposta)",
+      "options": [
+        "Far occupare lo sportello al cliente finché il suo veicolo non rientra",
+        "Prendere sportello e veicolo solo quando sono disponibili entrambi",
+        "Non far attendere un veicolo a chi riconsegna: gli serve solo uno sportello",
+        "Sostituire ogni `notifyAll()` con `notify()` per svegliare un solo cliente"
+      ],
+      "correct": [
+        1,
+        2
+      ],
+      "spiegazione": "Se chi attende non tiene lo sportello, gli sportelli occupati sono solo di chi può concludere e andarsene; chi riconsegna, chiedendo una sola risorsa, prima o poi passa e rimette in circolo il veicolo. Occupare lo sportello in attesa crea lo stallo, e con `notify()` può svegliarsi chi non può procedere, perdendo la notifica."
+    },
+    {
+      "id": "c10-q065",
+      "type": "mcq",
+      "sezione": "10.1",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m13-scambio",
+      "stem": "Scambio ferroviario: tutti i treni attendono sullo stesso monitor finché il tratto è occupato o non sono i prossimi. Se `esci` chiama `notify()` invece di `notifyAll()`, che cosa può succedere con più treni in attesa e nessun nuovo arrivo?",
+      "options": [
+        "Entrano due treni insieme, perché quello svegliato non ricontrolla la condizione",
+        "La notifica resta in memoria e sveglia il treno giusto al successivo controllo",
+        "Si sveglia un treno non di turno, torna in attesa e il tratto resta libero per sempre",
+        "Si sveglia sempre il treno più prioritario, perché attende da più tempo sul monitor"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "`notify()` sceglie un thread qualunque del wait set. Se la sua condizione è ancora vera richiama `wait()`, nessun altro viene avvisato e non ci saranno altre uscite: blocco logico. Il `while` impedisce ingressi abusivi, la JVM non conosce le precedenze del programma e le notifiche non si accumulano."
+    },
+    {
+      "id": "c10-q066",
+      "type": "mcq",
+      "sezione": "10.2",
+      "origine": "esame",
+      "topic": "posticipazione",
+      "monitor": "m13-scambio",
+      "stem": "Scambio ferroviario con le precedenze applicate alla lettera (SUD prima di NORD, binario 1 prima del 2, categoria A prima della B). Quale treno è il più esposto alla posticipazione indefinita, e quale rimedio lo protegge?",
+      "options": [
+        "Un SUD di binario 2 e categoria B; `notifyAll()` a ogni ingresso sul tratto",
+        "Un SUD di binario 1 e categoria A; una coda FIFO unica per tutte le classi di treni",
+        "Un NORD di binario 2 e categoria B; una coda FIFO per ciascuna delle otto classi",
+        "Un NORD di binario 2 e categoria B; l'aging, che alza la priorità dopo un certo numero di sorpassi"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "È l'ultimo per tutte e tre le regole: basta un flusso di treni più prioritari perché non tocchi mai a lui. Con l'aging (o una quota) dopo un numero finito di sorpassi deve passare. La FIFO dentro la classe ordina solo treni uguali, e `notifyAll()` dopo un ingresso trova il tratto occupato."
+    },
+    {
+      "id": "c10-q067",
+      "type": "mcq",
+      "sezione": "10.3",
+      "origine": "esame",
+      "topic": "deadlock",
+      "monitor": "m13-scambio",
+      "stem": "Scambio ferroviario: la traccia chiede di evitare il deadlock. Ogni treno usa un solo tratto, lo attende con `while` e `wait()` e lo rilascia sempre in tempo finito. Perché non può esserci un deadlock da risorse?",
+      "options": [
+        "Il tratto è condivisibile dai treni della stessa direzione, quindi manca la mutua esclusione",
+        "Il monitor può togliere il tratto al treno più lento, quindi manca la no-preemption",
+        "Le tre precedenze sono un ordinamento delle risorse, come nella strategia di Havender",
+        "C'è una sola risorsa e chi attende non ne tiene altre: nessuna attesa circolare"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Con un'unica risorsa nessun treno può tenerne una e chiederne un'altra: il ciclo non si forma. Sul tratto c'è un solo treno alla volta e nessuno glielo toglie. Le precedenze ordinano i treni, non le risorse: l'ordinamento di Havender riguarda l'ordine in cui si richiedono risorse diverse."
     }
   ]
 }
