@@ -1,10 +1,28 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { CodeExerciseView, CodeKind, GradeReport, SolutionView } from '@so/shared';
+import { isOptionalStep, lessonPath, type CodeExerciseView, type CodeKind, type GradeReport, type SolutionView, type StudyLink } from '@so/shared';
 import { api } from '../api.ts';
 import { CodeEditor } from '../components/CodeEditor.tsx';
 import { GradeReportView } from '../components/GradeReportView.tsx';
 import { Markdown } from '../components/Markdown.tsx';
 import { MonitorFollowUp } from '../components/MonitorFollowUp.tsx';
+
+/** Sezioni che servono per l'esercizio, come link alle lezioni nell'app. */
+function StudyLinks({ intro, links, read = false }: { intro: string; links: StudyLink[]; read?: boolean }) {
+  if (links.length === 0) return null;
+  return (
+    <p class="study-links">
+      {intro}{' '}
+      {links.map(({ chapter, sezione, title }, i) => (
+        <span key={`${chapter}/${sezione}`}>
+          {i > 0 && ', '}
+          <a href={lessonPath(chapter, sezione, read)}>
+            {isOptionalStep(sezione) ? `Approfondimenti del capitolo ${chapter}` : `§${sezione}${title === null ? '' : ` ${title}`}`}
+          </a>
+        </span>
+      ))}
+    </p>
+  );
+}
 
 export function CodeExercisePage({ kind, id }: { kind: CodeKind; id: string }) {
   const draftKey = `draft:${kind}:${id}`;
@@ -61,6 +79,7 @@ export function CodeExercisePage({ kind, id }: { kind: CodeKind; id: string }) {
         <Markdown text={view.originalTrace} />
       </details>
       <p><a href={view.source.link}>Ripassa la nota: {view.source.note} §{view.source.section}</a></p>
+      <StudyLinks intro="Ti serve:" links={view.studyLinks ?? []} />
       <CodeEditor value={code} language={view.language} onChange={edit} />
       <div class="actions">
         <button type="button" disabled={busy} onClick={run}>{busy ? 'Correzione in corso…' : 'Esegui e correggi'}</button>
@@ -68,6 +87,7 @@ export function CodeExercisePage({ kind, id }: { kind: CodeKind; id: string }) {
       </div>
       {actionError && <p class="error" role="alert">{actionError}</p>}
       {report && <GradeReportView report={report} />}
+      {report && report.outcome !== 'pass' && <StudyLinks read intro="Prima di riprovare, ripassa:" links={view.studyLinks ?? []} />}
       {/* Il confronto con `view.id` evita di usare, cambiando esercizio, l'esito di quello precedente. */}
       {kind === 'monitor' && view.id === id && report?.exerciseId === id && <MonitorFollowUp key={id} monitorId={id} />}
       {solution && (

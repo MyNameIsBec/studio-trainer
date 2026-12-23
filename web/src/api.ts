@@ -1,8 +1,17 @@
-import type { Attempt, CodeExerciseView, CodeKind, ExerciseSummary, GradeReport, SolutionView, TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView } from '@so/shared';
+import type {
+  Attempt, ChapterPath, CodeExerciseView, CodeKind, ExerciseSummary, GradeReport, LessonStatus, LessonView, PretestResult, SolutionView,
+  TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView,
+} from '@so/shared';
+
+/** Il messaggio del server, se c'è: spiega cosa fare meglio di un codice. */
+async function failure(url: string, r: Response): Promise<Error> {
+  const body = (await r.json().catch(() => null)) as { error?: unknown } | null;
+  return new Error(typeof body?.error === 'string' ? body.error : `${url}: ${r.status}`);
+}
 
 export async function getJson<T>(url: string): Promise<T> {
   const r = await fetch(url);
-  if (!r.ok) throw new Error(`${url}: ${r.status}`);
+  if (!r.ok) throw await failure(url, r);
   return (await r.json()) as T;
 }
 
@@ -12,12 +21,13 @@ export async function postJson<T>(url: string, body: unknown): Promise<T> {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
   });
-  if (!r.ok) throw new Error(`${url}: ${r.status}`);
+  if (!r.ok) throw await failure(url, r);
   return (await r.json()) as T;
 }
 
-
 const ex = (kind: CodeKind, id: string): string => `/api/exercises/${kind}/${encodeURIComponent(id)}`;
+
+const step = (chapter: string | number, sezione: string): string => `/api/study/${encodeURIComponent(chapter)}/${encodeURIComponent(sezione)}`;
 
 export const api = {
   listExercises: (kind: CodeKind) => getJson<ExerciseSummary[]>(`/api/exercises?kind=${kind}`),
@@ -31,6 +41,12 @@ export const api = {
   flagQuestion: async (questionId: string, reason: string): Promise<void> => {
     await postJson<unknown>('/api/theory/flag', { questionId, reason });
   },
+  studyPaths: () => getJson<ChapterPath[]>('/api/study'),
+  lesson: (chapter: string, sezione: string) => getJson<LessonView>(step(chapter, sezione)),
+  pretest: (chapter: number, sezione: string, questionId: string, selected: number[]) =>
+    postJson<PretestResult>(`${step(chapter, sezione)}/pretest`, { questionId, selected }),
+  lessonStatus: (chapter: number, sezione: string, status: LessonStatus) =>
+    postJson<{ status: LessonStatus }>(`${step(chapter, sezione)}/status`, { status }),
   postAttempt: async (a: Omit<Attempt, 'at'>): Promise<void> => {
     await postJson<unknown>('/api/attempts', a);
   },

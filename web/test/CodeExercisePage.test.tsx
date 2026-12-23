@@ -10,6 +10,7 @@ vi.mock('../src/components/CodeEditor', () => ({
 
 import { CodeExercisePage } from '../src/pages/CodeExercisePage.tsx';
 import { ExerciseList } from '../src/pages/ExerciseList.tsx';
+import { memoryStorage } from './storage.ts';
 
 const view: CodeExerciseView = {
   id: 's01-conteggio-match', kind: 'script', title: 'Conteggio match', chapter: 14, family: 'grep',
@@ -34,19 +35,6 @@ const list: ExerciseSummary[] = [
 
 let gradeResolve: ((r: Response) => void) | null = null;
 const json = (b: unknown) => new Response(JSON.stringify(b), { headers: { 'content-type': 'application/json' } });
-
-// Node 26 espone un `localStorage` globale non funzionante che oscura quello di jsdom.
-function memoryStorage(): Storage {
-  const m = new Map<string, string>();
-  return {
-    get length() { return m.size; },
-    clear: () => m.clear(),
-    getItem: (k) => m.get(k) ?? null,
-    key: (i) => [...m.keys()][i] ?? null,
-    removeItem: (k) => { m.delete(k); },
-    setItem: (k, v) => { m.set(k, String(v)); },
-  };
-}
 
 beforeEach(() => {
   vi.stubGlobal('localStorage', memoryStorage());
@@ -189,4 +177,21 @@ test('CodeExercisePage monitor: dopo la correzione compaiono le domande di coda'
   expect(await screen.findByRole('heading', { name: 'Deadlock e posticipazione indefinita' })).toBeTruthy();
   expect(screen.getByText('solo senza notifyAll')).toBeTruthy();
   expect(screen.getAllByRole('radio')).toHaveLength(4);
+});
+
+test('sezioni che servono: link alla lezione, e di nuovo sotto un esito non superato', async () => {
+  const studyLinks = [{ chapter: 11, sezione: '11.1.1', title: 'Variabile condition' }, { chapter: 12, sezione: 'approfondimenti', title: 'Approfondimenti (non nel PDF)' }, { chapter: 9, sezione: '9.4', title: null }];
+  const base = fetch;
+  vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => (url.endsWith(view.id) ? Promise.resolve(json({ ...view, studyLinks })) : base(url, init))));
+  render(<CodeExercisePage kind="script" id="s01-conteggio-match" />);
+  expect((await screen.findByRole('link', { name: '§11.1.1 Variabile condition' })).getAttribute('href')).toBe('/studia/11/11.1.1');
+  expect(screen.getByRole('link', { name: 'Approfondimenti del capitolo 12' }).getAttribute('href')).toBe('/studia/12/approfondimenti');
+  expect(screen.getByRole('link', { name: '§9.4' })).toBeTruthy(); // nota non leggibile: resta il numero
+  for (const [outcome, links] of [['fail', 2], ['error', 2], ['pass', 1]] as const) {
+    fireEvent.click(await screen.findByRole('button', { name: 'Esegui e correggi' }));
+    await screen.findByRole('button', { name: 'Correzione in corso…' });
+    gradeResolve!(json({ ...report, outcome }));
+    await waitFor(() => expect(screen.getAllByRole('link', { name: '§11.1.1 Variabile condition' })).toHaveLength(links));
+  }
+  expect(screen.queryByText(/Prima di riprovare/)).toBeNull();
 });

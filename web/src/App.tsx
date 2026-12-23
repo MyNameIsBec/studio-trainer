@@ -2,9 +2,12 @@ import { LocationProvider, Route, Router } from 'preact-iso';
 import type { CodeKind } from '@so/shared';
 import { CodeExercisePage } from './pages/CodeExercisePage.tsx';
 import { ExerciseList } from './pages/ExerciseList.tsx';
+import { LessonPage } from './pages/LessonPage.tsx';
+import { StudyIndexPage } from './pages/StudyIndexPage.tsx';
 import { TheoryPage } from './pages/TheoryPage.tsx';
 
 const SECTIONS = [
+  { path: '/studia', label: 'Studia' },
   { path: '/teoria', label: 'Teoria' },
   { path: '/script', label: 'Script' },
   { path: '/c', label: 'C / Thread' },
@@ -16,6 +19,23 @@ const SECTIONS = [
 
 function Placeholder({ label }: { label: string }) {
   return <h1>{label}</h1>;
+}
+
+function Home() {
+  return (
+    <>
+      <h1>SO Trainer</h1>
+      <p>Studia le note una tappa alla volta: domanda, testo, verifica, esercizio.</p>
+      <p><a class="primary" href="/studia">Studia: vai al percorso</a></p>
+      <h2>Allenati</h2>
+      <ul>
+        <li><a href="/teoria">Quiz di teoria per capitolo</a></li>
+        <li><a href="/script">Script bash, grep e awk</a></li>
+        <li><a href="/c">Processi e thread in C e Java</a></li>
+        <li><a href="/monitor">Monitor in Java</a></li>
+      </ul>
+    </>
+  );
 }
 
 const CODE_ROUTES: { path: string; kind: CodeKind }[] = [
@@ -41,13 +61,21 @@ export function App() {
             <Route key={r.path} path={r.path} component={() => <ExerciseList kind={r.kind} />} />,
             <Route key={`${r.path}/:id`} path={`${r.path}/:id`} component={(p: { id: string }) => <CodeExercisePage kind={r.kind} id={p.id} />} />,
           ])}
+          <Route path="/studia" component={() => <StudyIndexPage />} />
+          <Route path="/studia/:chapter" component={(p: { chapter: string }) => <StudyIndexPage key={p.chapter} chapter={p.chapter} />} />
+          <Route
+            path="/studia/:chapter/:sezione"
+            component={(p: { chapter: string; sezione: string; query: Record<string, string> }) =>
+              <LessonPage chapter={p.chapter} sezione={p.sezione} read={p.query.passo === 'leggi'} />}
+          />
           <Route path="/teoria" component={() => <TheoryPage />} />
           <Route path="/teoria/capitolo/:chapter" component={(p: { chapter: string }) => <TheoryPage chapter={p.chapter} />} />
           <Route path="/teoria/extra/:set" component={(p: { set: string }) => <TheoryPage set={p.set} />} />
-          {SECTIONS.filter((s) => s.path !== '/teoria' && !CODE_ROUTES.some((r) => r.path === s.path)).map((s) => (
+          {SECTIONS.filter((s) => s.path !== '/studia' && s.path !== '/teoria' && !CODE_ROUTES.some((r) => r.path === s.path)).map((s) => (
             <Route key={s.path} path={s.path} component={() => <Placeholder label={s.label} />} />
           ))}
-          <Route default component={() => <Placeholder label="SO Trainer" />} />
+          <Route path="/" component={Home} />
+          <Route default component={() => <Placeholder label="Pagina non trovata" />} />
         </Router>
       </main>
     </LocationProvider>

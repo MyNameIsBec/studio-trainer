@@ -47,7 +47,7 @@ test('elenco: capitoli con conteggio e % corrette, extra con badge', async () =>
 });
 
 test('TheoryPage: risponde, vede la spiegazione, segnala', async () => {
-  render(<TheoryPage chapter="7" />);
+  const { container } = render(<TheoryPage chapter="7" />);
   expect(await screen.findByText('Domanda 1 di 2')).toBeTruthy();
   expect(calls('/api/theory/quiz')[0]![0]).toBe('/api/theory/quiz?chapter=7&size=10');
   expect(screen.getByText('a <b> c').tagName).toBe('CODE');
@@ -62,13 +62,19 @@ test('TheoryPage: risponde, vede la spiegazione, segnala', async () => {
   expect(screen.getByText('due').closest('label')!.textContent).toContain('risposta corretta');
   expect(screen.getByText('tre').closest('label')!.textContent).toContain('la tua risposta (sbagliata)');
   expect(screen.getByRole('radio', { name: /tre/ }).matches(':disabled')).toBe(true);
-  expect(screen.getByRole('link', { name: 'Sezione 7.5.3' }).getAttribute('href')).toBe(result.link);
+  // si ripassa nell'app; Obsidian resta come seconda scelta
+  expect(screen.getByRole('link', { name: 'Ripassa: Sezione 7.5.3' }).getAttribute('href')).toBe('/studia/7/7.5.3?passo=leggi');
+  expect(screen.getByRole('link', { name: 'Sezione 7.5.3 in Obsidian' }).getAttribute('href')).toBe(result.link);
 
+  const region = container.querySelector('[aria-live]')!; // c'è già, vuota: la conferma verrà annunciata
+  expect(region.textContent).toBe('');
   fireEvent.click(screen.getByRole('button', { name: 'Segnala' }));
   await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('textbox', { name: /Motivo/ })));
   fireEvent.input(screen.getByRole('textbox', { name: /Motivo/ }), { target: { value: 'opzione B ambigua' } });
   fireEvent.click(screen.getByRole('button', { name: 'Invia segnalazione' }));
-  expect(await screen.findByText('Segnalazione salvata.')).toBeTruthy();
+  const saved = await screen.findByText('Segnalazione salvata.');
+  expect(saved.parentElement).toBe(region);
+  await waitFor(() => expect(document.activeElement).toBe(saved));
   expect(JSON.parse(calls('/flag')[0]![1].body)).toEqual({ questionId: 'c07-q001', reason: 'opzione B ambigua' });
 });
 
@@ -157,6 +163,21 @@ test('testo delle domande: backtick letterali conservati', () => {
   const labels = [...container.querySelectorAll('label')];
   expect(labels.map((l) => l.textContent)).toEqual(['`date`', "l'apice ` da solo", 'usa ls -l qui', 'niente']);
   expect([...container.querySelectorAll('code')].map((c) => c.textContent)).toEqual(['`date`', 'ls -l']);
+});
+
+test('solo il testo che comincia con un blocco di codice ha la classe apposta', () => {
+  const options = ['```\nls\n```', 'prima:\n```\nls\n```', '```\nls\n```\ndopo', 'solo testo'];
+  const { container } = render(<QuestionCard question={q('c07-q001', { stem: 'S', options })} mode="exam" />);
+  expect([...container.querySelectorAll('.option .rich-text')].map((e) => e.classList.contains('starts-with-code'))).toEqual([true, false, true, false]);
+});
+
+test('risposta giusta: nessun invito a ripassare', async () => {
+  answerResponse = () => Promise.resolve(json({ ...result, correct: true }));
+  render(<QuestionCard question={q('c07-q001')} mode="practice" />);
+  fireEvent.click(screen.getByRole('radio', { name: /due/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Conferma' }));
+  expect(await screen.findByText('Risposta corretta')).toBeTruthy();
+  expect(screen.queryByRole('link', { name: /Ripassa/ })).toBeNull();
 });
 
 test('il testo della domanda sta fuori dal fieldset e lo etichetta', () => {
