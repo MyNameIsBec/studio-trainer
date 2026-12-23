@@ -204,7 +204,10 @@ export function harnessToReport(ex: MonitorExercise, h: HarnessResult | null, ru
         `Il harness non ha prodotto un risultato valido (JVM terminata in modo anomalo, risultato mancante o alterato; codice d'uscita ${run.exitCode ?? run.signal ?? '?'}).`,
         ...(run.stderr.trim() ? [`stderr:\n${tail(run.stderr.trim(), STDERR_SHOWN)}`] : []),
       ].join('\n');
-    return { ...base, outcome: 'error', warnings: outputWarnings, checks: [check(RESULT_CHECK, false, msg)] };
+    return {
+      ...base, outcome: 'error', ...(run.status === 'spawn-error' && { infrastructure: true }),
+      warnings: outputWarnings, checks: [check(RESULT_CHECK, false, msg)],
+    };
   }
 
   let windowGiven = false;
@@ -252,7 +255,7 @@ export async function gradeMonitor(ex: MonitorExercise, exDir: string, source: s
   const javaBin = deps.javaBin === undefined ? JAVA_BIN : deps.javaBin;
   if (javaBin === null) {
     return done({
-      outcome: 'error', warnings: [],
+      outcome: 'error', infrastructure: true, warnings: [],
       checks: [check('java disponibile', false, 'Java non disponibile: serve un JDK con java e javac nella stessa cartella, raggiungibile dal PATH del server')],
     });
   }

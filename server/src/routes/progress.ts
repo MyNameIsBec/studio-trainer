@@ -1,12 +1,12 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { CHAPTERS } from '@so/shared';
+import type { ProgressSummary } from '@so/shared';
 import type { CodeExerciseModule } from '../exercises/types.ts';
-import { computeSummary } from '../progress/summary.ts';
+import { computeSummary, dueByChapter } from '../progress/summary.ts';
 import type { ProgressStore } from '../store/db.ts';
 import { StudyError, type Lessons } from '../study/lessons.ts';
 import type { TheoryBank } from '../theory/bank.ts';
-import { isDue } from '../theory/leitner.ts';
+import { dueQuestions, type LeitnerState } from '../theory/leitner.ts';
 
 // Le dipendenze viaggiano in un oggetto così le route successive (riepilogo) possono aggiungere campi.
 export interface ProgressRoutesDeps {
@@ -25,15 +25,13 @@ const AttemptBody = z.object({
   simulationId: z.string().nullable(),
 });
 
-/** Solo le domande che il quiz del capitolo ripropone: non quelle extra né le code dei monitor. */
-function dueByChapter({ store, bank }: ProgressRoutesDeps): Map<number, number> {
-  if (!bank) return new Map();
-  const boxes = store.allBoxes();
-  const now = new Date().toISOString();
-  return new Map(CHAPTERS.map(({ n }) => [n, bank.byChapter(n).filter((q) => {
-    const box = boxes.get(q.id);
-    return box !== undefined && isDue(box, now);
-  }).length]));
+const NUMERIC_MODULES = new Set(['scheduling', 'paging', 'banker', 'placement', 'translation']);
+
+function extraDue({ bank }: ProgressRoutesDeps, boxes: Map<string, LeitnerState>, now: string): ProgressSummary['extraDue'] {
+  return (bank?.extraSets() ?? []).flatMap(({ key, title }) => {
+    const due = dueQuestions(bank!.byExtra(key).map((q) => q.id), boxes, now).length;
+    return due > 0 ? [{ key, title, due }] : [];
+  });
 }
 
 /** I capitoli con le tappe tutte da fare, ciascuno con la sezione della prima. */
@@ -61,8 +59,14 @@ export function registerProgressRoutes(app: FastifyInstance, deps: ProgressRoute
 
   app.get('/api/progress/summary', async () => {
     const titles = new Map((deps.modules ?? []).flatMap((m) => m.list().map((e) => [`${m.kind}/${e.id}`, e.title])));
+    // Il titolo dei numerici lo compone il client: qui basta sapere che il modulo esiste.
+    const title = (kind: string, id: string): string | null =>
+      (kind === 'numeric' ? (NUMERIC_MODULES.has(id.split(':')[0]!) ? id : null) : titles.get(`${kind}/${id}`) ?? null);
+    const boxes = store.allBoxes();
+    const now = new Date().toISOString();
     return computeSummary(
-      store.listAttempts(), dueByChapter(deps), (kind, id) => titles.get(`${kind}/${id}`) ?? id, unstudiedChapters(deps.lessons),
+      store.listAttempts(), deps.bank ? dueByChapter(deps.bank, boxes, now) : new Map(), title,
+      unstudiedChapters(deps.lessons), extraDue(deps, boxes, now),
     );
   });
 }

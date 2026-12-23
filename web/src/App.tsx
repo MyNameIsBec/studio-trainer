@@ -78,8 +78,8 @@ export function App() {
               <LessonPage chapter={p.chapter} sezione={p.sezione} passo={p.query.passo} />}
           />
           <Route path="/teoria" component={() => <TheoryPage />} />
-          <Route path="/teoria/capitolo/:chapter" component={(p: { chapter: string }) => <TheoryPage chapter={p.chapter} />} />
-          <Route path="/teoria/extra/:set" component={(p: { set: string }) => <TheoryPage set={p.set} />} />
+          <Route path="/teoria/capitolo/:chapter" component={(p: { chapter: string; query: Record<string, string> }) => <TheoryPage chapter={p.chapter} ripasso={p.query.ripasso === '1'} />} />
+          <Route path="/teoria/extra/:set" component={(p: { set: string; query: Record<string, string> }) => <TheoryPage set={p.set} ripasso={p.query.ripasso === '1'} />} />
           {SECTIONS.filter((s) => s.path !== '/studia' && s.path !== '/teoria' && s.path !== '/numerici' && s.path !== '/dashboard' && !CODE_ROUTES.some((r) => r.path === s.path)).map((s) => (
             <Route key={s.path} path={s.path} component={() => <Placeholder label={s.label} />} />
           ))}

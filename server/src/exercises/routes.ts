@@ -49,10 +49,12 @@ export function registerExerciseRoutes(
       return reply.code(413).send({ error: 'sorgente troppo grande (max 200 KB)' });
     }
     const report = await mod.grade(id, body.data.source);
-    store.addAttempt({
-      kind: mod.kind, exerciseId: id, chapter, outcome: report.outcome, durationMs: report.durationMs,
-      at: new Date().toISOString(), simulationId: null,
-    });
+    if (!report.infrastructure) {
+      store.addAttempt({
+        kind: mod.kind, exerciseId: id, chapter, outcome: report.outcome, durationMs: report.durationMs,
+        at: new Date().toISOString(), simulationId: null,
+      });
+    }
     return report;
   });
 }

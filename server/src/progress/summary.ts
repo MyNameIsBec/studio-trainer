@@ -1,8 +1,10 @@
-/** Riepilogo dei progressi: funzione pura sui tentativi, senza orologio né I/O. */
+/** Riepilogo dei progressi: funzioni pure sui tentativi, senza orologio né I/O. */
 import {
-  CHAPTERS, lessonPath, obsidianLink,
+  CHAPTERS, lessonPath, MIN_EVIDENCE, obsidianLink, passPercent,
   type Attempt, type ExerciseKind, type ProgressSummary,
 } from '@so/shared';
+import type { TheoryBank } from '../theory/bank.ts';
+import { dueQuestions, type LeitnerState } from '../theory/leitner.ts';
 
 export type { ProgressSummary };
 
@@ -11,67 +13,115 @@ const KINDS: readonly ExerciseKind[] = ['script', 'program', 'monitor', 'theory'
 const RECENT = 20;
 const MOST_FAILED = 5;
 const TODAY = 3;
+/** Sopra questa priorità un capitolo provato è da riprendere prima di aprirne altri. */
+const WEAK = 0.3;
 
+/**
+ * Gli script danno `error` solo se non si sono potuti eseguire (sandbox, avvio): non dice nulla dello studente.
+ * Per programmi e monitor `error` è anche l'errore di compilazione, e quelli del computer non vengono salvati.
+ */
+const counted = (attempts: Attempt[]): Attempt[] => attempts.filter((a) => !(a.kind === 'script' && a.outcome === 'error'));
 const passedOf = (attempts: Attempt[]): number => attempts.filter((a) => a.outcome === 'pass').length;
 const count = (attempts: Attempt[]) => ({ attempts: attempts.length, passed: passedOf(attempts) });
 
-/** Ogni esito diverso da `pass` è un fallimento: anche un errore di compilazione (`error`). */
-function mostFailed(attempts: Attempt[], titles: (kind: string, id: string) => string): ProgressSummary['mostFailed'] {
-  const groups = new Map<string, ProgressSummary['mostFailed'][number]>();
+/** Le domande che il quiz di ripasso di ogni capitolo serve: non quelle extra né le code dei monitor. */
+export function dueByChapter(bank: TheoryBank, boxes: Map<string, LeitnerState>, now: string): Map<number, number> {
+  return new Map(CHAPTERS.map(({ n }) => [n, dueQuestions(bank.byChapter(n).map((q) => q.id), boxes, now).length]));
+}
+
+export interface ChapterPriority {
+  chapter: number;
+  /** Tentativi e superati fra gli ultimi 20 del capitolo. */
+  attempts: number;
+  passed: number;
+  priority: number;
+  due: number;
+}
+
+/**
+ * Quanto serve riprendere ciascuno dei 13 capitoli. La quota di fallimenti è stimata come se i tentativi che mancano
+ * a 5 fossero per metà falliti (nessuno: 0,5; un superato: 0,4), più 0,05 per domanda dovuta fino a 0,5.
+ * `attempts` in ordine di tempo crescente.
+ */
+export function chapterPriorities(attempts: Attempt[], due: Map<number, number>): ChapterPriority[] {
+  const all = counted(attempts);
+  return CHAPTERS.map(({ n }) => {
+    const recent = all.filter((a) => a.chapter === n).slice(-RECENT);
+    const { attempts: tries, passed } = count(recent);
+    const estimate = (tries - passed + 0.5 * Math.max(0, MIN_EVIDENCE - tries)) / Math.max(tries, MIN_EVIDENCE);
+    const questions = due.get(n) ?? 0;
+    const priority = Math.round((estimate + Math.min(0.5, 0.05 * questions)) * 100) / 100;
+    return { chapter: n, attempts: tries, passed, priority, due: questions };
+  });
+}
+
+/** I tre da fare oggi. I mai provati ne occupano al massimo uno se almeno due capitoli provati sono deboli. */
+function pickToday(chapters: ChapterPriority[]): ChapterPriority[] {
+  const sorted = chapters.filter((c) => c.priority > 0).sort((a, b) =>
+    b.priority - a.priority || (b.attempts - b.passed) - (a.attempts - a.passed) || a.attempts - b.attempts || a.chapter - b.chapter);
+  let untried = sorted.filter((c) => c.attempts > 0 && c.priority > WEAK).length >= 2 ? 1 : TODAY;
+  return sorted.filter((c) => c.attempts > 0 || untried-- > 0).slice(0, TODAY);
+}
+
+/** Ogni esito diverso da `pass` è un fallimento. `titles` dà `null` per un esercizio che non esiste più. */
+function mostFailed(attempts: Attempt[], titles: (kind: string, id: string) => string | null): ProgressSummary['mostFailed'] {
+  type Group = Omit<ProgressSummary['mostFailed'][number], 'title'>;
+  const groups = new Map<string, Group>();
   for (const { kind, exerciseId, outcome } of attempts) {
     if (kind === 'theory') continue;
     const key = `${kind}/${exerciseId}`;
-    const group = groups.get(key) ?? { kind, exerciseId, title: '', fails: 0, attempts: 0 };
+    const group = groups.get(key) ?? { kind, exerciseId, fails: 0, attempts: 0, recovered: false };
     group.attempts++;
     if (outcome !== 'pass') group.fails++;
+    group.recovered = outcome === 'pass';
     groups.set(key, group);
   }
   return [...groups.values()]
     .filter((g) => g.fails > 0)
-    .sort((a, b) => b.fails - a.fails || b.fails / b.attempts - a.fails / a.attempts
+    .flatMap((g) => {
+      const title = titles(g.kind, g.exerciseId);
+      return title === null ? [] : [{ ...g, title }];
+    })
+    .sort((a, b) => Number(a.recovered) - Number(b.recovered) || b.fails - a.fails || b.fails / b.attempts - a.fails / a.attempts
       || a.exerciseId.localeCompare(b.exerciseId) || a.kind.localeCompare(b.kind))
-    .slice(0, MOST_FAILED)
-    .map((g) => ({ ...g, title: titles(g.kind, g.exerciseId) }));
+    .slice(0, MOST_FAILED);
 }
 
 /**
- * `attempts` in ordine di tempo crescente (come `listAttempts`). `dueByChapter`: domande di teoria da ripassare.
+ * `attempts` in ordine di tempo crescente (come `listAttempts`). `due`: domande di teoria da ripassare per capitolo.
  * `unstudied`: per i capitoli con le tappe tutte da fare, la sezione della prima.
  */
 export function computeSummary(
   attempts: Attempt[],
-  dueByChapter: Map<number, number>,
-  titles: (kind: string, id: string) => string,
+  due: Map<number, number>,
+  titles: (kind: string, id: string) => string | null,
   unstudied: Map<number, string> = new Map(),
+  extraDue: ProgressSummary['extraDue'] = [],
 ): ProgressSummary {
-  const chapters = CHAPTERS.map((c) => ({ ...c, mine: attempts.filter((a) => a.chapter === c.n) }));
+  const all = counted(attempts);
 
-  const today = chapters.map(({ n, title, note, mine }) => {
-    const recent = mine.slice(-RECENT);
-    const rate = recent.length === 0 ? null : passedOf(recent) / recent.length;
-    const due = dueByChapter.get(n) ?? 0;
-    const priority = Math.round(((rate === null ? 0.5 : 1 - rate) + Math.min(0.5, 0.05 * due)) * 100) / 100;
-    const first = rate === null ? unstudied.get(n) : undefined;
-    const why = rate !== null ? `Superato il ${Math.round(rate * 100)}% degli ultimi tentativi`
+  const today = pickToday(chapterPriorities(all, due)).map((c) => {
+    const { title, note } = CHAPTERS[c.chapter - 1]!;
+    const first = c.attempts === 0 ? unstudied.get(c.chapter) : undefined;
+    const why = c.attempts > 0 ? `Superato: ${passPercent(c.passed, c.attempts)}%`
       : first !== undefined ? 'Da studiare' : 'Mai esercitato';
     return {
-      chapter: n, title, priority, due,
-      recentAttempts: recent.length, recentPassed: passedOf(recent),
-      reason: due > 0 ? `${why} · ${due} ${due === 1 ? 'domanda' : 'domande'} da ripassare` : why,
-      link: first === undefined ? `/studia/${n}` : lessonPath(n, first),
+      chapter: c.chapter, title, priority: c.priority, due: c.due,
+      recentAttempts: c.attempts, recentPassed: c.passed,
+      reason: c.due > 0 ? `${why} · ${c.due} ${c.due === 1 ? 'domanda' : 'domande'} da ripassare` : why,
+      link: first === undefined ? `/studia/${c.chapter}` : lessonPath(c.chapter, first),
       noteLink: obsidianLink(note),
     };
   });
 
   return {
-    byChapter: chapters.map(({ n, title, mine }) => {
-      const c = count(mine);
+    byChapter: CHAPTERS.map(({ n, title }) => {
+      const c = count(all.filter((a) => a.chapter === n));
       return { chapter: n, title, ...c, passRate: c.attempts === 0 ? null : c.passed / c.attempts };
     }),
-    byKind: KINDS.map((kind) => ({ kind, ...count(attempts.filter((a) => a.kind === kind)) })),
-    mostFailed: mostFailed(attempts, titles),
-    today: today.filter((t) => t.priority > 0)
-      .sort((a, b) => b.priority - a.priority || a.chapter - b.chapter)
-      .slice(0, TODAY),
+    byKind: KINDS.map((kind) => ({ kind, ...count(all.filter((a) => a.kind === kind)) })),
+    mostFailed: mostFailed(all, titles),
+    today,
+    extraDue,
   };
 }

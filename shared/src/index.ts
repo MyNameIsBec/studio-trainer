@@ -10,3 +10,4 @@ export * from './numeric/banker.ts';
 export * from './numeric/placement.ts';
 export * from './numeric/translation.ts';
 export * from './lesson.ts';
+export * from './percent.ts';
