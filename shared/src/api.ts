@@ -1,4 +1,5 @@
 import type { ExamTopicId } from './exam.ts';
+import type { StudyLink } from './lesson.ts';
 
 export type ExerciseKind = 'script' | 'program' | 'monitor' | 'theory' | 'numeric';
 export type CodeKind = 'script' | 'program' | 'monitor';
@@ -47,6 +48,8 @@ export interface ExerciseSummary {
   exam?: string;
   /** Solo esercizi C in modalità "solo thread function". */
   variant?: 'thread-function';
+  /** Sezioni delle note che servono per risolverlo, dalla più centrale (vedi `parseStudyRef`). */
+  study?: string[];
 }
 
 export interface SourceRef {
@@ -63,6 +66,9 @@ export interface CodeExerciseView {
   family: string;
   exam?: string;
   variant?: 'thread-function';
+  study?: string[];
+  /** Le stesse sezioni con il titolo, per i link alle lezioni. */
+  studyLinks?: StudyLink[];
   trace: string;
   originalTrace: string;
   starter: string;

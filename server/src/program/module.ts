@@ -69,7 +69,7 @@ export async function createProgramModule(contentDir: string, deps: { executor: 
   }
   const summary = (ex: ProgramExercise): ExerciseSummary => ({
     id: ex.id, kind: 'program', title: ex.title, chapter: ex.chapter, family: ex.family,
-    ...(ex.exam !== undefined && { exam: ex.exam }),
+    ...(ex.exam !== undefined && { exam: ex.exam }), ...(ex.study && { study: ex.study }),
     ...(ex.threadFunction && { variant: 'thread-function' as const }),
   });
   return {

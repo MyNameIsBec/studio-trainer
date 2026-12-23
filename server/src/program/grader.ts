@@ -32,6 +32,7 @@ export interface ProgramExercise {
   originalTrace: string;
   notes: string[];
   errata: string[];
+  study?: string[];
   /** Cartella dell'esercizio (fixture, header, harness): impostata da chi carica l'esercizio, non in exercise.json. */
   dir: string;
 }

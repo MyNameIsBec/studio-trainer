@@ -41,7 +41,7 @@ export function createScriptModule(contentDir: string, executor: Executor): Code
     list(): ExerciseSummary[] {
       return [...items.values()].map(({ ex }) => ({
         id: ex.id, kind: 'script', title: ex.title, chapter: ex.chapter, family: ex.family,
-        ...(ex.exam !== undefined && { exam: ex.exam }),
+        ...(ex.exam !== undefined && { exam: ex.exam }), ...(ex.study && { study: ex.study }),
       }));
     },
     view(id): CodeExerciseView | null {
@@ -50,7 +50,7 @@ export function createScriptModule(contentDir: string, executor: Executor): Code
       const { ex, dir } = it;
       return {
         id: ex.id, kind: 'script', title: ex.title, chapter: ex.chapter, family: ex.family,
-        ...(ex.exam !== undefined && { exam: ex.exam }),
+        ...(ex.exam !== undefined && { exam: ex.exam }), ...(ex.study && { study: ex.study }),
         trace: read(dir, 'trace.md'), originalTrace: ex.originalTrace, starter: read(dir, 'starter.sh'),
         language: 'bash', fileName: 'script.sh',
         source: { note: ex.source.note, section: ex.source.section, link: obsidianLink(ex.source.note) },
