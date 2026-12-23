@@ -1,25 +1,29 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   examTitle, lessonPath, parseStudyRef, sectionName,
-  type SimulationView, type SubmittedSimulation, type TheoryAnswerResult, type TheoryQuestionView,
+  type SimulationReview, type TheoryAnswerResult, type TheoryQuestionView,
 } from '@so/shared';
-import { api } from '../api.ts';
+import { ApiError, api } from '../api.ts';
 import { QuestionCard, RichText, sectionLabel } from '../components/QuestionCard.tsx';
 import { nextPresentation } from '../presentation.ts';
 import { KIND_PATH } from './ExerciseList.tsx';
-import { allQuestions, codeParts, reason, type CodePart } from './simulation/common.ts';
+import { partLabel, reason } from './simulation/common.ts';
 
-/** `/ripasso/:id`: solo ciò che in quella prova era sbagliato. */
+/** `/ripasso/:id`: solo ciò che in quella prova non è andato. Le risposte arrivano solo rispondendo. */
 export function ReviewPage({ id }: { id: string }) {
-  const [data, setData] = useState<SubmittedSimulation | SimulationView | null>(null);
+  const [data, setData] = useState<SimulationReview | 'aperta' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let cancelled = false;
     setError(null);
-    api.getSimulation(id).then(
+    api.review(id).then(
       (d) => { if (!cancelled) setData(d); },
-      (e) => { if (!cancelled) setError(reason(e)); },
+      (e) => {
+        if (cancelled) return;
+        if (e instanceof ApiError && e.status === 409) setData('aperta');
+        else setError(reason(e));
+      },
     );
     return () => { cancelled = true; };
   }, [attempt]);
@@ -33,7 +37,7 @@ export function ReviewPage({ id }: { id: string }) {
     );
   }
   if (!data) return <p>Caricamento…</p>;
-  if (!('report' in data)) {
+  if (data === 'aperta') {
     return (
       <div>
         <p>La prova non è ancora consegnata: il ripasso si fa dopo.</p>
@@ -41,32 +45,62 @@ export function ReviewPage({ id }: { id: string }) {
       </div>
     );
   }
-  return <Review id={id} data={data} />;
+  return <Review data={data} />;
 }
 
 interface Progress {
   /** Ordine delle opzioni di questo giro. */
   seed: number;
   index: number;
+  /** Domande di questo giro, fissate quando comincia. */
+  ids: string[];
   answers: Record<string, { selected: number[]; result: TheoryAnswerResult }>;
 }
 
-const fresh = (): Progress => ({ seed: nextPresentation(), index: 0, answers: {} });
+const fresh = (ids: string[]): Progress => ({ seed: nextPresentation(), index: 0, ids, answers: {} });
 const storageKey = (id: string): string => `ripasso:${id}`;
 
 function savedProgress(id: string): Progress | null {
   try {
     const p = JSON.parse(sessionStorage.getItem(storageKey(id)) ?? 'null') as Progress | null;
-    return p?.answers ? p : null;
+    return p?.answers && p.ids ? p : null;
   } catch {
     return null;
   }
 }
 
-function Review({ id, data: { report, view, redone = [] } }: { id: string; data: SubmittedSimulation }) {
-  const results = new Map(report.theory.map((t) => [t.questionId, t]));
-  const wrong = allQuestions(view).filter((q) => results.get(q.id)?.correct === false);
-  const [progress, setProgress] = useState(() => savedProgress(id) ?? fresh());
+/** Esercizi (`kind/id`) e domande (`theory/id`) rifatti dopo la prova, e quello che ne resta. */
+function split({ exercises, redone }: SimulationReview) {
+  const done = (e: SimulationReview['exercises'][number]) => redone.includes(`${e.view.kind}/${e.view.id}`);
+  return {
+    toRedo: exercises.filter((e) => !e.ungraded && !done(e)),
+    ungraded: exercises.filter((e) => e.ungraded && !done(e)),
+    since: exercises.filter(done),
+  };
+}
+
+const count = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+
+/** Quanto c'è ancora da fare, detto prima di cominciare. */
+function headline(data: SimulationReview): string {
+  const { toRedo, ungraded } = split(data);
+  const questions = data.questions.filter((q) => !data.redone.includes(`theory/${q.id}`)).length;
+  const exercises = toRedo.length + (data.scheduling && !data.redone.includes(`numeric/scheduling:${data.scheduling.algo}`) ? 1 : 0);
+  const main = [
+    ...(questions > 0 ? [count(questions, 'domanda sbagliata', 'domande sbagliate')] : []),
+    ...(exercises > 0 ? [`${count(exercises, 'esercizio', 'esercizi')} da rifare`] : []),
+  ].join(' e ');
+  const other = ungraded.length > 0 ? `${count(ungraded.length, 'non corretto', 'non corretti')} per un problema del computer` : '';
+  const text = [main, other].filter(Boolean).join('; ');
+  return text ? `${text}.` : '';
+}
+
+function Review({ data }: { data: SimulationReview }) {
+  const { id, questions, redone } = data;
+  const byId = new Map(questions.map((q) => [q.id, q]));
+  // Un giro nuovo chiede solo ciò che non è già stato rifatto giusto; a giro iniziato la lista non cambia più.
+  const [progress, setProgress] = useState(() => savedProgress(id) ?? fresh(questions.filter((q) => !redone.includes(`theory/${q.id}`)).map((q) => q.id)));
+  const round = progress.ids.flatMap((qid) => byId.get(qid) ?? []);
   const top = useRef<HTMLDivElement>(null);
   const { index, answers, seed } = progress;
   const save = (p: Progress) => {
@@ -74,7 +108,7 @@ function Review({ id, data: { report, view, redone = [] } }: { id: string; data:
     setProgress(p);
   };
 
-  const question = wrong[index];
+  const question = round[index];
   const given = question && answers[question.id];
   useEffect(() => {
     top.current?.scrollIntoView?.({ block: 'start' });
@@ -91,99 +125,102 @@ function Review({ id, data: { report, view, redone = [] } }: { id: string; data:
   return (
     <article class="review">
       <p><a href={`/simulazione/${encodeURIComponent(id)}`}>Torna al report</a></p>
-      <h1>Ripasso degli errori: {examTitle(view.spec)}</h1>
+      <h1>Ripasso degli errori: {examTitle(data)}</h1>
       {question ? (
         <div ref={top}>
-          <p class="progress">Domanda {index + 1} di {wrong.length}</p>
+          <p>{headline(data)}</p>
+          <p class="progress">Domanda {index + 1} di {round.length}</p>
           <QuestionCard
             key={`${seed}-${question.id}`} question={question} mode="practice" presentation={seed}
             answered={given} grade={grade} onAnswered={() => {}}
           />
           {given && (
             <button type="button" class="primary" data-avanti onClick={() => save({ ...progress, index: index + 1 })}>
-              {index === wrong.length - 1 ? 'Concludi' : 'Avanti'}
+              {index === round.length - 1 ? 'Concludi' : 'Avanti'}
             </button>
           )}
         </div>
       ) : (
-        <Left view={view} report={report} redone={redone} wrong={wrong} answers={answers} onRestart={() => save(fresh())} />
+        <Left data={data} round={round} answers={answers} onRestart={() => save(fresh(questions.map((q) => q.id)))} />
       )}
     </article>
   );
 }
 
 /** A giro finito: ciò che resta da rifare, e dove ripassarlo. */
-function Left({ view, report, redone, wrong, answers, onRestart }: {
-  view: SimulationView; report: SubmittedSimulation['report']; redone: string[]; wrong: TheoryQuestionView[];
-  answers: Progress['answers']; onRestart(): void;
+function Left({ data, round, answers, onRestart }: {
+  data: SimulationReview; round: TheoryQuestionView[]; answers: Progress['answers']; onRestart(): void;
 }) {
-  const graded = [report.code.script, ...report.code.programs, report.code.monitor].filter((r) => r !== null);
-  const gradeOf = (p: CodePart) => graded.find((g) => g.kind === p.exercise.kind && g.exerciseId === p.exercise.id);
-  const parts = codeParts(view);
-  const ungraded = parts.filter((p) => gradeOf(p)?.infrastructure);
-  const failed = parts.filter((p) => { const g = gradeOf(p); return g && !g.infrastructure && g.outcome !== 'pass'; });
-  const toRedo = failed.filter((p) => !redone.includes(`${p.exercise.kind}/${p.exercise.id}`));
-  const since = failed.filter((p) => !toRedo.includes(p));
-  const stillWrong = wrong.filter((q) => !answers[q.id]?.result.correct);
-  const scheduling = report.scheduling !== undefined && !report.scheduling.every((f) => f.ok)
-    && !redone.includes(`numeric/scheduling:${view.spec.scheduling?.algo}`);
-  const right = wrong.length - stillWrong.length;
+  const { mode, questions, redone, scheduling } = data;
+  const { toRedo, ungraded, since } = split(data);
+  // La risposta di questo giro vale più di ciò che si sapeva al caricamento.
+  const stillWrong = questions.filter((q) => (answers[q.id] ? !answers[q.id]!.result.correct : !redone.includes(`theory/${q.id}`)));
+  const schedulingLeft = scheduling !== null && !redone.includes(`numeric/scheduling:${scheduling.algo}`);
+  const right = round.filter((q) => answers[q.id]?.result.correct).length;
+  const nothing = stillWrong.length === 0 && toRedo.length === 0 && ungraded.length === 0 && !schedulingLeft;
+  const list = (exercises: SimulationReview['exercises']) => exercises.map((e) => <ExerciseLeft key={e.view.id} mode={mode} view={e.view} />);
 
   return (
     <section class="left-to-do">
       <h2>Cosa resta da rifare</h2>
-      {wrong.length === 0
+      {questions.length === 0
         ? <p>Nessuna domanda di teoria sbagliata.</p>
-        : <p>Nel ripasso: {right} {right === 1 ? 'risposta giusta' : 'risposte giuste'} su {wrong.length}.</p>}
-      {stillWrong.length === 0 && toRedo.length === 0 && !scheduling && <p>Non resta nulla da rifare.</p>}
+        : round.length === 0
+          ? <p>Hai già rifatto giuste tutte le domande sbagliate.</p>
+          : <p>Nel ripasso: {count(right, 'risposta giusta', 'risposte giuste')} su {round.length}.</p>}
+      {nothing && <p>Non resta nulla da rifare.</p>}
       {stillWrong.length > 0 && (
         <>
-          <h3>Domande sbagliate di nuovo</h3>
+          <h3>Domande ancora da ripassare</h3>
           <ul>
             {stillWrong.map((q) => {
               const r = answers[q.id]?.result;
+              const sezione = r?.sezione ?? q.sezione;
               return (
                 <li key={q.id}>
                   <RichText text={q.stem} />
-                  {r && (
-                    <p class="actions">
-                      {!q.extra && <a href={lessonPath(q.chapter, r.sezione, true)}>Ripassa: {sectionLabel(r.sezione)}</a>}
-                      <a href={r.link}>{q.extra ? sectionLabel(r.sezione) : 'in Obsidian'}</a>
-                    </p>
-                  )}
+                  <p class="actions">
+                    {!q.extra && <a href={lessonPath(q.chapter, sezione, true)}>Ripassa: {sectionLabel(sezione)}</a>}
+                    {r && <a href={r.link}>{q.extra ? sectionLabel(sezione) : 'in Obsidian'}</a>}
+                  </p>
                 </li>
               );
             })}
           </ul>
         </>
       )}
-      {(toRedo.length > 0 || scheduling) && (
+      {(toRedo.length > 0 || schedulingLeft) && (
         <>
           <h3>Esercizi non superati</h3>
           <ul>
-            {toRedo.map((p) => <ExerciseLeft key={p.exercise.id} part={p} />)}
-            {scheduling && <li><a href="/numerici/scheduling">Esercizio di scheduling</a></li>}
+            {list(toRedo)}
+            {schedulingLeft && <li><a href="/numerici/scheduling">Esercizio di scheduling</a></li>}
           </ul>
         </>
       )}
-      {since.length > 0 && <p>Superati dopo la prova: {since.map((p) => p.exercise.title).join(', ')}.</p>}
-      {ungraded.length > 0 && <p class="hint">Non contati tra gli errori, non corretto per un problema del computer: {ungraded.map((p) => p.exercise.title).join(', ')}.</p>}
+      {ungraded.length > 0 && (
+        <>
+          <h3>Non corretti per un problema del computer</h3>
+          <ul>{list(ungraded)}</ul>
+        </>
+      )}
+      {since.length > 0 && <p>Superati dopo la prova: {since.map((e) => e.view.title).join(', ')}.</p>}
       <div class="actions">
-        {wrong.length > 0 && <button type="button" onClick={onRestart}>Rifai il ripasso</button>}
+        {questions.length > 0 && <button type="button" onClick={onRestart}>Rifai il ripasso</button>}
         <a href="/simulazione">Torna alle simulazioni</a>
       </div>
     </section>
   );
 }
 
-function ExerciseLeft({ part: { label, exercise } }: { part: CodePart }) {
-  const sections = (exercise.study ?? []).flatMap((ref) => parseStudyRef(ref) ?? []);
+function ExerciseLeft({ mode, view }: { mode: SimulationReview['mode']; view: SimulationReview['exercises'][number]['view'] }) {
+  const sections = (view.study ?? []).flatMap((ref) => parseStudyRef(ref) ?? []);
   return (
     <li>
-      {label}: <a href={`${KIND_PATH[exercise.kind]}/${encodeURIComponent(exercise.id)}`}>{exercise.title}</a>
+      {partLabel(mode, view)}: <a href={`${KIND_PATH[view.kind]}/${encodeURIComponent(view.id)}`}>{view.title}</a>
       <p class="actions">
         {sections.map((s) => <a key={s.sezione} href={lessonPath(s.chapter, s.sezione, true)}>Ripassa: {sectionName(s)}</a>)}
-        {sections.length === 0 && exercise.source.link && <a href={exercise.source.link}>Ripassa la nota: {exercise.source.note} §{exercise.source.section}</a>}
+        {sections.length === 0 && view.source.link && <a href={view.source.link}>Ripassa la nota: {view.source.note} §{view.source.section}</a>}
       </p>
     </li>
   );

@@ -1,6 +1,6 @@
 import type {
   Attempt, ChapterPath, CodeExerciseView, CodeKind, ExamMode, ExerciseSummary, GradeReport, LessonStatus, LessonView, PretestResult,
-  ProgressSummary, SimulationOverview, SimulationReport, SimulationSubmission, SimulationView, SolutionView, SubmittedSimulation,
+  ProgressSummary, SimulationOverview, SimulationReport, SimulationReview, SimulationSubmission, SimulationView, SolutionView, SubmittedSimulation,
   Hint, Promemoria, PromemoriaKey,
   TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView,
 } from '@so/shared';
@@ -62,6 +62,7 @@ export const api = {
   startSimulation: (body: { mode: ExamMode; durationMin: number; withC?: boolean; withScheduling?: boolean } | { pastExam: string }) =>
     postJson<SimulationView>('/api/simulations', body),
   getSimulation: (id: string) => getJson<SimulationView | SubmittedSimulation>(sim(id)),
+  review: (id: string) => getJson<SimulationReview>(`${sim(id)}/review`),
   submitSimulation: (id: string, work: SimulationSubmission) => postJson<SimulationReport>(`${sim(id)}/submit`, work),
   abandonSimulation: async (id: string): Promise<void> => {
     const r = await send(sim(id), { method: 'DELETE' });

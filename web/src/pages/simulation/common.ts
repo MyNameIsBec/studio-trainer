@@ -28,6 +28,9 @@ function programLabel(mode: ExamMode, p: CodeExerciseView): string {
   return p.family === 'pthread' ? 'C — thread' : 'C — processi';
 }
 
+export const partLabel = (mode: ExamMode, p: CodeExerciseView): string =>
+  (p.kind === 'script' ? 'Script' : p.kind === 'monitor' ? 'Monitor' : programLabel(mode, p));
+
 /** Parti di codice presenti nella prova, nell'ordine delle schede. */
 export function codeParts(v: SimulationView): CodePart[] {
   const single = (key: 'script' | 'monitor', label: string): CodePart[] => {

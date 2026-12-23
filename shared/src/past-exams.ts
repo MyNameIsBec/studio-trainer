@@ -14,6 +14,8 @@ export interface PastExam {
   programs: string[];
   monitor: string | null;
   topics: ExamTopicId[];
+  /** Ciò che di questa prova va saputo prima di farla. */
+  note?: string;
 }
 
 const past = (
@@ -23,7 +25,10 @@ const past = (
 /** Dalla più recente; le date del secondo e del terzo appello 2026 non sono note. */
 export const PAST_EXAMS: readonly PastExam[] = [
   past('terzo-appello-2026', 'Terzo appello 2026', 'finale', 's22-estensioni', ['f07-f1-p-f2'], 'm10-ponte', ['primitive-me', 'modelli-thread']),
-  past('secondo-appello-2026', 'Secondo appello 2026', 'finale', 's21-conta-parola', ['t06-maiuscole-minuscole'], 'm09-ospedale', ['interrupt', 'posix', 'deadlock']),
+  {
+    ...past('secondo-appello-2026', 'Secondo appello 2026', 'finale', 's21-conta-parola', ['t06-maiuscole-minuscole'], 'm09-ospedale', ['interrupt', 'posix', 'deadlock']),
+    note: 'Ricostruita dal racconto di uno studente; la domanda unica su interrupt e POSIX qui è divisa in due blocchi.',
+  },
   past('finale-2026-06-11', 'Prova finale 11/06/2026', 'finale', 's20-media-colonna', [], 'm08-piscina', ['lamport-peterson']),
   past('itinere-2026-04-29', 'Prova in itinere 29/04/2026', 'itinere', null, ['f06-itinere-f2-f1-exec', 't07-tf-multipli'], null, ['frammentazione']),
   past('completo-2025-06-26', 'Compito completo 26/06/2025', 'completo', 's23-pid-processi', ['f08-mydirectory'], 'm11-autonoleggio', ['lamport-peterson', 'scheduler']),

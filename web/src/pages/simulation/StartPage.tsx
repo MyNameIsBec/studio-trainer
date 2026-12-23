@@ -14,16 +14,18 @@ const PROGRAM_TEXT: Record<ProgramSlot, string> = {
   'c-any': '1 esercizio C (fork/pipe o pthread)',
 };
 
+const MONITOR_WITH_QUESTIONS = '1 monitor Java, con domande su deadlock e posticipazione indefinita';
+
 const composition = (m: ExamModeSpec): string[] => [
   ...(m.script ? ['1 script bash'] : []),
   ...m.programs.map((p) => PROGRAM_TEXT[p]),
-  ...(m.monitor ? ['1 monitor Java, con domande su deadlock e posticipazione indefinita'] : []),
+  ...(m.monitor ? [MONITOR_WITH_QUESTIONS] : []),
   `${m.theoryBlocks} ${m.theoryBlocks === 1 ? 'domanda' : 'domande'} di teoria, ${m.theoryBlocks === 1 ? 'da' : 'ognuna da'} ${THEORY_BLOCK_SIZE} quesiti a scelta multipla`
     + (m.maxTopicChapter < 13 ? ` (capitoli 1–${m.maxTopicChapter})` : ''),
 ];
 
 /** Le parti che quella prova ha davvero; ciò che la modalità prevede e la fonte non ha è detto, non inventato. */
-function pastParts(e: PastExam): string[] {
+function pastParts(e: PastExam, followUp: boolean): string[] {
   const m = EXAM_MODES[e.mode];
   const programs = e.programs.length;
   const blocks = e.topics.length;
@@ -31,7 +33,7 @@ function pastParts(e: PastExam): string[] {
     ...(e.script ? ['1 script bash'] : m.script ? ['Script bash: manca nella fonte'] : []),
     ...(programs > 0 ? [`${programs} ${programs === 1 ? 'esercizio' : 'esercizi'} C`] : []),
     ...(programs < m.programs.length ? ['Esercizio C: manca nella fonte'] : []),
-    ...(e.monitor ? ['1 monitor Java'] : m.monitor ? ['Monitor Java: manca nella fonte'] : []),
+    ...(e.monitor ? [followUp ? MONITOR_WITH_QUESTIONS : '1 monitor Java'] : m.monitor ? ['Monitor Java: manca nella fonte'] : []),
     `${blocks} ${blocks === 1 ? 'domanda' : 'domande'} di teoria, ${blocks === 1 ? 'da' : 'ognuna da'} ${THEORY_BLOCK_SIZE} quesiti a scelta multipla`,
   ];
 }
@@ -101,7 +103,7 @@ function PastExams({ exams, busy, onStart }: { exams: SimulationOverview['pastEx
   return (
     <section class="past-exams">
       <h2>Esami veri</h2>
-      <p class="hint">Gli esercizi di quella prova, con la durata ufficiale. La teoria, che all’esame è a risposta aperta, qui è a scelta multipla sugli argomenti usciti.</p>
+      <p class="hint">Gli esercizi di quella prova, con la durata ufficiale. La teoria, che all’esame è a risposta aperta, qui è a scelta multipla sugli argomenti usciti. L’ordine delle parti è quello dell’app, non quello del foglio d’esame.</p>
       <div class="mode-cards">
         {PAST_EXAMS.flatMap((e) => {
           const state = exams.find((x) => x.key === e.key);
@@ -110,7 +112,8 @@ function PastExams({ exams, busy, onStart }: { exams: SimulationOverview['pastEx
             <section key={e.key} class="mode-card">
               <h3>{e.label}</h3>
               <p class="hint">{EXAM_MODES[e.mode].durationMin} minuti</p>
-              <ul>{pastParts(e).map((c) => <li key={c}>{c}</li>)}</ul>
+              {e.note && <p class="hint">{e.note}</p>}
+              <ul>{pastParts(e, state.followUp).map((c) => <li key={c}>{c}</li>)}</ul>
               {state.missing.length > 0 && <p class="error">Non ancora disponibile: {state.missing.join('; ')}.</p>}
               <button
                 type="button" class="primary" aria-label={`Inizia: ${e.label}`} disabled={busy || state.missing.length > 0}
@@ -132,8 +135,8 @@ function History({ entries }: { entries: SimulationOverview['history'] }) {
         {entries.map((h) => (
           <li key={h.id}>
             <a href={`/simulazione/${encodeURIComponent(h.id)}`}>{h.label}, {dateTime(h.submittedAt)}</a>
-            <span class="stats">{h.passed} su {h.total}</span>
-            {h.passed < h.total && <a href={`/ripasso/${encodeURIComponent(h.id)}`}>Ripassa gli errori</a>}
+            <span class="stats">{h.passed} su {h.total}{h.ungraded > 0 && `, ${h.ungraded} ${h.ungraded === 1 ? 'non corretto' : 'non corretti'}`}</span>
+            {(h.passed < h.total || h.ungraded > 0) && <a href={`/ripasso/${encodeURIComponent(h.id)}`}>Ripassa gli errori</a>}
           </li>
         ))}
       </ul>

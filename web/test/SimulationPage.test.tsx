@@ -71,7 +71,7 @@ let server: {
   missing: string[];
   starts: Record<string, unknown>[];
   down: boolean;
-  pastExams: { key: string; missing: string[] }[];
+  pastExams: { key: string; missing: string[]; followUp: boolean }[];
   history: SimulationHistoryEntry[];
   /** La prova avviata ha le opzioni mescolate, come quelle nuove. */
   shuffled: boolean;
@@ -791,13 +791,19 @@ test('una prova di prima del cambiamento si apre com’era: ordine del file, in 
 
 test('storico: titolo, superati su totale, report e ripasso solo se c’è qualcosa da rifare', async () => {
   server.history = [
-    { id: 'b', label: 'Terzo appello 2026', submittedAt: '2026-12-22T10:00:00.000Z', passed: 7, total: 12 },
-    { id: 'a', label: 'Prova in itinere', submittedAt: '2026-12-20T10:00:00.000Z', passed: 6, total: 6 },
+    { id: 'b', label: 'Terzo appello 2026', submittedAt: '2026-12-22T10:00:00.000Z', passed: 7, total: 12, ungraded: 0 },
+    { id: 'a', label: 'Prova in itinere', submittedAt: '2026-12-20T10:00:00.000Z', passed: 6, total: 6, ungraded: 0 },
+    { id: 'c', label: 'Compito completo', submittedAt: '2026-12-19T10:00:00.000Z', passed: 14, total: 14, ungraded: 1 },
   ];
   open('/simulazione');
   const section = (await screen.findByRole('heading', { name: 'Prove consegnate' })).closest('section')!;
   const rows = [...section.querySelectorAll('li')];
-  expect(rows.map((li) => li.textContent)).toEqual([expect.stringMatching(/Terzo appello 2026.*7 su 12/), expect.stringMatching(/Prova in itinere.*6 su 6/)]);
+  expect(rows.map((li) => li.textContent)).toEqual([
+    expect.stringMatching(/Terzo appello 2026.*7 su 12/), expect.stringMatching(/Prova in itinere.*6 su 6/),
+    expect.stringMatching(/14 su 14, 1 non corretto/),
+  ]);
+  expect(rows[0]!.textContent).not.toContain('non corretto');
+  expect(within(rows[2]!).getByRole('link', { name: 'Ripassa gli errori' })).toBeTruthy();
   expect(within(rows[0]!).getByRole('link', { name: /Terzo appello/ }).getAttribute('href')).toBe('/simulazione/b');
   expect(within(rows[0]!).getByRole('link', { name: 'Ripassa gli errori' }).getAttribute('href')).toBe('/ripasso/b');
   expect(within(rows[1]!).queryByRole('link', { name: 'Ripassa gli errori' })).toBeNull();
@@ -805,12 +811,20 @@ test('storico: titolo, superati su totale, report e ripasso solo se c’è qualc
 
 test('esami veri: parti della prova, quelle non ancora disponibili non partono; l’avvio chiede la prova, non la modalità', async () => {
   server.pastExams = [
-    { key: 'finale-2026-06-11', missing: ['il monitor Java non è ancora disponibile'] },
-    { key: 'itinere-2026-04-29', missing: [] },
+    { key: 'finale-2026-06-11', missing: ['il monitor Java non è ancora disponibile'], followUp: false },
+    { key: 'itinere-2026-04-29', missing: [], followUp: false },
+    { key: 'secondo-appello-2026', missing: [], followUp: false },
+    { key: 'terzo-appello-2026', missing: [], followUp: true },
   ];
   open('/simulazione');
   const section = (await screen.findByRole('heading', { name: 'Esami veri' })).closest('section')!;
+  expect(section.textContent!.match(/L’ordine delle parti è quello dell’app, non quello del foglio d’esame/g)).toHaveLength(1);
+  const card = (name: string) => within(section).getByRole('heading', { name }).parentElement!.textContent!;
+  expect(card('Secondo appello 2026')).toMatch(/racconto di uno studente.*interrupt e POSIX.*due blocchi/);
+  expect(card('Terzo appello 2026')).toContain('1 monitor Java, con domande su deadlock e posticipazione indefinita');
+  expect(card('Terzo appello 2026')).not.toContain('racconto');
   const finale = within(section).getByRole('heading', { name: 'Prova finale 11/06/2026' }).parentElement!;
+  expect(finale.textContent).not.toContain('deadlock');
   expect(finale.textContent).toMatch(/120 minuti.*1 script bash.*1 monitor Java.*1 domanda di teoria/);
   expect(finale.textContent).not.toMatch(/esercizio C/);
   expect(finale.textContent).toContain('Non ancora disponibile: il monitor Java non è ancora disponibile');
@@ -831,4 +845,14 @@ test('un C con thread fuori dalla modalità solo thread function non si chiama �
   open('/simulazione/sim-itinere');
   await screen.findByRole('timer');
   expect(tabs()).toEqual(['C — thread', 'C — thread function', 'Teoria']);
+});
+
+test('report con una parte non corretta e il resto giusto: il ripasso è proposto lo stesso', async () => {
+  (await begin('Prova in itinere')).unmount();
+  const report = makeReport(server.view!);
+  Object.assign(report.code.programs[0]!, { outcome: 'error', infrastructure: true });
+  report.byKind = [{ kind: 'program', passed: 1, total: 1 }, { kind: 'theory', passed: 4, total: 4 }];
+  server.submitted = { report, submission: { code: { programs: {} }, theory: {} } };
+  open('/simulazione/sim-itinere');
+  expect(await screen.findByRole('link', { name: 'Ripassa gli errori' })).toBeTruthy();
 });

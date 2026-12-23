@@ -49,7 +49,7 @@ export function ReportPage({ data: { report, view, submission } }: { data: Submi
       {ungraded.length > 0 && (
         <p class="error">Non contato: {ungraded.map((p) => p.label).join(', ')}. Un problema del computer ha impedito la correzione.</p>
       )}
-      {sum((k) => k.passed) < sum((k) => k.total) && <p><a class="button primary" href={`/ripasso/${encodeURIComponent(report.id)}`}>Ripassa gli errori</a></p>}
+      {(sum((k) => k.passed) < sum((k) => k.total) || ungraded.length > 0) && <p><a class="button primary" href={`/ripasso/${encodeURIComponent(report.id)}`}>Ripassa gli errori</a></p>}
       <div class="score-tables">
         <ScoreTable caption="Per tipo" rows={report.byKind.map((k) => ({ ...k, label: KIND_LABEL[k.kind] }))} />
         <ScoreTable caption="Per capitolo" rows={report.byChapter.map((c) => ({ ...c, label: `${c.chapter}. ${c.title}` }))} />
