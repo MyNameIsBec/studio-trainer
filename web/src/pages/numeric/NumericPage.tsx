@@ -279,8 +279,10 @@ function Attempted({ module, state, another }: { module: ModuleId; state: State;
   return (
     <>
       <p class="task" data-testid="task">{task(module, variant, instance)}</p>
-      {(before?.state === 'corrected' || before?.state === 'pending') &&
+      {before?.state === 'corrected' &&
         <p class="hint">Questo esercizio è già registrato: rifarlo non aggiunge tentativi.</p>}
+      {before?.state === 'pending' && status !== 'saved' &&
+        <p class="hint">La prima correzione di questo esercizio conta già: rifarlo non aggiunge tentativi.</p>}
       {before?.state === 'seen' &&
         <p class="hint">Di questo esercizio hai già visto la soluzione o i valori attesi: non conterà come superato.</p>}
 

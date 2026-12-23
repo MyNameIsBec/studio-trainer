@@ -33,6 +33,13 @@ export function SchedulingForm({ instance, onSubmit, results }: NumericFormProps
   const type = (e: KeyboardEvent, t: number) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const cell = e.target as HTMLElement;
+    // da una casella oltre l'ultima riempita, Invio lascia il Gantt: quelle di scorta non vanno percorse
+    if (e.key === 'Enter' && t >= last) {
+      e.preventDefault();
+      e.stopPropagation(); // altrimenti il form passerebbe alla casella dopo
+      cell.closest('form')?.querySelector<HTMLElement>(`[data-field="${ids[0]}.completion"]`)?.focus();
+      return;
+    }
     const id = /^[1-9]$/.test(e.key) ? ids.find((x) => x === `P${e.key}`) : /^[-–]$/.test(e.key) ? '-' : undefined;
     if (id !== undefined) {
       f.set(slots[t]!, id);
@@ -57,7 +64,8 @@ export function SchedulingForm({ instance, onSubmit, results }: NumericFormProps
       <h3>Diagramma di Gantt</h3>
       <p class="hint">
         La casella t è l'unità di tempo [t, t+1): lascia vuote quelle dopo la fine. Con la tastiera: 1–{ids.length} scrive il processo e avanza,
-        «-» CPU inattiva, frecce ← → per spostarsi.
+        «-» CPU inattiva, frecce ← → per spostarsi,
+        Invio su una casella vuota dopo la fine per passare ai tempi.
       </p>
       <div class="gantt" data-grid>
         {slots.map((name, t) => (

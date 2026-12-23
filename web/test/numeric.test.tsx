@@ -819,6 +819,55 @@ describe('enunciato, Gantt e soluzione', () => {
   });
 });
 
+describe('uscire dal Gantt', () => {
+  const start = () => {
+    open('scheduling', 'FIFO', 1, 7);
+    el('timeline[0]').focus();
+    typeKeys('111');
+  };
+
+  test('Invio su una casella vuota oltre l\'ultima riempita porta ai tempi', () => {
+    start();
+    expect(where()).toBe('timeline[3]');
+    press('Enter');
+    expect(where()).toBe('P1.completion');
+  });
+
+  test('Invio su una casella riempita, o prima di una riempita, va a quella dopo', () => {
+    start();
+    el('timeline[1]').focus();
+    press('Enter');
+    expect(where()).toBe('timeline[2]');
+    press('Backspace');
+    press('Enter');
+    expect(where()).toBe('P1.completion'); // ora da qui in poi è tutto vuoto
+    el('timeline[2]').focus();
+    set('timeline[4]', 'P1');
+    press('Enter');
+    expect(where()).toBe('timeline[3]');
+  });
+
+  test('Ctrl+Invio su una casella vuota corregge lo stesso', async () => {
+    start();
+    fireEvent.keyDown(document.activeElement!, { key: 'Enter', ctrlKey: true });
+    await waitFor(() => expect(posted()).toHaveLength(1));
+  });
+});
+
+describe('invio in sospeso', () => {
+  test('se il rinvio fallisce non si dice che è già registrato', async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(new Response('', { status: 500 })));
+    open('placement', 'first', 1, 11);
+    correct();
+    await screen.findByRole('alert');
+    cleanup();
+    open('placement', 'first', 1, 11);
+    await screen.findByRole('alert');
+    expect(screen.queryByText(/già registrato/)).toBeNull();
+    expect(screen.getByText(/La prima correzione di questo esercizio conta già/)).toBeTruthy();
+  });
+});
+
 describe('risposte scritte e seed', () => {
   test('le risposte sopravvivono al ricaricamento della stessa istanza', () => {
     open('placement', 'first', 1, 11);
