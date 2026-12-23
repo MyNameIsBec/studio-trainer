@@ -640,7 +640,7 @@
       "origine": "esame",
       "topic": "deadlock",
       "monitor": "m01-aeroporto",
-      "stem": "Aeroporto: per atterrare un aereo prende prima una pista e, tenendola, attende un posto a terra libero; per decollare serve una pista. La terra è piena e tutte le piste sono occupate da aerei in atterraggio. Che cosa succede?",
+      "stem": "Aeroporto: per atterrare un aereo prende prima una pista e, tenendola, attende un posto a terra libero; per decollare serve una pista. La terra è piena e tutte le piste sono tenute da aerei che attendono un posto a terra. Che cosa succede?",
       "options": [
         "Nessun blocco: ogni `wait()` rilascia il lock del monitor, e con esso anche la pista occupata",
         "Nessun blocco: basta che ogni `fineAtterraggio` chiami `notifyAll()` perché le piste si liberino",
@@ -716,7 +716,7 @@
       "origine": "esame",
       "topic": "deadlock",
       "monitor": "m03-chiuse",
-      "stem": "Le chiuse: il livello cambia solo quando una barca esce. La chiusa è vuota e il suo livello è diverso da quello di tutte le barche in attesa. Come si classifica la situazione?",
+      "stem": "Le chiuse: il livello cambia solo quando una barca esce. La chiusa è vuota e il suo livello è diverso da quello di tutte le barche in attesa, e non arrivano altre barche. Come si classifica la situazione?",
       "options": [
         "Deadlock: le barche attendono un cambio di livello che nessuna di loro può più causare",
         "Deadlock di risorse: ogni barca tiene un posto della chiusa e ne attende un altro",
@@ -735,7 +735,7 @@
       "origine": "esame",
       "topic": "posticipazione",
       "monitor": "m03-chiuse",
-      "stem": "Le chiuse, con FIFO per ogni canale: le barche del canale 0 arrivano di continuo ed escono verso il canale 0, così la chiusa non si svuota mai e resta al loro livello. Una barca del canale 1 è in attesa. Quale modifica le garantisce di passare?",
+      "stem": "Le chiuse, con FIFO per ogni canale: le barche del canale 0 arrivano di continuo ed escono verso il canale 0, così la chiusa non si svuota mai e resta al loro livello. Una barca del canale 1 è in attesa. Quale modifica le garantisce di passare, rispettando la regola che con barche dentro il livello non cambia per far entrare qualcuno?",
       "options": [
         "Niente: la coda FIFO di ciascun canale impedisce già che una barca di un altro canale aspetti per sempre",
         "Permettere alla barca del canale 1 di cambiare il livello anche con altre barche dentro",
@@ -887,7 +887,7 @@
       "origine": "esame",
       "topic": "posticipazione",
       "monitor": "m07-checkin",
-      "stem": "Check-in con precedenze rigide sull'assistito (gruppi, poi bagagli grandi, poi ordinari). Gruppi e bagagli grandi arrivano di continuo; un ordinario attende l'assistito. Quale rimedio evita la sua posticipazione indefinita?",
+      "stem": "Check-in con precedenze rigide sull'assistito (gruppi, poi bagagli grandi, poi ordinari). Gruppi e bagagli grandi arrivano di continuo; un ordinario attende l'assistito. Quale rimedio evita la sua posticipazione indefinita senza superare le postazioni disponibili?",
       "options": [
         "Usare `if` al posto di `while`, così al primo risveglio l'ordinario passa senza ricontrollare",
         "Una quota: dopo K passeggeri prioritari passati avanti, il prossimo posto va a un ordinario",
@@ -928,7 +928,7 @@
       "stem": "Piscina: per non far morire di fame gli occasionali, dopo 3 abbonati passati di seguito l'occasionale smette di cedere il passo. La condizione di attesa degli abbonati però non guarda quel conteggio. Qual è il problema?",
       "options": [
         "Nessuno: basta che l'occasionale non ceda più il passo, perché ha chiamato `wait()` prima",
-        "L'abbonato continua a passare: chi prende il posto dipende da chi si sveglia per primo",
+        "L'abbonato può continuare a passare: il posto va a chi si sveglia per primo",
         "L'occasionale entra anche con le corsie del suo tipo piene, superando la capienza",
         "Si crea un deadlock: l'occasionale e l'abbonato si fermano entrambi per cedersi il posto"
       ],
@@ -1039,7 +1039,7 @@
       "origine": "esame",
       "topic": "posticipazione",
       "monitor": "m10-ponte",
-      "stem": "Ponte: il senso cambia solo quando nel senso attuale non attende più nessuno. In senso 0 arrivano veicoli di continuo e in senso 1 ce n'è uno in attesa. Quale regola evita la sua posticipazione indefinita?",
+      "stem": "Ponte: il senso cambia solo quando nel senso attuale non attende più nessuno. In senso 0 arrivano veicoli di continuo e in senso 1 ce n'è uno in attesa. Quale regola evita la sua posticipazione indefinita senza far incontrare veicoli di senso opposto?",
       "options": [
         "Dare la precedenza agli speciali in attesa nel senso 0 rispetto ai normali dello stesso senso",
         "Dopo P ingressi, se l'altro senso attende, chiudere il senso 0 e invertire a ponte vuoto",
@@ -1087,7 +1087,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "C'è hold-and-wait e gli sportelli restano sprecati, ma la riconsegna non ne ha bisogno: gli A tornano, chi aspetta li prende e lascia lo sportello. Quindi non è deadlock. Lo diventerebbe se anche riconsegnare richiedesse uno sportello. La cura è prendere sportello e veicolo insieme, nella stessa condizione."
+      "spiegazione": "C'è hold-and-wait e gli sportelli restano sprecati, ma la riconsegna non ne ha bisogno: gli A tornano, chi aspetta li prende e lascia lo sportello. Quindi non è deadlock. Lo diventerebbe se anche riconsegnare richiedesse uno sportello. La cura è prendere sportello e veicolo insieme, nella stessa condizione. Attenzione: se il veicolo spettasse a qualcuno ancora fuori in attesa di uno sportello (per esempio un premium con la precedenza), chi tiene gli sportelli e chi ha la precedenza si aspetterebbero a vicenda, e allora sarebbe deadlock."
     },
     {
       "id": "c10-q060",
@@ -1115,17 +1115,17 @@
       "origine": "esame",
       "topic": "deadlock",
       "monitor": "m11-autonoleggio",
-      "stem": "Autonoleggio (la riconsegna non richiede sportello): quale soluzione risponde a \"evitare deadlock e posticipazione indefinita\"?",
+      "stem": "Autonoleggio (la riconsegna non richiede sportello): la traccia vuole che chi attende un veicolo non occupi lo sportello e che i premium abbiano la precedenza. Quale soluzione la rispetta ed evita sia deadlock sia posticipazione indefinita?",
       "options": [
         "Sportello e veicolo presi insieme in un `while`; aging per ogni standard superato dai premium",
         "Sportello preso per primo, poi attesa del veicolo; aging per ogni standard superato",
         "Sportello e veicolo presi insieme in un `while`; precedenza assoluta e costante ai premium",
-        "Una sola coda FIFO per tutti, in cui il primo tiene lo sportello finché ha il veicolo"
+        "Una sola coda FIFO per tutti, in cui il primo tiene lo sportello finché non ottiene il veicolo"
       ],
       "correct": [
         0
       ],
-      "spiegazione": "Prendere insieme le risorse elimina il possesso durante l'attesa; l'aging garantisce che la precedenza dei premium non duri per sempre. Occupare lo sportello in attesa reintroduce hold-and-wait; la precedenza assoluta lascia la starvation; una coda unica con lo sportello occupato blocca anche chi ha il veicolo pronto e ignora la precedenza dei premium."
+      "spiegazione": "Prendere insieme sportello e veicolo rispetta la regola ed elimina il possesso durante l'attesa; l'aging fa sì che la precedenza dei premium non scavalchi uno standard per sempre. Occupare lo sportello mentre si attende viola la traccia e spreca sportelli; la precedenza assoluta lascia la starvation; la coda unica tiene lo sportello occupato in attesa e ignora la precedenza dei premium."
     },
     {
       "id": "c10-q062",
