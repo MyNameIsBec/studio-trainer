@@ -1,6 +1,6 @@
 /** Ciò che pagina iniziale, prova e report hanno in comune. */
 import {
-  EXAM_MODES, type CodeExerciseView, type ExamMode, type SimulationSubmission, type SimulationView, type TheoryQuestionView,
+  EXAM_MODES, type CodeExerciseView, type ExamMode, type SimulationSpec, type SimulationSubmission, type SimulationView, type TheoryQuestionView,
 } from '@so/shared';
 import { ApiError } from '../../api.ts';
 import type { Draft } from './draft.ts';
@@ -12,6 +12,9 @@ export const reason = (e: unknown): string => (e instanceof ApiError ? e.detail 
 
 export const dateTime = (iso: string): string => new Date(iso).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' });
 
+/** Ordine delle opzioni di una prova, uguale in prova, dopo un ricaricamento e nel report; `null` per le prove di prima. */
+export const presentationOf = (spec: SimulationSpec): string | null => (spec.shuffled ? spec.id : null);
+
 export interface CodePart {
   label: string;
   exercise: CodeExerciseView;
@@ -21,7 +24,8 @@ export interface CodePart {
 
 function programLabel(mode: ExamMode, p: CodeExerciseView): string {
   if (EXAM_MODES[mode].programs.includes('c-any')) return 'C';
-  return p.variant === 'thread-function' ? 'C — thread function' : 'C — processi';
+  if (p.variant === 'thread-function') return 'C — thread function';
+  return p.family === 'pthread' ? 'C — thread' : 'C — processi';
 }
 
 /** Parti di codice presenti nella prova, nell'ordine delle schede. */

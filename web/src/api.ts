@@ -59,7 +59,8 @@ export const api = {
     getJson<TheoryQuestionView[]>(`/api/theory/quiz?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`),
   answerTheory: (questionId: string, selected: number[]) => postJson<TheoryAnswerResult>('/api/theory/answer', { questionId, selected }),
   simulations: () => getJson<SimulationOverview>('/api/simulations'),
-  startSimulation: (body: { mode: ExamMode; durationMin: number; withC?: boolean; withScheduling?: boolean }) => postJson<SimulationView>('/api/simulations', body),
+  startSimulation: (body: { mode: ExamMode; durationMin: number; withC?: boolean; withScheduling?: boolean } | { pastExam: string }) =>
+    postJson<SimulationView>('/api/simulations', body),
   getSimulation: (id: string) => getJson<SimulationView | SubmittedSimulation>(sim(id)),
   submitSimulation: (id: string, work: SimulationSubmission) => postJson<SimulationReport>(`${sim(id)}/submit`, work),
   abandonSimulation: async (id: string): Promise<void> => {

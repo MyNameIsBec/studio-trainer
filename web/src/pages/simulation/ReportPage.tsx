@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import {
-  EXAM_MODES, examScheduling, scheduling,
+  examScheduling, examTitle, scheduling,
   type ExerciseKind, type FieldResult, type GradeReport, type SchedAlgo, type SchedAnswer, type SimulationReport, type SolutionView, type SubmittedSimulation, type TheoryQuestionView,
 } from '@so/shared';
 import { api } from '../../api.ts';
@@ -11,7 +11,7 @@ import { KIND_PATH } from '../ExerciseList.tsx';
 import { ExerciseContext } from '../numeric/fields.tsx';
 import { SchedulingForm, schedulingSteps, schedulingTask, schedulingValues } from '../numeric/SchedulingForm.tsx';
 import { StepsView } from '../numeric/StepsView.tsx';
-import { FOLLOW_UP_TITLE, codeParts, dateTime, reason, type CodePart } from './common.ts';
+import { FOLLOW_UP_TITLE, codeParts, dateTime, presentationOf, reason, type CodePart } from './common.ts';
 import { EMPTY } from './draft.ts';
 
 const KIND_LABEL: Record<ExerciseKind, string> = { script: 'Script', program: 'C', monitor: 'Monitor', theory: 'Teoria', numeric: 'Numerici' };
@@ -34,17 +34,22 @@ export function ReportPage({ data: { report, view, submission } }: { data: Submi
   const ungraded = codeParts(view).filter((p) => reportOf(p)?.infrastructure);
   const card = (q: TheoryQuestionView) => {
     const result = results.get(q.id);
-    return result && <QuestionCard key={q.id} question={q} mode="practice" selected={work.theory[q.id] ?? []} result={result} />;
+    return result && (
+      <QuestionCard
+        key={q.id} question={q} mode="practice" presentation={presentationOf(view.spec)} selected={work.theory[q.id] ?? []} result={result}
+      />
+    );
   };
   return (
     <article class="simulation-report">
-      <h1>{EXAM_MODES[report.mode].label}: report</h1>
+      <h1>{examTitle(view.spec)}: report</h1>
       <p class="hint">Iniziata il {dateTime(view.spec.startedAt)}, durata {view.spec.durationMin} minuti.</p>
       {report.late && <p>La consegna è arrivata dopo la scadenza: la pagina era chiusa, il computer era sospeso o la consegna è stata ripetuta. La correzione è comunque completa.</p>}
       <p class="total">Totale: {sum((k) => k.passed)} su {sum((k) => k.total)}</p>
       {ungraded.length > 0 && (
         <p class="error">Non contato: {ungraded.map((p) => p.label).join(', ')}. Un problema del computer ha impedito la correzione.</p>
       )}
+      {sum((k) => k.passed) < sum((k) => k.total) && <p><a class="button primary" href={`/ripasso/${encodeURIComponent(report.id)}`}>Ripassa gli errori</a></p>}
       <div class="score-tables">
         <ScoreTable caption="Per tipo" rows={report.byKind.map((k) => ({ ...k, label: KIND_LABEL[k.kind] }))} />
         <ScoreTable caption="Per capitolo" rows={report.byChapter.map((c) => ({ ...c, label: `${c.chapter}. ${c.title}` }))} />
