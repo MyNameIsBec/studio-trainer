@@ -12,6 +12,9 @@ const STALE_DAYS_OPTIONAL = 6;
 /** I numerici non sono nelle prove: ogni tanto, e solo se la giornata è abbastanza lunga da non togliere il resto. */
 const NUMERIC_EVERY = 10;
 const NUMERIC_FROM_BUDGET = 60;
+/** Con giornate corte la teoria, che sta in pochi minuti, pesa di più. */
+const SHORT_DAY = 60;
+const SHORT_DAY_THEORY_WEIGHT = 4;
 /** I numerici, dal più legato a un argomento d'esame. */
 export const NUMERIC: readonly { module: string; chapter: number; title: string }[] = [
   { module: 'scheduling', chapter: 13, title: 'Scheduling della CPU' },
@@ -70,10 +73,11 @@ export function newMaterial(ctx: Context, theory: TheoryPart, code: CodePart): v
     const mine = states.filter((s) => areaOf(s.e.kind) === area && !(mode === 'finale' && s.e.family === 'pthread'));
     return mine.length ? mine.filter((s) => s.mastery !== 'nuovo').length / mine.length : 1;
   };
+  const weight = (area: StudyArea): number => (area === 'theory' && budget < SHORT_DAY ? SHORT_DAY_THEORY_WEIGHT : WEIGHT[mode][area]);
   const turns = AREAS.filter((area) => WEIGHT[mode][area] > 0)
     .map((area) => ({
       take: area === 'theory' ? theory.turn : exerciseTurn(area),
-      key: [idle(area) >= (mode === 'finale' && area === 'c' ? STALE_DAYS_OPTIONAL : STALE_DAYS) ? 0 : 1, coverage(area) / WEIGHT[mode][area], -WEIGHT[mode][area]],
+      key: [idle(area) >= (mode === 'finale' && area === 'c' ? STALE_DAYS_OPTIONAL : STALE_DAYS) ? 0 : 1, coverage(area) / weight(area), -weight(area)],
     }))
     .sort((a, b) => a.key.reduce((r, v, i) => r || v - b.key[i]!, 0))
     .map((t) => t.take);

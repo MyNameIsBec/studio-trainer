@@ -347,6 +347,16 @@ describe('giro 1 della revisione', () => {
     expect(p.items.flatMap((i) => (i.type === 'code' ? [i.exerciseId] : []))).toEqual(['z-fp', 'a-pt']);
   });
 
+  test('con meno di 60 minuti al giorno la teoria pesa 4, e passa davanti prima', () => {
+    // teoria coperta per 7/10, script per 4/5: con peso 3 tocca agli script, con peso 4 alla teoria
+    const lessons = [path(1, Array.from({ length: 10 }, (_, i) => step(`1.${i + 1}`, i < 7 ? { status: 'fatta', at: ago(2) } : {})))];
+    const exercises = ['s1', 's2', 's3', 's4', 's5'].map((id) => ex('script', id));
+    const attempts = ['s1', 's2', 's3', 's4'].map((id) => att({ exerciseId: id, at: ago(2) }));
+    const first = (minutesPerDay: number) => keys(buildPlan(input({ lessons, exercises, attempts, settings: settings({ minutesPerDay }) }), NOW))
+      .find((k) => k === 's5' || k.startsWith('L'));
+    expect([first(59), first(60)]).toEqual(['L1.8', 's5']);
+  });
+
   test('ripasso: prima i gruppi con domande d’argomento d’esame', () => {
     const questions = [...q(1, 10), ...q(10, 3).map((x) => ({ ...x, topic: 'deadlock' as const }))];
     const p = buildPlan(input({ questions, boxes: boxesDue(questions.map((x) => x.id)), settings: settings({ minutesPerDay: 30 }) }), NOW);
