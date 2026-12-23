@@ -252,16 +252,6 @@ test('ricomincia da capo: chiede conferma, e il testo sostituito si riprende una
   expect(screen.queryByRole('button', { name: 'Annulla il ripristino' })).toBeNull();
 });
 
-test('dopo aver scritto sullo scheletro «Annulla» sparisce: non cancella il lavoro nuovo', async () => {
-  await open();
-  fireEvent.input(screen.getByRole('textbox'), { target: { value: 'echo vecchio' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Ricomincia da capo' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Sì, ricomincia' }));
-  expect(screen.getByRole('button', { name: 'Annulla il ripristino' })).toBeTruthy();
-  fireEvent.input(screen.getByRole('textbox'), { target: { value: 'echo nuovo' } });
-  expect(screen.queryByRole('button', { name: 'Annulla il ripristino' })).toBeNull();
-});
-
 test('suggerimenti e promemoria del tipo di esercizio', async () => {
   const base = fetch;
   vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => (url.startsWith('/api/promemoria/')
@@ -315,4 +305,145 @@ test('ogni famiglia dei contenuti ha un nome leggibile', () => {
   for (const f of new Set(families)) expect(familyName(f), f).not.toBe(f);
   expect(familyName('fork-pipe')).toBe('Processi: fork e pipe');
   expect(familyName('sconosciuta')).toBe('sconosciuta');
+});
+
+const KEY = 'draft:script:s01-conteggio-match';
+const BACKUP = `${KEY}:prima`;
+const type = (v: string) => fireEvent.input(screen.getByRole('textbox'), { target: { value: v } });
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const reset = () => { click('Ricomincia da capo'); click('Sì, ricomincia'); };
+const has = (name: string) => screen.queryByRole('button', { name }) !== null;
+/** Tutto ciò che il browser conserva dell'esercizio: nulla di scritto dallo studente deve uscirne. */
+const stored = () => `${localStorage.getItem(KEY)}\n${localStorage.getItem(BACKUP)}`;
+const UNDO = 'Annulla il ripristino';
+const SWAP = 'Scambia con il testo di prima';
+
+test('dopo il ripristino e una ricarica della pagina il testo si riprende', async () => {
+  await open(); type('echo mio'); reset(); cleanup();
+  await open();
+  expect(editorText()).toBe(view.starter);
+  click(UNDO);
+  expect(editorText()).toBe('echo mio');
+  expect(localStorage.getItem(KEY)).toBe('echo mio');
+  expect(localStorage.getItem(BACKUP)).toBeNull();
+  expect(has(UNDO)).toBe(false);
+});
+
+test('dopo il ripristino e il passaggio a un altro esercizio il testo si riprende', async () => {
+  const base = fetch;
+  vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => (url.endsWith('/script/b') ? Promise.resolve(json({ ...view, id: 'b', trace: 'Traccia di B' })) : base(url, init))));
+  const r = render(<CodeExercisePage kind="script" id="s01-conteggio-match" />);
+  await screen.findByText(/match\(es\)/);
+  type('echo mio'); reset();
+  r.rerender(<CodeExercisePage kind="script" id="b" />);
+  await screen.findByText('Traccia di B');
+  expect(has(UNDO)).toBe(false);
+  r.rerender(<CodeExercisePage kind="script" id="s01-conteggio-match" />);
+  await screen.findByText(/match\(es\)/);
+  click(UNDO);
+  expect(editorText()).toBe('echo mio');
+});
+
+test('scrivendo sullo scheletro il testo di prima resta: «Scambia» non perde nessuno dei due', async () => {
+  await open(); type('echo vecchio'); reset(); type('echo nuovo');
+  expect(has(UNDO)).toBe(false);
+  click(SWAP);
+  expect(editorText()).toBe('echo vecchio');
+  expect(localStorage.getItem(KEY)).toBe('echo vecchio');
+  click(SWAP);
+  expect(editorText()).toBe('echo nuovo');
+  expect(stored()).toContain('echo vecchio');
+});
+
+test('due ripristini di fila: entrambi i testi si ritrovano', async () => {
+  await open(); type('echo primo'); reset(); type('echo secondo'); reset();
+  click(UNDO);
+  expect(editorText()).toBe('echo secondo');
+  click(SWAP);
+  expect(editorText()).toBe('echo primo');
+  expect(stored()).toContain('echo secondo');
+});
+
+test('due schede: ripristinare da quella rimasta indietro non cancella il lavoro dell\'altra', async () => {
+  await open(); type('echo di A');
+  localStorage.setItem(KEY, 'echo di B, più nuovo');
+  reset();
+  click(UNDO);
+  expect(editorText()).toBe('echo di B, più nuovo');
+  click(SWAP);
+  expect(editorText()).toBe('echo di A');
+  expect(stored()).toContain('echo di B, più nuovo');
+});
+
+const full = () => vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new DOMException('pieno', 'QuotaExceededError'); });
+const unload = () => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; };
+
+test('memoria piena: non si ricomincia da capo, e lo si dice', async () => {
+  await open(); type('echo mio');
+  const spy = full();
+  reset();
+  expect(editorText()).toBe('echo mio');
+  expect(screen.getByText(/non ricomincio da capo/)).toBeTruthy();
+  expect(localStorage.getItem(KEY)).toBe('echo mio');
+  spy.mockRestore();
+});
+
+test('memoria che si riempie dopo il ripristino: «Annulla» riporta il testo e la copia resta', async () => {
+  await open(); type('echo mio'); reset();
+  const spy = full();
+  click(UNDO);
+  expect(editorText()).toBe('echo mio');
+  expect(localStorage.getItem(BACKUP)).toContain('echo mio');
+  expect(screen.getByText(/non sta salvando/)).toBeTruthy();
+  expect(unload()).toBe(true);
+  spy.mockRestore();
+  type('echo mio!');
+  expect(screen.queryByText(/non sta salvando/)).toBeNull();
+  expect(unload()).toBe(false);
+});
+
+test('memoria piena mentre si scrive: la pagina funziona, avvisa e protegge la chiusura', async () => {
+  await open();
+  const spy = full();
+  type('echo non salvato');
+  expect(editorText()).toBe('echo non salvato');
+  expect(screen.getByText(/non sta salvando/)).toBeTruthy();
+  expect(unload()).toBe(true);
+  // tornando sull'esercizio senza ricaricare il testo c'è ancora
+  cleanup(); await open();
+  expect(editorText()).toBe('echo non salvato');
+  spy.mockRestore();
+  type('echo salvato');
+  expect(unload()).toBe(false);
+});
+
+test('memoria negata: l\'esercizio si apre lo stesso, si scrive e l\'avviso c\'è', async () => {
+  const spy = vi.spyOn(localStorage, 'getItem').mockImplementation(() => { throw new DOMException('negata', 'SecurityError'); });
+  const spy2 = full();
+  await open();
+  expect(editorText()).toBe(view.starter);
+  expect(screen.getByText(/non sta salvando/)).toBeTruthy();
+  type('echo x');
+  expect(editorText()).toBe('echo x');
+  reset();
+  expect(editorText()).toBe('echo x');
+  spy.mockRestore(); spy2.mockRestore();
+  type('echo y');
+});
+
+test('A ricomincia, B scrive altro, A annulla: il lavoro di B resta', async () => {
+  await open(); type('echo di A'); reset();
+  localStorage.setItem(KEY, 'lavoro nuovo di B');
+  click(UNDO);
+  expect(editorText()).toBe('echo di A');
+  expect(stored()).toContain('lavoro nuovo di B');
+  click(SWAP);
+  expect(editorText()).toBe('lavoro nuovo di B');
+});
+
+test('tre testi messi da parte si ritrovano tutti a turno', async () => {
+  await open(); type('uno'); reset(); type('due'); reset(); type('tre');
+  const seen = [editorText()];
+  for (let i = 0; i < 4; i++) { click(SWAP); seen.push(editorText()); }
+  expect(new Set(seen)).toEqual(new Set(['uno', 'due', 'tre']));
 });

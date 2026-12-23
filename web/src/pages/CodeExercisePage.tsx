@@ -7,6 +7,26 @@ import { GradeReportView } from '../components/GradeReportView.tsx';
 import { HintPanel } from '../components/HintPanel.tsx';
 import { Markdown } from '../components/Markdown.tsx';
 import { MonitorFollowUp } from '../components/MonitorFollowUp.tsx';
+import { canStore, isUnsaved, readText, removeKey, writeText } from '../storedDraft.ts';
+
+/** I testi messi da parte da «Ricomincia da capo», il primo è quello che torna con «Annulla». */
+function readBackup(key: string): string[] {
+  const { text } = readText(key);
+  if (text === null) return [];
+  try {
+    const list = JSON.parse(text) as unknown;
+    if (Array.isArray(list) && list.every((t) => typeof t === 'string')) return list as string[];
+  } catch {
+    // non è un elenco: è comunque testo dello studente
+  }
+  return [text];
+}
+
+/** `false` se il browser non può salvarlo: allora resta la copia di prima. */
+function saveBackup(key: string, list: string[]): boolean {
+  if (list.length === 0) { removeKey(key); return true; }
+  return canStore(key, JSON.stringify(list));
+}
 
 /** Sezioni che servono per l'esercizio, come link alle lezioni nell'app. */
 function StudyLinks({ intro, links, read = false }: { intro: string; links: StudyLink[]; read?: boolean }) {
@@ -62,17 +82,24 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
   const [actionError, setActionError] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
-  /** Il testo sostituito da «Ricomincia da capo»: si riprende una volta, finché non si scrive altro. */
-  const [replaced, setReplaced] = useState<string | null>(null);
+  /** I testi sostituiti da «Ricomincia da capo», copia di quello che c'è in `backupKey`. */
+  const [backup, setBackup] = useState<string[]>([]);
+  const [saved, setSaved] = useState(true);
+  const [refused, setRefused] = useState<string | null>(null);
+  const backupKey = `${draftKey}:prima`;
   const current = useRef(draftKey);
   current.current = draftKey;
 
   useEffect(() => {
     let cancelled = false;
     setView(null); setReport(null); setSolution(null); setLoadError(null); setActionError(null); setBusy(false);
-    setSheet(false); setConfirmReset(false); setReplaced(null);
+    setSheet(false); setConfirmReset(false); setRefused(null);
     api.getExercise(kind, id).then(
-      (v) => { if (!cancelled) { setView(v); setCode(localStorage.getItem(draftKey) ?? v.starter); } },
+      (v) => {
+        if (cancelled) return;
+        const { text, ok } = readText(draftKey);
+        setView(v); setCode(text ?? v.starter); setSaved(ok); setBackup(readBackup(backupKey));
+      },
       (e: Error) => { if (!cancelled) setLoadError(e.message); },
     );
     return () => { cancelled = true; };
@@ -81,9 +108,42 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
   if (loadError) return <p class="error">Errore: {loadError}</p>;
   if (!view) return <p>Caricamento…</p>;
 
-  const edit = (v: string) => { setCode(v); localStorage.setItem(draftKey, v); };
-  const reset = () => { setReplaced(code); edit(view.starter); setConfirmReset(false); };
-  const undo = () => { if (replaced !== null) edit(replaced); setReplaced(null); };
+  const edit = (v: string) => { setCode(v); setRefused(null); setSaved(writeText(draftKey, v)); };
+  /**
+   * I testi da non perdere, riletti ora perché un'altra scheda può averli cambiati: quello salvato e quello sullo
+   * schermo (lo scheletro non conta). Se il salvato è rimasto indietro, viene dopo.
+   */
+  const texts = (): string[] => {
+    const stored = readText(draftKey).text;
+    const both = isUnsaved(draftKey) ? [code, stored] : [stored, code];
+    return both.filter((t): t is string => t !== null && t !== view.starter);
+  };
+  const reset = () => {
+    setConfirmReset(false);
+    const list = [...new Set([...texts(), ...readBackup(backupKey)])];
+    if (!saveBackup(backupKey, list)) {
+      setRefused('Non riesco a mettere da parte il tuo codice (memoria del browser piena o negata): non ricomincio da capo.');
+      return;
+    }
+    setBackup(list);
+    edit(view.starter);
+  };
+  // Riprende il primo testo messo da parte; quelli che ci sono ora vanno in coda, così si ritrovano tutti a turno.
+  const undo = () => {
+    const list = readBackup(backupKey);
+    const next = list.find((t) => t !== code);
+    if (next === undefined) return;
+    const keep = [...new Set([...list, ...texts()])].filter((t) => t !== next);
+    const isNew = keep.some((t) => !list.includes(t));
+    // prima si scrive l'elenco con tutti, poi la bozza, e solo dopo si toglie dall'elenco quello ripreso
+    if (isNew && !saveBackup(backupKey, [next, ...keep])) {
+      setRefused('Non riesco a mettere da parte il codice di adesso (memoria del browser piena o negata): non lo sostituisco.');
+      return;
+    }
+    edit(next);
+    if (!isUnsaved(draftKey)) saveBackup(backupKey, keep);
+    setBackup(readBackup(backupKey));
+  };
   const run = async () => {
     const key = draftKey;
     setBusy(true); setActionError(null);
@@ -118,7 +178,9 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       <div class="editor-tools">
         <button type="button" aria-expanded={sheet} aria-controls="promemoria" onClick={() => setSheet(!sheet)}>Promemoria</button>
         <button type="button" disabled={code === view.starter} onClick={() => setConfirmReset(true)}>Ricomincia da capo</button>
-        {replaced !== null && code === view.starter && <button type="button" onClick={undo}>Annulla il ripristino</button>}
+        {backup.some((t) => t !== code) && (
+          <button type="button" onClick={undo}>{code === view.starter ? 'Annulla il ripristino' : 'Scambia con il testo di prima'}</button>
+        )}
       </div>
       {confirmReset && (
         <div class="confirm" role="alert">
@@ -129,6 +191,10 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
           </div>
         </div>
       )}
+      {!saved && (
+        <p class="error" role="alert">Il browser non sta salvando quello che scrivi (memoria piena o negata): non chiudere la pagina e copia altrove il tuo codice.</p>
+      )}
+      {refused && <p class="error" role="alert">{refused}</p>}
       <div class={sheet ? 'editor-row with-sheet' : 'editor-row'}>
         <div><CodeEditor value={code} language={view.language} onChange={edit} /></div>
         {sheet && <CheatSheet key={draftKey} keys={promemoriaFor(view.kind, view.family)} />}
