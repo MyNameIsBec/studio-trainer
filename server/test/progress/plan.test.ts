@@ -169,7 +169,7 @@ describe('buildPlan: lezioni, aree, contenuti', () => {
     expect(keys(p).indexOf('L1.1')).toBeGreaterThan(keys(p).indexOf('L10.2'));
   });
 
-  test('monitor nuovi nell’ordine esplicito: dal più semplice, quelli d’esame dopo; gli sconosciuti in coda', () => {
+  test('monitor nuovi nell’ordine esplicito, che siano d’esame o no; gli sconosciuti in coda', () => {
     const exercises = [ex('monitor', 'm99-ignoto'), ...MONITOR_ORDER.map((id, i) => ex('monitor', id, i < 7 ? {} : { exam: 'Appello' })).reverse()];
     const order = [...MONITOR_ORDER, 'm99-ignoto'];
     order.forEach((next, n) => {

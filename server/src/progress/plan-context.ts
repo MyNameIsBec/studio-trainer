@@ -96,7 +96,7 @@ function examFirst(list: ExerciseSummary[], mode: ExamMode): ExerciseSummary[] {
   const late = (e: ExerciseSummary) => (e.family === 'java-thread' ? 2 : Number(mode === 'finale' && e.family === 'pthread'));
   sorted.sort((a, b) =>
     late(a) - late(b) || Number(a.exam === undefined) - Number(b.exam === undefined) || turn.get(a)! - turn.get(b)!);
-  // I monitor tengono i loro posti nell'elenco, ma li occupano nell'ordine esplicito: quelli d'esame per ultimi.
+  // I monitor tengono i loro posti nell'elenco, ma li occupano nell'ordine esplicito.
   const monitors = sorted.filter((e) => e.kind === 'monitor').sort((a, b) => monitorRank(a.id) - monitorRank(b.id));
   let next = 0;
   return sorted.map((e) => (e.kind === 'monitor' ? monitors[next++]! : e));

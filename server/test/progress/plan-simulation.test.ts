@@ -24,16 +24,12 @@ import { dueQuestions, nextState, unseenQuestions, type LeitnerState } from '../
 const { contentDir, vaultDir } = loadConfig({});
 const bank = loadTheoryBank(path.join(contentDir, 'theory'));
 
-const readExercises = (kind: 'script' | 'program', dir: string): ExerciseSummary[] =>
+const readExercises = (kind: ExerciseSummary['kind'], dir: string): ExerciseSummary[] =>
   fs.readdirSync(path.join(contentDir, dir)).filter((id) => !id.startsWith('_')).sort().map((id) => {
     const j = JSON.parse(fs.readFileSync(path.join(contentDir, dir, id, 'exercise.json'), 'utf8'));
     return { ...j, id, kind, ...(j.threadFunction && { variant: 'thread-function' }) } as ExerciseSummary;
   });
-// I monitor arrivano con il Task 12: qui ce ne sono dieci finti, che chiedono le sezioni del capitolo 11.
-const MONITORS: ExerciseSummary[] = Array.from({ length: 10 }, (_, i) => ({
-  id: `m${String(i + 1).padStart(2, '0')}`, kind: 'monitor', title: `Monitor ${i + 1}`, chapter: 11, family: 'monitor',
-  study: ['11.2', i % 2 ? '11.1.3' : '11.1.4'], ...(i < 4 && { exam: 'Prova finale' }),
-}));
+const MONITORS = readExercises('monitor', 'monitor');
 const REAL = [...readExercises('script', 'scripts'), ...readExercises('program', 'program')];
 
 const questions: PlanQuestion[] = [
