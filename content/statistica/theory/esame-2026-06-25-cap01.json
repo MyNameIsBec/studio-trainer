@@ -1,0 +1,64 @@
+{
+ "chapter": 1,
+ "title": "Statistica Descrittiva con R",
+ "note": "Statistica/Statistica Descrittiva con R.md",
+ "questions": [
+  {
+   "id": "c01-q640",
+   "type": "mcq",
+   "sezione": "1.13",
+   "origine": "esame",
+   "topic": "descrittiva",
+   "exercise": "2026-06-25-e1",
+   "stem": "`conc` ha deviazione standard 296 mL/L, `uptake` 10,8 μmol/m²s. I coefficienti di variazione sono 68,0% e 39,7%. Quale motivazione va nel commento?",
+   "options": [
+    "`conc` varia di più perché 296 è molto maggiore di 10,8: il coefficiente di variazione lo conferma ma non serve",
+    "Le unità sono diverse, quindi si confrontano i coefficienti di variazione: in rapporto alla media varia di più `conc`",
+    "Il coefficiente di variazione dice che il 68% dei valori di `conc` è lontano dalla media",
+    "Le unità sono diverse, quindi le due variabilità non si possono confrontare in nessun modo"
+   ],
+   "correct": [
+    1
+   ],
+   "spiegazione": "Le deviazioni standard hanno l'unità della variabile: 296 mL/L e 10,8 μmol/m²s non sono confrontabili, e basterebbe misurare `conc` in L/L per cambiarne il valore. Il coefficiente di variazione divide per la media ed elimina l'unità. Si legge come rapporto tra dispersione e media, non come quota di osservazioni."
+  },
+  {
+   "id": "c01-q641",
+   "type": "mcq",
+   "sezione": "1.17",
+   "origine": "esame",
+   "topic": "descrittiva",
+   "exercise": "2026-06-25-e1",
+   "stem": "L'indice di Gini vale 0,5 per `Type` (2 modalità) e 0,917 per `Plant` (12 modalità). In entrambe le variabili tutte le modalità hanno la stessa frequenza. Qual è la conclusione corretta?",
+   "options": [
+    "`Plant` è più eterogenea, perché ha un indice quasi doppio di quello di `Type` e vicino a 1",
+    "`Type` ha un'eterogeneità media, perché 0,5 è a metà tra 0 e 1",
+    "Non si possono confrontare: l'eterogeneità ha senso solo tra variabili con lo stesso numero di modalità",
+    "Entrambe hanno l'eterogeneità massima: normalizzato, l'indice vale 1 per tutte e due"
+   ],
+   "correct": [
+    3
+   ],
+   "spiegazione": "Il massimo di Gini è (k − 1)/k: 0,5 con 2 modalità e 0,917 con 12. Tutte e due le variabili lo raggiungono, perché le frequenze sono uguali. Dividendo per il massimo si ottiene 1 in entrambi i casi, e il confronto diventa possibile anche con un numero diverso di modalità."
+  },
+  {
+   "id": "c01-q642",
+   "type": "mcq",
+   "sezione": "1.16",
+   "origine": "esame",
+   "topic": "descrittiva",
+   "exercise": "2026-06-25-e1",
+   "stem": "La pianta Mc2 ha media di `uptake` 12,1 e mediana 12,5, con valori da 7,7 a 14,4. Qn3 ha media 37,6 e mediana 42,1, con valori da 16,2 a 45,5. Che cosa si può scrivere?",
+   "options": [
+    "Qn3 assorbe di più, e la sua media è abbassata da qualche valore piccolo, quello alle concentrazioni minori",
+    "Qn3 assorbe sempre più di Mc2: ogni sua misura è almeno tripla della misura corrispondente",
+    "Mc2 assorbe di meno ed è anche la più variabile, perché la sua media è vicina alla mediana",
+    "Le due piante hanno lo stesso comportamento: la differenza dipende solo dalla concentrazione di CO2 usata"
+   ],
+   "correct": [
+    0
+   ],
+   "spiegazione": "In Qn3 la media è sotto la mediana di 4,5 unità: pochi valori bassi la tirano giù, e sono quelli alla concentrazione più bassa. Il rapporto di circa 3 vale tra le medie, non per ogni misura (il minimo è 16,2 contro 7,7). Mc2 è la meno variabile delle due. Le 7 concentrazioni sono le stesse per tutte le piante, quindi non spiegano la differenza."
+  }
+ ]
+}

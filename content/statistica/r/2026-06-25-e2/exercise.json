@@ -1,0 +1,35 @@
+{
+  "id": "2026-06-25-e2",
+  "title": "Prenotazioni in biblioteca: probabilità totale, Bayes e messaggi in arrivo",
+  "chapter": 2,
+  "family": "probabilita",
+  "exam": "Appello del 25 giugno 2026",
+  "slot": "E2",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 25 Giugno 2026 - Svolto.md",
+    "section": "Esercizio 2"
+  },
+  "originalTrace": "La biblioteca UNIPA utilizza un gruppo Telegram per prenotare i posti in aula studio. Le prenotazioni possono essere per un posto singolo oppure per un tavolo di gruppo. Il 70% delle prenotazioni riguarda posti singoli. La probabilità che una prenotazione venga annullata è pari a 0.08 se riguarda un posto singolo e pari a 0.03 se riguarda un tavolo di gruppo.\n\n1. Calcolare la probabilità che una prenotazione scelta a caso venga annullata.\n2. **Sapendo che** una prenotazione non è stata annullata, calcolare la probabilità che essa riguardasse un tavolo di gruppo.\n3. Durante il periodo degli esami, il gruppo Telegram della biblioteca riceve in media 4 messaggi di richiesta di informazioni ogni ora. Individuare una distribuzione appropriata per descrivere il numero di messaggi ricevuti in un intervallo di tempo e calcolare:\n   - la probabilità che in mezz'ora non arrivi alcun messaggio;\n   - la probabilità che in un'ora arrivino almeno 3 messaggi.",
+  "notes": [
+    "La media di una Poisson è proporzionale alla durata: 4 messaggi all'ora sono 2 ogni mezz'ora.",
+    "`ppois(2, 4, lower.tail = FALSE)` è P(X > 2), cioè P(X ≥ 3)."
+  ],
+  "errata": [],
+  "hints": [
+    "Scrivi prima i dati come probabilità, distinguendo quelle semplici da quelle condizionate al tipo di prenotazione. I messaggi sono un problema a parte.",
+    "Una prenotazione può essere annullata in due modi, uno per tipo: si sommano. Se si sa già che non è stata annullata, si confronta la parte dovuta ai tavoli con il totale delle non annullate. Per i messaggi attento alla durata dell'intervallo.",
+    "In R le funzioni che iniziano con `d` danno P(X = k), quelle con `p` danno P(X ≤ k). «Almeno 3» è il contrario di «al massimo 2»."
+  ],
+  "study": [
+    "2.2",
+    "2.12",
+    "2.21"
+  ],
+  "checks": [
+    {"name": "Prenotazione annullata", "object": "prob_annullata", "form": "numero", "accept": ["100 * prob_annullata"]},
+    {"name": "Tavolo di gruppo, se non annullata", "object": "prob_gruppo_se_non_annullata", "form": "numero", "accept": ["100 * prob_gruppo_se_non_annullata"]},
+    {"name": "Distribuzione dei messaggi", "object": "distribuzione", "form": "testo", "accept": ["\"di Poisson\""]},
+    {"name": "Nessun messaggio in mezz'ora", "object": "prob_nessuno_mezzora", "form": "numero", "accept": ["100 * prob_nessuno_mezzora"]},
+    {"name": "Almeno 3 messaggi in un'ora", "object": "prob_almeno_3", "form": "numero", "accept": ["100 * prob_almeno_3"]}
+  ]
+}

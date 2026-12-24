@@ -1,0 +1,59 @@
+{
+  "id": "2026-06-25-e1",
+  "title": "Assorbimento di CO2 nelle piante (`CO2`): descrittiva, eterogeneità e regressione",
+  "chapter": 1,
+  "family": "descrittiva-regressione",
+  "exam": "Appello del 25 giugno 2026",
+  "slot": "E1",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 25 Giugno 2026 - Svolto.md",
+    "section": "Esercizio 1"
+  },
+  "originalTrace": "Si consideri il dataset `CO2`, disponibile in R, contenente dati relativi all'assorbimento di anidride carbonica in piante sottoposte a diverse condizioni sperimentali. Tra le variabili presenti si considerino in particolare: `Plant` (identificativo della pianta), `Type` (origine della pianta), `Treatment` (trattamento applicato), `conc` (concentrazione di CO2) e `uptake` (assorbimento di CO2).\n\n1. Studiare le due variabili quantitative `conc` e `uptake`:\n   - calcolare le principali statistiche descrittive per entrambe le variabili;\n   - rappresentare graficamente le distribuzioni delle due variabili mediante grafici appropriati;\n   - confrontare la variabilità delle due variabili, scegliendo un indice appropriato e motivando la scelta;\n   - commentare i risultati ottenuti.\n2. Considerare la variabile `Plant` e studiare il comportamento delle singole piante:\n   - calcolare, per ciascuna pianta, il valore medio, il valore massimo e il valore minimo di `uptake`;\n   - individuare la pianta con il valore medio di `uptake` più alto e quella con il valore medio più basso;\n   - rappresentare graficamente i valori medi di `uptake` per pianta;\n   - commentare le differenze osservate tra le piante.\n3. Studiare le distribuzioni marginali delle variabili qualitative `Type` e `Plant`:\n   - costruire le tabelle delle frequenze assolute e relative per entrambe le variabili;\n   - confrontare il grado di eterogeneità delle due distribuzioni, utilizzando un indice statistico appropriato e commentare i risultati.\n4. Analizzare la relazione tra le variabili `conc` e `uptake`:\n   - rappresentare la relazione mediante un diagramma di dispersione;\n   - calcolare il coefficiente di correlazione di Pearson e commentarne segno e intensità;\n   - adattare un modello di regressione lineare semplice, interpretando i coefficienti stimati;\n   - valutare la significatività statistica dei parametri e la bontà complessiva del modello;\n   - condurre un'analisi dei residui.",
+  "notes": [
+    "L'indice di Gini `1 - sum(p^2)` ha come massimo (k − 1)/k, con k modalità: si divide per quel valore per averlo fra 0 e 1. L'entropia si normalizza dividendo per `log(k)`.",
+    "`Plant` è un fattore ordinato: i suoi livelli non sono in ordine alfabetico, e `table()` e `tapply()` seguono quell'ordine.",
+    "`names(which.max(x))` dà il nome dell'elemento più grande."
+  ],
+  "errata": [
+    "La nota dice che `Plant` è molto più eterogenea di `Type` (Gini 0,917 contro 0,5). Il massimo dell'indice però dipende dal numero di modalità: con l'indice normalizzato valgono entrambe 1.",
+    "La nota descrive le piante `Mc` come non raffreddate: sono quelle del Mississippi raffreddate (*chilled*).",
+    "La nota vede una «leggera» curvatura nei residui: è netta. I residui medi vanno da −8,9 alla concentrazione minima a +5,0 a 350, e tornano a −3,6 a 1000."
+  ],
+  "hints": [
+    "Un punto per volta: gli indici sulle due variabili quantitative, poi gli stessi indici ripetuti per pianta, poi le frequenze delle due qualitative, infine il modello.",
+    "Per confrontare grandezze con unità diverse serve un indice senza unità. Lo stesso vale per l'eterogeneità: il massimo di alcuni indici dipende da quante sono le modalità, e qui sono 2 contro 12.",
+    "Costrutti utili: `tapply(valori, gruppo, funzione)`, `which.max()` e `which.min()`, `prop.table(table(x))`, `sum(p^2)`, `lm()` con `summary()`."
+  ],
+  "study": [
+    "1.13",
+    "1.17",
+    "4.4",
+    "4.7"
+  ],
+  "checks": [
+    {"name": "Medie", "object": "medie", "form": "vettore"},
+    {"name": "Mediane", "object": "mediane", "form": "vettore"},
+    {"name": "Deviazioni standard", "object": "deviazioni", "form": "vettore", "accept": ["sapply(v, function(x) sqrt(mean((x - mean(x))^2)))"]},
+    {"name": "Confronto della variabilità", "object": "variabilita", "form": "vettore", "accept": ["100 * variabilita", "sapply(v, function(x) sqrt(mean((x - mean(x))^2))) / medie", "100 * sapply(v, function(x) sqrt(mean((x - mean(x))^2))) / medie", "sapply(v, IQR) / mediane", "100 * sapply(v, IQR) / mediane"]},
+    {"name": "Variabile più variabile", "object": "piu_variabile", "form": "testo"},
+    {"name": "Assorbimento medio per pianta", "object": "media_pianta", "form": "vettore"},
+    {"name": "Assorbimento massimo per pianta", "object": "max_pianta", "form": "vettore"},
+    {"name": "Assorbimento minimo per pianta", "object": "min_pianta", "form": "vettore"},
+    {"name": "Pianta con la media più alta", "object": "pianta_piu_alta", "form": "testo"},
+    {"name": "Pianta con la media più bassa", "object": "pianta_piu_bassa", "form": "testo"},
+    {"name": "Frequenze assolute di Type", "object": "freq_ass_type", "form": "vettore"},
+    {"name": "Frequenze relative di Type", "object": "freq_rel_type", "form": "vettore", "accept": ["100 * freq_rel_type"]},
+    {"name": "Frequenze assolute di Plant", "object": "freq_ass_plant", "form": "vettore"},
+    {"name": "Frequenze relative di Plant", "object": "freq_rel_plant", "form": "vettore", "accept": ["100 * freq_rel_plant"], "tol": 0.005},
+    {"name": "Eterogeneità", "object": "eterogeneita", "form": "vettore", "accept": ["100 * eterogeneita"], "tol": 0.005},
+    {"name": "Variabile più eterogenea", "object": "piu_eterogenea", "form": "testo"},
+    {"name": "Correlazione", "object": "correlazione", "form": "numero"},
+    {"name": "Modello di regressione", "object": "modello", "form": "modello"},
+    {"name": "Bontà del modello", "object": "r2", "form": "numero", "accept": ["100 * r2"]},
+    {"name": "Statistica t della pendenza", "object": "t_pendenza", "form": "numero"},
+    {"name": "Significatività della pendenza", "object": "p_pendenza", "form": "numero"},
+    {"name": "Residui", "object": "residui", "form": "vettore"}
+  ],
+  "plots": 4
+}
