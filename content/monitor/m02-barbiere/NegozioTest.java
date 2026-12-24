@@ -56,12 +56,16 @@ public class NegozioTest extends Harness {
     @Override
     protected List<String> verificaInvarianti(List<Traccia.Evento> eventi) {
         List<String> v = new ArrayList<>();
+        List<Integer> inPiedi = new ArrayList<>();
         Set<Integer> seduti = new HashSet<>(), inTaglio = new HashSet<>(), tagliati = new HashSet<>();
         Integer inCassa = null;
         for (Traccia.Evento e : eventi) {
             int id = e.id();
             switch (e.tipo()) {
+                case "ARRIVA" -> inPiedi.add(id);
                 case "SIEDE" -> {
+                    String s = scavalcamento(inPiedi, id, POSTI - seduti.size());
+                    if (s != null) v.add(violazione(e, "ci si siede in ordine di arrivo: il cliente " + s));
                     seduti.add(id);
                     if (seduti.size() > POSTI) v.add(violazione(e, "il cliente " + id + " si siede sul divano pieno: " + seduti.size() + " clienti per " + POSTI + " posti"));
                 }
@@ -107,15 +111,24 @@ public class NegozioTest extends Harness {
             }),
             scenario("ordine di arrivo: divano e taglio sono FIFO", a -> {
                 Negozio n = new Negozio(2, 1);
+                CountDownLatch barbiere = new CountDownLatch(1);
                 for (int i = 0; i < 5; i++) {
                     final int id = i;
                     if (id < 2) {
-                        a.attore("Cliente" + id, () -> visita(n, id));
+                        a.attore("Cliente" + id, () -> {
+                            n.entra(id);
+                            barbiere.await(); // così in attesa nel monitor c'è solo chi è in piedi
+                            n.attendiTaglio(id);
+                            n.paga(id);
+                            n.finePagamento(id);
+                        });
                         a.attendiEvento("SIEDE", id, "il cliente " + id + " non si siede con un posto libero sul divano");
                     } else {
                         a.accoda("Cliente" + id, "ARRIVA", "SIEDE", id, "il cliente " + id + " si siede con il divano pieno", () -> visita(n, id));
                     }
                 }
+                a.scuoti(n, "Cliente2");
+                barbiere.countDown();
                 a.attore("Barbiere0", () -> {
                     for (int k = 0; k < 5; k++) n.fineTaglio(0, n.prossimoCliente(0));
                 });
