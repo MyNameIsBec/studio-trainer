@@ -122,8 +122,9 @@ public class ChiusaTest extends Harness {
                 a.attendiEvento("ENTRA", 1, "la barca 1 non entra dopo che la barca 0, uscendo, ha portato il livello al suo canale");
             }),
             scenario("ordine di arrivo nello stesso canale", a -> {
-                Chiusa ch = new Chiusa(1, livelli(), 0);
-                CountDownLatch via = entra(a, ch, 0, 0, 1);
+                Chiusa ch = new Chiusa(1, livelli(), livelli()[1]);
+                // la barca 0 esce proprio nel canale 0: il livello è subito giusto per tutte e tre, conta solo l'ordine
+                CountDownLatch via = entra(a, ch, 0, 1, 0);
                 for (int i = 1; i <= 3; i++) {
                     final int id = i;
                     a.accoda("Barca" + id, "ARRIVA", "ENTRA", id, "la barca " + id + " entra nella chiusa piena", () -> {
@@ -131,6 +132,7 @@ public class ChiusaTest extends Harness {
                         ch.esci(1, id);
                     });
                 }
+                a.scuoti(ch, "Barca1");
                 via.countDown();
                 a.attendiTerminati(5000);
                 a.verifica(ordine("ENTRA").equals(List.of(0, 1, 2, 3)), "le barche 1, 2, 3 dello stesso canale, arrivate in quest'ordine, sono entrate nell'ordine " + ordine("ENTRA").subList(1, 4));
