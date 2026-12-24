@@ -23,6 +23,7 @@ export function ExerciseList({ kind }: { kind: CodeKind }) {
 
   if (error) return <p class="error">Impossibile caricare gli esercizi: {error}</p>;
   if (!items) return <p>Caricamento…</p>;
+  if (kind === 'r') return <ExamList items={items} href={(id) => `${prefix}${KIND_PATH.r}/${id}`} />;
   const families = new Map<string, ExerciseSummary[]>();
   for (const it of items) families.set(it.family, [...(families.get(it.family) ?? []), it]);
   return (
@@ -44,3 +45,32 @@ export function ExerciseList({ kind }: { kind: CodeKind }) {
     </div>
   );
 }
+
+/** Gli esercizi in R raccolti per appello, dal più vecchio: l'id comincia con la data ("2026-07-06-e1"). */
+function ExamList({ items, href }: { items: ExerciseSummary[]; href: (id: string) => string }) {
+  if (items.length === 0) return <p>Non ci sono ancora esercizi in R.</p>;
+  const exams = new Map<string, ExerciseSummary[]>();
+  for (const it of [...items].sort((a, b) => a.id.localeCompare(b.id))) exams.set(it.exam ?? '', [...(exams.get(it.exam ?? '') ?? []), it]);
+  return (
+    <div class="exercise-list">
+      <h1>Esercizi in R</h1>
+      {[...exams].map(([exam, group]) => (
+        <section key={exam}>
+          <h2>{exam}</h2>
+          <ul>
+            {group.map((it) => (
+              <li key={it.id}>
+                {slotOf(it.id) && <strong>{slotOf(it.id)} · </strong>}
+                <a href={href(it.id)}>{it.title.replace(/`/g, '')}</a>
+                {it.passed && <span class="badge">✓ superato</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** "E1" … "E4": il posto dell'esercizio nell'appello. */
+export const slotOf = (id: string): string | null => /-(e\d)$/.exec(id)?.[1]!.toUpperCase() ?? null;

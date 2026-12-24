@@ -1,4 +1,5 @@
 import type { CheckResult, GradeReport } from '@so/shared';
+import { Plots } from './Plots.tsx';
 
 const OUTCOME = {
   pass: { label: 'Superato', cls: 'pass' },
@@ -61,6 +62,7 @@ export function GradeReportView({ report, collapsePassed = false }: { report: Gr
       {report.compileOutput && <pre class="compile-output">{report.compileOutput}</pre>}
       {list(collapsePassed ? failed : [...failed, ...passed])}
       {collapsePassed && passed.length > 0 && <details><summary>Controlli superati ({passed.length})</summary>{list(passed)}</details>}
+      {report.plots && <Plots plots={report.plots} />}
       {report.stdout !== undefined && (
         <div class="stdout">
           <h4>Output del programma</h4>

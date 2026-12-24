@@ -68,6 +68,8 @@ export interface ExerciseSummary {
   variant?: 'thread-function';
   /** Sezioni delle note che servono per risolverlo, dalla più centrale (vedi `parseStudyRef`). */
   study?: string[];
+  /** Solo nell'elenco degli esercizi in R: almeno un tentativo superato. */
+  passed?: boolean;
 }
 
 export interface SourceRef {
@@ -121,6 +123,8 @@ export interface TheoryQuestionView {
   topic?: ExamTopicId;
   /** Domanda di coda di un monitor. */
   monitor?: string;
+  /** Domanda di interpretazione sui risultati di un esercizio. */
+  exercise?: string;
 }
 
 export interface TheoryAnswerResult {

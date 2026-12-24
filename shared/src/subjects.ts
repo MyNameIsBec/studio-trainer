@@ -53,6 +53,8 @@ export interface SubjectOverview {
   id: SubjectId;
   /** Vero se la materia ha esercizi di calcolo (`<materia>/calcolo`). */
   calc?: boolean;
+  /** Presente se la materia ha esercizi in R (`<materia>/r`). */
+  r?: boolean;
   /** YYYY-MM-DD; null se non è stata scritta. */
   examDate: string | null;
   /** Tappe obbligatorie del percorso. */

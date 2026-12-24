@@ -8,6 +8,9 @@ import type { Config } from '../config.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import { SETTINGS_KEY } from '../routes/plan.ts';
 import { openStore, type ProgressStore } from '../store/db.ts';
+import { createRModule } from '../r/module.ts';
+import type { Executor } from '../runner/executor.ts';
+import type { RInstall } from '../r/run.ts';
 import { createLessons, StudyError, type Lessons } from '../study/lessons.ts';
 import { isEmptyBank, loadTheoryBank, type TheoryBank } from '../theory/bank.ts';
 
@@ -20,8 +23,10 @@ export interface SubjectContext {
   calc?: CalcModule;
   /** Se manca, `buildApp` la ricava dagli altri campi. */
   lessons?: Lessons;
-  /** Contenuti che non si sono potuti leggere, in frasi per lo studente. */
+  /** Domande di teoria che non si sono potute leggere, in frasi per lo studente. */
   problems?: string[];
+  /** Lo stesso per gli esercizi. */
+  exerciseProblems?: string[];
 }
 
 /** Sistemi Operativi resta dov'era, le altre materie hanno una cartella propria. */
@@ -29,22 +34,38 @@ export const subjectContentDir = ({ contentDir }: Pick<Config, 'contentDir'>, id
 export const progressFile = ({ dataDir }: Pick<Config, 'dataDir'>, id: SubjectId): string =>
   path.join(id === 'so' ? dataDir : path.join(dataDir, id), 'progress.sqlite');
 
+/** Perché un file non si è letto, senza percorsi del computer. */
+const reasonOf = (e: unknown, dir: string): string =>
+  (e as Error).message.replaceAll(dir + path.sep, '').replaceAll(dir, path.basename(dir)).replace(/\s+/g, ' ');
+
+/** Gli esercizi in R di una materia; un file guasto li toglie, ma l'app (Sistemi Operativi compreso) parte lo stesso. */
+export async function openRModules(
+  contentDir: string, executor: Executor, install?: RInstall | null,
+): Promise<{ modules: CodeExerciseModule[]; problems: string[] }> {
+  try {
+    return { modules: [await createRModule(contentDir, executor, install)], problems: [] };
+  } catch (e) {
+    return { modules: [], problems: [`Esercizi in R non caricati: ${reasonOf(e, contentDir)}`] };
+  }
+}
+
 /** Le domande della materia; un file guasto le toglie tutte, ma non deve impedire l'avvio delle altre materie. */
 function openBank(dir: string, profile: SubjectProfile): Pick<SubjectContext, 'bank' | 'problems'> {
   try {
     return { bank: loadTheoryBank(dir, profile) };
   } catch (e) {
-    const reason = (e as Error).message.replaceAll(dir + path.sep, '').replaceAll(dir, path.basename(dir)).replace(/\s+/g, ' ');
-    return { bank: loadTheoryBank('', profile), problems: [`Domande di teoria non caricate: ${reason}`] };
+    return { bank: loadTheoryBank('', profile), problems: [`Domande di teoria non caricate: ${reasonOf(e, dir)}`] };
   }
 }
 
 /** Apre progressi e domande della materia; creano ciò che manca solo i progressi. */
-export function openSubject(config: Config, profile: SubjectProfile, modules: CodeExerciseModule[] = [], calc?: CalcModule): SubjectContext {
+export function openSubject(
+  config: Config, profile: SubjectProfile, modules: CodeExerciseModule[] = [], calc?: CalcModule, exerciseProblems: string[] = [],
+): SubjectContext {
   const file = progressFile(config, profile.id);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   return {
-    profile, modules, calc,
+    profile, modules, calc, exerciseProblems,
     store: openStore(file),
     ...openBank(path.join(subjectContentDir(config, profile.id), 'theory'), profile),
   };
@@ -78,7 +99,7 @@ function pathsOf(lessons: Lessons | undefined): { paths: ChapterPath[]; problems
 }
 
 /** Data d'esame, avanzamento e contenuti mancanti, per la pagina iniziale. */
-export function subjectOverview(config: Config, { profile, store, bank, modules, calc, lessons, problems: unread = [] }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): SubjectOverview {
+export function subjectOverview(config: Config, { profile, store, bank, modules, calc, lessons, problems: unread = [], exerciseProblems = [] }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): SubjectOverview {
   const { paths, problems } = pathsOf(lessons);
   const required = paths.flatMap((p) => p.steps).filter((s) => !s.optional);
   const next = resumeStep(paths);
@@ -93,8 +114,10 @@ export function subjectOverview(config: Config, { profile, store, bank, modules,
     resume: next && { chapter: next.chapter, sezione: next.step.sezione, title: next.step.title },
     started: paths.some((p) => p.steps.some((s) => s.status !== 'da-fare')),
     questions, exercises, calc: hasCalc,
+    // Il campo c'è solo dove è vero: quello di Sistemi Operativi resta com'era.
+    ...(modules.some((m) => m.kind === 'r' && m.list().length > 0) && { r: true }),
     missing: [
-      ...problems, ...unread,
+      ...problems, ...unread, ...exerciseProblems,
       ...(!fs.existsSync(dir) ? [`Manca la cartella dei contenuti: ${path.join(path.basename(config.contentDir), profile.id)}.`] : []),
       ...(!questions && unread.length === 0 ? ['Non ci sono ancora domande di teoria.'] : []),
       ...(!exercises ? ['Non ci sono ancora esercizi.'] : []),

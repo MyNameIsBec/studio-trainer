@@ -29,11 +29,21 @@ function measureOnScreen(host: HTMLElement, v: EditorView): void {
   host.style.cssText = '';
 }
 
-export function CodeEditor(p: { value: string; language: Language; onChange(v: string): void; readOnly?: boolean }) {
+/** Il testo selezionato e quante righe lo precedono. */
+export interface CodeSelection { text: string; linesAbove: number }
+
+export function CodeEditor(p: {
+  value: string; language: Language; onChange(v: string): void; readOnly?: boolean;
+  /** Nome dell'editor per i lettori di schermo. */
+  label?: string;
+  onSelection?(s: CodeSelection | null): void;
+}) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const onChange = useRef(p.onChange);
   onChange.current = p.onChange;
+  const onSelection = useRef(p.onSelection);
+  onSelection.current = p.onSelection;
 
   useEffect(() => {
     const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
@@ -48,7 +58,14 @@ export function CodeEditor(p: { value: string; language: Language; onChange(v: s
           languageExtension(p.language),
           ...(dark ? [oneDark] : []),
           EditorState.readOnly.of(p.readOnly ?? false),
-          EditorView.updateListener.of((u) => { if (u.docChanged) onChange.current(u.state.doc.toString()); }),
+          ...(p.label ? [EditorView.contentAttributes.of({ 'aria-label': p.label })] : []),
+          EditorView.updateListener.of((u) => {
+            if (u.docChanged) onChange.current(u.state.doc.toString());
+            if (!onSelection.current || !(u.selectionSet || u.docChanged)) return;
+            const { from, to } = u.state.selection.main;
+            const text = u.state.sliceDoc(from, to);
+            onSelection.current(text.trim() ? { text, linesAbove: u.state.doc.lineAt(from).number - 1 } : null);
+          }),
         ],
       }),
     });

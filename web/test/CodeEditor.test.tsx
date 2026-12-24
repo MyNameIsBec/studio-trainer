@@ -56,3 +56,14 @@ test('in sola lettura Tab non è catturato e l’avviso non c’è', () => {
   expect(key('Tab', 9)).toBe(false);
   expect(screen.queryByText(/Esc e poi Tab/)).toBeNull();
 });
+
+test('nome per i lettori di schermo e selezione, con le righe che la precedono', () => {
+  let selected: unknown = 'mai';
+  const { container } = render(<CodeEditor value={'a\nbb\nc'} language="r" label="Codice R" onChange={() => {}} onSelection={(s) => { selected = s; }} />);
+  const view = EditorView.findFromDOM(container.querySelector('.cm-editor') as HTMLElement)!;
+  expect(view.contentDOM.getAttribute('aria-label')).toBe('Codice R');
+  view.dispatch({ selection: { anchor: 2, head: 4 } });
+  expect(selected).toEqual({ text: 'bb', linesAbove: 1 });
+  view.dispatch({ selection: { anchor: 0 } });
+  expect(selected).toBeNull();
+});

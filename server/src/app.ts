@@ -4,6 +4,8 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import { apiPrefix, SUBJECTS } from '@so/shared';
 import { registerCalcRoutes } from './calc/routes.ts';
+import type { RModule } from './r/module.ts';
+import { registerRRunRoute } from './r/routes.ts';
 import type { Config } from './config.ts';
 import { registerPlanRoutes } from './routes/plan.ts';
 import { registerPromemoriaRoutes } from './routes/promemoria.ts';
@@ -36,6 +38,9 @@ function mountSubject(app: FastifyInstance, { profile, store, bank, modules, cal
   if (bank) registerTheoryRoutes(app, { bank, store, subject: profile });
   if (lessons) registerStudyRoutes(app, lessons, base);
   if (calc) registerCalcRoutes(app, { module: calc, store, prefix: base });
+  // «Esegui», solo dove si studia con R: mai in Sistemi Operativi.
+  const r = modules?.find((m): m is RModule => m.kind === 'r');
+  if (r && profile.id !== 'so') registerRRunRoute(app, { module: r, prefix: base });
 }
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);

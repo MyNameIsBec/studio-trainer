@@ -12,7 +12,7 @@ import { createExecutor } from './runner/executor.ts';
 import { JAVA_BIN, describeSandbox, detectSandbox } from './runner/sandbox.ts';
 import { createScriptModule } from './script/module.ts';
 import { openStore } from './store/db.ts';
-import { openSubject, progressFile } from './subjects/context.ts';
+import { openRModules, openSubject, progressFile, subjectContentDir } from './subjects/context.ts';
 import { loadTheoryBank } from './theory/bank.ts';
 
 const config = loadConfig(process.env);
@@ -30,9 +30,12 @@ const modules = [
   createMonitorModule(config.contentDir, executor),
 ];
 const bank = loadTheoryBank(path.join(config.contentDir, 'theory'));
+const r = await openRModules(subjectContentDir(config, 'statistica'), executor);
+for (const problem of r.problems) console.error(problem);
+if (r.modules.some((m) => m.missingTools?.length)) console.error('Manca R: gli esercizi di Statistica si vedono ma non si eseguono, tutto il resto funziona; installa R e riprova.');
 // Statistica non ha ancora esercizi di calcolo: con l'elenco vuoto il menu non li mostra.
 const subjects = [
-  openSubject(config, SUBJECTS.statistica, [], createCalcModule([])),
+  openSubject(config, SUBJECTS.statistica, r.modules, createCalcModule([]), r.problems),
   openSubject(config, SUBJECTS.fisica, [], createCalcModule(FISICA)),
 ];
 const app = buildApp({ config, store, executor, modules, bank, subjects });

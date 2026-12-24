@@ -6,7 +6,9 @@ import type { CodeExerciseModule } from './types.ts';
 
 export const MAX_SOURCE_BYTES = 200 * 1024;
 const GradeBody = z.object({ source: z.string() });
-const KindSchema = z.enum(['script', 'program', 'monitor', 'r']);
+const KindSchema = z.enum(['script', 'program', 'monitor']);
+/** R è delle materie con un prefisso: per Sistemi Operativi resta un tipo che non esiste. */
+const SubjectKindSchema = z.enum([...KindSchema.options, 'r']);
 
 /**
  * L'esito da salvare, `null` se non è un tentativo (guasto del computer). Un errore di compilazione è un fallimento:
@@ -32,8 +34,12 @@ export function registerExerciseRoutes(
     const { kind } = req.query as { kind?: string };
     if (kind === undefined) return modules.flatMap((m) => m.list());
     const mod = byKind(kind);
-    if (!mod && !KindSchema.safeParse(kind).success) return reply.code(400).send({ error: 'tipo di esercizio non valido' });
-    return mod?.list() ?? [];
+    if (!mod && !(base === '/api' ? KindSchema : SubjectKindSchema).safeParse(kind).success) return reply.code(400).send({ error: 'tipo di esercizio non valido' });
+    const list = mod?.list() ?? [];
+    // Il segno dei superati nell'elenco di R; gli elenchi di Sistemi Operativi non cambiano.
+    if (mod?.kind !== 'r') return list;
+    const passed = new Set(store.listAttempts({ kind: 'r' }).filter((a) => a.outcome === 'pass').map((a) => a.exerciseId));
+    return list.map((e) => ({ ...e, passed: passed.has(e.id) }));
   });
 
   app.get(`${base}/exercises/:kind/:id`, async (req, reply) => {
