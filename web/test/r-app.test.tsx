@@ -123,9 +123,12 @@ test('Esegui la selezione: solo quelle righe, con i numeri di riga dello script'
 
 test('errore con la riga, guasto del computer, nessun output', async () => {
   await openExercise();
-  run = { stdout: '', plots: [], durationMs: 5, error: { message: "oggetto 'x' non trovato", line: 3 } };
+  // Il motore mette l'errore anche in coda all'uscita, come la console: si mostra una volta sola.
+  run = { stdout: "[1] 7\noggetto 'x' non trovato\n", plots: [], durationMs: 5, error: { message: "oggetto 'x' non trovato", line: 3 } };
   click('Esegui');
   expect(await screen.findByText(/Errore alla riga 3/)).toBeTruthy();
+  expect(screen.getByText('[1] 7')).toBeTruthy();
+  expect(screen.getAllByText(/oggetto 'x' non trovato/)).toHaveLength(1);
   run = { stdout: '', plots: [], durationMs: 0, error: { message: 'Manca R' }, infrastructure: true };
   click('Esegui');
   expect(await screen.findByText(/non dipende dal tuo codice/)).toBeTruthy();

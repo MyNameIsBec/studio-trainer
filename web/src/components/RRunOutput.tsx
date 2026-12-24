@@ -3,7 +3,10 @@ import { Plots } from './Plots.tsx';
 
 /** Ciò che ha fatto «Esegui»: testo stampato (avvisi compresi), errore e grafici. Nessun giudizio. */
 export function RRunOutput({ output, selection }: { output: RRunView; selection: boolean }) {
-  const { stdout, error, plots, infrastructure } = output;
+  const { error, plots, infrastructure } = output;
+  // L'errore è già nel suo riquadro: in coda all'uscita sarebbe ripetuto.
+  const printed = output.stdout.trimEnd();
+  const stdout = error && printed.endsWith(error.message) ? printed.slice(0, -error.message.length).trimEnd() : output.stdout;
   return (
     <section class="r-run" aria-labelledby="r-run-title">
       <h2 id="r-run-title">{selection ? 'Risultato della selezione' : 'Risultato dell’esecuzione'}</h2>
