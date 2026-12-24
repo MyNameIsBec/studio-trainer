@@ -16,7 +16,7 @@ vi.mock('../src/components/CodeEditor', () => ({
 
 import { App } from '../src/App.tsx';
 import { subjectApi } from '../src/api.ts';
-import { wikilinkHref } from '../src/note-markdown.ts';
+import { parseNote, wikilinkHref } from '../src/note-markdown.ts';
 import { CodeExercisePage } from '../src/pages/CodeExercisePage.tsx';
 import { TodayBrief } from '../src/pages/DashboardPage.tsx';
 import { ExerciseList } from '../src/pages/ExerciseList.tsx';
@@ -254,6 +254,13 @@ test('wikilink: note della materia in lezione, le altre in Obsidian', () => {
   expect(href('Fisica II/04 - Corrente Elettrica e Circuiti RC#7. Circuito RC')).toBe('/fisica/studia/4/4.7?passo=leggi');
   expect(href('Statistica/ANOVA con R')).toMatch(/^obsidian:/);
   expect(href('Sistemi Operativi/Laboratorio/Programmazione dei Processi in C')).toMatch(/^obsidian:/);
+});
+
+test('tabelle: la barra dentro una formula non taglia la cella, le altre sì', () => {
+  const rows = (md: string) => (parseNote(md)[0] as unknown as { rows: { text: string }[][] }).rows.map((r) => r.map((c) => c.text));
+  expect(rows('| a | b | c |\n|---|---|---|\n| $2 P(T > |t|)$ | $|t| > t_1$ | x |')).toEqual([['$2 P(T > |t|)$', '$|t| > t_1$', 'x']]);
+  expect(rows('| a | b |\n|---|---|\n| `$a` | `$b` |')).toEqual([['`$a`', '`$b`']]);
+  expect(rows('| a | b |\n|---|---|\n| costa $5 | o $6 |')).toEqual([['costa $5', 'o $6']]);
 });
 
 test('le funzioni di una materia sono sempre le stesse', () => {

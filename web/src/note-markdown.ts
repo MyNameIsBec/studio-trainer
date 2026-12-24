@@ -37,7 +37,11 @@ const notes = new Marked({
 
 export type NoteToken = Token | Tokens.Generic;
 
-export const parseNote = (text: string): NoteToken[] => notes.lexer(text);
+/** Nelle righe di tabella "$P(T > |t|)$" verrebbe tagliato a ogni `|`, e le celle in più sparirebbero: lì la barra si protegge. */
+const protectBars = (text: string): string => text.replace(/^\|.*$/gm, (row) =>
+  row.replace(/\$(?![\s$])(?:\\.|[^\\$`])+?(?<!\s)\$(?!\d)/g, (tex) => tex.replace(/(?<!\\)\|/g, '\\|')));
+
+export const parseNote = (text: string): NoteToken[] => notes.lexer(protectBars(text));
 
 /** Nota di teoria → lezione nell'app (alla sezione citata, se c'è); ogni altra nota → Obsidian. */
 export function wikilinkHref(target: string, label: string, { chapters, lab, numbering, prefix }: SubjectProfile = SUBJECTS.so): string {
