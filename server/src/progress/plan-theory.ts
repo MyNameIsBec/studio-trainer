@@ -1,5 +1,5 @@
 /** La teoria del piano: ripasso delle domande scadute, lezioni e domande nuove, gli argomenti d'esame davanti. */
-import { EXAM_TOPICS, lessonPath, type PlanItem, type StudyPlan } from '@so/shared';
+import { EXAM_TOPICS, lessonPath, type ExerciseSummary, type PlanItem, type StudyPlan } from '@so/shared';
 import { dueQuestions, unseenQuestions } from '../theory/leitner.ts';
 import type { Context, PlanQuestion, Step } from './plan-context.ts';
 import { chapterPriorities } from './summary.ts';
@@ -12,7 +12,8 @@ const THEORY_ORDER = [10, 9, 4, 3, 5, 13, 2, 8, 1, 6, 7, 11, 12];
 const rank = (chapter: number): number => THEORY_ORDER.indexOf(chapter);
 
 export type TheoryPart = ReturnType<typeof theoryPart>;
-type Prepares = Extract<PlanItem, { type: 'lesson' }>['prepares'];
+type Lesson = Extract<PlanItem, { type: 'lesson' }>;
+type Prepares = NonNullable<Lesson['prepares']>;
 
 export function theoryPart(ctx: Context) {
   const { questions, boxes, now, steps, done, isExam } = ctx;
@@ -23,13 +24,18 @@ export function theoryPart(ctx: Context) {
     group.ids.push(q.id);
   }
 
-  const planned = new Set<Step>();
+  const planned = new Map<Step, Lesson>();
   const pending = (s: Step): boolean => !done(s) && !planned.has(s);
   const addLesson = (s: Step, reason: string, prepares?: Prepares): boolean => {
     if (!ctx.fits(s.minutes) && (ctx.items.length > 0 || ctx.spent > 0)) return false;
-    planned.add(s);
-    ctx.add({ type: 'lesson', chapter: s.chapter, sezione: s.sezione, title: s.title, minutes: s.minutes, reason, ...(prepares && { prepares }) });
+    const item: Lesson = { type: 'lesson', chapter: s.chapter, sezione: s.sezione, title: s.title, minutes: s.minutes, reason, ...(prepares && { prepares }) };
+    planned.set(s, item);
+    ctx.add(item);
     return true;
+  };
+  /** Le tappe già in elenco come teoria generale che servono anche a questo esercizio: vanno lette prima di lui. */
+  const claimLessons = (e: ExerciseSummary, prepares: Prepares): void => {
+    for (const step of ctx.lessonsFor(e, (s) => planned.has(s))) planned.get(step)!.prepares ??= prepares;
   };
 
   // --- ripasso -------------------------------------------------------------------------------------------------------
@@ -131,5 +137,5 @@ export function theoryPart(ctx: Context) {
     return first ? [{ label: t.label, link: lessonPath(first.chapter, first.sezione, true) }] : [];
   });
 
-  return { review, turn, addLesson, pending, topicSteps, reread };
+  return { review, turn, addLesson, claimLessons, pending, topicSteps, reread };
 }

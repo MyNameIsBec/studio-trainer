@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Attempt, ChapterPath, ExerciseSummary, HelpEvent, PathStep, PlanItem, StudyPlan, StudySettings } from '@so/shared';
+import { inOrder } from '../../src/progress/order.ts';
 import { buildPlan, masteryOf, romeDay, type PlanInput } from '../../src/progress/plan.ts';
 
 const NOW = '2026-12-23T09:00:00.000Z';
@@ -400,6 +401,16 @@ describe('giro 1 della revisione', () => {
   test('le lezioni che preparano un esercizio dicono quale', () => {
     const p = buildPlan(input({ lessons: [path(12, [step('12.1')])], exercises: [ex('script', 's1', { study: ['12.1'] })] }), NOW);
     expect(p.items.find((i) => i.type === 'lesson')).toMatchObject({ prepares: { kind: 'script', exerciseId: 's1' } });
+  });
+
+  test('una tappa entrata come teoria generale viene comunque prima dell’esercizio che la chiede', () => {
+    // Uno script nuovo ieri: oggi comincia la teoria, e la tappa entra prima che tocchi allo script.
+    const data = input({
+      settings: settings({ minutesPerDay: 90 }), lessons: [path(1, [step('1.1')])], attempts: [att({ exerciseId: 'ieri' })],
+      exercises: [ex('script', 'ieri'), ex('script', 's1', { study: ['1.1'] })],
+    });
+    const items = inOrder(buildPlan(data, NOW).items, data);
+    expect(items.map(key).filter((k) => k !== 'scheduling')).toEqual(['L1.1', 's1']);
   });
 });
 

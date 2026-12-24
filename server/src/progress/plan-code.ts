@@ -36,7 +36,9 @@ export function codePart(ctx: Context, topicSteps: Set<Step>) {
       if (ctx.finalDays && s.e.exam === undefined && !topicSteps.has(step)) continue;
       if (!theory.addLesson(step, `serve per «${s.e.title}»`, prepares)) return false;
     }
-    return fits(s, fresh);
+    if (!fits(s, fresh)) return false;
+    theory.claimLessons(s.e, prepares);
+    return true;
   };
 
   const age = (a: ExerciseState, b: ExerciseState) => byTime(a.last!, b.last!);
