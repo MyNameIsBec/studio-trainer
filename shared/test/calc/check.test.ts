@@ -117,6 +117,13 @@ test('«1.200 V» vale per 1200 e per 1,2', () => {
   expect(state({ ...field, value: 1.2, unit: 'V' }, '1.200 V')).toBe('giusta');
 });
 
+test('«6.640·10^3» vale anche 6640·10³', () => {
+  for (const text of ['6.640.10^3 N/C', '6.640·10^3 N/C', '6.640e3 N/C']) {
+    expect(state(field, text), text).toBe('giusta');
+    expect(state({ ...field, value: 6640 }, text), text).toBe('giusta');
+  }
+});
+
 test('gradi Celsius e kelvin', () => {
   const t: CalcPart = { id: 't', label: 'T', value: 2400, unit: '°C' };
   expect(state(t, '2400 °C')).toBe('giusta');

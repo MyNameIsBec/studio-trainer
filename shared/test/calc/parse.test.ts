@@ -28,6 +28,24 @@ describe('numeri', () => {
     expect(ok('0.200 V')).toEqual({ value: 0.2, unit: 'V' });
   });
 
+  test('con una potenza di dieci il punto delle migliaia vale lo stesso', () => {
+    for (const text of ['6.640.10^3 N/C', '6.640·10^3 N/C', '6.640e3 N/C'])
+      expect(ok(text), text).toEqual({ value: 6640, thousands: 6.64e6, unit: 'N/C' });
+    expect(ok('-6.640e3 N/C')).toEqual({ value: -6640, thousands: -6.64e6, unit: 'N/C' });
+  });
+
+  test('con una potenza di dieci le forme con una lettura sola restano com\'erano', () => {
+    expect(ok('6,64.10^6')).toEqual({ value: 6.64e6, unit: '' });
+    expect(ok('1.200,5.10^3')).toEqual({ value: 1200500, unit: '' });
+    expect(ok('1.200.000.10^3')).toEqual({ value: 1.2e9, unit: '' });
+    expect(ok('12.10^-3')).toEqual({ value: 0.012, unit: '' });
+  });
+
+  test('circa, e numero fra parentesi', () => {
+    expect(ok('~6,64·10^6 N/C')).toEqual({ value: 6.64e6, unit: 'N/C' });
+    expect(ok('(-46,7) N')).toEqual({ value: -46.7, unit: 'N' });
+  });
+
   test.each(['', '  ', 'boh', '1,2,3', '1.20.3', '6,64·106 N', '--3', '3/0', 'e6', '1e999', '10^999 N', 'NaN', 'Infinity', '^2'])('«%s» non è un numero', (text) => {
     expect(parseQuantity(text)).toHaveProperty('error');
   });

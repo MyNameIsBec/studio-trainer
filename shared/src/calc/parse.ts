@@ -40,8 +40,8 @@ const int = (s: string): number => Number(s.replace(/\s/g, ''));
 export function parseQuantity(text: string): Quantity | { error: string } {
   const unreadable = { error: `Non riesco a leggere il numero: scrivilo ${EXAMPLE}.` };
   let s = plainExponents(text.trim()).replace(/[−–—]/g, '-');
-  // «E = 3,6·10^6 N/C»: conta ciò che segue l'uguale
-  s = s.replace(/^.*[=≈≃]/s, '').trim();
+  // «E = 3,6·10^6 N/C»: conta ciò che segue l'uguale; «(-46,7) N»: le parentesi non contano
+  s = s.replace(/^.*[=≈≃~∼]/s, '').trim().replace(/^\(\s*([+-]?\s*[\d.,]+)\s*\)/, '$1');
   if (s === '') return { error: 'Manca il risultato.' };
 
   const sign = /^([+-])\s*/.exec(s);
@@ -72,7 +72,8 @@ export function parseQuantity(text: string): Quantity | { error: string } {
     } else if (power) {
       const e = int((power[1] ?? power[2])!);
       // passando dal testo il risultato è lo stesso numero di «6.64e6»
-      quantity = { value: Number(`${read.value}e${e}`) };
+      const scaled = (x: number): number => Number(`${x}e${e}`);
+      quantity = { value: scaled(read.value), ...(read.thousands === undefined ? {} : { thousands: scaled(read.thousands) }) };
       s = s.slice(power[0].length);
     }
   }
