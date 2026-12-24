@@ -136,3 +136,33 @@ Correzioni apportate agli esercizi rispetto a come compaiono nelle note. Ogni vo
 - **Nelle note:** `richiediAssistito` non chiama `notifyAll()` dopo aver occupato la postazione e decrementato il contatore di chi attende.
 - **Corretto in content/:** chi passa sveglia gli altri.
 - **Motivo:** se si liberano due postazioni quasi insieme, un ordinario che cede il passo a un gruppo torna in attesa e non viene più svegliato quando il gruppo è passato: la seconda postazione resta vuota fino al rilascio successivo.
+
+## cap03 — Programmazione dei Processi in C § 3. `fork()` (buffer e a capo)
+- **Nelle note:** con `\n` il buffer viene svuotato, quindi nell'esempio `A` compare una volta sola.
+- **Corretto in content/:** le domande di teoria precisano che vale quando `stdout` è un terminale.
+- **Motivo:** se `stdout` è un file o una pipe il buffer è a blocchi e `\n` non lo svuota: eseguendo l'esempio con `| cat`, `A` compare due volte.
+
+## cap03 — Programmazione dei Processi in C § 5. `wait()` e `waitpid()`
+- **Nelle note:** `wait` sospende il padre finché un figlio termina "o si ferma/riprende".
+- **Corretto in content/:** le domande di teoria parlano di `wait` solo per i figli terminati.
+- **Motivo:** fermate e riprese di un figlio si ottengono con `waitpid` e le opzioni `WUNTRACED` e `WCONTINUED`; `wait` attende la terminazione.
+
+## cap10 — Deadlock e Posticipazione Indefinita § 10.3 (quattro condizioni)
+- **Nelle note:** per l'esistenza di un deadlock sono necessarie tutte e quattro le condizioni (ripetuto nella risposta modello di Esami Passati).
+- **Corretto in content/:** le domande sui monitor applicano le quattro condizioni solo agli stalli da risorse; una notifica persa o l'attesa di un paziente che non arriva sono deadlock secondo la definizione di inizio capitolo, senza hold-and-wait.
+- **Motivo:** la definizione ("attesa di un evento che non accadrà mai") è più ampia del deadlock di risorse a cui si riferiscono le quattro condizioni. All'esame conviene citarle parlando di risorse.
+
+## cap10 — Esami Passati § Compito completo 10/07/2023, Quesito 1 (precedenza alle riconsegne)
+- **Nelle note:** la precedenza alle riconsegne può far morire di fame i noleggi, per un flusso continuo di riconsegne.
+- **Corretto in content/:** la domanda sul monitor con riconsegna allo sportello dice il contrario: la precedenza, da sola, non blocca i noleggi per sempre.
+- **Motivo:** ogni riconsegna presuppone un noleggio già concesso e i veicoli sono in numero finito: se non passano noleggi, le riconsegne si esauriscono. Una quota serve solo ad accorciare le attese.
+
+## cap10 — Esami Passati § Risposta modello fissa sui monitor (definizione di deadlock)
+- **Nelle note:** il thread attende un evento che "può essere causato solo da un altro thread dell'insieme, a sua volta bloccato".
+- **Corretto in content/:** le domande usano la definizione della Teoria 10, "attesa di un evento particolare che non accadrà mai".
+- **Motivo:** la clausola non si adatta a notifiche mancanti, attese di un arrivo che non ci sarà o di un thread che aspetta sé stesso: sono blocchi definitivi senza un altro thread bloccato che possa causare l'evento.
+
+## cap10 — Esami Passati § Compito completo 26/06/2025, Quesito 1 (sportelli tenuti in attesa)
+- **Nelle note:** se tutti gli sportelli sono occupati da clienti in attesa, "nessuno può più operare".
+- **Corretto in content/:** la domanda sul monitor dice che, nel caso con soli standard in attesa di un A, il blocco è temporaneo.
+- **Motivo:** in quella traccia la riconsegna non richiede uno sportello: i veicoli rientrano, chi è allo sportello li prende e lo libera. Sarebbe definitivo se anche riconsegnare richiedesse uno sportello, o se il veicolo spettasse a chi è ancora fuori in attesa di uno sportello.

@@ -104,7 +104,7 @@ describe('catalogo', () => {
   });
   test('ERRATA.md: ogni voce ha un esercizio program, il formato richiesto, e viceversa', async () => {
     const all = ERRATA.split(/^## /m).slice(1);
-    for (const s of all) expect(s.slice(0, 40), 'intestazione ERRATA non riconosciuta (né s\\d\\d- né [ftj]\\d\\d- né m\\d\\d-)').toMatch(/^([sftjm])\d\d-/);
+    for (const s of all) expect(s.slice(0, 40), 'intestazione ERRATA non riconosciuta (né s\\d\\d- né [ftj]\\d\\d- né m\\d\\d- né capNN)').toMatch(/^(([sftjm])\d\d-|cap\d\d — )/);
     const sections = all.filter((s) => /^[ftj]\d\d-/.test(s));
     const heads = sections.map((s) => /^([ftj]\d\d-[a-z0-9-]+) — (.+?) § (.+)$/m.exec(s));
     expect(sections.length).toBeGreaterThan(0);
