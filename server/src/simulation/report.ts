@@ -7,7 +7,7 @@ import { isExtraQuestion } from '../theory/bank.ts';
 
 const LATE_TOLERANCE_MS = 30_000;
 const WEAK_RATIO = 0.6;
-const KIND_ORDER: ExerciseKind[] = ['script', 'program', 'monitor', 'theory', 'numeric'];
+const KIND_ORDER: ExerciseKind[] = ['script', 'program', 'monitor', 'r', 'theory', 'numeric'];
 
 export function buildReport(
   spec: SimulationSpec,

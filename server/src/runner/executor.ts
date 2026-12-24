@@ -8,7 +8,7 @@ import { withWorkDir } from './workdir.ts';
 export interface ExecOptions {
   root: string;
   cwd: string;
-  profile: 'script' | 'c' | 'java';
+  profile: 'script' | 'c' | 'java' | 'r';
   timeoutMs: number;
   stdin?: string;
   env?: Record<string, string>;

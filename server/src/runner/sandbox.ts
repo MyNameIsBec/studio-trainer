@@ -5,10 +5,12 @@ import { dirname, join } from 'node:path';
 export interface SandboxCaps { bwrap: boolean; systemdRun: boolean; prlimit: boolean }
 export interface SandboxLimits { tasksMax: number; memoryMax: string; fileSizeBytes: number; cpuSeconds: number }
 
-export const LIMITS: { script: SandboxLimits; c: SandboxLimits; java: SandboxLimits } = {
+export const LIMITS: { script: SandboxLimits; c: SandboxLimits; java: SandboxLimits; r: SandboxLimits } = {
   script: { tasksMax: 64, memoryMax: '512M', fileSizeBytes: 1048576, cpuSeconds: 10 },
   c: { tasksMax: 64, memoryMax: '512M', fileSizeBytes: 1048576, cpuSeconds: 10 },
   java: { tasksMax: 512, memoryMax: '1G', fileSizeBytes: 1048576, cpuSeconds: 60 },
+  // grafici e oggetti salvati superano 1 MB; R_MAX_VSIZE (r/run.ts) ferma R con un errore prima di arrivare a memoryMax
+  r: { tasksMax: 64, memoryMax: '1G', fileSizeBytes: 16777216, cpuSeconds: 40 },
 };
 
 // Variabili che servono solo a systemd-run per raggiungere il manager utente: tolte prima del comando.
