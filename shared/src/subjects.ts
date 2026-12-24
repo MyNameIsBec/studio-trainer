@@ -59,6 +59,9 @@ export interface SubjectOverview {
   resume: { chapter: number; sezione: string; title: string } | null;
   /** Vero se almeno una tappa è iniziata o fatta. */
   started: boolean;
+  /** Se ci sono domande di teoria ed esercizi: la pagina annuncia solo ciò che c'è. */
+  questions: boolean;
+  exercises: boolean;
   /** Che cosa manca perché la materia sia completa, in frasi per lo studente. */
   missing: string[];
 }

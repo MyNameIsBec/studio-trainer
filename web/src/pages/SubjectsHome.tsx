@@ -67,16 +67,18 @@ export function SubjectHome() {
   const subject = useSubject();
   const { overviews, error } = useOverviews();
   const overview = overviews?.find((o) => o.id === subject.id);
+  // Solo ciò che c'è già.
+  const parts = [...(overview?.questions ? ['domanda', 'testo', 'verifica'] : ['testo']), ...(overview?.exercises ? ['esercizio'] : [])];
   return (
     <>
       <h1>{subject.label}</h1>
       {error && <p class="error" role="alert">{error}</p>}
       {overview && <Progress subject={subject} overview={overview} />}
       <h2>Studia</h2>
-      <p>Studia le note una tappa alla volta: domanda, testo, verifica, esercizio.</p>
+      <p>Studia le note una tappa alla volta{parts.length > 1 && `: ${parts.join(', ')}`}.</p>
       <ul>
         <li><a href={`${subject.prefix}/studia`}>Vai al percorso</a></li>
-        <li><a href={`${subject.prefix}/teoria`}>Quiz di teoria per capitolo</a></li>
+        {overview?.questions && <li><a href={`${subject.prefix}/teoria`}>Quiz di teoria per capitolo</a></li>}
         <li><a href={`${subject.prefix}/dashboard`}>I tuoi progressi</a></li>
       </ul>
     </>

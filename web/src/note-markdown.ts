@@ -1,11 +1,41 @@
 /** Markdown delle note del vault: HTML disattivato, formule `$…$` e wikilink `[[nota|testo]]`. */
-import { Marked, type Token, type Tokens } from 'marked';
+import { Marked, Tokenizer, type Token, type Tokens } from 'marked';
 import { lessonPath, obsidianLink, SUBJECTS, type SubjectProfile } from '@so/shared';
+
+/** Le celle di una riga di tabella, contate come fa marked: "\|" non separa. */
+const cellCount = (row: string): number => row.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).length;
+
+/** Dove una `|` può essere testo: prima nel codice (`x|y`), poi nelle formule ($P(T > |t|)$). */
+const BAR_SPANS = [/(?<!`)(`+)(?!`).*?[^`]\1(?!`)/g, /\$(?![\s$])(?:\\.|[^\\$`])+?(?<!\s)\$(?!\d)/g];
+
+/** Una riga con più celle dell'intestazione ne perderebbe il testo: si proteggono le `|` di un codice o di una formula per volta, finché le celle tornano. */
+function fitRow(row: string, columns: number): string {
+  let excess = cellCount(row) - columns;
+  for (const spans of BAR_SPANS) {
+    if (excess <= 0) break;
+    row = row.replace(spans, (span) => {
+      const bars = span.match(/(?<!\\)\|/g)?.length ?? 0;
+      if (bars > excess) return span;
+      excess -= bars;
+      return span.replace(/(?<!\\)\|/g, '\\|');
+    });
+  }
+  return row;
+}
 
 // Istanza propria: su quella globale `$1` nelle tracce degli esercizi diventerebbe una formula.
 const notes = new Marked({
   gfm: true,
-  tokenizer: { html: () => undefined, tag: () => undefined },
+  tokenizer: {
+    html: () => undefined,
+    tag: () => undefined,
+    table(src) {
+      const table = Tokenizer.prototype.table.call(this, src);
+      if (!table) return undefined;
+      const fitted = table.raw.split('\n').map((row, i) => (i < 2 ? row : fitRow(row, table.header.length))).join('\n');
+      return fitted === table.raw ? table : { ...Tokenizer.prototype.table.call(this, fitted)!, raw: table.raw };
+    },
+  },
   extensions: [
     {
       name: 'formulaBlock', level: 'block',
@@ -37,11 +67,7 @@ const notes = new Marked({
 
 export type NoteToken = Token | Tokens.Generic;
 
-/** Nelle righe di tabella "$P(T > |t|)$" verrebbe tagliato a ogni `|`, e le celle in più sparirebbero: lì la barra si protegge. */
-const protectBars = (text: string): string => text.replace(/^\|.*$/gm, (row) =>
-  row.replace(/\$(?![\s$])(?:\\.|[^\\$`])+?(?<!\s)\$(?!\d)/g, (tex) => tex.replace(/(?<!\\)\|/g, '\\|')));
-
-export const parseNote = (text: string): NoteToken[] => notes.lexer(protectBars(text));
+export const parseNote = (text: string): NoteToken[] => notes.lexer(text);
 
 /** Nota di teoria → lezione nell'app (alla sezione citata, se c'è); ogni altra nota → Obsidian. */
 export function wikilinkHref(target: string, label: string, { chapters, lab, numbering, prefix }: SubjectProfile = SUBJECTS.so): string {

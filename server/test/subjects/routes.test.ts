@@ -120,9 +120,32 @@ test('piano e simulazione sono solo di Sistemi Operativi', async () => {
 test('senza contenuti la materia si apre lo stesso e dice che cosa manca', async () => {
   for (const url of ['/study', '/theory/chapters', '/exercises', '/progress/summary']) expect((await get(`/api/fisica${url}`)).statusCode, url).toBe(200);
   const fisica = await overview('fisica');
-  expect(fisica.missing).toEqual([`Manca la cartella dei contenuti: ${path.join(config.contentDir, 'fisica')}.`, 'Non ci sono ancora domande di teoria.', 'Non ci sono ancora esercizi.']);
-  expect(fisica).toMatchObject({ examDate: null, started: false, resume: { chapter: 1, sezione: '1.1' } });
-  expect((await overview('statistica')).missing).toEqual([]);
+  expect(fisica.missing).toEqual(['Manca la cartella dei contenuti: content/fisica.', 'Non ci sono ancora domande di teoria.', 'Non ci sono ancora esercizi.']);
+  expect(fisica).toMatchObject({ examDate: null, started: false, resume: { chapter: 1, sezione: '1.1' }, questions: false, exercises: false });
+  expect(await overview('statistica')).toMatchObject({ missing: [], questions: true, exercises: true });
+  // La Dashboard propone un quiz solo dove c'è.
+  expect((await get('/api/fisica/progress/summary')).json().noQuiz).toBe(true);
+  for (const base of ['/api', '/api/statistica']) expect((await get(`${base}/progress/summary`)).json(), base).not.toHaveProperty('noQuiz');
+});
+
+test('un file di domande guasto non ferma l’app: la materia si apre senza domande e dice quale file', async () => {
+  const theory = path.join(config.contentDir, 'fisica/theory');
+  fs.mkdirSync(theory, { recursive: true });
+  const cases: [string, string][] = [['{guasta', 'JSON non leggibile'], [JSON.stringify({ chapter: 99, title: 'X', note: 'x', questions: [] }), 'chapter']];
+  for (const [text, reason] of cases) {
+    fs.writeFileSync(path.join(theory, 'cap01.json'), text);
+    const broken = openSubject({ ...config, dataDir: path.join(tmp, 'altri-dati') }, SUBJECTS.fisica);
+    const other = buildApp({ config, store: soStore, bank: subjects[0]!.bank, subjects: [broken] });
+    const { missing, questions, resume } = ((await other.inject('/api/subjects')).json() as SubjectOverview[]).find((s) => s.id === 'fisica')!;
+    expect(missing).toEqual([expect.stringContaining('cap01.json'), 'Non ci sono ancora esercizi.']);
+    expect(missing[0]).toContain(reason);
+    expect(missing[0]).not.toContain(tmp);
+    expect({ questions, chapter: resume?.chapter }).toEqual({ questions: false, chapter: 1 });
+    expect((await other.inject('/api/fisica/theory/chapters')).statusCode).toBe(200);
+    expect((await other.inject('/api/study')).statusCode).toBe(200);
+    await other.close();
+    broken.store.close();
+  }
 });
 
 test('pagina iniziale: avanzamento, da dove continuare e data d’esame, senza creare il piano del giorno', async () => {

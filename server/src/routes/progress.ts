@@ -5,7 +5,7 @@ import type { CodeExerciseModule } from '../exercises/types.ts';
 import { computeSummary, dueByChapter } from '../progress/summary.ts';
 import type { ProgressStore } from '../store/db.ts';
 import { StudyError, type Lessons } from '../study/lessons.ts';
-import type { TheoryBank } from '../theory/bank.ts';
+import { isEmptyBank, type TheoryBank } from '../theory/bank.ts';
 import { dueQuestions, type LeitnerState } from '../theory/leitner.ts';
 
 // Le dipendenze viaggiano in un oggetto così le route successive (riepilogo) possono aggiungere campi.
@@ -67,9 +67,10 @@ export function registerProgressRoutes(app: FastifyInstance, deps: ProgressRoute
       (kind === 'numeric' ? (subject.id === 'so' && NUMERIC_MODULES.has(id.split(':')[0]!) ? id : null) : titles.get(`${kind}/${id}`) ?? null);
     const boxes = store.allBoxes();
     const now = new Date().toISOString();
-    return computeSummary(
+    const summary = computeSummary(
       store.listAttempts(), deps.bank ? dueByChapter(deps.bank, boxes, now, subject) : new Map(), title,
       unstudiedChapters(deps.lessons), extraDue(deps, boxes, now), subject,
     );
+    return subject.id !== 'so' && isEmptyBank(deps.bank) ? { ...summary, noQuiz: true } : summary;
   });
 }

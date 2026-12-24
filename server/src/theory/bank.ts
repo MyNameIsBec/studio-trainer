@@ -144,6 +144,8 @@ export function loadTheoryBank(dir: string, subject: SubjectProfile = SUBJECTS.s
   };
 }
 
+export const isEmptyBank = (bank: TheoryBank | undefined): boolean => !bank || bank.chapters().length + bank.extraSets().length === 0;
+
 /** Vista per il client: elenco esplicito dei campi, così risposte e spiegazione non possono trapelare. */
 export function toQuestionView(q: TheoryQuestion, chapter: number): TheoryQuestionView {
   return {

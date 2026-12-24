@@ -87,7 +87,7 @@ export function DashboardPage() {
       <h2>Cosa ripassare oggi</h2>
       {summary.today.length > 0 && <TodayList today={summary.today} />}
       {summary.today.length === 0 && summary.extraDue.length === 0 && (
-        <p>Niente in sospeso: in ogni capitolo hai almeno {MIN_EVIDENCE} tentativi, gli ultimi tutti superati, e nessuna domanda da ripassare. {id === 'so' ? 'Prova una simulazione o un esercizio nuovo.' : 'Prova un quiz o una tappa nuova.'}</p>
+        <p>Niente in sospeso: in ogni capitolo hai almeno {MIN_EVIDENCE} tentativi, gli ultimi tutti superati, e nessuna domanda da ripassare. {id === 'so' ? 'Prova una simulazione o un esercizio nuovo.' : summary.noQuiz ? 'Prova una tappa nuova.' : 'Prova un quiz o una tappa nuova.'}</p>
       )}
       <ExtraDue sets={summary.extraDue} />
       {started && unproven > 0 && (
@@ -97,7 +97,7 @@ export function DashboardPage() {
       )}
       {started
         ? <><Chapters rows={summary.byChapter} /><MostFailed rows={summary.mostFailed} /></>
-        : <p>Oppure: <a href={`${prefix}/studia`}>segui il percorso di studio</a>{id === 'so' ? ', ' : ' o '}<a href={`${prefix}/teoria`}>fai un quiz di teoria</a>{id === 'so' && <> o <a href="/script">prova uno script</a></>}.</p>}
+        : <p>Oppure: <a href={`${prefix}/studia`}>segui il percorso di studio</a>{!summary.noQuiz && <>{id === 'so' ? ', ' : ' o '}<a href={`${prefix}/teoria`}>fai un quiz di teoria</a></>}{id === 'so' && <> o <a href="/script">prova uno script</a></>}.</p>}
     </>
   );
 }

@@ -8,7 +8,7 @@ import type { CodeExerciseModule } from '../exercises/types.ts';
 import { SETTINGS_KEY } from '../routes/plan.ts';
 import { openStore, type ProgressStore } from '../store/db.ts';
 import { createLessons, StudyError, type Lessons } from '../study/lessons.ts';
-import { loadTheoryBank, type TheoryBank } from '../theory/bank.ts';
+import { isEmptyBank, loadTheoryBank, type TheoryBank } from '../theory/bank.ts';
 
 export interface SubjectContext {
   profile: SubjectProfile;
@@ -17,12 +17,24 @@ export interface SubjectContext {
   modules: CodeExerciseModule[];
   /** Se manca, `buildApp` la ricava dagli altri campi. */
   lessons?: Lessons;
+  /** Contenuti che non si sono potuti leggere, in frasi per lo studente. */
+  problems?: string[];
 }
 
 /** Sistemi Operativi resta dov'era, le altre materie hanno una cartella propria. */
 export const subjectContentDir = ({ contentDir }: Pick<Config, 'contentDir'>, id: SubjectId): string => (id === 'so' ? contentDir : path.join(contentDir, id));
 export const progressFile = ({ dataDir }: Pick<Config, 'dataDir'>, id: SubjectId): string =>
   path.join(id === 'so' ? dataDir : path.join(dataDir, id), 'progress.sqlite');
+
+/** Le domande della materia; un file guasto le toglie tutte, ma non deve impedire l'avvio delle altre materie. */
+function openBank(dir: string, profile: SubjectProfile): Pick<SubjectContext, 'bank' | 'problems'> {
+  try {
+    return { bank: loadTheoryBank(dir, profile) };
+  } catch (e) {
+    const reason = (e as Error).message.replaceAll(dir + path.sep, '').replaceAll(dir, path.basename(dir)).replace(/\s+/g, ' ');
+    return { bank: loadTheoryBank('', profile), problems: [`Domande di teoria non caricate: ${reason}`] };
+  }
+}
 
 /** Apre progressi e domande della materia; creano ciò che manca solo i progressi. */
 export function openSubject(config: Config, profile: SubjectProfile, modules: CodeExerciseModule[] = []): SubjectContext {
@@ -31,7 +43,7 @@ export function openSubject(config: Config, profile: SubjectProfile, modules: Co
   return {
     profile, modules,
     store: openStore(file),
-    bank: loadTheoryBank(path.join(subjectContentDir(config, profile.id), 'theory'), profile),
+    ...openBank(path.join(subjectContentDir(config, profile.id), 'theory'), profile),
   };
 }
 
@@ -60,26 +72,25 @@ function pathsOf(lessons: Lessons | undefined): { paths: ChapterPath[]; problems
 }
 
 /** Data d'esame, avanzamento e contenuti mancanti, per la pagina iniziale. */
-export function subjectOverview(config: Config, { profile, store, bank, modules, lessons }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): SubjectOverview {
+export function subjectOverview(config: Config, { profile, store, bank, modules, lessons, problems: unread = [] }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): SubjectOverview {
   const { paths, problems } = pathsOf(lessons);
   const required = paths.flatMap((p) => p.steps).filter((s) => !s.optional);
   const next = resumeStep(paths);
   const dir = subjectContentDir(config, profile.id);
-  const empty = {
-    questions: !bank || bank.chapters().length + bank.extraSets().length === 0,
-    exercises: modules.every((m) => m.list().length === 0),
-  };
+  const questions = !isEmptyBank(bank);
+  const exercises = modules.some((m) => m.list().length > 0);
   return {
     id: profile.id,
     examDate: examDateOf(store),
     steps: { done: required.filter((s) => s.status === 'fatta').length, total: required.length },
     resume: next && { chapter: next.chapter, sezione: next.step.sezione, title: next.step.title },
     started: paths.some((p) => p.steps.some((s) => s.status !== 'da-fare')),
+    questions, exercises,
     missing: [
-      ...problems,
-      ...(!fs.existsSync(dir) ? [`Manca la cartella dei contenuti: ${dir}.`] : []),
-      ...(empty.questions ? ['Non ci sono ancora domande di teoria.'] : []),
-      ...(empty.exercises ? ['Non ci sono ancora esercizi.'] : []),
+      ...problems, ...unread,
+      ...(!fs.existsSync(dir) ? [`Manca la cartella dei contenuti: ${path.join(path.basename(config.contentDir), profile.id)}.`] : []),
+      ...(!questions && unread.length === 0 ? ['Non ci sono ancora domande di teoria.'] : []),
+      ...(!exercises ? ['Non ci sono ancora esercizi.'] : []),
     ],
   };
 }

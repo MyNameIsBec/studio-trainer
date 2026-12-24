@@ -83,9 +83,9 @@ beforeEach(() => {
     extraDue: [{ key: 'extra', title: 'Oltre', due: 1 }],
   };
   overviews = [
-    { id: 'so', examDate: null, steps: { done: 0, total: 9 }, resume: { chapter: 1, sezione: '1.1', title: 'Inizio' }, started: false, missing: [] },
-    { id: 'statistica', examDate: '2027-01-20', steps: { done: 1, total: 9 }, resume: { chapter: 3, sezione: '3.6', title: 'Stima' }, started: true, missing: ['Non ci sono ancora esercizi.'] },
-    { id: 'fisica', examDate: null, steps: { done: 8, total: 8 }, resume: null, started: true, missing: [] },
+    { id: 'so', examDate: null, steps: { done: 0, total: 9 }, resume: { chapter: 1, sezione: '1.1', title: 'Inizio' }, started: false, questions: true, exercises: true, missing: [] },
+    { id: 'statistica', examDate: '2027-01-20', steps: { done: 1, total: 9 }, resume: { chapter: 3, sezione: '3.6', title: 'Stima' }, started: true, questions: true, exercises: false, missing: ['Non ci sono ancora esercizi.'] },
+    { id: 'fisica', examDate: null, steps: { done: 8, total: 8 }, resume: null, started: true, questions: true, exercises: true, missing: [] },
   ];
   urls = [];
   vi.stubGlobal('fetch', vi.fn((url: string) => { urls.push(url); return Promise.resolve(new Response(JSON.stringify(answer(url)))); }));
@@ -217,6 +217,40 @@ test('materie: data d’esame, avanzamento, Continua, e l’avviso per Sistemi O
   expect(screen.queryByRole('navigation')).toBeNull();
 });
 
+test('si annunciano solo le domande, gli esercizi e i quiz che ci sono', async () => {
+  const [so, statistica, fisica] = overviews as [SubjectOverview, SubjectOverview, SubjectOverview];
+  const home = async (over: Partial<SubjectOverview>) => {
+    overviews = [so, { ...statistica, missing: [], ...over }, fisica];
+    open('/statistica');
+    await screen.findByText(/Continua: Stima/);
+    return document.querySelector('main')!.textContent!;
+  };
+  expect(await home({ questions: true, exercises: true })).toMatch(/domanda, testo, verifica, esercizio\..*Quiz di teoria/);
+  expect(await home({ questions: true, exercises: false })).toMatch(/domanda, testo, verifica\..*Quiz di teoria/);
+  expect(await home({ questions: false, exercises: true })).toMatch(/testo, esercizio\./);
+  expect(await home({ questions: false, exercises: false })).not.toMatch(/domanda|verifica|esercizio|[Qq]uiz/);
+
+  const hint = async (over: Partial<PathStep>) => {
+    paths = [{ chapter: 3, title: 'Test', steps: [step('3.5', over), step('3.6', over)] }];
+    open('/statistica/studia');
+    return (await screen.findByText(/^Ogni tappa:/)).textContent;
+  };
+  expect(await hint({})).toBe('Ogni tappa: una domanda prima di leggere, il testo con i termini coperti, la verifica e, quando hai letto tutto quello che serve, un esercizio.');
+  expect(await hint({ practice: 0 })).toBe('Ogni tappa: una domanda prima di leggere, il testo con i termini coperti e la verifica.');
+  expect(await hint({ questions: 0 })).toBe('Ogni tappa: il testo con i termini coperti e, quando hai letto tutto quello che serve, un esercizio.');
+  expect(await hint({ questions: 0, practice: 0 })).toBe('Ogni tappa: il testo con i termini coperti.');
+
+  const dashboard = async (over: Partial<ProgressSummary>) => {
+    summary = { ...summary, today: [], extraDue: [], ...over };
+    open('/statistica/dashboard');
+    await screen.findByText('Come stai andando');
+    return document.querySelector('main')!.textContent!;
+  };
+  expect(await dashboard({ byKind: [] })).toContain('segui il percorso di studio o fai un quiz di teoria.');
+  expect(await dashboard({ byKind: [], noQuiz: true })).toMatch(/segui il percorso di studio\.$/);
+  expect(await dashboard({ noQuiz: true })).not.toMatch(/quiz/);
+});
+
 test('materie: se il server non risponde restano i link, con la spiegazione', async () => {
   vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))));
   open('/');
@@ -261,6 +295,25 @@ test('tabelle: la barra dentro una formula non taglia la cella, le altre sì', (
   expect(rows('| a | b | c |\n|---|---|---|\n| $2 P(T > |t|)$ | $|t| > t_1$ | x |')).toEqual([['$2 P(T > |t|)$', '$|t| > t_1$', 'x']]);
   expect(rows('| a | b |\n|---|---|\n| `$a` | `$b` |')).toEqual([['`$a`', '`$b`']]);
   expect(rows('| a | b |\n|---|---|\n| costa $5 | o $6 |')).toEqual([['costa $5', 'o $6']]);
+});
+
+test('tabelle: nemmeno la barra dentro il codice taglia la cella, se la riga ha celle in più', () => {
+  const rows = (md: string) => (parseNote(md)[0] as unknown as { rows: { text: string }[][] }).rows.map((r) => r.map((c) => c.text));
+  expect(rows('| Elemento | Significato |\n|---|---|\n| `Pr(>|t|)` | p-value: se < 0.05 |\n| `t value` | statistica |')).toEqual([['`Pr(>|t|)`', 'p-value: se < 0.05'], ['`t value`', 'statistica']]);
+  expect(rows('| a | b |\n|---|---|\n| ``x|`y`` | $|t|$ e `p|q` |')).toEqual([['``x|`y``', '$|t|$ e `p|q`']]);
+  // Una tabella dentro una citazione è una tabella come le altre.
+  const quote = parseNote('> | a | b |\n> |---|---|\n> | `x|y` | z |')[0] as unknown as { tokens: { rows: { text: string }[][] }[] };
+  expect(quote.tokens[0]!.rows[0]!.map((c) => c.text)).toEqual(['`x|y`', 'z']);
+});
+
+test('tabelle: codice e righe già giuste non si toccano', () => {
+  const rows = (md: string) => (parseNote(md)[0] as unknown as { rows: { text: string }[][] }).rows.map((r) => r.map((c) => c.text));
+  expect(rows('| a | b |\n|---|---|\n| df$a | df$b |\n| $5 | 6$ |')).toEqual([['df$a', 'df$b'], ['$5', '6$']]);
+  for (const code of ['ps aux \\\n| awk \'{print $1"|"$NF}\'', '| df$b > 2 | df$c > 3', '| a | b |\n|---|---|\n| `x|y` | $|t|$ | z |']) {
+    expect(parseNote(`\`\`\`bash\n${code}\n\`\`\``)[0]).toMatchObject({ type: 'code', text: code });
+  }
+  // Fuori da una tabella la barra resta com'è.
+  expect(parseNote('| $P(|t|)$ da solo')[0]).toMatchObject({ type: 'paragraph', text: '| $P(|t|)$ da solo' });
 });
 
 test('le funzioni di una materia sono sempre le stesse', () => {

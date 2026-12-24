@@ -6,6 +6,15 @@ const STATUS: Record<LessonStatus, { icon: string; label: string }> = {
   'da-fare': { icon: '○', label: 'da fare' }, iniziata: { icon: '◐', label: 'iniziata' }, fatta: { icon: '✓', label: 'fatta' },
 };
 
+/** Che cosa c'è in una tappa: domande ed esercizi solo se la materia ne ha già. */
+function stepParts(paths: ChapterPath[]): string {
+  const steps = paths.flatMap((p) => p.steps);
+  const text = 'il testo con i termini coperti';
+  const practice = steps.some((s) => s.practice > 0) ? 'quando hai letto tutto quello che serve, un esercizio' : null;
+  if (!steps.some((s) => s.questions > 0)) return `Ogni tappa: ${text}${practice ? ` e, ${practice}` : ''}.`;
+  return `Ogni tappa: una domanda prima di leggere, ${text}${practice ? `, la verifica e, ${practice}` : ' e la verifica'}.`;
+}
+
 /** `/studia`: tutti i capitoli della materia; `/studia/:chapter`: uno solo. */
 export function StudyIndexPage({ chapter }: { chapter?: string }) {
   const api = useApi();
@@ -34,7 +43,7 @@ export function StudyIndexPage({ chapter }: { chapter?: string }) {
   return (
     <div class="study-index">
       <h1>Studia</h1>
-      <p class="hint">Ogni tappa: una domanda prima di leggere, il testo con i termini coperti, la verifica e, quando hai letto tutto quello che serve, un esercizio.</p>
+      <p class="hint">{stepParts(paths)}</p>
       {resume
         ? (
           <p>
