@@ -4,15 +4,17 @@ import { EditorState } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
 import { StreamLanguage, indentUnit, type LanguageSupport } from '@codemirror/language';
+import { r } from '@codemirror/legacy-modes/mode/r';
 import { shell } from '@codemirror/legacy-modes/mode/shell';
 import { cpp } from '@codemirror/lang-cpp';
 import { java } from '@codemirror/lang-java';
 import { oneDark } from '@codemirror/theme-one-dark';
 
-type Language = 'bash' | 'c' | 'java';
+type Language = 'bash' | 'c' | 'java' | 'r';
 
 function languageExtension(language: Language): LanguageSupport | StreamLanguage<unknown> {
   if (language === 'bash') return StreamLanguage.define(shell);
+  if (language === 'r') return StreamLanguage.define(r);
   return language === 'c' ? cpp() : java();
 }
 

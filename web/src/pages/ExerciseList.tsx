@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { CodeKind, ExerciseSummary } from '@so/shared';
 import { api } from '../api.ts';
 
-export const KIND_PATH: Record<CodeKind, string> = { script: '/script', program: '/c', monitor: '/monitor' };
+export const KIND_PATH: Record<CodeKind, string> = { script: '/script', program: '/c', monitor: '/monitor', r: '/r' };
 
 const FAMILY: Record<string, string> = {
   bash: 'Script bash', grep: 'Filtri con grep', awk: 'Filtri con awk',

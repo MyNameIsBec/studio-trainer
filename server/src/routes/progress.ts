@@ -17,7 +17,7 @@ export interface ProgressRoutesDeps {
 }
 
 const AttemptBody = z.object({
-  kind: z.enum(['script', 'program', 'monitor', 'theory', 'numeric']),
+  kind: z.enum(['script', 'program', 'monitor', 'r', 'theory', 'numeric']),
   exerciseId: z.string().min(1),
   chapter: z.number().int().min(1).max(13),
   outcome: z.enum(['pass', 'fail', 'error']),

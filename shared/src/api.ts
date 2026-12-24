@@ -3,8 +3,8 @@ import type { StudyLink } from './lesson.ts';
 import type { SchedAlgo, SchedAnswer } from './numeric/scheduling.ts';
 import type { FieldResult } from './numeric/types.ts';
 
-export type ExerciseKind = 'script' | 'program' | 'monitor' | 'theory' | 'numeric';
-export type CodeKind = 'script' | 'program' | 'monitor';
+export type ExerciseKind = 'script' | 'program' | 'monitor' | 'r' | 'theory' | 'numeric';
+export type CodeKind = 'script' | 'program' | 'monitor' | 'r';
 export type Outcome = 'pass' | 'fail' | 'error';
 
 export interface Attempt {
@@ -37,8 +37,22 @@ export interface GradeReport {
   stdout?: string;
   /** Vero se `stdout` è stato troncato a 64 KB. */
   stdoutTruncated?: boolean;
+  /** Grafici disegnati dal codice R, come indirizzi `data:`. */
+  plots?: string[];
   durationMs: number;
   /** L'esito `error` dipende dal computer (sandbox, Java), non dallo studente: non è un tentativo. */
+  infrastructure?: boolean;
+}
+
+/** «Esegui» di un esercizio R: ciò che si vedrebbe in console. Non è un tentativo. */
+export interface RRunView {
+  stdout: string;
+  /** `line`: la riga da cui parte l'istruzione che si è fermata. */
+  error?: { message: string; line?: number };
+  /** Grafici, come indirizzi `data:`. */
+  plots: string[];
+  durationMs: number;
+  /** L'errore dipende dal computer (sandbox, R mancante), non dal codice. */
   infrastructure?: boolean;
 }
 
@@ -76,7 +90,7 @@ export interface CodeExerciseView {
   trace: string;
   originalTrace: string;
   starter: string;
-  language: 'bash' | 'c' | 'java';
+  language: 'bash' | 'c' | 'java' | 'r';
   fileName: string;
   source: SourceRef;
   /** Quanti suggerimenti ci sono; i testi si chiedono uno alla volta. */
@@ -89,6 +103,8 @@ export interface SolutionView {
   code: string;
   notes: string[];
   errata: string[];
+  /** Commento modello ai risultati (markdown), da confrontare con il proprio. */
+  commento?: string;
 }
 
 /** Domanda di teoria come la vede il client: senza risposte né spiegazione. */

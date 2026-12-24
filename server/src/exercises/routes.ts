@@ -6,7 +6,7 @@ import type { CodeExerciseModule } from './types.ts';
 
 export const MAX_SOURCE_BYTES = 200 * 1024;
 const GradeBody = z.object({ source: z.string() });
-const KindSchema = z.enum(['script', 'program', 'monitor']);
+const KindSchema = z.enum(['script', 'program', 'monitor', 'r']);
 
 /**
  * L'esito da salvare, `null` se non è un tentativo (guasto del computer). Un errore di compilazione è un fallimento:
