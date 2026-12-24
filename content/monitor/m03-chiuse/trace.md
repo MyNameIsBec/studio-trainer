@@ -41,6 +41,8 @@ Le chiamate a `Traccia.evento` sono già nello scheletro, dentro i metodi `synch
 | `ENTRA id canale livello` | quando la barca entra (`livello`: quello della chiusa in quel momento) |
 | `ESCE id dest livello` | quando la barca esce (`livello`: quello nuovo, del canale di destinazione) |
 
+Se chi esce assegna il posto a una barca in attesa, il livello può cambiare di nuovo prima che quella si risvegli: al risveglio va ricontrollato, perché `ENTRA` deve avvenire con il livello del suo canale.
+
 ## Come viene corretto
 
 1. **Stress:** 24 barche per volta, 3 passaggi ciascuna, 3 canali, capacità 2, pause casuali, per 5 volte.
