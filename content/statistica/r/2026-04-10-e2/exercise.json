@@ -1,0 +1,35 @@
+{
+  "id": "2026-04-10-e2",
+  "title": "Abitudini di studio e sportello di tutorato",
+  "chapter": 2,
+  "family": "probabilita",
+  "exam": "Appello del 10 aprile 2026",
+  "slot": "E2",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 10 Aprile 2026 - Svolto.md",
+    "section": "Esercizio 2"
+  },
+  "originalTrace": "Un gruppo di studenti universitari viene analizzato rispetto alle loro abitudini di studio. Si considerino i seguenti eventi:\n\n- $A$: lo studente segue regolarmente le lezioni;\n- $B$: lo studente supera l'esame al primo appello.\n\nDai dati raccolti risulta che: $P(A) = 0.60$, $P(B\\,|\\,A) = 0.75$, $P(B\\,|\\,A') = 0.35$.\n\nSi richiede di calcolare:\n\n1. la probabilità che uno studente superi l'esame al primo appello;\n2. la probabilità che uno studente **non segua regolarmente le lezioni sapendo che non ha superato l'esame** al primo appello;\n3. Sapendo che il numero di studenti che si presentano allo sportello di tutorato in un'ora ha media pari a 3, **individuare una distribuzione appropriata** e calcolare la probabilità che in una data ora si presentino almeno 4 studenti.",
+  "notes": [
+    "`1 - ppois(3, 3)`, `ppois(3, 3, lower.tail = FALSE)` e `1 - sum(dpois(0:3, 3))` danno lo stesso valore."
+  ],
+  "errata": [
+    "La nota dice che la probabilità di insuccesso di chi non segue (0,65) è «quasi doppia» di quella di chi segue (0,25): è 2,6 volte tanto."
+  ],
+  "hints": [
+    "Le prime due domande riguardano uno studente, con due eventi e i loro complementari. La terza conta quanti studenti arrivano in un’ora: non c’è un numero massimo fissato, si conosce solo la media.",
+    "Per la seconda domanda servono le probabilità di **non** superare l’esame, per chi segue e per chi non segue. Per la terza, «almeno 4» è il complementare di «al più 3».",
+    "In R le funzioni che danno la probabilità di al più k iniziano con `p` (`pbinom`, `ppois`, `pnorm`), quelle che danno la probabilità di esattamente k con `d`."
+  ],
+  "study": [
+    "2.2",
+    "2.12",
+    "2.21"
+  ],
+  "checks": [
+    {"name": "Superare al primo appello", "object": "p_supera", "form": "numero", "accept": ["100 * p_supera"]},
+    {"name": "Non segue dato che non ha superato", "object": "p_nonsegue_dato_nonsupera", "form": "numero", "accept": ["100 * p_nonsegue_dato_nonsupera"]},
+    {"name": "Distribuzione degli arrivi", "object": "distribuzione", "form": "testo", "accept": ["\"di poisson\"", "\"distribuzione di poisson\"", "\"poisson(3)\"", "\"pois\""]},
+    {"name": "Almeno 4 studenti in un’ora", "object": "p_almeno4", "form": "numero", "accept": ["100 * p_almeno4"]}
+  ]
+}
