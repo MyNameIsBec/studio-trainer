@@ -55,7 +55,7 @@ const PLAUSIBLE: Record<string, [min: number, max: number]> = {
   'sfera-e-guscio': [1e5, 1e9], 'anello-carico': [1e4, 1e9], 'flusso-superficie-piana': [1e4, 1e7], 'carica-in-un-cubo': [1e5, 1e9],
   'piano-carico': [1e4, 1e7], 'filamento-e-cilindro': [50, 1e7], 'sfera-isolante': [1e4, 1e8], 'energia-condensatore': [1, 1e5],
   'inserimento-dielettrico': [1.8, 8],
-  'corrente-orbitale': [0.01, 5], 'velocita-di-deriva': [1e-7, 1e7], 'resistivita-metallo': [1e-8, 100], 'temperatura-filamento': [250, 2800],
+  'corrente-orbitale': [0.01, 5], 'velocita-di-deriva': [1e-7, 1e7], 'resistivita-metallo': [1e-8, 100], 'temperatura-filamento': [970, 2800],
   'torcia-resistenza-interna': [2, 40], 'kirchhoff-due-maglie': [0.3, 200], 'carica-condensatore-rc': [0.04, 2200], 'resistenza-da-carica-rc': [4, 7e4],
   'angolo-velocita-campo': [29, 66], 'forza-e-accelerazione-magnetica': [1e-15, 2e18], 'campo-da-accelerazione': [9, 610],
   'orbite-stessa-tensione': [2, 110], 'giri-nel-ciclotrone': [200, 3e5], 'filo-sospeso': [1e-3, 1], 'coppia-massima-bobina': [1e-6, 30],
@@ -346,6 +346,32 @@ describe('corrente e forze magnetiche: i risultati soddisfano le leggi scritte c
     });
   });
 
+  test('Kirchhoff: potenziale di nodo, sovrapposizione e maglia esterna, arrotondando ogni passaggio, sono accettati', () => {
+    const r = (x: number) => Number(x.toPrecision(3));
+    for (let seed = 0; seed <= 5000; seed++) {
+      const i = byId('kirchhoff-due-maglie').instance(seed);
+      const [e1, r1, r2, e3abs, r3] = data(i) as [number, number, number, number, number];
+      const e3 = i.text.match(/\*\*B\*\*, in serie/) ? -e3abs : e3abs;
+      const accepted = (how: string, currents: number[]) => currents.forEach((x, n) =>
+        expect(checkPart(i.parts[n]!, `${x.toExponential(6)} A`).state, `seme ${seed}, I${n + 1}, ${how}: ${x * 1e3} mA, atteso ${i.parts[n]!.value}`).toBe('giusta'));
+      // V = (ℰ₁/R₁ + ℰ₃/R₃) / (1/R₁ + 1/R₂ + 1/R₃)
+      const v = r(r(r(e1 / r1) + r(e3 / r3)) / r(r(1 / r1) + r(1 / r2) + r(1 / r3)));
+      accepted('potenziale di nodo', [r(r(e1 - v) / r1), r(v / r2), r(r(e3 - v) / r3)]);
+      // una batteria alla volta: corrente erogata, poi partitore di corrente
+      const parallel = (a: number, b: number) => r(a * b / (a + b));
+      const a1 = r(e1 / r(r1 + parallel(r2, r3)));
+      const b3 = r(e3 / r(r3 + parallel(r1, r2)));
+      const [a2, a3] = [r(a1 * r3 / (r2 + r3)), r(a1 * r2 / (r2 + r3))];
+      const [b1, b2] = [r(b3 * r2 / (r1 + r2)), r(b3 * r1 / (r1 + r2))];
+      accepted('sovrapposizione', [r(a1 - b1), r(a2 + b2), r(b3 - a3)]);
+      // maglia esterna: I₃ = (R₁I₁ − Δ)/R₃ con Δ = ℰ₁ − ℰ₃, sostituita nella maglia 1–2
+      const delta = r(e1 - e3);
+      const i1 = r(r(e1 + r(r2 * delta / r3)) / r(r1 + r2 + r(r1 * r2 / r3)));
+      const i3 = r(r(r(r1 * i1) - delta) / r3);
+      accepted('maglia esterna', [i1, r(i1 + i3), i3]);
+    }
+  });
+
   test('torcia: le cadute di tensione danno la fem totale, le potenze la frazione', () => {
     each('torcia-resistenza-interna', (i, value, where) => {
       const [emf, ra, rb, mA] = data(i) as [number, number, number, number];
@@ -476,6 +502,35 @@ describe('corrente e forze magnetiche: i risultati soddisfano le leggi scritte c
       same(value('phi') * Math.PI / 180 + theta, Math.PI / 2, where);
     });
   });
+});
+
+test('filamento: chi si ferma all\'aumento di temperatura non legge mai un «Giusto» senza avviso; chi arrotonda bene non lo legge', () => {
+  for (let seed = 0; seed <= 2000; seed++) {
+    const i = byId('temperatura-filamento').instance(seed);
+    const [r0, t0, r] = data(i) as [number, number, number];
+    const [part] = i.parts;
+    const delta = (r - r0) / (4.5e-3 * r0);
+    for (const x of [`${delta.toExponential(5)} °C`, `${(delta + 273.15).toExponential(5)} K`, `${delta.toExponential(5)} K`])
+      expect(checkPart(part!, x).message, `seme ${seed}: ${x}`).toMatch(/aumento di temperatura/);
+    for (const digits of [2, 3, 5])
+      expect(checkPart(part!, `${(t0 + delta).toExponential(digits)} °C`), `seme ${seed}`).toEqual({ state: 'giusta', message: 'Giusto.' });
+    expect(part!.value, `seme ${seed}: filamento acceso`).toBeGreaterThan(970);
+  }
+});
+
+test('un errore tipico nullo non spiega una risposta piccola ma non nulla', () => {
+  let seen = 0;
+  for (const e of FISICA) for (let seed = 0; seed <= 50; seed++) for (const p of e.instance(seed).parts) {
+    const zero = p.wrong?.find((w) => w.value === 0);
+    if (!zero || p.value === 0) continue;
+    seen++;
+    expect(checkPart(p, `${(p.value / 77).toExponential(5)} ${p.unit}`).message, `${e.id}, ${p.id}`).not.toContain(zero.message);
+    expect(checkPart(p, '0').message, `${e.id}, ${p.id}`).toContain(zero.message);
+  }
+  expect(seen).toBeGreaterThan(200);
+  const bobina = seedWhere('coppia-massima-bobina', (i) => Number(/di (\d+) spire/.exec(i.text)![1]) > 100);
+  const turns = Number(/di (\d+) spire/.exec(bobina.text)![1]);
+  expect(said(bobina, 'tau', bobina.parts[0]!.value / turns)).toBe('Hai contato una spira sola: il momento va moltiplicato per il numero di spire.');
 });
 
 test('angolo fra velocità e campo: accettato anche in radianti; il supplementare è riconosciuto', () => {

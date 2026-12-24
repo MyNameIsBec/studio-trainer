@@ -32,7 +32,8 @@ function drawFrom(rng: () => number): Draw {
   };
 }
 
-const MAX_DRAWS = 500;
+/** Tanti, perché il circuito a due maglie tiene circa un'estrazione su cinquanta; negli altri esercizi ne bastano poche. */
+const MAX_DRAWS = 5000;
 
 /** Vero se un errore tipico porta tanto vicino al valore giusto da non potersi distinguere. */
 export const tooClose = (part: CalcPart, wrong: WrongValue): boolean => {

@@ -26,7 +26,7 @@ const orbita: CalcExercise = {
   instance: instanceFrom({
     original: { r: 5.29e-11, v: 2.19e6 },
     draw: (rng) => {
-      const r = rng.num(3e-11, 9e-10, 1e-12);
+      const r = rng.num(5.3e-11, 9e-10, 1e-12);
       // la velocità con cui l'attrazione del protone tiene l'elettrone su quell'orbita
       return { r, v: round3(Math.sqrt(K * E_CHARGE ** 2 / (M_E * r))) };
     },
@@ -127,7 +127,7 @@ Usa ${COSTANTI.e}.`,
           tex`(a) Con $r = ${qty(r, 'm')}$: $$J = \frac{I}{\pi r^2} = \frac{${num(amp)}}{\pi\cdot (${num(r)})^2} = ${qty(j, 'A/m²')}$$`,
           tex`(b) Da $J = n e v_d$: $$v_d = \frac{J}{ne} = \frac{${num(j)}}{${num(n)}\cdot ${num(E_CHARGE)}} = ${qty(v, 'm/s')}$$`,
           tex`(c) $J$ è la stessa e $n$ è $${num(f)}$ volte più grande, quindi la velocità è altrettante volte più piccola: $$v_d' = \frac{v_d}{${num(f)}} = \frac{${num(v)}}{${num(f)}} = ${qty(v / f, 'm/s')}$$`,
-          tex`Controllo: la deriva è lentissima rispetto al moto termico degli elettroni (circa $10^6\,\mathrm{m/s}$). La lampadina si accende subito perché è il campo a propagarsi in fretta, non gli elettroni.`,
+          tex`Controllo: la deriva è lentissima rispetto al moto termico degli elettroni (circa $10^6\,\mathrm{m/s}$). Una lampadina si accende subito perché è il campo a propagarsi in fretta, non gli elettroni.`,
         ],
       };
     },
@@ -221,7 +221,7 @@ const filamento: CalcExercise = {
     original: { r0: 19, r: 140, t0: 20 },
     draw: (rng) => {
       const [r0, t0] = [rng.num(2, 40, 0.1), rng.num(15, 28, 0.5)];
-      return { r0, t0, r: round3(r0 * (1 + ALPHA_W * (rng.num(300, 2700, 10) - t0))) };
+      return { r0, t0, r: round3(r0 * (1 + ALPHA_W * (rng.num(1000, 2700, 10) - t0))) };
     },
     solve: ({ r0, r, t0 }) => {
       const delta = (r - r0) / (ALPHA_W * r0);
@@ -231,17 +231,19 @@ const filamento: CalcExercise = {
 
 Trova la temperatura del filamento acceso, supponendo che la resistività vari linearmente con la temperatura in tutto l'intervallo.
 
-Coefficiente di temperatura del tungsteno: $\alpha = ${num(ALPHA_W)}\,\mathrm{°C^{-1}}$.`,
+Coefficiente di temperatura del tungsteno: $\alpha = ${num(ALPHA_W)}\,\mathrm{°C^{-1}}$, riferito alla temperatura iniziale.`,
         parts: [{
           id: 'T', label: 'Temperatura del filamento acceso (in °C o in K)', value: t, unit: '°C',
           wrong: distinct(t, [
-            { value: delta, message: 'Questo è l\'aumento di temperatura: va sommato alla temperatura iniziale.' },
+            { value: delta - 273.15, message: 'Questo è l\'aumento di temperatura, in kelvin: va sommato alla temperatura iniziale.' },
             { value: t0 + (r - r0) / ALPHA_W, message: 'Manca R₀ al denominatore: α dà la variazione relativa, quindi si divide per αR₀.' },
             { value: t0 + (r - r0) / (ALPHA_W * r), message: 'Hai diviso per la resistenza a caldo: la variazione relativa si riferisce a R₀, quella iniziale.' },
             { value: t0 + r / (ALPHA_W * r0), message: 'Hai usato R al posto della variazione R − R₀.' },
             { value: t + 273.15, message: 'Questo è il valore in kelvin, scritto in gradi Celsius.' },
             { value: t - 273.15, message: 'Questo è il valore in gradi Celsius scritto in kelvin: per passare ai kelvin si aggiunge 273.' },
           ]),
+          // dista dal valore giusto quanto un arrotondamento: si accetta, ma lo si dice
+          caution: [{ value: delta, message: 'Se però questo è l\'aumento di temperatura T − T₀, va ancora sommata la temperatura iniziale T₀.' }],
         }],
         steps: [
           tex`Se la resistività è lineare nella temperatura lo è anche la resistenza: $R = R_0\left[1+\alpha(T-T_0)\right]$.`,
@@ -360,6 +362,8 @@ const kirchhoff: CalcExercise = {
       const pairs = [
         [i1, i3], [i2, -i1], [i2, -i3], [e1, -i2 * r2], [e1, -i1 * r1], [e3, -i2 * r2], [e3, -i3 * r3],
         [e1 * (r2 + r3), -e3 * r2], [e3 * (r1 + r2), -e1 * r2], [(r1 + r2) * (r2 + r3), -(r2 ** 2)],
+        // maglia esterna
+        [e1 - e3, -i1 * r1],
       ] as const;
       return pairs.every(([a, b]) => wellConditioned(a, b));
     },
@@ -374,6 +378,9 @@ const kirchhoff: CalcExercise = {
         const value = now[`i${n}`] * 1e3;
         return {
           id: `I${n}`, label: tex`Corrente $I_${n}$ nel ramo ${n}, con il segno (positiva se va verso **${to}**)`, value, unit: 'mA',
+          // metodi validi, arrotondati a ogni passaggio, si scostano di qualche punto percentuale. Con i dati della nota I₃ è
+          // molto più piccola delle altre: è una differenza, e dalla maglia esterna viene −1,73 invece di −1,87 mA
+          tol: Math.abs(value) < 0.4e3 * Math.max(...[now.i1, now.i2, now.i3].map(Math.abs)) ? 0.08 : 0.05,
           wrong: [
             { value: -value, message: `Il modulo è giusto, il segno no: la corrente è positiva se nel ramo ${n} va verso ${to}.` },
             { value: flipped[`i${n}`] * 1e3, message: `Hai preso la batteria 3 con la polarità opposta: il suo polo positivo è verso ${side}.` },

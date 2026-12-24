@@ -21,7 +21,7 @@ const piano: CalcExercise = {
 };
 ```
 
-`instanceFrom` ripesca i dati finché sono sensati e nessun errore tipico cade vicino al valore giusto. Se non ci riesce in 500 tentativi lancia un errore: allarga i vincoli.
+`instanceFrom` ripesca i dati finché sono sensati e nessun errore tipico cade vicino al valore giusto. Se non ci riesce in 5000 tentativi lancia un errore: allarga i vincoli.
 
 ## Regole
 
@@ -46,6 +46,8 @@ Ogni voce è il valore a cui porta l'errore, nella stessa unità di `value`, e u
 - **Cause coincidenti.** Per certi dati due errori danno lo stesso numero, o quasi. Elencali tutti e due, senza condizioni né ordine: il motore scrive un solo messaggio che nomina ogni causa compatibile con la risposta. Per questo ogni messaggio deve reggersi da solo, ed essere vero solo se l'errore è quello.
 - Un messaggio deve essere vero per tutti i dati: «la carica più vicina» non esiste se le distanze sono uguali.
 - Segno opposto e potenza di dieci sbagliata si riconoscono da soli. Per una componente aggiungi comunque `-value`, con la spiegazione del verso.
+- **Errori dentro la tolleranza.** Se l'errore dista dal valore giusto quanto un arrotondamento, non può stare in `wrong`: mettilo in `caution`. La risposta resta accettata, con il messaggio accanto; scrivilo al condizionale («Se però questo è…»).
+- `value: 0` in `wrong` riconosce solo lo zero scritto o il residuo di un conto, non un valore piccolo.
 - Se per certi dati la formula sbagliata dà quasi il valore vero (l'anello visto da lontano), passa l'elenco da `distinct(value, [...])`, che toglie quelli indistinguibili. Usalo solo lì: di norma sono i dati a dover cambiare.
 
 ## Unità

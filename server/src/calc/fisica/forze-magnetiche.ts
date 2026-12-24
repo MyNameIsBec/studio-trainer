@@ -372,7 +372,7 @@ const coppiaMassima: CalcExercise = {
     correct: 0,
     why: [
       'La coppia è $NIAB\\sin\\varphi$, con $\\varphi$ fra il campo e la normale: è massima quando la normale è perpendicolare al campo.',
-      'Lì il campo è lungo la normale: le forze sui lati tendono solo a deformare la bobina, non a farla ruotare.',
+      'Lì il campo è lungo la normale: le forze sui vari tratti tendono solo a deformare la bobina, non a farla ruotare.',
       'A 45° il seno vale circa 0,71: non è il massimo.',
       'In un campo uniforme è nulla la forza totale, ma la coppia dipende dall\'orientamento.',
     ],
