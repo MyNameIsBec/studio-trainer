@@ -81,6 +81,37 @@ local({
     list(exprs = if (n > 0) before else expression(), error = list(message = paste("errore di sintassi:", text), line = line))
   }
 
+  # Le funzioni che il codice nomina. In `r$t.test` è un elemento di lista; in do.call("t.test", ...) il nome è una stringa.
+  named_functions <- function(code) {
+    # dove le funzioni di base ricevono il nome di un'altra funzione: argomento e posizione
+    by_name <- list(do.call = c("what", 1), match.fun = c("FUN", 1), get = c("x", 1), get0 = c("x", 1), getFunction = c("name", 1),
+      sapply = c("FUN", 2), lapply = c("FUN", 2), vapply = c("FUN", 2), apply = c("FUN", 3), tapply = c("FUN", 3), aggregate = c("FUN", 3),
+      mapply = c("FUN", 1), Map = c("f", 1))
+    empty <- function(x) identical(x, quote(expr = ))
+    walk <- function(e) {
+      if (is.symbol(e)) return(as.character(e))
+      if (!is.call(e) && !is.expression(e) && !is.pairlist(e)) return(character())
+      parts <- as.list(e)
+      if (is.call(e) && is.symbol(e[[1]])) {
+        head <- as.character(e[[1]])
+        if (head %in% c("::", ":::")) return(as.character(e[[3]]))
+        if (head %in% c("$", "@")) parts <- c(parts[2], if (is.call(e[[3]])) parts[3])
+      }
+      out <- unlist(lapply(parts, function(p) if (!empty(p)) walk(p)))
+      called <- if (is.call(e)) walk(e[[1]])
+      if (length(called) == 1 && called %in% names(by_name)) {
+        where <- by_name[[called]]; args <- as.list(e)[-1]
+        name <- if (where[1] %in% names(args)) args[[where[1]]] else {
+          free <- if (is.null(names(args))) args else args[names(args) == ""]
+          if (length(free) >= as.integer(where[2])) free[[as.integer(where[2])]]
+        }
+        if (is.character(name)) out <- c(out, name)
+      }
+      out
+    }
+    unique(walk(code))
+  }
+
   run_student <- function() {
     wanted <- readLines(at("wanted.txt"), encoding = "UTF-8")
     state <- new.env()
@@ -131,6 +162,7 @@ local({
       found <- unique(lapply(frames[rows == max(rows, 0)], function(f) as.character(f[[name]])))
       if (length(found) == 1) frames[[which.max(rows)]][[name]]
     }
+    saved <- character()
     save_objects <- function() {
       out <- list(); too_big <- character(); total <- 0
       for (name in wanted) tryCatch({
@@ -143,6 +175,7 @@ local({
           } else too_big <- c(too_big, name)
         }
       }, error = function(e) too_big <<- c(too_big, name))
+      saved <<- Filter(present, names(out))
       saveRDS(list(objects = out, too_big = too_big, seen = state$seen, defined = ls(globalenv())), at("objects.tmp"), compress = FALSE)
       # mai un file a metà, se R viene ucciso mentre scrive
       file.rename(at("objects.tmp"), at("objects.rds"))
@@ -152,7 +185,9 @@ local({
     started <- now(); saving <- 0
     checkpoint <- function() {
       write_json(list(line = state$line, plots = state$plots), "progress.json")
-      if (!length(wanted) || saving > SAVE_SECONDS + (now() - started) / 20) return(invisible())
+      # un oggetto cancellato dopo l'ultimo salvataggio non deve restare con il valore vecchio
+      deleted <- !all(vapply(saved, present, NA))
+      if (!length(wanted) || (!deleted && saving > SAVE_SECONDS + (now() - started) / 20)) return(invisible())
       before <- now()
       save_objects()
       saving <<- saving + now() - before
@@ -248,12 +283,12 @@ local({
         else compare_object(unserialize(bytes), e, k),
         error = function(err) list(passed = FALSE, message = paste0("`", k$object, "` non si può confrontare: ", conditionMessage(err))))
     }, checks, expected))
-    # dal codice già analizzato: i commenti e le stringhe non contano, stats::t.test sì
+    # dal codice già analizzato: i commenti non contano, stats::t.test e do.call("t.test") sì
     forbidden <- readLines(at("forbidden.txt"), encoding = "UTF-8")
     answers <- lapply(seq_along(list.files(at("code"))), function(n) {
       objects <- at("objects", paste0(n, ".rds"))
       code <- read_code(readLines(at("code", paste0(n, ".R")), encoding = "UTF-8", warn = FALSE))
-      list(results = results_of(if (file.exists(objects)) readRDS(objects)), forbidden = as.list(intersect(forbidden, all.names(code$exprs))))
+      list(results = results_of(if (file.exists(objects)) readRDS(objects)), forbidden = as.list(intersect(forbidden, named_functions(code$exprs))))
     })
     write_json(list(answers = answers), "check.json")
   }

@@ -35,6 +35,6 @@ A ogni richiesta sono indicati, dopo la freccia, i nomi degli **oggetti da crear
 
 - Servono almeno 4 grafici: distribuzioni, `mag` nei due gruppi, dispersione, residui.
 - Frequenze, variabilità e `r2` vanno bene sia come proporzioni sia come percentuali.
-- Meglio non arrotondare; se lo fai, tieni almeno 3 cifre significative (in un vettore o in una tabella con gli stessi decimali, almeno 3 nel valore maggiore).
+- Meglio non arrotondare; se lo fai, tieni almeno 3 cifre significative (in un vettore o in una tabella con gli stessi decimali, almeno 3 nel valore maggiore). Un valore diverso da zero può diventare 0 solo se tieni almeno 3 decimali.
 - I nomi degli elementi non sono obbligatori, ma senza nomi conta l'ordine: quello delle variabili indicato sopra e, per le classi di profondità, prima `profondo` e poi `superficiale`. Nelle tabelle senza etichette le classi di profondità stanno sulle righe e le colonne sono `high`, `standard`.
 - Tutti i risultati vanno commentati: scrivi i commenti nel codice con `#` e poi confrontali con il commento modello.

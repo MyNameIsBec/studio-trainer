@@ -113,6 +113,14 @@ describe.runIf(install !== null)('correzione', () => {
     expect(r.checks[0]!.message).toMatch(/^Riga 2: tempo scaduto/);
   }, 40_000);
 
+  test('oggetto cancellato prima di un’istruzione che non finisce: non resta il valore vecchio', async () => {
+    // tanti salvataggi pesanti: si supera il tempo concesso, e da lì in poi si salva di rado
+    const source = ['quote <- rnorm(4.9e5)', 'media <- 7 / 3', ...Array<string>(150).fill('invisible(1)'), 'rm(media)', 'Sys.sleep(60)'].join('\n');
+    const r = await grade(source);
+    expect(r.checks[0]!.message).toContain('tempo scaduto');
+    expect(r.checks[1]).toMatchObject({ passed: false, message: expect.stringContaining('poi cancellato') });
+  }, 40_000);
+
   test('oggetti troppo grandi, tutti insieme: lo si dice, e non si parla di tempo', async () => {
     const content = variant('grandi', (ex) => {
       ex.checks = ['a', 'b', 'c', 'd', 'e', 'f'].map((object) => ({ name: object, object, form: 'vettore' }));
@@ -131,7 +139,12 @@ describe.runIf(install !== null)('correzione', () => {
     const ok = await m.grade('t-media', `# t.test(x) e var(x)\n${solution}variabile <- "t.test"\n`);
     expect(ok.outcome).toBe('pass');
     expect(ok.checks.map((c) => c.name)).toContain('funzioni vietate');
-    for (const call of ['stats::t.test(1:3)', 'sapply(list(1:3), t.test)', 'if (FALSE) t.test(1:3)']) {
+    const allowed = await m.grade('t-media', `${solution}r <- list(); r$t.test <- 1; r$t.test\nplot(1, main = "t.test")\nm <- quakes[, 1]\n`);
+    expect(allowed.outcome).toBe('pass');
+    for (const call of [
+      'stats::t.test(1:3)', 'sapply(list(1:3), t.test)', 'if (FALSE) t.test(1:3)', 'do.call("t.test", list(1:3))', 'base::do.call(what = "t.test", list(1:3))',
+      'match.fun("t.test")(1:3)', 'get("t.test")(1:3)', 'sapply(list(1:3), "t.test")', 'stats::"t.test"(1:3)', 'f <- function(x, g = t.test) g(x); quakes[, 1] |> f()',
+    ]) {
       const r = await m.grade('t-media', `${solution}${call}\n`);
       expect(failed(r)).toEqual(['funzioni vietate']);
       expect(r.checks.at(-1)!.message).toContain('`t.test`');
@@ -141,7 +154,7 @@ describe.runIf(install !== null)('correzione', () => {
     expect(failed(await m.grade('t-media', `${solution}tools::pskill(Sys.getpid(), 9)\nvar(1:3)\n`))).toEqual(['esecuzione', 'funzioni vietate']);
     const verify = spawnSync(process.execPath, [join(REPO, 'scripts/verify-r.ts'), '--content', content], { encoding: 'utf8' });
     expect(verify.stdout).toContain('ok  t-media/sbagliate/vietata.R');
-  }, 60_000);
+  }, 120_000);
 
   test('quit() in fondo: superato, con avviso', async () => {
     const r = await grade(`${solution}quit()\n`);

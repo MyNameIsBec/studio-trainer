@@ -29,12 +29,16 @@ same_number <- function(v, e, tol) {
   abs(v - e) <= max(tol * abs(e), ZERO) || (!is_integer(e) && is_rounded(v, e))
 }
 
-# Quanti decimali ha v, se è e arrotondato tutto agli stessi decimali: round(100 * cv, 1) dà 69.2, 8.7, 65.5.
+# A quanti decimali è arrotondato v, se sono gli stessi per tutti: round(100 * cv, 1) dà 69.2, 8.7, 65.5. Conta il numero
+# più grande compatibile con e: round(c(0.9701, 0.0299), 3) dà 0.97 e 0.03, che sembrano averne 2.
 common_decimals <- function(v, e) {
   known <- is.finite(v) & is.finite(e)
-  if (!any(known) || !identical(v[!known], e[!known]) || all(v[known] == 0)) return(NULL)
+  if (!any(known) || !identical(v[!known], e[!known])) return(NULL)
   v <- v[known]; e <- e[known]
-  for (d in 0:10) if (all(abs(v - round(v, d)) <= 1e-10 * abs(v) & abs(v - e) * 10^d <= 0.5 + 1e-6)) return(d)
+  for (d in 10:0) if (all(abs(v - round(v, d)) <= 1e-10 * abs(v) & abs(v - e) * 10^d <= 0.5 + 1e-6)) {
+    # tutti zeri: 0 per 0.00002 è un arrotondamento, per 0.4 no
+    return(if (d >= 2 || any(v != 0)) d)
+  }
 }
 # Bastano 3 cifre significative nel valore maggiore; un valore diverso da zero può diventare 0 solo dal terzo decimale.
 enough_decimals <- function(v, e, d) {
@@ -65,6 +69,11 @@ norm_labels <- function(x) {
 plain_label <- function(x) gsub("[^a-z0-9:%]", "", chartr("àèéìòù", "aeeiou", norm_labels(x)))
 BOOLEANS <- c(false = 0, no = 0, "0" = 0, true = 1, yes = 1, si = 1, "1" = 1)
 
+# Oltre, le etichette sono nomi di osservazioni: confrontarle tutte fra loro non serve e dura decine di secondi.
+MAX_LABELS <- 60
+QUALIFIERS <- c("poco", "molto", "non", "no", "meno", "piu", "quasi", "senza")
+qualifiers <- function(label) paste(intersect(QUALIFIERS, strsplit(chartr("ù", "u", tolower(label)), "[^a-z]+")[[1]]), collapse = " ")
+
 # Quanto due etichette si somigliano, da 0 (uguali) a Inf: "profondi" e "profondo", "Superf" e "superficiale".
 label_distance <- function(a, b) {
   if (a == b) return(0)
@@ -77,9 +86,12 @@ label_distance <- function(a, b) {
   if (short >= 4 && d <= 0.34) d else Inf
 }
 # Per ogni etichetta di `a` la posizione in `b` di quella che le somiglia di più, se vale anche il contrario; NA altrimenti.
-similar_labels <- function(a, b) {
+# "poco profondo" non somiglia a "profondo".
+similar_labels <- function(wanted, mine) {
+  a <- plain_label(wanted); b <- plain_label(mine)
+  qa <- vapply(wanted, qualifiers, ""); qb <- vapply(mine, qualifiers, "")
   at <- rep(NA_integer_, length(a))
-  d <- outer(seq_along(a), seq_along(b), Vectorize(function(i, j) label_distance(a[i], b[j])))
+  d <- outer(seq_along(a), seq_along(b), Vectorize(function(i, j) if (qa[i] == qb[j]) label_distance(a[i], b[j]) else Inf))
   only_min <- function(x) if (is.finite(min(x)) && sum(x == min(x)) == 1) which.min(x) else 0L
   repeat {
     best <- apply(d, 1, only_min); back <- apply(d, 2, only_min)
@@ -138,8 +150,8 @@ align <- function(wanted, mine, k) {
     at <- match(BOOLEANS[a], BOOLEANS[b])
     return(if (anyNA(at) || anyDuplicated(at)) result("unknown") else result("ok", at))
   }
-  if (!any(grepl("[a-z]", b))) return(result("none"))
-  judge(similar_labels(a, b))
+  if (!any(grepl("[a-z]", b)) || length(a) > MAX_LABELS) return(result("none"))
+  judge(similar_labels(wanted, mine))
 }
 is_total <- function(labels) norm_labels(labels) %in% TOTALS
 extra_totals <- function(mine, wanted) {
@@ -215,6 +227,9 @@ as_tables <- function(x) {
     if (length(labels) <= 1 && length(n)) {
       wide <- one(do.call(cbind, unname(n)), if (length(labels)) text_of(labels[[1]]) else f$rows, names(n))
       out <- c(wide, out)
+      # cella, n, media: una colonna per volta, con le celle come "a.b"
+      cells <- if (length(labels)) text_of(labels[[1]]) else f$rows
+      if (length(n) > 1 && !is.null(cells)) for (col in n) out <- c(out, one(cbind(col), cells, NULL))
     }
     return(out)
   }
@@ -261,7 +276,7 @@ show_table <- function(m) {
 
 # --- Confronti: "" se uguali, altrimenti il motivo ---
 
-labels_text <- function(l) paste0("`", l, "`", collapse = ", ")
+labels_text <- function(l) paste0(paste0("`", utils::head(l, 12), "`", collapse = ", "), if (length(l) > 12) ", ...")
 
 # Una differenza cambia segno se la coppia è al contrario, un p-value no: fra 0 e 1 non si distinguono, valgono entrambi.
 turn_pairs <- function(v, e, flip) {
@@ -359,7 +374,8 @@ as_texts <- function(x) {
 }
 NO_PAIRS <- c("nessuna", "nessuno", "nessuna coppia", "")
 diff_pairs <- function(s, e) {
-  s <- s[!is.na(s) & !(norm_text(s) %in% NO_PAIRS)]
+  s <- unique(s[!is.na(s) & !(norm_text(s) %in% NO_PAIRS)])
+  if (length(s) > 10 * (length(e) + 10)) return(sprintf("coppie presenti: %d; attese: %d", length(s), length(e)))
   missing <- sum(is.na(match_pairs(e, s)$at)); extra <- sum(is.na(match_pairs(s, e)$at))
   if (missing + extra == 0) "" else sprintf("le coppie non sono quelle attese: ne mancano %d, %d sono in più", missing, extra)
 }
