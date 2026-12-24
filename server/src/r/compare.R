@@ -6,6 +6,9 @@ DEFAULT_TOL <- 1e-4
 # Sotto questa distanza due numeri sono uguali: 2 * (1 - pt(...)) dà 0 dove summary(lm) dà 1e-280.
 ZERO <- 1e-12
 TOTALS <- c("sum", "somma", "totale", "total", "tot")
+MEANS <- c("mean", "media")
+TOO_ROUNDED <- "arrotondato troppo: tieni almeno 3 cifre significative"
+UNKNOWN_LABELS <- "etichette non riconosciute: attese"
 
 # --- Numeri ---
 
@@ -25,13 +28,30 @@ same_number <- function(v, e, tol) {
   if (is.na(tol)) tol <- if (is_integer(e)) 1e-8 else DEFAULT_TOL
   abs(v - e) <= max(tol * abs(e), ZERO) || (!is_integer(e) && is_rounded(v, e))
 }
-same_numbers <- function(v, e, tol) all(unlist(Map(same_number, v, e, tol)))
-too_rounded <- function(v, e) {
-  near <- function(a, b) is.finite(a) && is.finite(b) && !is_integer(b) && is_rounded(a, b, 1:2)
-  exact <- function(a, b) isTRUE(same_number(a, b, NA))
-  hit <- unlist(Map(near, v, e))
-  any(hit) && all(hit | unlist(Map(exact, v, e)))
+
+# Quanti decimali ha v, se è e arrotondato tutto agli stessi decimali: round(100 * cv, 1) dà 69.2, 8.7, 65.5.
+common_decimals <- function(v, e) {
+  known <- is.finite(v) & is.finite(e)
+  if (!any(known) || !identical(v[!known], e[!known]) || all(v[known] == 0)) return(NULL)
+  v <- v[known]; e <- e[known]
+  for (d in 0:10) if (all(abs(v - round(v, d)) <= 1e-10 * abs(v) & abs(v - e) * 10^d <= 0.5 + 1e-6)) return(d)
 }
+# Bastano 3 cifre significative nel valore maggiore; un valore diverso da zero può diventare 0 solo dal terzo decimale.
+enough_decimals <- function(v, e, d) {
+  largest <- max(abs(e[is.finite(e)]))
+  largest > 0 && floor(log10(largest)) + 1 + d >= 3 && (d >= 3 || !any(v == 0 & abs(e) > ZERO, na.rm = TRUE))
+}
+# "" se i valori sono gli stessi, altrimenti il motivo
+diff_numbers <- function(v, e, tol) {
+  v <- as.numeric(v); e <- as.numeric(e)
+  if (all(unlist(Map(same_number, v, e, tol)))) return("")
+  d <- common_decimals(v, e)
+  if (!is.null(d)) return(if (enough_decimals(v, e, d)) "" else TOO_ROUNDED)
+  near <- function(a, b) is.finite(a) && is.finite(b) && !is_integer(b) && is_rounded(a, b, 1:2)
+  hit <- unlist(Map(near, v, e))
+  if (any(hit) && all(hit | unlist(Map(same_number, v, e, NA)))) TOO_ROUNDED else "valori diversi da quelli attesi"
+}
+same_numbers <- function(v, e, tol) diff_numbers(v, e, tol) == ""
 
 # --- Etichette ---
 
@@ -39,14 +59,87 @@ too_rounded <- function(v, e) {
 norm_labels <- function(x) {
   x <- gsub("\\s+", " ", tolower(trimws(x)))
   x <- gsub("(?<=[a-z])[ _.]+(?=[a-z])", "", x, perl = TRUE)
+  x <- sub("^pr\\(>.*\\)$", "pvalue", x) # come in broom::tidy()
   vapply(strsplit(x, ":", fixed = TRUE), function(p) paste(sort(p), collapse = ":"), "")
 }
-# Posizioni in `mine` delle etichette di `wanted`, o NULL se non sono le stesse.
-match_labels <- function(wanted, mine) {
-  if (is.null(wanted) || is.null(mine)) return(NULL)
+plain_label <- function(x) gsub("[^a-z0-9:%]", "", chartr("àèéìòù", "aeeiou", norm_labels(x)))
+BOOLEANS <- c(false = 0, no = 0, "0" = 0, true = 1, yes = 1, si = 1, "1" = 1)
+
+# Quanto due etichette si somigliano, da 0 (uguali) a Inf: "profondi" e "profondo", "Superf" e "superficiale".
+label_distance <- function(a, b) {
+  if (a == b) return(0)
+  short <- min(nchar(a), nchar(b)); long <- max(nchar(a), nchar(b))
+  digits <- function(x) gsub("[^0-9]", "", x)
+  # "gruppo1" non è "gruppo2", "chilled" non è "nonchilled"
+  if (short < 3 || digits(a) != digits(b) || substr(a, 1, 1) != substr(b, 1, 1)) return(Inf)
+  if (startsWith(a, b) || startsWith(b, a)) return(0.3 * (1 - short / long))
+  d <- drop(utils::adist(a, b)) / long
+  if (short >= 4 && d <= 0.34) d else Inf
+}
+# Per ogni etichetta di `a` la posizione in `b` di quella che le somiglia di più, se vale anche il contrario; NA altrimenti.
+similar_labels <- function(a, b) {
+  at <- rep(NA_integer_, length(a))
+  d <- outer(seq_along(a), seq_along(b), Vectorize(function(i, j) label_distance(a[i], b[j])))
+  only_min <- function(x) if (is.finite(min(x)) && sum(x == min(x)) == 1) which.min(x) else 0L
+  repeat {
+    best <- apply(d, 1, only_min); back <- apply(d, 2, only_min)
+    found <- which(best > 0 & c(0L, back)[best + 1] == seq_along(a))
+    if (!length(found)) break
+    at[found] <- best[found]
+    d[found, ] <- Inf; d[, best[found]] <- Inf
+  }
+  left <- which(is.na(at))
+  if (length(left) == 1 && length(a) > 1) at[left] <- setdiff(seq_along(b), at)
+  at
+}
+
+# --- Coppie: "B-A" e "A-B" ---
+
+# I modi di leggere un'etichetta come coppia, uno per trattino: i livelli possono contenerne ("Medio-alto-Alto").
+splits <- function(label) {
+  label <- gsub("\\s+(vs\\.?|e)\\s+|\\s*[\u2013\u2014]\\s*", "-", tolower(trimws(label)), perl = TRUE)
+  cuts <- gregexpr("-", label, fixed = TRUE)[[1]]
+  lapply(cuts[cuts > 1 & cuts < nchar(label)], function(i) norm_labels(c(substr(label, 1, i - 1), substring(label, i + 1))))
+}
+# Posizione in `mine` di ogni coppia di `wanted`, e se è scritta al contrario. Fra le letture di una coppia attesa conta
+# quella che si ritrova nella risposta: così i livelli si ricavano dalle etichette attese, anche quando sono solo alcune.
+match_pairs <- function(wanted, mine) {
+  a <- lapply(wanted, splits); b <- lapply(mine, splits)
+  find <- function(turn) vapply(a, function(x) {
+    hit <- which(vapply(b, function(y) any(vapply(x, function(p) list(if (turn) rev(p) else p) %in% y, NA)), NA))
+    if (length(hit)) hit[1] else NA_integer_
+  }, 1L)
+  same <- find(FALSE); turned <- find(TRUE)
+  list(at = ifelse(is.na(same), turned, same), flip = is.na(same) & !is.na(turned))
+}
+
+# Come leggere le etichette di `mine` rispetto a quelle di `wanted`. `state`:
+#   ok       abbinate: la posizione in `mine` di ognuna è in `at`
+#   none     non ce ne sono (o sono solo numeri): conta la posizione
+#   unknown  ci sono ma non dicono nulla: conta la posizione
+#   against  quelle riconosciute smentiscono la posizione
+align <- function(wanted, mine, k) {
+  result <- function(state, at = seq_along(wanted), flip = rep(FALSE, length(at))) list(state = state, at = at, flip = flip)
+  if (is.null(wanted) || is.null(mine) || isFALSE(k$names) || length(wanted) != length(mine)) return(result("none"))
+  judge <- function(at, flip = rep(FALSE, length(at))) {
+    if (!anyNA(at)) { if (!anyDuplicated(at)) return(result("ok", at, flip)) }
+    else if (any(at != seq_along(at), na.rm = TRUE)) return(result("against"))
+    result("unknown")
+  }
+  if (isTRUE(k$pairs) && any(lengths(lapply(wanted, splits)) > 0)) {
+    p <- match_pairs(wanted, mine)
+    return(judge(p$at, p$flip))
+  }
   a <- norm_labels(wanted); b <- norm_labels(mine)
-  if (anyDuplicated(a) || anyDuplicated(b) || !setequal(a, b)) return(NULL)
-  match(a, b)
+  if (anyDuplicated(a) || anyDuplicated(b)) return(result("unknown"))
+  if (setequal(a, b)) return(result("ok", match(a, b)))
+  a <- plain_label(wanted); b <- plain_label(mine)
+  if (length(a) == 2 && all(c(a, b) %in% names(BOOLEANS))) {
+    at <- match(BOOLEANS[a], BOOLEANS[b])
+    return(if (anyNA(at) || anyDuplicated(at)) result("unknown") else result("ok", at))
+  }
+  if (!any(grepl("[a-z]", b))) return(result("none"))
+  judge(similar_labels(a, b))
 }
 is_total <- function(labels) norm_labels(labels) %in% TOTALS
 extra_totals <- function(mine, wanted) {
@@ -152,6 +245,7 @@ as_tables <- function(x) {
 
 show_number <- function(v) format(signif(v, 6), trim = TRUE, digits = 6)
 show_values <- function(v, names) {
+  if (!length(v)) return("(nessuno)")
   text <- vapply(v, function(e) if (is.numeric(e)) show_number(e) else e, "")
   if (length(names)) text <- paste(names, "=", text)
   if (length(text) > 20) text <- c(utils::head(text, 20), sprintf("... (%d in tutto)", length(v)))
@@ -166,66 +260,110 @@ show_table <- function(m) {
 
 # --- Confronti: "" se uguali, altrimenti il motivo ---
 
-wrong_values <- function(v, e) if (too_rounded(v, e)) "arrotondato troppo: tieni almeno 3 cifre significative" else "valori diversi da quelli attesi"
 labels_text <- function(l) paste0("`", l, "`", collapse = ", ")
+
+# Una differenza cambia segno se la coppia è al contrario, un p-value no: fra 0 e 1 non si distinguono, valgono entrambi.
+turn_pairs <- function(v, e, flip) {
+  signed <- any(e < 0 | e > 1, na.rm = TRUE)
+  turn <- flip & (signed | (!is.na(v) & v < 0))
+  ifelse(turn, -v, v)
+}
 
 diff_vector <- function(s, e, k) {
   drop <- extra_totals(s$names, e$names)
   if (length(drop)) s <- list(v = s$v[-drop], names = s$names[-drop])
   if (length(s$v) != length(e$v)) return(sprintf("valori presenti: %d; attesi: %d", length(s$v), length(e$v)))
-  by_name <- if (!isFALSE(k$names)) match_labels(e$names, s$names)
-  if (is.null(by_name)) {
-    if (isTRUE(k$names)) return(paste("i nomi degli elementi devono essere", labels_text(e$names)))
-    if (isFALSE(k$ordered)) { s$v <- sort(s$v, na.last = TRUE); e$v <- sort(e$v, na.last = TRUE) }
-    if (same_numbers(s$v, e$v, k$tol)) return("")
-    why <- wrong_values(s$v, e$v)
-    if (length(e$v) > 1 && same_numbers(sort(s$v), sort(e$v), k$tol))
-      why <- if (is.null(e$names)) "i valori ci sono, ma in un altro ordine" else paste("i valori ci sono, ma in un altro ordine: senza nomi, l'ordine è", labels_text(e$names))
-    return(why)
+  by <- align(e$names, s$names, k)
+  if (by$state == "ok") {
+    if (isTRUE(k$ordered) && is.unsorted(by$at)) return(paste("l'ordine chiesto è", labels_text(e$names)))
+    return(diff_numbers(turn_pairs(s$v[by$at], e$v, by$flip), e$v, k$tol))
   }
-  if (isTRUE(k$ordered) && is.unsorted(by_name)) return(paste("l'ordine chiesto è", labels_text(e$names)))
-  if (same_numbers(s$v[by_name], e$v, k$tol)) "" else wrong_values(s$v[by_name], e$v)
+  if (isTRUE(k$names)) return(paste("i nomi degli elementi devono essere", labels_text(e$names)))
+  if (by$state == "against") return(paste(UNKNOWN_LABELS, labels_text(e$names)))
+  if (isFALSE(k$ordered)) { s$v <- sort(s$v, na.last = TRUE); e$v <- sort(e$v, na.last = TRUE) }
+  why <- diff_numbers(s$v, e$v, k$tol)
+  if (why == "") return("")
+  if (length(e$v) > 1 && same_numbers(sort(s$v), sort(e$v), k$tol)) {
+    if (by$state == "unknown") return(paste0(UNKNOWN_LABELS, " ", labels_text(e$names), ". Se non le usi, i valori vanno in quest'ordine"))
+    return(if (is.null(e$names)) "i valori ci sono, ma in un altro ordine" else paste("i valori ci sono, ma in un altro ordine: senza nomi, l'ordine è", labels_text(e$names)))
+  }
+  if (by$state == "unknown" && why != TOO_ROUNDED) paste0(why, " (", UNKNOWN_LABELS, " ", labels_text(e$names), ")") else why
 }
 
-same_cells <- function(s, absent, e, tol) {
+diff_cells <- function(s, absent, e, tol) {
   # una combinazione senza osservazioni: tapply() dà NA, table() dà 0, count() non ha la riga
   empty <- is.na(s) | (if (is.null(absent)) FALSE else absent)
-  skip <- empty & (is.na(e) | e == 0)
-  all(skip | mapply(same_number, s, e, MoreArgs = list(tol = tol)))
+  keep <- !(empty & (is.na(e) | e == 0))
+  if (any(keep)) diff_numbers(s[keep], e[keep], tol) else ""
+}
+# Una riga per combinazione, con etichette come "a.b" o "a:b": tapply(y, interaction(a, b), mean)
+unfold <- function(s, e) {
+  mine <- tolower(trimws(rownames(s$m)))
+  if (ncol(s$m) != 1 || !length(mine) || min(dim(e)) < 2 || is.null(rownames(e)) || is.null(colnames(e))) return(s)
+  rows <- tolower(rep(rownames(e), ncol(e))); cols <- tolower(rep(colnames(e), each = nrow(e)))
+  for (sep in c(".", ":", "_", "-", " ", "/", ", ")) for (label in list(paste(rows, cols, sep = sep), paste(cols, rows, sep = sep))) {
+    if (anyDuplicated(label) || anyDuplicated(mine) || !all(mine %in% label)) next
+    m <- e; m[] <- s$m[match(label, mine), 1]
+    absent <- e; absent[] <- !(label %in% mine)
+    return(list(m = m, absent = absent == 1))
+  }
+  s
 }
 diff_table <- function(s, e, k) {
   e <- e$m
-  drop_totals <- function(s) {
-    r <- extra_totals(rownames(s$m), rownames(e)); c <- extra_totals(colnames(s$m), colnames(e))
-    keep_r <- setdiff(seq_len(nrow(s$m)), r); keep_c <- setdiff(seq_len(ncol(s$m)), c)
-    list(m = s$m[keep_r, keep_c, drop = FALSE], absent = if (!is.null(s$absent)) s$absent[keep_r, keep_c, drop = FALSE])
+  wanted <- c(rownames(e), colnames(e))
+  pick <- function(s, r, c) list(m = s$m[r, c, drop = FALSE], absent = if (!is.null(s$absent)) s$absent[r, c, drop = FALSE])
+  without <- function(n, out) setdiff(seq_len(n), out)
+  s <- pick(s, without(nrow(s$m), extra_totals(rownames(s$m), wanted)), without(ncol(s$m), extra_totals(colnames(s$m), wanted)))
+  s <- unfold(s, e)
+  if (!identical(sort(dim(s$m)), sort(dim(e)))) { # addmargins(..., FUN = mean)
+    last <- function(labels) if (length(labels) && norm_labels(labels[length(labels)]) %in% setdiff(MEANS, norm_labels(wanted))) length(labels)
+    s <- pick(s, without(nrow(s$m), last(rownames(s$m))), without(ncol(s$m), last(colnames(s$m))))
   }
-  s <- drop_totals(s)
-  match_dims <- function(m) if (!isFALSE(k$names)) list(match_labels(rownames(e), rownames(m)), match_labels(colnames(e), colnames(m)))
-  both <- function(p) length(p) == 2 && !any(vapply(p, is.null, NA))
-  by <- match_dims(s$m)
-  if (!both(by) && both(turned <- match_dims(t(s$m)))) {
+  read <- function(m) list(r = align(rownames(e), rownames(m), k), c = align(colnames(e), colnames(m), k))
+  score <- function(by) sum(c(against = -1, unknown = 0, none = 1, ok = 2)[c(by$r$state, by$c$state)])
+  by <- read(s$m); turned <- read(t(s$m))
+  if (identical(dim(t(s$m)), dim(e)) && score(turned) > score(by)) {
     s <- list(m = t(s$m), absent = if (!is.null(s$absent)) t(s$absent))
     by <- turned
   }
   if (!identical(dim(s$m), dim(e))) return(sprintf("la tabella è %d x %d; attesa %d x %d", nrow(s$m), ncol(s$m), nrow(e), ncol(e)))
-  if (isTRUE(k$names) && !both(by)) return(paste("le etichette devono essere", labels_text(c(rownames(e), colnames(e)))))
-  r <- by[1][[1]] %||% seq_len(nrow(e)); c <- by[2][[1]] %||% seq_len(ncol(e))
-  if (isTRUE(k$ordered) && (is.unsorted(r) || is.unsorted(c))) return(paste("l'ordine chiesto è", labels_text(c(rownames(e), colnames(e)))))
-  m <- s$m[r, c, drop = FALSE]
-  if (same_cells(m, if (!is.null(s$absent)) s$absent[r, c, drop = FALSE], e, k$tol)) return("")
-  if (both(by) || isFALSE(k$names)) return(wrong_values(m, e))
-  paste0(wrong_values(m, e), " (o etichette diverse: attese ", labels_text(c(rownames(e), colnames(e))), ")")
+  states <- c(by$r$state, by$c$state)
+  if (isTRUE(k$names) && !all(states == "ok")) return(paste("le etichette devono essere", labels_text(wanted)))
+  if ("against" %in% states) return(paste(UNKNOWN_LABELS, labels_text(wanted)))
+  if (isTRUE(k$ordered) && (is.unsorted(by$r$at) || is.unsorted(by$c$at))) return(paste("l'ordine chiesto è", labels_text(wanted)))
+  if (by$r$state == "ok") s <- pick(s, by$r$at, seq_len(ncol(e)))
+  if (by$c$state == "ok") s <- pick(s, seq_len(nrow(e)), by$c$at)
+  m <- turn_rows(s$m, colnames(e), by$r$flip)
+  why <- diff_cells(m, s$absent, e, k$tol)
+  if (why %in% c("", TOO_ROUNDED) || all(states == "ok") || isFALSE(k$names)) return(why)
+  if ("unknown" %in% states) paste0(why, " (", UNKNOWN_LABELS, " ", labels_text(wanted), ")")
+  else paste0(why, " (o in un altro ordine: ", labels_text(wanted), ")")
+}
+# TukeyHSD con la coppia al contrario: la differenza cambia segno e gli estremi si scambiano.
+turn_rows <- function(m, columns, flip) {
+  at <- match(c("diff", "lwr", "upr"), norm_labels(columns %||% ""))
+  if (!any(flip)) return(m)
+  if (!is.na(at[1])) m[flip, at[1]] <- -m[flip, at[1]]
+  if (!anyNA(at[2:3])) m[flip, at[2:3]] <- -m[flip, at[3:2]]
+  m
 }
 
 norm_text <- function(x) chartr("àèéìòù", "aeeiou", gsub("[ _]+", " ", tolower(trimws(x))))
 as_texts <- function(x) {
   if (is.data.frame(x) && length(x) == 1) x <- x[[1]]
-  if (!is.atomic(x) && !is.factor(x) || !length(x)) return(list())
+  if (!is.atomic(x) && !is.factor(x)) return(list())
   # which.max(...) dà la posizione, con il nome del gruppo
   c(list(text_of(as.vector(x))), if (is.numeric(x) && length(names(x))) list(names(x)))
 }
+NO_PAIRS <- c("nessuna", "nessuno", "nessuna coppia", "")
+diff_pairs <- function(s, e) {
+  s <- s[!is.na(s) & !(norm_text(s) %in% NO_PAIRS)]
+  missing <- sum(is.na(match_pairs(e, s)$at)); extra <- sum(is.na(match_pairs(s, e)$at))
+  if (missing + extra == 0) "" else sprintf("le coppie non sono quelle attese: ne mancano %d, %d sono in più", missing, extra)
+}
 diff_text <- function(s, e, k) {
+  if (isTRUE(k$pairs)) return(diff_pairs(s, e))
   if (length(s) != length(e)) return(sprintf("valori presenti: %d; attesi: %d", length(s), length(e)))
   s <- norm_text(s); e <- norm_text(e)
   if (isFALSE(k$ordered)) { s <- sort(s, na.last = TRUE); e <- sort(e, na.last = TRUE) }
@@ -254,8 +392,14 @@ diff_model <- function(s, e, k) {
   ""
 }
 
+one_number <- function(x) {
+  # un riepilogo con più numeri non è una risposta, anche se uno è quello giusto
+  if (is.data.frame(x) && sum(lengths(Filter(number_like, plain_frame(x)$cols))) != 1) return(list())
+  Filter(function(v) length(v$v) == 1, as_vectors(x))
+}
+
 FORMS <- list(
-  numero = list(read = function(x) Filter(function(v) length(v$v) == 1, as_vectors(x)), diff = diff_vector,
+  numero = list(read = one_number, diff = diff_vector,
     show = function(s) show_number(s$v), wants = "un solo numero"),
   vettore = list(read = as_vectors, diff = diff_vector, show = function(s) show_values(s$v, s$names), wants = "un vettore di numeri"),
   tabella = list(read = as_tables, diff = diff_table, show = function(s) show_table(s$m), wants = "una tabella di numeri"),
@@ -270,6 +414,7 @@ describe <- function(x) {
   if (inherits(x, "summary.lm")) return("è il `summary` intero di un modello: estrai il valore che serve")
   if (is.function(x)) return("è una funzione")
   if (is.data.frame(x) || length(dim(x)) == 2) return(sprintf("è una tabella %d x %d", nrow(x), ncol(x)))
+  if (is.atomic(x) && !length(x)) return("è vuoto")
   if (is.character(x) || is.factor(x)) return("contiene testo")
   if (is.atomic(x)) return(sprintf("ha %d elementi", length(x)))
   paste("è un oggetto di tipo", class(x)[1])
@@ -284,16 +429,18 @@ compare_object <- function(x, expected, k) {
     if (!length(read)) stop("il valore atteso non è ", form$wants)
     read[[1]]
   })
-  shown <- form$show(wanted[[1]])
+  if (isTRUE(k$pairs) && is.null(x)) x <- character()
   mine <- form$read(x)
+  if (k$form == "testo" && !isTRUE(k$pairs)) mine <- Filter(length, mine)
   if (!length(mine)) return(list(passed = FALSE, message = paste0("`", k$object, "` deve essere ", form$wants, ", ma ", describe(x))))
-  first <- NULL
+  shown <- NULL
   for (e in wanted) for (s in mine) {
     why <- form$diff(s, e, k)
     if (why == "") return(list(passed = TRUE, message = paste0("`", k$object, "` è corretto")))
-    first <- first %||% why
+    # si spiega il primo confronto, a meno che un altro sia giusto ma troppo arrotondato: così l'atteso ha la stessa unità
+    if (is.null(shown) || (why == TOO_ROUNDED && shown$why != TOO_ROUNDED)) shown <- list(why = why, e = e, s = s)
   }
-  list(passed = FALSE, message = paste0("`", k$object, "`: ", first), expected = shown, actual = form$show(mine[[1]]))
+  list(passed = FALSE, message = paste0("`", k$object, "`: ", shown$why), expected = form$show(shown$e), actual = form$show(shown$s))
 }
 
 why_missing <- function(name, student) {

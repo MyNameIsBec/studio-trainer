@@ -8,8 +8,8 @@ const COMPARE = join(import.meta.dirname, '../../src/r/compare.R');
 const hasR = existsSync('/usr/bin/Rscript');
 
 type Form = 'numero' | 'vettore' | 'tabella' | 'testo' | 'modello';
-/** `expected`: la soluzione e le alternative; `mine`: la risposta; `why`: parte del messaggio se è sbagliata. */
-interface Case { it: string; form: Form; expected: string | string[]; mine: string; why?: string; opts?: string }
+/** `expected`: la soluzione e le alternative; `mine`: la risposta; `why`: parte del messaggio se è sbagliata; `shows`: l'atteso mostrato. */
+interface Case { it: string; form: Form; expected: string | string[]; mine: string; why?: string; opts?: string; shows?: string }
 
 const SETUP = `
 d <- quakes
@@ -23,6 +23,17 @@ Q <- transform(d, g = g, h = h)
 pt280 <- summary(lm(mag ~ stations, d))$coefficients[2, 4]
 curt <- function(x) mean((x - mean(x))^4) / mean((x - mean(x))^2)^2
 yates <- function(...) unname(chisq.test(tab, ...)$statistic)
+w <- warpbreaks
+celle <- with(w, tapply(breaks, list(wool, tension), mean))
+tk <- TukeyHSD(aov(breaks ~ tension, w))$tension
+tkr <- TukeyHSD(aov(breaks ~ factor(tension, levels = c("H", "M", "L")), w))[[1]]
+tkc <- TukeyHSD(aov(breaks ~ wool * tension, w))[[3]]
+tkcr <- TukeyHSD(aov(breaks ~ tension * wool, transform(w, wool = factor(wool, levels = c("B", "A")))))[[3]]
+hy <- transform(w, t = factor(c(L = "Medio-basso", M = "Medio-alto", H = "Alto")[as.character(tension)]))
+hya <- TukeyHSD(aov(breaks ~ t, hy))$t
+hyb <- TukeyHSD(aov(breaks ~ t, transform(hy, t = factor(t, levels = c("Medio-basso", "Medio-alto", "Alto")))))$t
+cv <- c(depth = .69221443, mag = .08717275, stations = .655347)
+classi <- c(profondo = 444, superficiale = 556)
 tib <- function(x) { class(x) <- c("tbl_df", "tbl", "data.frame"); x }
 `;
 const SD_N = 'sqrt(mean((d$mag - mean(d$mag))^2))';
@@ -51,7 +62,26 @@ const CASES: Case[] = [
   { it: 'numero: NULL', form: 'numero', expected: '1', mine: 'NULL', why: 'vuoto' },
   { it: 'numero: NA', form: 'numero', expected: '1', mine: 'NA_real_', why: 'valori diversi' },
   { it: 'numero: vettore', form: 'numero', expected: '1', mine: 'c(1, 2)', why: 'un solo numero' },
+  { it: 'numero: data.frame con più numeri, uno giusto', form: 'numero', expected: '0.7245', mine: 'data.frame(a = 1, b = 0.7245, c = 9)', why: 'un solo numero' },
+  { it: 'numero: data.frame con un gruppo e un numero', form: 'numero', expected: '0.7245', mine: 'data.frame(g = "x", b = 0.7245)' },
+  { it: 'numero: testo vuoto', form: 'numero', expected: '1', mine: 'character(0)', why: 'vuoto' },
   // vettore
+  { it: 'vettore: percentuali con un decimale', form: 'vettore', expected: ['cv', '100 * cv'], mine: 'round(100 * cv, 1)' },
+  { it: 'vettore: proporzioni con 3 decimali', form: 'vettore', expected: ['cv', '100 * cv'], mine: 'round(cv, 3)' },
+  { it: 'vettore: percentuali senza decimali', form: 'vettore', expected: ['cv', '100 * cv'], mine: 'round(100 * cv)', why: 'arrotondato troppo', shows: '69.2214' },
+  { it: 'vettore: unità mescolate', form: 'vettore', expected: ['cv', '100 * cv'], mine: 'c(69.2, 0.0872, 65.5)', why: 'valori diversi' },
+  { it: 'vettore: un decimale sbagliato', form: 'vettore', expected: ['cv', '100 * cv'], mine: 'c(69.2, 8.8, 65.5)', why: 'valori diversi' },
+  { it: 'vettore: grandezze diverse, il maggiore ha 3 cifre', form: 'vettore', expected: 'c(311.371, 4.6204, 33.418)', mine: 'c(311, 5, 33)' },
+  { it: 'vettore: un valore arrotondato a zero', form: 'vettore', expected: 'c(311.371, 0.0204)', mine: 'c(311.4, 0)', why: 'arrotondato troppo' },
+  { it: 'vettore: p-value con 4 decimali, uno a zero', form: 'vettore', expected: 'c(0.99213, 2.3e-7)', mine: 'c(0.9921, 0)' },
+  { it: 'vettore: etichette simili, valori scambiati', form: 'vettore', expected: 'classi', mine: 'c(superficiali = 444, profondi = 556)', why: 'valori diversi' },
+  { it: 'vettore: etichette simili, altro ordine', form: 'vettore', expected: 'classi', mine: 'c(superficiali = 556, profondi = 444)' },
+  { it: 'vettore: etichette abbreviate', form: 'vettore', expected: 'classi', mine: 'c(Superf = 556, Prof = 444)' },
+  { it: 'vettore: una sola etichetta riconosciuta, valori scambiati', form: 'vettore', expected: 'c(a1 = 1.5, bassa = 2.5, alta = 3.5)', mine: 'c(bassi = 1.5, x = 2.5, y = 3.5)', why: 'etichette non riconosciute' },
+  { it: 'vettore: etichette sconosciute, nell’ordine', form: 'vettore', expected: 'classi', mine: 'c(deep = 444, shallow = 556)' },
+  { it: 'vettore: etichette sconosciute, in un altro ordine', form: 'vettore', expected: 'classi', mine: 'c(shallow = 556, deep = 444)', why: 'etichette non riconosciute: attese `profondo`, `superficiale`' },
+  { it: 'vettore: etichette tradotte', form: 'vettore', expected: 'cv', mine: 'c(Stazioni = .655347, Magnitudo = .08717275, Profondita = .69221443)' },
+  { it: 'vettore: una voce chiamata media non è un totale', form: 'vettore', expected: 'c(4.62, 0.4028)', mine: 'c(media = 4.62, sd = 0.4028)' },
   { it: 'vettore: table e tapply, per nome', form: 'vettore', expected: 'table(g)', mine: 'c(superficiale = 556, profondo = 444)' },
   { it: 'vettore: nomi scambiati', form: 'vettore', expected: 'table(g)', mine: 'c(superficiale = 444, profondo = 556)', why: 'valori diversi' },
   { it: 'vettore: senza nomi, nell’ordine', form: 'vettore', expected: 'table(g)', mine: 'c(444, 556)' },
@@ -99,7 +129,45 @@ const CASES: Case[] = [
   { it: 'tabella: etichette ignorate', form: 'tabella', expected: 'tab', mine: 'matrix(c(86, 166, 358, 390), 2)', opts: 'names = FALSE' },
   { it: 'tabella: etichette obbligatorie', form: 'tabella', expected: 'tab', mine: 'matrix(c(86, 166, 358, 390), 2)', opts: 'names = TRUE', why: 'le etichette' },
   { it: 'tabella: un modello', form: 'tabella', expected: 'tab', mine: 'lm(mag ~ stations, d)', why: 'è un modello intero' },
+  { it: 'tabella: tapply con interaction()', form: 'tabella', expected: 'celle', mine: 'with(w, tapply(breaks, interaction(wool, tension), mean))' },
+  { it: 'tabella: interaction() con i fattori nell’altro ordine', form: 'tabella', expected: 'celle', mine: 'with(w, tapply(breaks, interaction(tension, wool, sep = ":"), mean))' },
+  { it: 'tabella: interaction() con le etichette scambiate', form: 'tabella', expected: 'celle', mine: '{ x <- with(w, tapply(breaks, interaction(wool, tension), mean)); names(x) <- rev(names(x)); x }', why: 'valori diversi' },
+  { it: 'tabella: aggregate su interaction()', form: 'tabella', expected: 'celle', mine: 'aggregate(breaks ~ interaction(wool, tension), w, mean)' },
+  { it: 'tabella: addmargins con la media', form: 'tabella', expected: 'celle', mine: 'addmargins(celle, FUN = mean, quiet = TRUE)' },
+  { it: 'tabella: addmargins con la media, parte interna sbagliata', form: 'tabella', expected: 'celle', mine: 'addmargins(celle + 1, FUN = mean, quiet = TRUE)', why: 'valori diversi' },
+  { it: 'tabella: etichette simili, colonne scambiate', form: 'tabella', expected: 'tab', mine: 'matrix(c(358, 390, 86, 166), 2, dimnames = list(c("profondi", "superficiali"), c("Standard", "High")))' },
+  { it: 'tabella: etichette simili nell’ordine opposto', form: 'tabella', expected: 'tab', mine: 'matrix(c(86, 166, 358, 390), 2, dimnames = list(c("superficiali", "profondi"), c("high", "standard")))', why: 'valori diversi' },
+  { it: 'tabella: FALSE/TRUE al posto di 0/1, colonne scambiate', form: 'tabella', expected: 'matrix(1:4, 2, dimnames = list(c("a", "b"), c("0", "1")))', mine: 'matrix(c(3, 4, 1, 2), 2, dimnames = list(c("a", "b"), c("TRUE", "FALSE")))' },
+  { it: 'tabella: arrotondata con gli stessi decimali', form: 'tabella', expected: 'matrix(c(99.612, 41.237, .388, 58.763), 2)', mine: 'matrix(c(99.6, 41.2, .4, 58.8), 2)' },
+  { it: 'tabella: proporzioni con 2 decimali', form: 'tabella', expected: 'prop.table(tab, 1)', mine: 'round(prop.table(tab, 1), 2)', why: 'arrotondato troppo' },
+  { it: 'tabella: Tukey con i livelli in un altro ordine', form: 'tabella', expected: 'tk', mine: 'tkr', opts: 'pairs = TRUE' },
+  { it: 'tabella: Tukey con il segno sbagliato', form: 'tabella', expected: 'tk', mine: '{ x <- tkr; x[, "diff"] <- -x[, "diff"]; x }', opts: 'pairs = TRUE', why: 'valori diversi' },
+  { it: 'tabella: ANOVA con variabili di nome diverso', form: 'tabella', expected: 'anova(lm(breaks ~ wool * tension, w))', mine: 'anova(lm(breaks ~ lana * tens, data.frame(breaks = w$breaks, lana = w$wool, tens = w$tension)))' },
+  { it: 'tabella: ANOVA come la dà broom', form: 'tabella', expected: 'anova(lm(breaks ~ wool * tension, w))', mine: '{ a <- anova(lm(breaks ~ wool * tension, w)); names(a) <- c("df", "sumsq", "meansq", "statistic", "p.value"); cbind(term = rownames(a), as.data.frame(a)) }' },
+  { it: 'tabella: Tukey su livelli con il trattino', form: 'tabella', expected: 'hya', mine: 'hyb', opts: 'pairs = TRUE' },
+  { it: 'tabella: quantili con etichette numeriche', form: 'vettore', expected: 'c(inf = 1.234, sup = 2.345)', mine: 'c("2.5%" = 1.234, "97.5%" = 2.345)' },
+  { it: 'vettore: media e mediana', form: 'vettore', expected: 'c(mean = 3.21, median = 2.52)', mine: 'c(media = 3.21, mediana = 2.52)' },
+  { it: 'vettore: livelli 1/2 al posto di 0/1', form: 'vettore', expected: 'c("0" = 3.21, "1" = 2.52)', mine: 'c("1" = 3.21, "2" = 2.52)' },
+  { it: 'vettore: chilled e nonchilled restano diversi', form: 'vettore', expected: 'c(nonchilled = 3.21, chilled = 2.52)', mine: 'c(chill = 2.52, nonchill = 3.21)' },
+  { it: 'vettore: un p-value sbagliato ma minuscolo non è un arrotondamento', form: 'vettore', expected: 'c(311, 1e-9)', mine: 'c(311, 9e-7)', why: 'valori diversi' },
+  // coppie
+  { it: 'coppie: invertite e in un altro ordine', form: 'testo', expected: 'c("M-L", "H-L")', mine: 'c("L-H", "L - M")', opts: 'pairs = TRUE' },
+  { it: 'coppie: una sbagliata', form: 'testo', expected: 'c("M-L", "H-L")', mine: 'c("L-H", "H-M")', opts: 'pairs = TRUE', why: 'coppie' },
+  { it: 'coppie: una ripetuta', form: 'testo', expected: 'c("M-L", "H-L")', mine: 'c("L-H", "H-L")', opts: 'pairs = TRUE', why: 'coppie' },
+  { it: 'coppie: scritte con vs', form: 'testo', expected: '"M-L"', mine: '"L vs M"', opts: 'pairs = TRUE' },
+  { it: 'coppie: celle con fattori e livelli scambiati', form: 'testo', expected: 'rownames(tkc)', mine: 'rownames(tkcr)', opts: 'pairs = TRUE' },
+  { it: 'coppie: celle, una diversa', form: 'testo', expected: 'c("A:L-B:M", "A:L-B:H")', mine: 'c("M:B-L:A", "H:A-L:B")', opts: 'pairs = TRUE', why: 'coppie' },
+  { it: 'coppie: livelli con il trattino', form: 'testo', expected: 'rownames(hya)', mine: 'rownames(hyb)', opts: 'pairs = TRUE' },
+  { it: 'coppie: livelli con il trattino, una diversa', form: 'testo', expected: 'c("Medio-alto-Alto", "Medio-basso-Alto")', mine: 'c("Alto-Medio-alto", "Medio-basso-Medio-alto")', opts: 'pairs = TRUE', why: 'coppie' },
+  { it: 'coppie: nessuna', form: 'testo', expected: 'character(0)', mine: '"nessuna"', opts: 'pairs = TRUE' },
+  { it: 'coppie: nessuna, ma ce ne sono', form: 'testo', expected: '"M-L"', mine: 'character(0)', opts: 'pairs = TRUE', why: 'coppie' },
+  { it: 'coppie: p-value per nome', form: 'vettore', expected: 'tk[, "p adj"]', mine: 'tkr[, "p adj"]', opts: 'pairs = TRUE' },
+  { it: 'coppie: p-value scambiati', form: 'vettore', expected: 'tk[, "p adj"]', mine: '{ x <- tkr[, "p adj"]; names(x) <- rev(names(x)); x }', opts: 'pairs = TRUE', why: 'valori diversi' },
+  { it: 'coppie: differenze con il segno del verso', form: 'vettore', expected: 'tk[, "diff"]', mine: 'tkr[, "diff"]', opts: 'pairs = TRUE' },
+  { it: 'coppie: differenze senza cambiare segno', form: 'vettore', expected: 'tk[, "diff"]', mine: '-tkr[, "diff"]', opts: 'pairs = TRUE', why: 'valori diversi' },
+  { it: 'coppie: p-value delle celle', form: 'vettore', expected: 'tkc[, 4]', mine: 'tkcr[, 4]', opts: 'pairs = TRUE' },
   // testo
+  { it: 'testo: vuoto', form: 'testo', expected: '"mag"', mine: 'character(0)', why: 'vuoto' },
   { it: 'testo: factor', form: 'testo', expected: 'g', mine: 'factor(g, levels = c("superficiale", "profondo"))' },
   { it: 'testo: cut', form: 'testo', expected: 'g', mine: 'cut(d$depth, c(-Inf, mean(d$depth), Inf), labels = c("Superficiale", "Profondo"))' },
   { it: 'testo: classi invertite', form: 'testo', expected: 'g', mine: 'ifelse(d$depth <= mean(d$depth), "profondo", "superficiale")', why: '1000 valori su 1000' },
@@ -125,9 +193,9 @@ describe.runIf(hasR)('confronto dei valori (compare.R)', () => {
     const list = (x: string | string[]): string => `list(${[x].flat().join(', ')})`;
     const script = [
       `source(${JSON.stringify(COMPARE)}, encoding = "UTF-8")`, SETUP,
-      'run <- function(x, e, form, tol = NA, ordered = NA, names = NA) {',
-      '  r <- tryCatch(compare_object(x, e, list(object = "x", form = form, tol = tol, ordered = ordered, names = names)), error = function(e) list(passed = NA, message = conditionMessage(e)))',
-      '  cat("@@", r$passed, gsub("\\n", " ", r$message), "\\n") }',
+      'run <- function(x, e, form, tol = NA, ordered = NA, names = NA, pairs = FALSE) {',
+      '  r <- tryCatch(compare_object(x, e, list(object = "x", form = form, tol = tol, ordered = ordered, names = names, pairs = pairs)), error = function(e) list(passed = NA, message = conditionMessage(e)))',
+      '  cat("@@", r$passed, gsub("\\n", " ", r$message), "##", gsub("\\n", " ", r$expected), "\\n") }',
       ...CASES.map((c) => `run(${c.mine}, ${list(c.expected)}, "${c.form}"${c.opts ? `, ${c.opts}` : ''})`),
     ].join('\n');
     const file = join(dir, 'cases.R');
@@ -136,9 +204,10 @@ describe.runIf(hasR)('confronto dei valori (compare.R)', () => {
     lines = out.split('\n').filter((l) => l.startsWith('@@ '));
   }, 60_000);
 
-  test.each(CASES.map((c, i) => ({ ...c, i })))('$it', ({ i, why }) => {
+  test.each(CASES.map((c, i) => ({ ...c, i })))('$it', ({ i, why, shows }) => {
     expect(lines).toHaveLength(CASES.length);
     expect(lines[i]).toMatch(why === undefined ? /^@@ TRUE / : /^@@ FALSE /);
     if (why !== undefined) expect(lines[i]).toContain(why);
+    if (shows !== undefined) expect(lines[i]!.split('##')[1]).toContain(shows);
   });
 });
