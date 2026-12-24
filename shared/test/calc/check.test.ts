@@ -95,6 +95,24 @@ describe('valore atteso nullo', () => {
   test('zero come errore tipico, anche senza unità', () => {
     expect(checkPart({ ...field, wrong: [{ value: 0, message: 'non è nullo' }] }, '0').message).toBe('non è nullo');
   });
+  test('zero come errore tipico: un valore piccolo ma non nullo non è zero', () => {
+    const part = { ...field, wrong: [{ value: 0, message: 'non è nullo' }] };
+    for (const share of [0.019, 0.01, 1e-4]) expect(checkPart(part, `${(field.value * share).toExponential(4)} ${field.unit}`).message, `${share}`).not.toBe('non è nullo');
+    expect(checkPart(part, `${(field.value * 1e-9).toExponential(4)} ${field.unit}`).message).toBe('non è nullo');
+  });
+});
+
+describe('avviso: un errore tanto vicino al valore giusto da rientrare nella tolleranza', () => {
+  const t: CalcPart = { id: 'T', label: 'T', value: 1435, unit: '°C', caution: [{ value: 1415, message: 'Se è l\'aumento, somma T₀.' }] };
+  test('più vicino all\'errore: accettato, con l\'avviso', () => {
+    for (const text of ['1415 °C', '1,42e3 °C', '1688 K']) expect(checkPart(t, text), text).toEqual({ state: 'giusta', message: 'Accettato. Se è l\'aumento, somma T₀.' });
+  });
+  test('più vicino al valore giusto: nessun avviso', () => {
+    for (const text of ['1435 °C', '1,44e3 °C', '1427 °C', '1708 K', '1450 °C']) expect(checkPart(t, text), text).toEqual({ state: 'giusta', message: 'Giusto.' });
+  });
+  test('fuori tolleranza resta sbagliato, e la causa è nominata', () => {
+    expect(checkPart({ ...t, value: 1000, caution: [{ value: 975, message: 'Se è l\'aumento, somma T₀.' }] }, '975 °C')).toEqual({ state: 'sbagliata', message: 'Se è l\'aumento, somma T₀.' });
+  });
 });
 
 describe('numeri puri e percentuali (Statistica)', () => {
