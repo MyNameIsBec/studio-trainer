@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, expect, test, vi } from 'vitest';
-import { createExecutor } from '../../src/runner/executor.ts';
+import { createExecutor, type Executor } from '../../src/runner/executor.ts';
 import { detectSandbox } from '../../src/runner/sandbox.ts';
 import { gradeScript, type ScriptCase, type ScriptExercise } from '../../src/script/grader.ts';
 
@@ -168,4 +168,18 @@ test('stdoutTruncated segue il caso di cui si riporta lo stdout', async () => {
   expect(piccoloPrima.stdoutTruncated).toBeUndefined();
   const grossoPrima = await gradeScript({ ...ex, cases: [caso('uno', 'g'), caso('due', 'p')] }, exDir, src, executor);
   expect(grossoPrima.stdoutTruncated).toBe(true);
+});
+
+test('sandbox che non parte durante l\'esecuzione: guasto del computer, non errore dello studente', async () => {
+  const broken: Executor = {
+    caps,
+    exec: async () => ({ status: 'ok', exitCode: 1, signal: null, stdout: '', stderr: 'bwrap: Creating new namespace failed: Resource temporarily unavailable\n', stdoutTruncated: false, stderrTruncated: false, durationMs: 0 }),
+  };
+  expect(await gradeScript(ex, exDir, solution, broken)).toMatchObject({ outcome: 'error', infrastructure: true });
+});
+
+test('uno script che imita l\'errore della sandbox resta un fallimento', async () => {
+  const r = await gradeScript(ex, exDir, 'echo "bwrap: finto" >&2; exit 1', executor);
+  expect(r.outcome).toBe('fail');
+  expect(r.infrastructure).toBeUndefined();
 });

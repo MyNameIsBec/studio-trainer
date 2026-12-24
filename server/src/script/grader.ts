@@ -3,6 +3,7 @@ import { join, resolve, sep } from 'node:path';
 import type { CheckResult, GradeReport } from '@so/shared';
 import type { Executor } from '../runner/executor.ts';
 import { MAX_OUTPUT_BYTES, SCRIPT_TIMEOUT_MS } from '../runner/limits.ts';
+import { neverStarted } from '../runner/sandbox.ts';
 import { withWorkDir } from '../runner/workdir.ts';
 import { normalizeOutput, normalizeSource } from './normalize.ts';
 
@@ -148,7 +149,10 @@ async function runCase(c: ScriptCase, exDir: string, source: string, executor: E
     const r = await executor.exec('bash', [entry, ...c.args], {
       root, cwd: work, profile: 'script', timeoutMs: SCRIPT_TIMEOUT_MS, stdin: c.stdin,
     });
-    if (r.status === 'spawn-error') {
+    // Lo stderr è dello studente e può imitare un errore della sandbox: a deciderlo è un comando nostro, nella stessa sandbox.
+    const sandboxDown = async (): Promise<boolean> =>
+      neverStarted(await executor.exec('true', [], { root, cwd: work, profile: 'script', timeoutMs: SCRIPT_TIMEOUT_MS }));
+    if (r.status === 'spawn-error' || (neverStarted(r) && await sandboxDown())) {
       return { checks: [check(`${c.name}: esecuzione`, false, 'Impossibile avviare lo script')], warnings: [], error: true };
     }
     if (r.status === 'timeout') {

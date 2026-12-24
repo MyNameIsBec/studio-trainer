@@ -227,7 +227,8 @@ test('un correttore che lancia o un sorgente enorme non fanno perdere il resto',
   mods.script.grade.mockRejectedValue(new Error('gcc sparito'));
   const rep = (await submit(v, { code: { script: 'x', programs: {}, monitor: 'y'.repeat(3 * 1024 * 1024) }, theory: {} })).json();
   expect(rep.code.script).toMatchObject({ kind: 'script', exerciseId: v.spec.script, outcome: 'error' });
-  expect(rep.code.script.notices[0]).toContain('gcc sparito');
+  expect(rep.code.script.notices[0]).toMatch(/correttore si è interrotto/);
+  expect(rep.code.script.notices[0]).not.toContain('gcc sparito');
   expect(rep.code.monitor).toMatchObject({ outcome: 'error' });
   expect(rep.code.monitor.notices[0]).toMatch(/200 KB/);
   expect(mods.monitor.grade).not.toHaveBeenCalled();

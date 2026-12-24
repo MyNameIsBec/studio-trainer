@@ -112,7 +112,8 @@ export function registerSimulationRoutes(app: FastifyInstance, { modules, bank, 
     try {
       return await moduleOf(kind)!.grade(id, source);
     } catch (e) {
-      return { ...failed(`Correzione non riuscita: ${(e as Error).message}`), infrastructure: true };
+      console.error(`Correzione di ${kind}/${id} non riuscita:`, e);
+      return { ...failed('Il correttore si è interrotto: i dettagli tecnici sono nel terminale dell’app.'), infrastructure: true };
     }
   };
 
