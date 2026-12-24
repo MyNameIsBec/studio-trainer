@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import { CHAPTERS, type CheckResult, type GradeReport } from '@so/shared';
-import { compileMonitor, harnessToReport, runHarness, type MonitorExercise } from '../../src/monitor/grader.ts';
+import { compileMonitor, gradeMonitor, harnessToReport, runHarness, type MonitorExercise } from '../../src/monitor/grader.ts';
 import { createMonitorModule, loadMonitorExercises } from '../../src/monitor/module.ts';
 import { createExecutor } from '../../src/runner/executor.ts';
 import { JAVA_BIN, detectSandbox } from '../../src/runner/sandbox.ts';
@@ -83,6 +83,7 @@ const TABLE: Record<string, Row> = {
       ['Chi attende riparte', 'il barbiere attende un cliente, il cliente attende la fine del taglio', 'senza-notify-in-entra'],
       ['Chi attende riparte', 'il barbiere attende un cliente, il cliente attende la fine del taglio', 'senza-notify-in-fineTaglio'],
       ['Chi attende riparte', 'la cassa serve un cliente alla volta', 'senza-notify-in-finePagamento'],
+      ['Ci si siede', 'ordine di arrivo: divano e taglio sono FIFO', 'senza-coda-in-piedi'],
     ],
   },
   'm03-chiuse': {
@@ -103,6 +104,7 @@ const TABLE: Record<string, Row> = {
       ['Con la chiusa vuota', 'chiusa vuota a un livello diverso da quello di chi attende', 'versione-note'],
       ['Quando si libera', 'chiusa piena: la terza barca attende', 'senza-notify-in-esci'],
       ['Quando si libera', 'due posti liberati insieme: entrano entrambe', 'senza-notify-dopo-ingresso'],
+      ['FIFO', 'ordine di arrivo nello stesso canale', 'senza-coda'],
     ],
   },
   'm04-biblioteca': {
@@ -115,7 +117,7 @@ const TABLE: Record<string, Row> = {
       'copie-non-scalate': /copi/,
       'libera-il-tipo-sbagliato': /scenario: attesa di una postazione|tavoli|stanz/,
     },
-    correct: ['passaggio-diretto'],
+    correct: ['coda-fifo', 'passaggio-diretto'],
     rules: [
       ['Per ogni libro', 'copie finite: si va via senza attendere', 'copie-non-scalate'],
       ['`prendiLibro` rest', 'copie finite: si va via senza attendere', 'rifiuta-con-una-copia'],
@@ -124,6 +126,7 @@ const TABLE: Record<string, Row> = {
       ['Stanze e tavoli', 'attesa di una postazione: si riceve quella che si libera', 'libera-il-tipo-sbagliato'],
       ['Si riceve un tavolo', 'prima la stanza, poi il tavolo', 'prima-i-tavoli'],
       ['Quando una postazione', 'attesa di una postazione: si riceve quella che si libera', 'senza-notify'],
+      ['Quando una postazione', 'due postazioni liberate insieme: le ricevono in due', 'coda-senza-notify-dopo-ingresso'],
     ],
   },
   'm05-pizzeria': {
@@ -191,6 +194,7 @@ const TABLE: Record<string, Row> = {
       ['Quando una postazione', 'un gruppo passa prima di un ordinario', 'senza-notify-in-rilasciaAssistito'],
       ['Quando una postazione', 'self-drop pieno: si attende, e l\'assistito resta indipendente', 'senza-notify-in-rilasciaSelfDrop'],
       ['Quando una postazione', 'due postazioni liberate insieme: passano entrambi', 'senza-notify-dopo-ingresso'],
+      ['Con l\'assistito', 'un gruppo con bagaglio grande conta come gruppo', 'gruppo-con-bagaglio-come-grande'],
     ],
   },
   'm08-piscina': {
@@ -217,6 +221,9 @@ const TABLE: Record<string, Row> = {
       ['Un posto liberato', 'la precedenza degli abbonati vale anche per le corsie veloci', 'priorita-solo-standard'],
       ['Quando un posto', 'l\'abbonato in attesa passa prima dell\'occasionale', 'senza-notify-in-esci'],
       ['Quando un posto', 'due posti liberati insieme: entrano entrambi', 'senza-notify-dopo-ingresso'],
+      ['Quando un posto', 'un posto standard e uno veloce liberati insieme: entrano entrambi', 'senza-notify-dopo-ingresso-veloce'],
+      ['FIFO', 'occasionali dello stesso tipo in ordine di arrivo', 'occasionali-senza-coda'],
+      ['FIFO', 'abbonati in ordine di arrivo', 'abbonati-senza-coda'],
     ],
   },
   'm09-ospedale': {
@@ -229,6 +236,7 @@ const TABLE: Record<string, Row> = {
       'programmati-prima-degli-urgenti': /scenario: .*programmato/,
     },
     warns: ['passaggio-diretto'],
+    correct: ['aging-sale-classe-ogni-10', 'aging-tempo-una-classe-ogni-2s'],
     rules: [
       ['Visite', 'un urgente passa prima di un non urgente', 'medici-ignorati'],
       ['FIFO', 'urgenti in ordine di arrivo', 'urgenti-lifo'],
@@ -239,6 +247,8 @@ const TABLE: Record<string, Row> = {
       ['Precedenza', 'un urgente passa prima di un programmato', 'programmati-prima-degli-urgenti'],
       ['Quando un medico', 'un urgente passa prima di un non urgente', 'senza-notify-in-fineVisita'],
       ['Quando un medico', 'due medici liberati insieme: visitano entrambi', 'senza-notify-dopo-ingresso'],
+      ['FIFO', 'urgenti in ordine di arrivo', 'urgenti-senza-coda'],
+      ['FIFO', 'non urgenti in ordine di arrivo', 'non-urgenti-senza-coda'],
     ],
   },
   'm10-ponte': {
@@ -265,6 +275,8 @@ const TABLE: Record<string, Row> = {
       ['Con la coda', 'ponte vuoto: chi arriva dal senso opposto fa cambiare il senso ed entra', 'vigile-solo-all-uscita'],
       ['Quando un veicolo', 'un veicolo scende: sale il primo in coda', 'esci-sveglia-solo-a-ponte-vuoto'],
       ['Quando un veicolo', 'due posti liberati insieme: salgono entrambi', 'senza-notify-dopo-ingresso'],
+      ['FIFO', 'normali in ordine di arrivo', 'normali-senza-coda'],
+      ['FIFO', 'speciali in ordine di arrivo', 'speciali-senza-coda'],
     ],
   },
   'm11-autonoleggio': {
@@ -294,6 +306,7 @@ const TABLE: Record<string, Row> = {
       ['Quando si libera', 'sportello occupato: si attende anche se c\'è un veicolo', 'senza-notify-in-lasciaSportello'],
       ['Quando si libera', 'il premium in attesa passa prima dello standard', 'senza-notify-in-riconsegna'],
       ['Quando si libera', 'due veicoli tornati insieme: noleggiano entrambi', 'senza-notify-dopo-noleggio'],
+      ['FIFO', 'standard in ordine di arrivo', 'standard-senza-coda'],
     ],
   },
   'm12-autonoleggio-riconsegna': {
@@ -326,6 +339,7 @@ const TABLE: Record<string, Row> = {
       ['Una riconsegna', 'allo sportello la riconsegna passa prima del noleggio', 'riconsegna-senza-sportello'],
       ['Una riconsegna', 'allo sportello la riconsegna passa prima del noleggio', 'riconsegne-senza-precedenza'],
       ['Quando si libera', 'allo sportello la riconsegna passa prima del noleggio', 'lascia-sveglia-solo-i-noleggi'],
+      ['FIFO', 'standard in ordine di arrivo', 'standard-senza-coda'],
     ],
   },
   'm13-scambio': {
@@ -338,6 +352,7 @@ const TABLE: Record<string, Row> = {
       'senza-notify': /deadlock/,
     },
     warns: ['passaggio-diretto'],
+    correct: ['aging-sale-classe-ogni-10', 'aging-tempo-una-classe-ogni-2s'],
     rules: [
       ['Sul tratto', 'SUD prima di NORD', 'tratto-condiviso'],
       ['FIFO', 'treni della stessa classe in ordine di arrivo', 'stessa-classe-lifo'],
@@ -347,6 +362,7 @@ const TABLE: Record<string, Row> = {
       ['Le tre', 'la direzione conta più del binario e della categoria', 'binario-prima-della-direzione'],
       ['Le tre', 'il binario conta più della categoria', 'categoria-prima-del-binario'],
       ['Quando il tratto', 'SUD prima di NORD', 'senza-notify'],
+      ['FIFO', 'treni della stessa classe in ordine di arrivo', 'senza-coda'],
     ],
   },
 };
@@ -499,6 +515,12 @@ describe.runIf(JAVA_BIN !== null).each(IDS)('%s', { timeout: 300_000 }, (id) => 
       expect(r.outcome).toBe('pass');
       expect(r.warnings).toEqual([]);
     }
+  });
+  test.runIf(id === 'm08-piscina')('corrette/lock-condition: la nota dice che cosa non si può controllare con Lock', async () => {
+    const { ex, dir } = get(id);
+    const grade = (v: string): Promise<GradeReport> => gradeMonitor(ex, dir, sourceOf(id, v), { executor, seed: 11, jvmProperties: { 'so.marker': marker } });
+    expect((await grade('corrette/lock-condition')).notices).toEqual([expect.stringMatching(/^Con Lock e Condition/)]);
+    expect((await grade('solution')).notices).toEqual([]);
   });
   test('scheletro compila e fallisce', async () => {
     const r = await mod.grade(id, skeletonOf(id));
