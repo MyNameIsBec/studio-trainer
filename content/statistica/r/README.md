@@ -45,7 +45,7 @@ Campi di base come negli altri esercizi (`id`, `title`, `chapter`, `family`, `so
 - **`testo`**: una parola o un vettore di modalità; `character`, `factor` o logico. Maiuscole, accenti, spazi e `_` non contano. Vale anche `which.max(...)`, che ha il nome del gruppo.
 - **`modello`**: `lm` o `aov`. Contano i valori stimati, non la scrittura: `lm(d$y ~ d$x)`, `aov`, fattori in un altro ordine vanno bene.
 
-Le righe o colonne `Sum`/`Totale` in più si ignorano. Una combinazione senza osservazioni può essere `NA`, `0` nei conteggi, o mancare.
+Le righe o colonne `Sum`/`Totale` in più si ignorano. Una combinazione senza osservazioni può essere `NA`, `0` nei conteggi, o mancare: se nella soluzione è 0 vale anche `NA`.
 
 ### Numeri
 

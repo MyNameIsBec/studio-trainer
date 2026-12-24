@@ -3,7 +3,8 @@
 #   Rscript --vanilla harness.R correggi <root>  legge solution.R, checks.R e objects/<n>.rds (una risposta per file);
 #                                                scrive check.json, con i risultati di ogni risposta
 # I due usi girano in processi diversi: il codice dello studente non raggiunge mai il confronto (compare.R).
-# Tutto sta in un ambiente a parte, figlio di quello di base: né rm(list = ls()) né variabili come `c` o `T` lo toccano.
+# Tutto sta in un ambiente a parte, figlio di quello di base: né rm(list = ls()) né funzioni o variabili dello studente che
+# si chiamano `get`, `c` o `T` lo toccano.
 local({
   args <- commandArgs(trailingOnly = TRUE)
   root <- args[2]
@@ -11,7 +12,7 @@ local({
 
   # Tempo per il codice, sotto i 20 s dopo i quali la sandbox uccide R: così restano da salvare gli oggetti già creati.
   CODE_SECONDS <- 16
-  MAX_PLOTS <- 50
+  MAX_PAGES <- 50
   MAX_OBJECT_BYTES <- 4e6
 
   # --- JSON (jsonlite può mancare) ---
@@ -94,7 +95,8 @@ local({
     options(device = open_device, width = 90, max.print = 5000)
     count_plot <- function(...) {
       # un errore qui non basta: R esegue questa funzione dentro try()
-      if (state$plots >= MAX_PLOTS) invokeRestart("too_many_plots")
+      # si limitano le immagini, non i riquadri: pairs(Boston) ne ha 196 in una sola
+      if (length(list.files(at("plots"))) > MAX_PAGES) invokeRestart("too_many_plots")
       state$plots <- state$plots + 1
     }
     setHook("plot.new", count_plot); setHook("grid.newpage", count_plot)
@@ -146,6 +148,14 @@ local({
       cat(shown, "\n", sep = "")
     }
 
+    # print() cerca i metodi (print.classe) da dove è chiamata: deve vedere quelli definiti dallo studente
+    show_value <- function(value) {
+      here <- new.env(parent = globalenv())
+      here$value <- value
+      here$print <- if (isS4(value)) methods::show else base::print
+      eval(quote(print(value)), here)
+    }
+
     sink(stdout(), type = "message")
     code <- read_code(readLines(at("code.R"), encoding = "UTF-8", warn = FALSE))
     lines <- vapply(attr(code$exprs, "srcref"), function(s) as.integer(s)[1], 1L)
@@ -154,7 +164,7 @@ local({
       state$line <- lines[i]
       ok <- withRestarts(tryCatch(withCallingHandlers({
         value <- withVisible(eval(code$exprs[[i]], globalenv()))
-        if (value$visible) if (isS4(value$value)) methods::show(value$value) else print(value$value)
+        if (value$visible) show_value(value$value)
         TRUE
       }, warning = function(w) {
         state$warnings <- c(state$warnings, list(w))
@@ -165,7 +175,7 @@ local({
         else fail(located(e, "Error"), state$line)
         FALSE
       }), too_many_plots = function() {
-        fail(sprintf("troppi grafici: al massimo %d", MAX_PLOTS), state$line)
+        fail(sprintf("troppi grafici: al massimo %d", MAX_PAGES), state$line)
         FALSE
       })
       show_warnings()
@@ -206,4 +216,4 @@ local({
   }
 
   switch(args[1], esegui = run_student(), correggi = check_student())
-})
+}, envir = new.env(parent = baseenv()))

@@ -118,7 +118,7 @@ as_tables <- function(x) {
     out <- list()
     if (length(labels) == 2) for (col in n) out <- c(out, widen(labels[[1]], labels[[2]], col))
     if (length(labels) == 1 && length(n) >= 2) for (col in n[-1]) out <- c(out, widen(labels[[1]], n[[1]], col))
-    if (length(labels) == 0 && length(n) == 3) out <- c(out, widen(n[[1]], n[[2]], n[[3]]))
+    if (length(labels) == 0 && length(n) >= 3) for (col in n[-(1:2)]) out <- c(out, widen(n[[1]], n[[2]], col))
     if (length(labels) <= 1 && length(n)) {
       wide <- one(do.call(cbind, unname(n)), if (length(labels)) text_of(labels[[1]]) else f$rows, names(n))
       out <- c(wide, out)
@@ -188,7 +188,9 @@ diff_vector <- function(s, e, k) {
 }
 
 same_cells <- function(s, absent, e, tol) {
-  skip <- if (is.null(absent)) FALSE else absent & (is.na(e) | e == 0)
+  # una combinazione senza osservazioni: tapply() dà NA, table() dà 0, count() non ha la riga
+  empty <- is.na(s) | (if (is.null(absent)) FALSE else absent)
+  skip <- empty & (is.na(e) | e == 0)
   all(skip | mapply(same_number, s, e, MoreArgs = list(tol = tol)))
 }
 diff_table <- function(s, e, k) {

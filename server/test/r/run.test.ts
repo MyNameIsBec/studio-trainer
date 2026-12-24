@@ -65,6 +65,25 @@ rTest('troppi grafici: il codice si ferma, si vedono i primi', async () => {
   expect(r.stdout).toContain('[Si vedono solo le prime 12 immagini su 51]');
 });
 
+rTest('pairs(): molti riquadri in una sola immagine non sono troppi grafici', async () => {
+  const r = await executeR('library(MASS)\npairs(Boston)\ncat("fine")', [], deps);
+  expect(r.error).toBeUndefined();
+  expect(r.stdout).toBe('fine');
+  expect(r.plots).toHaveLength(1);
+});
+
+rTest('funzioni dello studente con nomi di R: il harness usa le sue, print.* dello studente vale', async () => {
+  const r = await executeR([
+    'get <- max <- list <- cat <- exists <- function(...) stop("mia")', 'print.voto <- function(x, ...) base::cat("voto", unclass(x), "\\n")',
+    'x <- structure(30, class = "voto")', 'x', 'plot(1)', '?quakes', 'help(package = "MASS")', 'base::cat("fine\\n")',
+  ].join('\n'), ['x'], deps);
+  expect(r.error).toBeUndefined();
+  expect(r.stdout).toMatch(/^voto 30 \n/);
+  expect(r.stdout).toMatch(/fine\n$/);
+  expect(r.plotCount).toBe(1);
+  expect(r.objects).not.toBeNull();
+});
+
 rTest('rm(list = ls()), Sys.setlocale, View e install.packages non fermano il codice', async () => {
   const r = await run('a <- 1\nrm(list = ls(all.names = TRUE))\ninvisible(Sys.setlocale("LC_ALL", "C"))\nView(quakes)\ninstall.packages("dplyr")\nexists("a")\nc <- 3; T <- 0; q <- 1\ncat("fine\\n")');
   expect(r.error).toBeUndefined();

@@ -106,6 +106,11 @@ describe.runIf(install !== null)('correzione', () => {
     expect(failed(r)).toEqual(expect.arrayContaining(['Media', 'Quote']));
   });
 
+  test('nomi di R ridefiniti ma valori giusti: superato', async () => {
+    const r = await grade(`get <- max <- list <- lapply <- function(...) 7\n${solution}`);
+    expect(r).toMatchObject({ outcome: 'pass' });
+  });
+
   test('soluzione o alternativa difettosa: guasto dell’esercizio, non dello studente', async () => {
     const content = join(tmp, 'difettoso');
     cpSync(join(FIXTURES, 'r/t-media'), join(content, 'r/t-media'), { recursive: true });
