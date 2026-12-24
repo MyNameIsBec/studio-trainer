@@ -28,6 +28,7 @@ plot(mag ~ stations, data = q)
 correlazione <- summarise(q, r = cor(mag, stations))
 modello <- lm(q$mag ~ q$stations)
 r2 <- 100 * cor(q$mag, q$stations)^2
+t_pendenza <- cor.test(q$mag, q$stations)$statistic
 p_pendenza <- cor.test(q$mag, q$stations)$p.value
 residui <- q$mag - predict(modello)
 plot(residui)

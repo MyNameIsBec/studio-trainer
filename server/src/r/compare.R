@@ -246,14 +246,15 @@ as_tables <- function(x) {
 show_number <- function(v) format(signif(v, 6), trim = TRUE, digits = 6)
 show_values <- function(v, names) {
   if (!length(v)) return("(nessuno)")
-  text <- vapply(v, function(e) if (is.numeric(e)) show_number(e) else e, "")
-  if (length(names)) text <- paste(names, "=", text)
-  if (length(text) > 20) text <- c(utils::head(text, 20), sprintf("... (%d in tutto)", length(v)))
+  first <- seq_len(min(length(v), 20)) # prima di formattare: una risposta sbagliata può averne centinaia di migliaia
+  text <- vapply(v[first], function(e) if (is.numeric(e)) show_number(e) else e, "")
+  if (length(names)) text <- paste(names[first], "=", text)
+  if (length(v) > 20) text <- c(text, sprintf("... (%d in tutto)", length(v)))
   paste(text, collapse = "\n")
 }
 show_table <- function(m) {
   width <- options(width = 120); on.exit(options(width))
-  lines <- utils::capture.output(print(signif(m, 6), digits = 6))
+  lines <- utils::capture.output(print(signif(utils::head(m, 40), 6), digits = 6))
   if (length(lines) > 30) lines <- c(utils::head(lines, 30), "...")
   paste(lines, collapse = "\n")
 }

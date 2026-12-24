@@ -4,10 +4,10 @@ import { z } from 'zod';
 import { obsidianLink, type CodeExerciseView, type ExerciseSummary, type RRunView } from '@so/shared';
 import { BaseExerciseSchema, loadExerciseDirs } from '../exercises/content.ts';
 import { withSandboxWarning } from '../exercises/sandbox-warning.ts';
-import type { CodeExerciseModule } from '../exercises/types.ts';
+import type { CodeExerciseModule, Tool } from '../exercises/types.ts';
 import type { Executor } from '../runner/executor.ts';
 import { gradeR } from './grader.ts';
-import { detectR, runR, type RInstall } from './run.ts';
+import { detectR, runR, type RDeps, type RInstall } from './run.ts';
 
 const CheckSchema = z.strictObject({
   name: z.string().min(1),
@@ -17,13 +17,15 @@ const CheckSchema = z.strictObject({
   form: z.enum(['numero', 'vettore', 'tabella', 'testo', 'modello']),
   ordered: z.boolean().optional(),
   names: z.boolean().optional(),
-});
+  pairs: z.boolean().optional(),
+}).refine((c) => !c.pairs || ['vettore', 'tabella', 'testo'].includes(c.form), '`pairs` vale per vettore, tabella e testo');
 
 export const RExerciseSchema = BaseExerciseSchema.extend({
   exam: z.string().min(1),
   slot: z.enum(['E1', 'E2', 'E3', 'E4']),
   checks: z.array(CheckSchema).min(1).refine((cs) => new Set(cs.map((c) => c.name)).size === cs.length, 'due controlli con lo stesso nome'),
   plots: z.number().int().min(1).max(20).optional(),
+  forbidden: z.array(z.string().regex(/^[A-Za-z.][\w.]*$/, 'nome di una funzione R')).min(1).optional(),
 });
 export type RExerciseData = z.infer<typeof RExerciseSchema>;
 
@@ -47,10 +49,21 @@ export interface RModule extends CodeExerciseModule {
   run(id: string, source: string): Promise<RRunView>;
 }
 
-/** `install`: R del computer; se non è dato si cerca. */
-export async function createRModule(contentDir: string, executor: Executor, install?: RInstall | null): Promise<RModule> {
+/** `install`: R del computer (null: non c'è); se non è dato si cerca con `detect`, e di nuovo a ogni richiesta finché manca. */
+export async function createRModule(
+  contentDir: string, executor: Executor, install?: RInstall | null, detect: () => Promise<RInstall | null> = detectR,
+): Promise<RModule> {
   const items = new Map(loadRExercises(contentDir).map((it) => [it.data.id, it]));
-  const deps = { executor, install: install === undefined ? await detectR() : install };
+  let found = install === undefined ? await detect() : install;
+  let searching: Promise<RInstall | null> | null = null;
+  const ready = async (): Promise<RDeps> => {
+    // all'avvio, con il computer carico, R può non rispondere in tempo
+    if (!found && install === undefined) {
+      searching ??= detect().finally(() => { searching = null; });
+      found = await searching;
+    }
+    return { executor, install: found };
+  };
   const summary = ({ data: ex }: { data: RExerciseData }): ExerciseSummary =>
     ({ id: ex.id, kind: 'r', title: ex.title, chapter: ex.chapter, family: ex.family, exam: ex.exam, study: ex.study });
   const get = (id: string) => {
@@ -60,7 +73,7 @@ export async function createRModule(contentDir: string, executor: Executor, inst
   };
   return {
     kind: 'r',
-    missingTools: deps.install === null ? ['r'] : [],
+    get missingTools(): Tool[] { return found === null ? ['r'] : []; },
     list: () => [...items.values()].map(summary),
     view(id): CodeExerciseView | null {
       const it = items.get(id);
@@ -74,11 +87,11 @@ export async function createRModule(contentDir: string, executor: Executor, inst
     },
     async grade(id, source) {
       const { data, dir } = get(id);
-      return withSandboxWarning(await gradeR(data, dir, source, deps), executor.caps);
+      return withSandboxWarning(await gradeR(data, dir, source, await ready()), executor.caps);
     },
     async run(id, source) {
       get(id);
-      return runR(source, deps);
+      return runR(source, await ready());
     },
     solution(id) {
       const it = items.get(id);

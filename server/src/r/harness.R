@@ -1,7 +1,9 @@
 # Esegue il codice R dello studente come una console, o lo corregge. Uso:
 #   Rscript --vanilla harness.R esegui  <root>   legge code.R e wanted.txt; scrive objects.rds, run.json e plots/*.png
-#   Rscript --vanilla harness.R correggi <root>  legge solution.R, checks.R e objects/<n>.rds (una risposta per file);
-#                                                scrive check.json, con i risultati di ogni risposta
+#                                                e, prima di ogni istruzione, objects.rds e progress.json
+#   Rscript --vanilla harness.R correggi <root>  legge solution.R, checks.R, code/<n>.R e objects/<n>.rds (una risposta
+#                                                per numero; gli oggetti possono mancare); scrive check.json, con i
+#                                                risultati di ogni risposta
 # I due usi girano in processi diversi: il codice dello studente non raggiunge mai il confronto (compare.R).
 # Tutto sta in un ambiente a parte, figlio di quello di base: né rm(list = ls()) né funzioni o variabili dello studente che
 # si chiamano `get`, `c` o `T` lo toccano.
@@ -14,6 +16,12 @@ local({
   CODE_SECONDS <- 16
   MAX_PAGES <- 50
   MAX_OBJECT_BYTES <- 4e6
+  # Tutti insieme: oltre MAX_OBJECTS_BYTES (run.ts) non verrebbero letti.
+  MAX_TOTAL_BYTES <- 12e6
+  # Quanto può costare, in tutto, salvare gli oggetti prima di ogni istruzione: 0,3 s più un ventesimo del tempo passato.
+  SAVE_SECONDS <- 0.3
+  # Pacchetti che possono servire all'esame: install.packages() dice quali ci sono.
+  USEFUL <- c("MASS", "dplyr", "tidyr", "tibble", "ggplot2", "labstatR", "moments", "e1071", "psych", "car", "lmtest", "DescTools", "broom", "tidyverse")
 
   # --- JSON (jsonlite può mancare) ---
   json_string <- function(x) {
@@ -86,11 +94,24 @@ local({
     }
     note <- function(text) function(...) { cat("[", text, "]\n", sep = ""); invisible(NULL) }
     window <- function(...) invisible(open_device())
+    installed <- function(p) nzchar(suppressWarnings(system.file(package = p)))
+    install <- function(pkgs = character(), ...) {
+      pkgs <- as.character(pkgs)
+      missing <- Filter(Negate(installed), pkgs)
+      quoted <- function(p) paste0("`", p, "`", collapse = ", ")
+      cat("[install.packages() qui non scarica nulla: ", if (length(pkgs) && !length(missing)) {
+        paste0(quoted(pkgs), if (length(pkgs) == 1) " c'è già" else " ci sono già")
+      } else {
+        paste0(if (length(missing)) paste0(quoted(missing), if (length(missing) == 1) " non è disponibile. " else " non sono disponibili. "),
+          "Oltre a quelli di base ci sono ", paste(Filter(installed, USEFUL), collapse = ", "))
+      }, "]\n", sep = "")
+      invisible(NULL)
+    }
     attach(list(
       x11 = window, X11 = window, windows = window, quartz = window,
       View = function(x, ...) { cat("[View() qui non apre una finestra: ecco le prime righe]\n"); print(utils::head(x)); invisible(NULL) },
       fix = note("fix() qui non è disponibile"),
-      install.packages = note("install.packages() qui non serve: i pacchetti dell'esame ci sono già")
+      install.packages = install
     ), name = "studio-trainer", warn.conflicts = FALSE)
     options(device = open_device, width = 90, max.print = 5000)
     count_plot <- function(...) {
@@ -111,15 +132,30 @@ local({
       if (length(found) == 1) frames[[which.max(rows)]][[name]]
     }
     save_objects <- function() {
-      out <- list(); too_big <- character()
+      out <- list(); too_big <- character(); total <- 0
       for (name in wanted) tryCatch({
         value <- if (present(name)) get(name, envir = globalenv()) else column(name)
         if (present(name) || !is.null(value)) {
           bytes <- serialize(value, NULL)
-          if (length(bytes) <= MAX_OBJECT_BYTES) out[[name]] <- bytes else too_big <- c(too_big, name)
+          if (length(bytes) <= MAX_OBJECT_BYTES && total + length(bytes) <= MAX_TOTAL_BYTES) {
+            out[[name]] <- bytes
+            total <- total + length(bytes)
+          } else too_big <- c(too_big, name)
         }
       }, error = function(e) too_big <<- c(too_big, name))
-      saveRDS(list(objects = out, too_big = too_big, seen = state$seen, defined = ls(globalenv())), at("objects.rds"))
+      saveRDS(list(objects = out, too_big = too_big, seen = state$seen, defined = ls(globalenv())), at("objects.tmp"), compress = FALSE)
+      # mai un file a metà, se R viene ucciso mentre scrive
+      file.rename(at("objects.tmp"), at("objects.rds"))
+    }
+    # Un'istruzione come Sys.sleep(60) non si lascia interrompere dal limite di tempo: R viene ucciso e finish() non arriva.
+    now <- function() proc.time()[[3]]
+    started <- now(); saving <- 0
+    checkpoint <- function() {
+      write_json(list(line = state$line, plots = state$plots), "progress.json")
+      if (!length(wanted) || saving > SAVE_SECONDS + (now() - started) / 20) return(invisible())
+      before <- now()
+      save_objects()
+      saving <<- saving + now() - before
     }
     finish <- function(quit) {
       if (state$done) return(invisible())
@@ -162,6 +198,7 @@ local({
     setTimeLimit(elapsed = CODE_SECONDS)
     for (i in seq_along(code$exprs)) {
       state$line <- lines[i]
+      checkpoint()
       ok <- withRestarts(tryCatch(withCallingHandlers({
         value <- withVisible(eval(code$exprs[[i]], globalenv()))
         if (value$visible) show_value(value$value)
@@ -204,15 +241,21 @@ local({
       others <- lapply(k$accept, function(text) tryCatch(eval(parse(text = text), new.env(parent = globalenv())), error = broken(text)))
       c(list(main), others)
     })
-    results_of <- function(student) unname(Map(function(k, e) {
+    results_of <- function(student) if (!is.null(student)) unname(Map(function(k, e) {
       bytes <- student$objects[[k$object]]
       tryCatch(
         if (is.null(bytes)) list(passed = FALSE, missing = TRUE, message = why_missing(k$object, student))
         else compare_object(unserialize(bytes), e, k),
         error = function(err) list(passed = FALSE, message = paste0("`", k$object, "` non si può confrontare: ", conditionMessage(err))))
     }, checks, expected))
-    answers <- file.path(root, "objects", paste0(seq_along(list.files(at("objects"))), ".rds"))
-    write_json(list(answers = lapply(answers, function(f) results_of(readRDS(f)))), "check.json")
+    # dal codice già analizzato: i commenti e le stringhe non contano, stats::t.test sì
+    forbidden <- readLines(at("forbidden.txt"), encoding = "UTF-8")
+    answers <- lapply(seq_along(list.files(at("code"))), function(n) {
+      objects <- at("objects", paste0(n, ".rds"))
+      code <- read_code(readLines(at("code", paste0(n, ".R")), encoding = "UTF-8", warn = FALSE))
+      list(results = results_of(if (file.exists(objects)) readRDS(objects)), forbidden = as.list(intersect(forbidden, all.names(code$exprs))))
+    })
+    write_json(list(answers = answers), "check.json")
   }
 
   switch(args[1], esegui = run_student(), correggi = check_student())

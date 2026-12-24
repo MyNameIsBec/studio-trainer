@@ -16,7 +16,7 @@ const MAX_PLOT_BYTES = 1024 * 1024;
 const MAX_OBJECTS_BYTES = 16 * 1024 * 1024;
 const PNG_START = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 
-export const NO_R = 'Manca R (/usr/bin/Rscript): installalo e riavvia l’app';
+export const NO_R = 'Manca R (/usr/bin/Rscript): installalo e riprova';
 
 /** R del computer: le cartelle dei pacchetti, comprese quelle dell'utente (nella sandbox HOME è un'altra). */
 export interface RInstall { libs: string[] }
@@ -73,16 +73,16 @@ export interface RExecution {
   /** Avvisi per lo studente. */
   notes: string[];
   notices: string[];
-  /** Oggetti chiesti in `wanted`, serializzati da R; null se R è stato interrotto. */
+  /** Oggetti chiesti in `wanted`, serializzati da R: se è stato ucciso, quelli di prima dell'ultima istruzione. */
   objects: Buffer | null;
   durationMs: number;
 }
 
 interface RunMeta { error?: { message: string; line: number }; quit?: number; plots: number }
 
-function parseMeta(text: string | undefined): RunMeta | null {
-  if (text === undefined) return null;
-  try { return JSON.parse(text) as RunMeta; } catch { return null; }
+async function readJson<T>(path: string): Promise<T | null> {
+  const text = await readRegular(path, MAX_OUTPUT_BYTES);
+  try { return text && JSON.parse(text.toString('utf8')) as T; } catch { return null; }
 }
 
 /** Esegue il codice nella sandbox; `wanted`: gli oggetti da conservare per la correzione. */
@@ -98,7 +98,7 @@ export async function executeR(source: string, wanted: string[], deps: RDeps): P
     const r = await execHarness('esegui', root, work, { executor, install });
     if (await didNotStart(r, executor, 'r')) return { ...empty, error: { message: 'Impossibile avviare R nella sandbox' }, infrastructure: true };
 
-    const meta = parseMeta((await readRegular(join(root, 'run.json'), MAX_OUTPUT_BYTES))?.toString('utf8'));
+    const meta = await readJson<RunMeta>(join(root, 'run.json'));
     const pages = (await readdir(join(root, 'plots')).catch(() => [])).length;
     const notes = [
       ...(r.stdoutTruncated ? [`Uscita troncata a ${MAX_OUTPUT_BYTES / 1024} KB`] : []),
@@ -106,18 +106,18 @@ export async function executeR(source: string, wanted: string[], deps: RDeps): P
     ];
     const out = {
       stdout: r.stdout, stdoutTruncated: r.stdoutTruncated, plots: await readPlots(join(root, 'plots')), notices, durationMs: r.durationMs,
+      objects: await readRegular(join(root, 'objects.rds'), MAX_OBJECTS_BYTES),
     };
     if (!meta) {
       const message = r.status === 'timeout'
         ? `tempo scaduto: R non ha finito entro ${R_TIMEOUT_MS / 1000} s`
         : 'R si è interrotto all’improvviso (memoria esaurita?)';
-      return { ...out, plotCount: out.plots.length, notes, error: { message }, objects: null };
+      const last = await readJson<{ line: number; plots: number }>(join(root, 'progress.json'));
+      return { ...out, plotCount: Math.max(last?.plots ?? 0, out.plots.length), notes, error: { message, ...(last && { line: last.line }) } };
     }
     if (meta.quit !== undefined) notes.push(`\`quit()\` alla riga ${meta.quit} chiude R: ciò che segue non è stato eseguito`);
     return {
-      ...out, plotCount: meta.plots, notes, ...(meta.error && { error: meta.error }),
-      objects: await readRegular(join(root, 'objects.rds'), MAX_OBJECTS_BYTES),
-    };
+      ...out, plotCount: meta.plots, notes, ...(meta.error && { error: meta.error }) };
   });
 }
 

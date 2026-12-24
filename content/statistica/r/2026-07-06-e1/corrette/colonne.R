@@ -26,6 +26,7 @@ ggplot(quakes, aes(stations, mag)) + geom_point() + geom_smooth(method = "lm", f
 correlazione <- cor(quakes[c("mag", "stations")])[1, 2]
 modello <- aov(mag ~ stations, data = quakes)
 r2 <- summary.lm(modello)$r.squared
+t_pendenza <- sqrt(anova(modello)["stations", "F value"])
 p_pendenza <- anova(modello)["stations", "Pr(>F)"]
 residui <- resid(modello)
 hist(residui)

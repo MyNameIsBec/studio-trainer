@@ -1,4 +1,4 @@
-# fallisce: esecuzione, classe_high, correlazione, modello, r2, p_pendenza, residui
+# fallisce: esecuzione, classe_high, correlazione, modello, r2, t_pendenza, p_pendenza, residui
 # nome di colonna sbagliato: il codice si ferma, ciò che precede resta corretto
 data(quakes)
 d <- quakes
@@ -53,6 +53,7 @@ modello <- lm(mag ~ stations, data = d)
 sintesi <- summary(modello)
 sintesi
 r2 <- sintesi$r.squared
+t_pendenza <- sintesi$coefficients["stations", "t value"]
 p_pendenza <- sintesi$coefficients["stations", "Pr(>|t|)"]
 plot(d$stations, d$mag, xlab = "stations", ylab = "mag")
 abline(modello, col = "red")

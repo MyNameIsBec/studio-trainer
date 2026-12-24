@@ -47,6 +47,29 @@ test('esercizi malformati: errore al caricamento, con il percorso', async () => 
   expect((await createRModule(join(tmp, 'vuota'), executor, install)).list()).toEqual([]);
 });
 
+/** Una copia dell'esercizio di prova con `exercise.json` modificato. */
+function variant(name: string, change: (ex: Record<string, unknown>) => void): string {
+  const content = join(tmp, name);
+  const dir = join(content, 'r/t-media');
+  cpSync(join(FIXTURES, 'r/t-media'), dir, { recursive: true });
+  const ex = JSON.parse(readFileSync(join(dir, 'exercise.json'), 'utf8')) as Record<string, unknown>;
+  change(ex);
+  writeFileSync(join(dir, 'exercise.json'), JSON.stringify(ex));
+  return content;
+}
+
+test('R non trovato all’avvio: si cerca di nuovo alla prima richiesta', async () => {
+  let calls = 0;
+  const m = await createRModule(FIXTURES, executor, undefined, async () => (++calls === 1 ? null : { libs: [] }));
+  expect(m.missingTools).toEqual(['r']);
+  const [a] = await Promise.all([m.run('t-media', '1'), m.run('t-media', '2')]);
+  expect(a!.error?.message ?? '').not.toContain('Manca R');
+  expect(calls).toBe(2);
+  expect(m.missingTools).toEqual([]);
+  const never = await createRModule(FIXTURES, executor, undefined, async () => null);
+  expect((await never.run('t-media', '1')).error?.message).toContain('Manca R');
+});
+
 test('senza R: guasto, non un tentativo', async () => {
   const none = await createRModule(FIXTURES, executor, null);
   expect(none.missingTools).toEqual(['r']);
@@ -76,11 +99,49 @@ describe.runIf(install !== null)('correzione', () => {
     expect(failed(r)).toEqual(['esecuzione', 'Quote', 'grafici']);
   }, 30_000);
 
-  test('R ucciso: tutto non disponibile, ma non è un guasto', async () => {
-    const r = await grade('media <- 7 / 3\ntools::pskill(Sys.getpid(), 9)');
+  test('R ucciso: resta ciò che c’era prima dell’istruzione fatale', async () => {
+    const r = await grade('media <- 7 / 3; plot(1)\ntools::pskill(Sys.getpid(), 9)');
     expect(r).toMatchObject({ outcome: 'fail' });
-    expect(failed(r)).toEqual(['esecuzione', 'Media', 'Quote', 'grafici']);
+    expect(failed(r)).toEqual(['esecuzione', 'Quote']);
+    expect(r.checks[0]!.message).toMatch(/^Riga 2: R si è interrotto/);
+    expect(r.checks[2]!.message).toContain('alla riga 2');
   });
+
+  test('istruzione che non si lascia interrompere: tempo scaduto, ma gli oggetti restano', async () => {
+    const r = await grade('media <- 7 / 3\nSys.sleep(60)\nquote <- c(1, 2, 4) / 7');
+    expect(failed(r)).toEqual(['esecuzione', 'Quote', 'grafici']);
+    expect(r.checks[0]!.message).toMatch(/^Riga 2: tempo scaduto/);
+  }, 40_000);
+
+  test('oggetti troppo grandi, tutti insieme: lo si dice, e non si parla di tempo', async () => {
+    const content = variant('grandi', (ex) => {
+      ex.checks = ['a', 'b', 'c', 'd', 'e', 'f'].map((object) => ({ name: object, object, form: 'vettore' }));
+    });
+    writeFileSync(join(content, 'r/t-media/solution.R'), 'a <- b <- c <- d <- e <- f <- 1\n');
+    const r = await (await createRModule(content, executor, install)).grade('t-media', 'for (n in letters[1:6]) assign(n, rnorm(4.5e5))');
+    expect(r.checks[0]).toMatchObject({ passed: true });
+    expect(r.checks[1]!.message).toContain('valori presenti');
+    expect(r.checks[6]!.message).toBe('`f` è troppo grande per essere corretto');
+  });
+
+  test('funzioni vietate: contano le chiamate, non i commenti', async () => {
+    const content = variant('vietate', (ex) => { ex.forbidden = ['t.test', 'var']; });
+    writeFileSync(join(content, 'r/t-media/sbagliate/vietata.R'), `# fallisce: funzioni vietate\n${solution}stats::t.test(1:3)\n`);
+    const m = await createRModule(content, executor, install);
+    const ok = await m.grade('t-media', `# t.test(x) e var(x)\n${solution}variabile <- "t.test"\n`);
+    expect(ok.outcome).toBe('pass');
+    expect(ok.checks.map((c) => c.name)).toContain('funzioni vietate');
+    for (const call of ['stats::t.test(1:3)', 'sapply(list(1:3), t.test)', 'if (FALSE) t.test(1:3)']) {
+      const r = await m.grade('t-media', `${solution}${call}\n`);
+      expect(failed(r)).toEqual(['funzioni vietate']);
+      expect(r.checks.at(-1)!.message).toContain('`t.test`');
+    }
+    // vale anche per il codice prima di un errore di sintassi, e se R viene ucciso
+    expect(failed(await m.grade('t-media', `${solution}var(1:3)\nx <- 3 4\n`))).toEqual(['esecuzione', 'funzioni vietate']);
+    expect(failed(await m.grade('t-media', `${solution}tools::pskill(Sys.getpid(), 9)\nvar(1:3)\n`))).toEqual(['esecuzione', 'funzioni vietate']);
+    const verify = spawnSync(process.execPath, [join(REPO, 'scripts/verify-r.ts'), '--content', content], { encoding: 'utf8' });
+    expect(verify.stdout).toContain('ok  t-media/sbagliate/vietata.R');
+  }, 60_000);
 
   test('quit() in fondo: superato, con avviso', async () => {
     const r = await grade(`${solution}quit()\n`);

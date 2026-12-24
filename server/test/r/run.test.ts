@@ -128,3 +128,13 @@ rTest('R ucciso dal codice: esito chiaro', async () => {
 test('senza R: guasto del computer', async () => {
   expect(await runR('1', { ...deps, install: null })).toMatchObject({ infrastructure: true, error: { message: expect.stringContaining('Manca R') } });
 });
+
+rTest('install.packages: distingue i pacchetti presenti da quelli che mancano, ed elenca i disponibili', async () => {
+  const r = await run('install.packages("MASS")\ninstall.packages(c("car", "tidyverse", "MASS"), dependencies = TRUE)\ninstall.packages()');
+  expect(r.error).toBeUndefined();
+  const [present, missing] = r.stdout.split('\n');
+  expect(present).toContain('`MASS` c\'è già');
+  expect(present).not.toContain('disponibil');
+  expect(missing).toMatch(/`car`, `tidyverse` non (è|sono) disponibili?/);
+  for (const p of ['MASS', 'dplyr', 'labstatR', 'moments']) expect(missing).toContain(p);
+});

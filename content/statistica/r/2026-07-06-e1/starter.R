@@ -11,5 +11,5 @@ d <- quakes
 # 3. Classi di magnitudo: mag_class, tab_doppia, tab_cond, classe_high
 
 
-# 4. mag e stations: correlazione, modello, r2, p_pendenza, residui
+# 4. mag e stations: correlazione, modello, r2, t_pendenza, p_pendenza, residui
 

@@ -25,6 +25,10 @@ describe.each(exercises)('$id', ({ dir, data }) => {
     }
   });
 
+  test('la traccia nomina le funzioni vietate', () => {
+    for (const f of data.forbidden ?? []) expect(read('trace.md')).toContain(`\`${f}\``);
+  });
+
   test('niente massima verosimiglianza', () => {
     for (const text of [read('trace.md'), read('commento.md'), JSON.stringify(data)]) expect(text).not.toMatch(/verosimiglianza/i);
   });

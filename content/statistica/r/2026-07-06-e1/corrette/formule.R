@@ -7,7 +7,7 @@ medie <- round(media, 2)
 mediane <- c(sort(depth)[500] + sort(depth)[501], sort(mag)[500] + sort(mag)[501], sort(stations)[500] + sort(stations)[501]) / 2
 s <- function(x) sqrt(sum((x - T(x))^2) / (n - 1))
 deviazioni <- round(c(s(depth), s(mag), s(stations)), 3)
-variabilita <- signif(c(s(depth), s(mag), s(stations)) / media, 3)
+variabilita <- round(100 * c(s(depth), s(mag), s(stations)) / media, 1)
 piu_variabile <- c("depth", "mag", "stations")[variabilita == max(variabilita)]
 par(mfrow = c(1, 3)); hist(depth); hist(mag); hist(stations)
 
@@ -36,5 +36,6 @@ b <- sxy / sxx
 residui <- mag - (T(mag) - b * T(stations)) - b * stations
 r2 <- round(1 - sum(residui^2) / syy, 4)
 se <- sqrt(sum(residui^2) / (n - 2) / sxx)
+t_pendenza <- b / se
 p_pendenza <- 2 * (1 - pt(b / se, n - 2))
 plot(modello, which = 1)

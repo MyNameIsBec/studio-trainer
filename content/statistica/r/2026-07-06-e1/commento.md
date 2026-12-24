@@ -12,6 +12,6 @@ Per studiare l'associazione tra due variabili qualitative si usa l'indice **chi-
 
 La retta stimata è mag = 4,097 + 0,0157 · stations. A una stazione in più corrisponde in media una magnitudo più alta di 0,0157, cioè circa 0,16 ogni 10 stazioni. È un'associazione: non sono le stazioni a causare la magnitudo. L'intercetta (4,097) sarebbe la magnitudo media con zero stazioni, un valore fuori dai dati osservati (il minimo è 10).
 
-Entrambi i coefficienti sono significativi (p-value minore di 2·10⁻¹⁶). R² = 0,7245: il modello spiega il 72,5% della variabilità della magnitudo, un buon adattamento.
+Entrambi i coefficienti sono significativi: per la pendenza t = 51,2, con p-value minore di 2·10⁻¹⁶. R² = 0,7245: il modello spiega il 72,5% della variabilità della magnitudo, un buon adattamento.
 
 I residui hanno media zero, ma nel grafico rispetto ai valori stimati si vede una curvatura: la relazione cresce meno quando le stazioni sono molte, quindi la retta è un'approssimazione. Il test di Shapiro-Wilk rifiuta la normalità (W = 0,993, p-value = 0,0001); con 1000 osservazioni basta però uno scostamento piccolo, e il QQ-plot mostra differenze soprattutto nelle code.

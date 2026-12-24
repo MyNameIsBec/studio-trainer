@@ -47,6 +47,7 @@
     { "name": "Correlazione", "object": "correlazione", "form": "numero" },
     { "name": "Modello di regressione", "object": "modello", "form": "modello" },
     { "name": "Bontà del modello", "object": "r2", "form": "numero", "accept": [ "100 * r2" ] },
+    { "name": "Statistica t della pendenza", "object": "t_pendenza", "form": "numero" },
     { "name": "Significatività della pendenza", "object": "p_pendenza", "form": "numero" },
     { "name": "Residui", "object": "residui", "form": "vettore" }
   ],

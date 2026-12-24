@@ -12,7 +12,7 @@ import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import type { GradeReport } from '@so/shared';
-import { gradeAllR, PLOTS_CHECK, RUN_CHECK } from '../server/src/r/grader.ts';
+import { FORBIDDEN_CHECK, gradeAllR, PLOTS_CHECK, RUN_CHECK } from '../server/src/r/grader.ts';
 import { loadRExercises, type RExerciseData } from '../server/src/r/module.ts';
 import { detectR, NO_R } from '../server/src/r/run.ts';
 import { createExecutor, type Executor } from '../server/src/runner/executor.ts';
@@ -52,7 +52,7 @@ const deps = { executor: limited(createExecutor(await detectSandbox()), Math.min
 
 interface Job { file: string; expect: 'passa' | 'fallisce' | Set<string> }
 
-/** Gli oggetti (o `esecuzione`, `grafici`) dichiarati nella prima riga di un file sbagliato. */
+/** Gli oggetti (o `esecuzione`, `grafici`, `funzioni vietate`) dichiarati nella prima riga di un file sbagliato. */
 function declared(text: string): Set<string> | null {
   const m = /^# fallisce: (.+)$/.exec(text.split('\n')[0]!);
   return m ? new Set(m[1]!.split(',').map((s) => s.trim())) : null;
@@ -90,7 +90,7 @@ function problemOf(ex: RExerciseData, expect: Job['expect'], report: GradeReport
   if (expect === 'fallisce') return report.outcome === 'fail' ? null : 'doveva fallire';
   const objectOf = new Map(ex.checks.map((c) => [c.name, c.object]));
   const got = new Set(failed.map((c) => objectOf.get(c.name) ?? c.name));
-  const known = new Set([...objectOf.values(), RUN_CHECK, PLOTS_CHECK]);
+  const known = new Set([...objectOf.values(), RUN_CHECK, PLOTS_CHECK, FORBIDDEN_CHECK]);
   const unknown = [...expect].filter((n) => !known.has(n));
   if (unknown.length > 0) return `controlli inesistenti nella prima riga: ${unknown.join(', ')}`;
   const missing = [...expect].filter((n) => !got.has(n));

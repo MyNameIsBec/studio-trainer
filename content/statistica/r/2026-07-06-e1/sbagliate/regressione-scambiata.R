@@ -53,6 +53,7 @@ modello <- lm(stations ~ mag, data = d)
 sintesi <- summary(modello)
 sintesi
 r2 <- sintesi$r.squared
+t_pendenza <- sintesi$coefficients["mag", "t value"]
 p_pendenza <- sintesi$coefficients["mag", "Pr(>|t|)"]
 plot(d$mag, d$stations, xlab = "mag", ylab = "stations")
 abline(modello, col = "red")
