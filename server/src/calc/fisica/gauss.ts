@@ -291,7 +291,7 @@ const sfera: CalcExercise = {
     original: { radius: 40, q: 26, inside: 10, outside: 60 },
     draw: (r) => {
       const radius = r.num(15, 60, 1);
-      return { radius, q: r.num(5, 60, 0.5), inside: r.num(0.2 * radius, 0.8 * radius, 0.5), outside: r.num(1.25 * radius, 3 * radius, 0.5) };
+      return { radius, q: r.num(5, 60, 0.5), inside: r.num(0.2 * radius, 0.8 * radius, 0.5), outside: r.num(1.25 * radius, 3 * radius, 1) };
     },
     solve: ({ radius, q, inside, outside }) => {
       const kq = K * q * 1e-6;
