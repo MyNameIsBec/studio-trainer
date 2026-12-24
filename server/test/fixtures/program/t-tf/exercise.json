@@ -13,5 +13,6 @@
   "repeat": 3,
   "checkProcesses": false,
   "threadFunction": { "name": "conta", "header": "tf.h", "harness": "harness.c" },
-  "hints": ["Idea dell'esercizio di prova t-tf.", "Passi: leggi i dati, elabora, stampa.", "Costrutto chiave: un ciclo sui dati."]
+  "hints": ["Idea dell'esercizio di prova t-tf.", "Passi: leggi i dati, elabora, stampa.", "Costrutto chiave: un ciclo sui dati."],
+  "study": ["4.5"]
 }

@@ -6,6 +6,7 @@ import { CHAPTERS, LAB_CHAPTER, LAB_NOTE, nextStep, resumeStep, parseStudyRef, t
 import { extractSections } from '../../../scripts/theory-sections.ts';
 import { loadConfig } from '../../src/config.ts';
 import { openStore, type ProgressStore } from '../../src/store/db.ts';
+import { MONITOR_ORDER } from '../../src/study/monitor-order.ts';
 import { buildLabSteps, buildSteps, createLessons, lessonMinutes, StudyError } from '../../src/study/lessons.ts';
 import { loadTheoryBank } from '../../src/theory/bank.ts';
 
@@ -133,6 +134,27 @@ describe('percorso sui contenuti reali', () => {
       }
     }
     expect(offered.sort()).toEqual(exercises.filter((e) => e.study).map((e) => e.id).sort());
+  });
+
+  test('monitor: l’ordine esplicito li elenca tutti, m01-m07 prima di quelli d’esame', () => {
+    const monitors = exercises.filter((e) => e.kind === 'monitor');
+    expect([...MONITOR_ORDER].sort()).toEqual(monitors.map((e) => e.id).sort());
+    const exam = MONITOR_ORDER.map((id) => monitors.find((e) => e.id === id)!.exam !== undefined);
+    expect(exam).toEqual([...Array<boolean>(7).fill(false), ...Array<boolean>(6).fill(true)]);
+  });
+
+  test('monitor: in ogni tappa il primo è di m01-m07 e nessun monitor d’esame li precede', () => {
+    const lessons = create();
+    const lists = lessons.paths().flatMap((p) => p.steps.map((s) => lessons.lesson(p.chapter, s.sezione).practice.filter((x) => x.kind === 'monitor')));
+    const offered = lists.filter((l) => l.length > 0);
+    expect(offered.length).toBeGreaterThan(0);
+    for (const list of offered) {
+      expect(list[0]!.exam, list[0]!.id).toBeUndefined();
+      // Prima gli esercizi pronti, poi quelli che aspettano altre sezioni: l'ordine vale dentro ogni gruppo.
+      for (const group of [list.filter((x) => x.after === null), list.filter((x) => x.after !== null)]) {
+        expect(group.map((x) => x.id)).toEqual(MONITOR_ORDER.filter((id) => group.some((x) => x.id === id)));
+      }
+    }
   });
 
   test('approfondimenti obbligatori solo dove un esercizio li usa', () => {

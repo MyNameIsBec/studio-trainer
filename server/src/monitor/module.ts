@@ -24,8 +24,8 @@ const read = (dir: string, file: string): string => fs.readFileSync(path.join(di
  * Legge `<dir>/*` (cartelle che iniziano con `_` ignorate): exercise.json validato, e controlla che ci siano
  * trace.md, lo scheletro `<className>.java`, `<testClass>.java` e `solution/<className>.java`.
  */
-export function loadMonitorExercises(dir: string): { dir: string; ex: MonitorExercise; hints?: string[] }[] {
-  const out: { dir: string; ex: MonitorExercise; hints?: string[] }[] = [];
+export function loadMonitorExercises(dir: string): { dir: string; ex: MonitorExercise; hints: string[] }[] {
+  const out: { dir: string; ex: MonitorExercise; hints: string[] }[] = [];
   const seen = new Set<string>();
   for (const { dir: exDir, data } of loadExerciseDirs(dir, MonitorExerciseSchema)) {
     const ex = data as MonitorExercise;
@@ -61,7 +61,7 @@ export function createMonitorModule(contentDir: string, executor: Executor, opts
       return {
         ...summary(ex),
         trace: read(dir, 'trace.md'), originalTrace: ex.originalTrace, starter: read(dir, `${ex.className}.java`),
-        language: 'java', fileName: `${ex.className}.java`, hintCount: it.hints?.length ?? 0,
+        language: 'java', fileName: `${ex.className}.java`, hintCount: it.hints.length,
         source: { note: ex.source.note, section: ex.source.section, link: obsidianLink(ex.source.note) },
       };
     },
@@ -75,7 +75,7 @@ export function createMonitorModule(contentDir: string, executor: Executor, opts
       const it = items.get(id);
       return it ? { code: read(it.dir, `solution/${it.ex.className}.java`), notes: it.ex.notes, errata: it.ex.errata } : null;
     },
-    hint: (id, n) => items.get(id)?.hints?.[n - 1] ?? null,
+    hint: (id, n) => items.get(id)?.hints[n - 1] ?? null,
     chapterOf: (id) => items.get(id)?.ex.chapter ?? null,
   };
 }

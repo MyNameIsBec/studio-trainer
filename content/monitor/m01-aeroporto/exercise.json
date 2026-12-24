@@ -27,5 +27,11 @@
   "errata": [
     "Nelle note: la condizione di attesa di `atterraggio` contiene `(attesaDecollo > 0 && postiTerra == 0)`, già coperta da `postiTerra == 0`. Qui: `while (pisteLibere == 0 || postiLiberi == 0) wait();`. Motivo: il termine è ridondante e fa pensare a una regola che non esiste.",
     "Nelle note: `atterraggio` e `decollo` non chiamano `notifyAll()` dopo essere passati. Qui: chi passa sveglia gli altri. Motivo: un decollo che aveva ceduto il passo a un atterraggio resterebbe fermo, anche con un'altra pista libera, fino al successivo `fineAtterraggio` o `fineDecollo`. La correzione lo verifica dopo `atterraggio`; dopo `decollo` il risveglio è solo più rapido, perché `fineDecollo` arriva comunque."
+  ],
+  "study": ["11.2", "11.1.4", "10.3", "10.2"],
+  "hints": [
+    "Lo stato sono le risorse libere (piste e posti a terra) e quanti atterraggi aspettano. Un aereo che atterra prende le due risorse insieme; il decollo cede il passo solo a un atterraggio che può davvero partire.",
+    "Contatori: piste libere, posti liberi, atterraggi in attesa. `atterraggio`: conta l'attesa, `while` manca la pista o il posto `wait`, poi prendi entrambi. `decollo`: `while` manca la pista, oppure un atterraggio attende e c'è un posto libero, `wait`; prendi la pista, libera il posto. Dopo ogni cambiamento, anche appena atterrato o decollato, `notifyAll`.",
+    "Nell'atterraggio incrementa il contatore prima del `while` e decrementalo dopo. Il `while` del decollo, da completare con la parte che evita il deadlock a terra piena:\n```java\nwhile (pisteLibere == 0 || (atterraggiInAttesa > 0 && ...))\n    wait();\n```"
   ]
 }

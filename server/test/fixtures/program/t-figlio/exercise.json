@@ -12,5 +12,6 @@
   "requiredCalls": ["fork", "pipe"],
   "repeat": 3,
   "checkProcesses": true,
-  "hints": ["Idea dell'esercizio di prova t-figlio.", "Passi: leggi i dati, elabora, stampa.", "Costrutto chiave: un ciclo sui dati."]
+  "hints": ["Idea dell'esercizio di prova t-figlio.", "Passi: leggi i dati, elabora, stampa.", "Costrutto chiave: un ciclo sui dati."],
+  "study": ["lab.8"]
 }

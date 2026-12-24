@@ -23,5 +23,11 @@
     "`codaAbbonati.peek() == clienteId` confronta un `Integer` con un `int`: Java estrae il valore, quindi è corretto. Tra due `Integer` invece `==` confronta i riferimenti e fallisce oltre 127: lì serve `equals`.",
     "Deadlock: un cliente occupa al massimo una corsia e non attende mai mentre ne tiene una, quindi niente hold-and-wait."
   ],
-  "errata": []
+  "errata": [],
+  "study": ["11.2", "11.1.4", "10.2", "10.3"],
+  "hints": [
+    "Tre code FIFO (occasionali standard, occasionali veloci, abbonati) e il numero di nuotatori per corsia. La precedenza degli abbonati da sola farebbe attendere per sempre: conta quante volte gli occasionali di ogni tipo vengono superati.",
+    "Tipo t «riservato»: occasionali in coda e sorpassi[t] ≥ 3. Abbonato: in coda; entra se primo e (nel suo tipo c'è posto non riservato, o il suo è pieno e l'altro ha posto non riservato), altrimenti `wait`; se lì attendono occasionali, sorpassi++. Occasionale: `while` non primo, o senza posto, o (abbonati in coda e tipo non riservato); poi sorpassi=0. Chi entra lascia la coda. `notifyAll` sempre.",
+    "Un solo metodo dice se un tipo è usabile da un abbonato; l'altro tipo si guarda solo se nel preferito non c'è proprio posto.\n```java\nboolean posto = corsiaLibera(pref) >= 0;\nint t = posto ? pref : 1 - pref;\nboolean puo = corsiaLibera(t) >= 0 && !riservato(t);\n```"
+  ]
 }

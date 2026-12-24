@@ -18,10 +18,9 @@ export const BaseExerciseSchema = z.object({
   originalTrace: z.string(),
   notes: z.array(z.string()),
   errata: z.array(z.string()),
-  /** Obbligatori per script e programmi; per i monitor arrivano in un secondo momento. */
-  hints: HintsSchema.optional(),
+  hints: HintsSchema,
   /** Sezioni delle note che servono per risolverlo, dalla più centrale: "11.1.1", "12.approfondimenti" o "lab.8". */
-  study: z.array(z.string().regex(STUDY_REF, 'sezione come "11.1.1", "12.approfondimenti" o "lab.8"')).min(1).max(4).optional(),
+  study: z.array(z.string().regex(STUDY_REF, 'sezione come "11.1.1", "12.approfondimenti" o "lab.8"')).min(1).max(4),
 });
 
 /**

@@ -27,5 +27,11 @@
   ],
   "errata": [
     "Nelle note: il codice è incompleto e non compila: `postazioneLibera()` e `esiste()` sono usati sia come booleani sia come indici, e `sforna` non fa nulla. Qui: `cerca` restituisce l'indice della casella o -1; `sforna` libera il forno e segna la pizza come pronta; ci sono anche `ordina` e `ritira`. Motivo: servono tutte le fasi perché il cliente riceva la propria pizza."
+  ],
+  "study": ["11.1.3", "11.2", "10.3"],
+  "hints": [
+    "È una catena di produttori e consumatori: ogni fase attende il prodotto della precedente e, se serve, una risorsa libera. Tieni traccia di dove si trova ogni pizza (postazione o forno).",
+    "Stato: coda ordini, coda stese, vettore postazioni, vettore forni (0 = libero), insieme sfornate. `stendi`: `while` nessun ordine o postazioni piene. `condisci`: `while` nessuna stesa. `inforna`: `while` forni pieni; occupa il forno e libera la postazione. `sforna`: libera il forno, segna pronta. `ritira`: `while` la tua non è pronta. Chi cambia lo stato fa `notifyAll`.",
+    "Scrivi un metodo `indice(vettore, valore)`: trova la postazione di una pizza dal suo id, o con `0` un posto libero. In `inforna`, nello stesso metodo:\n```java\nint f = indice(forni, 0);\nforni[f] = id;\npostazioni[indice(postazioni, id)] = 0;\n```"
   ]
 }

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { obsidianLink, type CodeExerciseView, type ExerciseSummary } from '@so/shared';
-import { BaseExerciseSchema, HintsSchema, loadExerciseDirs } from '../exercises/content.ts';
+import { BaseExerciseSchema, loadExerciseDirs } from '../exercises/content.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import type { Executor } from '../runner/executor.ts';
 import { gradeScript, type ScriptExercise } from './grader.ts';
@@ -25,7 +25,7 @@ const CaseSchema = z.object({
     processes: z.object({ running: z.array(z.string()).optional(), gone: z.array(z.string()).optional() }).optional(),
   }),
 });
-export const ScriptExerciseSchema = BaseExerciseSchema.extend({ hints: HintsSchema, cases: z.array(CaseSchema).min(1) });
+export const ScriptExerciseSchema = BaseExerciseSchema.extend({ cases: z.array(CaseSchema).min(1) });
 
 const read = (dir: string, file: string): string => fs.readFileSync(path.join(dir, file), 'utf8');
 

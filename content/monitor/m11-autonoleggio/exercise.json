@@ -24,5 +24,11 @@
     "`notifyAll()` a ogni cambiamento, anche dopo un noleggio: sullo stesso monitor attendono clienti con condizioni diverse, e con `notify()` potrebbe svegliarsi quello sbagliato.",
     "Posticipazione indefinita: un flusso continuo di premium può lasciare gli standard senza veicoli. Qui si usa l'aging: uno standard sorpassato 4 volte vale come un premium, e il primo arrivato passa. I sorpassi si contano **per cliente**: con un contatore unico, azzerato da ogni standard servito, chi attende un A potrebbe restare fermo per sempre mentre altri standard prendono i B."
   ],
-  "errata": []
+  "errata": [],
+  "study": ["11.2", "11.1.2", "10.3", "10.2"],
+  "hints": [
+    "Sportello e veicolo si prendono insieme: chi aspetta un veicolo non tiene nulla. Liste standard separate per A e B, i premium in attesa a parte, e per ogni standard quante volte è stato superato (dopo 4 passa lui).",
+    "Premium: `while` manca sportello o veicolo (l'adatto, sennò A se ≤4), o un «anziano» (primo di lista, ≥4 sorpassi) ha il suo veicolo libero: `wait`; poi +1 a ogni standard in attesa. Standard: `while` non primo, o manca sportello o veicolo, o non è anziano e un premium in attesa prenderebbe quel veicolo. Poi prendi sportello e veicolo. Ogni noleggio, lascia e riconsegna: `notifyAll`.",
+    "Calcola con un metodo il veicolo che un premium prenderebbe adesso: serve sia a lui sia agli standard che devono cedergli il passo.\n```java\nchar scelta(int p) {   // 0 = niente di libero\n    if (p <= 4 && liberiB > 0) return 'B';\n    return liberiA > 0 ? 'A' : 0; }\n```"
+  ]
 }

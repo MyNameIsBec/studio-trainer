@@ -26,5 +26,11 @@
     "`notifyAll()` a ogni cambiamento, anche dopo un noleggio: sullo stesso monitor attendono clienti con condizioni diverse, e con `notify()` potrebbe svegliarsi quello sbagliato.",
     "Posticipazione indefinita: i premium potrebbero scavalcare per sempre gli standard. Qui uno standard sorpassato 4 volte vale come un premium (aging, contato per cliente). La precedenza delle riconsegne invece non può bloccare i noleggi per sempre: ogni riconsegna richiede un noleggio già fatto, quindi le riconsegne in attesa prima o poi finiscono. La quota di 5 riconsegne consecutive serve solo ad accorciare le attese."
   ],
-  "errata": []
+  "errata": [],
+  "study": ["11.2", "11.1.4", "10.3", "10.2"],
+  "hints": [
+    "Come l'autonoleggio semplice, più le riconsegne allo sportello. Il punto è il deadlock: chi aspetta un veicolo non deve tenere uno sportello, altrimenti nessuno può più riconsegnare. Le riconsegne passano prima.",
+    "Riconsegna: contati, `while` 0 sportelli `wait`, rendi il veicolo. Noleggio: servono sportello, veicolo, zero riconsegne in attesa. Premium: l'adatto, sennò A se ≤4; nessun «anziano» (primo di lista, ≥4 sorpassi) col veicolo libero; poi +1 agli standard in attesa. Standard: primo della lista A o B; se non anziano, nessun premium lo vuole. Prendili. `notifyAll` sempre, anche `lascia`.",
+    "La riconsegna occupa lo sportello solo dentro il metodo: basta attendere che ce ne sia uno, senza scalare e rimettere il contatore.\n```java\nriconsegne++;\nwhile (sportelliLiberi == 0) wait();\nriconsegne--;\n```"
+  ]
 }

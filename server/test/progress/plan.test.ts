@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { Attempt, ChapterPath, ExerciseSummary, HelpEvent, PathStep, PlanItem, StudyPlan, StudySettings } from '@so/shared';
 import { inOrder } from '../../src/progress/order.ts';
+import { MONITOR_ORDER } from '../../src/study/monitor-order.ts';
 import { buildPlan, masteryOf, romeDay, type PlanInput } from '../../src/progress/plan.ts';
 
 const NOW = '2026-12-23T09:00:00.000Z';
@@ -166,6 +167,16 @@ describe('buildPlan: lezioni, aree, contenuti', () => {
     const p = buildPlan(input({ lessons }), NOW);
     expect(keys(p).filter((k) => k.startsWith('L'))[0]).toBe('L10.1');
     expect(keys(p).indexOf('L1.1')).toBeGreaterThan(keys(p).indexOf('L10.2'));
+  });
+
+  test('monitor nuovi nell’ordine esplicito: dal più semplice, quelli d’esame dopo; gli sconosciuti in coda', () => {
+    const exercises = [ex('monitor', 'm99-ignoto'), ...MONITOR_ORDER.map((id, i) => ex('monitor', id, i < 7 ? {} : { exam: 'Appello' })).reverse()];
+    const order = [...MONITOR_ORDER, 'm99-ignoto'];
+    order.forEach((next, n) => {
+      const attempts = order.slice(0, n).map((id) => att({ kind: 'monitor', exerciseId: id, at: ago(1) }));
+      const p = buildPlan(input({ settings: settings({ minutesPerDay: 15 }), exercises, attempts }), NOW);
+      expect(p.items.flatMap((i) => (i.type === 'code' && i.reason.startsWith('nuovo') ? [i.exerciseId] : []))[0]).toBe(next);
+    });
   });
 
   const all = [ex('script', 's'), ex('program', 'fp'), ex('program', 'pt', { family: 'pthread', chapter: 4 }), ex('program', 'jv', { family: 'java-thread', chapter: 4 }), ex('monitor', 'm')];
@@ -346,6 +357,25 @@ describe('giro 1 della revisione', () => {
     const exercises = [ex('program', 'a-pt', { family: 'pthread', chapter: 4, exam: 'Appello' }), ex('program', 'z-fp')];
     const p = buildPlan(input({ exercises, settings: settings({ minutesPerDay: 480 }) }), NOW);
     expect(p.items.flatMap((i) => (i.type === 'code' ? [i.exerciseId] : []))).toEqual(['z-fp', 'a-pt']);
+  });
+
+  test('con meno di 60 minuti al giorno la teoria pesa 4, e passa davanti prima', () => {
+    // teoria coperta per 7/10, script per 4/5: con peso 3 tocca agli script, con peso 4 alla teoria
+    const lessons = [path(1, Array.from({ length: 10 }, (_, i) => step(`1.${i + 1}`, i < 7 ? { status: 'fatta', at: ago(2) } : {})))];
+    const exercises = ['s1', 's2', 's3', 's4', 's5'].map((id) => ex('script', id));
+    const attempts = ['s1', 's2', 's3', 's4'].map((id) => att({ exerciseId: id, at: ago(2) }));
+    const first = (minutesPerDay: number) => keys(buildPlan(input({ lessons, exercises, attempts, settings: settings({ minutesPerDay }) }), NOW))
+      .find((k) => k === 's5' || k.startsWith('L'));
+    expect([first(59), first(60)]).toEqual(['L1.8', 's5']);
+  });
+
+  test('in itinere la giornata corta non toglie il passo al C', () => {
+    const lessons = [path(1, Array.from({ length: 10 }, (_, i) => step(`1.${i + 1}`, i < 7 ? { status: 'fatta', at: ago(2) } : {})))];
+    const exercises = ['p1', 'p2', 'p3', 'p4', 'p5'].map((id) => ex('program', id));
+    const attempts = ['p1', 'p2', 'p3', 'p4'].map((id) => att({ kind: 'program', exerciseId: id, at: ago(2) }));
+    const order = (minutesPerDay: number) => keys(buildPlan(input({ lessons, exercises, attempts, settings: settings({ minutesPerDay, mode: 'itinere' }) }), NOW))
+      .find((k) => k === 'p5' || k.startsWith('L'));
+    expect(order(59)).toBe(order(60));
   });
 
   test('ripasso: prima i gruppi con domande d’argomento d’esame', () => {

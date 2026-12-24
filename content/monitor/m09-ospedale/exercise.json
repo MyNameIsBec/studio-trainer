@@ -21,7 +21,14 @@
     "\"In base al numero\" significa il numero più basso **tra i presenti**. Se si servisse il numero successivo a quello appena servito, un paziente che non si presenta bloccherebbe tutti: un deadlock logico.",
     "La condizione del `while` ha tre parti: c'è un medico libero, tocca al mio tipo, sono il primo del mio tipo. `notifyAll()` anche dopo essere entrati in visita: può esserci un altro medico libero.",
     "Posticipazione indefinita: con la sola priorità i non urgenti possono attendere per sempre. Qui si usa una quota: dopo 5 sorpassi subiti da un tipo in attesa, tocca a quel tipo. Il contatore è uno **per tipo**: con uno solo, azzerato a ogni non urgente servito, i programmati potrebbero restare fermi per sempre tra urgenti e non urgenti. L'alternativa è l'aging, cioè alzare la priorità di chi attende.",
-    "Deadlock: ogni paziente attende un solo medico e non tiene altre risorse; ogni visita prima o poi finisce (assunzione da dichiarare)."
+    "Deadlock: ogni paziente attende un solo medico e non tiene altre risorse; ogni visita prima o poi finisce (assunzione da dichiarare).",
+    "Sulla soglia: il suggerimento 2 usa 3 sorpassi, qui ce ne sono 5. Vanno bene entrambi."
   ],
-  "errata": []
+  "errata": [],
+  "study": ["11.2", "11.1.4", "10.2"],
+  "hints": [
+    "Due code FIFO per urgenti e non urgenti, un insieme ordinato per i numeri dei programmati. Con la sola priorità i tipi bassi attendono per sempre: conta i sorpassi di ogni tipo e, oltre una soglia, tocca a lui.",
+    "Stato: medici liberi, due FIFO, `TreeSet`, sorpassi per tipo. Turno: il meno prioritario in attesa con sorpassi ≥ 3, sennò il più prioritario in attesa. `visita`: in coda; `while` nessun medico libero, turno di un altro tipo o non sei primo, `wait`. Poi esci dalla coda, occupa un medico, azzera i tuoi sorpassi, +1 ai tipi sotto in attesa, `notifyAll`. `fineVisita`: libera il medico, `notifyAll`.",
+    "Il primo dei programmati è `numeri.first()`. La scelta del tipo si ricalcola a ogni risveglio:\n```java\nfor (int t = 2; t > 0; t--)\n    if (inAttesa(t) && sorpassi[t] >= 3) return t;\nfor (int t = 0; t < 3; t++) if (inAttesa(t)) return t;\n```"
+  ]
 }

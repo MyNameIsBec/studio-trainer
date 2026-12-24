@@ -6,6 +6,7 @@ import {
 } from '@so/shared';
 import { daysBetween, romeDay } from '../rome.ts';
 import type { LeitnerState } from '../theory/leitner.ts';
+import { monitorRank } from '../study/monitor-order.ts';
 
 export interface PlanQuestion {
   id: string;
@@ -82,7 +83,7 @@ function inMode(e: ExerciseSummary, mode: ExamMode): boolean {
   return mode === 'finale';
 }
 
-/** Prima quelli usciti a un esame, a parità le famiglie si alternano; nella finale i pthread dopo i fork/pipe. */
+/** Prima quelli usciti a un esame, a parità le famiglie si alternano; nella finale i pthread dopo i fork/pipe. I monitor no: vedi MONITOR_ORDER. */
 function examFirst(list: ExerciseSummary[], mode: ExamMode): ExerciseSummary[] {
   const sorted = [...list].sort((a, b) => a.id.localeCompare(b.id));
   const seen = new Map<string, number>();
@@ -93,8 +94,12 @@ function examFirst(list: ExerciseSummary[], mode: ExamMode): ExerciseSummary[] {
     return [e, n];
   }));
   const late = (e: ExerciseSummary) => (e.family === 'java-thread' ? 2 : Number(mode === 'finale' && e.family === 'pthread'));
-  return sorted.sort((a, b) =>
+  sorted.sort((a, b) =>
     late(a) - late(b) || Number(a.exam === undefined) - Number(b.exam === undefined) || turn.get(a)! - turn.get(b)!);
+  // I monitor tengono i loro posti nell'elenco, ma li occupano nell'ordine esplicito: quelli d'esame per ultimi.
+  const monitors = sorted.filter((e) => e.kind === 'monitor').sort((a, b) => monitorRank(a.id) - monitorRank(b.id));
+  let next = 0;
+  return sorted.map((e) => (e.kind === 'monitor' ? monitors[next++]! : e));
 }
 
 export interface Step extends PathStep { chapter: number; order: number }

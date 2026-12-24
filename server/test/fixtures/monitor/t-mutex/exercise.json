@@ -9,5 +9,7 @@
   "source": { "note": "Sistemi Operativi/Teoria/11 - Programmazione Concorrente.md", "section": "11.2" },
   "originalTrace": "Una sala ammette al più 2 thread alla volta: chi trova la sala piena attende.",
   "notes": ["Usa while (non if) attorno a wait(): al risveglio la condizione va ricontrollata.", "esci deve chiamare notifyAll(), altrimenti chi attende resta bloccato per sempre."],
-  "errata": []
+  "errata": [],
+  "hints": ["primo suggerimento di prova", "secondo suggerimento di prova", "terzo suggerimento di prova"],
+  "study": ["11.2"]
 }

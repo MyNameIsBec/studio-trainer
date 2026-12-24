@@ -23,10 +23,7 @@ const solutionLines = (ex: Ex): string[] =>
 const norm = (l: string): string => l.replace(/\s+/g, '');
 const nonEmpty = (text: string): string[] => text.split('\n').map(norm).filter((l) => l !== '');
 
-// I suggerimenti dei monitor arrivano con la seconda parte: per ora si controllano solo se ci sono.
-const withHints = exercises.filter((e) => e.kind !== 'monitor' || e.hints !== undefined);
-
-describe.each(withHints)('suggerimenti di $id', (ex) => {
+describe.each(exercises)('suggerimenti di $id', (ex) => {
   test('tre testi distinti di 15–400 caratteri', () => {
     expect(ex.hints).toHaveLength(3);
     expect(new Set(ex.hints!.map(norm)).size).toBe(3);

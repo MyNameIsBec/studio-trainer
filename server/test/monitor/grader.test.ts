@@ -395,7 +395,7 @@ describe('createMonitorModule', () => {
   test('elenco, vista, soluzione, capitolo', () => {
     expect(mod.kind).toBe('monitor');
     expect(mod.list().map((e) => e.id)).toEqual(expect.arrayContaining(['t-mutex', 't-prio']));
-    expect(mod.list().find((e) => e.id === 't-mutex')).toEqual({ id: 't-mutex', kind: 'monitor', title: 'Sala con capacità 2', chapter: 11, family: 'monitor' });
+    expect(mod.list().find((e) => e.id === 't-mutex')).toEqual({ id: 't-mutex', kind: 'monitor', title: 'Sala con capacità 2', chapter: 11, family: 'monitor', study: ['11.2'] });
     const v = mod.view('t-prio')!;
     expect(v).toMatchObject({ kind: 'monitor', language: 'java', fileName: 'Prio.java', chapter: 11 });
     expect(v.starter).toContain('// TODO');
