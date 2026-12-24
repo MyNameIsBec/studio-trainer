@@ -24,9 +24,16 @@ export interface AppDeps {
   bank?: TheoryBank;
 }
 
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
+
 export function buildApp(deps: AppDeps): FastifyInstance {
   const { config, store } = deps;
   const app = Fastify({ logger: false });
+
+  // DNS rebinding: un sito esterno può far puntare il proprio nome a 127.0.0.1, ma l'Host resta il suo. La porta è libera (Vite, SO_PORT).
+  app.addHook('onRequest', async (req, reply) => {
+    if (!LOCAL_HOSTS.has(req.hostname)) return reply.code(403).send({ error: `Indirizzo non accettato: apri SO Trainer da http://localhost:${config.port}.` });
+  });
 
   app.get('/api/health', async () => ({ ok: true }));
 

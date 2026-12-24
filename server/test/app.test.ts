@@ -44,6 +44,21 @@ test('con build web: statico e fallback SPA su index.html (non per /api)', async
   expect(api.json()).toEqual({ error: 'non trovato' });
 });
 
+test('si risponde solo a chi chiama localhost o 127.0.0.1, su qualunque porta (DNS rebinding)', async () => {
+  const dist = path.join(tmpDir, 'dist-host');
+  fs.mkdirSync(dist);
+  fs.writeFileSync(path.join(dist, 'index.html'), '<title>spa</title>');
+  const app = buildApp({ config: { ...loadConfig({ SO_DATA_DIR: tmpDir }), webDist: dist }, store: openStore(':memory:') });
+  const status = async (url: string, host: string) => (await app.inject({ url, headers: { host } })).statusCode;
+  for (const host of ['localhost', 'localhost:5174', 'localhost:5621', '127.0.0.1:5173']) expect(await status('/api/health', host), host).toBe(200);
+  for (const host of ['evil.com', 'evil.com:5173', 'localhost.evil.com:5173', '127.0.0.1.evil.com', '192.168.1.5:5173']) {
+    for (const url of ['/api/health', '/api/nope', '/', '/teoria']) expect(await status(url, host), `${host} ${url}`).toBe(403);
+  }
+  const post = await app.inject({ method: 'POST', url: '/api/simulations', headers: { host: 'evil.com' }, payload: {} });
+  expect(post.statusCode).toBe(403);
+  expect(post.json()).toEqual({ error: 'Indirizzo non accettato: apri SO Trainer da http://localhost:5173.' });
+});
+
 test('il server importa @so/shared sotto type stripping', () => {
   const out = execFileSync('node', ['-e', "import('@so/shared').then(m => console.log(m.CHAPTERS.length))"], {
     cwd: path.resolve(import.meta.dirname, '..'),
