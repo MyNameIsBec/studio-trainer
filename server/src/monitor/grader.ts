@@ -1,7 +1,7 @@
 import { copyFile, mkdir, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { CheckResult, GradeReport } from '@so/shared';
-import type { Executor } from '../runner/executor.ts';
+import { didNotStart, type Executor } from '../runner/executor.ts';
 import { COMPILE_TIMEOUT_MS, JAVA_TIMEOUT_MS, MAX_OUTPUT_BYTES } from '../runner/limits.ts';
 import { truncateUtf8, type RunResult } from '../runner/process.ts';
 import { JAVA_BIN, neverStarted } from '../runner/sandbox.ts';
@@ -237,8 +237,11 @@ function studentOutput(run: RunResult): { text: string; truncated: boolean } {
 
 const tail = (s: string, n: number): string => (s.length > n ? `…${s.slice(-n)}` : s);
 
-/** Esito del harness → GradeReport. Risultato mancante (null) non è mai pass: sempre un controllo fallito esplicito. */
-export function harnessToReport(ex: MonitorExercise, h: HarnessResult | null, run: RunResult): GradeReport {
+/**
+ * Esito del harness → GradeReport. Risultato mancante (null) non è mai pass: sempre un controllo fallito esplicito.
+ * `notStarted`: la JVM non è partita per un guasto del computer (vedi `didNotStart`).
+ */
+export function harnessToReport(ex: MonitorExercise, h: HarnessResult | null, run: RunResult, notStarted = run.status === 'spawn-error'): GradeReport {
   const output = studentOutput(run);
   const base = {
     exerciseId: ex.id, kind: 'monitor' as const, notices: [] as string[], durationMs: run.durationMs,
@@ -250,19 +253,17 @@ export function harnessToReport(ex: MonitorExercise, h: HarnessResult | null, ru
     `Il harness non ha terminato entro ${JAVA_TIMEOUT_MS / 1000} s: thread bloccati per sempre (deadlock) o che non terminano mai?`);
 
   if (h === null) {
+    if (notStarted) {
+      return { ...base, outcome: 'error', infrastructure: true, warnings: outputWarnings, checks: [check(RESULT_CHECK, false, 'Impossibile avviare java')] };
+    }
     if (run.status === 'timeout') return { ...base, outcome: 'fail', warnings: outputWarnings, checks: [timeoutCheck] };
     const linkage = explainLinkage(ex, run.stderr);
     if (linkage !== null) return { ...base, outcome: 'error', warnings: outputWarnings, checks: [check(SIGNATURE_CHECK, false, linkage)] };
-    const msg = run.status === 'spawn-error'
-      ? 'Impossibile avviare java'
-      : [
-        `Il harness non ha prodotto un risultato valido (JVM terminata in modo anomalo, risultato mancante o alterato; codice d'uscita ${run.exitCode ?? run.signal ?? '?'}).`,
-        ...(run.stderr.trim() ? [`stderr:\n${tail(run.stderr.trim(), STDERR_SHOWN)}`] : []),
-      ].join('\n');
-    return {
-      ...base, outcome: 'error', ...(run.status === 'spawn-error' && { infrastructure: true }),
-      warnings: outputWarnings, checks: [check(RESULT_CHECK, false, msg)],
-    };
+    const msg = [
+      `Il harness non ha prodotto un risultato valido (JVM terminata in modo anomalo, risultato mancante o alterato; codice d'uscita ${run.exitCode ?? run.signal ?? '?'}).`,
+      ...(run.stderr.trim() ? [`stderr:\n${tail(run.stderr.trim(), STDERR_SHOWN)}`] : []),
+    ].join('\n');
+    return { ...base, outcome: 'error', warnings: outputWarnings, checks: [check(RESULT_CHECK, false, msg)] };
   }
 
   let windowGiven = false;
@@ -326,7 +327,7 @@ export async function gradeMonitor(ex: MonitorExercise, exDir: string, source: s
       return done({ outcome: 'error', ...(comp.infrastructure && { infrastructure: true }), compileOutput: comp.output, warnings: [], checks: [check('compilazione', false, `Errore di compilazione${hint}`)] });
     }
     const { h, run } = await runHarness(build, ex, deps.seed, runDeps);
-    const { exerciseId: _id, kind: _kind, notices: _n, durationMs: _d, ...rest } = harnessToReport(ex, h, run);
+    const { exerciseId: _id, kind: _kind, notices: _n, durationMs: _d, ...rest } = harnessToReport(ex, h, run, h === null && await didNotStart(run, deps.executor, 'java'));
     if (rest.outcome !== 'pass') return done(rest);
     if (/\bnewCondition\s*\(/.test(source) && rest.checks.some((c) => LOST_WAKEUP_SCENARIO.test(c.name))) notices.push(LOCK_NOTICE);
     const warning = timedWaitWarning(source);

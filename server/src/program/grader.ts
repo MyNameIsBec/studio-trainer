@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { copyFile, lstat, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { mulberry32, type CheckResult, type GradeReport, type ProcEvent, type ProgramCase, type ProgramChecker, type ProgramRun } from '@so/shared';
-import type { Executor } from '../runner/executor.ts';
+import { didNotStart, type Executor } from '../runner/executor.ts';
 import { COMPILE_TIMEOUT_MS, C_RUN_TIMEOUT_MS, JAVA_TIMEOUT_MS, MAX_OUTPUT_BYTES } from '../runner/limits.ts';
 import { JAVA_BIN, neverStarted } from '../runner/sandbox.ts';
 import { withWorkDir } from '../runner/workdir.ts';
@@ -130,12 +130,13 @@ async function runOnce(ex: ProgramExercise, checker: ProgramChecker, c: ProgramC
     } else {
       cmd = join(javaBin, 'java'); args = ['-cp', '.', ex.mainClass!, ...c.args];
     }
+    const profile = isC ? 'c' : 'java';
     const r = await deps.executor.exec(cmd, args, {
-      root, cwd: work, profile: isC ? 'c' : 'java', timeoutMs, stdin: c.stdin, ...(env && { env }),
+      root, cwd: work, profile, timeoutMs, stdin: c.stdin, ...(env && { env }),
     });
     const warnings = r.stdoutTruncated || r.stderrTruncated ? [`${c.name}: output troncato a ${MAX_OUTPUT_BYTES / 1024} KB`] : [];
     const out = { stdout: r.stdout, stdoutTruncated: r.stdoutTruncated, warnings };
-    if (r.status === 'spawn-error') {
+    if (await didNotStart(r, deps.executor, profile)) {
       return { ...out, checks: [check(`${c.name}: esecuzione`, false, 'Impossibile avviare il programma')], error: true };
     }
     if (r.status === 'timeout') {

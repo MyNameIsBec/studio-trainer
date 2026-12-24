@@ -193,3 +193,9 @@ test.each(['chmod 444 .', 'mkdir d; touch d/f; chmod 000 d', 'chmod 000 . ..'])(
   expect(r.infrastructure).toBeUndefined();
   expect(left()).toEqual(before);
 });
+
+test('uno script che si toglie la cartella e imita la sandbox resta un fallimento', async () => {
+  const r = await gradeScript(ex, exDir, 'chmod 000 .; echo "bwrap: finto" >&2; exit 1', executor);
+  expect(r.outcome).toBe('fail');
+  expect(r.infrastructure).toBeUndefined();
+});

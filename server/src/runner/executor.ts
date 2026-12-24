@@ -2,7 +2,8 @@ import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { MAX_OUTPUT_BYTES } from './limits.ts';
 import { runProcess, type RunResult } from './process.ts';
-import { LIMITS, SESSION_BUS_VARS, cleanEnv, wrapCommand, type SandboxCaps } from './sandbox.ts';
+import { LIMITS, SESSION_BUS_VARS, cleanEnv, neverStarted, wrapCommand, type SandboxCaps } from './sandbox.ts';
+import { withWorkDir } from './workdir.ts';
 
 export interface ExecOptions {
   root: string;
@@ -15,6 +16,7 @@ export interface ExecOptions {
 export interface Executor { caps: SandboxCaps; exec(cmd: string, args: string[], o: ExecOptions): Promise<RunResult> }
 
 const STOP_TIMEOUT_MS = 5000;
+const PROBE_TIMEOUT_MS = 5000;
 
 /** Variabili per raggiungere il manager systemd utente; wrapCommand le toglie prima del comando. */
 function sessionBusEnv(): Record<string, string> {
@@ -54,4 +56,14 @@ export function createExecutor(caps: SandboxCaps): Executor {
       }
     },
   };
+}
+
+/**
+ * Vero se il codice dello studente non è partito per un guasto della sandbox. Lo stderr è suo e può imitarne l'errore: a
+ * deciderlo è un comando nostro, nella stessa sandbox ma in una cartella nuova (la sua può averla cancellata o chiusa).
+ */
+export async function didNotStart(r: RunResult, executor: Executor, profile: ExecOptions['profile']): Promise<boolean> {
+  if (r.status === 'spawn-error') return true;
+  if (!neverStarted(r)) return false;
+  return withWorkDir([], async (root, work) => neverStarted(await executor.exec('true', [], { root, cwd: work, profile, timeoutMs: PROBE_TIMEOUT_MS })));
 }
