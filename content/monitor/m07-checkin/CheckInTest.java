@@ -69,6 +69,7 @@ public class CheckInTest extends Harness {
             coppia("un gruppo passa prima di un ordinario", 2, 0),
             coppia("un bagaglio grande passa prima di un ordinario", 2, 1),
             coppia("un gruppo passa prima di un bagaglio grande", 1, 0),
+            coppia("un gruppo con bagaglio grande conta come gruppo", 1, 0, true),
             scenario("self-drop pieno: si attende, e l'assistito resta indipendente", a -> {
                 CheckIn c = new CheckIn(2);
                 CountDownLatch via = new CountDownLatch(1);
@@ -157,6 +158,11 @@ public class CheckInTest extends Harness {
 
     /** L'unica postazione assistita è occupata da un ordinario; attendono 1 (tipo primo) e poi 2 (tipo secondo), che ha la precedenza. */
     private static Scenario coppia(String nome, int primo, int secondo) {
+        return coppia(nome, primo, secondo, false);
+    }
+
+    /** {@code gruppoConBagaglio}: il gruppo ha anche un bagaglio grande, che non cambia la sua precedenza. */
+    private static Scenario coppia(String nome, int primo, int secondo, boolean gruppoConBagaglio) {
         return scenario(nome, a -> {
             CheckIn c = new CheckIn(2);
             CountDownLatch via = new CountDownLatch(1);
@@ -170,7 +176,7 @@ public class CheckInTest extends Harness {
             for (int i = 1; i <= 2; i++) {
                 final int id = i;
                 a.accoda("Passeggero" + id, "RICHIESTA", "ASSISTITO", id, "il passeggero " + id + " usa l'unica postazione assistita, già occupata", () -> {
-                    c.richiediAssistito(tipi[id] == 0, tipi[id] == 1, id);
+                    c.richiediAssistito(tipi[id] == 0, tipi[id] == 1 || (tipi[id] == 0 && gruppoConBagaglio), id);
                     c.rilasciaAssistito();
                 });
             }
