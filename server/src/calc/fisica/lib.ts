@@ -20,6 +20,12 @@ export const COSTANTI = {
   c: String.raw`$c = 3{,}00\times 10^{8}\,\mathrm{m/s}$`,
 };
 
+/** µ₀ nei conti dei passaggi. */
+export const MU = String.raw`4\pi\times 10^{-7}`;
+
+/** Errore tipico di chi calcola un seno o un coseno di ωt. */
+export const DEGREES = 'La calcolatrice era in gradi: ωt è un angolo in radianti.';
+
 export interface Draw {
   /** Un multiplo di `step` fra `min` e `max`, estremi inclusi, senza code binarie (0.30000000000000004). */
   num(min: number, max: number, step: number): number;

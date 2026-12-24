@@ -80,8 +80,9 @@ export function parseQuantity(text: string): Quantity | { error: string } {
   if (!Number.isFinite(quantity.value)) return unreadable;
 
   // «6,64·10^6·N/C»: il segno di prodotto prima dell'unità non conta
-  const unit = s.trim().replace(/[.,;]$/, '').replace(/^[·⋅∙•×*]\s*(?=[\p{L}°])/u, '').trim();
-  if (/^[·⋅∙•×xX*^\d]/.test(unit)) return unreadable;
+  const unit = s.trim().replace(/[.,;]$/, '').replace(/^[·⋅∙•×*]\s*(?=[\p{L}°]|1\s*\/\s*\p{L})/u, '').trim();
+  // «347 1/s»: l'uno fa parte dell'unità
+  if (/^[·⋅∙•×xX*^\d]/.test(unit) && !/^1\s*\/\s*[\p{L}(]/u.test(unit)) return unreadable;
   if (readUnit(unit).length === 0 && DIRECTION.test(unit))
     return { error: 'Scrivi solo numero e unità: il verso, se è chiesto, si dà con il segno (quello positivo è scritto nella domanda).' };
   if (readUnit(unit).length === 0) return { error: `Non riconosco l'unità «${unit}»: scrivi il risultato ${EXAMPLE}.` };

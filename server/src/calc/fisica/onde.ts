@@ -1,13 +1,10 @@
 /** Gli 8 esercizi di «Esercizi - Induttanza e Onde Elettromagnetiche». */
 import type { CalcExercise } from '@so/shared';
-import { C_LIGHT, COSTANTI, instanceFrom, MU0, num, qty, readablePhase } from './lib.ts';
+import { C_LIGHT, COSTANTI, DEGREES, instanceFrom, MU, MU0, num, qty, readablePhase } from './lib.ts';
 
 const tex = String.raw;
 const source = (n: number) => ({ note: 'Esercizi - Induttanza e Onde Elettromagnetiche', section: `Esercizio ${n}` });
-const MU = tex`4\pi\times 10^{-7}`;
 const C = tex`3{,}00\times 10^{8}`;
-
-const DEGREES = 'La calcolatrice era in gradi: ωt è un angolo in radianti.';
 
 const autoindotta: CalcExercise = {
   id: 'fem-autoindotta', title: 'Fem autoindotta in un induttore', chapter: 8, study: ['8.1'], source: source(1),
@@ -30,7 +27,7 @@ const autoindotta: CalcExercise = {
   instance: instanceFrom({
     original: { mh: 10, imax: 2, f: 60, ms: 1.5 },
     draw: (r) => ({ mh: r.num(1, 90, 0.5), imax: r.num(0.2, 5, 0.1), f: r.num(20, 400, 5), ms: r.num(0.2, 20, 0.1) }),
-    sensible: ({ f, ms }) => readablePhase(2 * Math.PI * f * ms * 1e-3),
+    sensible: ({ mh, imax, f, ms }) => readablePhase(2 * Math.PI * f * ms * 1e-3) && 2 * Math.PI * f * mh * 1e-3 * imax <= 300,
     solve: ({ mh, imax, f, ms }) => {
       const l = mh * 1e-3;
       const omega = 2 * Math.PI * f;
@@ -96,6 +93,8 @@ const induttanza: CalcExercise = {
       const mm = r.num(5, 40, 0.5);
       return { mm, cm: r.num(0.6 * mm, 2 * mm, 0.5), turns: r.num(100, 1500, 10), ma: r.num(10, 900, 5) };
     },
+    // un filo sottile in uno strato solo: fra mezza spira e cinque spire per millimetro
+    sensible: ({ turns, cm }) => turns / cm >= 5 && turns / cm <= 50,
     solve: ({ ma, turns, mm, cm }) => {
       const [current, radius, length] = [ma * 1e-3, mm / 2 * 1e-3, cm * 1e-2];
       const n = turns / length;
@@ -370,6 +369,13 @@ Trova l'ampiezza della corrente di spostamento fra le armature e il suo valore a
 
 const laser: CalcExercise = {
   id: 'laser-industriale', title: 'Campi, intensità e potenza di un laser', chapter: 8, study: ['8.8', '7.7'], source: source(7),
+  richiamo: tex`**Idea.** Un'onda elettromagnetica trasporta energia. In ogni punto i campi elettrico e magnetico sono perpendicolari fra loro, oscillano insieme e sono legati da $E = cB$.
+
+$$I = \frac{E_{\max}B_{\max}}{2\mu_0} = \frac{E_{\max}^2}{2\mu_0 c},\qquad P = I\,A$$
+
+**Da dove viene.** L'energia che attraversa l'unità di area nell'unità di tempo è il vettore di Poynting, $S = EB/\mu_0$. Con $B = E/c$ diventa $E^2/(\mu_0 c)$. I campi oscillano come un seno, e il quadrato di un seno in media vale ½: l'intensità $I$ è questa media.
+
+**Da evitare.** Confondere valore massimo ed efficace: il fattore ½ c'è solo se si usa l'ampiezza $E_{\max}$. E l'area del fascio si calcola con il raggio, non con il diametro.`,
   law: {
     question: 'In un\'onda elettromagnetica nel vuoto il campo elettrico ha ampiezza $E_{\\max}$. Quanto vale l\'intensità, cioè la potenza media per unità di area?',
     options: [
@@ -439,6 +445,15 @@ Usa ${COSTANTI.mu0} e ${COSTANTI.c}.`,
 
 const pressione: CalcExercise = {
   id: 'pressione-di-radiazione', title: 'Pressione di radiazione di un laser', chapter: 8, study: ['8.8'], source: source(8),
+  richiamo: tex`**Idea.** La luce trasporta anche quantità di moto: un'energia $U$ porta con sé $U/c$. Quando colpisce una superficie la spinge, come una pioggia di palline.
+
+$$p = \frac{I}{c}\ \ \text{(tutto assorbito)},\qquad p = \frac{2I}{c}\ \ \text{(tutto riflesso)}$$
+
+**Da dove viene.** Su un'area $A$, a incidenza perpendicolare, arriva in un secondo l'energia $IA$, cioè la quantità di moto $IA/c$. La forza è la quantità di moto ceduta in un secondo, e la pressione è la forza divisa per $A$. Se la luce rimbalza, la sua quantità di moto si inverte: la variazione è doppia.
+
+**L'intensità.** Per un fascio uniforme è la potenza divisa per l'area della sua sezione.
+
+**Da evitare.** Scambiare i due casi: è lo specchio a sentire la spinta maggiore, non la superficie nera.`,
   law: {
     question: 'Un fascio di intensità $I$ arriva perpendicolare a una superficie. Quale pressione esercita?',
     options: [

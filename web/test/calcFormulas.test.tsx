@@ -21,7 +21,7 @@ describe.each(FISICA.map((e) => [e.id, e] as const))('%s', (_id, e) => {
       const i = e.instance(seed);
       return [i.text, ...i.steps, ...i.parts.flatMap((p) => [p.label, ...(p.wrong ?? []).map((w) => w.message)])];
     });
-    const law = e.law ? [e.law.question, ...e.law.options, ...e.law.why] : [];
+    const law = [...(e.law ? [e.law.question, ...e.law.options, ...e.law.why] : []), ...(e.richiamo ? [e.richiamo] : [])];
     for (const text of new Set([...texts, ...law])) {
       for (const { tex, display } of formulas(parseNote(text), text))
         expect(() => katex.renderToString(tex, { displayMode: display, throwOnError: true, strict: 'ignore' }), text).not.toThrow();

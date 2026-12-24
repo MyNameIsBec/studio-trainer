@@ -1,10 +1,9 @@
 /** Gli 8 esercizi di «Esercizi - Induzione e Equazioni di Maxwell». */
 import type { CalcExercise } from '@so/shared';
-import { COSTANTI, instanceFrom, MU0, num, qty, readablePhase, signed } from './lib.ts';
+import { COSTANTI, DEGREES, instanceFrom, MU, MU0, num, qty, readablePhase, signed } from './lib.ts';
 
 const tex = String.raw;
 const source = (n: number) => ({ note: 'Esercizi - Induzione e Equazioni di Maxwell', section: `Esercizio ${n}` });
-const MU = tex`4\pi\times 10^{-7}`;
 
 /** Il segno secondo Lenz: ogni messaggio vale qualunque sia il verso giusto. */
 const LENZ = 'Il modulo è giusto, il verso no: per Lenz la corrente indotta si oppone alla variazione del flusso, non al campo.';
@@ -138,6 +137,15 @@ const nameOf = ([e, n]: readonly [number, number]): Heading => (e > 0 ? 'est' : 
 
 const aereo: CalcExercise = {
   id: 'fem-ali-aereo', title: 'Tensione fra le ali di un aereo', chapter: 7, study: ['7.3', '5.2'], source: source(3),
+  richiamo: tex`**Idea.** Un conduttore che si muove in un campo magnetico trascina le sue cariche, e il campo le spinge: è la forza di Lorentz. Le cariche si accumulano alle estremità, che diventano una positiva e una negativa.
+
+$$|\Delta V| = BLv$$
+
+**Da dove viene.** Le cariche si spostano finché il campo elettrico che creano equilibra la spinta magnetica: $qE = qvB$. Su una lunghezza $L$ la differenza di potenziale è $EL = vBL$. Vale se $\vec v$, $\vec B$ e il conduttore sono perpendicolari fra loro.
+
+**Verso.** $\vec v\times\vec B$ indica dove sono spinte le cariche positive: quell'estremità è a potenziale più alto.
+
+**Da evitare.** Ragionare sugli elettroni dimenticando il segno: vanno dalla parte opposta, e lasciano positiva l'altra estremità.`,
   law: {
     question: 'Un\'ala metallica lunga $L$ si muove in orizzontale nel campo terrestre. Che cosa crea la differenza di potenziale fra le estremità?',
     options: [
@@ -251,6 +259,15 @@ Trova la velocità costante che la sbarra deve avere perché nel resistore passi
 
 const omopolare: CalcExercise = {
   id: 'generatore-omopolare', title: 'Disco di Faraday', chapter: 7, study: ['7.3'], source: source(5),
+  richiamo: tex`**Idea.** Ogni raggio del disco è una sbarretta che si muove nel campo, quindi fra il centro e il bordo nasce una fem di moto. Le velocità però sono diverse: zero sull'asse, massima sul bordo.
+
+$$\mathcal{E} = \tfrac{1}{2}B\omega r^2$$
+
+**Da dove viene.** Un tratto $dx$ a distanza $x$ dall'asse ha velocità $\omega x$ e dà la fem $B\,(\omega x)\,dx$. Sommando da $0$ a $r$ si ha $B\omega\displaystyle\int_0^r x\,dx$. È come una sbarra lunga $r$ con la velocità media, $\omega r/2$.
+
+**Giri.** Un giro è $2\pi$ radianti: i giri al secondo sono $\omega/2\pi$.
+
+**Da evitare.** Usare per tutto il raggio la velocità del bordo: la fem verrebbe doppia.`,
   law: {
     question: 'Un disco di raggio $r$ ruota con velocità angolare $\\omega$ in un campo $B$ perpendicolare. Quanto vale la fem fra il centro e il bordo?',
     options: [
@@ -270,7 +287,8 @@ const omopolare: CalcExercise = {
   instance: instanceFrom({
     original: { b: 0.9, r: 0.4, emf: 25 },
     draw: (d) => ({ b: d.num(0.2, 2, 0.05), r: d.num(0.1, 0.9, 0.01), emf: d.num(2, 60, 0.5) }),
-    sensible: ({ b, r, emf }) => { const w = 2 * emf / (b * r ** 2); return w >= 30 && w <= 1500; },
+    // il bordo non supera i 250 m/s, una velocità ancora realistica
+    sensible: ({ b, r, emf }) => { const w = 2 * emf / (b * r ** 2); return w >= 30 && w <= 1500 && w * r <= 250; },
     solve: ({ b, r, emf }) => {
       const omega = 2 * emf / (b * r ** 2);
       const rpm = omega * 60 / (2 * Math.PI);
@@ -289,7 +307,7 @@ A quale velocità deve ruotare il disco perché fra i due contatti ci sia una fe
             ],
           },
           {
-            id: 'giri', label: 'Numero di giri che il disco fa in un minuto (solo il numero, **senza unità**)', value: rpm, unit: '',
+            id: 'giri', label: 'Numero di giri che il disco fa in un minuto', value: rpm, unit: '', alsoUnits: ['giri', 'giri/min', 'min^-1'],
             wrong: [
               { value: rpm / 60, message: 'Questi sono i giri al secondo: in un minuto sono 60 volte tanti.' },
               { value: rpm * 2 * Math.PI, message: 'Manca la divisione per 2π: ω è in radianti al secondo, e un giro è 2π radianti.' },
@@ -309,6 +327,15 @@ A quale velocità deve ruotare il disco perché fra i due contatti ci sia una fe
 
 const alternatore: CalcExercise = {
   id: 'alternatore-spira-quadrata', title: 'Alternatore con una spira quadrata', chapter: 7, study: ['7.4', '7.3'], source: source(6),
+  richiamo: tex`**Idea.** Quando nella spira circola corrente, il campo la frena: per farla girare serve una coppia. Il lavoro di chi la fa girare diventa energia elettrica, e poi calore nella resistenza.
+
+$$P = \tau\,\omega = R I^2$$
+
+**Da dove viene.** Il lavoro di una coppia per un angolo $d\theta$ è $\tau\,d\theta$; diviso per $dt$ dà $\tau\omega$. Se la spira gira a velocità costante e non c'è attrito, questa potenza è uguale a quella dissipata, istante per istante.
+
+**Massimi e medie.** $I$ va come $\sin\omega t$, quindi $P$ e $\tau$ vanno come $\sin^2\omega t$, che in media vale ½.
+
+**Da evitare.** Dividere la potenza per la frequenza $f$: la coppia si ottiene con la velocità angolare $\omega = 2\pi f$.`,
   law: {
     question: 'Una spira di area $A$ ruota a velocità angolare $\\omega$ in un campo uniforme $B$, e all\'istante zero la sua normale è parallela al campo. Quale coppia di formule è giusta?',
     options: [
@@ -363,7 +390,7 @@ Flusso, fem, corrente, potenza e coppia cambiano nel tempo. Trova il **valore ma
             ],
           },
           {
-            id: 'P', label: '(d) Potenza massima dissipata nella spira', value: power, unit: 'W',
+            id: 'P', label: '(d) Potenza massima dissipata nella spira', value: power, unit: 'W', tol: 0.03, // la corrente arrotondata va al quadrato
             wrong: [
               { value: power / 2, message: 'Questa è la potenza media: il massimo è il doppio.' },
               { value: current * r, message: 'La corrente va al quadrato: P = RI².' },
@@ -411,6 +438,7 @@ const inversione: CalcExercise = {
   instance: instanceFrom({
     original: { turns: 200, cm2: 100, r: 5, b: 1.1, dt: 0.1, up: true },
     draw: (d) => ({ turns: d.num(20, 500, 10), cm2: d.num(10, 200, 5), r: d.num(2, 50, 0.5), b: d.num(0.1, 1.5, 0.05), dt: d.num(0.05, 0.9, 0.01), up: d.pick([true, false]) }),
+    sensible: ({ turns, cm2, r, b, dt }) => turns * cm2 * 1e-4 * 2 * b / dt / r <= 20,
     solve: ({ turns, cm2, r, b, dt, up }) => {
       const area = cm2 * 1e-4;
       const emf = turns * area * 2 * b / dt;
@@ -490,7 +518,7 @@ Trova l'ampiezza della fem indotta nella bobina e il suo valore all'istante $t =
             wrong: [
               { value: -now, message: 'Il modulo è giusto, il segno no: la legge di Faraday ha un segno meno, la fem si oppone alla variazione del flusso.' },
               { value: -max * Math.sin(phase), message: 'La derivata del seno è il coseno: hai lasciato il seno.' },
-              { value: -max * Math.cos(phase * Math.PI / 180), message: 'La calcolatrice era in gradi: ωt è un angolo in radianti.' },
+              { value: -max * Math.cos(phase * Math.PI / 180), message: DEGREES },
               { value: -max, message: 'Questo è il valore a t = 0: all\'istante richiesto il coseno non vale 1.' },
               { value: max, message: 'Questa è l\'ampiezza, con un segno: all\'istante richiesto va moltiplicata per il coseno.' },
             ],

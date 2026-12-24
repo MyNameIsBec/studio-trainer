@@ -72,6 +72,7 @@ function Work({ prefix, view, renew }: { prefix: string; view: CalcView; renew()
   return (
     <>
       <Text text={view.text} />
+      {view.richiamo && <Recall text={view.richiamo} />}
       {before && <p class="hint">Con questi dati l'esercizio è già registrato: rifarlo non aggiunge tentativi.</p>}
       {view.law && (
         <Law
@@ -91,6 +92,17 @@ function Work({ prefix, view, renew }: { prefix: string; view: CalcView; renew()
         </>
       )}
     </>
+  );
+}
+
+/** La teoria che ai capitoli manca: chiusa finché non la si chiede, in ogni momento. */
+function Recall({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section class="recall">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>Richiamo di teoria</button>
+      {open && <div class="recall-body"><Text text={text} /></div>}
+    </section>
   );
 }
 

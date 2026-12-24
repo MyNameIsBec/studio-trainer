@@ -21,6 +21,7 @@ const corrected = (fOk: boolean): CalcCheck => ({
 
 let answer: (body: { answers: Record<string, string> }) => CalcCheck;
 let withLaw = true;
+let recall: string | undefined;
 const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
   const json = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status });
   if (init?.method === 'POST') {
@@ -32,11 +33,12 @@ const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
   }
   if (!url.startsWith('/api/fisica/calc/forza?')) return json({ error: 'esercizio non trovato' }, 404);
   const v = view(Number(new URL(url, 'http://x').searchParams.get('seed')));
-  return json(withLaw ? v : { ...v, law: undefined });
+  return json({ ...v, ...(withLaw ? {} : { law: undefined }), richiamo: recall });
 });
 
 beforeEach(() => {
   withLaw = true;
+  recall = undefined;
   answer = () => corrected(true);
   fetchMock.mockClear();
   vi.stubGlobal('fetch', fetchMock);
@@ -162,4 +164,25 @@ test('Invio passa al campo dopo, Ctrl+Invio corregge; senza legge si parte dai r
 test('esercizio inesistente: il messaggio del server', async () => {
   render(<CalcPage prefix="/fisica" id="boh" />);
   expect((await screen.findByRole('alert')).textContent).toMatch(/esercizio non trovato/);
+});
+
+test('richiamo di teoria: chiuso all\'inizio, si apre prima di rispondere e si richiude', async () => {
+  recall = 'La luce porta quantità di moto.';
+  open();
+  const button = await screen.findByRole('button', { name: 'Richiamo di teoria' });
+  expect(button.getAttribute('aria-expanded')).toBe('false');
+  expect(screen.queryByText(/quantità di moto/)).toBeNull();
+  expect(screen.queryByRole('textbox')).toBeNull();
+  fireEvent.click(button);
+  expect(screen.getByText(/quantità di moto/)).toBeTruthy();
+  expect(button.getAttribute('aria-expanded')).toBe('true');
+  expect(checks()).toEqual([]);
+  fireEvent.click(button);
+  expect(screen.queryByText(/quantità di moto/)).toBeNull();
+});
+
+test('senza richiamo il pulsante non c\'è', async () => {
+  open();
+  await screen.findByText('Dati numero 0');
+  expect(screen.queryByRole('button', { name: 'Richiamo di teoria' })).toBeNull();
 });

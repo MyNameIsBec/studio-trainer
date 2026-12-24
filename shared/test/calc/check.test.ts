@@ -141,3 +141,15 @@ test('valori scritti all\'italiana', () => {
 test('un\'unità sbagliata nell\'esercizio è un errore di chi lo scrive', () => {
   expect(() => needsUnit({ ...field, unit: 'boh' })).toThrow(/boh/);
 });
+
+test('unità che si possono aggiungere senza cambiare il numero', () => {
+  const p: CalcPart = { id: 'g', label: 'Giri in un minuto', value: 3316, unit: '', alsoUnits: ['giri', 'giri/min', 'min^-1'] };
+  for (const a of ['3320', '3.320', '3320 giri/min', '3.320 giri/min', '3320 rpm', '3320 giri', '3320 giri al minuto', '3320 min^-1', '3320 min⁻¹', '3320 1/min'])
+    expect(checkPart(p, a).state, a).toBe('giusta');
+  for (const a of ['55,3 giri', '332 giri/min', '347 rad/s', '3320 V', '3320 giri/s']) expect(checkPart(p, a).state, a).toBe('sbagliata');
+  // senza l'elenco resta com'era
+  expect(checkPart({ ...p, alsoUnits: undefined }, '3320 min^-1').state).toBe('sbagliata');
+  const omega: CalcPart = { id: 'w', label: 'ω', value: 347.2, unit: 'rad/s' };
+  for (const a of ['347 rad/s', '347 1/s', '347 s^-1', '3320 giri/min']) expect(checkPart(omega, a).state, a).toBe('giusta');
+  expect(checkPart(omega, '3320 rad/s').state).toBe('sbagliata');
+});

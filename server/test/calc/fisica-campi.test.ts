@@ -227,3 +227,44 @@ test('dove si chiede un segno, escono tutti e due', () => {
     }
   }
 });
+
+const r3 = (x: number): number => Number(x.toPrecision(3));
+test('arrotondare ogni passaggio a tre cifre non fa bocciare una risposta giusta', () => {
+  for (let seed = 0; seed <= 3000; seed++) {
+    const ring = exercise('anello-carico-rotante').instance(seed);
+    const [cm, uc, omega, x] = data(ring) as [number, number, number, number];
+    const current = r3(uc * 1e-6 * omega / (2 * Math.PI));
+    const [R2, x2] = [r3((cm * 1e-2) ** 2), r3((x * 1e-2) ** 2)];
+    const b = r3(r3(MU0 * current * R2) / r3(2 * r3(r3(R2 + x2) ** 1.5)));
+    expect(checkPart(ring.parts[0]!, `${b.toExponential()} T`).state, `anello, seme ${seed}`).toBe('giusta');
+
+    const coil = exercise('alternatore-spira-quadrata').instance(seed);
+    const [side, f, field, r] = data(coil) as [number, number, number, number];
+    const w = r3(2 * Math.PI * f);
+    const i = r3(r3(r3(field * r3((side * 1e-2) ** 2)) * w) / r);
+    const power = r3(r3(i * i) * r);
+    const answers = { I: `${i} A`, P: `${power.toExponential()} W`, tau: `${r3(power / w).toExponential()} N·m` };
+    for (const [id, a] of Object.entries(answers))
+      expect(checkPart(coil.parts.find((p) => p.id === id)!, a).state, `alternatore, seme ${seed}, ${id}`).toBe('giusta');
+  }
+});
+
+test('dati realistici: velocità del bordo, spire per millimetro', () => {
+  for (let seed = 0; seed <= 1000; seed++) {
+    const disc = exercise('generatore-omopolare').instance(seed);
+    expect(value(disc, 'omega') * data(disc)[0]!, `disco, seme ${seed}`).toBeLessThanOrEqual(250);
+    const coil = exercise('induttanza-solenoide').instance(seed);
+    const perMm = Number(/ha (\d+) spire/.exec(coil.text)![1]) / (data(coil)[1]! * 10);
+    expect(perMm, `solenoide, seme ${seed}`).toBeGreaterThanOrEqual(0.5);
+    expect(perMm, `solenoide, seme ${seed}`).toBeLessThanOrEqual(5);
+  }
+});
+
+test('i richiami di teoria: dove mancano nei capitoli, senza dati né risultati', () => {
+  const ids = FISICA.filter((e) => e.richiamo).map((e) => e.id);
+  expect(ids).toEqual(expect.arrayContaining(['forza-tra-fili', 'generatore-omopolare', 'laser-industriale', 'pressione-di-radiazione']));
+  for (const e of FISICA.filter((x) => x.richiamo)) {
+    // solo simboli: nessuna grandezza con la sua unità, nessun numero con la virgola
+    expect(e.richiamo, e.id).not.toMatch(/\{,\}|\\mathrm|\d,\d|ovest|\best\b|nord|sud/);
+  }
+});

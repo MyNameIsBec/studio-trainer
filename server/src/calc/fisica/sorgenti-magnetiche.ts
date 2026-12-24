@@ -1,11 +1,19 @@
 /** Gli 8 esercizi di «Esercizi - Magnetismo - Sorgenti e Materia». */
 import type { CalcExercise } from '@so/shared';
-import { COSTANTI, E_CHARGE, instanceFrom, K, M_E, MU0, num, qty, signed } from './lib.ts';
+import { COSTANTI, E_CHARGE, instanceFrom, K, M_E, MU, MU0, num, qty, signed } from './lib.ts';
 
 const tex = String.raw;
 const source = (n: number) => ({ note: 'Esercizi - Magnetismo - Sorgenti e Materia', section: `Esercizio ${n}` });
-/** µ₀ nei conti dei passaggi. */
-const MU = tex`4\pi\times 10^{-7}`;
+
+const CORRENTE_EQUIVALENTE = tex`**Idea.** Una carica che percorre sempre la stessa circonferenza passa da ogni punto una volta per giro. In media equivale a una spira percorsa da corrente.
+
+$$I = \frac{q}{T},\qquad T = \frac{2\pi r}{v} = \frac{2\pi}{\omega}$$
+
+**Da dove viene.** La corrente è la carica che attraversa una sezione divisa per il tempo impiegato: in un periodo $T$ passa tutta la carica $q$. Vale per una carica puntiforme in orbita e per un anello carico che ruota. Trovata $I$, il campo è quello di una spira.
+
+**Verso.** La corrente gira come il moto se la carica è positiva, al contrario se è negativa.
+
+**Da evitare.** Scrivere $I = q\,\omega$: $\omega$ conta i radianti al secondo, i giri al secondo sono $\omega/2\pi$.`;
 
 const filo: CalcExercise = {
   id: 'campo-filo-rettilineo', title: 'Campo di un filo rettilineo', chapter: 6, study: ['6.2', '6.3'], source: source(1),
@@ -62,6 +70,7 @@ const IONS = [
 
 const elettrone: CalcExercise = {
   id: 'campo-elettrone-in-orbita', title: 'Campo di un elettrone in orbita', chapter: 6, study: ['6.2', '6.1'], source: source(2),
+  richiamo: CORRENTE_EQUIVALENTE,
   law: {
     question: 'L\'elettrone percorre la circonferenza molte volte al secondo. Come si trova il campo medio che produce sul nucleo?',
     options: [
@@ -213,6 +222,15 @@ Usa ${COSTANTI.mu0}.`,
 
 const forzaFili: CalcExercise = {
   id: 'forza-tra-fili', title: 'Forza fra due fili paralleli', chapter: 6, study: ['6.2', '5.3'], source: source(4),
+  richiamo: tex`**Idea.** Un filo percorso da corrente crea un campo magnetico, e l'altro filo, che porta corrente, in quel campo subisce una forza. Vale anche a ruoli scambiati: le due forze sono uguali e opposte.
+
+$$\frac{F}{L} = \frac{\mu_0 I_1 I_2}{2\pi d}$$
+
+**Da dove viene.** A distanza $d$ il primo filo dà un campo $B_1 = \mu_0 I_1/(2\pi d)$, perpendicolare al secondo filo. Su un tratto lungo $L$ di questo agisce la forza $F = I_2 L B_1$: basta dividere per $L$.
+
+**Verso.** Si trova con la mano destra, prima per $\vec B_1$ e poi per $I_2\,\vec L\times\vec B_1$: correnti con lo stesso verso si attraggono, correnti opposte si respingono.
+
+**Da evitare.** Trattare i fili come cariche: qui correnti uguali di verso si attraggono, e la forza va come $1/d$, non come $1/d^2$.`,
   law: {
     question: 'Due fili paralleli a distanza $d$ portano le correnti $I_1$ e $I_2$. Quanto vale la forza per unità di lunghezza su ciascuno?',
     options: [
@@ -354,7 +372,7 @@ const solenoide: CalcExercise = {
   instance: instanceFrom({
     original: { turns: 1000, length: 40, b: 1e-4 },
     draw: (r) => ({ turns: r.num(200, 2000, 50), length: r.num(15, 80, 1), b: r.num(1e-4, 50e-4, 0.1e-4) }),
-    sensible: ({ turns, length, b }) => { const i = b * length * 1e-2 / (MU0 * turns); return i >= 0.01 && i <= 5; },
+    sensible: ({ turns, length, b }) => { const i = b * length * 1e-2 / (MU0 * turns); return i >= 0.01 && i <= 5 && turns / length <= 50; },
     solve: ({ turns, length, b }) => {
       const l = length * 1e-2;
       const n = turns / l;
@@ -411,7 +429,7 @@ const flusso: CalcExercise = {
       };
     },
     // la corona non deve essere sottile, altrimenti b² − a² perde cifre
-    sensible: ({ a, b }) => a <= 0.75 * b,
+    sensible: ({ a, b, turns, length }) => a <= 0.75 * b && turns / length <= 20,
     solve: ({ r, length, turns, current, disk, a, b }) => {
       const n = turns / (length * 1e-2);
       const field = MU0 * n * current;
@@ -462,6 +480,7 @@ Usa ${COSTANTI.mu0}.`,
 
 const anello: CalcExercise = {
   id: 'anello-carico-rotante', title: 'Campo di un anello carico che ruota', chapter: 6, study: ['6.2', '6.1'], source: source(8),
+  richiamo: CORRENTE_EQUIVALENTE,
   law: {
     question: 'Un anello isolante con carica $q$ ruota attorno al suo asse con velocità angolare $\\omega$. A quale corrente equivale?',
     options: [
@@ -496,7 +515,7 @@ Trova l'intensità del campo magnetico sull'asse, a $${qty(x, 'cm')}$ dal centro
 
 Usa ${COSTANTI.mu0}.`,
         parts: [{
-          id: 'B', label: 'Campo magnetico (modulo)', value: b, unit: 'pT',
+          id: 'B', label: 'Campo magnetico (modulo)', value: b, unit: 'pT', tol: 0.03, // sei passaggi arrotondati, uno al cubo
           wrong: [
             { value: 2 * Math.PI * b, message: 'Nella corrente manca 2π: in un secondo l\'anello fa ω/(2π) giri, quindi I = qω/(2π).' },
             { value: b * d2 ** 1.5 / R ** 3, message: 'Questo è il campo nel centro dell\'anello: il punto è sull\'asse, a una certa distanza dal centro.' },

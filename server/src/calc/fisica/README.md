@@ -61,6 +61,10 @@ Markdown con formule KaTeX `$…$`; `$$…$$` può stare in mezzo alla frase, `i
 
 I messaggi di `why` e `wrong` sono frasi brevi; quelli di `wrong` sono testo semplice, senza formule (`x²`, `½`, `√` vanno bene).
 
+## Richiamo di teoria
+
+`richiamo` (facoltativo) serve quando i capitoli non hanno la teoria dell'esercizio: 4-8 righe con idea, formula, da dove viene, un errore da evitare. La pagina lo mostra a richiesta anche prima delle risposte: niente risultati, neanche un verso. Le formule `$$…$$` vanno già su righe loro.
+
 ## Prima di consegnare
 
 1. Aggiungi i risultati attesi e l'ordine di grandezza in `server/test/calc/fisica.test.ts` (`EXPECTED`, `PLAUSIBLE`), e aggiorna il numero di esercizi.

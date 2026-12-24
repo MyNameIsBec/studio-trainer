@@ -68,8 +68,8 @@ const PLAUSIBLE: Record<string, [min: number, max: number]> = {
   'forza-tra-fili': [1e-5, 60], 'toroide-tokamak': [0.05, 12], 'corrente-nel-solenoide': [10, 5e3],
   'flusso-del-solenoide': [1e-3, 200], 'anello-carico-rotante': [1, 1e5],
   'spira-campo-variabile': [0.01, 300], 'bobina-nel-solenoide': [1e-3, 1e4], 'fem-ali-aereo': [1, 1e3], 'sbarra-su-binari': [0.1, 15],
-  'generatore-omopolare': [30, 1.5e4], 'alternatore-spira-quadrata': [1e-6, 2e3], 'inversione-del-campo': [1e-4, 300], 'pickup-chitarra': [0.01, 1e3],
-  'fem-autoindotta': [0.01, 1500], 'induttanza-solenoide': [1e-4, 200], 'energia-induttore-rl': [0.01, 1100], 'induttanza-mutua': [1, 500],
+  'generatore-omopolare': [30, 1.45e4], 'alternatore-spira-quadrata': [1e-6, 2e3], 'inversione-del-campo': [5e-4, 20], 'pickup-chitarra': [0.01, 1e3],
+  'fem-autoindotta': [0.05, 300], 'induttanza-solenoide': [5e-4, 10], 'energia-induttore-rl': [0.01, 1100], 'induttanza-mutua': [1, 500],
   'circuito-lc': [1, 400], 'corrente-di-spostamento': [0.03, 20], 'laser-industriale': [0.3, 2e4], 'pressione-di-radiazione': [0.05, 3e4],
 };
 
@@ -159,7 +159,7 @@ describe.each(FISICA.map((e) => [e.id, e] as const))('%s', (id, exercise) => {
       const instance = exercise.instance(seed);
       const view = module.view(id, seed)!;
       const json = JSON.stringify(view);
-      expect(Object.keys(view).sort()).toEqual(['chapter', 'id', 'law', 'parts', 'seed', 'study', 'text', 'title']);
+      expect(Object.keys(view).sort()).toEqual(['chapter', 'id', 'law', 'parts', ...(exercise.richiamo ? ['richiamo'] : []), 'seed', 'study', 'text', 'title']);
       expect(Object.keys(view.law!).sort()).toEqual(['options', 'question']);
       for (const p of view.parts) expect(Object.keys(p).sort()).toEqual(['id', 'label', 'needsUnit']);
       const hidden = [...exercise.law!.why, ...instance.steps, ...instance.parts.flatMap((p) => (p.wrong ?? []).map((w) => w.message))];
