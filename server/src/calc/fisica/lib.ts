@@ -100,3 +100,6 @@ export const qty = (value: number, u: string, digits = 3): string => String.raw`
 
 /** Come `qty`, con il segno anche quando è positivo. */
 export const signed = (value: number, u: string, digits = 3): string => `${value > 0 ? '+' : ''}${qty(value, u, digits)}`;
+
+/** Tre cifre significative: per i dati ricavati da altri (una forza, una tensione), così si calcola dal numero che si vede. */
+export const round3 = (x: number): number => Number(x.toPrecision(3));

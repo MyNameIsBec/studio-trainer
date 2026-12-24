@@ -30,3 +30,28 @@ Ogni valore è stato ricalcolato con le costanti delle note. Qui stanno solo i p
 - **Nella nota:** se il condensatore è isolato ($q$ costante) «il dielettrico è respinto verso l'esterno (l'energia diminuisce)». È sbagliato anche l'«errore comune» che segue: «i due casi (batteria collegata o scollegata) danno risultati opposti».
 - **Corretto:** il dielettrico è **risucchiato** fra le armature anche a carica costante, come con la batteria collegata: il verso della forza è lo stesso nei due casi. Di opposto c'è solo la variazione dell'energia del condensatore.
 - **Motivo:** a carica costante $U = q^2/2C$. Inserendo il dielettrico $C$ cresce e $U$ diminuisce: la forza va nel verso in cui l'energia del sistema isolato diminuisce, cioè verso l'interno.
+
+## Esercizi - Magnetismo - Forze e Moto di Cariche § Esercizio 1 (`angolo-velocita-campo`)
+- **Nella nota:** l'angolo fra velocità e campo è $48{,}9^\circ$, come unica risposta.
+- **Corretto:** $48{,}9^\circ$ **oppure** $131^\circ$. L'app chiede l'angolo acuto.
+- **Motivo:** il modulo della forza dà solo $\sin\theta = 0{,}754$, e $\theta$ e $180^\circ-\theta$ hanno lo stesso seno.
+
+## 05 - Magnetismo - Forze e Moto di Cariche § 3, «Regola pratica (mano destra)»
+- **Nella nota:** «con $\vec{B}$ entrante nel palmo, le dita lungo $\vec{i}$, il pollice indica $\vec{F}$», con la mano destra.
+- **Corretto:** così si trova il verso **opposto**. Con la mano destra il campo deve **uscire** dal palmo; con il campo che entra nel palmo la regola vale per la mano sinistra. In alternativa, sempre con la destra: le dita ruotano da $\vec{i}$ a $\vec{B}$ e il pollice indica $\vec{F}$.
+- **Motivo:** $\vec{F} = i\,\vec{l}\times\vec{B}$. Mano destra con il palmo in su e le dita in avanti: il pollice punta a destra. Se il campo entra nel palmo è diretto in basso, e avanti × basso = sinistra. L'esercizio 6 (corrente a sud, campo a est, forza in alto) è giusto e segue la regola corretta.
+
+## 05 - Magnetismo - Forze e Moto di Cariche § 2, «Bottiglia magnetica e fasce di Van Allen»
+- **Nella nota:** «le particelle vengono riflesse verso le regioni a campo più intenso».
+- **Corretto:** sono riflesse **dalle** regioni a campo più intenso, verso quelle a campo più debole.
+- **Motivo:** dove le linee convergono la forza ha una componente che spinge verso il campo più debole. Per questo $v_{\parallel}$ si riduce avvicinandosi alle estremità, come dice la stessa nota, fino a invertirsi.
+
+## 04 - Corrente Elettrica e Circuiti RC § 4, «Strumenti di misura», errore comune
+- **Nella nota:** «un amperometro in parallelo (o un voltmetro in serie) altera il circuito e brucia lo strumento».
+- **Corretto:** rischia di bruciarsi solo l'amperometro in parallelo. Un voltmetro in serie altera il circuito ma non si danneggia.
+- **Motivo:** l'amperometro ha resistenza quasi nulla, quindi in parallelo è percorso da una corrente enorme. Il voltmetro ha resistenza grandissima: in serie riduce la corrente quasi a zero.
+
+## Guida agli Archetipi di Esercizio § Formulario, 4. Corrente e circuiti, «Scarica»
+- **Nella nota:** alla scarica è attribuita $V_C(t) = \varepsilon(1-e^{-t/\tau})$.
+- **Corretto:** durante la scarica $V_C(t) = V_0e^{-t/\tau}$, come scrive l'archetipo 3 della stessa guida. L'espressione con $1-e^{-t/\tau}$ è quella della carica.
+- **Motivo:** il condensatore che si scarica parte da $V_0$ e tende a zero; l'altra formula parte da zero e cresce.
