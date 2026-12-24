@@ -97,8 +97,40 @@ test('errore riconosciuto accanto al campo; correggersi non registra di nuovo', 
   answer = () => corrected(true);
   correct();
   await screen.findByText(/Tutto giusto/);
-  expect(screen.getByText(/Conta la prima correzione/)).toBeTruthy();
+  expect(screen.getByText(/Ora è giusto, ma conta la prima risposta: per segnarlo come superato rifallo con Nuovi dati/)).toBeTruthy();
+  expect(screen.getAllByRole('button', { name: 'Nuovi dati' })).toHaveLength(2);
   expect(checks().filter((b) => b.answers).map((b) => b.record)).toEqual([true, false]);
+  // Riaprendo si vede com'era andata la prima volta, anche dopo la correzione.
+  cleanup();
+  open();
+  await screen.findByText(/non l'hai superato/);
+});
+
+test('giusta alla prima: ricorreggendo si legge che è già superato, anche riaprendo', async () => {
+  open();
+  await chooseLaw('Coulomb');
+  write('Forza', '777 mN'); write('Quota', '0,25');
+  correct();
+  await screen.findByText(/Tutto giusto/);
+  expect(screen.queryByText(/conta la prima/i)).toBeNull();
+  answer = () => corrected(false);
+  write('Forza', '1 mN');
+  correct();
+  await screen.findByText(/resta superato/);
+  cleanup();
+  window.history.pushState(null, '', '/fisica/calcolo/forza?seed=0');
+  open();
+  await screen.findByText(/l'hai già superato/);
+});
+
+test('legge sbagliata: questi dati non si possono più superare, e si dice', async () => {
+  answer = () => ({ ...(corrected(true) as Extract<CalcCheck, { status: 'corretta' }>), passed: false, law: lawResult(1) });
+  open();
+  await chooseLaw('Gauss');
+  write('Forza', '777 mN'); write('Quota', '0,25');
+  correct();
+  await screen.findByText(/Con la legge sbagliata questi dati non si possono più superare/);
+  expect(screen.queryByText(/Puoi correggerti/)).toBeNull();
 });
 
 test('unità mancante: si riscrive, e la correzione dopo è ancora la prima', async () => {
@@ -114,6 +146,25 @@ test('unità mancante: si riscrive, e la correzione dopo è ancora la prima', as
   correct();
   await screen.findByText(/Tutto giusto/);
   expect(checks().at(-1).record).toBe(true);
+});
+
+test('senza seme si riapre l’ultimo non corretto; un seme nuovo solo dopo la correzione', async () => {
+  const reopen = () => { cleanup(); window.history.pushState(null, '', '/fisica/calcolo/forza'); open(); };
+  const seed = () => window.location.search;
+  open();
+  await screen.findByText('Dati numero 0');
+  fireEvent.click(screen.getByRole('button', { name: 'Nuovi dati' }));
+  await screen.findByText(/^Dati numero [1-9]/);
+  const second = seed();
+  reopen();
+  await screen.findByText(/^Dati numero/);
+  expect(seed()).toBe(second);
+  await chooseLaw('Coulomb');
+  correct();
+  await screen.findByText(/Tutto giusto/);
+  reopen();
+  await screen.findByText(/^Dati numero [1-9]/);
+  expect(seed()).not.toBe(second);
 });
 
 test('«Nuovi dati» cambia seme e svuota tutto', async () => {
@@ -144,6 +195,7 @@ test('dati originali già fatti: riaprendo senza seme si hanno dati nuovi', asyn
   window.history.pushState(null, '', '/fisica/calcolo/forza?seed=0');
   open();
   await screen.findByText('Dati numero 0');
+  // Il valore salvato dalle versioni precedenti non dice com'era andata.
   expect(screen.getByText(/già registrato/)).toBeTruthy();
 });
 

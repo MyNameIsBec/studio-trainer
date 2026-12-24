@@ -135,7 +135,10 @@ test('pagine comuni in Statistica: ogni link interno, chiamata e chiave salvata 
   lesson = { ...lesson, next: null, practice: [] };
   open('/statistica/studia/3/3.5?passo=pratica');
   await screen.findByText(/percorso del capitolo 3/); check('ultima tappa del capitolo');
-  vi.mocked(fetch).mockImplementationOnce((url) => { urls.push(String(url)); return Promise.resolve(new Response('{"error":"tappa assente"}', { status: 404 })); });
+  const answering = vi.mocked(fetch).getMockImplementation()!;
+  // Per indirizzo, non «la prossima chiamata»: anche l'intestazione ne fa una, per il menu.
+  vi.mocked(fetch).mockImplementation((url, init) => (String(url).endsWith('/study/3/3.99')
+    ? Promise.resolve(new Response('{"error":"tappa assente"}', { status: 404 })) : answering(url, init)));
   open('/statistica/studia/3/3.99');
   await screen.findByText('tappa assente'); check('tappa che non esiste');
 
@@ -277,7 +280,8 @@ test('dallo stesso capitolo di una materia a quello di un’altra: la pagina si 
   document.body.append(link);
   link.click();
   link.remove();
-  await waitFor(() => expect(urls).toEqual(['/api/study', '/api/statistica/study']));
+  // Entrando in una materia nuova il menu chiede anche `/api/subjects`.
+  await waitFor(() => expect(urls.filter((u) => u !== '/api/subjects')).toEqual(['/api/study', '/api/statistica/study']));
   await waitFor(() => expect(hrefs()).toContain('/statistica/studia/3/3.6'));
   expect(hrefs()).not.toContain('/studia/3/3.6');
 });

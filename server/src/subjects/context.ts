@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { resumeStep, type ChapterPath, type SubjectId, type SubjectOverview, type SubjectProfile } from '@so/shared';
+import type { CalcModule } from '../calc/module.ts';
 import type { Config } from '../config.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import { SETTINGS_KEY } from '../routes/plan.ts';
@@ -15,6 +16,8 @@ export interface SubjectContext {
   store: ProgressStore;
   bank: TheoryBank;
   modules: CodeExerciseModule[];
+  /** Esercizi a risposta numerica; Sistemi Operativi non ne ha. */
+  calc?: CalcModule;
   /** Se manca, `buildApp` la ricava dagli altri campi. */
   lessons?: Lessons;
   /** Contenuti che non si sono potuti leggere, in frasi per lo studente. */
@@ -37,18 +40,21 @@ function openBank(dir: string, profile: SubjectProfile): Pick<SubjectContext, 'b
 }
 
 /** Apre progressi e domande della materia; creano ciò che manca solo i progressi. */
-export function openSubject(config: Config, profile: SubjectProfile, modules: CodeExerciseModule[] = []): SubjectContext {
+export function openSubject(config: Config, profile: SubjectProfile, modules: CodeExerciseModule[] = [], calc?: CalcModule): SubjectContext {
   const file = progressFile(config, profile.id);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   return {
-    profile, modules,
+    profile, modules, calc,
     store: openStore(file),
     ...openBank(path.join(subjectContentDir(config, profile.id), 'theory'), profile),
   };
 }
 
-export const subjectLessons = (config: Config, { profile, store, bank, modules }: SubjectContext): Lessons =>
-  createLessons({ vaultDir: config.vaultDir, bank, store, exercises: () => modules.flatMap((m) => m.list()), subject: profile });
+export const subjectLessons = (config: Config, { profile, store, bank, modules, calc }: SubjectContext): Lessons =>
+  createLessons({
+    vaultDir: config.vaultDir, bank, store, subject: profile,
+    exercises: () => [...modules.flatMap((m) => m.list()), ...(calc?.list() ?? []).map((e) => ({ ...e, kind: 'calc' as const }))],
+  });
 
 const ExamDate = z.looseObject({ examDate: z.iso.date().nullable() });
 
@@ -72,20 +78,21 @@ function pathsOf(lessons: Lessons | undefined): { paths: ChapterPath[]; problems
 }
 
 /** Data d'esame, avanzamento e contenuti mancanti, per la pagina iniziale. */
-export function subjectOverview(config: Config, { profile, store, bank, modules, lessons, problems: unread = [] }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): SubjectOverview {
+export function subjectOverview(config: Config, { profile, store, bank, modules, calc, lessons, problems: unread = [] }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): SubjectOverview {
   const { paths, problems } = pathsOf(lessons);
   const required = paths.flatMap((p) => p.steps).filter((s) => !s.optional);
   const next = resumeStep(paths);
   const dir = subjectContentDir(config, profile.id);
   const questions = !isEmptyBank(bank);
-  const exercises = modules.some((m) => m.list().length > 0);
+  const hasCalc = (calc?.list().length ?? 0) > 0;
+  const exercises = hasCalc || modules.some((m) => m.list().length > 0);
   return {
     id: profile.id,
     examDate: examDateOf(store),
     steps: { done: required.filter((s) => s.status === 'fatta').length, total: required.length },
     resume: next && { chapter: next.chapter, sezione: next.step.sezione, title: next.step.title },
     started: paths.some((p) => p.steps.some((s) => s.status !== 'da-fare')),
-    questions, exercises,
+    questions, exercises, calc: hasCalc,
     missing: [
       ...problems, ...unread,
       ...(!fs.existsSync(dir) ? [`Manca la cartella dei contenuti: ${path.join(path.basename(config.contentDir), profile.id)}.`] : []),

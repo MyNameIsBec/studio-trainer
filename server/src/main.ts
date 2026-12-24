@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SUBJECTS } from '@so/shared';
 import { buildApp } from './app.ts';
+import { FISICA } from './calc/fisica/index.ts';
+import { createCalcModule } from './calc/module.ts';
 import { loadConfig } from './config.ts';
 import { createMonitorModule } from './monitor/module.ts';
 import { createProgramModule } from './program/module.ts';
@@ -28,7 +30,11 @@ const modules = [
   createMonitorModule(config.contentDir, executor),
 ];
 const bank = loadTheoryBank(path.join(config.contentDir, 'theory'));
-const subjects = [openSubject(config, SUBJECTS.statistica), openSubject(config, SUBJECTS.fisica)];
+// Statistica non ha ancora esercizi di calcolo: con l'elenco vuoto il menu non li mostra.
+const subjects = [
+  openSubject(config, SUBJECTS.statistica, [], createCalcModule([])),
+  openSubject(config, SUBJECTS.fisica, [], createCalcModule(FISICA)),
+];
 const app = buildApp({ config, store, executor, modules, bank, subjects });
 try {
   await app.listen({ host: config.host, port: config.port });

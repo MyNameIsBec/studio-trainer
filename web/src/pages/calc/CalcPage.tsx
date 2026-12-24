@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  lessonPath, optionOrder, parseStudyRef, sectionName,
+  lessonPath, optionOrder, parseStudyRef, sectionName, subjectOfPath,
   type CalcCheck, type CalcLawResult, type CalcView,
 } from '@so/shared';
 import { NoteText } from '../../components/NoteText.tsx';
 import { focusNext } from '../numeric/fields.tsx';
 import { parseSeed, randomSeed } from '../numeric/instance.ts';
-import { calcApi, calcIndexPath, calcPath, markCorrected, readDraft, wasCorrected, writeDraft, type Draft } from './client.ts';
+import {
+  calcApi, calcIndexPath, calcPath, firstResult, lastSeed, markCorrected, readDraft, rememberSeed, wasCorrected, writeDraft, type Draft, type FirstResult,
+} from './client.ts';
 
 type Corrected = Extract<CalcCheck, { status: 'corretta' }>;
 
@@ -14,26 +16,35 @@ export interface CalcPageProps {
   /** Prefisso della materia: "/fisica", "/statistica". */
   prefix: string;
   id: string;
+  /** La tappa ("3/3.5") da cui si è aperto l'esercizio; manca se si arriva dall'elenco. */
+  step?: string;
 }
 
 const Text = ({ text }: { text: string }) => <NoteText text={text} cover={false} />;
 
-/** `<materia>/calcolo/<id>?seed=`: senza seme i dati originali, o dati nuovi se quelli sono già stati fatti. */
+/** Senza seme nell'indirizzo: gli ultimi dati lasciati a metà; se sono corretti, dati nuovi. La prima volta, gli originali. */
+function openingSeed(prefix: string, id: string): number {
+  const seed = lastSeed(prefix, id) ?? 0;
+  return wasCorrected(prefix, id, seed) ? randomSeed() : seed;
+}
+
+/** `<materia>/calcolo/<id>?seed=` */
 export function CalcPage(props: CalcPageProps) {
   return <Exercise key={`${props.prefix}/${props.id}`} {...props} />;
 }
 
-function Exercise({ prefix, id }: CalcPageProps) {
+function Exercise({ prefix, id, step }: CalcPageProps) {
   // l'URL è letto una volta: poi è la pagina ad aggiornarlo
   const [seed, setSeed] = useState(() =>
-    parseSeed(new URLSearchParams(window.location.search).get('seed') ?? '') ?? (wasCorrected(prefix, id, 0) ? randomSeed() : 0));
+    parseSeed(new URLSearchParams(window.location.search).get('seed') ?? '') ?? openingSeed(prefix, id));
   const [view, setView] = useState<CalcView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let alive = true;
-    window.history.replaceState(null, '', calcPath(prefix, id, seed));
+    window.history.replaceState(null, '', calcPath(prefix, id, seed, step));
+    rememberSeed(prefix, id, seed);
     setView(null); setError(null);
     calcApi.view(prefix, id, seed).then((v) => { if (alive) setView(v); }, (e: Error) => { if (alive) setError(e.message); });
     return () => { alive = false; };
@@ -55,8 +66,33 @@ function Exercise({ prefix, id }: CalcPageProps) {
           <Work key={view.seed} prefix={prefix} view={view} renew={renew} />
         </>
       )}
+      {step && <BackToStep prefix={prefix} step={step} />}
     </article>
   );
+}
+
+/** Chi arriva da una lezione torna alla stessa tappa, sull'elenco dei suoi esercizi. */
+function BackToStep({ prefix, step }: { prefix: string; step: string }) {
+  const [, chapter, sezione] = /^(\d+)\/(.+)$/.exec(step) ?? [];
+  if (sezione === undefined || !subjectOfPath(prefix).chapters.some((c) => c.n === Number(chapter))) return null;
+  const ref = { chapter: Number(chapter), sezione };
+  return <p><a href={`${prefix}${lessonPath(ref.chapter, sezione)}?passo=pratica`}>Torna alla tappa: {sectionName(ref)}</a></p>;
+}
+
+const REOPENED: Record<FirstResult, string> = {
+  superato: 'Con questi dati l\'hai già superato: rifarlo non aggiunge tentativi.',
+  'non-superato': 'Con questi dati non l\'hai superato: conta la prima risposta. Per segnarlo come superato rifallo con Nuovi dati.',
+  ignoto: 'Con questi dati l\'esercizio è già registrato: rifarlo non aggiunge tentativi.',
+};
+
+const RETRY = 'per segnarlo come superato rifallo con Nuovi dati.';
+
+/** Che cosa resta registrato dopo questa correzione; `previous` è l'esito della prima, se non è questa. */
+function standing(previous: FirstResult | null, passed: boolean, lawOk: boolean): string | null {
+  if (previous === 'superato') return 'Questo esercizio è già superato e resta superato: la prima risposta era giusta.';
+  if (!lawOk) return `Con la legge sbagliata questi dati non si possono più superare: ${RETRY}`;
+  if (previous === 'non-superato') return `${passed ? 'Ora è giusto, ma conta la prima risposta' : 'Conta la prima risposta, che non era giusta'}: ${RETRY}`;
+  return previous === 'ignoto' ? 'Conta la prima correzione: questa non cambia l\'esito registrato.' : null;
 }
 
 /** Un'istanza con le sue risposte: con dati nuovi si riparte da capo. */
@@ -64,7 +100,7 @@ function Work({ prefix, view, renew }: { prefix: string; view: CalcView; renew()
   const { id, seed } = view;
   const [draft, setDraft] = useState<Draft>(() => readDraft(prefix, id, seed));
   const [law, setLaw] = useState<CalcLawResult | null>(null);
-  const [before] = useState(() => wasCorrected(prefix, id, seed));
+  const [before] = useState(() => firstResult(prefix, id, seed));
   const started = useRef(Date.now());
 
   const update = (next: Draft) => { setDraft(next); writeDraft(prefix, id, seed, next); };
@@ -72,7 +108,7 @@ function Work({ prefix, view, renew }: { prefix: string; view: CalcView; renew()
   return (
     <>
       <Text text={view.text} />
-      {before && <p class="hint">Con questi dati l'esercizio è già registrato: rifarlo non aggiunge tentativi.</p>}
+      {before && <p class="hint">{REOPENED[before]}</p>}
       {view.law && (
         <Law
           prefix={prefix} view={view} law={view.law} chosen={draft.law} result={law}
@@ -164,7 +200,7 @@ function Results({ prefix, view, draft, update, started, renew }: {
   /** L'ultima correzione e le risposte a cui si riferisce: un campo modificato dopo perde il suo esito. */
   const [graded, setGraded] = useState<{ check: CalcCheck; answers: Draft['answers'] } | null>(null);
   const [steps, setSteps] = useState<Corrected | null>(null);
-  const [repeated, setRepeated] = useState(false);
+  const [previous, setPrevious] = useState<FirstResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sending = useRef(false);
@@ -182,15 +218,15 @@ function Results({ prefix, view, draft, update, started, renew }: {
     if (sending.current) return;
     sending.current = true;
     setBusy(true); setError(null);
-    const again = wasCorrected(prefix, id, seed);
+    const first = firstResult(prefix, id, seed);
     try {
       const check = await calcApi.check(prefix, id, {
-        seed, law: draft.law, answers, record: !again, durationMs: Math.max(0, Math.round(Date.now() - started)),
+        seed, law: draft.law, answers, record: first === null, durationMs: Math.max(0, Math.round(Date.now() - started)),
       });
-      if (check.status === 'corretta') markCorrected(prefix, id, seed);
+      if (check.status === 'corretta') markCorrected(prefix, id, seed, check.passed);
       if (!alive.current) return;
       setGraded({ check, answers });
-      setRepeated(again && check.status === 'corretta');
+      setPrevious(first);
     } catch (e) {
       if (alive.current) setError((e as Error).message);
     } finally {
@@ -211,6 +247,9 @@ function Results({ prefix, view, draft, update, started, renew }: {
   const units = parts.some((p) => p.needsUnit);
   const done = check?.status === 'corretta' ? check : null;
   const right = done?.parts.filter((p) => p.ok).length ?? 0;
+  const lawOk = done?.law?.ok !== false;
+  const score = `✗ ${right} ${right === 1 ? 'risultato giusto' : 'risultati giusti'} su ${parts.length}`;
+  const note = done && standing(previous, done.passed, lawOk);
 
   return (
     <section>
@@ -262,10 +301,11 @@ function Results({ prefix, view, draft, update, started, renew }: {
           <>
             <p class={`summary ${done.passed ? 'ok' : 'ko'}`}>
               {done.passed ? '✓ Tutto giusto.'
-                : right === parts.length ? '✗ I risultati sono giusti, ma la legge scelta all\'inizio no: non conta come superato.'
-                  : `✗ ${right} ${right === 1 ? 'risultato giusto' : 'risultati giusti'} su ${parts.length}. Puoi correggerti e riprovare, o guardare i passaggi.`}
+                : lawOk ? `${score}. Puoi correggerti e riprovare, o guardare i passaggi.`
+                  : right === parts.length ? '✗ I risultati sono giusti, ma la legge scelta all\'inizio no: non conta come superato.'
+                    : `${score}, e la legge scelta all'inizio era sbagliata.`}
             </p>
-            {repeated && <p class="hint">Conta la prima correzione: questa non cambia l'esito registrato.</p>}
+            {note && <p class="hint">{note}</p>}
           </>
         )}
       </div>

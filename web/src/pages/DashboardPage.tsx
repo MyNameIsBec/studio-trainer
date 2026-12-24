@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { MIN_EVIDENCE, passPercent, type ProgressSummary } from '@so/shared';
 import { useApi, useSubject } from '../subject.ts';
+import { calcPath } from './calc/client.ts';
 import { KIND_PATH } from './ExerciseList.tsx';
 import { attemptTitle } from './numeric/instance.ts';
 
@@ -134,8 +135,15 @@ function Chapters({ rows }: { rows: ProgressSummary['byChapter'] }) {
   );
 }
 
-function MostFailed({ rows }: { rows: ProgressSummary['mostFailed'] }) {
+/** La pagina dell'esercizio: di calcolo, numerico di Sistemi Operativi o di codice. */
+function FailedLink({ row: { kind, exerciseId, title } }: { row: ProgressSummary['mostFailed'][number] }) {
   const { prefix } = useSubject();
+  if (exerciseId.startsWith('calc:')) return <a href={calcPath(prefix, exerciseId.slice('calc:'.length))}>{title}</a>;
+  if (kind === 'numeric') return <a href={`/numerici/${encodeURIComponent(exerciseId.split(':')[0]!)}`}>{attemptTitle(exerciseId)}</a>;
+  return <a href={`${prefix}${KIND_PATH[kind]}/${encodeURIComponent(exerciseId)}`}>{title}</a>;
+}
+
+function MostFailed({ rows }: { rows: ProgressSummary['mostFailed'] }) {
   return (
     <section>
       <h2>Più sbagliati</h2>
@@ -148,9 +156,7 @@ function MostFailed({ rows }: { rows: ProgressSummary['mostFailed'] }) {
               {rows.map((r) => (
                 <tr key={`${r.kind}/${r.exerciseId}`}>
                   <td>
-                    {r.kind === 'numeric'
-                      ? <a href={`/numerici/${encodeURIComponent(r.exerciseId.split(':')[0]!)}`}>{attemptTitle(r.exerciseId)}</a>
-                      : <a href={`${prefix}${KIND_PATH[r.kind]}/${encodeURIComponent(r.exerciseId)}`}>{r.title}</a>}
+                    <FailedLink row={r} />
                     {r.recovered && <small class="recovered">poi superato</small>}
                   </td>
                   <td>{r.fails} su {r.attempts}</td>

@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { apiPrefix, SUBJECTS, type ProgressSummary, type SubjectProfile } from '@so/shared';
+import type { CalcModule } from '../calc/module.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import { computeSummary, dueByChapter } from '../progress/summary.ts';
 import type { ProgressStore } from '../store/db.ts';
@@ -13,6 +14,7 @@ export interface ProgressRoutesDeps {
   store: ProgressStore;
   bank?: TheoryBank;
   modules?: CodeExerciseModule[];
+  calc?: Pick<CalcModule, 'list'>;
   lessons?: Pick<Lessons, 'paths'>;
   subject?: SubjectProfile;
 }
@@ -62,9 +64,10 @@ export function registerProgressRoutes(app: FastifyInstance, deps: ProgressRoute
 
   app.get(`${base}/progress/summary`, async () => {
     const titles = new Map((deps.modules ?? []).flatMap((m) => m.list().map((e) => [`${m.kind}/${e.id}`, e.title])));
-    // Il titolo dei numerici lo compone il client: qui basta sapere che il modulo esiste. Sono di Sistemi Operativi.
+    for (const e of deps.calc?.list() ?? []) titles.set(`numeric/calc:${e.id}`, e.title);
+    // Il titolo dei numerici di Sistemi Operativi lo compone il client: qui basta sapere che il modulo esiste.
     const title = (kind: string, id: string): string | null =>
-      (kind === 'numeric' ? (subject.id === 'so' && NUMERIC_MODULES.has(id.split(':')[0]!) ? id : null) : titles.get(`${kind}/${id}`) ?? null);
+      (kind === 'numeric' && subject.id === 'so' && NUMERIC_MODULES.has(id.split(':')[0]!) ? id : titles.get(`${kind}/${id}`) ?? null);
     const boxes = store.allBoxes();
     const now = new Date().toISOString();
     const summary = computeSummary(
