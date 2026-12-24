@@ -72,7 +72,7 @@ const TABLE: Record<string, Row> = {
       'cassa-senza-attesa': /cassa/,
       'taglio-non-atteso': /taglio/,
     },
-    correct: ['posto-fino-a-fine-taglio'],
+    correct: ['passaggio-diretto', 'posto-fino-a-fine-taglio'],
     rules: [
       ['Sul divano', 'ordine di arrivo: divano e taglio sono FIFO', 'divano-senza-limite'],
       ['Un barbiere chiama', 'il barbiere attende un cliente, il cliente attende la fine del taglio', 'barbiere-non-attende'],

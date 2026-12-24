@@ -130,7 +130,11 @@ public class NegozioTest extends Harness {
                 a.scuoti(n, "Cliente2");
                 barbiere.countDown();
                 a.attore("Barbiere0", () -> {
-                    for (int k = 0; k < 5; k++) n.fineTaglio(0, n.prossimoCliente(0));
+                    for (int k = 0; k < 5; k++) {
+                        n.fineTaglio(0, n.prossimoCliente(0));
+                        // Un posto alla volta: con due assegnati insieme si può svegliare prima il secondo, ed è corretto.
+                        if (k < 3) a.attendiEventi("SIEDE", k + 3, "un posto del divano si è liberato ma nessun cliente in piedi si siede");
+                    }
                 });
                 a.attendiTerminati(5000);
                 List<Integer> attesi = List.of(0, 1, 2, 3, 4);
