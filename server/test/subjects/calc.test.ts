@@ -47,8 +47,9 @@ afterEach(async () => {
 });
 
 const get = async <T = unknown>(url: string) => (await app.inject(url)).json() as T;
-const answer = (id: string, value: string) =>
-  app.inject({ method: 'POST', url: `/api/fisica/calc/${id}/check`, payload: { seed: 0, answers: { f: value } } });
+/** Come fa la pagina: `record` è falso quando quei dati (quel seme) sono già stati corretti una volta. */
+const answer = (id: string, value: string, seed = 0, record = true) =>
+  app.inject({ method: 'POST', url: `/api/fisica/calc/${id}/check`, payload: { seed, record, answers: { f: value } } });
 const overview = async (id: string) => (await get<SubjectOverview[]>('/api/subjects')).find((s) => s.id === id)!;
 const lesson = (sezione: string) => get<LessonView>(`/api/fisica/study/3/${sezione}`);
 const stepCounts = async () => (await get<{ chapter: number; steps: { sezione: string; practice: number }[] }[]>('/api/fisica/study'))[2]!.steps.map((s) => [s.sezione, s.practice]);
@@ -76,13 +77,17 @@ test('la tappa mostra gli esercizi che la citano, segna i superati e l’indice 
   expect(await stepCounts()).toEqual([['3.5', 1], ['3.6', 1]]);
   await answer('energia', '7');
   expect((await lesson('3.5')).practice[0]).toMatchObject({ id: 'energia', passed: false });
-  await answer('energia', '2');
+  // Corretto con gli stessi dati: non conta. Con dati nuovi sì.
+  await answer('energia', '2', 0, false);
+  expect((await lesson('3.5')).practice[0]).toMatchObject({ id: 'energia', passed: false });
+  await answer('energia', '2', 5);
   expect((await lesson('3.5')).practice[0]).toMatchObject({ id: 'energia', passed: true });
 });
 
 test('progressi: titolo dell’esercizio fra i più sbagliati e conto nel capitolo', async () => {
   await answer('energia', '7');
-  await answer('energia', '2');
+  await answer('energia', '2', 0, false);
+  await answer('energia', '2', 5);
   const s = await get<ProgressSummary>('/api/fisica/progress/summary');
   expect(s.mostFailed).toEqual([{ kind: 'numeric', exerciseId: 'calc:energia', title: 'Energia in un condensatore', fails: 1, attempts: 2, recovered: true }]);
   expect(s.byChapter[2]).toMatchObject({ attempts: 2, passed: 1 });

@@ -21,13 +21,38 @@ export interface Draft { law?: number; answers: Record<string, string> }
 
 const key = (prefix: string, id: string, seed: number): string => `calc:${prefix}:${id}:${seed}`;
 
+/** Com'è andata la prima correzione; `ignoto` per i dati salvati quando l'esito non si ricordava ('corretto'). */
+export type FirstResult = 'superato' | 'non-superato' | 'ignoto';
+
 /** Conta la prima correzione: gli stessi dati, rifatti dopo aver visto l'esito, non sono un nuovo tentativo. */
-export function wasCorrected(prefix: string, id: string, seed: number): boolean {
-  try { return localStorage.getItem(key(prefix, id, seed)) !== null; } catch { return false; }
+export function firstResult(prefix: string, id: string, seed: number): FirstResult | null {
+  try {
+    const saved = localStorage.getItem(key(prefix, id, seed));
+    return saved === null || saved === 'superato' || saved === 'non-superato' ? saved : 'ignoto';
+  } catch { return null; }
 }
 
-export function markCorrected(prefix: string, id: string, seed: number): void {
-  try { localStorage.setItem(key(prefix, id, seed), 'corretto'); } catch { /* si perde solo il ricordo fra due visite */ }
+export const wasCorrected = (prefix: string, id: string, seed: number): boolean => firstResult(prefix, id, seed) !== null;
+
+/** Si scrive solo la prima volta: le correzioni dopo non cambiano l'esito. */
+export function markCorrected(prefix: string, id: string, seed: number, passed: boolean): void {
+  if (wasCorrected(prefix, id, seed)) return;
+  try { localStorage.setItem(key(prefix, id, seed), passed ? 'superato' : 'non-superato'); } catch { /* si perde solo il ricordo fra due visite */ }
+}
+
+const lastKey = (prefix: string, id: string): string => `calc:${prefix}:${id}:ultimo`;
+
+/** I dati aperti per ultimi e non ancora corretti: rientrando si riprende da quelli. */
+export function rememberSeed(prefix: string, id: string, seed: number): void {
+  if (wasCorrected(prefix, id, seed)) return;
+  try { localStorage.setItem(lastKey(prefix, id), String(seed)); } catch { /* rientrando si ricomincia */ }
+}
+
+export function lastSeed(prefix: string, id: string): number | null {
+  try {
+    const saved = localStorage.getItem(lastKey(prefix, id));
+    return saved === null ? null : Number(saved);
+  } catch { return null; }
 }
 
 /** Le risposte scritte durano quanto la scheda: un ricaricamento non le cancella. */

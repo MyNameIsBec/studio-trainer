@@ -121,20 +121,20 @@ const ROUTES = Object.values(SUBJECTS).flatMap((subject) =>
   PAGES[subject.id].map((page) => ({ path: `${subject.prefix}${page.path}`, component: inSubject(subject, page) })));
 
 /** Le materie con esercizi di calcolo. Si chiede al primo passaggio in una materia che può averne. */
-function useCalcSubjects(current: SubjectId | undefined): SubjectId[] {
+function useCalcSubjects(current: SubjectId | undefined, path: string): SubjectId[] {
   const [found, setFound] = useState<SubjectId[] | null>(null);
   useEffect(() => {
     if (found || current === undefined || current === 'so') return;
-    // Se non arriva, il menu resta senza la voce e si riprova cambiando materia.
+    // Se non arriva, il menu resta senza la voce e si riprova al cambio di pagina.
     listSubjects().then((all) => setFound(all.filter((s) => s.calc).map((s) => s.id))).catch(() => {});
-  }, [current]);
+  }, [path]);
   return found ?? [];
 }
 
 function Header() {
   const { path } = useLocation();
   const subject = path === '/' ? null : subjectOfPath(path);
-  const withCalc = useCalcSubjects(subject?.id);
+  const withCalc = useCalcSubjects(subject?.id, path);
   const menu = subject && (withCalc.includes(subject.id) ? MENU[subject.id].flatMap((s) => (s === COMMON.dashboard ? [CALC, s] : [s])) : MENU[subject.id]);
   return (
     <header>

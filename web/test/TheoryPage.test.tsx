@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView } from '@so/shared';
 import { QuestionCard } from '../src/components/QuestionCard.tsx';
 import { TheoryPage } from '../src/pages/TheoryPage.tsx';
+import { memoryStorage } from './storage.ts';
 
 const chapters: TheoryChaptersView = {
   chapters: [
@@ -28,6 +29,8 @@ const calls = (path: string) => (fetch as ReturnType<typeof vi.fn>).mock.calls.f
 beforeEach(() => {
   questions = [q('c07-q001'), q('c07-q002', { multiple: true })];
   answerResponse = () => Promise.resolve(json(result));
+  // Il mescolamento delle opzioni lo legge: senza, Node 26 avverte che il suo `localStorage` non c'è.
+  vi.stubGlobal('localStorage', memoryStorage());
   vi.stubGlobal('fetch', vi.fn((url: string) => {
     if (url.endsWith('/chapters')) return Promise.resolve(json(chapters));
     if (url.endsWith('/answer')) return answerResponse();
