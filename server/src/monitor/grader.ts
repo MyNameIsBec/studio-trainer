@@ -179,6 +179,13 @@ function explainException(message: string): string | null {
   if (/IllegalMonitorStateException/.test(first)) {
     return 'Causa probabile: `wait()`, `notify()` o `notifyAll()` chiamati fuori da un metodo `synchronized` dello stesso oggetto (con `Lock`/`Condition`: senza avere il lock, o `wait()` al posto di `await()`).';
   }
+  // `"this.coda" is null` o `"this.code[<local1>]" is null`: il campo, o un elemento del suo array, non è mai stato creato
+  const missing = /NullPointerException.*"(?:this|\w+)\.(\w+)((?:\[[^"]*\])*)" is null/.exec(first);
+  if (missing) {
+    return missing[2] === ''
+      ? `Causa probabile: il campo \`${missing[1]}\` non è mai stato inizializzato. Assegnalo nella dichiarazione o nel costruttore (attenzione a non dichiarare lì una variabile locale con lo stesso nome).`
+      : `Causa probabile: gli elementi dell'array \`${missing[1]}\` non sono mai stati creati: dopo \`new Tipo[n]\` valgono tutti \`null\`.`;
+  }
   if (/IndexOutOfBoundsException|NoSuchElementException|NullPointerException|NegativeArraySize/.test(first)) {
     return 'Causa probabile: `if` al posto di `while` attorno a `wait()`. Al risveglio la condizione può essere di nuovo falsa (un altro thread ha già preso il posto o svuotato la coda): va ricontrollata.';
   }
@@ -191,15 +198,26 @@ function explainException(message: string): string | null {
 const POLLING_WARNING = 'Attesa attiva a intervalli: i thread si svegliano da soli (`wait(ms)` o `sleep`) e nessun metodo chiama `notifyAll()` o `signalAll()`. '
   + 'Il risultato è giusto, ma non è il modo in cui funziona un monitor: chi cambia lo stato deve svegliare chi attende. All\'esame perderesti punti.';
 
+const TIMED_WAIT_WARNING = 'Attesa a tempo: un\'attesa come `wait(ms)` fa ripartire i thread da soli, quindi può nascondere un `notifyAll()` o un `signalAll()` mancante, che questa correzione non vedrebbe. '
+  + 'Chi cambia lo stato deve svegliare chi attende: togli il tempo (`wait()`, `await()`) e correggi di nuovo. Il tempo serve solo a un aging che legge l\'orologio.';
+
 /**
- * Il sorgente attende a tempo senza che nessuno segnali mai: è polling. Si guarda il sorgente e non lo stato dei thread
- * (TIMED_WAITING), che è lo stesso con un aging a tempo legittimo: lì però `notifyAll` c'è.
+ * Avviso per un sorgente che attende a tempo: polling se nessuno segnala mai, oppure possibile segnale mancante coperto dal
+ * tempo. Si guarda il sorgente e non lo stato dei thread (TIMED_WAITING), che è lo stesso con un aging a tempo legittimo:
+ * quello però legge l'orologio, o usa il valore reso da `await`.
  */
-export function isPolling(source: string): boolean {
+export function timedWaitWarning(source: string): string | null {
   const code = source.replace(/\/\*[\s\S]*?\*\/|\/\/.*$|"(?:\\.|[^"\\\n])*"/gm, ' ');
   const timed = /\bwait\s*\(\s*[^)\s]|\bawait(?:Nanos|Until)?\s*\(\s*[^)\s]|\bsleep\s*\(|\bparkNanos\s*\(|\bonSpinWait\s*\(|\byield\s*\(/.test(code);
-  return timed && !/\b(?:notify|notifyAll|signal|signalAll|release|unpark|countDown)\s*\(/.test(code);
+  if (!timed) return null;
+  if (!/\b(?:notify|notifyAll|signal|signalAll|release|unpark|countDown)\s*\(/.test(code)) return POLLING_WARNING;
+  const readsTime = /\b(?:nanoTime|currentTimeMillis)\s*\(|\bInstant\s*\.\s*now\s*\(|(?:=|!|\breturn\b|\bif\s*\()\s*[\w.[\]]+\.await(?:Nanos|Until)?\s*\(\s*[^)\s]/.test(code);
+  return readsTime ? null : TIMED_WAIT_WARNING;
 }
+
+/** Gli scenari che cercano un risveglio mancante dopo un ingresso agiscono sul lock dell'oggetto, non su un `Lock`. */
+const LOCK_NOTICE = 'Con Lock e Condition questo controllo non trova un signal mancante dopo un ingresso: ricontrollalo a mano.';
+const LOST_WAKEUP_SCENARIO = /^scenario: .* insieme: /;
 
 /**
  * stdout dello studente con in coda, sotto un'etichetta, il suo stderr (`System.err.println` di debug), entro 64 KB in
@@ -309,6 +327,9 @@ export async function gradeMonitor(ex: MonitorExercise, exDir: string, source: s
     }
     const { h, run } = await runHarness(build, ex, deps.seed, runDeps);
     const { exerciseId: _id, kind: _kind, notices: _n, durationMs: _d, ...rest } = harnessToReport(ex, h, run);
-    return done(rest.outcome === 'pass' && isPolling(source) ? { ...rest, warnings: [POLLING_WARNING, ...rest.warnings] } : rest);
+    if (rest.outcome !== 'pass') return done(rest);
+    if (/\bnewCondition\s*\(/.test(source) && rest.checks.some((c) => LOST_WAKEUP_SCENARIO.test(c.name))) notices.push(LOCK_NOTICE);
+    const warning = timedWaitWarning(source);
+    return done(warning === null ? rest : { ...rest, warnings: [warning, ...rest.warnings] });
   });
 }

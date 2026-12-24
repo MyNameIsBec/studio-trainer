@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import type { CheckResult, GradeReport } from '@so/shared';
-import { gradeMonitor, isPolling, harnessToReport, type HarnessResult, type MonitorExercise } from '../../src/monitor/grader.ts';
+import { gradeMonitor, timedWaitWarning, harnessToReport, type HarnessResult, type MonitorExercise } from '../../src/monitor/grader.ts';
 import { createMonitorModule } from '../../src/monitor/module.ts';
 import { createExecutor } from '../../src/runner/executor.ts';
 import { JAVA_TIMEOUT_MS } from '../../src/runner/limits.ts';
@@ -302,15 +302,24 @@ describe('harnessToReport', () => {
       .toMatch(/^Eccezione nel thread T0: java\.util\.NoSuchElementException\nCausa probabile: `if` al posto di `while`.*\n    at Mutex\.entra/);
     expect(report('Eccezione nel thread T0: java.lang.ArrayIndexOutOfBoundsException: Index -1')).toContain('`while`');
     expect(report('Eccezione nel thread T0: java.lang.IllegalMonitorStateException')).toContain('synchronized');
+    const npe = (what: string): string => report(`Eccezione nel thread T0: java.lang.NullPointerException: Cannot invoke "java.util.LinkedList.add(Object)" because "${what}" is null`);
+    expect(npe('this.coda')).toContain('il campo `coda` non è mai stato inizializzato');
+    expect(npe('this.coda')).not.toContain('`while`');
+    expect(npe('this.code[<local1>]')).toContain("gli elementi dell'array `code`");
+    expect(report('Eccezione nel thread T0: java.lang.NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because the return value of "java.util.LinkedList.peek()" is null')).toContain('`while`');
     expect(report('Eccezione nel thread T0: java.lang.IllegalStateException: x')).not.toContain('Causa probabile');
   });
 
-  test('isPolling: attesa a tempo senza alcun segnale, non un aging a tempo', () => {
-    expect(isPolling('while (occupato) wait(10);')).toBe(true);
-    expect(isPolling('while (occupato) { Thread.sleep(5); } // poi notifyAll()')).toBe(true);
-    expect(isPolling('while (occupato) wait(500); } void esci() { notifyAll(); }')).toBe(false);
-    expect(isPolling('while (occupato) c.awaitNanos(n); } void esci() { c.signalAll(); }')).toBe(false);
-    expect(isPolling('while (occupato) wait();')).toBe(false);
+  test('timedWaitWarning: polling, attesa a tempo che può coprire un segnale mancante, aging legittimo', () => {
+    const polling = /^Attesa attiva a intervalli/, timed = /^Attesa a tempo/;
+    expect(timedWaitWarning('while (occupato) wait(10);')).toMatch(polling);
+    expect(timedWaitWarning('while (occupato) { Thread.sleep(5); } // poi notifyAll()')).toMatch(polling);
+    expect(timedWaitWarning('while (occupato) wait(500); } void esci() { notifyAll(); }')).toMatch(timed);
+    expect(timedWaitWarning('while (occupato) c.await(5, MILLISECONDS); } void esci() { c.signalAll(); }')).toMatch(timed);
+    expect(timedWaitWarning('long t0 = System.nanoTime(); while (occupato) wait(500); } void esci() { notifyAll(); }')).toBeNull();
+    expect(timedWaitWarning('while (occupato) n = c.awaitNanos(n); } void esci() { c.signalAll(); }')).toBeNull();
+    expect(timedWaitWarning('while (occupato) if (!c.await(2, SECONDS)) vecchio = true; } void esci() { c.signalAll(); }')).toBeNull();
+    expect(timedWaitWarning('while (occupato) wait();')).toBeNull();
   });
 
   test('esito error del harness → fail; output troncato → avviso e flag', () => {
