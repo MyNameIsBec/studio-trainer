@@ -26,7 +26,7 @@ Ogni `id` è un intero diverso, usato per una sola visita. Il metodo privato `in
 - `prendiLibro` restituisce `false` solo se le copie sono davvero finite; una copia restituita torna disponibile.
 - Stanze e tavoli occupati mai più di quelli esistenti.
 - Si riceve un tavolo solo se nessuna stanza è libera.
-- Quando una postazione si libera, chi attende la riceve senza aspettare altri eventi.
+- Quando una postazione si libera, chi attende la riceve senza aspettare altri eventi. Se se ne liberano due, le ricevono in due.
 
 Non verificato: l'ordine tra chi attende una postazione (una coda FIFO va bene).
 

@@ -135,6 +135,28 @@ public class BibliotecaTest extends Harness {
                 viaTavolo.countDown();
                 a.attendiEvento("TAVOLO", 3, "si è liberato il tavolo ma il cliente 3 in attesa non lo riceve");
             }),
+            scenario("due postazioni liberate insieme: le ricevono in due", a -> {
+                for (boolean scossa : new boolean[] {true, false}) {
+                    Traccia.reset();
+                    Biblioteca b = new Biblioteca(copie(4, 4, 4), 1, 1);
+                    a.attore("Primi", () -> {
+                        b.prendiPostazione(0);
+                        b.prendiPostazione(1);
+                    });
+                    a.attendiEvento("TAVOLO", 1, "con la stanza occupata e il tavolo libero il cliente 1 non riceve il tavolo");
+                    for (int id = 2; id <= 3; id++) {
+                        final int c = id;
+                        Thread t = a.attore("Cliente" + id + (scossa ? "" : "bis"), () -> b.prendiPostazione(c));
+                        a.restaInAttesa(t, "STANZA", id, "il cliente " + id + " riceve una stanza ma è tutto occupato");
+                        a.verifica(primo("TAVOLO", id) == null, "il cliente " + id + " riceve un tavolo ma è tutto occupato");
+                    }
+                    if (scossa) a.scuoti(b, "Cliente2");
+                    a.insieme(b, () -> b.liberaPostazione(true, 0), () -> b.liberaPostazione(false, 1));
+                    a.attendiEventi("STANZA", 2, "si sono liberati la stanza e il tavolo, ma nessuno dei clienti 2 e 3 riceve la stanza");
+                    a.attendiEventi("TAVOLO", 2, "si sono liberati la stanza e il tavolo: uno dei clienti 2 e 3 ha avuto la stanza, ma l'altro resta in attesa accanto al tavolo libero (manca un notifyAll dopo l'ingresso?)");
+                    a.attendiTerminati(5000);
+                }
+            }),
             scenario("copie finite: si va via senza attendere", a -> {
                 String libro = TITOLI.get(1);
                 Biblioteca b = new Biblioteca(copie(1, 1, 1), 1, 1);
