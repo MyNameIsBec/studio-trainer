@@ -1,0 +1,32 @@
+{
+  "id": "2026-02-19-e2",
+  "title": "Streaming: abbonamento premium e visione di film",
+  "chapter": 2,
+  "family": "probabilita",
+  "exam": "Appello del 19 febbraio 2026",
+  "slot": "E2",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 19 Febbraio 2026 - Svolto.md",
+    "section": "Esercizio 2"
+  },
+  "originalTrace": "Una piattaforma di streaming analizza il comportamento degli utenti rispetto a due eventi:\n\n- $A$: l'utente ha un abbonamento premium;\n- $B$: l'utente guarda almeno un film durante la settimana.\n\nDati raccolti mostrano che: $P(A) = 0.40$; $P(B\\,|\\,A) = 0.85$; $P(B\\,|\\,A^c) = 0.50$.\n\nSi richiede di calcolare:\n\n1. La probabilità che un utente guardi almeno un film durante la settimana.\n2. La probabilità che un utente non abbia un abbonamento premium **sapendo che** non ha guardato alcun film.\n3. Si considerino 20 utenti selezionati casualmente e si assuma indipendenza tra di loro. Calcolare la probabilità che almeno 15 di essi abbiano un abbonamento premium.",
+  "notes": [
+    "`1 - pbinom(14, 20, 0.4)`, `pbinom(14, 20, 0.4, lower.tail = FALSE)` e `sum(dbinom(15:20, 20, 0.4))` danno lo stesso valore."
+  ],
+  "errata": [],
+  "hints": [
+    "Le prime due domande riguardano un solo utente: la prima chiede un totale, la seconda torna indietro dal risultato alla causa. La terza riguarda un conteggio su 20 utenti: di quale evento?",
+    "Per la seconda domanda servono i complementari: la probabilità di non guardare film per chi non ha il premium, e quella di non guardare film in generale. Per la terza, 20 prove indipendenti con la stessa probabilità seguono una distribuzione nota.",
+    "Attenzione a «almeno 15»: è il complementare di «al più 14». In R `pbinom(k, n, p)` dà la probabilità di al più k successi e `dbinom(k, n, p)` quella di esattamente k."
+  ],
+  "study": [
+    "2.2",
+    "2.11",
+    "2.21"
+  ],
+  "checks": [
+    {"name": "Almeno un film", "object": "p_film", "form": "numero", "accept": ["100 * p_film"]},
+    {"name": "Niente premium dato nessun film", "object": "p_nopremium_dato_nofilm", "form": "numero", "accept": ["100 * p_nopremium_dato_nofilm"]},
+    {"name": "Almeno 15 abbonati premium", "object": "p_almeno15", "form": "numero", "accept": ["100 * p_almeno15"]}
+  ]
+}
