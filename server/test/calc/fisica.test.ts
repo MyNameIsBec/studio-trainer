@@ -113,6 +113,12 @@ describe.each(FISICA.map((e) => [e.id, e] as const))('%s', (id, exercise) => {
   });
 });
 
+test('dove il campo è nullo, il valore di un altro punto non passa per zero', () => {
+  const [inside] = FISICA.find((e) => e.id === 'sfera-e-guscio')!.instance(0).parts;
+  expect(checkPart(inside!, '7,34e6 N/C').state).toBe('sbagliata');
+  expect(checkPart(inside!, '0').state).toBe('giusta');
+});
+
 test('le sezioni citate esistono nella teoria, e la nota di partenza anche', () => {
   const dir = path.join(loadConfig({}).vaultDir, 'Fisica II');
   if (!fs.existsSync(dir)) return;

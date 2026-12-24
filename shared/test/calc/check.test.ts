@@ -55,7 +55,7 @@ describe('valore atteso nullo', () => {
   });
   test('il resto no', () => {
     expect(checkPart(zero, '1,98e6 N·m²/C').message).toBe('normale');
-    expect(state(zero, '1e5 N·m²/C')).toBe('sbagliata');
+    for (const text of ['1e5 N·m²/C', '2e4 N·m²/C', '100 N·m²/C']) expect(state(zero, text), text).toBe('sbagliata');
     expect(state(zero, '0 J')).toBe('sbagliata');
     expect(state({ ...zero, wrong: undefined }, '0')).toBe('giusta');
     expect(state({ ...zero, wrong: undefined }, '0,001 V·m')).toBe('sbagliata');

@@ -19,14 +19,13 @@ export const needsUnit = (part: CalcPart): boolean => !isPure(unitOf(part));
 const close = (x: number, target: number, tolerance: number): boolean =>
   Math.abs(x - target) <= tolerance * (1 + 1e-9);
 
-/**
- * Quanto ci si può allontanare dal valore. Intorno a zero il relativo non dice niente: la scala la danno gli
- * errori tipici; senza, vale solo lo zero.
- */
+/** Intorno a zero si accetta solo il residuo di un conto (cos 90° sulla calcolatrice), non un valore piccolo. */
+const ZERO_RESIDUE = 1e-6;
+
+/** Quanto ci si può allontanare dal valore. Se è zero la scala la danno gli errori tipici; senza, vale solo lo zero. */
 function toleranceOf(part: CalcPart): number {
-  const tol = part.tol ?? DEFAULT_TOL;
-  const scale = part.value === 0 ? Math.max(0, ...(part.wrong ?? []).map((w) => Math.abs(w.value))) : Math.abs(part.value);
-  return tol * scale;
+  if (part.value === 0) return ZERO_RESIDUE * Math.max(0, ...(part.wrong ?? []).map((w) => Math.abs(w.value)));
+  return (part.tol ?? DEFAULT_TOL) * Math.abs(part.value);
 }
 
 /** Vero se `x` è `target` arrotondato a tre o più cifre significative. */

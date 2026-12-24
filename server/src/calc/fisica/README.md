@@ -30,7 +30,7 @@ const piano: CalcExercise = {
 - **Conti dai dati mostrati.** Nel testo si vedono tre cifre significative: scegli il passo di `r.num` in modo che bastino (con 3 cifre: 12,5 sì, 12,55 no), così non si calcola da un numero diverso da quello scritto.
 - **Costanti** da `lib.ts`, e scritte in fondo alla traccia con `COSTANTI`. Quelle che servono e non ci sono vanno aggiunte lì.
 - **Niente differenze quasi nulle.** Se un risultato è una somma di termini di segno opposto, metti `wellConditioned(...)` in `sensible`: altrimenti chi arrotonda i passaggi esce dalla tolleranza del 2%.
-- **Valore nullo.** Scrivi `value: 0`, non `Math.cos(Math.PI / 2)`, e dai almeno un errore tipico diverso da zero: è lui a dare la scala della tolleranza.
+- **Valore nullo.** Scrivi `value: 0`, non `Math.cos(Math.PI / 2)`, e dai almeno un errore tipico diverso da zero: dà la scala per riconoscere come zero il residuo di un conto (un milionesimo di quel valore); tutto il resto è sbagliato.
 - **Il risultato della nota si ricalcola, non si copia.** Se la nota sbaglia, voce in `content/fisica/ERRATA.md` e nel test il valore ricalcolato.
 
 ## Errori tipici (`wrong`)
