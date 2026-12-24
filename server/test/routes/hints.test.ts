@@ -61,12 +61,14 @@ test('HEAD non consegna niente e non registra un aiuto', async () => {
   expect(store.listHelp()).toEqual([]);
 });
 
-test('la soluzione viene registrata, tranne quando la mostra il report di una simulazione', async () => {
-  expect((await get('/api/exercises/script/t-eco/solution?da=report')).statusCode).toBe(200);
+test('la soluzione viene registrata, anche quando la mostra il report di una simulazione', async () => {
   expect((await get('/api/exercises/script/nope/solution')).statusCode).toBe(404);
   expect(store.listHelp()).toEqual([]);
   expect((await get('/api/exercises/script/t-eco/solution')).statusCode).toBe(200);
-  expect(store.listHelp()).toEqual([expect.objectContaining({ kind: 'script', exerciseId: 't-eco', what: 'solution' })]);
+  const seen = expect.objectContaining({ kind: 'script', exerciseId: 't-eco', what: 'solution' });
+  expect(store.listHelp()).toEqual([seen]);
+  expect((await get('/api/exercises/script/t-eco/solution?da=report')).statusCode).toBe(200);
+  expect(store.listHelp()).toEqual([seen, seen]);
 });
 
 describe('promemoria', () => {

@@ -47,8 +47,7 @@ export function registerExerciseRoutes(
     const mod = byKind(kind);
     const sol = mod?.solution(id);
     if (!mod || !sol) return reply.code(404).send({ error: 'esercizio non trovato' });
-    // Riguardare la soluzione nel report di una prova consegnata (?da=report) non è un aiuto ricevuto.
-    if ((req.query as { da?: string }).da !== 'report') store.addHelp(mod.kind, id, 'solution', new Date().toISOString());
+    store.addHelp(mod.kind, id, 'solution', new Date().toISOString());
     return sol;
   });
 
