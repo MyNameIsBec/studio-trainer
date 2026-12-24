@@ -8,13 +8,23 @@ export const E_CHARGE = 1.6e-19;
 export const M_E = 9.11e-31;
 export const M_P = 1.67e-27;
 export const G = 9.8;
+export const MU0 = 4e-7 * Math.PI;
+export const C_LIGHT = 3e8;
 
 /** Da mettere in fondo alla traccia: con altre cifre delle costanti il risultato resta nella tolleranza. */
 export const COSTANTI = {
   k: String.raw`$k = 8{,}99\times 10^{9}\,\mathrm{N\cdot m^2/C^2}$`,
   eps0: String.raw`$\varepsilon_0 = 8{,}85\times 10^{-12}\,\mathrm{C^2/(N\cdot m^2)}$`,
   e: String.raw`$e = 1{,}60\times 10^{-19}\,\mathrm{C}$`,
+  mu0: String.raw`$\mu_0 = 4\pi\times 10^{-7}\,\mathrm{T\cdot m/A}$`,
+  c: String.raw`$c = 3{,}00\times 10^{8}\,\mathrm{m/s}$`,
 };
+
+/** µ₀ nei conti dei passaggi. */
+export const MU = String.raw`4\pi\times 10^{-7}`;
+
+/** Errore tipico di chi calcola un seno o un coseno di ωt. */
+export const DEGREES = 'La calcolatrice era in gradi: ωt è un angolo in radianti.';
 
 export interface Draw {
   /** Un multiplo di `step` fra `min` e `max`, estremi inclusi, senza code binarie (0.30000000000000004). */
@@ -81,6 +91,12 @@ export const distinct = (value: number, wrong: WrongValue[]): WrongValue[] =>
  */
 export const wellConditioned = (...terms: number[]): boolean =>
   Math.abs(terms.reduce((a, b) => a + b, 0)) >= 0.4 * Math.max(...terms.map(Math.abs));
+
+/**
+ * Istanti adatti a chiedere il valore di un coseno: lontano dagli zeri e dai massimi (dove l'ampiezza basterebbe), con un
+ * angolo in radianti tanto piccolo che arrotondarlo a tre cifre non porti fuori tolleranza.
+ */
+export const readablePhase = (phase: number): boolean => (phase >= 0.35 && phase <= 1) || (phase >= 2.4 && phase <= 2.75);
 
 /** Numero in LaTeX con `digits` cifre significative: `40{,}0`, `3{,}60\times 10^{6}`. Va dentro `$…$`. */
 export function num(value: number, digits = 3): string {

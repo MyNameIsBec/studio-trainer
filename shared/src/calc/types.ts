@@ -12,6 +12,8 @@ export interface CalcPart {
   unit: string;
   /** Tolleranza relativa (predefinita `DEFAULT_TOL`). */
   tol?: number;
+  /** Unità che chi risponde può aggiungere a `unit` senza cambiare il numero: «3320 giri/min» per un numero di giri. */
+  alsoUnits?: string[];
   wrong?: WrongValue[];
   /**
    * Errori che possono cadere dentro la tolleranza: una risposta più vicina a loro che al valore giusto è accettata, ma con
@@ -42,6 +44,8 @@ export interface CalcExercise {
   source: CalcSource;
   /** `why[i]` spiega perché l'opzione `i` va bene o no. */
   law?: { question: string; options: string[]; correct: number; why: string[] };
+  /** Teoria che ai capitoli manca (markdown): si legge anche prima di rispondere, quindi non contiene il risultato. */
+  richiamo?: string;
   /** Stesso seme, stessa istanza. Il seme 0 dà i dati originali della nota. */
   instance(seed: number): CalcInstance;
 }
@@ -56,6 +60,7 @@ export interface CalcView extends CalcSummary {
   /** `needsUnit`: la risposta è una grandezza e va scritta con l'unità. Quale, deve saperlo lo studente. */
   parts: { id: string; label: string; needsUnit: boolean }[];
   law?: { question: string; options: string[] };
+  richiamo?: string;
 }
 
 export interface CalcLawResult {

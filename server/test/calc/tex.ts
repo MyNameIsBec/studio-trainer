@@ -1,21 +1,25 @@
 /** Legge i conti scritti nei passaggi: chi li rifà con i numeri che vede deve arrivare a una risposta accettata. */
 
+import type { CalcInstance } from '@so/shared';
+
 /** Il valore di un'espressione numerica in LaTeX; `null` se contiene simboli. */
 export function evaluate(tex: string): number | null {
-  // funzioni: seno e coseno di un angolo in gradi, arcoseno in gradi, logaritmo ed esponenziale di un numero
-  let s = tex.replaceAll('{,}', '.')
+  // funzioni: seno e coseno di un angolo in gradi o, fra parentesi, in radianti; arcoseno in gradi; logaritmo ed esponenziale
+  let s = tex.replaceAll('{,}', '.').replace(/\\(?:left|right|,|!|;)/g, '').replace(/\\[dt]frac/g, '\\frac')
     .replace(/\\(sin|cos)\s*([\d.]+)\^\\circ/g, 'Math.$1($2*Math.PI/180)').replace(/\\arcsin\(([^()]*)\)/g, '(180/Math.PI*Math.asin($1))')
-    .replace(/\\ln\(([^()]*)\)/g, 'Math.log($1)').replace(/(^|[^\d.])e\^\{([^{}]*)\}/g, '$1Math.exp($2)').replace(/\^\\circ/g, '')
-    .replace(/\\(?:left|right|,|!|;)/g, '').replace(/\\[dt]frac/g, '\\frac')
-    .replace(/\\times\s*10\^\{(-?\d+)\}/g, 'e$1').replace(/\)\s*e(?=-?\d)/g, ')*1e').replace(/\\cdot/g, '*').replace(/\\pi/g, '(Math.PI)').replaceAll('[', '(').replaceAll(']', ')');
+    .replace(/\\ln\(([^()]*)\)/g, 'Math.log($1)').replace(/(?<![\d.])e\^\{([^{}]*)\}/g, 'Math.exp($1)').replace(/\^\\circ/g, '')
+    .replace(/\\pi/g, '(Math.PI)').replace(/\\(sin|cos)\s*\(/g, 'Math.$1(')
+    .replace(/\\times\s*10\^\{(-?\d+)\}/g, 'e$1').replace(/\)\s*e(?=-?\d)/g, ')*1e').replace(/\\cdot/g, '*').replaceAll('[', '(').replaceAll(']', ')');
   s = s.replace(/\^\{([^{}]*)\}/g, '**($1)');
-  // le frazioni più interne per prime
+  // le frazioni e le radici più interne per prime
   for (let before = ''; before !== s;) {
     before = s;
     s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/\\sqrt\{([^{}]*)\}/g, 'Math.sqrt($1)');
   }
   s = s.replace(/\^(\d)/g, '**$1').replace(/(\d|\))\s*\(/g, '$1*(').replace(/\)\s*(\d)/g, ')*$1').replace(/^\s*-\s*(.*)$/s, '0-$1');
-  if (!/^[\d\s.+\-*/()e]*$/.test(s.replace(/Math\.\w+/g, '')) || !/\d/.test(s)) return null;
+  const plain = s.replace(/Math\.\w+/g, '');
+  // una «e» che non è un esponente è un simbolo (la carica elementare)
+  if (!/^[\d\s.+\-*/()e]*$/.test(plain) || /(?<![\d.])e/.test(plain) || !/\d/.test(plain)) return null;
   return Number(new Function(`return (${s});`)());
 }
 
@@ -48,3 +52,6 @@ export function chains(step: string): Chain[] {
     return [{ result, unit: unitFrom(pieces.length - 1), sums }];
   });
 }
+
+/** I numeri, con la loro unità, scritti nella traccia. */
+export const data = (i: CalcInstance): number[] => [...i.text.matchAll(/([-+]?\d+(?:\{,\}\d+)?(?:\\times 10\^\{-?\d+\})?)\\,\\mathrm/g)].map((m) => evaluate(m[1]!.replace('+', ''))!);

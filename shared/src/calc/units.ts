@@ -46,7 +46,8 @@ const EXACT: Record<string, Entry> = {
   '%': [0.01, NONE], '°': [Math.PI / 180, NONE], gradi: [Math.PI / 180, NONE], sr: [1, NONE],
   // in un'unità composta («1/°C») conta la differenza, che è la stessa in kelvin
   '°C': [1, KELVIN],
-  min: [60, S], h: [3600, S], ore: [3600, S], ora: [3600, S], giorni: [86400, S], giorno: [86400, S],
+  min: [60, S], minuto: [60, S], minuti: [60, S], h: [3600, S], ore: [3600, S], ora: [3600, S], giorni: [86400, S], giorno: [86400, S],
+  giri: [2 * Math.PI, NONE], giro: [2 * Math.PI, NONE], rpm: [2 * Math.PI / 60, [0, 0, -1, 0, 0]], RPM: [2 * Math.PI / 60, [0, 0, -1, 0, 0]],
   G: [1e-4, T], gauss: [1e-4, T], 'Å': [1e-10, M], kWh: [3.6e6, J],
   newton: [1, N], joule: [1, J], watt: [1, W], coulomb: [1, C], volt: [1, V], farad: [1, F], tesla: [1, T],
   weber: [1, WB], henry: [1, H], ampere: [1, A], ampère: [1, A], kelvin: [1, KELVIN], hertz: [1, [0, 0, -1, 0, 0]],
@@ -101,7 +102,8 @@ export const plainExponents = (text: string): string =>
 const normalize = (text: string): string =>
   plainExponents(text.trim())
     .replace(/μ/g, 'µ').replace(/\u2126/g, 'Ω').replace(/\u212b/g, 'Å').replace(/[−–]/g, '-').replace(/º|˚/g, '°')
-    .replace(/\*\*/g, '^').replace(/[⋅∙•×*]/g, '·').replace(/[{[]/g, '(').replace(/[}\]]/g, ')');
+    // «giri al minuto»
+    .replace(/\s+al\s+(?=minuto$|secondo$)/i, '/').replace(/\*\*/g, '^').replace(/[⋅∙•×*]/g, '·').replace(/[{[]/g, '(').replace(/[}\]]/g, ')');
 
 type Token = { kind: 'unit'; entries: Entry[]; power: number } | { kind: '/' } | { kind: '(' } | { kind: ')' };
 
@@ -187,6 +189,9 @@ export function readUnit(text: string): Unit[] {
 }
 
 export const sameDimension = (a: Unit, b: Unit): boolean => a.dim.every((d, i) => d === b.dim[i]);
+/** Stessa grandezza e stesso fattore: due modi di scrivere la stessa unità. */
+export const sameUnit = (a: Unit, b: Unit): boolean =>
+  sameDimension(a, b) && a.offset === b.offset && Math.abs(a.factor / b.factor - 1) < 1e-9;
 export const isPure = (u: Unit): boolean => u.dim.every((d) => d === 0);
 
 export const toUnit = (value: number, from: Unit, to: Unit): number =>
