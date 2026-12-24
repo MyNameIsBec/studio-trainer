@@ -107,6 +107,16 @@ test('chapters: conteggi e percentuale di risposte corrette', async () => {
   expect(body.chapters.map((c: { correctPct: number | null }) => c.correctPct)).toEqual([67, null]);
 });
 
+test('chapters: con un errore la percentuale non arriva a 100, con una giusta non scende a 0 (come la dashboard)', async () => {
+  const add = (exerciseId: string, outcome: 'pass' | 'fail', times: number) => {
+    for (let i = 0; i < times; i++) store.addAttempt({ kind: 'theory', exerciseId, chapter: 1, outcome, durationMs: 0, at: new Date().toISOString(), simulationId: null });
+  };
+  add('c07-q001', 'pass', 299); add('c07-q001', 'fail', 1);
+  add('c10-q001', 'fail', 299); add('c10-q001', 'pass', 1);
+  const { chapters } = (await get('/api/theory/chapters')).json();
+  expect(chapters.map((c: { chapter: number; correctPct: number }) => [c.chapter, c.correctPct])).toEqual([[7, 99], [10, 1]]);
+});
+
 test('flag salvato', async () => {
   const r = await flag('c07-q001', '  opzione B ambigua ');
   expect(r.statusCode).toBe(201);

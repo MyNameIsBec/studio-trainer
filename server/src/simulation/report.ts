@@ -3,6 +3,7 @@ import {
   CHAPTERS, chapterTitle, obsidianLink, scheduling as schedulingModule,
   type CodeKind, type ExerciseKind, type FieldResult, type GradeReport, type SimulationReport, type SimulationSpec, type TheoryAnswerResult,
 } from '@so/shared';
+import { isExtraQuestion } from '../theory/bank.ts';
 
 const LATE_TOLERANCE_MS = 30_000;
 const WEAK_RATIO = 0.6;
@@ -18,15 +19,16 @@ export function buildReport(
   scheduling?: FieldResult[],
 ): SimulationReport {
   // Un punto per ogni esercizio e per ogni domanda; ciò che il computer non ha potuto correggere non conta.
-  const points: { kind: ExerciseKind; chapter: number; passed: boolean }[] = [
+  // `chapter: null`: le domande extra contano nel totale ma in nessun capitolo, come sulla dashboard.
+  const points: { kind: ExerciseKind; chapter: number | null; passed: boolean }[] = [
     ...[code.script, ...code.programs, code.monitor].filter((r): r is GradeReport => r !== null && !r.infrastructure)
       .map((r) => ({ kind: r.kind, chapter: chapterOf(r.kind, r.exerciseId), passed: r.outcome === 'pass' })),
-    ...theory.map((t) => ({ kind: 'theory' as const, chapter: theoryChapter(t.questionId), passed: t.correct })),
+    ...theory.map((t) => ({ kind: 'theory' as const, chapter: isExtraQuestion(t.questionId) ? null : theoryChapter(t.questionId), passed: t.correct })),
     ...(scheduling ? [{ kind: 'numeric' as const, chapter: schedulingModule.chapter, passed: scheduling.every((f) => f.ok) }] : []),
   ];
   const score = (ps: typeof points) => ({ passed: ps.filter((p) => p.passed).length, total: ps.length });
 
-  const chapters = [...new Set(points.map((p) => p.chapter))].sort((a, b) => a - b);
+  const chapters = [...new Set(points.flatMap((p) => p.chapter ?? []))].sort((a, b) => a - b);
   const byChapter = chapters.map((chapter) => ({ chapter, title: chapterTitle(chapter), ...score(points.filter((p) => p.chapter === chapter)) }));
   return {
     id: spec.id, mode: spec.mode,

@@ -19,6 +19,10 @@ const QuestionSchema = z.strictObject({
   monitor: z.string().min(1).optional(),
 });
 
+const EXTRA_ID = /^x\d{2}-q\d{3}$/;
+/** Le domande extra sono «non nel PDF»: non muovono il capitolo a cui sono appese. */
+export const isExtraQuestion = (id: string): boolean => EXTRA_ID.test(id);
+
 export const TheoryFileSchema = z
   .strictObject({
     chapter: z.number().int().min(1).max(13),
@@ -33,7 +37,7 @@ export const TheoryFileSchema = z
       const fail = (field: string, message: string) =>
         ctx.addIssue({ code: 'custom', path: ['questions', i, field], message: `${q.id}: ${message}` });
 
-      const prefix = extra ? /^x\d{2}-q\d{3}$/ : new RegExp(`^c${String(file.chapter).padStart(2, '0')}-q\\d{3}$`);
+      const prefix = extra ? EXTRA_ID : new RegExp(`^c${String(file.chapter).padStart(2, '0')}-q\\d{3}$`);
       if (!prefix.test(q.id)) fail('id', extra ? 'atteso xNN-qNNN' : 'atteso cNN-qNNN con NN = capitolo del file');
 
       const distinct = new Set(q.correct).size === q.correct.length;

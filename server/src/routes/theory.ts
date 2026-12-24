@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { obsidianLink, type TheoryAnswerResult, type TheoryChaptersView, type TheoryQuestionView } from '@so/shared';
+import { obsidianLink, passPercent, type TheoryAnswerResult, type TheoryChaptersView, type TheoryQuestionView } from '@so/shared';
 import type { ProgressStore } from '../store/db.ts';
 import { isCorrect, toQuestionView, type TheoryBank, type TheoryQuestion } from '../theory/bank.ts';
 import { dueQuestions, nextState, selectQuiz, unseenQuestions } from '../theory/leitner.ts';
@@ -31,7 +31,7 @@ export function registerTheoryRoutes(app: FastifyInstance, { bank, store }: Theo
     const pct = (questions: TheoryQuestion[]): number | null => {
       const ids = new Set(questions.map((q) => q.id));
       const mine = attempts.filter((a) => ids.has(a.exerciseId));
-      return mine.length === 0 ? null : Math.round((100 * mine.filter((a) => a.outcome === 'pass').length) / mine.length);
+      return mine.length === 0 ? null : passPercent(mine.filter((a) => a.outcome === 'pass').length, mine.length);
     };
     return {
       chapters: bank.chapters().map((c) => ({ ...c, correctPct: pct(bank.byChapter(c.chapter)) })),

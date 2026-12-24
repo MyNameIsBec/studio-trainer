@@ -59,3 +59,14 @@ test('scheduling: un punto del capitolo 13, superato solo con tutti i campi gius
   expect(buildReport(spec, none, [], chapterOf, thCh, spec.startedAt, [field(true)]).byKind).toEqual([{ kind: 'numeric', passed: 1, total: 1 }]);
   expect('scheduling' in buildReport(spec, code, [], chapterOf, thCh, spec.startedAt)).toBe(false);
 });
+
+test('le domande extra contano nel totale e nella teoria, ma non nel capitolo a cui sono appese (come sulla dashboard)', () => {
+  const none = { script: null, programs: [], monitor: null };
+  const chapter = (id: string) => (id.startsWith('x') ? 8 : thCh(id));
+  const extra = [ans('x01-q001', false), ans('x01-q002', false)];
+  const r = buildReport(spec, none, [...extra, ans('c08-q001', true)], chapterOf, chapter, spec.startedAt);
+  expect(r.byChapter).toMatchObject([{ chapter: 8, passed: 1, total: 1 }]);
+  expect(r.weak).toEqual([]);
+  expect(r.byKind).toEqual([{ kind: 'theory', passed: 1, total: 3 }]);
+  expect(buildReport(spec, none, extra, chapterOf, chapter, spec.startedAt).byChapter).toEqual([]);
+});

@@ -3,7 +3,7 @@ import {
   CHAPTERS, lessonPath, MIN_EVIDENCE, obsidianLink, passPercent,
   type Attempt, type ExerciseKind, type ProgressSummary,
 } from '@so/shared';
-import type { TheoryBank } from '../theory/bank.ts';
+import { isExtraQuestion, type TheoryBank } from '../theory/bank.ts';
 import { dueQuestions, type LeitnerState } from '../theory/leitner.ts';
 
 export type { ProgressSummary };
@@ -21,8 +21,7 @@ const WEAK = 0.3;
  * come `fail` gli errori dello studente (compilazione) e non salva quelli del computer.
  */
 const counted = (attempts: Attempt[]): Attempt[] => attempts.filter((a) => a.outcome !== 'error');
-/** Le domande extra (id `xNN-qNNN`) sono «non nel PDF»: non muovono il capitolo a cui sono appese. */
-const inChapters = (attempts: Attempt[]): Attempt[] => attempts.filter((a) => !(a.kind === 'theory' && /^x\d{2}-q\d{3}$/.test(a.exerciseId)));
+const inChapters = (attempts: Attempt[]): Attempt[] => attempts.filter((a) => !(a.kind === 'theory' && isExtraQuestion(a.exerciseId)));
 const passedOf = (attempts: Attempt[]): number => attempts.filter((a) => a.outcome === 'pass').length;
 const count = (attempts: Attempt[]) => ({ attempts: attempts.length, passed: passedOf(attempts) });
 
