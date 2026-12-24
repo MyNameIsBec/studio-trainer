@@ -106,7 +106,7 @@ function Header() {
   return (
     <header>
       <a class="brand" href="/">Studio Trainer</a>
-      {subject && <a href={subject.home}>{subject.label}</a>}
+      {subject && <a class="subject" href={subject.home}>{subject.label}</a>}
       {subject && (
         <nav>
           {MENU[subject.id].map((s) => <a key={s.path} href={`${subject.prefix}${s.path}`}>{s.label}</a>)}
