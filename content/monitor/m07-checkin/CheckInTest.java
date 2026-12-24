@@ -79,7 +79,7 @@ public class CheckInTest extends Harness {
                     c.rilasciaSelfDrop();
                 });
                 a.attendiEvento("SELFDROP", 0, "il passeggero 0 non ottiene il self-drop libero");
-                a.accoda("Passeggero1", "RICHIESTA", "SELFDROP", 1, "il passeggero 1 usa l'unico self-drop, già occupato", () -> {
+                Thread uno = a.accoda("Passeggero1", "RICHIESTA", "SELFDROP", 1, "il passeggero 1 usa l'unico self-drop, già occupato", () -> {
                     c.richiediSelfDrop(1);
                     c.rilasciaSelfDrop();
                 });
@@ -88,6 +88,9 @@ public class CheckInTest extends Harness {
                     c.rilasciaAssistito();
                 });
                 a.attendiEvento("ASSISTITO", 2, "il passeggero 2 non ottiene la postazione assistita libera perché il self-drop è pieno");
+                // Il risveglio dato da questo rilascio deve essere passato: se no coprirebbe la mancanza di quello del self-drop.
+                a.attendiEvento("RILASCIO_A", -1, "il passeggero 2 non rilascia la postazione assistita");
+                a.restaInAttesa(uno, "SELFDROP", 1, "il passeggero 1 usa l'unico self-drop, già occupato");
                 via.countDown();
                 a.attendiEvento("SELFDROP", 1, "il passeggero 1 non ottiene il self-drop dopo che si è liberato");
             }),
