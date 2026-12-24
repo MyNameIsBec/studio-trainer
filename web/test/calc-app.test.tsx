@@ -81,6 +81,10 @@ test('dalla tappa all’esercizio e ritorno', async () => {
   // La tappa resta nell'indirizzo anche quando la pagina lo riscrive: ricaricando il ritorno c'è ancora.
   await waitFor(() => expect(here()).toBe('/fisica/calcolo/energia?seed=0&tappa=3%2F3.5'));
   expect(href(/Torna alla tappa/)).toBe('/fisica/studia/3/3.5?passo=pratica');
+  // Anche i collegamenti alla teoria, e tutti gli altri, restano nella materia.
+  expect(href('§3.5')).toBe('/fisica/studia/3/3.5?passo=leggi');
+  const internal = [...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href')!).filter((h) => h !== '/');
+  expect(internal.filter((h) => !/^\/fisica(\/|$)/.test(h))).toEqual([]);
   fireEvent.click(screen.getByRole('button', { name: 'Nuovi dati' }));
   await waitFor(() => expect(here()).toMatch(/^\/fisica\/calcolo\/energia\?seed=[1-9]\d*&tappa=3%2F3\.5$/));
   expect(href(/Torna alla tappa/)).toBe('/fisica/studia/3/3.5?passo=pratica');
