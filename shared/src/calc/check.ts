@@ -1,7 +1,7 @@
 /** Correzione di una risposta: tolleranza, arrotondamenti, unità, errori riconosciuti. */
 import { parseQuantity } from './parse.ts';
 import { DEFAULT_TOL, type CalcPart } from './types.ts';
-import { isPure, readUnit, sameDimension, toUnit, type Unit } from './units.ts';
+import { isPure, readUnit, sameDimension, sameUnit, toUnit, type Unit } from './units.ts';
 
 export type PartCheck =
   | { state: 'giusta' | 'sbagliata'; message: string }
@@ -53,7 +53,19 @@ export function checkPart(part: CalcPart, text: string): PartCheck {
     // «35» per un valore in %, oppure «0,35»: valgono tutti e due. Lo zero è zero in ogni unità.
     units = pure ? [target, ...readUnit('')] : [target];
   } else {
-    units = readUnit(quantity.unit).filter((u) => sameDimension(u, target));
+    const read = readUnit(quantity.unit);
+    const also = (part.alsoUnits ?? []).flatMap(readUnit);
+    units = read.some((u) => also.some((a) => sameUnit(u, a))) ? [target] : read.filter((u) => sameDimension(u, target));
+    if (units.length === 0 && read.some((u) => also.some((x) => sameDimension(u, x)))) {
+      // «55,3 giri/s» dove si contano i giri in un minuto: mai giusta, ma il numero può dire quale errore c'è dietro
+      const tolerance = toleranceOf(part);
+      return {
+        state: 'sbagliata',
+        message: close(quantity.value, part.value, tolerance)
+          ? `Il numero va bene, l'unità «${quantity.unit}» no.`
+          : explain(part, [quantity.value], tolerance),
+      };
+    }
     if (units.length === 0) {
       return {
         state: 'sbagliata',

@@ -6,7 +6,7 @@ import { FISICA } from '../../src/calc/fisica/index.ts';
 import { distinct, instanceFrom, num, qty } from '../../src/calc/fisica/lib.ts';
 import { createCalcModule } from '../../src/calc/module.ts';
 import { loadConfig } from '../../src/config.ts';
-import { chains, evaluate } from './tex.ts';
+import { chains, data, evaluate } from './tex.ts';
 
 /** I risultati scritti nelle note (`nota`) o, dove la nota sbaglia, ricalcolati a mano (vedi content/fisica/ERRATA.md). */
 const EXPECTED: Record<string, Record<string, number>> = {
@@ -46,6 +46,34 @@ const EXPECTED: Record<string, Record<string, number>> = {
   'filo-sospeso': { B: 0.245 },
   'coppia-massima-bobina': { tau: 4.91e-3 },
   'coppia-bobina-rettangolare': { phi: 60, tau: 9.98 },
+  // sorgenti magnetiche
+  'campo-filo-rettilineo': { B: 1.6 },
+  'campo-elettrone-in-orbita': { B: 12.5 },
+  'campo-nullo-due-fili': { y: -42, F: -3.47e-2, E: -1.73e4 },
+  'forza-tra-fili': { I2: -8, F: 4e-4 },
+  'toroide-tokamak': { Bint: 3.6, Best: 1.94 },
+  'corrente-nel-solenoide': { I: 31.8 },
+  'flusso-del-solenoide': { disco: 7.4, corona: 2.27 },
+  'anello-carico-rotante': { B: 143 },
+  // induzione; dove la nota dà una formula nel tempo, l'ampiezza e il valore a un istante calcolato a mano
+  'spira-campo-variabile': { fem: 2.26 },
+  'bobina-nel-solenoide': { fem0: -64, fem1: -30.2 },
+  // v × B punta a ovest, poi a nord: la nota scrive «est» e poi «alto e basso»
+  'fem-ali-aereo': { prima: 1.18, dopo: 1.18 },
+  'sbarra-su-binari': { v: 0.729 },
+  'generatore-omopolare': { omega: 347, giri: 3.32e3 },
+  'alternatore-spira-quadrata': { flusso: 8, fem: 3.02, I: 3.02, P: 9.1, tau: 2.41e-2 },
+  'inversione-del-campo': { I: 8.8 },
+  'pickup-chitarra': { max: 7.22, ora: -5.72 },
+  // induttanza e onde
+  'fem-autoindotta': { max: 7.54, ora: -6.37 },
+  'induttanza-solenoide': { B: 0.188, Phi: 0.0333, L: 0.375 },
+  'energia-induttore-rl': { Umax: 18, U: 7.19 },
+  'induttanza-mutua': { M: 80 },
+  'circuito-lc': { V: 20 },
+  'corrente-di-spostamento': { max: 4.52, ora: 3.82 },
+  'laser-industriale': { B: 2.33, I: 650, P: 510 },
+  'pressione-di-radiazione': { p: 53.1 },
 };
 
 /** Ordini di grandezza (nell'unità della parte) che restano credibili per ogni esercizio. */
@@ -60,12 +88,19 @@ const PLAUSIBLE: Record<string, [min: number, max: number]> = {
   'angolo-velocita-campo': [29, 66], 'forza-e-accelerazione-magnetica': [1e-15, 2e18], 'campo-da-accelerazione': [9, 610],
   'orbite-stessa-tensione': [2, 110], 'giri-nel-ciclotrone': [200, 3e5], 'filo-sospeso': [1e-3, 1], 'coppia-massima-bobina': [1e-6, 30],
   'coppia-bobina-rettangolare': [0.005, 90],
+  'campo-filo-rettilineo': [0.1, 400], 'campo-elettrone-in-orbita': [0.1, 500], 'campo-nullo-due-fili': [1e-6, 1e6],
+  'forza-tra-fili': [1e-5, 60], 'toroide-tokamak': [0.05, 12], 'corrente-nel-solenoide': [10, 5e3],
+  'flusso-del-solenoide': [1e-3, 200], 'anello-carico-rotante': [1, 1e5],
+  'spira-campo-variabile': [0.01, 300], 'bobina-nel-solenoide': [1e-3, 1e4], 'fem-ali-aereo': [1, 1e3], 'sbarra-su-binari': [0.1, 15],
+  'generatore-omopolare': [30, 1.45e4], 'alternatore-spira-quadrata': [1e-6, 2e3], 'inversione-del-campo': [5e-4, 20], 'pickup-chitarra': [0.01, 1e3],
+  'fem-autoindotta': [0.05, 300], 'induttanza-solenoide': [5e-4, 10], 'energia-induttore-rl': [0.01, 1100], 'induttanza-mutua': [1, 500],
+  'circuito-lc': [1, 400], 'corrente-di-spostamento': [0.03, 20], 'laser-industriale': [0.3, 2e4], 'pressione-di-radiazione': [0.05, 3e4],
 };
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1);
 
-test('31 esercizi, ognuno con il suo risultato atteso', () => {
-  expect(FISICA).toHaveLength(31);
+test('55 esercizi, ognuno con il suo risultato atteso', () => {
+  expect(FISICA).toHaveLength(55);
   expect(FISICA.map((e) => e.id).sort()).toEqual(Object.keys(EXPECTED).sort());
   expect(() => createCalcModule(FISICA)).not.toThrow();
 });
@@ -148,7 +183,7 @@ describe.each(FISICA.map((e) => [e.id, e] as const))('%s', (id, exercise) => {
       const instance = exercise.instance(seed);
       const view = module.view(id, seed)!;
       const json = JSON.stringify(view);
-      expect(Object.keys(view).sort()).toEqual(['chapter', 'id', 'law', 'parts', 'seed', 'study', 'text', 'title']);
+      expect(Object.keys(view).sort()).toEqual(['chapter', 'id', 'law', 'parts', ...(exercise.richiamo ? ['richiamo'] : []), 'seed', 'study', 'text', 'title']);
       expect(Object.keys(view.law!).sort()).toEqual(['options', 'question']);
       for (const p of view.parts) expect(Object.keys(p).sort()).toEqual(['id', 'label', 'needsUnit']);
       const hidden = [...exercise.law!.why, ...instance.steps, ...instance.parts.flatMap((p) => (p.wrong ?? []).map((w) => w.message))];
@@ -216,8 +251,6 @@ const seedWhere = (id: string, ok: (i: CalcInstance) => boolean): CalcInstance =
   }
   throw new Error(`${id}: nessun seme adatto`);
 };
-/** I numeri, con la loro unità, scritti nella traccia. */
-const data = (i: CalcInstance): number[] => [...i.text.matchAll(/([-+]?\d+(?:\{,\}\d+)?(?:\\times 10\^\{-?\d+\})?)\\,\\mathrm/g)].map((m) => evaluate(m[1]!.replace('+', ''))!);
 
 test('anello visto da lontano: il campo di una carica puntiforme è accettato', () => {
   for (let seed = 0; seed <= 2000; seed++) {

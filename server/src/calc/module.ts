@@ -64,6 +64,7 @@ export function createCalcModule(exercises: CalcExercise[]): CalcModule {
         ...summary(e), seed, text,
         parts: parts.map((p) => ({ id: p.id, label: p.label, needsUnit: needsUnit(p) })),
         ...(e.law ? { law: { question: e.law.question, options: e.law.options } } : {}),
+        ...(e.richiamo ? { richiamo: e.richiamo } : {}),
       };
     },
     check(id, seed, answers, law) {

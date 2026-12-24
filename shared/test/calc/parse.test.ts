@@ -99,3 +99,23 @@ describe('unità', () => {
     expect(readUnit(text)).toEqual([]);
   });
 });
+
+test('«347 1/s»: l\'uno fa parte dell\'unità', () => {
+  for (const text of ['347 1/s', '347 1 / s', '347·1/s']) {
+    const q = ok(text);
+    expect(q.value, text).toBe(347);
+    expect(readUnit(q.unit)[0], text).toMatchObject({ factor: 1, dim: [0, 0, -1, 0, 0] });
+  }
+  expect(ok('3,32·10^3 1/min').value).toBe(3320);
+  for (const text of ['3 1/2', '3 1/2 m', '347 12/s', '347 1 s']) expect(parseQuantity(text), text).toHaveProperty('error');
+});
+
+test('giri: un giro è 2π radianti', () => {
+  const omega = 2 * Math.PI / 60;
+  for (const unit of ['giri/min', 'giro/min', 'rpm', 'giri al minuto', 'giri/minuto']) {
+    const [u, other] = readUnit(unit);
+    expect(other, unit).toBeUndefined();
+    expect(u!.factor, unit).toBeCloseTo(omega, 12);
+    expect(u!.dim, unit).toEqual([0, 0, -1, 0, 0]);
+  }
+});
