@@ -1,6 +1,7 @@
 # Esegue il codice R dello studente come una console, o lo corregge. Uso:
 #   Rscript --vanilla harness.R esegui  <root>   legge code.R e wanted.txt; scrive objects.rds, run.json e plots/*.png
-#   Rscript --vanilla harness.R correggi <root>  legge solution.R, checks.R e objects.rds; scrive check.json
+#   Rscript --vanilla harness.R correggi <root>  legge solution.R, checks.R e objects/<n>.rds (una risposta per file);
+#                                                scrive check.json, con i risultati di ogni risposta
 # I due usi girano in processi diversi: il codice dello studente non raggiunge mai il confronto (compare.R).
 # Tutto sta in un ambiente a parte, figlio di quello di base: né rm(list = ls()) né variabili come `c` o `T` lo toccano.
 local({
@@ -193,15 +194,15 @@ local({
       others <- lapply(k$accept, function(text) tryCatch(eval(parse(text = text), new.env(parent = globalenv())), error = broken(text)))
       c(list(main), others)
     })
-    student <- readRDS(at("objects.rds"))
-    results <- Map(function(k, e) {
+    results_of <- function(student) unname(Map(function(k, e) {
       bytes <- student$objects[[k$object]]
       tryCatch(
         if (is.null(bytes)) list(passed = FALSE, missing = TRUE, message = why_missing(k$object, student))
         else compare_object(unserialize(bytes), e, k),
         error = function(err) list(passed = FALSE, message = paste0("`", k$object, "` non si può confrontare: ", conditionMessage(err))))
-    }, checks, expected)
-    write_json(list(checks = unname(results)), "check.json")
+    }, checks, expected))
+    answers <- file.path(root, "objects", paste0(seq_along(list.files(at("objects"))), ".rds"))
+    write_json(list(answers = lapply(answers, function(f) results_of(readRDS(f)))), "check.json")
   }
 
   switch(args[1], esegui = run_student(), correggi = check_student())

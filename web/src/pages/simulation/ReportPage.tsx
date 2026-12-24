@@ -14,7 +14,7 @@ import { StepsView } from '../numeric/StepsView.tsx';
 import { FOLLOW_UP_TITLE, codeParts, dateTime, presentationOf, reason, type CodePart } from './common.ts';
 import { EMPTY } from './draft.ts';
 
-const KIND_LABEL: Record<ExerciseKind, string> = { script: 'Script', program: 'C', monitor: 'Monitor', theory: 'Teoria', numeric: 'Numerici' };
+const KIND_LABEL: Record<ExerciseKind, string> = { script: 'Script', program: 'C', monitor: 'Monitor', r: 'R', theory: 'Teoria', numeric: 'Numerici' };
 
 function ScoreTable({ caption, rows }: { caption: string; rows: { label: string; passed: number; total: number }[] }) {
   return (

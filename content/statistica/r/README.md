@@ -12,7 +12,7 @@ Una cartella per esercizio, con lo stesso nome dell'id: `<aaaa-mm-gg>-e<n>` (es.
 | `corrette/*.R` | almeno 2 risposte giuste scritte in modi diversi |
 | `sbagliate/*.R` | almeno 2 errori tipici; prima riga `# fallisce: oggetto, oggetto` |
 
-Per provare un esercizio: `node scripts/verify-r.ts --only <id>`; tutti: `npm run verify:r`.
+Per provare un esercizio: `node scripts/verify-r.ts --only <id>`; tutti: `npm run verify:r` (quattro processi R alla volta). ggplot2 costa circa 5 secondi a file, il resto circa 1: nelle `corrette` basta usarlo in un esercizio o due.
 
 ## exercise.json
 

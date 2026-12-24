@@ -5,16 +5,17 @@
  *
  * Per ogni esercizio in `<DIR>/r` (default `content/statistica`): `solution.R` e ogni file di `corrette/` passano, ogni file
  * di `sbagliate/` fallisce esattamente i controlli della sua prima riga (`# fallisce: oggetto, ...`), `starter.R` fallisce.
- * Al più 4 correzioni alla volta. Esce con 1 se qualcosa non torna, se mancano `corrette`/`sbagliate` o se non ci sono esercizi.
+ * Al più 4 processi R alla volta. Esce con 1 se qualcosa non torna, se mancano `corrette`/`sbagliate` o se non ci sono esercizi.
  */
 import fs from 'node:fs';
 import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { gradeR, PLOTS_CHECK, RUN_CHECK } from '../server/src/r/grader.ts';
+import type { GradeReport } from '@so/shared';
+import { gradeAllR, PLOTS_CHECK, RUN_CHECK } from '../server/src/r/grader.ts';
 import { loadRExercises, type RExerciseData } from '../server/src/r/module.ts';
 import { detectR, NO_R } from '../server/src/r/run.ts';
-import { createExecutor } from '../server/src/runner/executor.ts';
+import { createExecutor, type Executor } from '../server/src/runner/executor.ts';
 import { detectSandbox } from '../server/src/runner/sandbox.ts';
 
 const MIN_VARIANTS = 2;
@@ -27,9 +28,29 @@ if (!install) {
   console.error(NO_R);
   process.exit(1);
 }
-const deps = { executor: createExecutor(await detectSandbox()), install };
 
-interface Job { ex: RExerciseData; dir: string; file: string; expect: 'passa' | 'fallisce' | Set<string> }
+/** Lo stesso esecutore con al più `limit` comandi in corso; gli altri aspettano, senza consumare il loro tempo massimo. */
+function limited(executor: Executor, limit: number): Executor {
+  let free = limit;
+  const waiting: (() => void)[] = [];
+  return {
+    caps: executor.caps,
+    async exec(...args) {
+      if (free > 0) free--;
+      else await new Promise<void>((go) => waiting.push(go));
+      try {
+        return await executor.exec(...args);
+      } finally {
+        const go = waiting.shift();
+        if (go) go();
+        else free++;
+      }
+    },
+  };
+}
+const deps = { executor: limited(createExecutor(await detectSandbox()), Math.min(4, availableParallelism())), install };
+
+interface Job { file: string; expect: 'passa' | 'fallisce' | Set<string> }
 
 /** Gli oggetti (o `esecuzione`, `grafici`) dichiarati nella prima riga di un file sbagliato. */
 function declared(text: string): Set<string> | null {
@@ -42,25 +63,26 @@ const variants = (dir: string, sub: string): string[] => {
 };
 
 const problems: string[] = [];
-const jobs: Job[] = [];
+const plans: { ex: RExerciseData; dir: string; jobs: Job[] }[] = [];
 const exercises = loadRExercises(values.content).filter((e) => values.only === undefined || e.data.id === values.only);
 if (exercises.length === 0) problems.push('nessun esercizio da verificare');
 for (const { dir, data: ex } of exercises) {
+  const jobs: Job[] = [];
   const right = variants(dir, 'corrette');
   const wrong = variants(dir, 'sbagliate');
   if (right.length < MIN_VARIANTS || wrong.length < MIN_VARIANTS) problems.push(`${ex.id}: servono almeno ${MIN_VARIANTS} file in corrette/ e in sbagliate/`);
-  for (const file of ['solution.R', ...right]) jobs.push({ ex, dir, file, expect: 'passa' });
+  for (const file of ['solution.R', ...right]) jobs.push({ file, expect: 'passa' });
   for (const file of wrong) {
     const names = declared(fs.readFileSync(path.join(dir, file), 'utf8'));
-    if (names) jobs.push({ ex, dir, file, expect: names });
+    if (names) jobs.push({ file, expect: names });
     else problems.push(`${ex.id}/${file}: la prima riga deve essere «# fallisce: oggetto, ...»`);
   }
-  jobs.push({ ex, dir, file: 'starter.R', expect: 'fallisce' });
+  jobs.push({ file: 'starter.R', expect: 'fallisce' });
+  plans.push({ ex, dir, jobs });
 }
 
 /** Che cosa non torna, o null. */
-async function verify({ ex, dir, file, expect }: Job): Promise<string | null> {
-  const report = await gradeR(ex, dir, fs.readFileSync(path.join(dir, file), 'utf8'), deps);
+function problemOf(ex: RExerciseData, expect: Job['expect'], report: GradeReport): string | null {
   const failed = report.checks.filter((c) => !c.passed);
   const detail = failed.map((c) => `\n    ${c.name}: ${c.message}${c.expected === undefined ? '' : `\n      atteso   ${c.expected.replaceAll('\n', '\n               ')}\n      ottenuto ${c.actual?.replaceAll('\n', '\n               ')}`}`).join('');
   if (report.infrastructure) return `non si può correggere${detail}`;
@@ -78,16 +100,14 @@ async function verify({ ex, dir, file, expect }: Job): Promise<string | null> {
 }
 
 const started = Date.now();
-let next = 0;
-const worker = async (): Promise<void> => {
-  while (next < jobs.length) {
-    const job = jobs[next++]!;
-    const problem = await verify(job);
-    console.log(`${problem ? 'NO' : 'ok'}  ${job.ex.id}/${job.file}`);
-    if (problem) problems.push(`${job.ex.id}/${job.file}: ${problem}`);
-  }
-};
-await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, worker));
-console.log(`\n${exercises.length} esercizi, ${jobs.length} correzioni in ${Math.round((Date.now() - started) / 1000)} s`);
+await Promise.all(plans.map(async ({ ex, dir, jobs }) => {
+  const reports = await gradeAllR(ex, dir, jobs.map(({ file }) => fs.readFileSync(path.join(dir, file), 'utf8')), deps);
+  jobs.forEach(({ file, expect }, i) => {
+    const problem = problemOf(ex, expect, reports[i]!);
+    console.log(`${problem ? 'NO' : 'ok'}  ${ex.id}/${file}`);
+    if (problem) problems.push(`${ex.id}/${file}: ${problem}`);
+  });
+}));
+console.log(`\n${exercises.length} esercizi, ${plans.reduce((n, p) => n + p.jobs.length, 0)} correzioni in ${Math.round((Date.now() - started) / 1000)} s`);
 for (const p of problems) console.log(`\n${p}`);
 process.exitCode = problems.length === 0 ? 0 : 1;
