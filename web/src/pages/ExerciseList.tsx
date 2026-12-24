@@ -61,7 +61,7 @@ function ExamList({ items, href }: { items: ExerciseSummary[]; href: (id: string
             {group.map((it) => (
               <li key={it.id}>
                 {slotOf(it.id) && <strong>{slotOf(it.id)} · </strong>}
-                <a href={href(it.id)}>{it.title.replace(/`/g, '')}</a>
+                <a href={href(it.id)}>{it.title}</a>
                 {it.passed && <span class="badge">✓ superato</span>}
               </li>
             ))}

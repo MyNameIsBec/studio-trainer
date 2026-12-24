@@ -81,6 +81,9 @@ test('dopo un superato: segno nell’elenco, nella tappa e titolo nei progressi'
   expect((await lesson()).practice).toEqual([expect.objectContaining({ id: ID, kind: 'r', passed: false })]);
   await post('/api/statistica/attempts', { ...attempt('r'), outcome: 'fail' });
   expect((await get<ProgressSummary>('/api/statistica/progress/summary')).mostFailed).toEqual([expect.objectContaining({ kind: 'r', exerciseId: ID, title: expect.stringContaining('Fiji') })]);
+  // Nessun apice inverso di markdown nei titoli, che le pagine stampano così come sono.
+  expect((await get<ProgressSummary>('/api/statistica/progress/summary')).mostFailed[0]!.title).not.toContain('`');
+  expect((await lesson()).practice[0]!.title).not.toContain('`');
   await post('/api/statistica/attempts', attempt('r'));
   expect((await lesson()).practice[0]).toMatchObject({ passed: true });
   expect(await get('/api/statistica/exercises?kind=r')).toMatchObject([{ passed: true }]);

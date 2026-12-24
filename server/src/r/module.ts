@@ -65,7 +65,8 @@ export async function createRModule(
     return { executor, install: found };
   };
   const summary = ({ data: ex }: { data: RExerciseData }): ExerciseSummary =>
-    ({ id: ex.id, kind: 'r', title: ex.title, chapter: ex.chapter, family: ex.family, exam: ex.exam, study: ex.study });
+    // i titoli si stampano come testo: gli apici inversi del markdown resterebbero in vista
+    ({ id: ex.id, kind: 'r', title: ex.title.replaceAll('`', ''), chapter: ex.chapter, family: ex.family, exam: ex.exam, study: ex.study });
   const get = (id: string) => {
     const it = items.get(id);
     if (!it) throw new Error(`esercizio inesistente: ${id}`);

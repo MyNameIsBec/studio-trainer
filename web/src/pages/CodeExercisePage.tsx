@@ -5,7 +5,7 @@ import { CodeEditor, type CodeSelection } from '../components/CodeEditor.tsx';
 import { GradeReportView } from '../components/GradeReportView.tsx';
 import { HintPanel } from '../components/HintPanel.tsx';
 import { Markdown } from '../components/Markdown.tsx';
-import { FollowUp } from '../components/MonitorFollowUp.tsx';
+import { FollowUp } from '../components/FollowUp.tsx';
 import { RComment } from '../components/RComment.tsx';
 import { RRunOutput } from '../components/RRunOutput.tsx';
 import { canStore, isUnsaved, readSaved, readText, removeKey, writeText } from '../storedDraft.ts';
@@ -175,7 +175,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
   };
   const run = async () => {
     const key = draftKey;
-    setBusy('grade'); setActionError(null);
+    setBusy('grade'); setActionError(null); setOutput(null);
     try {
       const r = await api.grade(kind, id, code);
       if (current.current === key) setReport(r);
@@ -208,7 +208,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
   return (
     <article class="code-exercise">
       {/* Di solito la traccia si apre con il suo titolo, a volte più preciso. */}
-      {!/^\s*# /.test(view.trace) && <h1>{r ? view.title.replace(/`/g, '') : view.title}</h1>}
+      {!/^\s*# /.test(view.trace) && <h1>{view.title}</h1>}
       {r && view.exam && <p class="hint">{view.exam}{slotOf(view.id) && `, esercizio ${slotOf(view.id)}`}</p>}
       <Markdown text={view.trace} />
       <details>
@@ -267,7 +267,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
           «Esegui» prova il codice senza correggerlo. Ogni esecuzione parte da zero: la selezione deve comprendere anche le righe che creano gli oggetti che usa.
         </p>
       )}
-      <p class="sr-only" role="status">{busy ? 'R sta lavorando…' : ''}</p>
+      {r && <p class="sr-only" role="status">{busy ? 'R sta lavorando…' : ''}</p>}
       <HintPanel key={draftKey} kind={kind} id={id} count={view.hintCount} />
       {actionError && <p class="error" role="alert">{actionError}</p>}
       {output && <RRunOutput output={output.view} selection={output.selection} />}

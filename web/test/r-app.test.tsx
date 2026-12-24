@@ -183,3 +183,14 @@ test('dalla tappa: ritorno alla stessa tappa', async () => {
   await openExercise();
   expect(screen.queryByRole('link', { name: /Torna alla tappa/ })).toBeNull();
 });
+
+test('Correggi toglie il risultato di «Esegui», che parlava del codice di prima', async () => {
+  await openExercise();
+  run = { stdout: '', plots: [png], durationMs: 5, error: { message: 'guasto', line: 3 } };
+  click('Esegui');
+  await screen.findByText(/Errore alla riga 3/);
+  click('Correggi');
+  await screen.findByText('valori diversi');
+  expect(screen.queryByText(/Errore alla riga/)).toBeNull();
+  expect(screen.queryByRole('img', { name: 'Grafico 1 di 1' })).toBeNull();
+});
