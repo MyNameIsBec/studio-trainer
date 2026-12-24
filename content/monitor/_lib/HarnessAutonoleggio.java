@@ -203,6 +203,7 @@ abstract class HarnessAutonoleggio extends Harness {
                 Ufficio u = crea(2, 1, 1);
                 CountDownLatch via0 = noleggia(a, u, 0, 3, 'B');
                 for (int id = 1; id <= 3; id++) accoda(a, u, id, false, 3, "i veicoli B sono finiti");
+                a.scuoti(u.monitor(), "Cliente1");
                 via0.countDown();
                 a.attendiTerminati(5000);
                 a.verifica(ordine("NOLEGGIO").equals(List.of(0, 1, 2, 3)), "gli standard 1, 2, 3 in attesa di un veicolo B, arrivati in quest'ordine, l'hanno ricevuto nell'ordine " + ordine("NOLEGGIO").subList(1, 4));
