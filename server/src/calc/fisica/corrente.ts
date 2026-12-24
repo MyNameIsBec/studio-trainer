@@ -95,7 +95,7 @@ const deriva: CalcExercise = {
 
 - (a) Trova la densità di corrente.
 - (b) Trova la velocità di deriva degli elettroni.
-- (c) Un secondo filo ha la stessa sezione e la stessa corrente, ma è di un metallo con una densità di elettroni di conduzione $${num(f)}$ volte più grande. Quanto vale lì la velocità di deriva?
+- (c) Un secondo filo ha la stessa sezione e la stessa corrente, ma è di un ipotetico metallo con una densità di elettroni di conduzione $${num(f)}$ volte più grande. Quanto vale lì la velocità di deriva?
 
 Usa ${COSTANTI.e}.`,
         parts: [
@@ -422,7 +422,7 @@ const caricaRC: CalcExercise = {
     ],
     correct: 0,
     why: [
-      'La carica parte da zero e tende a $C\\mathcal{E}$: mentre cresce, la corrente che la alimenta diminuisce.',
+      'La carica parte da zero e cresce sempre più lentamente verso il valore finale, perché la corrente che la alimenta diminuisce.',
       'È la scarica: qui a $t = 0$ il condensatore sarebbe già carico.',
       'Così la corrente resterebbe quella iniziale, ma diminuisce a mano a mano che il condensatore si carica.',
       'L\'esponente dev\'essere un numero puro: il tempo va diviso per $RC$, che è a sua volta un tempo.',

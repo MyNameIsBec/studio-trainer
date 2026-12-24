@@ -179,7 +179,7 @@ Usa ${COSTANTI.e}.`,
         }],
         steps: [
           tex`Velocità e campo sono perpendicolari, quindi $|q|vB = ma$: $$B = \frac{ma}{|q|v} = \frac{${num(p.m)}\cdot ${num(a)}}{${num(chargeOf(p))}\cdot ${num(v)}} = ${qty(modulus * 1e-3, 'T')} = ${qty(modulus, 'mT')}$$`,
-          tex`Verso: $\vec F = q\,\vec v\times\vec B$ deve essere lungo $${versor(push, 'x')}$. La carica è ${p.q > 0 ? 'positiva, quindi anche' : 'negativa, quindi al contrario'} $\vec v\times\vec B$ è lungo $${versor(push * Math.sign(p.q), 'x')}$.`,
+          tex`Verso: $\vec F = q\,\vec v\times\vec B$ deve essere lungo $${versor(push, 'x')}$. La carica è ${p.q > 0 ? 'positiva, quindi anche' : 'negativa, quindi, al contrario,'} $\vec v\times\vec B$ è lungo $${versor(push * Math.sign(p.q), 'x')}$.`,
           tex`La velocità è lungo $${versor(along, 'z')}$ e $(${versor(along, 'z')})\times(${versor(s, 'y')}) = ${versor(push * Math.sign(p.q), 'x')}$: il campo è lungo $${versor(s, 'y')}$, cioè $B_y = ${qty(s * modulus, 'mT')}$.`,
         ],
       };
@@ -420,7 +420,7 @@ const bobina: CalcExercise = {
     why: [
       tex`Il seno va con l'angolo fra il campo e la normale. Qui $\theta$ è misurato dal piano.`,
       'La coppia dipende dall\'orientamento: è nulla quando il campo è perpendicolare al piano.',
-      tex`Nella formula $\tau = NIAB\sin\varphi$ l'angolo $\varphi$ è quello fra il campo e la normale, complementare di $\theta$: il suo seno è $\cos\theta$.`,
+      tex`Nella formula con il seno conta l'angolo fra il campo e la normale. Qui $\theta$ è misurato dal piano: per questo compare il coseno.`,
       'Questa è la coppia su una spira sola.',
     ],
   },
