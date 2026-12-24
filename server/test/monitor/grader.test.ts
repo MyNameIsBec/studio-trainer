@@ -414,6 +414,11 @@ describe('createMonitorModule', () => {
     await expect(mod.grade('nessuno', sol)).rejects.toThrow(/nessuno/);
   });
 
+  test('senza JDK il modulo lo dice; con, non manca niente', () => {
+    expect(createMonitorModule(fixtures, executor, { javaBin: null }).missingTools).toEqual(['jdk']);
+    expect(createMonitorModule(fixtures, executor, { javaBin: '/jdk/bin' }).missingTools).toEqual([]);
+  });
+
   test('cartella monitor assente → elenco vuoto', () => {
     expect(createMonitorModule(join(fixtures, 'non-esiste'), executor).list()).toEqual([]);
   });

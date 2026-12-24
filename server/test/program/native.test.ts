@@ -13,7 +13,7 @@ const reaperOut = (): string => join(outDir, 'reaper.json');
 const readReaper = (): unknown => JSON.parse(readFileSync(reaperOut(), 'utf8'));
 const reaperEnv = (extra: Record<string, string> = {}): Record<string, string> => ({ PATH: '/usr/bin:/bin', REAPER_OUT: reaperOut(), ...extra });
 beforeAll(async () => {
-  helpers = await ensureNativeHelpers(dataDir);
+  helpers = (await ensureNativeHelpers(dataDir))!;
   work = mkdtempSync(join(tmpdir(), 'so-native-work-'));
   outDir = mkdtempSync(join(tmpdir(), 'so-native-out-'));
 });
@@ -38,6 +38,12 @@ test('ensureNativeHelpers compila in data/bin e non ricompila se il sorgente non
   writeFileSync(join(dataDir, 'bin', 'reaper.sha256'), 'vecchia\n');
   await ensureNativeHelpers(dataDir);
   expect(readFileSync(join(dataDir, 'bin', 'reaper.sha256'), 'utf8').trim()).toMatch(/^[0-9a-f]{64}$/);
+});
+
+test('senza gcc: null, anche con gli helper già compilati', async () => {
+  const PATH = process.env.PATH;
+  process.env.PATH = outDir;
+  try { expect(await ensureNativeHelpers(dataDir)).toBeNull(); } finally { process.env.PATH = PATH; }
 });
 
 test('reaper conta i figli non attesi', async () => {

@@ -1,7 +1,12 @@
 import type { CodeExerciseView, CodeKind, ExerciseSummary, GradeReport, SolutionView } from '@so/shared';
 
+/** Programmi del computer senza i quali gli esercizi si vedono ma non si correggono. */
+export type Tool = 'gcc' | 'jdk';
+
 export interface CodeExerciseModule {
   kind: CodeKind;
+  /** Quelli che mancano e che servono a una prova d'esame. */
+  missingTools?: Tool[];
   list(): ExerciseSummary[];
   view(id: string): CodeExerciseView | null;
   grade(id: string, source: string): Promise<GradeReport>;

@@ -39,7 +39,8 @@ export interface ProgramExercise {
 
 export interface ProgramDeps {
   executor: Executor;
-  helpers: NativeHelpers;
+  /** null: manca gcc, gli esercizi C non si correggono. */
+  helpers: NativeHelpers | null;
   seed: number;
   /** Cartella del JDK (java e javac); default JAVA_BIN, null = Java non disponibile. */
   javaBin?: string | null;
@@ -121,8 +122,8 @@ async function runOnce(ex: ProgramExercise, checker: ProgramChecker, c: ProgramC
       // Copiati nella root dell'esecuzione: dentro bwrap /tmp è un tmpfs nuovo, la root invece è montata.
       await mkdir(join(root, 'bin'));
       const reaper = join(root, 'bin', 'reaper'), fdcheck = join(root, 'bin', 'fdcheck.so');
-      await copyFile(deps.helpers.reaper, reaper);
-      await copyFile(deps.helpers.fdcheck, fdcheck);
+      await copyFile(deps.helpers!.reaper, reaper);
+      await copyFile(deps.helpers!.fdcheck, fdcheck);
       cmd = reaper; args = ['./prog', ...c.args];
       env = { REAPER_OUT: reaperOut, REAPER_NONCE: nonce, FDCHECK_SO: fdcheck, FDCHECK_OUT: fdcheckOut }; // F15: niente LD_PRELOAD sul reaper
     } else if (isC) {
@@ -230,6 +231,13 @@ export async function gradeProgram(ex: ProgramExercise, checker: ProgramChecker,
       outcome: 'error', infrastructure: true, warnings: [],
       checks: [...staticChecks, check('java disponibile', false,
         'Java non disponibile: serve un JDK con java e javac nella stessa cartella, raggiungibile dal PATH del server')],
+    });
+  }
+
+  if (ex.language === 'c' && deps.helpers === null) {
+    return done({
+      outcome: 'error', infrastructure: true, warnings: [],
+      checks: [...staticChecks, check('gcc disponibile', false, 'Manca gcc, il compilatore C: installa gcc e riavvia l’app')],
     });
   }
 

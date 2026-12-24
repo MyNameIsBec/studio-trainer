@@ -415,7 +415,7 @@ describe('giro 1 della revisione', () => {
   test('avvisi: perché non c’è la simulazione, e le note che non si leggono', () => {
     const p = buildPlan(material({ simulationAvailable: false, simulationMissing: ['8 monitor'], lessonProblems: ['La cartella delle note non si legge.'] }), NOW);
     expect(p.notices).toHaveLength(2);
-    expect(p.notices[0]).toContain('8 monitor');
+    expect(p.notices[0]).toBe('La simulazione «Prova finale» non viene proposta: 8 monitor.');
     expect(p.day).toBe('2026-12-23');
     expect(buildPlan(material(), NOW).notices).toEqual([]);
   });

@@ -19,8 +19,15 @@ const exists = (p: string): Promise<boolean> => stat(p).then(() => true, () => f
 /**
  * Compila gli helper nativi (reaper, fdcheck.so) in `<dataDir>/bin`, solo se manca il binario o se
  * l'impronta sha256 del sorgente è cambiata. Compila su un nome temporaneo e poi rinomina (atomico).
+ * null se manca gcc (anche con gli helper già pronti: servirebbe comunque per il codice dello studente).
  */
-export async function ensureNativeHelpers(dataDir: string): Promise<NativeHelpers> {
+export async function ensureNativeHelpers(dataDir: string): Promise<NativeHelpers | null> {
+  try {
+    await run('gcc', ['--version']);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw e;
+  }
   const bin = join(dataDir, 'bin');
   await mkdir(bin, { recursive: true });
   const paths: Record<string, string> = {};

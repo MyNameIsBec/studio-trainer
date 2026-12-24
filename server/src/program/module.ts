@@ -55,7 +55,7 @@ export async function loadProgramExercise(dir: string): Promise<{ ex: ProgramExe
 }
 
 /** Legge `<contentDir>/program/*` (cartelle che iniziano con `_` ignorate). */
-export async function createProgramModule(contentDir: string, deps: { executor: Executor; helpers: NativeHelpers }): Promise<CodeExerciseModule> {
+export async function createProgramModule(contentDir: string, deps: { executor: Executor; helpers: NativeHelpers | null }): Promise<CodeExerciseModule> {
   const root = path.join(contentDir, 'program');
   const items = new Map<string, Awaited<ReturnType<typeof loadProgramExercise>>>();
   if (fs.existsSync(root)) {
@@ -74,6 +74,7 @@ export async function createProgramModule(contentDir: string, deps: { executor: 
   });
   return {
     kind: 'program',
+    missingTools: deps.helpers === null ? ['gcc'] : [],
     list: () => [...items.values()].map(({ ex }) => summary(ex)),
     view(id): CodeExerciseView | null {
       const it = items.get(id);

@@ -827,7 +827,7 @@ test('esami veri: parti della prova, quelle non ancora disponibili non partono; 
   expect(finale.textContent).not.toContain('deadlock');
   expect(finale.textContent).toMatch(/120 minuti.*1 script bash.*1 monitor Java.*1 domanda di teoria/);
   expect(finale.textContent).not.toMatch(/esercizio C/);
-  expect(finale.textContent).toContain('Non ancora disponibile: il monitor Java non è ancora disponibile');
+  expect(finale.textContent).toContain('Non disponibile: il monitor Java non è ancora disponibile');
   expect(button('Inizia: Prova finale 11/06/2026').disabled).toBe(true);
   const itinere = within(section).getByRole('heading', { name: 'Prova in itinere 29/04/2026' }).parentElement!;
   expect(itinere.textContent).toMatch(/80 minuti.*2 esercizi C.*1 domanda di teoria/);

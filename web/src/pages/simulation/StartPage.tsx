@@ -114,7 +114,7 @@ function PastExams({ exams, busy, onStart }: { exams: SimulationOverview['pastEx
               <p class="hint">{EXAM_MODES[e.mode].durationMin} minuti</p>
               {e.note && <p class="hint">{e.note}</p>}
               <ul>{pastParts(e, state.followUp).map((c) => <li key={c}>{c}</li>)}</ul>
-              {state.missing.length > 0 && <p class="error">Non ancora disponibile: {state.missing.join('; ')}.</p>}
+              {state.missing.length > 0 && <p class="error">Non disponibile: {state.missing.join('; ')}.</p>}
               <button
                 type="button" class="primary" aria-label={`Inizia: ${e.label}`} disabled={busy || state.missing.length > 0}
                 onClick={() => onStart({ pastExam: e.key })}
@@ -174,7 +174,7 @@ function ModeCard({ spec, missing, busy, onStart }: {
         type="number" min={MIN_DURATION_MIN} max={MAX_DURATION_MIN} value={duration} onInput={(e) => setDuration((e.target as HTMLInputElement).value)}
       /></label>
       {!valid && <p class="error">La durata va da {MIN_DURATION_MIN} a {MAX_DURATION_MIN} minuti.</p>}
-      {missing.length > 0 && <p class="error">Non ancora disponibile, mancano dei contenuti: {missing.join('; ')}.</p>}
+      {missing.length > 0 && <p class="error">Non disponibile: {missing.join('; ')}.</p>}
       <button
         type="button" class="primary" aria-label={`Inizia: ${spec.label}`} disabled={busy || !valid || missing.length > 0}
         onClick={() => onStart({ mode: spec.mode, durationMin: minutes, ...(withC && { withC }), ...(withScheduling && { withScheduling }) })}

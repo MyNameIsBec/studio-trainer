@@ -28,7 +28,7 @@ const solution = read('t-figlio', 'solution.c');
 const tfSolution = read('t-tf', 'solution.c');
 
 beforeAll(async () => {
-  helpers = await ensureNativeHelpers(dataDir);
+  helpers = (await ensureNativeHelpers(dataDir))!;
   deps = { executor, helpers, seed: 1 };
 });
 afterAll(() => {
@@ -331,6 +331,16 @@ describe('modulo program', () => {
     expect(mod.chapterOf('t-rmdir')).toBe(3);
     expect(mod.view('nessuno')).toBeNull();
     expect((await mod.grade('t-figlio', solution)).outcome).toBe('pass');
+  });
+
+  test('senza gcc gli esercizi C restano in elenco; correggerli è un guasto del computer', async () => {
+    const mod = await createProgramModule(fixtures, { executor, helpers: null });
+    expect(mod.missingTools).toEqual(['gcc']);
+    expect(mod.list()).toHaveLength(3);
+    const r = await mod.grade('t-figlio', solution);
+    expect(r).toMatchObject({ outcome: 'error', infrastructure: true });
+    expect(find(r, 'gcc disponibile')).toMatchObject({ passed: false, message: expect.stringContaining('installa gcc') });
+    expect((await createProgramModule(fixtures, { executor, helpers })).missingTools).toEqual([]);
   });
 
   test('cartella program assente → nessun esercizio', async () => {

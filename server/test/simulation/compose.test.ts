@@ -116,3 +116,11 @@ test('scheduling: solo su richiesta, deterministico e senza cambiare il resto de
   expect([...seen].sort()).toEqual([...SCHED_ALGOS].sort());
   expect('scheduling' in composeSimulation(1, NOW, 'finale', pool, { withScheduling: false })).toBe(false);
 });
+
+test('strumenti che mancano sul computer: li dicono le modalità che li usano, una volta sola', () => {
+  const missing = (tools: SimulationPool['missingTools'], opts = {}) => MODES.map((m) => missingContent({ ...pool, missingTools: tools }, m, opts));
+  expect(missing(['jdk'])).toEqual([[], ['manca il JDK'], ['manca il JDK']]);
+  expect(missing(['gcc'])).toEqual([['manca gcc'], [], ['manca gcc']]);
+  expect(missingContent({ ...pool, missingTools: ['gcc'] }, 'finale', { withC: true })).toEqual(['manca gcc']);
+  expect(missing(['jdk', 'gcc'])[2]).toEqual(['manca gcc', 'manca il JDK']);
+});

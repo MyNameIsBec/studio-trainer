@@ -173,6 +173,20 @@ test('senza monitor: la pagina iniziale lo dice, itinere funziona, finale rispon
   await start({ mode: 'itinere' });
 });
 
+test('senza JDK: finale, completo e prove vere con un monitor dicono «manca il JDK»; itinere funziona', async () => {
+  mods.monitor.module.missingTools = ['jdk'];
+  const { modes, pastExams } = (await get('/api/simulations')).json();
+  expect(modes).toEqual([
+    { mode: 'itinere', missing: [] }, { mode: 'finale', missing: ['manca il JDK'] }, { mode: 'completo', missing: ['manca il JDK'] },
+  ]);
+  const past = (key: string) => pastExams.find((e: { key: string }) => e.key === key).missing;
+  expect(past('finale-2026-06-11')).toContain('manca il JDK');
+  expect(past('itinere-2026-04-29')).not.toContain('manca il JDK');
+  const r = await post('/api/simulations', { mode: 'finale' });
+  expect([r.statusCode, r.json().error]).toEqual([422, 'Prova finale non disponibile: manca il JDK']);
+  await start({ mode: 'itinere' });
+});
+
 test('elenco: prove aperte, poi l’ultima consegnata', async () => {
   expect((await get('/api/simulations')).json()).toMatchObject({ open: [], last: null });
   const v = await start({ mode: 'itinere' });

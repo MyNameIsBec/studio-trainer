@@ -102,6 +102,14 @@ describe('composizione', () => {
     expect(missingForPastExam(onlyOne, pastExam('itinere-2026-04-29')!)).toEqual(['un esercizio C non è nei contenuti (t07-tf-multipli)']);
   });
 
+  test('strumenti che mancano sul computer: li dice ogni prova che li usa, e non parte', () => {
+    const noJdk = { ...fullPool(), missingTools: ['jdk' as const] };
+    for (const e of PAST_EXAMS) expect(missingForPastExam(noJdk, e), e.key).toEqual(e.monitor ? ['manca il JDK'] : []);
+    const noGcc = { ...fullPool(), missingTools: ['gcc' as const] };
+    for (const e of PAST_EXAMS) expect(missingForPastExam(noGcc, e), e.key).toEqual(e.programs.length ? ['manca gcc'] : []);
+    expect(() => composePastExam(1, NOW, pastExam('finale-2026-06-11')!, noJdk)).toThrow(/manca il JDK/);
+  });
+
   test('titolo: quello della prova vera, altrimenti della modalità', () => {
     expect(examTitle({ mode: 'finale', pastExam: 'terzo-appello-2026' })).toBe('Terzo appello 2026');
     expect(examTitle({ mode: 'finale' })).toBe('Prova finale');

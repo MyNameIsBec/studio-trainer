@@ -3,12 +3,15 @@ import {
   EXAM_MODES, EXAM_TOPICS, MAX_DURATION_MIN, MIN_DURATION_MIN, SCHED_ALGOS, THEORY_BLOCK_SIZE, mulberry32, pick, shuffle,
   type ExamMode, type ExamTopicId, type ExerciseSummary, type PastExam, type ProgramSlot, type SimulationSpec,
 } from '@so/shared';
+import type { Tool } from '../exercises/types.ts';
 
 export interface SimulationPool {
   scripts: ExerciseSummary[];
   programs: ExerciseSummary[];
   monitors: ExerciseSummary[];
   theory: { id: string; chapter: number; topic?: ExamTopicId; monitor?: string }[];
+  /** Programmi che mancano sul computer: le parti che li usano non si possono correggere. */
+  missingTools?: Tool[];
 }
 
 export interface ComposeOptions {
@@ -27,6 +30,12 @@ const SLOTS: Record<ProgramSlot, { accepts(p: ExerciseSummary): boolean; missing
 
 const slotsOf = (mode: ExamMode, opts: ComposeOptions): ProgramSlot[] =>
   [...EXAM_MODES[mode].programs, ...(opts.withC ? ['fork-pipe' as const] : [])];
+
+/** Tutti gli slot e tutti i programmi delle prove vere sono in C; i monitor sono in Java. */
+const missingToolsFor = ({ missingTools = [] }: SimulationPool, parts: { c: boolean; monitor: boolean }): string[] => [
+  ...(parts.c && missingTools.includes('gcc') ? ['manca gcc'] : []),
+  ...(parts.monitor && missingTools.includes('jdk') ? ['manca il JDK'] : []),
+];
 
 /** Domande di un argomento (mai quelle di coda dei monitor). */
 const questionsOn = (pool: SimulationPool, topic: ExamTopicId): string[] =>
@@ -48,6 +57,7 @@ export function missingContent(pool: SimulationPool, mode: ExamMode, opts: Compo
   // Nessuna modalità ha due slot che pescano dagli stessi esercizi: basta un candidato per slot.
   for (const slot of slotsOf(mode, opts)) if (!pool.programs.some(SLOTS[slot].accepts)) out.push(SLOTS[slot].missing);
   if (m.monitor && pool.monitors.length === 0) out.push('nessun monitor Java');
+  out.push(...missingToolsFor(pool, { c: slotsOf(mode, opts).length > 0, monitor: m.monitor }));
   const topics = usableTopics(pool, mode).length;
   if (topics < m.theoryBlocks) {
     out.push(`troppo poche domande di teoria (argomenti con almeno ${THEORY_BLOCK_SIZE} domande: ${topics}, ne servono ${m.theoryBlocks})`);
@@ -101,6 +111,7 @@ export function missingForPastExam(pool: SimulationPool, exam: PastExam): string
   const absent = exam.programs.filter((id) => !pool.programs.some((p) => p.id === id));
   if (absent.length > 0) out.push(`un esercizio C non è nei contenuti (${absent.join(', ')})`);
   if (exam.monitor !== null && !pool.monitors.some((m) => m.id === exam.monitor)) out.push('il monitor Java non è ancora disponibile');
+  out.push(...missingToolsFor(pool, { c: exam.programs.length > 0, monitor: exam.monitor !== null }));
   for (const topic of exam.topics) {
     if (questionsOn(pool, topic).length < THEORY_BLOCK_SIZE) {
       out.push(`troppo poche domande di teoria su «${EXAM_TOPICS.find((t) => t.id === topic)!.label}»`);

@@ -56,8 +56,8 @@ export function buildPlan(input: PlanInput, now: string): StudyPlan {
 function notices(input: PlanInput, daysLeft: number | null): string[] {
   const out: string[] = [];
   if (!input.simulationAvailable && daysLeft !== null && daysLeft >= 2) {
-    const why = input.simulationMissing?.length ? ` (${input.simulationMissing.join('; ')})` : '';
-    out.push(`La simulazione «${EXAM_MODES[input.settings.mode].label}» non viene proposta: mancano contenuti${why}.`);
+    const why = input.simulationMissing?.length ? input.simulationMissing.join('; ') : 'mancano contenuti';
+    out.push(`La simulazione «${EXAM_MODES[input.settings.mode].label}» non viene proposta: ${why}.`);
   }
   return [...out, ...(input.lessonProblems ?? [])];
 }

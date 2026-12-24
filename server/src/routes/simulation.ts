@@ -59,6 +59,7 @@ export function simulationPool(modules: CodeExerciseModule[], bank: TheoryBank):
     scripts: list('script'),
     programs: list('program'),
     monitors,
+    missingTools: modules.flatMap((m) => m.missingTools ?? []),
     // Nei blocchi solo scelta multipla: i vero/falso restano nei quiz per capitolo.
     theory: [...EXAM_TOPICS.flatMap((t) => bank.byTopic(t.id).filter((q) => q.type === 'mcq')), ...monitors.flatMap((m) => bank.byMonitor(m.id))],
   };

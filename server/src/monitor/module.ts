@@ -5,6 +5,7 @@ import { obsidianLink, type CodeExerciseView, type ExerciseSummary } from '@so/s
 import { BaseExerciseSchema, loadExerciseDirs } from '../exercises/content.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import type { Executor } from '../runner/executor.ts';
+import { JAVA_BIN } from '../runner/sandbox.ts';
 import { MONITOR_LIB_DIR, gradeMonitor, type MonitorExercise } from './grader.ts';
 
 const JavaIdent = z.string().regex(/^[A-Za-z_]\w*$/, 'identificatore Java');
@@ -43,9 +44,10 @@ export function loadMonitorExercises(dir: string): { dir: string; ex: MonitorExe
  * Legge `<contentDir>/monitor/*`. La libreria del harness è quella dell'app (MONITOR_LIB_DIR = content/monitor/_lib),
  * anche quando `contentDir` è un'altra cartella (es. le fixture dei test), salvo `opts.libDir`.
  */
-export function createMonitorModule(contentDir: string, executor: Executor, opts: { libDir?: string } = {}): CodeExerciseModule {
+export function createMonitorModule(contentDir: string, executor: Executor, opts: { libDir?: string; javaBin?: string | null } = {}): CodeExerciseModule {
   const root = path.join(contentDir, 'monitor');
   const libDir = opts.libDir ?? MONITOR_LIB_DIR;
+  const javaBin = opts.javaBin === undefined ? JAVA_BIN : opts.javaBin;
   const items = new Map(loadMonitorExercises(root).map((it) => [it.ex.id, it]));
   const summary = (ex: MonitorExercise): ExerciseSummary => ({
     id: ex.id, kind: 'monitor', title: ex.title, chapter: ex.chapter, family: ex.family,
@@ -53,6 +55,7 @@ export function createMonitorModule(contentDir: string, executor: Executor, opts
   });
   return {
     kind: 'monitor',
+    missingTools: javaBin === null ? ['jdk'] : [],
     list: () => [...items.values()].map(({ ex }) => summary(ex)),
     view(id): CodeExerciseView | null {
       const it = items.get(id);
@@ -69,7 +72,7 @@ export function createMonitorModule(contentDir: string, executor: Executor, opts
       const it = items.get(id);
       if (!it) throw new Error(`esercizio inesistente: ${id}`);
       const seed = Math.floor(Math.random() * 2 ** 31);
-      return gradeMonitor(it.ex, it.dir, source, { executor, seed, libDir });
+      return gradeMonitor(it.ex, it.dir, source, { executor, seed, libDir, javaBin });
     },
     solution(id) {
       const it = items.get(id);
