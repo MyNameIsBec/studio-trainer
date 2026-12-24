@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import type { CodeExerciseView, CodeKind, GradeReport, Hint, Outcome, StudyLink } from '@so/shared';
+import type { CodeExerciseView, GradeReport, Hint, Outcome, StudyLink } from '@so/shared';
 import type { ProgressStore } from '../store/db.ts';
 import type { CodeExerciseModule } from './types.ts';
 
@@ -23,18 +23,20 @@ export function registerExerciseRoutes(
   store: ProgressStore,
   /** Risolve le sezioni `study` in link con titolo. */
   studyLinks?: (study: string[]) => StudyLink[],
+  /** `/api`, o quello della materia (`/api/statistica`). */
+  base = '/api',
 ): void {
   const byKind = (kind: string): CodeExerciseModule | undefined => modules.find((m) => m.kind === kind);
 
-  app.get('/api/exercises', async (req, reply) => {
+  app.get(`${base}/exercises`, async (req, reply) => {
     const { kind } = req.query as { kind?: string };
     if (kind === undefined) return modules.flatMap((m) => m.list());
-    const k = KindSchema.safeParse(kind);
-    if (!k.success) return reply.code(400).send({ error: 'tipo di esercizio non valido' });
-    return byKind(k.data satisfies CodeKind)?.list() ?? [];
+    const mod = byKind(kind);
+    if (!mod && !KindSchema.safeParse(kind).success) return reply.code(400).send({ error: 'tipo di esercizio non valido' });
+    return mod?.list() ?? [];
   });
 
-  app.get('/api/exercises/:kind/:id', async (req, reply) => {
+  app.get(`${base}/exercises/:kind/:id`, async (req, reply) => {
     const { kind, id } = req.params as { kind: string; id: string };
     const view = byKind(kind)?.view(id);
     if (!view) return reply.code(404).send({ error: 'esercizio non trovato' });
@@ -42,7 +44,7 @@ export function registerExerciseRoutes(
   });
 
   // senza HEAD: chiederlo registrerebbe un aiuto che nessuno ha visto
-  app.get('/api/exercises/:kind/:id/solution', { exposeHeadRoute: false }, async (req, reply) => {
+  app.get(`${base}/exercises/:kind/:id/solution`, { exposeHeadRoute: false }, async (req, reply) => {
     const { kind, id } = req.params as { kind: string; id: string };
     const mod = byKind(kind);
     const sol = mod?.solution(id);
@@ -51,7 +53,7 @@ export function registerExerciseRoutes(
     return sol;
   });
 
-  app.get('/api/exercises/:kind/:id/hints/:n', { exposeHeadRoute: false }, async (req, reply) => {
+  app.get(`${base}/exercises/:kind/:id/hints/:n`, { exposeHeadRoute: false }, async (req, reply) => {
     const { kind, id, n } = req.params as { kind: string; id: string; n: string };
     const mod = byKind(kind);
     const text = /^[1-3]$/.test(n) ? mod?.hint(id, Number(n)) : null;
@@ -60,7 +62,7 @@ export function registerExerciseRoutes(
     return { n: Number(n), text } satisfies Hint;
   });
 
-  app.post('/api/exercises/:kind/:id/grade', async (req, reply) => {
+  app.post(`${base}/exercises/:kind/:id/grade`, async (req, reply) => {
     const { kind, id } = req.params as { kind: string; id: string };
     const mod = byKind(kind);
     const chapter = mod?.chapterOf(id) ?? null;

@@ -1,7 +1,7 @@
 /** Riepilogo dei progressi: funzioni pure sui tentativi, senza orologio né I/O. */
 import {
-  CHAPTERS, lessonPath, MIN_EVIDENCE, obsidianLink, passPercent,
-  type Attempt, type ExerciseKind, type ProgressSummary,
+  lessonPath, MIN_EVIDENCE, obsidianLink, passPercent, SUBJECTS,
+  type Attempt, type ExerciseKind, type ProgressSummary, type SubjectProfile,
 } from '@so/shared';
 import { isExtraQuestion, type TheoryBank } from '../theory/bank.ts';
 import { dueQuestions, type LeitnerState } from '../theory/leitner.ts';
@@ -26,8 +26,8 @@ const passedOf = (attempts: Attempt[]): number => attempts.filter((a) => a.outco
 const count = (attempts: Attempt[]) => ({ attempts: attempts.length, passed: passedOf(attempts) });
 
 /** Le domande che il quiz di ripasso di ogni capitolo serve: non quelle extra né le code dei monitor. */
-export function dueByChapter(bank: TheoryBank, boxes: Map<string, LeitnerState>, now: string): Map<number, number> {
-  return new Map(CHAPTERS.map(({ n }) => [n, dueQuestions(bank.byChapter(n).map((q) => q.id), boxes, now).length]));
+export function dueByChapter(bank: TheoryBank, boxes: Map<string, LeitnerState>, now: string, { chapters } = SUBJECTS.so): Map<number, number> {
+  return new Map(chapters.map(({ n }) => [n, dueQuestions(bank.byChapter(n).map((q) => q.id), boxes, now).length]));
 }
 
 export interface ChapterPriority {
@@ -40,13 +40,13 @@ export interface ChapterPriority {
 }
 
 /**
- * Quanto serve riprendere ciascuno dei 13 capitoli. La quota di fallimenti è stimata come se i tentativi che mancano
+ * Quanto serve riprendere ciascun capitolo della materia. La quota di fallimenti è stimata come se i tentativi che mancano
  * a 5 fossero per metà falliti (nessuno: 0,5; un superato: 0,4), più 0,05 per domanda dovuta fino a 0,5.
  * `attempts` in ordine di tempo crescente.
  */
-export function chapterPriorities(attempts: Attempt[], due: Map<number, number>): ChapterPriority[] {
+export function chapterPriorities(attempts: Attempt[], due: Map<number, number>, { chapters } = SUBJECTS.so): ChapterPriority[] {
   const all = inChapters(counted(attempts));
-  return CHAPTERS.map(({ n }) => {
+  return chapters.map(({ n }) => {
     const recent = all.filter((a) => a.chapter === n).slice(-RECENT);
     const { attempts: tries, passed } = count(recent);
     const estimate = (tries - passed + 0.5 * Math.max(0, MIN_EVIDENCE - tries)) / Math.max(tries, MIN_EVIDENCE);
@@ -98,12 +98,13 @@ export function computeSummary(
   titles: (kind: string, id: string) => string | null,
   unstudied: Map<number, string> = new Map(),
   extraDue: ProgressSummary['extraDue'] = [],
+  subject: SubjectProfile = SUBJECTS.so,
 ): ProgressSummary {
   const all = counted(attempts);
   const chapters = inChapters(all);
 
-  const today = pickToday(chapterPriorities(all, due)).map((c) => {
-    const { title, note } = CHAPTERS[c.chapter - 1]!;
+  const today = pickToday(chapterPriorities(all, due, subject)).map((c) => {
+    const { title, note } = subject.chapters[c.chapter - 1]!;
     const first = c.attempts === 0 ? unstudied.get(c.chapter) : undefined;
     const why = c.attempts > 0 ? `Superato: ${passPercent(c.passed, c.attempts)}%`
       : first !== undefined ? 'Da studiare' : 'Mai esercitato';
@@ -111,13 +112,13 @@ export function computeSummary(
       chapter: c.chapter, title, priority: c.priority, due: c.due,
       recentAttempts: c.attempts, recentPassed: c.passed,
       reason: c.due > 0 ? `${why} · ${c.due} ${c.due === 1 ? 'domanda' : 'domande'} da ripassare` : why,
-      link: first === undefined ? `/studia/${c.chapter}` : lessonPath(c.chapter, first),
+      link: first === undefined ? `${subject.prefix}/studia/${c.chapter}` : lessonPath(c.chapter, first, false, subject.prefix),
       noteLink: obsidianLink(note),
     };
   });
 
   return {
-    byChapter: CHAPTERS.map(({ n, title }) => {
+    byChapter: subject.chapters.map(({ n, title }) => {
       const c = count(chapters.filter((a) => a.chapter === n));
       return { chapter: n, title, ...c, passRate: c.attempts === 0 ? null : c.passed / c.attempts, due: due.get(n) ?? 0 };
     }),

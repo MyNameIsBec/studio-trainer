@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { CodeKind, ExerciseSummary } from '@so/shared';
-import { api } from '../api.ts';
+import { useApi, useSubject } from '../subject.ts';
 
 export const KIND_PATH: Record<CodeKind, string> = { script: '/script', program: '/c', monitor: '/monitor' };
 
@@ -12,6 +12,8 @@ const FAMILY: Record<string, string> = {
 export const familyName = (family: string): string => FAMILY[family] ?? family;
 
 export function ExerciseList({ kind }: { kind: CodeKind }) {
+  const api = useApi();
+  const { prefix } = useSubject();
   const [items, setItems] = useState<ExerciseSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -31,7 +33,7 @@ export function ExerciseList({ kind }: { kind: CodeKind }) {
           <ul>
             {group.map((it) => (
               <li key={it.id}>
-                <a href={`${KIND_PATH[kind]}/${it.id}`}>{it.title}</a>
+                <a href={`${prefix}${KIND_PATH[kind]}/${it.id}`}>{it.title}</a>
                 {it.exam && <span class="badge exam">{it.exam}</span>}
                 {it.variant === 'thread-function' && <span class="badge variant">solo thread function</span>}
               </li>

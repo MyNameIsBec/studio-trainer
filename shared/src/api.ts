@@ -140,6 +140,8 @@ export interface ProgressSummary {
   }[];
   /** Domande da ripassare negli insiemi extra, che non contano nei capitoli. */
   extraDue: { key: string; title: string; due: number }[];
+  /** Presente se la materia non ha ancora domande: un quiz non si può proporre. */
+  noQuiz?: true;
 }
 
 /** Blocco di teoria della simulazione: THEORY_BLOCK_SIZE id di domande sullo stesso argomento. */

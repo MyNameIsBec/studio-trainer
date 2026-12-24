@@ -94,9 +94,9 @@ export function sectionName({ chapter, sezione }: SectionRef): string {
   return sezione.startsWith('lab.') ? `Laboratorio ${sezione.slice(4)}` : `§${sezione}`;
 }
 
-/** Indirizzo della lezione nell'app; `read` apre direttamente il testo, senza la domanda iniziale. */
-export function lessonPath(chapter: number, sezione: string, read = false): string {
-  return `/studia/${chapter}/${encodeURIComponent(sezione)}${read ? '?passo=leggi' : ''}`;
+/** Indirizzo della lezione nell'app; `read` apre direttamente il testo, senza la domanda iniziale. `prefix`: quello della materia. */
+export function lessonPath(chapter: number, sezione: string, read = false, prefix = ''): string {
+  return `${prefix}/studia/${chapter}/${encodeURIComponent(sezione)}${read ? '?passo=leggi' : ''}`;
 }
 
 export interface PathPosition {

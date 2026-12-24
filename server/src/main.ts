@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { SUBJECTS } from '@so/shared';
 import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { createMonitorModule } from './monitor/module.ts';
@@ -9,11 +10,12 @@ import { createExecutor } from './runner/executor.ts';
 import { JAVA_BIN, describeSandbox, detectSandbox } from './runner/sandbox.ts';
 import { createScriptModule } from './script/module.ts';
 import { openStore } from './store/db.ts';
+import { openSubject, progressFile } from './subjects/context.ts';
 import { loadTheoryBank } from './theory/bank.ts';
 
 const config = loadConfig(process.env);
 fs.mkdirSync(config.dataDir, { recursive: true });
-const store = openStore(path.join(config.dataDir, 'progress.sqlite'));
+const store = openStore(progressFile(config, 'so'));
 const caps = await detectSandbox();
 console.log(describeSandbox(caps));
 const executor = createExecutor(caps);
@@ -26,12 +28,13 @@ const modules = [
   createMonitorModule(config.contentDir, executor),
 ];
 const bank = loadTheoryBank(path.join(config.contentDir, 'theory'));
-const app = buildApp({ config, store, executor, modules, bank });
+const subjects = [openSubject(config, SUBJECTS.statistica), openSubject(config, SUBJECTS.fisica)];
+const app = buildApp({ config, store, executor, modules, bank, subjects });
 try {
   await app.listen({ host: config.host, port: config.port });
 } catch (e) {
   if ((e as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw e;
-  console.error(`La porta ${config.port} è già occupata, forse da SO Trainer già avviato: apri http://localhost:${config.port}, oppure scegli un’altra porta con SO_PORT=${config.port + 100} npm start.`);
+  console.error(`La porta ${config.port} è già occupata, forse da Studio Trainer già avviato: apri http://localhost:${config.port}, oppure scegli un’altra porta con SO_PORT=${config.port + 100} npm start.`);
   process.exit(1);
 }
-console.log(`SO Trainer: http://localhost:${config.port}`);
+console.log(`Studio Trainer: http://localhost:${config.port}`);

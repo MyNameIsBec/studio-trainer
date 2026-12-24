@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { TheoryChaptersView, TheoryQuestionView } from '@so/shared';
-import { api } from '../api.ts';
 import { QuestionCard } from '../components/QuestionCard.tsx';
+import { useApi, useSubject } from '../subject.ts';
 
 const QUIZ_SIZE = 10;
 
@@ -20,6 +20,8 @@ const stats = (count: number, pct: number | null): string =>
   `${count} ${count === 1 ? 'domanda' : 'domande'} · ${pct === null ? 'mai provate' : `${pct}% corrette`}`;
 
 function ChapterList() {
+  const api = useApi();
+  const { label, prefix } = useSubject();
   const [data, setData] = useState<TheoryChaptersView | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -36,10 +38,13 @@ function ChapterList() {
   return (
     <div class="exercise-list">
       <h1>Teoria</h1>
+      {data.chapters.length + data.extraSets.length === 0 && (
+        <p>Per {label} non ci sono ancora domande di teoria. Intanto puoi <a href={`${prefix}/studia`}>studiare le note</a>.</p>
+      )}
       <ul>
         {data.chapters.map((c) => (
           <li key={c.chapter}>
-            <a href={`/teoria/capitolo/${c.chapter}`}>{c.chapter}. {c.title}</a>
+            <a href={`${prefix}/teoria/capitolo/${c.chapter}`}>{c.chapter}. {c.title}</a>
             <small class="stats">{stats(c.count, c.correctPct)}</small>
           </li>
         ))}
@@ -50,7 +55,7 @@ function ChapterList() {
           <ul>
             {data.extraSets.map((s) => (
               <li key={s.key}>
-                <a href={`/teoria/extra/${encodeURIComponent(s.key)}`}>{s.title}</a>
+                <a href={`${prefix}/teoria/extra/${encodeURIComponent(s.key)}`}>{s.title}</a>
                 <span class="badge">Extra (non nel PDF)</span>
                 <small class="stats">{stats(s.count, s.correctPct)}</small>
               </li>
@@ -63,6 +68,8 @@ function ChapterList() {
 }
 
 function Quiz({ chapter, set, ripasso, nuove, size }: { chapter?: string; set?: string; ripasso: boolean; nuove: boolean; size: number }) {
+  const api = useApi();
+  const { prefix } = useSubject();
   const [round, setRound] = useState(0);
   const [questions, setQuestions] = useState<TheoryQuestionView[] | null>(null);
   const [index, setIndex] = useState(0);
@@ -97,11 +104,11 @@ function Quiz({ chapter, set, ripasso, nuove, size }: { chapter?: string; set?: 
   const finished = questions !== null && questions.length > 0 && index >= questions.length;
   useEffect(() => { if (finished) again.current?.focus(); }, [finished]);
 
-  const back = <p><a href="/teoria">Torna ai capitoli</a></p>;
+  const back = <p><a href={`${prefix}/teoria`}>Torna ai capitoli</a></p>;
   if (error) return <div><p class="error">Impossibile caricare il quiz: {error}</p>{back}</div>;
   if (!questions) return <p>Caricamento…</p>;
   if (questions.length === 0 && (ripasso || nuove)) {
-    const ordinary = set === undefined ? `/teoria/capitolo/${chapter}` : `/teoria/extra/${encodeURIComponent(set)}`;
+    const ordinary = set === undefined ? `${prefix}/teoria/capitolo/${chapter}` : `${prefix}/teoria/extra/${encodeURIComponent(set)}`;
     return <div><p>{ripasso ? 'Nessuna domanda da ripassare adesso.' : 'Le hai già viste tutte.'}</p><p><a href={ordinary}>Fai il quiz normale</a></p>{back}</div>;
   }
   if (questions.length === 0) return <div><p>Nessuna domanda disponibile.</p>{back}</div>;

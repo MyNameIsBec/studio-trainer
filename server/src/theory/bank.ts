@@ -2,11 +2,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
-import { EXAM_TOPICS, LAB_CHAPTER, LAB_NOTE, type ExamTopicId, type TheoryQuestionView } from '@so/shared';
+import { SUBJECTS, type ExamTopicId, type SubjectProfile, type TheoryQuestionView } from '@so/shared';
 
-const TOPIC_IDS = EXAM_TOPICS.map((t) => t.id) as [ExamTopicId, ...ExamTopicId[]];
-
-const QuestionSchema = z.strictObject({
+const questionSchema = ({ topics }: SubjectProfile) => z.strictObject({
   id: z.string(),
   type: z.enum(['mcq', 'tf']),
   sezione: z.string(),
@@ -15,7 +13,8 @@ const QuestionSchema = z.strictObject({
   options: z.array(z.string().min(1)),
   correct: z.array(z.number().int()),
   spiegazione: z.string().min(20),
-  topic: z.enum(TOPIC_IDS).optional(),
+  // Il tipo elenca gli argomenti di Sistemi Operativi; a decidere quali sono validi è il profilo della materia.
+  topic: z.custom<ExamTopicId>((id) => topics.some((t) => t.id === id), 'argomento sconosciuto').optional(),
   monitor: z.string().min(1).optional(),
 });
 
@@ -23,13 +22,14 @@ const EXTRA_ID = /^x\d{2}-q\d{3}$/;
 /** Le domande extra sono «non nel PDF»: non muovono il capitolo a cui sono appese. */
 export const isExtraQuestion = (id: string): boolean => EXTRA_ID.test(id);
 
-export const TheoryFileSchema = z
+/** I file di domande di una materia: capitoli, argomenti e laboratorio sono quelli del suo profilo. */
+export const theoryFileSchema = (subject: SubjectProfile) => z
   .strictObject({
-    chapter: z.number().int().min(1).max(13),
+    chapter: z.number().int().min(1).max(subject.chapters.length),
     title: z.string().min(1),
     note: z.string().min(1),
     extra: z.boolean().optional(),
-    questions: z.array(QuestionSchema),
+    questions: z.array(questionSchema(subject)),
   })
   .superRefine((file, ctx) => {
     const extra = file.extra === true;
@@ -51,18 +51,20 @@ export const TheoryFileSchema = z
       }
 
       const sezioneOk = extra ? q.sezione === 'extra' : q.sezione === 'approfondimenti' || /^\d+(\.\d+)*$/.test(q.sezione)
-        || (file.chapter === LAB_CHAPTER && /^lab\.\d+$/.test(q.sezione));
+        || (file.chapter === subject.lab?.chapter && /^lab\.\d+$/.test(q.sezione));
       if (!sezioneOk) fail('sezione', `sezione non valida: ${q.sezione}`);
 
-      const topic = EXAM_TOPICS.find((t) => t.id === q.topic);
+      const topic = subject.topics.find((t) => t.id === q.topic);
       if (extra && !topic) fail('topic', 'nell’insieme extra il topic è obbligatorio');
-      if (topic && topic.extra !== extra) fail('topic', `${topic.id}: gli argomenti extra stanno solo negli insiemi extra`);
+      if (topic && (topic.extra ?? false) !== extra) fail('topic', `${topic.id}: gli argomenti extra stanno solo negli insiemi extra`);
       if (topic && topic.chapter !== file.chapter) fail('topic', `${topic.id} è del capitolo ${topic.chapter}, non ${file.chapter}`);
 
-      if (q.monitor !== undefined && (extra || file.chapter !== 10 || q.type !== 'mcq'))
+      if (q.monitor !== undefined && (subject.id !== 'so' || extra || file.chapter !== 10 || q.type !== 'mcq'))
         fail('monitor', 'le domande di coda sono solo mcq del capitolo 10');
     });
   });
+
+export const TheoryFileSchema = theoryFileSchema(SUBJECTS.so);
 
 export interface TheoryQuestion extends Omit<TheoryQuestionView, 'chapter' | 'multiple'> {
   origine: 'sezione' | 'autoverifica' | 'simulazione' | 'esame';
@@ -93,14 +95,14 @@ interface LoadedFile {
   questions: TheoryQuestion[];
 }
 
-function loadFile(file: string): LoadedFile {
+function loadFile(file: string, schema: typeof TheoryFileSchema): LoadedFile {
   let raw: unknown;
   try {
     raw = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (e) {
     throw new Error(`${file}: JSON non leggibile: ${(e as Error).message}`);
   }
-  const parsed = TheoryFileSchema.safeParse(raw);
+  const parsed = schema.safeParse(raw);
   if (!parsed.success) throw new Error(`${file}: ${z.prettifyError(parsed.error)}`);
   const { chapter, title, note, extra = false, questions } = parsed.data;
   return {
@@ -110,15 +112,17 @@ function loadFile(file: string): LoadedFile {
   };
 }
 
-export function loadTheoryBank(dir: string): TheoryBank {
+/** Una cartella che manca dà una banca vuota. */
+export function loadTheoryBank(dir: string, subject: SubjectProfile = SUBJECTS.so): TheoryBank {
+  const schema = theoryFileSchema(subject);
   const names = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort() : [];
-  const files = names.map((n) => loadFile(path.join(dir, n)));
+  const files = names.map((n) => loadFile(path.join(dir, n), schema));
 
   const all = new Map<string, TheoryQuestion & { chapter: number; note: string }>();
   for (const f of files) {
     for (const q of f.questions) {
       if (all.has(q.id)) throw new Error(`${path.join(dir, `${f.key}.json`)}: id duplicato: ${q.id}`);
-      all.set(q.id, { ...q, chapter: f.chapter, note: q.sezione.startsWith('lab.') ? LAB_NOTE : f.note });
+      all.set(q.id, { ...q, chapter: f.chapter, note: subject.lab && q.sezione.startsWith('lab.') ? subject.lab.note : f.note });
     }
   }
 
@@ -139,6 +143,8 @@ export function loadTheoryBank(dir: string): TheoryBank {
     get: (id) => all.get(id) ?? null,
   };
 }
+
+export const isEmptyBank = (bank: TheoryBank | undefined): boolean => !bank || bank.chapters().length + bank.extraSets().length === 0;
 
 /** Vista per il client: elenco esplicito dei campi, così risposte e spiegazione non possono trapelare. */
 export function toQuestionView(q: TheoryQuestion, chapter: number): TheoryQuestionView {
