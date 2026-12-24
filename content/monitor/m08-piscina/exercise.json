@@ -1,0 +1,27 @@
+{
+  "id": "m08-piscina",
+  "title": "Piscina",
+  "chapter": 11,
+  "family": "monitor",
+  "exam": "Prova finale 11/06/2026",
+  "className": "Piscina",
+  "testClass": "PiscinaTest",
+  "requiredEvents": [
+    "RICHIESTA",
+    "ENTRA",
+    "ESCE"
+  ],
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esami Passati.md",
+    "section": "Prova finale A - 11/06/2026, Quesito 1 - Monitor (piscina)"
+  },
+  "originalTrace": "(Riassunto della traccia d'esame, non il testo letterale.) Una piscina è dotata di M corsie standard (al massimo C1 nuotatori ciascuna) ed N corsie veloci (al massimo C2). I clienti, occasionali o abbonati, scelgono un tipo di corsia. Se tutte le corsie del tipo scelto sono occupate, gli occasionali vanno in una lista di attesa FIFO; agli abbonati viene offerta una corsia dell'altro tipo, se ha posto, altrimenti vanno in un'ulteriore lista di attesa con priorità rispetto agli altri clienti. Periodicamente i clienti escono. Modellare con thread Java e monitor; definire deadlock e posticipazione indefinita e fornire una soluzione che eviti entrambi.",
+  "notes": [
+    "È la tua soluzione d'esame (`Soluzioni/Piscina.java`) **corretta**: stesse code, stessi nomi e stessi metodi, ma la quota sugli abbonati funziona davvero, quindi evita la posticipazione indefinita.",
+    "Che cosa andava già bene nella tua: `while` attorno a `wait()` (mai `if`), `notifyAll()` a ogni cambio di stato, code FIFO separate, ingresso solo se si è in testa **e** c'è posto. Supera tutti i controlli obbligatori.",
+    "**La tua soluzione: che cosa manca.** Nel ciclo degli abbonati calcolavi `boolean possoPassare = abbonatiConsecutivi < MAX_ABBONATI_CONSECUTIVI || …` ma poi non la usavi: la condizione era solo `if(codaAbbonati.peek() == clienteId)`. Dopo 3 abbonati di fila l'occasionale non doveva più cedere il passo, ma nemmeno l'abbonato si fermava: vinceva chi si svegliava prima, e l'occasionale poteva attendere per sempre. Tre modifiche: `!possoPassare()` entra nel `while` degli abbonati; anche chi trova la coda vuota passa da quel `while` (prima entrava subito, saltando la quota); i sorpassi si contano per tipo di corsia. Quest'ultima è una scelta: la correzione accetta anche un contatore unico, ma lì ogni occasionale che entra lo azzera per tutti, quindi chi vuole l'altro tipo può attendere più a lungo.",
+    "`codaAbbonati.peek() == clienteId` confronta un `Integer` con un `int`: Java estrae il valore, quindi è corretto. Tra due `Integer` invece `==` confronta i riferimenti e fallisce oltre 127: lì serve `equals`.",
+    "Deadlock: un cliente occupa al massimo una corsia e non attende mai mentre ne tiene una, quindi niente hold-and-wait."
+  ],
+  "errata": []
+}

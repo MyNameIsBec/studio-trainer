@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -48,6 +49,15 @@ public abstract class Harness {
     private static final int FRAME_DUMP = 6;
     private static final int FRAME_ECCEZIONE = 20;
     private static final int VIOLAZIONI_MOSTRATE = 5;
+    private static final long ATTESA_EVENTO_MS = 3000;
+    /** Attesa stabile richiesta a chi ha appena registrato l'arrivo: dopo quell'evento si ferma solo dentro il monitor. */
+    private static final long STABILE_ARRIVO_MS = 20;
+    /** Sorpassi dopo i quali {@link #rinvioIndefinito} avvisa. */
+    private static final int SORPASSI = 30;
+    /** Attesa di chi è sorpassato, al secondo tentativo: basta a un aging a tempo con soglia fino a 3 s. */
+    private static final long ATTESA_AGING_MS = 3200;
+    /** Da questo id in su: clienti di contorno di {@link #rinvioIndefinito}, che non contano come sorpassi. */
+    protected static final int CONTORNO = 90;
     private static final Pattern SEQ_VIOLAZIONE = Pattern.compile("^#(\\d+)\\b");
 
     /** Prima eccezione non gestita in un thread qualsiasi (attori o thread creati dal monitor). */
@@ -67,11 +77,6 @@ public abstract class Harness {
         return List.of();
     }
 
-    /** Avvisi che non bocciano (es. possibile starvation). */
-    protected List<String> avvisi(List<Traccia.Evento> eventi) {
-        return List.of();
-    }
-
     /** Messaggio di violazione legato all'evento {@code e}: {@code "#seq messaggio"}. */
     protected static String violazione(Traccia.Evento e, String messaggio) {
         return "#" + e.seq() + " " + messaggio;
@@ -81,6 +86,115 @@ public abstract class Harness {
         String nome();
 
         void esegui(Attori a) throws Exception;
+    }
+
+    /** Corpo di uno scenario, per {@link #scenario}. */
+    @FunctionalInterface
+    public interface Corpo {
+        void esegui(Attori a) throws Exception;
+    }
+
+    /** Ciò che fa un attore: può restare in {@code wait()} o su un latch, quindi può essere interrotto. */
+    @FunctionalInterface
+    public interface Azione {
+        void esegui() throws Exception;
+    }
+
+    protected static Scenario scenario(String nome, Corpo corpo) {
+        return new Scenario() {
+            @Override
+            public String nome() {
+                return nome;
+            }
+
+            @Override
+            public void esegui(Attori a) throws Exception {
+                corpo.esegui(a);
+            }
+        };
+    }
+
+    /** Id degli eventi dei tipi indicati, nell'ordine della traccia. */
+    protected static List<Integer> ordine(String... tipi) {
+        List<Integer> ids = new ArrayList<>();
+        for (Traccia.Evento e : Traccia.eventi()) if (List.of(tipi).contains(e.tipo())) ids.add(e.id());
+        return ids;
+    }
+
+    /** Primo evento {@code tipo} dell'attore {@code id}, o null. */
+    protected static Traccia.Evento primo(String tipo, int id) {
+        for (Traccia.Evento e : Traccia.eventi()) if (e.id() == id && e.tipo().equals(tipo)) return e;
+        return null;
+    }
+
+    /**
+     * Ingresso di {@code id} rispetto a chi, nella stessa coda, è arrivato prima e attende ancora: toglie {@code id} da
+     * {@code coda} (id in ordine d'arrivo) e rende il messaggio di scavalcamento, o null. {@code liberi} sono i posti
+     * liberi subito prima dell'ingresso: se bastano anche per tutti quelli arrivati prima nessuno è stato privato del
+     * suo turno. Succede nei monitor corretti in cui chi esce assegna il posto al primo in coda, che registra
+     * l'ingresso solo al risveglio: due assegnati quasi insieme possono risvegliarsi in ordine inverso.
+     */
+    protected static String scavalcamento(List<Integer> coda, int id, int liberi) {
+        int prima = coda.indexOf(id);
+        if (prima < 0) return null;
+        String msg = prima > 0 && liberi < prima + 1 ? id + " scavalca " + coda.get(0) + ", arrivato prima e ancora in attesa" : null;
+        coda.remove(prima);
+        return msg;
+    }
+
+    /** Il giro completo di un cliente di {@link #rinvioIndefinito}: prende la risorsa, attende {@code via}, la lascia. */
+    @FunctionalInterface
+    public interface Giro {
+        void esegui(int id, boolean prioritario, CountDownLatch via) throws Exception;
+    }
+
+    /** Crea un monitor nuovo con un solo posto conteso (il resto lo occupano clienti con id da {@link #CONTORNO}). */
+    @FunctionalInterface
+    public interface Preparazione {
+        Giro prepara(Attori a) throws Exception;
+    }
+
+    /**
+     * Scenario che non boccia chi non evita la posticipazione indefinita, ma avvisa. Il posto è occupato; attende il
+     * cliente 1, non prioritario, e i clienti prioritari arrivano senza sosta: ce n'è sempre uno in attesa quando il
+     * posto si libera. Se dopo 30 sorpassi l'1 attende ancora si riprova, lasciandolo prima attendere 3,2 s (l'aging può
+     * essere a tempo); se non passa nemmeno così lo scenario è superato con {@code avviso}.
+     */
+    protected static Scenario rinvioIndefinito(String nome, String arrivo, String ingresso, String avviso, Preparazione p) {
+        return scenario(nome, a -> {
+            if (passaPrimaDi(a, p.prepara(a), arrivo, ingresso, 0)) return;
+            Traccia.reset();
+            if (!passaPrimaDi(a, p.prepara(a), arrivo, ingresso, ATTESA_AGING_MS)) a.avviso(avviso);
+        });
+    }
+
+    /** Testo per {@link #rinvioIndefinito}; {@code caso} dice chi passa sempre davanti a chi. */
+    protected static String avvisoRinvio(String caso, boolean chiestoDallaTraccia) {
+        return "Il monitor funziona, ma non evita la posticipazione indefinita. " + caso + ": chi attendeva è stato superato " + SORPASSI + " volte ed era ancora fermo. "
+            + (chiestoDallaTraccia ? "La traccia d'esame chiede una soluzione che la eviti: consegnata così perderesti punti. " : "Nella nostra lettura della traccia va evitata: consegnata così rischi di perdere punti. ")
+            + "Rimedi: una quota (dopo alcuni sorpassi passa chi attende) o l'aging (chi attende da molto sale di priorità).";
+    }
+
+    private static boolean passaPrimaDi(Attori a, Giro giro, String arrivo, String ingresso, long attesaMs) {
+        CountDownLatch[] via = new CountDownLatch[SORPASSI + 3];
+        for (int i = 0; i < via.length; i++) via[i] = new CountDownLatch(1);
+        a.attore("Cliente0", () -> giro.esegui(0, false, via[0]));
+        a.attendiEvento(ingresso, 0, "il cliente 0 resta in attesa con il posto libero");
+        a.arriva(1, arrivo, () -> giro.esegui(1, false, via[1]));
+        a.arriva(2, arrivo, () -> giro.esegui(2, true, via[2]));
+        if (attesaMs > 0) Attori.dormi(attesaMs);
+        boolean passato = false;
+        int dentro = 0;
+        for (int k = 1; k <= SORPASSI && !passato; k++) {
+            int id = k + 2;
+            a.arriva(id, arrivo, () -> giro.esegui(id, true, via[id]));
+            via[dentro].countDown();
+            dentro = a.attendiIngresso(ingresso, k, "il posto si è liberato e ci sono clienti in attesa, ma non passa nessuno (ingressi: " + ordine(ingresso) + ")");
+            passato = dentro == 1;
+        }
+        for (CountDownLatch v : via) v.countDown();
+        a.attendiTerminati(ATTESA_TERMINE_MS);
+        return passato;
     }
 
     /** Uno scenario o una verifica falliti (non è un errore del monitor: è un controllo non superato). */
@@ -112,6 +226,7 @@ public abstract class Harness {
     public static final class Attori {
         private final List<Thread> thread = new CopyOnWriteArrayList<>();
         private volatile String fallimento;
+        private final Set<String> avvisi = new LinkedHashSet<>();
 
         private Attori() {
         }
@@ -133,12 +248,152 @@ public abstract class Harness {
             return t;
         }
 
+        /** Come {@link #avvia}, per azioni che possono essere interrotte. */
+        public Thread attore(String nome, Azione azione) {
+            return avvia(nome, () -> {
+                try {
+                    azione.esegui();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (RuntimeException e) {
+                    throw e;
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+        }
+
+        /** Attende l'evento {@code tipo} di {@code id}; se non compare entro 3 s lo scenario fallisce con {@code seManca}. */
+        public Traccia.Evento attendiEvento(String tipo, int id, String seManca) {
+            long fine = Math.min(System.currentTimeMillis() + ATTESA_EVENTO_MS, scadenza);
+            while (true) {
+                controllaErrore();
+                controllaFallimento();
+                boolean scaduto = System.currentTimeMillis() >= fine;
+                Traccia.Evento e = primo(tipo, id);
+                if (e != null) return e;
+                verifica(!scaduto, seManca);
+                dormi(2);
+            }
+        }
+
+        /** Attende che gli eventi {@code tipo}, di chiunque, siano almeno {@code quanti}; se no fallisce con {@code seManca}. */
+        public void attendiEventi(String tipo, int quanti, String seManca) {
+            long fine = Math.min(System.currentTimeMillis() + ATTESA_EVENTO_MS, scadenza);
+            while (true) {
+                controllaErrore();
+                controllaFallimento();
+                boolean scaduto = System.currentTimeMillis() >= fine;
+                if (ordine(tipo).size() >= quanti) return;
+                verifica(!scaduto, seManca);
+                dormi(2);
+            }
+        }
+
+        /**
+         * Verifica che {@code t}, attore di {@code id}, resti in attesa: stabilmente fermo e senza aver registrato
+         * l'evento {@code ingresso}; altrimenti lo scenario fallisce con {@code seEntra}.
+         */
+        public void restaInAttesa(Thread t, String ingresso, int id, String seEntra) {
+            resta(t, ingresso, id, seEntra, STABILE_MS);
+        }
+
+        private void resta(Thread t, String ingresso, int id, String seEntra, long stabileMs) {
+            long fine = System.currentTimeMillis() + ATTESA_EVENTO_MS;
+            // se è già entrato (e magari terminato) il messaggio è quello dello scenario
+            while (t.getState() == Thread.State.RUNNABLE && System.currentTimeMillis() < fine) dormi(1);
+            verifica(primo(ingresso, id) == null, seEntra);
+            verifica(t.getState() != Thread.State.TERMINATED, seEntra);
+            attendiBloccato(t, ATTESA_EVENTO_MS, stabileMs, seEntra);
+            verifica(primo(ingresso, id) == null, seEntra);
+        }
+
+        /**
+         * Avvia un attore, attende il suo evento {@code arrivo} e verifica che poi resti in attesa senza registrare
+         * {@code ingresso}. L'evento di arrivo è dentro il monitor: chi dopo si ferma è in {@code wait()}, quindi basta
+         * un'attesa breve.
+         */
+        public Thread accoda(String nome, String arrivo, String ingresso, int id, String seEntra, Azione azione) {
+            Thread t = attore(nome, azione);
+            attendiEvento(arrivo, id, nome + " non registra l'evento " + arrivo);
+            resta(t, ingresso, id, seEntra, STABILE_ARRIVO_MS);
+            return t;
+        }
+
+        /** Avviso che non boccia, mostrato con l'esito. */
+        public void avviso(String messaggio) {
+            avvisi.add(messaggio);
+        }
+
+        /** Per {@link #rinvioIndefinito}: un cliente arriva e si mette in attesa. */
+        private void arriva(int id, String arrivo, Azione giro) {
+            Thread t = attore("Cliente" + id, giro);
+            attendiEvento(arrivo, id, "il cliente " + id + " non registra l'evento " + arrivo);
+            attendiBloccato(t, ATTESA_EVENTO_MS, 0);
+        }
+
+        /** Id del {@code k}-esimo ingresso (0 = il primo), senza contare i clienti di contorno. */
+        private int attendiIngresso(String tipo, int k, String seManca) {
+            long fine = Math.min(System.currentTimeMillis() + ATTESA_EVENTO_MS, scadenza);
+            while (true) {
+                controllaErrore();
+                controllaFallimento();
+                boolean scaduto = System.currentTimeMillis() >= fine;
+                List<Integer> ids = ordine(tipo);
+                ids.removeIf(id -> id >= CONTORNO);
+                if (ids.size() > k) return ids.get(k);
+                verifica(!scaduto, seManca);
+                dormi(1);
+            }
+        }
+
+        /**
+         * Esegue più rilasci tenendo il lock di {@code monitor}: chi attende li trova già avvenuti tutti. Così un
+         * {@code notifyAll()} mancante dopo un ingresso non resta nascosto dal secondo rilascio. Con un monitor che usa
+         * {@code Lock} i rilasci sono solo molto vicini.
+         */
+        public void insieme(Object monitor, Azione... rilasci) {
+            attore("Rilasci", () -> {
+                synchronized (monitor) {
+                    for (Azione r : rilasci) r.esegui();
+                }
+            });
+        }
+
+        /**
+         * Risveglio spurio (ammesso da Java, per questo si usa {@code while}) di {@code t}, primo a essersi messo in
+         * attesa su {@code monitor}: ricontrolla la condizione e torna in attesa, ora ultimo tra chi sarà svegliato.
+         */
+        public void scuoti(Object monitor, Thread t) {
+            synchronized (monitor) {
+                monitor.notify();
+            }
+            attendiBloccato(t, ATTESA_EVENTO_MS, STABILE_ARRIVO_MS);
+        }
+
+        /**
+         * Come sopra, per il thread di nome {@code nome}. Da usare in ogni scenario che promette l'ordine di arrivo: di
+         * solito {@code notifyAll} risveglia nell'ordine in cui ci si è messi in attesa, e senza questa scossa un monitor
+         * privo di una coda sembrerebbe FIFO.
+         */
+        public void scuoti(Object monitor, String nome) {
+            scuoti(monitor, thread.stream().filter(t -> t.getName().equals(nome)).findFirst().orElseThrow());
+        }
+
         /**
          * Attende che {@code t} sia in attesa (WAITING, BLOCKED o TIMED_WAITING) in modo stabile per 200 ms, così una
          * breve contesa sul lock non viene scambiata per un'attesa nel monitor. Fallisce lo scenario se scade o se
          * il thread termina.
          */
         public void attendiBloccato(Thread t, long timeoutMs) {
+            attendiBloccato(t, timeoutMs, STABILE_MS);
+        }
+
+        private void attendiBloccato(Thread t, long timeoutMs, long stabileMs) {
+            attendiBloccato(t, timeoutMs, stabileMs, "il thread " + t.getName() + " è terminato invece di restare in attesa");
+        }
+
+        private void attendiBloccato(Thread t, long timeoutMs, long stabileMs, String seTermina) {
             long fine = Math.min(System.currentTimeMillis() + timeoutMs, scadenza);
             long bloccatoDa = -1;
             while (true) {
@@ -146,17 +401,15 @@ public abstract class Harness {
                 controllaFallimento();
                 long ora = System.currentTimeMillis();
                 Thread.State s = t.getState();
-                if (s == Thread.State.TERMINATED) {
-                    verifica(false, "il thread " + t.getName() + " è terminato invece di restare in attesa");
-                }
+                verifica(s != Thread.State.TERMINATED, seTermina);
                 boolean inAttesa = s == Thread.State.WAITING || s == Thread.State.BLOCKED || s == Thread.State.TIMED_WAITING;
                 if (!inAttesa) {
                     bloccatoDa = -1;
                 } else if (bloccatoDa < 0) {
                     bloccatoDa = ora;
-                } else if (ora - bloccatoDa >= STABILE_MS) {
-                    return;
                 }
+                // BLOCKED è un'attesa del lock, di solito breve: per quella serve sempre la durata piena
+                if (inAttesa && ora - bloccatoDa >= (s == Thread.State.BLOCKED ? STABILE_MS : stabileMs)) return;
                 if (ora >= fine) {
                     String limite = fine == scadenza ? "il limite complessivo di " + SCADENZA_TOTALE_MS / 1000 + " s" : timeoutMs + " ms";
                     verifica(false, "il thread " + t.getName() + " non si è messo in attesa entro " + limite);
@@ -326,7 +579,6 @@ public abstract class Harness {
                     return;
                 }
                 List<Traccia.Evento> ev = Traccia.eventi();
-                r.avvisi.addAll(avvisi(ev));
                 Set<String> visti = new LinkedHashSet<>();
                 for (Traccia.Evento e : ev) visti.add(e.tipo());
                 for (String t : richiesti) {
@@ -366,6 +618,7 @@ public abstract class Harness {
                     return;
                 }
                 r.check(nomeCheck, true, "Scenario superato");
+                r.avvisi.addAll(a.avvisi);
             }
         } catch (Stallo s) {
             throw new Stallo(s.deadlock, s.getMessage() + " " + fase, s.dump);
@@ -439,7 +692,7 @@ public abstract class Harness {
             if (i > 0) sb.append(',');
             sb.append("{\"name\":").append(json(c[0])).append(",\"passed\":").append(c[1]).append(",\"message\":").append(json(c[2])).append('}');
         }
-        sb.append("],\"avvisi\":").append(jsonArray(r.avvisi)).append(",\"eventi\":").append(jsonArray(r.eventi))
+        sb.append("],\"avvisi\":").append(jsonArray(r.esito.equals("pass") ? r.avvisi : List.of())).append(",\"eventi\":").append(jsonArray(r.eventi))
             .append(",\"dump\":").append(json(r.dump)).append('}');
         String corpo = sb.toString();
         String firma = mac == null ? "" : HexFormat.of().formatHex(mac.doFinal(corpo.getBytes(StandardCharsets.UTF_8)));

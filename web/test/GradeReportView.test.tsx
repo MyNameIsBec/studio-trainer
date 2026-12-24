@@ -64,3 +64,24 @@ test('65536 byte senza flag: nessuna nota', () => {
   render(<GradeReportView report={{ ...base, stdout: 'a'.repeat(65536) }} />);
   expect(screen.queryByText('(output troncato a 64 KB)')).toBeNull();
 });
+
+test('eventi e dump dei thread restano riga per riga in un riquadro, fuori dal paragrafo', () => {
+  const message = 'Deadlock: nessun progresso\nThread fermi (stato e chiamate in corso):\nCliente1 WAITING\n    at Piscina.entra(Piscina.java:9)\nUltimi eventi (#seq thread TIPO id dati):\n#1 Cliente1 ENTRA 1';
+  const { container } = render(<GradeReportView report={{ ...base, checks: [{ name: 'deadlock', passed: false, severity: 'error', message }] }} />);
+  expect(container.querySelector('.check > p')!.textContent).toBe('Deadlock: nessun progresso');
+  expect(container.querySelector('pre.check-detail')!.textContent).toBe(message.split('\n').slice(1).join('\n'));
+});
+
+test('causa probabile: resta nel testo con il codice in evidenza, lo stack va nel riquadro', () => {
+  const message = 'Eccezione nel thread T0: X\nCausa probabile: `if` al posto di `while`\n    at Mutex.entra(Mutex.java:3)';
+  const { container } = render(<GradeReportView report={{ ...base, checks: [{ name: 'eccezione', passed: false, severity: 'error', message }] }} />);
+  expect([...container.querySelectorAll('.check > p code')].map((c) => c.textContent)).toEqual(['if', 'while']);
+  expect(container.querySelector('pre.check-detail')!.textContent).toContain('at Mutex.entra');
+});
+
+test('un esito superato con un avviso lo mostra prima dei controlli', () => {
+  render(<GradeReportView report={{ ...base, outcome: 'pass', warnings: ['Il monitor funziona, ma non evita la posticipazione indefinita.'] }} />);
+  const warning = screen.getByText(/non evita la posticipazione/);
+  expect(warning.compareDocumentPosition(screen.getByText('ok: stdout')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getByText('Attenzione')).toBeTruthy();
+});

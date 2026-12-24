@@ -229,9 +229,9 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
         <section class="solution">
           <h2>Soluzione modello</h2>
           <CodeEditor value={solution.code} language={view.language} onChange={() => {}} readOnly />
-          {solution.notes.length > 0 && <ul>{solution.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+          {solution.notes.length > 0 && <ul>{solution.notes.map((n) => <li key={n}><Markdown text={n} /></li>)}</ul>}
           {solution.errata.length > 0 && (
-            <div class="errata"><h3>Errata</h3><ul>{solution.errata.map((n) => <li key={n}>{n}</li>)}</ul></div>
+            <div class="errata"><h3>Errata</h3><ul>{solution.errata.map((n) => <li key={n}><Markdown text={n} /></li>)}</ul></div>
           )}
         </section>
       )}

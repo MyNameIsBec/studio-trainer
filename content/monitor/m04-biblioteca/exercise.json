@@ -1,0 +1,28 @@
+{
+  "id": "m04-biblioteca",
+  "title": "Biblioteca",
+  "chapter": 11,
+  "family": "monitor",
+  "className": "Biblioteca",
+  "testClass": "BibliotecaTest",
+  "requiredEvents": [
+    "LIBRO",
+    "RESTITUISCE",
+    "LIBERA"
+  ],
+  "source": {
+    "note": "Sistemi Operativi/Esercizi/Esercizi - Monitor.md",
+    "section": "4. Biblioteca"
+  },
+  "originalTrace": "Risorse: copie limitate per libro, M tavoli, N stanze private. Il cliente entra, prende un libro se disponibile (altrimenti esce); preferisce una stanza privata, poi un tavolo; se non c'è posto attende; alla fine restituisce il libro e libera la postazione.",
+  "notes": [
+    "Due attese diverse: per il libro non si attende mai (`prendiLibro` restituisce subito `false`), per la postazione sì. Il `while` di `prendiPostazione` controlla che **entrambi** i tipi siano finiti.",
+    "La preferenza per la stanza si decide dopo il `while`, quando si sa che almeno una postazione è libera: prima si guarda `stanzeLibere`.",
+    "`prendiPostazione` deve dire quale postazione ha assegnato: chi la libera deve restituire quella giusta, altrimenti i contatori si sfasano.",
+    "`liberaPostazione` chiama `notifyAll()`; `restituisciLibro` non ne ha bisogno, perché nessuno attende un libro.",
+    "Deadlock: il cliente tiene il libro mentre attende la postazione (hold-and-wait), ma nessuno attende un libro, quindi l'attesa circolare è impossibile. Starvation: senza una coda chi attende può essere scavalcato da chi arriva dopo; una coda FIFO la evita."
+  ],
+  "errata": [
+    "Nelle note: `prendiPostazione()` è `void`: il cliente non sa se ha avuto una stanza o un tavolo, ma `liberaPostazione(boolean stanza)` glielo chiede. Qui: `boolean prendiPostazione(int id)` restituisce `true` per la stanza e `false` per il tavolo. Motivo: senza questa informazione il cliente non può liberare la postazione giusta."
+  ]
+}
