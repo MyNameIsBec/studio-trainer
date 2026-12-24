@@ -121,6 +121,23 @@ describe.runIf(install !== null)('correzione', () => {
     expect(r.checks[1]).toMatchObject({ passed: false, message: expect.stringContaining('poi cancellato') });
   }, 40_000);
 
+  test('argomenti vuoti e istruzioni lunghissime: codice valido, con e senza funzioni vietate', async () => {
+    const strict = await createRModule(variant('vuoti', (ex) => { ex.forbidden = ['t.test']; }), executor, install);
+    const sum = Array<string>(1500).fill('1').join(' + ');
+    for (const m of [mod, strict]) {
+      for (const [code, stops] of [
+        ['gr <- tapply(c(1, 2, 3), c("a", "b", "a"), )', false], [`s <- ${sum}`, false],
+        ['sapply(1:3, )', true], ['apply(matrix(1:4, 2), 2, )', true],
+      ] as const) {
+        const r = await m.grade('t-media', `${solution}${code}\n`);
+        expect(r.infrastructure, code.slice(0, 40)).toBeUndefined();
+        expect(failed(r), code.slice(0, 40)).toEqual(stops ? ['esecuzione'] : []);
+      }
+    }
+    // il ripiego non perde le chiamate vietate
+    expect(failed(await strict.grade('t-media', `${solution}s <- ${sum}\nt.test(1:3)\ntapply(1:3, 1:3, )\n`))).toEqual(['funzioni vietate']);
+  }, 120_000);
+
   test('oggetti troppo grandi, tutti insieme: lo si dice, e non si parla di tempo', async () => {
     const content = variant('grandi', (ex) => {
       ex.checks = ['a', 'b', 'c', 'd', 'e', 'f'].map((object) => ({ name: object, object, form: 'vettore' }));
