@@ -67,8 +67,8 @@ function progress(items: PlanItem[], input: PlanInput, today: string): PlanItem[
   const failed = new Set<string>();
   for (const a of input.attempts) {
     if (a.outcome === 'error' || romeDay(a.at) !== today) continue;
-    // Le risposte date in una prova non spostano le scatole: il quiz quelle domande le serve ancora.
-    if (a.kind === 'theory') { if (a.simulationId === null) answered.add(a.exerciseId); }
+    // In una prova una risposta sbagliata torna in scatola 1 e il quiz oggi non la serve più; una giusta non muove la scatola: il quiz la serve ancora.
+    if (a.kind === 'theory') { if (a.simulationId === null || a.outcome !== 'pass') answered.add(a.exerciseId); }
     else (a.outcome === 'pass' ? passed : failed).add(keyOf(a.kind, a.kind === 'numeric' ? numericModule(a) : a.exerciseId));
   }
   for (const s of input.simulations) if (s.submittedAt !== null && romeDay(s.submittedAt) === today) passed.add(`simulation/${s.mode}`);

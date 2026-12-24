@@ -57,6 +57,19 @@ describe('l’elenco di oggi', () => {
     expect(dailyPlan(input({ attempts: answered(5) }), save, LATER).plan.items[at]).toMatchObject({ done: true, count: 5 });
   });
 
+  test('in prova: le sbagliate escono dal quiz di oggi, che non le serve più; le giuste restano da fare', () => {
+    const { save } = first();
+    const at = save.items.findIndex((i) => i.type === 'theory' && i.review);
+    const quiz = save.items[at] as Extract<PlanItem, { type: 'theory' }>;
+    const exam = (ids: string[], outcome: 'pass' | 'fail') =>
+      ids.map((id) => att({ kind: 'theory', exerciseId: id, chapter: 10, outcome, simulationId: 'sim-1' }));
+    const item = (attempts: Attempt[]) => dailyPlan(input({ attempts }), save, LATER).plan.items[at]!;
+    expect(item(exam(quiz.ids, 'fail'))).toMatchObject({ done: true });
+    expect(item(exam(quiz.ids.slice(0, 2), 'fail'))).toMatchObject({ count: 3, minutes: 3 });
+    expect(item(exam(quiz.ids, 'pass'))).toMatchObject({ count: 5 });
+    expect(item(exam(quiz.ids, 'pass')).done).toBeFalsy();
+  });
+
   test('il lavoro fuori elenco non toglie voci', () => {
     const { plan, save } = first();
     const next = dailyPlan(input({ attempts: [att({ kind: 'monitor', exerciseId: 'altro' })] }), save, LATER);
