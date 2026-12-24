@@ -180,6 +180,7 @@ public class PonteTest extends Harness {
         Ponte p = new Ponte(1);
         CountDownLatch via = attraversa(a, p, 0, 0);
         for (int id = 1; id <= 3; id++) accoda(a, p, id, 0, speciali, "il ponte è pieno (P = 1)");
+        a.scuoti(p, "Veicolo1");
         via.countDown();
         a.attendiTerminati(5000);
         a.verifica(ordine("ENTRA").equals(List.of(0, 1, 2, 3)), "i veicoli 1, 2, 3, tutti " + (speciali ? "speciali" : "normali") + " e arrivati in quest'ordine, sono entrati nell'ordine " + ordine("ENTRA").subList(1, 4));
