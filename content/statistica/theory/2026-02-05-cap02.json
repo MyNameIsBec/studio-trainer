@@ -1,0 +1,64 @@
+{
+  "chapter": 2,
+  "title": "Probabilità e Teorema di Bayes",
+  "note": "Statistica/Probabilità e Teorema di Bayes.md",
+  "questions": [
+    {
+      "id": "c02-q520",
+      "type": "mcq",
+      "sezione": "2.1",
+      "origine": "esame",
+      "topic": "probabilita",
+      "exercise": "2026-02-05-e2",
+      "stem": "«La probabilità che un cliente acquisti un caffè **dato che** ha già acquistato un dolcetto è 0,75.» Che cosa rappresenta 0,75?",
+      "options": [
+        "La quota di chi prende il caffè fra i soli clienti che prendono il dolcetto",
+        "La quota di clienti che prendono sia il caffè sia il dolcetto, sul totale dei clienti",
+        "La quota di chi prende il dolcetto fra i soli clienti che prendono il caffè",
+        "La quota di clienti che prendono il caffè, qualunque cosa facciano con il dolcetto"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "«Dato che» restringe il gruppo di riferimento a chi ha preso il dolcetto: è P(C | D). La quota di chi prende entrambi, sul totale, è P(C ∩ D) = 0,75 · 0,65 = 0,4875. Scambiando evento e condizione si ha P(D | C) = 0,661. La quota di tutti i clienti che prendono il caffè è P(C) = 0,7375."
+    },
+    {
+      "id": "c02-q521",
+      "type": "mcq",
+      "sezione": "2.1",
+      "origine": "esame",
+      "topic": "probabilita",
+      "exercise": "2026-02-05-e2",
+      "stem": "P(D) = 0,65 e P(D | C) = 0,661. Che cosa si può dire del legame fra caffè (C) e dolcetto (D)?",
+      "options": [
+        "I due acquisti sono incompatibili: chi prende il caffè di solito rinuncia al dolcetto, e viceversa",
+        "I due acquisti sono fortemente dipendenti, perché P(D | C) è molto più grande di un mezzo",
+        "Non si può dire nulla, perché per giudicare la dipendenza servirebbe conoscere P(C | D)",
+        "I due acquisti sono quasi indipendenti: sapere del caffè cambia di poco la probabilità del dolcetto"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Due eventi sono indipendenti se la condizione non cambia la probabilità: P(D | C) = P(D). Qui 0,661 e 0,65 sono vicinissimi, anche se non uguali. Se fossero incompatibili P(D | C) sarebbe 0. Il confronto va fatto con P(D), non con un mezzo. E basta una delle due condizionate; del resto P(C | D) = 0,75 è nota e anch’essa vicina a P(C) = 0,7375."
+    },
+    {
+      "id": "c02-q522",
+      "type": "mcq",
+      "sezione": "2.1",
+      "origine": "esame",
+      "topic": "probabilita",
+      "exercise": "2026-02-05-e2",
+      "stem": "Il 10% dei clienti non prende né caffè né dolcetto. Perché la probabilità di non prendere il caffè, dato che non si prende il dolcetto, è 0,286 e non 0,10?",
+      "options": [
+        "Perché al 10% va aggiunta la quota di chi prende il dolcetto ma non prende il caffè",
+        "Perché i due eventi sono indipendenti e quindi le loro probabilità vanno moltiplicate",
+        "Perché il 10% va rapportato al 35% di clienti che non prendono il dolcetto, non a tutti",
+        "Perché 0,286 è la probabilità di non prendere il caffè nell’insieme di tutti i clienti"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "0,10 è una probabilità congiunta, sul totale dei clienti; la condizionata usa come base solo chi non prende il dolcetto: 0,10/0,35 = 0,286. Aggiungendo chi prende solo il dolcetto (0,1625) si ottiene P(Cᶜ) = 0,2625, cioè chi non prende il caffè fra tutti i clienti: un’altra domanda. Non serve moltiplicare, e i due eventi non sono esattamente indipendenti."
+    }
+  ]
+}

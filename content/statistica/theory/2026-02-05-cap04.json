@@ -1,0 +1,45 @@
+{
+  "chapter": 4,
+  "title": "Regressione Lineare con R",
+  "note": "Statistica/Regressione Lineare con R.md",
+  "questions": [
+    {
+      "id": "c04-q520",
+      "type": "mcq",
+      "sezione": "4.5",
+      "origine": "esame",
+      "topic": "regressione",
+      "exercise": "2026-02-05-e1",
+      "stem": "Nella regressione di `glu` su `bmi` (n = 200) la pendenza ha p-value 0,002 e R² è 0,047. Come possono stare insieme questi due risultati?",
+      "options": [
+        "Sono in contraddizione: un modello con R² così basso non può avere una pendenza significativa",
+        "Il p-value è piccolo perché R² è piccolo: misurano la stessa cosa su due scale diverse",
+        "La relazione c’è ma è debole: con 200 osservazioni si riconosce anche un effetto piccolo",
+        "La relazione è forte, ma R² è basso perché le due variabili hanno unità di misura diverse"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il p-value dice se la pendenza si distingue da zero, R² quanta variabilità spiega il modello. Con molti dati l’errore standard è piccolo e anche un legame debole (r = 0,217) diventa significativo. Fissato n, un R² più grande dà un p-value più piccolo, non più grande. R² non ha unità di misura e non cambia se si cambiano le scale delle variabili."
+    },
+    {
+      "id": "c04-q521",
+      "type": "mcq",
+      "sezione": "4.4",
+      "origine": "esame",
+      "topic": "regressione",
+      "exercise": "2026-02-05-e1",
+      "stem": "La retta stimata è glu = 87,8 + 1,12 · bmi. Quale interpretazione dei coefficienti è corretta?",
+      "options": [
+        "Una donna che aumenta il suo `bmi` di un punto vedrà salire il suo glucosio di 1,12",
+        "Fra donne che differiscono di un punto di `bmi`, il glucosio differisce in media di 1,12",
+        "Il glucosio aumenta in media dell’1,12% per ogni punto in più dell’indice di massa corporea",
+        "Il glucosio medio delle donne del campione è 87,8 e cresce di 1,12 da una donna all’altra"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La pendenza confronta in media donne diverse, osservate una sola volta: non dice che cosa succede a una donna che cambia peso, e non prova una causa. È una variazione nelle unità di `glu`, non una percentuale. L’intercetta 87,8 è il valore della retta per `bmi` = 0, che non esiste; il glucosio medio del campione è 124."
+    }
+  ]
+}

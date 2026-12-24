@@ -1,0 +1,45 @@
+{
+  "id": "2026-02-05-e3",
+  "title": "Glucosio, diabete e numero di gravidanze (`Pima.tr`): ANOVA a due vie",
+  "chapter": 5,
+  "family": "anova",
+  "exam": "Appello del 5 febbraio 2026",
+  "slot": "E3",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 05 Febbraio 2026 - Svolto.md",
+    "section": "Esercizio 3"
+  },
+  "originalTrace": "Si consideri il dataset `Pima.tr` (Dataset esercizio 1). Si definisca una nuova variabile `npreg_cat` ottenuta suddividendo la variabile `npreg` (numero di gravidanze) in tre classi: basso, medio e alto.\n\nSi richiede di analizzare la variabile `glu` in funzione di due fattori: `type` (Yes/No) e `npreg_cat`.\n\n1. Calcolare le medie di `glu` per ciascun livello dei due fattori e per ciascuna combinazione dei fattori.\n2. Rappresentare graficamente le distribuzioni di `glu` condizionate ai due fattori, utilizzando un grafico appropriato (ad esempio boxplot).\n3. Eseguire un'analisi della varianza (ANOVA) a due vie per verificare:\n   - l'effetto principale della variabile `type`;\n   - l'effetto principale della variabile `npreg_cat`;\n   - l'eventuale presenza di interazione tra i due fattori.\n\n   Riportare la tabella ANOVA completa e commentare dettagliatamente i risultati ottenuti al livello di significatività $\\alpha = 0.05$.\n4. Qualora appropriato, applicare il test di Tukey HSD per i confronti multipli, identificando quali gruppi differiscono in modo significativo.",
+  "notes": [
+    "Le celle hanno numerosità molto diverse (da 13 a 52): `glu ~ type * npreg_cat` e `glu ~ npreg_cat * type` danno somme dei quadrati e p-value diversi per gli effetti principali. L’interazione e i residui invece non cambiano.",
+    "`table(npreg_cat, type)` mostra subito quanto il disegno è sbilanciato."
+  ],
+  "errata": [
+    "Le classi della nota, [0,1], [2,3], [4,14], sono scritte male: con i terzili 1 e 4 e l’estremo destro incluso sono [0,1], [2,4], [5,14].",
+    "La nota conclude che `npreg_cat` non è significativo senza dire che dipende dall’ordine: scritto per primo ha F = 4,65 e p = 0,011.",
+    "Secondo la nota nessun confronto di Tukey oltre a `type` è significativo: fra le combinazioni lo sono 7 su 15, tutte fra una cella con diabete e una senza."
+  ],
+  "hints": [
+    "Crea prima la variabile in tre classi e controlla con `table()` quante donne ci sono in ogni combinazione. Poi medie, grafico, un solo modello con l’interazione.",
+    "Con celle di numerosità diversa i due effetti principali si sovrappongono: prova a scrivere i fattori nei due ordini e guarda che cosa cambia. L’interazione si legge nell’ultima riga prima dei residui.",
+    "Costrutti utili: `quantile(x, c(0, 1/3, 2/3, 1))`, `cut(x, estremi, include.lowest = TRUE, labels = ...)`, `tapply(y, list(a, b), mean)`, `aov(y ~ a * b)`, `TukeyHSD()`."
+  ],
+  "study": [
+    "5.8",
+    "5.5",
+    "5.3",
+    "1.17"
+  ],
+  "checks": [
+    {"name": "Classi di gravidanze", "object": "npreg_cat", "form": "testo"},
+    {"name": "Medie per presenza di diabete", "object": "medie_type", "form": "vettore"},
+    {"name": "Medie per classe di gravidanze", "object": "medie_npreg", "form": "vettore"},
+    {"name": "Medie per combinazione", "object": "medie_celle", "form": "tabella"},
+    {"name": "Tabella ANOVA", "object": "tab_anova", "form": "tabella", "accept": ["anova(aov(glu ~ npreg_cat * type, d))"]},
+    {"name": "Decisioni su diabete e interazione", "object": "decisioni", "form": "testo"},
+    {"name": "Confronti fra classi di gravidanze", "object": "p_tukey_npreg", "form": "vettore", "pairs": true, "accept": ["TukeyHSD(aov(glu ~ npreg_cat * type, d))$npreg_cat[, \"p adj\"]", "TukeyHSD(aov(glu ~ type + npreg_cat, d))$npreg_cat[, \"p adj\"]", "TukeyHSD(aov(glu ~ npreg_cat + type, d))$npreg_cat[, \"p adj\"]"]},
+    {"name": "Classi di gravidanze che differiscono", "object": "coppie_npreg", "form": "testo", "pairs": true, "accept": ["names(which(TukeyHSD(aov(glu ~ npreg_cat * type, d))$npreg_cat[, \"p adj\"] < 0.05))", "names(which(TukeyHSD(aov(glu ~ type + npreg_cat, d))$npreg_cat[, \"p adj\"] < 0.05))", "names(which(TukeyHSD(aov(glu ~ npreg_cat + type, d))$npreg_cat[, \"p adj\"] < 0.05))"]},
+    {"name": "Combinazioni che differiscono", "object": "coppie_celle", "form": "testo", "pairs": true, "accept": ["gsub(\":\", \".\", coppie_celle)", "sub(\"^(\\\\w+):(\\\\w+)-(\\\\w+):(\\\\w+)$\", \"\\\\2.\\\\1-\\\\4.\\\\3\", coppie_celle)"]}
+  ],
+  "plots": 1
+}
