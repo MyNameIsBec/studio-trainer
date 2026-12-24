@@ -138,7 +138,7 @@ function lazy<T>(load: () => Promise<T>): () => Promise<T> {
 const loadKatex = lazy(async () => (await Promise.all([import('katex'), import('katex/dist/katex.min.css')]))[0].default);
 const loadMermaid = lazy(async () => (await import('mermaid')).default);
 
-function Formula({ tex, source, display = false }: { tex: string; source: string; display?: boolean }) {
+export function Formula({ tex, source, display = false }: { tex: string; source: string; display?: boolean }) {
   const [html, setHtml] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {

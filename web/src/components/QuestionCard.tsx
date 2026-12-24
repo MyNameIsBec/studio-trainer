@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { lessonPath, optionOrder, type PretestResult, type TheoryAnswerResult, type TheoryQuestionView } from '@so/shared';
+import { splitFormulas } from '../note-markdown.ts';
 import { nextPresentation } from '../presentation.ts';
 import { useApi, useSubject } from '../subject.ts';
+import { Formula } from './NoteText.tsx';
 
 export interface QuestionCardProps {
   question: TheoryQuestionView;
@@ -33,8 +35,10 @@ export interface QuestionCardProps {
 /**
  * Testo semplice con `codice` e blocchi ```: niente markdown, che mangerebbe `*`, `<` e `$@`.
  * Un backtick spaiato resta com'è; per mostrare dei backtick si racchiudono tra doppi: `` `date` ``.
+ * Le formule `$…$` si disegnano, tranne in Sistemi Operativi: lì `$1` e `$?` sono shell.
  */
 export function RichText({ text }: { text: string }) {
+  const withFormulas = useSubject().id !== 'so';
   const blocks = text.split(/```(?:\w*\n)?/);
   return (
     <span class={`rich-text${blocks.length > 1 && blocks[0]!.trim() === '' ? ' starts-with-code' : ''}`}>
@@ -44,7 +48,8 @@ export function RichText({ text }: { text: string }) {
           // l'a capo accanto a un blocco di codice lascerebbe una riga vuota
           : block.slice(i > 0 && block.startsWith('\n') ? 1 : 0, i < blocks.length - 1 && block.endsWith('\n') ? -1 : undefined).split(/(``.+?``|`[^`]+`)/).map((part, j) => (j % 2 === 1
               ? <code key={`${i}.${j}`}>{part.startsWith('``') ? part.slice(2, -2).trim() : part.slice(1, -1)}</code>
-              : part)),
+              : !withFormulas ? part
+              : splitFormulas(part).map((piece, k) => (k % 2 === 1 ? <Formula key={`${i}.${j}.${k}`} tex={piece} source={`$${piece}$`} /> : piece)))),
       )}
     </span>
   );
