@@ -48,7 +48,7 @@ Le chiamate a `Traccia.evento` sono già nello scheletro, dentro i metodi `synch
 ## Come viene corretto
 
 1. **Stress:** 24 pazienti per volta, 3 visite ciascuno, 3 medici, pause casuali, per 5 volte.
-2. **Scenari:** un solo medico, occupato da un non urgente; due o tre pazienti in attesa. Si controlla l'ordine delle visite (per esempio, i programmati 7, 3, 5 vanno visitati nell'ordine 3, 5, 7). Poi due medici che si liberano insieme e urgenti che arrivano senza sosta davanti a un non urgente.
+2. **Scenari:** un solo medico, occupato da un non urgente; due o tre pazienti in attesa. Si controlla l'ordine delle visite (per esempio, i programmati 7, 3, 5 vanno visitati nell'ordine 3, 5, 7). Poi due medici che si liberano insieme e urgenti che arrivano senza sosta davanti a un programmato.
 
 Se i thread restano fermi per 2 secondi l'esito è **deadlock**, e vedi in quali metodi sono bloccati.
 

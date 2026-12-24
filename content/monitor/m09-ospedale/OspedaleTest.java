@@ -132,11 +132,12 @@ public class OspedaleTest extends Harness {
                     a.attendiTerminati(5000);
                 }
             }),
-            rinvioIndefinito("urgenti senza sosta: il non urgente prima o poi è visitato", "ARRIVA", "VISITA",
-                avvisoRinvio("Gli urgenti che arrivano senza sosta passano sempre prima di un non urgente", false), a -> {
+            rinvioIndefinito("urgenti senza sosta: il programmato prima o poi è visitato", "ARRIVA", "VISITA",
+                avvisoRinvio("Gli urgenti che arrivano senza sosta passano sempre prima di un programmato", false), a -> {
                     Ospedale o = new Ospedale(1);
+                    // due tipi vicini: un aging che sale di un livello alla volta non deve sembrare una precedenza rigida
                     return (id, urgente, via) -> {
-                        visita(o, urgente ? URGENTE : NON_URGENTE, -1, id);
+                        visita(o, urgente ? URGENTE : PROGRAMMATO, urgente ? -1 : id, id);
                         via.await();
                         o.fineVisita(id);
                     };
@@ -163,6 +164,7 @@ public class OspedaleTest extends Harness {
                     o.fineVisita(id);
                 });
             }
+            a.scuoti(o, "Paziente1");
             via.countDown();
             a.attendiTerminati(5000);
             List<Integer> ordine = ordine("VISITA").subList(1, pazienti.length + 1);
