@@ -31,6 +31,7 @@ const piano: CalcExercise = {
 - **Costanti** da `lib.ts`, e scritte in fondo alla traccia con `COSTANTI`. Quelle che servono e non ci sono vanno aggiunte lì.
 - **Niente differenze quasi nulle.** Se un risultato è una somma di termini di segno opposto, metti `wellConditioned(...)` in `sensible`: il risultato dev'essere almeno 0,4 volte il termine più grande, altrimenti chi arrotonda i termini a tre cifre esce dalla tolleranza del 2%.
 - **Approssimazioni lecite.** Se per certi dati una formula approssimata è valida (e magari il tuo `why` lo dice), deve dare un risultato accettato: scegli i dati in modo che disti meno del 2%, con margine. Per l'anello visto da lontano servono almeno 10 raggi: con 8 dista il 2,4%.
+- **Grandezze che oscillano.** Chiedi l'ampiezza («valore massimo», non efficace) o il valore a un istante, mai una formula. L'istante si sceglie con `readablePhase(ωt)` in `sensible`, e fra gli errori tipici va la calcolatrice in gradi.
 - **I passaggi mostrano il conto.** Per ogni risultato diverso da zero almeno una formula con i numeri, `simboli = conto = risultato`. Il test rifà quel conto con le cifre mostrate e pretende che sia accettato.
 - **La legge non sempre allo stesso posto.** Varia `correct` da un esercizio all'altro: la pagina di solito mescola le opzioni, ma non quando una parla delle altre. Il test vuole tutti e quattro i posti, nessuno in più di metà degli esercizi.
 - **I `why` non danno risposte.** Si leggono prima di fare i conti: se una spiegazione anticipa un risultato («nel metallo il campo è nullo»), va nei passaggi.

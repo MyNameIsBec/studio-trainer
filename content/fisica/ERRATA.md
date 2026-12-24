@@ -30,3 +30,13 @@ Ogni valore è stato ricalcolato con le costanti delle note. Qui stanno solo i p
 - **Nella nota:** se il condensatore è isolato ($q$ costante) «il dielettrico è respinto verso l'esterno (l'energia diminuisce)». È sbagliato anche l'«errore comune» che segue: «i due casi (batteria collegata o scollegata) danno risultati opposti».
 - **Corretto:** il dielettrico è **risucchiato** fra le armature anche a carica costante, come con la batteria collegata: il verso della forza è lo stesso nei due casi. Di opposto c'è solo la variazione dell'energia del condensatore.
 - **Motivo:** a carica costante $U = q^2/2C$. Inserendo il dielettrico $C$ cresce e $U$ diminuisce: la forza va nel verso in cui l'energia del sistema isolato diminuisce, cioè verso l'interno.
+
+## Esercizi - Induzione e Equazioni di Maxwell § Esercizio 3 (`fem-ali-aereo`), punto (b)
+- **Nella nota:** «gli elettroni (negativi) si accumulano all'estremità ovest, lasciando l'estremità **est** a potenziale più alto»; anche il risultato in fondo dice est.
+- **Corretto:** è a potenziale più alto l'estremità **ovest** (la sinistra, per il pilota): $V_{\mathrm{ovest}} - V_{\mathrm{est}} = +1{,}18\,\text{mV}$.
+- **Motivo:** con $\vec v$ verso nord e $\vec B$ verso il basso, $\vec v\times\vec B$ punta a ovest, come scrive la nota. Le cariche positive sono spinte a ovest e gli elettroni, negativi, a **est**: l'ovest resta positivo.
+
+## Esercizi - Induzione e Equazioni di Maxwell § Esercizio 3 (`fem-ali-aereo`), punto (c)
+- **Nella nota:** con il volo verso est «la forza ora è verticale, quindi la differenza di potenziale si sviluppa tra **alto e basso** dell'aereo».
+- **Corretto:** la forza è ancora orizzontale e diretta lungo le ali: $\vec v\times\vec B$ punta a **nord**. La differenza di potenziale resta fra le estremità alari, ancora di $1{,}18\,\text{mV}$, con l'estremità nord (di nuovo la sinistra) a potenziale più alto.
+- **Motivo:** $\vec v\times\vec B$ è perpendicolare a $\vec B$, che qui è verticale: la forza non può essere verticale. Virando, le ali girano insieme alla velocità.
