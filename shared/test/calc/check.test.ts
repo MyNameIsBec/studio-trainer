@@ -44,6 +44,38 @@ test('errori riconosciuti: il più vicino, poi segno e potenza di dieci', () => 
   expect(checkPart(field, '5 N/C').message).toMatch(/ricontrolla la formula/);
 });
 
+test('errori diversi con lo stesso valore: un messaggio solo, con tutte le cause', () => {
+  const part = { ...field, wrong: [{ value: 5e6, message: 'Prima.' }, { value: 5.05e6, message: 'Seconda.' }, { value: 5e6, message: 'Prima.' }, { value: 9e6, message: 'Terza.' }] };
+  const { message } = checkPart(part, '5,02e6 N/C');
+  expect(message).toMatch(/errori diversi.*Prima\..*Seconda\./);
+  expect(message.match(/Prima/g)).toHaveLength(1);
+  expect(message).not.toMatch(/Terza/);
+  expect(checkPart(part, '9e6 N/C').message).toBe('Terza.');
+  // anche il segno opposto è una causa, se nessuno l'ha già scritta
+  expect(checkPart({ ...field, wrong: [{ value: -field.value, message: 'Verso.' }] }, '-6,64e6 N/C').message).toBe('Verso.');
+  const both = checkPart({ ...field, wrong: [{ value: -6.6e6, message: 'Altra carica.' }] }, '-6,64e6 N/C').message;
+  expect(both).toMatch(/Altra carica/);
+  expect(both).toMatch(/segno/);
+});
+
+test('Gm è gigametri o gauss per metro: decide la dimensione', () => {
+  expect(state({ ...field, value: 6.13e10, unit: 'm/s²' }, '61,3 Gm/s²')).toBe('giusta');
+  expect(state({ ...field, value: 2e-4, unit: 'T·m' }, '2 Gm')).toBe('giusta');
+  expect(state({ ...field, value: 3e12, unit: 'm' }, '3 Tm')).toBe('giusta');
+  expect(state({ ...field, value: 3, unit: 'T·m' }, '3 Tm')).toBe('giusta');
+  expect(state({ ...field, value: 3, unit: 'Wb·s/m²' }, '3 Ts')).toBe('giusta');
+  expect(state({ ...field, value: 3e9, unit: 's' }, '3 Gs')).toBe('giusta');
+});
+
+test('il verso scritto a parole: si spiega di usare il segno', () => {
+  for (const text of ['46,7 N verso sinistra', '46,7 N a destra', "5 N/C verso l'alto", '5 N/C uscente', '3 N (attrattiva)']) {
+    const r = checkPart(field, text);
+    expect(r.state, text).toBe('da-riscrivere');
+    expect(r.message, text).toMatch(/segno/);
+    expect(r.message, text).not.toMatch(/Non riconosco/);
+  }
+});
+
 test('una risposta giusta vince su un errore tipico vicino', () => {
   expect(state({ ...field, wrong: [{ value: 6.65e6, message: 'no' }] }, '6,65e6 N/C')).toBe('giusta');
 });

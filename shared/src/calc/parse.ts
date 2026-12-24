@@ -6,11 +6,15 @@ export interface Quantity { value: number; unit: string; thousands?: number }
 
 const EXAMPLE = 'per esempio 6,64·10^6 N/C, oppure 6,64e6 N/C';
 
-const TIMES = '[·⋅∙•×x*]';
+const TIMES = '[·⋅∙•×xX*]';
 const EXPONENT = String.raw`(?:\^|\*\*)\s*[({]?\s*([+-]?\s*\d+)\s*[)}]?`;
 /** «·10^6», «×10**6», « 10^6», e «·10-6» di chi copia un apice. */
 const POWER = new RegExp(String.raw`^(?:(?:\s*${TIMES}\s*|\s+)10\s*${EXPONENT}|\s*${TIMES}\s*10([+-]\d+))`);
 const BARE_POWER = new RegExp(String.raw`^10\s*${EXPONENT}`);
+/** «6,64.10^6»: il punto prima di «10^» è una moltiplicazione. */
+const DOT_POWER = /^(\d[\d.,]*)\.10(?=\s*(?:\^|\*\*))/;
+/** Il verso detto a parole, dopo o al posto dell'unità. */
+const DIRECTION = /(?:^|[\s(,])(?:verso|destra|sinistra|(?:in |l['’])?(?:alto|basso)|su|giù|uscente|entrante|attrattiva|repulsiva)(?=$|[\s).,])/iu;
 const DIGITS = /^(?:\d{1,3}(?:[ \u00a0\u2009\u202f'’]\d{3})+(?!\d)(?:[.,]\d+)?|\d[\d.,]*|[.,]\d+)/;
 
 /** Le cifre di un numero scritto all'italiana o all'inglese; `null` se i separatori non hanno senso. */
@@ -43,6 +47,7 @@ export function parseQuantity(text: string): Quantity | { error: string } {
   const sign = /^([+-])\s*/.exec(s);
   if (sign) s = s.slice(sign[0].length);
   const factor = sign?.[1] === '-' ? -1 : 1;
+  s = s.replace(DOT_POWER, '$1·10');
 
   let quantity: { value: number; thousands?: number };
   const bare = BARE_POWER.exec(s);
@@ -73,8 +78,11 @@ export function parseQuantity(text: string): Quantity | { error: string } {
   }
   if (!Number.isFinite(quantity.value)) return unreadable;
 
-  const unit = s.trim().replace(/[.,;]$/, '').trim();
-  if (/^[·⋅∙•×x*^\d]/.test(unit)) return unreadable;
+  // «6,64·10^6·N/C»: il segno di prodotto prima dell'unità non conta
+  const unit = s.trim().replace(/[.,;]$/, '').replace(/^[·⋅∙•×*]\s*(?=[\p{L}°])/u, '').trim();
+  if (/^[·⋅∙•×xX*^\d]/.test(unit)) return unreadable;
+  if (readUnit(unit).length === 0 && DIRECTION.test(unit))
+    return { error: 'Scrivi solo numero e unità: il verso, se è chiesto, si dà con il segno (quello positivo è scritto nella domanda).' };
   if (readUnit(unit).length === 0) return { error: `Non riconosco l'unità «${unit}»: scrivi il risultato ${EXAMPLE}.` };
   return {
     value: factor * quantity.value, unit,

@@ -35,7 +35,7 @@ const KELVIN: Dimension = [0, 0, 0, 0, 1];
 
 /** Unità che accettano un prefisso. */
 const PREFIXABLE: Record<string, Entry> = {
-  g: [1e-3, [1, 0, 0, 0, 0]], m: [1, M], s: [1, S], A: [1, A], K: [1, KELVIN],
+  g: [1e-3, [1, 0, 0, 0, 0]], m: [1, M], s: [1, S], sec: [1, S], A: [1, A], K: [1, KELVIN],
   N: [1, N], J: [1, J], W: [1, W], C: [1, C], V: [1, V], 'Ω': [1, OHM], ohm: [1, OHM], Ohm: [1, OHM], F: [1, F], T: [1, T],
   Wb: [1, WB], H: [1, H], Hz: [1, [0, 0, -1, 0, 0]], Pa: [1, [1, -1, -2, 0, 0]], S: [1, [-1, -2, 3, 2, 0]],
   eV: [EV, J], ev: [EV, J], rad: [1, NONE],
@@ -58,13 +58,17 @@ const PREFIXES: Record<string, number> = {
   f: 1e-15, p: 1e-12, n: 1e-9, 'µ': 1e-6, u: 1e-6, m: 1e-3, c: 1e-2, d: 1e-1, da: 10, h: 1e2, k: 1e3, K: 1e3, M: 1e6, G: 1e9, T: 1e12,
 };
 
-/** Scritture attaccate che sembrano un prefisso e sono un prodotto: T·m, non terametri. */
-const NOT_PREFIXED = new Set(['Tm', 'Ts', 'Gm', 'Gs']);
+/** Si leggono in due modi: Tm è tesla·metro o terametro, Gm gauss·metro o gigametro. Decide la dimensione. */
+const AMBIGUOUS = new Set(['Tm', 'Ts', 'Gm', 'Gs']);
 
-function symbol(name: string): Entry | null {
+/** `joined`: le scritture ambigue valgono come prodotto. */
+function symbol(name: string, joined: boolean): Entry | null {
   if (Object.hasOwn(EXACT, name)) return EXACT[name]!;
+  // i nomi per esteso anche con la maiuscola: «Volt»
+  const word = name.toLowerCase();
+  if (word.length > 3 && Object.hasOwn(EXACT, word)) return EXACT[word]!;
   if (Object.hasOwn(PREFIXABLE, name)) return PREFIXABLE[name]!;
-  if (NOT_PREFIXED.has(name)) return null;
+  if (joined && AMBIGUOUS.has(name)) return null;
   for (const length of [1, 2]) {
     const prefix = name.slice(0, length);
     const rest = name.slice(length);
@@ -77,12 +81,12 @@ function symbol(name: string): Entry | null {
 }
 
 /** Un nome, o più unità scritte attaccate («Nm», «Vm», «kgm»). */
-function symbols(name: string): Entry[] | null {
-  const whole = symbol(name);
+function symbols(name: string, joined: boolean): Entry[] | null {
+  const whole = symbol(name, joined);
   if (whole) return [whole];
   for (let i = name.length - 1; i > 0; i--) {
-    const head = symbol(name.slice(0, i));
-    const tail = head && symbols(name.slice(i));
+    const head = symbol(name.slice(0, i), joined);
+    const tail = head && symbols(name.slice(i), joined);
     if (head && tail) return [head, ...tail];
   }
   return null;
@@ -101,7 +105,7 @@ const normalize = (text: string): string =>
 
 type Token = { kind: 'unit'; entries: Entry[]; power: number } | { kind: '/' } | { kind: '(' } | { kind: ')' };
 
-function tokenize(text: string): Token[] | null {
+function tokenize(text: string, joined: boolean): Token[] | null {
   const tokens: Token[] = [];
   let rest = text;
   while (rest !== '') {
@@ -111,7 +115,7 @@ function tokenize(text: string): Token[] | null {
     // «1/s»: l'uno non conta
     else if ((m = /^1(?=\s*\/)/.exec(rest))) { /* niente */ }
     else if ((m = /^(°C|°|%|\p{L}+)(?:\^?\(([+-]?\d+)\)|\^?([+-]?\d+))?/u.exec(rest))) {
-      const entries = symbols(m[1]!);
+      const entries = symbols(m[1]!, joined);
       if (!entries) return null;
       tokens.push({ kind: 'unit', entries, power: Number(m[2] ?? m[3] ?? 1) });
     } else return null;
@@ -162,20 +166,22 @@ function evaluate(tokens: Token[], greedy: boolean): Product | null {
 }
 
 /**
- * Le letture possibili di un'unità; vuoto se non si riconosce. Sono più d'una solo quando «/» è seguito da un
- * prodotto senza parentesi. '' è il numero puro.
+ * Le letture possibili di un'unità; vuoto se non si riconosce. Sono più d'una quando «/» è seguito da un prodotto
+ * senza parentesi, e per «Tm» e simili. '' è il numero puro.
  */
 export function readUnit(text: string): Unit[] {
   const s = normalize(text);
   if (s === '') return [{ factor: 1, dim: NONE, offset: 0 }];
   if (/^°\s*C$/.test(s)) return [{ factor: 1, dim: KELVIN, offset: 273.15 }];
-  const tokens = tokenize(s);
-  if (!tokens) return [];
   const readings: Unit[] = [];
-  for (const greedy of [false, true]) {
-    const p = evaluate(tokens, greedy);
-    const unit: Unit | null = p && { factor: p.factor, dim: p.dim as unknown as Dimension, offset: 0 };
-    if (unit && !readings.some((r) => sameDimension(r, unit) && r.factor === unit.factor)) readings.push(unit);
+  for (const joined of [true, false]) {
+    const tokens = tokenize(s, joined);
+    if (!tokens) continue;
+    for (const greedy of [false, true]) {
+      const p = evaluate(tokens, greedy);
+      const unit: Unit | null = p && { factor: p.factor, dim: p.dim as unknown as Dimension, offset: 0 };
+      if (unit && !readings.some((r) => sameDimension(r, unit) && r.factor === unit.factor)) readings.push(unit);
+    }
   }
   return readings;
 }

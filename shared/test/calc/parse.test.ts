@@ -15,7 +15,7 @@ describe('numeri', () => {
     ['5,58·10-11', 5.58e-11], ['10^6', 1e6], ['-10^-3', -1e-3], ['−3,5', -3.5], ['+3,5', 3.5], ['- 3,5', -3.5],
     [',5', 0.5], ['.5', 0.5], ['0', 0], ['12', 12], ['12.', 12],
     ['1.200.000', 1.2e6], ['1 200 000', 1.2e6], ['1.200,5', 1200.5], ['1,200.5', 1200.5],
-    ['3/8', 0.375], ['E = 3,6·10^6', 3.6e6], ['≈ 3,6', 3.6],
+    ['3/8', 0.375], ['6,64X10^6', 6.64e6], ['6,64.10^6', 6.64e6], ['3.10^8', 3e8], ['6.64.10⁶', 6.64e6], ['E = 3,6·10^6', 3.6e6], ['≈ 3,6', 3.6],
   ])('%s', (text, value) => {
     expect(ok(text).value).toBeCloseTo(value, 12 - Math.min(12, Math.ceil(Math.log10(Math.abs(value) + 1))));
     expect(ok(text).value / (value || 1)).toBeCloseTo(value === 0 ? 0 : 1, 9);
@@ -38,6 +38,8 @@ describe('unità', () => {
     expect(ok('6,64 MN/C')).toEqual({ value: 6.64, unit: 'MN/C' });
     expect(ok('6.64e6 N/C')).toEqual({ value: 6.64e6, unit: 'N/C' });
     expect(ok('6,64·10^6N/C')).toEqual({ value: 6.64e6, unit: 'N/C' });
+    expect(ok('6,64·10^6·N/C')).toEqual({ value: 6.64e6, unit: 'N/C' });
+    expect(ok('6,64.10^6 N/C')).toEqual({ value: 6.64e6, unit: 'N/C' });
     expect(ok('5 eV')).toEqual({ value: 5, unit: 'eV' });
     expect(ok('5eV')).toEqual({ value: 5, unit: 'eV' });
     expect(ok('35%')).toEqual({ value: 35, unit: '%' });
@@ -62,6 +64,7 @@ describe('unità', () => {
     ['Ω', 'V/A'], ['Ω', 'ohm'], ['\u2126', 'Ω'], ['Ω·m', 'ohm m'], ['T·m/A', 'H/m'], ['Tm/A', 'N/A²'], ['s', 'Ω·F'], ['Hz', '1/s'], ['rad/s', 's^-1'],
     ['m/s²', 'm/s/s'], ['m/s^2', 'N/kg'], ['m s^-2', 'm/s²'], ['W', 'J/s'], ['W', 'V·A'], ['µC/m²', 'μC/m^2'], ['µC', 'uC'],
     ['F/m', 'C²/N·m²'], ['F/m', 'C²/(N·m²)'], ['Kg', 'kg'], ['KeV', 'keV'], ['volt', 'V'], ['1/°C', 'K^-1'],
+    ['Volt', 'V'], ['Newton/Coulomb', 'N/C'], ['Joule', 'J'], ['sec', 's'], ['m/sec^2', 'm/s²'], ['msec', 'ms'],
   ])('%s = %s', (a, b) => same(a, b));
 
   test.each([

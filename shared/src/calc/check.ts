@@ -73,19 +73,27 @@ export function checkPart(part: CalcPart, text: string): PartCheck {
   return { state: 'sbagliata', message: explain(part, readings.map(({ raw, unit }) => toUnit(raw, unit, target)), tolerance) };
 }
 
+const OPPOSITE = 'Il modulo è giusto, il segno no: ricontrolla il verso.';
+
 function explain(part: CalcPart, values: number[], tolerance: number): string {
   const tol = part.tol ?? DEFAULT_TOL;
-  const known = (part.wrong ?? [])
+  const listed = part.wrong ?? [];
+  // il segno opposto è un errore tipico di ogni grandezza con segno: vale anche se l'esercizio non lo elenca
+  const signListed = part.value === 0 || listed.some((w) => close(w.value, -part.value, tolerance * 1e-3));
+  const wrong = signListed ? listed : [...listed, { value: -part.value, message: OPPOSITE }];
+  const causes = wrong
     .flatMap((w) => values.map((x) => {
       const allowed = w.value === 0 ? tolerance : tol * Math.abs(w.value);
-      return { w, near: close(x, w.value, allowed), distance: allowed === 0 ? 0 : Math.abs(x - w.value) / allowed };
+      return { message: w.message, near: close(x, w.value, allowed), distance: allowed === 0 ? 0 : Math.abs(x - w.value) / allowed };
     }))
     .filter((c) => c.near)
-    .sort((a, b) => a.distance - b.distance)[0];
-  if (known) return known.w.message;
+    .sort((a, b) => a.distance - b.distance);
+  // più errori possono portare qui, e non si sa quale sia: si nominano tutti, il più vicino per primo
+  const messages = [...new Set(causes.map((c) => c.message))];
+  if (messages.length > 1) return `Questo valore può venire da errori diversi. ${messages.join(' Oppure: ')}`;
+  if (messages.length === 1) return messages[0]!;
   if (part.value === 0) return 'Non è questo il valore.';
   for (const x of values) {
-    if (close(-x, part.value, tolerance)) return 'Il modulo è giusto, il segno no: ricontrolla il verso.';
     const power = Math.round(Math.log10(Math.abs(x / part.value)));
     if (Number.isFinite(power) && power !== 0 && close(Math.abs(x) / 10 ** power, Math.abs(part.value), tolerance)) {
       const sign = Math.sign(x) === Math.sign(part.value) ? '' : ' Anche il segno è da ricontrollare.';
