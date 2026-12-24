@@ -3,6 +3,7 @@ import path from 'node:path';
 import Fastify, { type FastifyInstance } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import { apiPrefix, SUBJECTS } from '@so/shared';
+import { registerCalcRoutes } from './calc/routes.ts';
 import type { Config } from './config.ts';
 import { registerPlanRoutes } from './routes/plan.ts';
 import { registerPromemoriaRoutes } from './routes/promemoria.ts';
@@ -28,12 +29,13 @@ export interface AppDeps {
 }
 
 /** Le rotte che ogni materia ha, sotto il suo prefisso. */
-function mountSubject(app: FastifyInstance, { profile, store, bank, modules, lessons }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): void {
+function mountSubject(app: FastifyInstance, { profile, store, bank, modules, calc, lessons }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): void {
   const base = apiPrefix(profile);
-  registerProgressRoutes(app, { store, bank, modules, lessons, subject: profile });
+  registerProgressRoutes(app, { store, bank, modules, calc, lessons, subject: profile });
   registerExerciseRoutes(app, modules, store, lessons?.links, base);
   if (bank) registerTheoryRoutes(app, { bank, store, subject: profile });
   if (lessons) registerStudyRoutes(app, lessons, base);
+  if (calc) registerCalcRoutes(app, { module: calc, store, prefix: base });
 }
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);

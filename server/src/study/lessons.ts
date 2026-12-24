@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   obsidianLink, parseStudyRef, SUBJECTS,
-  type ChapterPath, type ExerciseSummary, type LessonStatus, type LessonStep, type LessonView, type PracticeItem, type SectionRef, type StudyLink, type SubjectProfile,
+  type ChapterPath, type LessonStatus, type LessonStep, type LessonView, type PracticeExercise, type PracticeItem, type SectionRef, type StudyLink, type SubjectProfile,
 } from '@so/shared';
 import { splitNote, type NoteBlock } from '../../../scripts/theory-sections.ts';
 import type { ProgressStore } from '../store/db.ts';
@@ -171,7 +171,7 @@ export interface LessonsDeps {
   vaultDir: string;
   bank: TheoryBank;
   store: ProgressStore;
-  exercises?: () => ExerciseSummary[];
+  exercises?: () => PracticeExercise[];
   subject?: SubjectProfile;
 }
 
@@ -274,14 +274,14 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [], sub
   };
 
   // I monitor vanno nell'ordine esplicito, dopo gli altri esercizi alla pari: il confronto resta totale.
-  const simplicity = (ex: ExerciseSummary): number => (ex.kind === 'monitor' ? 1 + monitorRank(ex.id) : 0);
+  const simplicity = (ex: PracticeExercise): number => (ex.kind === 'monitor' ? 1 + monitorRank(ex.id) : 0);
 
   /**
    * Gli esercizi che usano la tappa. Sono pronti quelli di cui è l'ultima sezione nel percorso: prima i non superati,
    * poi quelli che chiedono meno altre sezioni, poi quelli per cui la tappa è più centrale. In coda gli altri.
    * I monitor invece vanno dal più semplice, secondo MONITOR_ORDER.
    */
-  const practiceOf = ({ chapter, sezioni }: Step, all: ExerciseSummary[], passed: Set<string>, order: Map<string, number>): PracticeItem[] => {
+  const practiceOf = ({ chapter, sezioni }: Step, all: PracticeExercise[], passed: Set<string>, order: Map<string, number>): PracticeItem[] => {
     // Una sezione che non si trova più non deve trattenere un esercizio per sempre.
     const position = (r: SectionRef): number => order.get(`${r.chapter}/${r.sezione}`) ?? -1;
     const here = position({ chapter, sezione: sezioni[0]! });
@@ -302,13 +302,15 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [], sub
   };
 
   /** Gli approfondimenti sono facoltativi, tranne quelli che servono a un esercizio. */
-  const isOptional = (chapter: number, sezione: string, all: ExerciseSummary[]): boolean =>
+  const isOptional = (chapter: number, sezione: string, all: PracticeExercise[]): boolean =>
     sezione === 'approfondimenti' && !all.some((ex) => ex.study?.includes(`${chapter}.approfondimenti`));
   // "(non nel PDF)" fa pensare a qualcosa che si può saltare.
   const titleOf = (step: Step, optional: boolean): string => (step.sezione === 'approfondimenti' && !optional ? 'Approfondimenti' : step.title);
 
   const passedExercises = (): Set<string> =>
-    new Set(store.listAttempts().filter((a) => a.outcome === 'pass').map((a) => `${a.kind}/${a.exerciseId}`));
+    new Set(store.listAttempts().filter((a) => a.outcome === 'pass')
+      // Il calcolo registra `numeric` con id "calc:<id>"; qui l'esercizio è "calc/<id>".
+      .map((a) => (a.kind === 'numeric' && a.exerciseId.startsWith('calc:') ? a.exerciseId.replace(':', '/') : `${a.kind}/${a.exerciseId}`)));
   const records = () => new Map(store.listLessons().map((r) => [`${r.chapter}/${r.sezione}`, r]));
 
   return {

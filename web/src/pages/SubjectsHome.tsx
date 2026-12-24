@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { lessonPath, SUBJECTS, type SubjectOverview, type SubjectProfile } from '@so/shared';
 import { listSubjects } from '../api.ts';
 import { useSubject } from '../subject.ts';
+import { calcIndexPath } from './calc/client.ts';
 
 function useOverviews() {
   const [overviews, setOverviews] = useState<SubjectOverview[] | null>(null);
@@ -79,6 +80,7 @@ export function SubjectHome() {
       <ul>
         <li><a href={`${subject.prefix}/studia`}>Vai al percorso</a></li>
         {overview?.questions && <li><a href={`${subject.prefix}/teoria`}>Quiz di teoria per capitolo</a></li>}
+        {overview?.calc && <li><a href={calcIndexPath(subject.prefix)}>Esercizi di calcolo</a></li>}
         <li><a href={`${subject.prefix}/dashboard`}>I tuoi progressi</a></li>
       </ul>
     </>

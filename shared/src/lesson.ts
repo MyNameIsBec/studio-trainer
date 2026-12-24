@@ -1,5 +1,5 @@
 /** Modalità "Studia": tappe costruite sulle note di teoria. */
-import type { ExerciseSummary, TheoryQuestionView } from './api.ts';
+import type { CodeKind, ExerciseSummary, TheoryQuestionView } from './api.ts';
 import { LAB_CHAPTER } from './chapters.ts';
 
 export interface LessonStep {
@@ -21,7 +21,13 @@ export interface SectionRef {
   sezione: string;
 }
 
-export interface PracticeItem extends ExerciseSummary {
+/** Un esercizio che una tappa può proporre: di codice, o di calcolo (che non ha una famiglia). */
+export interface PracticeExercise extends Omit<ExerciseSummary, 'kind' | 'family'> {
+  kind: CodeKind | 'calc';
+  family?: string;
+}
+
+export interface PracticeItem extends PracticeExercise {
   passed: boolean;
   /** Sezione ancora da leggere prima dell'esercizio, l'ultima nell'ordine del percorso; null se questa tappa basta. */
   after: SectionRef | null;
@@ -33,7 +39,7 @@ export interface LessonView extends LessonStep {
   pretest: TheoryQuestionView | null;
   /** Domande della verifica, nell'ordine in cui vanno poste. */
   check: TheoryQuestionView[];
-  /** Esercizi di codice che usano la tappa: prima quelli che si possono già fare, dal più semplice. */
+  /** Esercizi (di codice o di calcolo) che usano la tappa: prima quelli che si possono già fare, dal più semplice. */
   practice: PracticeItem[];
   /** Tappa precedente e successiva nel capitolo. */
   prev: string | null;

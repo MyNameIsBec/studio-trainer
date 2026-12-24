@@ -5,6 +5,7 @@ import { NoteText } from '../components/NoteText.tsx';
 import { QuestionCard, RichText } from '../components/QuestionCard.tsx';
 import { nextPresentation } from '../presentation.ts';
 import { subjectKey, useApi, useSubject } from '../subject.ts';
+import { calcPath } from './calc/client.ts';
 import { KIND_PATH } from './ExerciseList.tsx';
 
 export interface LessonPageProps {
@@ -324,7 +325,8 @@ function Practice({ items, step }: { items: PracticeItem[]; step: string }) {
   const { prefix } = useSubject();
   const [first, ...others] = items.filter((it) => !it.after);
   const later = items.filter((it) => it.after);
-  const href = (it: PracticeItem): string => `${prefix}${KIND_PATH[it.kind]}/${it.id}?tappa=${encodeURIComponent(step)}`;
+  const href = (it: PracticeItem): string =>
+    (it.kind === 'calc' ? calcPath(prefix, it.id, undefined, step) : `${prefix}${KIND_PATH[it.kind]}/${it.id}?tappa=${encodeURIComponent(step)}`);
   const badges = (it: PracticeItem) => (
     <>
       {it.exam && <span class="badge exam">{it.exam}</span>}

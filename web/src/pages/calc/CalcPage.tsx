@@ -14,6 +14,8 @@ export interface CalcPageProps {
   /** Prefisso della materia: "/fisica", "/statistica". */
   prefix: string;
   id: string;
+  /** La tappa ("3/3.5") da cui si è aperto l'esercizio; manca se si arriva dall'elenco. */
+  step?: string;
 }
 
 const Text = ({ text }: { text: string }) => <NoteText text={text} cover={false} />;
@@ -23,7 +25,7 @@ export function CalcPage(props: CalcPageProps) {
   return <Exercise key={`${props.prefix}/${props.id}`} {...props} />;
 }
 
-function Exercise({ prefix, id }: CalcPageProps) {
+function Exercise({ prefix, id, step }: CalcPageProps) {
   // l'URL è letto una volta: poi è la pagina ad aggiornarlo
   const [seed, setSeed] = useState(() =>
     parseSeed(new URLSearchParams(window.location.search).get('seed') ?? '') ?? (wasCorrected(prefix, id, 0) ? randomSeed() : 0));
@@ -33,7 +35,7 @@ function Exercise({ prefix, id }: CalcPageProps) {
 
   useEffect(() => {
     let alive = true;
-    window.history.replaceState(null, '', calcPath(prefix, id, seed));
+    window.history.replaceState(null, '', calcPath(prefix, id, seed, step));
     setView(null); setError(null);
     calcApi.view(prefix, id, seed).then((v) => { if (alive) setView(v); }, (e: Error) => { if (alive) setError(e.message); });
     return () => { alive = false; };
@@ -55,8 +57,17 @@ function Exercise({ prefix, id }: CalcPageProps) {
           <Work key={view.seed} prefix={prefix} view={view} renew={renew} />
         </>
       )}
+      {step && <BackToStep prefix={prefix} step={step} />}
     </article>
   );
+}
+
+/** Chi arriva da una lezione torna alla stessa tappa, sull'elenco dei suoi esercizi. */
+function BackToStep({ prefix, step }: { prefix: string; step: string }) {
+  const [, chapter, sezione] = /^(\d+)\/(.+)$/.exec(step) ?? [];
+  if (chapter === undefined || sezione === undefined) return null;
+  const ref = { chapter: Number(chapter), sezione };
+  return <p><a href={`${prefix}${lessonPath(ref.chapter, sezione)}?passo=pratica`}>Torna alla tappa: {sectionName(ref)}</a></p>;
 }
 
 /** Un'istanza con le sue risposte: con dati nuovi si riparte da capo. */

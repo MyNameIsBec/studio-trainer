@@ -51,6 +51,8 @@ export function subjectOfPath(path: string): SubjectProfile {
 /** Una materia nella pagina iniziale (`GET /api/subjects`). */
 export interface SubjectOverview {
   id: SubjectId;
+  /** Vero se la materia ha esercizi di calcolo (`<materia>/calcolo`). */
+  calc?: boolean;
   /** YYYY-MM-DD; null se non è stata scritta. */
   examDate: string | null;
   /** Tappe obbligatorie del percorso. */

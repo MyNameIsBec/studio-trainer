@@ -1,6 +1,10 @@
 import type { FunctionComponent } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
 import { LocationProvider, Route, Router, useLocation } from 'preact-iso';
 import { SUBJECTS, subjectOfPath, type CodeKind, type SubjectId, type SubjectProfile } from '@so/shared';
+import { listSubjects } from './api.ts';
+import { CalcIndex } from './pages/calc/CalcIndex.tsx';
+import { CalcPage } from './pages/calc/CalcPage.tsx';
 import { CodeExercisePage } from './pages/CodeExercisePage.tsx';
 import { TodayPlan } from './components/TodayPlan.tsx';
 import { DashboardPage } from './pages/DashboardPage.tsx';
@@ -13,7 +17,7 @@ import { ReviewPage } from './pages/ReviewPage.tsx';
 import { SimulationPage } from './pages/SimulationPage.tsx';
 import { SubjectHome, SubjectsHome } from './pages/SubjectsHome.tsx';
 import { TheoryPage } from './pages/TheoryPage.tsx';
-import { SubjectProvider } from './subject.ts';
+import { SubjectProvider, useSubject } from './subject.ts';
 
 /** Il menu di ogni materia, con gli indirizzi senza prefisso: solo ciò che la materia ha davvero. */
 const COMMON = { studia: { path: '/studia', label: 'Studia' }, teoria: { path: '/teoria', label: 'Teoria' }, dashboard: { path: '/dashboard', label: 'Dashboard' } };
@@ -30,6 +34,8 @@ const MENU: Record<SubjectId, { path: string; label: string }[]> = {
   statistica: [COMMON.studia, COMMON.teoria, COMMON.dashboard],
   fisica: [COMMON.studia, COMMON.teoria, COMMON.dashboard],
 };
+/** Voce in più, prima della Dashboard, per le materie che hanno esercizi di calcolo: lo dice il server. */
+const CALC = { path: '/calcolo', label: 'Esercizi' };
 
 function SoHome() {
   return (
@@ -72,6 +78,20 @@ const codePages = (path: string, kind: CodeKind): Page[] => [
   { path: `${path}/:id`, component: (p) => <CodeExercisePage kind={kind} id={p.id!} step={p.query.tappa} /> },
 ];
 
+function CalcIndexRoute() {
+  const { prefix, chapters } = useSubject();
+  return <CalcIndex prefix={prefix} chapterTitle={(n) => chapters[n - 1]?.title ?? ''} />;
+}
+
+function CalcRoute({ id, step }: { id: string; step?: string }) {
+  return <CalcPage prefix={useSubject().prefix} id={id} step={step} />;
+}
+
+const CALC_PAGES: Page[] = [
+  { path: '/calcolo', component: () => <CalcIndexRoute /> },
+  { path: '/calcolo/:id', component: (p) => <CalcRoute id={p.id!} step={p.query.tappa} /> },
+];
+
 const PAGES: Record<SubjectId, Page[]> = {
   so: [
     { path: '/so', component: () => <SoHome /> },
@@ -88,8 +108,8 @@ const PAGES: Record<SubjectId, Page[]> = {
     { path: '/simulazione/:id', component: (p) => <SimulationPage id={p.id} /> },
     { path: '/ripasso/:id', component: (p) => <ReviewPage key={p.id} id={p.id!} /> },
   ],
-  statistica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES],
-  fisica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES],
+  statistica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES, ...CALC_PAGES],
+  fisica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES, ...CALC_PAGES],
 };
 
 /** La pagina dentro la sua materia. Ogni materia ha un componente proprio: passando dall'una all'altra la pagina riparte da capo. */
@@ -100,16 +120,29 @@ const inSubject = (subject: SubjectProfile, { component: Content }: Page): Funct
 const ROUTES = Object.values(SUBJECTS).flatMap((subject) =>
   PAGES[subject.id].map((page) => ({ path: `${subject.prefix}${page.path}`, component: inSubject(subject, page) })));
 
+/** Le materie con esercizi di calcolo. Si chiede al primo passaggio in una materia che può averne. */
+function useCalcSubjects(current: SubjectId | undefined): SubjectId[] {
+  const [found, setFound] = useState<SubjectId[] | null>(null);
+  useEffect(() => {
+    if (found || current === undefined || current === 'so') return;
+    // Se non arriva, il menu resta senza la voce e si riprova cambiando materia.
+    listSubjects().then((all) => setFound(all.filter((s) => s.calc).map((s) => s.id))).catch(() => {});
+  }, [current]);
+  return found ?? [];
+}
+
 function Header() {
   const { path } = useLocation();
   const subject = path === '/' ? null : subjectOfPath(path);
+  const withCalc = useCalcSubjects(subject?.id);
+  const menu = subject && (withCalc.includes(subject.id) ? MENU[subject.id].flatMap((s) => (s === COMMON.dashboard ? [CALC, s] : [s])) : MENU[subject.id]);
   return (
     <header>
       <a class="brand" href="/">Studio Trainer</a>
       {subject && <a class="subject" href={subject.home}>{subject.label}</a>}
       {subject && (
         <nav>
-          {MENU[subject.id].map((s) => <a key={s.path} href={`${subject.prefix}${s.path}`}>{s.label}</a>)}
+          {menu!.map((s) => <a key={s.path} href={`${subject.prefix}${s.path}`}>{s.label}</a>)}
         </nav>
       )}
     </header>

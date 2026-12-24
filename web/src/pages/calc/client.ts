@@ -12,8 +12,10 @@ export const calcApi = {
 
 /** Indirizzi delle pagine: `<materia>/calcolo` e `<materia>/calcolo/<id>`. */
 export const calcIndexPath = (prefix: string): string => `${prefix}/calcolo`;
-export const calcPath = (prefix: string, id: string, seed?: number): string =>
-  `${calcIndexPath(prefix)}/${encodeURIComponent(id)}${seed === undefined ? '' : `?seed=${seed}`}`;
+export const calcPath = (prefix: string, id: string, seed?: number, step?: string): string => {
+  const query = [seed !== undefined && `seed=${seed}`, step !== undefined && `tappa=${encodeURIComponent(step)}`].filter(Boolean).join('&');
+  return `${calcIndexPath(prefix)}/${encodeURIComponent(id)}${query && `?${query}`}`;
+};
 
 export interface Draft { law?: number; answers: Record<string, string> }
 

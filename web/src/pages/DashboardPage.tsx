@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { MIN_EVIDENCE, passPercent, type ProgressSummary } from '@so/shared';
 import { useApi, useSubject } from '../subject.ts';
+import { calcPath } from './calc/client.ts';
 import { KIND_PATH } from './ExerciseList.tsx';
 import { attemptTitle } from './numeric/instance.ts';
 
@@ -148,7 +149,9 @@ function MostFailed({ rows }: { rows: ProgressSummary['mostFailed'] }) {
               {rows.map((r) => (
                 <tr key={`${r.kind}/${r.exerciseId}`}>
                   <td>
-                    {r.kind === 'numeric'
+                    {r.exerciseId.startsWith('calc:')
+                      ? <a href={calcPath(prefix, r.exerciseId.slice('calc:'.length))}>{r.title}</a>
+                      : r.kind === 'numeric'
                       ? <a href={`/numerici/${encodeURIComponent(r.exerciseId.split(':')[0]!)}`}>{attemptTitle(r.exerciseId)}</a>
                       : <a href={`${prefix}${KIND_PATH[r.kind]}/${encodeURIComponent(r.exerciseId)}`}>{r.title}</a>}
                     {r.recovered && <small class="recovered">poi superato</small>}
