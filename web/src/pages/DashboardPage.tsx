@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'preact/hooks';
 import { MIN_EVIDENCE, passPercent, type ProgressSummary } from '@so/shared';
-import { api } from '../api.ts';
+import { useApi, useSubject } from '../subject.ts';
 import { KIND_PATH } from './ExerciseList.tsx';
 import { attemptTitle } from './numeric/instance.ts';
 
 function useSummary() {
+  const api = useApi();
   const [summary, setSummary] = useState<ProgressSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -19,6 +20,7 @@ function useSummary() {
 }
 
 function TodayList({ today }: { today: ProgressSummary['today'] }) {
+  const { prefix } = useSubject();
   return (
     <ol class="dash-today">
       {today.map((t) => (
@@ -28,7 +30,7 @@ function TodayList({ today }: { today: ProgressSummary['today'] }) {
           {t.recentAttempts > 0 && (
             <small class="counts">{t.recentPassed} su {t.recentAttempts} superati{t.recentAttempts < MIN_EVIDENCE && ', pochi tentativi'}</small>
           )}
-          {t.due > 0 && <small><a href={`/teoria/capitolo/${t.chapter}?ripasso=1`} aria-label={`Ripassa le domande del capitolo ${t.chapter}`}>Ripassa</a></small>}
+          {t.due > 0 && <small><a href={`${prefix}/teoria/capitolo/${t.chapter}?ripasso=1`} aria-label={`Ripassa le domande del capitolo ${t.chapter}`}>Ripassa</a></small>}
           <small><a href={t.noteLink} aria-label={`Nota in Obsidian del capitolo ${t.chapter}`}>nota in Obsidian</a></small>
         </li>
       ))}
@@ -37,12 +39,13 @@ function TodayList({ today }: { today: ProgressSummary['today'] }) {
 }
 
 function ExtraDue({ sets }: { sets: ProgressSummary['extraDue'] }) {
+  const { prefix } = useSubject();
   return (
     <>
       {sets.map((s) => (
         <p key={s.key}>
           {s.title}: {s.due} {s.due === 1 ? 'domanda' : 'domande'} da ripassare.{' '}
-          <a href={`/teoria/extra/${encodeURIComponent(s.key)}?ripasso=1`}>Ripassa</a>
+          <a href={`${prefix}/teoria/extra/${encodeURIComponent(s.key)}?ripasso=1`}>Ripassa</a>
         </p>
       ))}
     </>
@@ -52,6 +55,7 @@ function ExtraDue({ sets }: { sets: ProgressSummary['extraDue'] }) {
 /** Sulla home: solo «cosa faccio adesso». Se il riepilogo non arriva, la home resta com'è. */
 export function TodayBrief() {
   const { summary } = useSummary();
+  const { prefix } = useSubject();
   if (!summary) return null;
   const today = summary.today.slice(0, 3);
   // In tutto al massimo 3 righe.
@@ -62,7 +66,7 @@ export function TodayBrief() {
       <h2>Cosa ripassare oggi</h2>
       {today.length > 0 && <TodayList today={today} />}
       <ExtraDue sets={extra} />
-      <p><a href="/dashboard">Tutti i tuoi progressi</a></p>
+      <p><a href={`${prefix}/dashboard`}>Tutti i tuoi progressi</a></p>
     </section>
   );
 }
@@ -70,6 +74,7 @@ export function TodayBrief() {
 /** `/dashboard`: dove sono debole e cosa faccio adesso. */
 export function DashboardPage() {
   const { summary, error } = useSummary();
+  const { id, prefix } = useSubject();
   if (error) return <p class="error" role="alert">{error}</p>;
   if (!summary) return <p>Caricamento…</p>;
   // Anche le risposte extra, che nei capitoli non contano.
@@ -82,7 +87,7 @@ export function DashboardPage() {
       <h2>Cosa ripassare oggi</h2>
       {summary.today.length > 0 && <TodayList today={summary.today} />}
       {summary.today.length === 0 && summary.extraDue.length === 0 && (
-        <p>Niente in sospeso: in ogni capitolo hai almeno {MIN_EVIDENCE} tentativi, gli ultimi tutti superati, e nessuna domanda da ripassare. Prova una simulazione o un esercizio nuovo.</p>
+        <p>Niente in sospeso: in ogni capitolo hai almeno {MIN_EVIDENCE} tentativi, gli ultimi tutti superati, e nessuna domanda da ripassare. {id === 'so' ? 'Prova una simulazione o un esercizio nuovo.' : 'Prova un quiz o una tappa nuova.'}</p>
       )}
       <ExtraDue sets={summary.extraDue} />
       {started && unproven > 0 && (
@@ -92,12 +97,13 @@ export function DashboardPage() {
       )}
       {started
         ? <><Chapters rows={summary.byChapter} /><MostFailed rows={summary.mostFailed} /></>
-        : <p>Oppure: <a href="/studia">segui il percorso di studio</a>, <a href="/teoria">fai un quiz di teoria</a> o <a href="/script">prova uno script</a>.</p>}
+        : <p>Oppure: <a href={`${prefix}/studia`}>segui il percorso di studio</a>{id === 'so' ? ', ' : ' o '}<a href={`${prefix}/teoria`}>fai un quiz di teoria</a>{id === 'so' && <> o <a href="/script">prova uno script</a></>}.</p>}
     </>
   );
 }
 
 function Chapters({ rows }: { rows: ProgressSummary['byChapter'] }) {
+  const { prefix } = useSubject();
   return (
     <section>
       <h2>Per capitolo</h2>
@@ -109,8 +115,8 @@ function Chapters({ rows }: { rows: ProgressSummary['byChapter'] }) {
           return (
             <li key={c.chapter}>
               <span class="dash-name">
-                <a href={`/studia/${c.chapter}`}>{c.chapter}. {c.title}</a>
-                {c.due > 0 && <small> <a href={`/teoria/capitolo/${c.chapter}?ripasso=1`} aria-label={`Ripassa le domande del capitolo ${c.chapter}`}>Ripassa</a></small>}
+                <a href={`${prefix}/studia/${c.chapter}`}>{c.chapter}. {c.title}</a>
+                {c.due > 0 && <small> <a href={`${prefix}/teoria/capitolo/${c.chapter}?ripasso=1`} aria-label={`Ripassa le domande del capitolo ${c.chapter}`}>Ripassa</a></small>}
               </span>
               {c.passRate === null
                 ? <><span /><span class="hint">non ancora provato</span></>
@@ -129,6 +135,7 @@ function Chapters({ rows }: { rows: ProgressSummary['byChapter'] }) {
 }
 
 function MostFailed({ rows }: { rows: ProgressSummary['mostFailed'] }) {
+  const { prefix } = useSubject();
   return (
     <section>
       <h2>Più sbagliati</h2>
@@ -143,7 +150,7 @@ function MostFailed({ rows }: { rows: ProgressSummary['mostFailed'] }) {
                   <td>
                     {r.kind === 'numeric'
                       ? <a href={`/numerici/${encodeURIComponent(r.exerciseId.split(':')[0]!)}`}>{attemptTitle(r.exerciseId)}</a>
-                      : <a href={`${KIND_PATH[r.kind]}/${encodeURIComponent(r.exerciseId)}`}>{r.title}</a>}
+                      : <a href={`${prefix}${KIND_PATH[r.kind]}/${encodeURIComponent(r.exerciseId)}`}>{r.title}</a>}
                     {r.recovered && <small class="recovered">poi superato</small>}
                   </td>
                   <td>{r.fails} su {r.attempts}</td>

@@ -211,7 +211,7 @@ test('server spento: messaggio in italiano, non "Failed to fetch"', async () => 
   fireEvent.click(screen.getAllByRole('radio')[0]!);
   fireEvent.click(screen.getByRole('button', { name: 'Conferma' }));
   const alert = (await screen.findByRole('alert')).textContent;
-  expect(alert).toBe('Risposta non inviata: il server non risponde. Controlla che SO Trainer sia avviato e riprova.');
+  expect(alert).toBe('Risposta non inviata: il server non risponde. Controlla che Studio Trainer sia avviato e riprova.');
 });
 
 test('ripasso senza domande dovute: lo dice e offre il quiz normale', async () => {

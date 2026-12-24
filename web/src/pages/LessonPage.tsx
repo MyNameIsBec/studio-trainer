@@ -1,10 +1,10 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { lessonPath, sectionName, type LessonView, type PracticeItem, type TheoryAnswerResult, type TheoryQuestionView } from '@so/shared';
-import { api } from '../api.ts';
+import { lessonPath, sectionName, type LessonView, type PracticeItem, type SubjectId, type TheoryAnswerResult, type TheoryQuestionView } from '@so/shared';
 import { NoteText } from '../components/NoteText.tsx';
 import { QuestionCard, RichText } from '../components/QuestionCard.tsx';
 import { nextPresentation } from '../presentation.ts';
+import { subjectKey, useApi, useSubject } from '../subject.ts';
 import { KIND_PATH } from './ExerciseList.tsx';
 
 export interface LessonPageProps {
@@ -27,6 +27,8 @@ export function LessonPage(props: LessonPageProps) {
 }
 
 function Loader({ chapter, sezione, passo, onRestart }: LessonPageProps & { onRestart(): void }) {
+  const api = useApi();
+  const { prefix } = useSubject();
   // Si carica una volta sola: a metà verifica le domande non devono cambiare.
   const [view, setView] = useState<LessonView | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +40,7 @@ function Loader({ chapter, sezione, passo, onRestart }: LessonPageProps & { onRe
     );
     return () => { cancelled = true; };
   }, []);
-  if (error) return <div><p class="error" role="alert">{error}</p><p><a href="/studia">Torna al percorso</a></p></div>;
+  if (error) return <div><p class="error" role="alert">{error}</p><p><a href={`${prefix}/studia`}>Torna al percorso</a></p></div>;
   if (!view) return <p>Caricamento…</p>;
   return <Lesson view={view} requested={sezione} passo={passo} onRestart={onRestart} />;
 }
@@ -55,8 +57,8 @@ interface CheckState {
   seed?: number;
 }
 
-const newCheck = (questions: TheoryQuestionView[]): CheckState =>
-  ({ questions, queue: questions.map(({ id }) => ({ id, again: false })), answers: [], index: 0, seed: nextPresentation() });
+const newCheck = (questions: TheoryQuestionView[], subject: SubjectId): CheckState =>
+  ({ questions, queue: questions.map(({ id }) => ({ id, again: false })), answers: [], index: 0, seed: nextPresentation(subject) });
 const isComplete = (c: CheckState): boolean => c.answers.length === c.queue.length;
 const firstTryScore = (c: CheckState): number => c.answers.filter((a, i) => a.result.correct && !c.queue[i]!.again).length;
 
@@ -84,10 +86,12 @@ function startPhase(view: LessonView, passo: string | undefined, saved: CheckSta
 }
 
 function Lesson({ view, requested, passo, onRestart }: { view: LessonView; requested: string; passo: string | undefined; onRestart(): void }) {
+  const api = useApi();
+  const { id: subject, prefix } = useSubject();
   const { chapter, sezione } = view;
   const root = useRef<HTMLElement>(null);
   const read = passo === 'leggi';
-  const storageKey = `studia:verifica:${chapter}/${sezione}`;
+  const storageKey = subjectKey(subject, `studia:verifica:${chapter}/${sezione}`);
   const [check, setCheck] = useState(() => {
     if (passo === 'verifica' || passo === 'pratica') return savedCheck(storageKey);
     sessionStorage.removeItem(storageKey); // si riparte da capo
@@ -161,7 +165,7 @@ function Lesson({ view, requested, passo, onRestart }: { view: LessonView; reque
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const toCheck = () => { markOpened(); if (!check) saveCheck(newCheck(view.check)); goTo('verifica'); };
+  const toCheck = () => { markOpened(); if (!check) saveCheck(newCheck(view.check, subject)); goTo('verifica'); };
   const finishReading = () => { markDone(); goTo('pratica'); };
   const ready = view.practice.filter((p) => !p.after);
   const phases = PHASES.filter(({ id }) => (id === 'prova' ? view.pretest && !read : id === 'verifica' ? view.check.length > 0 : true));
@@ -169,7 +173,7 @@ function Lesson({ view, requested, passo, onRestart }: { view: LessonView; reque
   return (
     <article class="lesson" ref={root}>
       <p class="progress">
-        <a href={`/studia/${chapter}`}>Capitolo {chapter}</a> · {sezioniLabel(view.sezioni)} · {view.minutes} min
+        <a href={`${prefix}/studia/${chapter}`}>Capitolo {chapter}</a> · {sezioniLabel(view.sezioni)} · {view.minutes} min
         {view.optional && ' · facoltativa'}{view.status === 'fatta' && ' · già fatta'}
       </p>
       <h1>{view.title}</h1>
@@ -262,6 +266,7 @@ interface CheckProps {
 }
 
 function Check({ state, onChange, active, onBack, onReread, onComplete, onEnd }: CheckProps) {
+  const api = useApi();
   const { questions, queue, answers, index } = state;
   const root = useRef<HTMLDivElement>(null);
   const { id, again } = queue[index]!;
@@ -316,9 +321,10 @@ function Check({ state, onChange, active, onBack, onReread, onComplete, onEnd }:
 
 /** Esercizi della tappa; `step` ("12/12.5") serve alla pagina dell'esercizio per continuare il percorso. */
 function Practice({ items, step }: { items: PracticeItem[]; step: string }) {
+  const { prefix } = useSubject();
   const [first, ...others] = items.filter((it) => !it.after);
   const later = items.filter((it) => it.after);
-  const href = (it: PracticeItem): string => `${KIND_PATH[it.kind]}/${it.id}?tappa=${encodeURIComponent(step)}`;
+  const href = (it: PracticeItem): string => `${prefix}${KIND_PATH[it.kind]}/${it.id}?tappa=${encodeURIComponent(step)}`;
   const badges = (it: PracticeItem) => (
     <>
       {it.exam && <span class="badge exam">{it.exam}</span>}
@@ -351,9 +357,10 @@ function Practice({ items, step }: { items: PracticeItem[]; step: string }) {
 }
 
 function NextStep({ view, later }: { view: LessonView; later: boolean }) {
+  const { prefix } = useSubject();
   const { chapter, next } = view;
-  const prefix = later ? 'Più tardi: ' : '';
-  if (next === null) return <p><a data-tasto="avanti" href={`/studia/${chapter}`}>{prefix}{later ? 'torna' : 'Torna'} al percorso del capitolo {chapter}</a></p>;
+  const lead = later ? 'Più tardi: ' : '';
+  if (next === null) return <p><a data-tasto="avanti" href={`${prefix}/studia/${chapter}`}>{lead}{later ? 'torna' : 'Torna'} al percorso del capitolo {chapter}</a></p>;
   const name = next === 'approfondimenti' ? `approfondimenti${view.nextOptional ? ', facoltativi' : ''}` : next.startsWith('lab.') ? sectionName({ chapter, sezione: next }) : `§${next}`;
-  return <p><a class={later ? undefined : 'primary'} data-tasto="avanti" href={lessonPath(chapter, next)}>{prefix}{later ? 'vai alla' : 'Vai alla'} prossima tappa ({name})</a></p>;
+  return <p><a class={later ? undefined : 'primary'} data-tasto="avanti" href={lessonPath(chapter, next, false, prefix)}>{lead}{later ? 'vai alla' : 'Vai alla'} prossima tappa ({name})</a></p>;
 }

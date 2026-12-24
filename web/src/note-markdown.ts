@@ -1,6 +1,6 @@
 /** Markdown delle note del vault: HTML disattivato, formule `$…$` e wikilink `[[nota|testo]]`. */
 import { Marked, type Token, type Tokens } from 'marked';
-import { CHAPTERS, LAB_CHAPTER, LAB_NOTE, lessonPath, obsidianLink } from '@so/shared';
+import { lessonPath, obsidianLink, SUBJECTS, type SubjectProfile } from '@so/shared';
 
 // Istanza propria: su quella globale `$1` nelle tracce degli esercizi diventerebbe una formula.
 const notes = new Marked({
@@ -40,13 +40,16 @@ export type NoteToken = Token | Tokens.Generic;
 export const parseNote = (text: string): NoteToken[] => notes.lexer(text);
 
 /** Nota di teoria → lezione nell'app (alla sezione citata, se c'è); ogni altra nota → Obsidian. */
-export function wikilinkHref(target: string, label: string): string {
+export function wikilinkHref(target: string, label: string, { chapters, lab, numbering, prefix }: SubjectProfile = SUBJECTS.so): string {
   const [file = ''] = target.split('#');
-  if (`${file}.md` === LAB_NOTE) return lessonPath(LAB_CHAPTER, 'lab.1');
-  const chapter = CHAPTERS.find((c) => c.note === `${file}.md` || c.note.endsWith(`/${file}.md`));
+  if (lab && `${file}.md` === lab.note) return lessonPath(lab.chapter, 'lab.1', false, prefix);
+  const chapter = chapters.find((c) => c.note === `${file}.md` || c.note.endsWith(`/${file}.md`));
   if (!chapter) return obsidianLink(target);
-  const section = /\d+(?:\.\d+)+/.exec(`${target.slice(file.length)} ${label}`)?.[0];
-  return section?.startsWith(`${chapter.n}.`) ? lessonPath(chapter.n, section, true) : `/studia/${chapter.n}`;
+  const anchor = target.slice(file.length);
+  // "[[nota#5. Titolo]]" in una nota che numera da 1 è la sezione 3.5 del capitolo 3.
+  const own = numbering === 'capitolo' ? /^#(\d+)\.\s/.exec(anchor)?.[1] : undefined;
+  const section = numbering === 'capitolo' ? own && `${chapter.n}.${own}` : /\d+(?:\.\d+)+/.exec(`${anchor} ${label}`)?.[0];
+  return section?.startsWith(`${chapter.n}.`) ? lessonPath(chapter.n, section, true, prefix) : `${prefix}/studia/${chapter.n}`;
 }
 
 export const isSafeHref = (href: string): boolean => /^(https?:|obsidian:|mailto:|\/|#)/i.test(href);

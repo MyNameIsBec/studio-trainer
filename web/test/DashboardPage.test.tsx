@@ -104,6 +104,7 @@ test('senza «tutto a posto» dice che cosa manca', async () => {
 
 test('domande extra dovute: link al ripasso dell’insieme, e niente «tutto a posto»', async () => {
   serve(summary({ rows: Object.fromEntries(Array.from({ length: 13 }, (_, i) => [i + 1, [5, 5]])), extraDue: [{ key: 'extra', title: 'Oltre', due: 3 }] }));
+  window.history.pushState(null, '', '/so');
   for (const page of [<DashboardPage />, <App />]) {
     const { container, unmount } = render(page);
     const link = await screen.findByRole('link', { name: /Ripassa/ });
@@ -140,6 +141,7 @@ test('in «Cosa ripassare oggi» ogni percentuale ha i suoi conteggi, su dashboa
       todayItem(1),
     ],
   }));
+  window.history.pushState(null, '', '/so');
   for (const page of [<DashboardPage />, <App />]) {
     const { container, unmount } = render(page);
     await screen.findByRole('heading', { name: 'Cosa ripassare oggi' });
@@ -160,6 +162,7 @@ test('errore del server: messaggio', async () => {
 
 test('sulla home: al massimo 3 righe sopra «Allenati», e il link alla dashboard', async () => {
   serve(summary({ today: [todayItem(1), todayItem(2), todayItem(3)] }));
+  window.history.pushState(null, '', '/so');
   const { container } = render(<App />);
   const h = await screen.findByRole('heading', { name: 'Cosa ripassare oggi' });
   const train = screen.getByRole('heading', { name: 'Allenati' });

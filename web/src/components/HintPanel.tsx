@@ -1,10 +1,11 @@
 import { useRef, useState } from 'preact/hooks';
 import type { CodeKind } from '@so/shared';
-import { api } from '../api.ts';
+import { useApi } from '../subject.ts';
 import { Markdown } from './Markdown.tsx';
 
 /** Suggerimenti graduali: il successivo si può chiedere solo dopo il precedente. Va montato con `key` per esercizio. */
 export function HintPanel({ kind, id, count }: { kind: CodeKind; id: string; count: number }) {
+  const api = useApi();
   const [shown, setShown] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

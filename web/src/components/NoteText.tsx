@@ -2,6 +2,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Tokens } from 'marked';
 import { isSafeHref, keyTerms, parseNote, wikilinkHref, type NoteToken } from '../note-markdown.ts';
+import { subjectKey, useSubject } from '../subject.ts';
 
 const COVER_KEY = 'studia:copri-termini';
 
@@ -13,18 +14,19 @@ export interface NoteTextProps {
 
 /** Testo di una nota con i termini chiave coperti, da ricordare prima di scoprirli. */
 export function NoteText({ text, cover = true }: NoteTextProps) {
+  const coverKey = subjectKey(useSubject().id, COVER_KEY);
   const { tokens, terms, numbers } = useMemo(() => {
     const parsed = parseNote(text);
     const found = keyTerms(parsed);
     return { tokens: parsed, terms: found, numbers: new Map([...found].map((t, i) => [t, i + 1])) };
   }, [text]);
-  const [enabled, setEnabled] = useState(() => localStorage.getItem(COVER_KEY) !== 'no');
+  const [enabled, setEnabled] = useState(() => localStorage.getItem(coverKey) !== 'no');
   const [revealed, setRevealed] = useState<ReadonlySet<NoteToken>>(new Set());
   const last = useRef<NoteToken | null>(null);
 
   const hidden = cover && enabled ? [...terms].filter((t) => !revealed.has(t)) : [];
   const toggle = () => {
-    localStorage.setItem(COVER_KEY, enabled ? 'no' : 'si');
+    localStorage.setItem(coverKey, enabled ? 'no' : 'si');
     last.current = null;
     setRevealed(new Set());
     setEnabled(!enabled);
@@ -116,12 +118,16 @@ function Node({ token, strong }: { token: NoteToken; strong: Strong }): JSX.Elem
     }
     case 'wikilink': {
       const { target, label } = token as Tokens.Generic;
-      return <a href={wikilinkHref(target, label)}>{label}</a>;
+      return <WikiLink target={target} label={label} />;
     }
     case 'formula': return <Formula tex={(token as Tokens.Generic).tex} source={token.raw} />;
     case 'formulaBlock': return <Formula tex={(token as Tokens.Generic).tex} source={token.raw.trim()} display />;
     default: return <span data-unknown={token.type}>{token.raw}</span>;
   }
+}
+
+function WikiLink({ target, label }: { target: string; label: string }) {
+  return <a href={wikilinkHref(target, label, useSubject())}>{label}</a>;
 }
 
 /** Carica una volta sola; se fallisce, il tentativo dopo riprova. */

@@ -1,5 +1,6 @@
-import { LocationProvider, Route, Router } from 'preact-iso';
-import type { CodeKind } from '@so/shared';
+import type { FunctionComponent } from 'preact';
+import { LocationProvider, Route, Router, useLocation } from 'preact-iso';
+import { SUBJECTS, subjectOfPath, type CodeKind, type SubjectId, type SubjectProfile } from '@so/shared';
 import { CodeExercisePage } from './pages/CodeExercisePage.tsx';
 import { TodayPlan } from './components/TodayPlan.tsx';
 import { DashboardPage } from './pages/DashboardPage.tsx';
@@ -10,27 +11,30 @@ import { isModule } from './pages/numeric/instance.ts';
 import { NumericIndex, NumericPage } from './pages/numeric/NumericPage.tsx';
 import { ReviewPage } from './pages/ReviewPage.tsx';
 import { SimulationPage } from './pages/SimulationPage.tsx';
+import { SubjectHome, SubjectsHome } from './pages/SubjectsHome.tsx';
 import { TheoryPage } from './pages/TheoryPage.tsx';
+import { SubjectProvider } from './subject.ts';
 
-const SECTIONS = [
-  { path: '/studia', label: 'Studia' },
-  { path: '/teoria', label: 'Teoria' },
-  { path: '/script', label: 'Script' },
-  { path: '/c', label: 'C / Thread' },
-  { path: '/monitor', label: 'Monitor' },
-  { path: '/simulazione', label: 'Simulazione' },
-  { path: '/numerici', label: 'Numerici' },
-  { path: '/dashboard', label: 'Dashboard' },
-];
+/** Il menu di ogni materia, con gli indirizzi senza prefisso: solo ciò che la materia ha davvero. */
+const COMMON = { studia: { path: '/studia', label: 'Studia' }, teoria: { path: '/teoria', label: 'Teoria' }, dashboard: { path: '/dashboard', label: 'Dashboard' } };
+const MENU: Record<SubjectId, { path: string; label: string }[]> = {
+  so: [
+    COMMON.studia, COMMON.teoria,
+    { path: '/script', label: 'Script' },
+    { path: '/c', label: 'C / Thread' },
+    { path: '/monitor', label: 'Monitor' },
+    { path: '/simulazione', label: 'Simulazione' },
+    { path: '/numerici', label: 'Numerici' },
+    COMMON.dashboard,
+  ],
+  statistica: [COMMON.studia, COMMON.teoria, COMMON.dashboard],
+  fisica: [COMMON.studia, COMMON.teoria, COMMON.dashboard],
+};
 
-function Placeholder({ label }: { label: string }) {
-  return <h1>{label}</h1>;
-}
-
-function Home() {
+function SoHome() {
   return (
     <>
-      <h1>SO Trainer</h1>
+      <h1>Sistemi Operativi</h1>
       <TodayPlan />
       <h2>Studia</h2>
       <p>Studia le note una tappa alla volta: domanda, testo, verifica, esercizio.</p>
@@ -46,52 +50,81 @@ function Home() {
   );
 }
 
-const CODE_ROUTES: { path: string; kind: CodeKind }[] = [
-  { path: '/script', kind: 'script' },
-  { path: '/c', kind: 'program' },
-  { path: '/monitor', kind: 'monitor' },
+/** Ciò che le rotte passano alle pagine: i pezzi dell'indirizzo e i parametri dopo il punto interrogativo. */
+interface RouteProps { query: Record<string, string>; chapter?: string; sezione?: string; set?: string; id?: string; modulo?: string }
+interface Page { path: string; component: FunctionComponent<RouteProps> }
+
+const quizOptions = ({ query }: RouteProps) => ({ ripasso: query.ripasso === '1', nuove: query.nuove === '1', n: query.n });
+
+/** Le pagine che ogni materia ha, sotto il suo prefisso. */
+const COMMON_PAGES: Page[] = [
+  { path: '/dashboard', component: () => <DashboardPage /> },
+  { path: '/studia', component: () => <StudyIndexPage /> },
+  { path: '/studia/:chapter', component: (p) => <StudyIndexPage key={p.chapter} chapter={p.chapter} /> },
+  { path: '/studia/:chapter/:sezione', component: (p) => <LessonPage chapter={p.chapter!} sezione={p.sezione!} passo={p.query.passo} /> },
+  { path: '/teoria', component: () => <TheoryPage /> },
+  { path: '/teoria/capitolo/:chapter', component: (p) => <TheoryPage chapter={p.chapter} {...quizOptions(p)} /> },
+  { path: '/teoria/extra/:set', component: (p) => <TheoryPage set={p.set} {...quizOptions(p)} /> },
 ];
+
+const codePages = (path: string, kind: CodeKind): Page[] => [
+  { path, component: () => <ExerciseList kind={kind} /> },
+  { path: `${path}/:id`, component: (p) => <CodeExercisePage kind={kind} id={p.id!} step={p.query.tappa} /> },
+];
+
+const PAGES: Record<SubjectId, Page[]> = {
+  so: [
+    { path: '/so', component: () => <SoHome /> },
+    ...COMMON_PAGES,
+    ...codePages('/script', 'script'), ...codePages('/c', 'program'), ...codePages('/monitor', 'monitor'),
+    { path: '/numerici', component: () => <NumericIndex /> },
+    {
+      path: '/numerici/:modulo',
+      component: ({ modulo }) => (isModule(modulo!)
+        ? <NumericPage key={modulo} module={modulo} />
+        : <p>Modulo inesistente. <a href="/numerici">Torna agli esercizi numerici</a></p>),
+    },
+    { path: '/simulazione', component: () => <SimulationPage /> },
+    { path: '/simulazione/:id', component: (p) => <SimulationPage id={p.id} /> },
+    { path: '/ripasso/:id', component: (p) => <ReviewPage key={p.id} id={p.id!} /> },
+  ],
+  statistica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES],
+  fisica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES],
+};
+
+/** La pagina dentro la sua materia. Ogni materia ha un componente proprio: passando dall'una all'altra la pagina riparte da capo. */
+const inSubject = (subject: SubjectProfile, { component: Content }: Page): FunctionComponent<RouteProps> =>
+  (props) => <SubjectProvider value={subject}><Content {...props} /></SubjectProvider>;
+
+// Fuori dai componenti: create a ogni disegno, le pagine si rimonterebbero a ogni navigazione.
+const ROUTES = Object.values(SUBJECTS).flatMap((subject) =>
+  PAGES[subject.id].map((page) => ({ path: `${subject.prefix}${page.path}`, component: inSubject(subject, page) })));
+
+function Header() {
+  const { path } = useLocation();
+  const subject = path === '/' ? null : subjectOfPath(path);
+  return (
+    <header>
+      <a class="brand" href="/">Studio Trainer</a>
+      {subject && <a href={subject.home}>{subject.label}</a>}
+      {subject && (
+        <nav>
+          {MENU[subject.id].map((s) => <a key={s.path} href={`${subject.prefix}${s.path}`}>{s.label}</a>)}
+        </nav>
+      )}
+    </header>
+  );
+}
 
 export function App() {
   return (
     <LocationProvider>
-      <header>
-        <a class="brand" href="/">SO Trainer</a>
-        <nav>
-          {SECTIONS.map((s) => (
-            <a key={s.path} href={s.path}>{s.label}</a>
-          ))}
-        </nav>
-      </header>
+      <Header />
       <main>
         <Router>
-          {CODE_ROUTES.map((r) => [
-            <Route key={r.path} path={r.path} component={() => <ExerciseList kind={r.kind} />} />,
-            <Route key={`${r.path}/:id`} path={`${r.path}/:id`} component={(p: { id: string; query: Record<string, string> }) => <CodeExercisePage kind={r.kind} id={p.id} step={p.query.tappa} />} />,
-          ])}
-          <Route path="/numerici" component={() => <NumericIndex />} />
-          <Route path="/numerici/:modulo" component={(p: { modulo: string }) => isModule(p.modulo)
-            ? <NumericPage key={p.modulo} module={p.modulo} />
-            : <p>Modulo inesistente. <a href="/numerici">Torna agli esercizi numerici</a></p>} />
-          <Route path="/dashboard" component={() => <DashboardPage />} />
-          <Route path="/studia" component={() => <StudyIndexPage />} />
-          <Route path="/studia/:chapter" component={(p: { chapter: string }) => <StudyIndexPage key={p.chapter} chapter={p.chapter} />} />
-          <Route
-            path="/studia/:chapter/:sezione"
-            component={(p: { chapter: string; sezione: string; query: Record<string, string> }) =>
-              <LessonPage chapter={p.chapter} sezione={p.sezione} passo={p.query.passo} />}
-          />
-          <Route path="/teoria" component={() => <TheoryPage />} />
-          <Route path="/teoria/capitolo/:chapter" component={(p: { chapter: string; query: Record<string, string> }) => <TheoryPage chapter={p.chapter} ripasso={p.query.ripasso === '1'} nuove={p.query.nuove === '1'} n={p.query.n} />} />
-          <Route path="/teoria/extra/:set" component={(p: { set: string; query: Record<string, string> }) => <TheoryPage set={p.set} ripasso={p.query.ripasso === '1'} nuove={p.query.nuove === '1'} n={p.query.n} />} />
-          <Route path="/simulazione" component={() => <SimulationPage />} />
-          <Route path="/simulazione/:id" component={(p: { id: string }) => <SimulationPage id={p.id} />} />
-          <Route path="/ripasso/:id" component={(p: { id: string }) => <ReviewPage key={p.id} id={p.id} />} />
-          {SECTIONS.filter((s) => s.path !== '/studia' && s.path !== '/teoria' && s.path !== '/numerici' && s.path !== '/simulazione' && s.path !== '/dashboard' && !CODE_ROUTES.some((r) => r.path === s.path)).map((s) => (
-            <Route key={s.path} path={s.path} component={() => <Placeholder label={s.label} />} />
-          ))}
-          <Route path="/" component={Home} />
-          <Route default component={() => <Placeholder label="Pagina non trovata" />} />
+          {ROUTES.map((r) => <Route key={r.path} path={r.path} component={r.component} />)}
+          <Route path="/" component={SubjectsHome} />
+          <Route default component={() => <h1>Pagina non trovata</h1>} />
         </Router>
       </main>
     </LocationProvider>
