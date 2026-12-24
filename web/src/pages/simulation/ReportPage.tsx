@@ -58,7 +58,7 @@ export function ReportPage({ data: { report, view, submission } }: { data: Submi
         <h2>Da ripassare</h2>
         {report.weak.length === 0
           ? <p>Nessun capitolo sotto il 60%.</p>
-          : <ul>{report.weak.map((w) => <li key={w.chapter}><a href={w.link}>{w.chapter}. {w.title}</a> <span class="stats">{Math.round(w.ratio * 100)}% corretto</span></li>)}</ul>}
+          : <ul>{report.weak.map((w) => <li key={w.chapter}><a href={`/studia/${w.chapter}`}>{w.chapter}. {w.title}</a> · <a href={w.link}>in Obsidian</a> <span class="stats">{Math.round(w.ratio * 100)}% corretto</span></li>)}</ul>}
       </section>
       {codeParts(view).map((p) => {
         const r = reportOf(p);
@@ -80,7 +80,7 @@ function GradedCode({ part, report, code }: { part: CodePart; report: GradeRepor
   const [error, setError] = useState<string | null>(null);
   const show = () => {
     setError(null);
-    api.solution(exercise.kind, exercise.id, true).then(setSolution, (e) => setError(`Soluzione non disponibile: ${reason(e)}`));
+    api.solution(exercise.kind, exercise.id).then(setSolution, (e) => setError(`Soluzione non disponibile: ${reason(e)}`));
   };
   return (
     <section class="graded-code">
@@ -93,9 +93,9 @@ function GradedCode({ part, report, code }: { part: CodePart; report: GradeRepor
         <div class="solution">
           <h3>Soluzione modello</h3>
           <pre>{solution.code}</pre>
-          {solution.notes.length > 0 && <ul>{solution.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+          {solution.notes.length > 0 && <ul>{solution.notes.map((n) => <li key={n}><Markdown text={n} /></li>)}</ul>}
           {solution.errata.length > 0 && (
-            <div class="errata"><h3>Errata</h3><ul>{solution.errata.map((n) => <li key={n}>{n}</li>)}</ul></div>
+            <div class="errata"><h3>Errata</h3><ul>{solution.errata.map((n) => <li key={n}><Markdown text={n} /></li>)}</ul></div>
           )}
         </div>
       )}

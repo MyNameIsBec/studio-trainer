@@ -109,7 +109,7 @@ async function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
       last: server.submitted ? { id: v!.spec.id, mode: v!.spec.mode, submittedAt: '2026-12-23T10:30:00.000Z' } : null,
     });
   }
-  if (url.endsWith('/solution?da=report')) return json({ code: 'modello', notes: [], errata: ['errata del modello'] });
+  if (url.endsWith('/solution')) return json({ code: 'modello', notes: ['**Deadlock:** serve `notifyAll()`'], errata: ['errata del `modello`'] });
   if (!v || !url.startsWith(`/api/simulations/${v.spec.id}`)) return json({ error: 'simulazione non trovata' }, 404);
   if (method === 'DELETE') { server.view = null; return new Response(null, { status: 204 }); }
   if (url.endsWith('/submit')) {
@@ -282,7 +282,8 @@ test('report: esiti, risposta data e giusta, spiegazioni, codice consegnato, lin
   fireEvent.click(button('Consegna'));
   fireEvent.click(button('Consegna definitivamente'));
   const weak = (await screen.findByRole('heading', { name: 'Da ripassare' })).closest('section')!;
-  expect(within(weak).getByRole('link', { name: /Thread/ }).getAttribute('href')).toBe('obsidian://capitolo-4');
+  expect(within(weak).getByRole('link', { name: '4. Thread' }).getAttribute('href')).toBe('/studia/4');
+  expect(within(weak).getByRole('link', { name: 'in Obsidian' }).getAttribute('href')).toBe('obsidian://capitolo-4');
   expect(screen.getAllByText('Non superato')).toHaveLength(2);
   expect(screen.getAllByText('perché è sbagliato')).toHaveLength(2);
   expect(screen.getByText('mio codice')).toBeTruthy();
@@ -569,7 +570,9 @@ test('report: totale in testa, controlli superati chiusi, errata nella soluzione
   expect(screen.getAllByText('perché è sbagliato')[0]!.closest('details')).toBeNull();
   expect(screen.getByText(/dopo la scadenza/).textContent).toMatch(/pagina.*computer.*completa/);
   fireEvent.click(screen.getAllByRole('button', { name: 'Mostra soluzione modello' })[0]!);
-  expect(await screen.findByText('errata del modello')).toBeTruthy();
+  const solution = (await screen.findByRole('heading', { name: 'Soluzione modello' })).closest('.solution')!;
+  expect([...solution.querySelectorAll('li strong, li code')].map((e) => e.textContent)).toEqual(['Deadlock:', 'notifyAll()', 'modello']);
+  expect(solution.textContent).not.toMatch(/\*\*|`/);
 });
 
 test('prova inesistente o server fermo al caricamento: errore e possibilità di riprovare', async () => {
