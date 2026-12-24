@@ -230,7 +230,7 @@ test('dove si chiede un segno, escono tutti e due', () => {
 
 const r3 = (x: number): number => Number(x.toPrecision(3));
 test('arrotondare ogni passaggio a tre cifre non fa bocciare una risposta giusta', () => {
-  for (let seed = 0; seed <= 3000; seed++) {
+  for (let seed = 0; seed <= 10000; seed++) {
     const ring = exercise('anello-carico-rotante').instance(seed);
     const [cm, uc, omega, x] = data(ring) as [number, number, number, number];
     const current = r3(uc * 1e-6 * omega / (2 * Math.PI));
@@ -241,11 +241,16 @@ test('arrotondare ogni passaggio a tre cifre non fa bocciare una risposta giusta
     const coil = exercise('alternatore-spira-quadrata').instance(seed);
     const [side, f, field, r] = data(coil) as [number, number, number, number];
     const w = r3(2 * Math.PI * f);
-    const i = r3(r3(r3(field * r3((side * 1e-2) ** 2)) * w) / r);
-    const power = r3(r3(i * i) * r);
-    const answers = { I: `${i} A`, P: `${power.toExponential()} W`, tau: `${r3(power / w).toExponential()} N·m` };
-    for (const [id, a] of Object.entries(answers))
-      expect(checkPart(coil.parts.find((p) => p.id === id)!, a).state, `alternatore, seme ${seed}, ${id}`).toBe('giusta');
+    const emf = r3(r3(field * r3((side * 1e-2) ** 2)) * w);
+    const i = r3(emf / r);
+    const right = (id: string, x: number, unit: string) =>
+      expect(checkPart(coil.parts.find((p) => p.id === id)!, `${x.toExponential()} ${unit}`).state, `alternatore, seme ${seed}, ${id}`).toBe('giusta');
+    right('I', i, 'A');
+    // RI², ℰI, ℰ²/R
+    for (const power of [r3(r3(i * i) * r), r3(emf * i), r3(r3(emf * emf) / r)]) {
+      right('P', power, 'W');
+      right('tau', r3(power / w), 'N·m');
+    }
   }
 });
 
@@ -267,4 +272,13 @@ test('i richiami di teoria: dove mancano nei capitoli, senza dati né risultati'
     // solo simboli: nessuna grandezza con la sua unità, nessun numero con la virgola
     expect(e.richiamo, e.id).not.toMatch(/\{,\}|\\mathrm|\d,\d|ovest|\best\b|nord|sud/);
   }
+});
+
+test('disco di Faraday: giri e radianti non si confondono nei messaggi', () => {
+  const [omega, turns] = exercise('generatore-omopolare').instance(0).parts;
+  expect(checkPart(turns!, '55,3 giri/s').message).toMatch(/giri al secondo/);
+  expect(checkPart(turns!, '347 rad/s').message).toMatch(/radianti al secondo/);
+  expect(checkPart(omega!, '3320 min^-1').message).toMatch(/giri, non radianti/);
+  expect(checkPart(omega!, '3320 min^-1').message).not.toMatch(/giri al secondo/);
+  for (const a of ['3320 RPM', '3320 min^-1']) expect(checkPart(turns!, a).state, a).toBe('giusta');
 });

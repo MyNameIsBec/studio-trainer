@@ -141,6 +141,8 @@ const aereo: CalcExercise = {
 
 $$|\Delta V| = BLv$$
 
+dove $L$ è la lunghezza del conduttore, $v$ la sua velocità e $B$ la componente del campo perpendicolare sia al conduttore sia alla velocità. Il campo è uniforme lungo il conduttore.
+
 **Da dove viene.** Le cariche si spostano finché il campo elettrico che creano equilibra la spinta magnetica: $qE = qvB$. Su una lunghezza $L$ la differenza di potenziale è $EL = vBL$. Vale se $\vec v$, $\vec B$ e il conduttore sono perpendicolari fra loro.
 
 **Verso.** $\vec v\times\vec B$ indica dove sono spinte le cariche positive: quell'estremità è a potenziale più alto.
@@ -263,6 +265,8 @@ const omopolare: CalcExercise = {
 
 $$\mathcal{E} = \tfrac{1}{2}B\omega r^2$$
 
+dove $\mathcal{E}$ è la fem fra il centro e il bordo, $B$ il campo, $\omega$ la velocità angolare e $r$ il raggio del disco. Vale con un campo uniforme e perpendicolare al disco.
+
 **Da dove viene.** Un tratto $dx$ a distanza $x$ dall'asse ha velocità $\omega x$ e dà la fem $B\,(\omega x)\,dx$. Sommando da $0$ a $r$ si ha $B\omega\displaystyle\int_0^r x\,dx$. È come una sbarra lunga $r$ con la velocità media, $\omega r/2$.
 
 **Giri.** Un giro è $2\pi$ radianti: i giri al secondo sono $\omega/2\pi$.
@@ -302,13 +306,14 @@ A quale velocità deve ruotare il disco perché fra i due contatti ci sia una fe
             wrong: [
               { value: omega / 2, message: 'Manca il fattore ½ nella fem: la velocità cresce lungo il raggio da zero a ωr, non vale ωr ovunque.' },
               { value: omega * r, message: 'Nella fem il raggio va al quadrato: una volta per la lunghezza, una per la velocità.' },
-              { value: omega / (2 * Math.PI), message: 'Questi sono i giri al secondo: la velocità angolare è 2π volte tanto.' },
+              { value: omega / (2 * Math.PI), message: 'Questi sono giri, non radianti: un giro è 2π radianti, quindi la velocità angolare è 2π volte tanto.' },
               { value: rpm, message: 'Questi sono i giri al minuto: qui serve la velocità angolare in rad/s.' },
             ],
           },
           {
             id: 'giri', label: 'Numero di giri che il disco fa in un minuto', value: rpm, unit: '', alsoUnits: ['giri', 'giri/min', 'min^-1'],
             wrong: [
+              { value: omega, message: 'Questa è la velocità angolare, in radianti al secondo: qui si chiedono i giri in un minuto.' },
               { value: rpm / 60, message: 'Questi sono i giri al secondo: in un minuto sono 60 volte tanti.' },
               { value: rpm * 2 * Math.PI, message: 'Manca la divisione per 2π: ω è in radianti al secondo, e un giro è 2π radianti.' },
               { value: rpm / 2, message: 'Manca il fattore ½ nella fem: la velocità cresce lungo il raggio, non vale ωr ovunque.' },
@@ -331,9 +336,11 @@ const alternatore: CalcExercise = {
 
 $$P = \tau\,\omega = R I^2$$
 
+dove $P$ è la potenza, $\tau$ la coppia, $\omega$ la velocità angolare, $R$ la resistenza della spira e $I$ la corrente, tutte allo stesso istante. L'induttanza della spira è trascurabile.
+
 **Da dove viene.** Il lavoro di una coppia per un angolo $d\theta$ è $\tau\,d\theta$; diviso per $dt$ dà $\tau\omega$. Se la spira gira a velocità costante e non c'è attrito, questa potenza è uguale a quella dissipata, istante per istante.
 
-**Massimi e medie.** $I$ va come $\sin\omega t$, quindi $P$ e $\tau$ vanno come $\sin^2\omega t$, che in media vale ½.
+**Massimi e medie.** Con $t = 0$ quando la normale alla spira è parallela al campo, $I$ va come $\sin\omega t$, quindi $P$ e $\tau$ vanno come $\sin^2\omega t$, che in media vale ½.
 
 **Da evitare.** Dividere la potenza per la frequenza $f$: la coppia si ottiene con la velocità angolare $\omega = 2\pi f$.`,
   law: {
@@ -397,7 +404,7 @@ Flusso, fem, corrente, potenza e coppia cambiano nel tempo. Trova il **valore ma
             ],
           },
           {
-            id: 'tau', label: '(e) Coppia massima per mantenere la rotazione', value: torque, unit: 'N·m',
+            id: 'tau', label: '(e) Coppia massima per mantenere la rotazione', value: torque, unit: 'N·m', tol: 0.03, // dalla potenza, con lo stesso arrotondamento
             wrong: [
               { value: torque * 2 * Math.PI, message: 'Hai diviso la potenza per la frequenza f: la coppia è P/ω, con ω = 2πf.' },
               { value: torque / 2, message: 'Questa è la coppia media: il massimo è il doppio.' },

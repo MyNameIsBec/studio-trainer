@@ -47,7 +47,7 @@ const EXACT: Record<string, Entry> = {
   // in un'unità composta («1/°C») conta la differenza, che è la stessa in kelvin
   '°C': [1, KELVIN],
   min: [60, S], minuto: [60, S], minuti: [60, S], h: [3600, S], ore: [3600, S], ora: [3600, S], giorni: [86400, S], giorno: [86400, S],
-  giri: [2 * Math.PI, NONE], giro: [2 * Math.PI, NONE], rpm: [2 * Math.PI / 60, [0, 0, -1, 0, 0]],
+  giri: [2 * Math.PI, NONE], giro: [2 * Math.PI, NONE], rpm: [2 * Math.PI / 60, [0, 0, -1, 0, 0]], RPM: [2 * Math.PI / 60, [0, 0, -1, 0, 0]],
   G: [1e-4, T], gauss: [1e-4, T], 'Å': [1e-10, M], kWh: [3.6e6, J],
   newton: [1, N], joule: [1, J], watt: [1, W], coulomb: [1, C], volt: [1, V], farad: [1, F], tesla: [1, T],
   weber: [1, WB], henry: [1, H], ampere: [1, A], ampère: [1, A], kelvin: [1, KELVIN], hertz: [1, [0, 0, -1, 0, 0]],

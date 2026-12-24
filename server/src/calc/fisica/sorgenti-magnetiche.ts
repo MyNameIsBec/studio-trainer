@@ -9,6 +9,8 @@ const CORRENTE_EQUIVALENTE = tex`**Idea.** Una carica che percorre sempre la ste
 
 $$I = \frac{q}{T},\qquad T = \frac{2\pi r}{v} = \frac{2\pi}{\omega}$$
 
+dove $q$ è la carica che gira, $T$ il periodo (il tempo di un giro), $r$ il raggio della circonferenza, $v$ la velocità della carica e $\omega$ la sua velocità angolare.
+
 **Da dove viene.** La corrente è la carica che attraversa una sezione divisa per il tempo impiegato: in un periodo $T$ passa tutta la carica $q$. Vale per una carica puntiforme in orbita e per un anello carico che ruota. Trovata $I$, il campo è quello di una spira.
 
 **Verso.** La corrente gira come il moto se la carica è positiva, al contrario se è negativa.
@@ -225,6 +227,8 @@ const forzaFili: CalcExercise = {
   richiamo: tex`**Idea.** Un filo percorso da corrente crea un campo magnetico, e l'altro filo, che porta corrente, in quel campo subisce una forza. Vale anche a ruoli scambiati: le due forze sono uguali e opposte.
 
 $$\frac{F}{L} = \frac{\mu_0 I_1 I_2}{2\pi d}$$
+
+dove $F/L$ è la forza su ogni metro di filo, $I_1$ e $I_2$ le correnti nei due fili, $d$ la loro distanza e $\mu_0$ la permeabilità del vuoto. Vale per fili paralleli molto più lunghi di $d$.
 
 **Da dove viene.** A distanza $d$ il primo filo dà un campo $B_1 = \mu_0 I_1/(2\pi d)$, perpendicolare al secondo filo. Su un tratto lungo $L$ di questo agisce la forza $F = I_2 L B_1$: basta dividere per $L$.
 

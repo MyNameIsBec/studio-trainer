@@ -373,6 +373,8 @@ const laser: CalcExercise = {
 
 $$I = \frac{E_{\max}B_{\max}}{2\mu_0} = \frac{E_{\max}^2}{2\mu_0 c},\qquad P = I\,A$$
 
+dove $E_{\max}$ e $B_{\max}$ sono le ampiezze dei campi, $c$ la velocità della luce, $\mu_0$ la permeabilità del vuoto, $I$ l'intensità, $P$ la potenza media e $A$ l'area della sezione del fascio. Vale nel vuoto (e in pratica nell'aria), con un fascio uniforme su tutta la sezione.
+
 **Da dove viene.** L'energia che attraversa l'unità di area nell'unità di tempo è il vettore di Poynting, $S = EB/\mu_0$. Con $B = E/c$ diventa $E^2/(\mu_0 c)$. I campi oscillano come un seno, e il quadrato di un seno in media vale ½: l'intensità $I$ è questa media.
 
 **Da evitare.** Confondere valore massimo ed efficace: il fattore ½ c'è solo se si usa l'ampiezza $E_{\max}$. E l'area del fascio si calcola con il raggio, non con il diametro.`,
@@ -448,6 +450,8 @@ const pressione: CalcExercise = {
   richiamo: tex`**Idea.** La luce trasporta anche quantità di moto: un'energia $U$ porta con sé $U/c$. Quando colpisce una superficie la spinge, come una pioggia di palline.
 
 $$p = \frac{I}{c}\ \ \text{(tutto assorbito)},\qquad p = \frac{2I}{c}\ \ \text{(tutto riflesso)}$$
+
+dove $p$ è la pressione, $I$ l'intensità della luce che arriva e $c$ la velocità della luce. Vale a incidenza perpendicolare.
 
 **Da dove viene.** Su un'area $A$, a incidenza perpendicolare, arriva in un secondo l'energia $IA$, cioè la quantità di moto $IA/c$. La forza è la quantità di moto ceduta in un secondo, e la pressione è la forza divisa per $A$. Se la luce rimbalza, la sua quantità di moto si inverte: la variazione è doppia.
 
