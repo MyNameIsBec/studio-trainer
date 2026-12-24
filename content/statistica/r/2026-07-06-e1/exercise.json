@@ -1,0 +1,54 @@
+{
+  "id": "2026-07-06-e1",
+  "title": "Terremoti alle Fiji (`quakes`): descrittiva, classi e regressione",
+  "chapter": 1,
+  "family": "descrittiva-regressione",
+  "exam": "Appello del 6 luglio 2026",
+  "slot": "E1",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 06 Luglio 2026 - Svolto.md",
+    "section": "Esercizio 1"
+  },
+  "originalTrace": "Si consideri il dataset `quakes`, disponibile in R, contenente informazioni su terremoti registrati nell'area delle isole Fiji. Tra le variabili presenti si considerino in particolare: `depth` (profondità del terremoto), `mag` (magnitudo) e `stations` (numero di stazioni che hanno rilevato il terremoto).\n\n1. Studiare le variabili quantitative `depth`, `mag` e `stations`:\n   - calcolare le principali statistiche descrittive per ciascuna variabile;\n   - rappresentare graficamente le distribuzioni mediante grafici appropriati;\n   - confrontare la variabilità delle tre variabili, scegliendo un indice appropriato;\n   - commentare la forma delle distribuzioni e l'eventuale presenza di valori estremi.\n2. Creare una nuova variabile qualitativa **depth class**, uguale a `superficiale` se la profondità del terremoto è minore o uguale alla media di `depth`, e uguale a `profondo` altrimenti. Successivamente:\n   - costruire la tabella delle frequenze assolute e relative di **depth class**;\n   - calcolare, per ciascuna classe di profondità, la media e la deviazione standard di `mag`;\n   - rappresentare graficamente la distribuzione di `mag` nei due gruppi;\n   - commentare se i terremoti più profondi sembrano presentare una magnitudo diversa rispetto ai terremoti meno profondi.\n3. Creare una nuova variabile qualitativa **mag class**, uguale a `high` se la magnitudo è maggiore o uguale al terzo quartile di `mag`, e uguale a `standard` altrimenti. Successivamente:\n   - costruire una tabella doppia tra **depth class** e **mag class**;\n   - calcolare le frequenze relative condizionate rispetto alla classe di profondità;\n   - valutare se, nel campione osservato, i terremoti con magnitudo più elevata risultano più frequenti tra i terremoti profondi oppure tra i terremoti superficiali;\n   - **indicare quale indice statistico si potrebbe utilizzare per studiare l'associazione tra due variabili qualitative**.\n4. Analizzare la relazione tra le variabili `mag` e `stations`:\n   - rappresentare la relazione mediante un diagramma di dispersione;\n   - calcolare il coefficiente di correlazione di Pearson e commentarne segno e intensità;\n   - adattare un modello di regressione lineare semplice, interpretando i coefficienti stimati;\n   - valutare la significatività statistica dei parametri e la bontà complessiva del modello;\n   - condurre un'analisi dei residui.",
+  "notes": [
+    "`sapply(d[c(\"depth\", \"mag\", \"stations\")], f)` applica la stessa funzione alle tre variabili e tiene i nomi.",
+    "`prop.table(tab, 1)` divide per il totale di riga: con le classi di profondità sulle righe dà le frequenze condizionate alla profondità.",
+    "`summary(modello)` contiene i valori già pronti: `$r.squared` e la tabella `$coefficients`."
+  ],
+  "errata": [
+    "La nota parla di forte asimmetria positiva per `depth`: l’indice di asimmetria è solo 0,20. La media supera la mediana perché la distribuzione ha due picchi, uno sotto i 100 km e uno fra 500 e 650."
+  ],
+  "hints": [
+    "Dividi il lavoro come la traccia: prima un indice per volta sulle tre variabili insieme, poi le due classi, poi le tabelle, infine il modello. Dopo ogni pezzo premi «Esegui».",
+    "Per confrontare la variabilità di grandezze con unità diverse serve un indice senza unità di misura. Per i valori «in ciascuna classe» si applica una funzione alla variabile divisa per gruppi; per le frequenze condizionate si divide per il totale della classe di profondità.",
+    "Costrutti utili: `ifelse(condizione, \"a\", \"b\")` per le classi, `tapply(valori, classe, funzione)` per i gruppi, `table()` e `prop.table()` per le tabelle, `lm(risposta ~ esplicativa)` e `summary()` per il modello."
+  ],
+  "study": [
+    "1.13",
+    "1.17",
+    "4.4",
+    "4.7"
+  ],
+  "checks": [
+    { "name": "Medie", "object": "medie", "form": "vettore" },
+    { "name": "Mediane", "object": "mediane", "form": "vettore" },
+    { "name": "Deviazioni standard", "object": "deviazioni", "form": "vettore", "accept": [ "sapply(v, function(x) sqrt(mean((x - mean(x))^2)))" ] },
+    { "name": "Confronto della variabilità", "object": "variabilita", "form": "vettore", "accept": [ "100 * variabilita", "sapply(v, function(x) sqrt(mean((x - mean(x))^2))) / medie", "100 * sapply(v, function(x) sqrt(mean((x - mean(x))^2))) / medie", "sapply(v, IQR) / mediane", "100 * sapply(v, IQR) / mediane" ] },
+    { "name": "Variabile più variabile", "object": "piu_variabile", "form": "testo" },
+    { "name": "Classi di profondità", "object": "depth_class", "form": "testo" },
+    { "name": "Frequenze assolute", "object": "freq_ass", "form": "vettore" },
+    { "name": "Frequenze relative", "object": "freq_rel", "form": "vettore", "accept": [ "100 * freq_rel" ] },
+    { "name": "Magnitudo media per classe", "object": "mag_media", "form": "vettore" },
+    { "name": "Deviazione standard della magnitudo per classe", "object": "mag_sd", "form": "vettore", "accept": [ "tapply(d$mag, depth_class, function(x) sqrt(mean((x - mean(x))^2)))" ] },
+    { "name": "Classi di magnitudo", "object": "mag_class", "form": "testo" },
+    { "name": "Tabella doppia", "object": "tab_doppia", "form": "tabella" },
+    { "name": "Frequenze condizionate", "object": "tab_cond", "form": "tabella", "accept": [ "100 * tab_cond" ] },
+    { "name": "Dove i terremoti forti sono più frequenti", "object": "classe_high", "form": "testo" },
+    { "name": "Correlazione", "object": "correlazione", "form": "numero" },
+    { "name": "Modello di regressione", "object": "modello", "form": "modello" },
+    { "name": "Bontà del modello", "object": "r2", "form": "numero", "accept": [ "100 * r2" ] },
+    { "name": "Significatività della pendenza", "object": "p_pendenza", "form": "numero" },
+    { "name": "Residui", "object": "residui", "form": "vettore" }
+  ],
+  "plots": 4
+}
