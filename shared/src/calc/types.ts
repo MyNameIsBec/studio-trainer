@@ -12,7 +12,12 @@ export interface CalcPart {
   unit: string;
   /** Tolleranza relativa (predefinita `DEFAULT_TOL`). */
   tol?: number;
-  /** Unità che chi risponde può aggiungere a `unit` senza cambiare il numero: «3320 giri/min» per un numero di giri. */
+  /** Un conteggio o una scelta fra 0 e 1: si accetta solo questo numero, senza tolleranza. */
+  integer?: boolean;
+  /**
+   * Unità che chi risponde può aggiungere a `unit` senza cambiare il numero: «3320 giri/min» per un numero di giri.
+   * Anche nomi che non sono unità note: «63,7 GB», «246 studenti».
+   */
   alsoUnits?: string[];
   wrong?: WrongValue[];
   /**
@@ -46,6 +51,8 @@ export interface CalcExercise {
   law?: { question: string; options: string[]; correct: number; why: string[] };
   /** Teoria che ai capitoli manca (markdown): si legge anche prima di rispondere, quindi non contiene il risultato. */
   richiamo?: string;
+  /** Quante istanze diverse ci sono, se vengono da un elenco: il seme sceglie con `variantIndex`. */
+  variants?: number;
   /** Stesso seme, stessa istanza. Il seme 0 dà i dati originali della nota. */
   instance(seed: number): CalcInstance;
 }
@@ -61,7 +68,12 @@ export interface CalcView extends CalcSummary {
   parts: { id: string; label: string; needsUnit: boolean }[];
   law?: { question: string; options: string[] };
   richiamo?: string;
+  variants?: number;
 }
+
+/** Posto nell'elenco: il seme 0 è la prima variante, gli altri si dividono le rimanenti in parti uguali. */
+export const variantIndex = (seed: number, variants: number): number =>
+  seed === 0 || variants < 2 ? 0 : 1 + (seed - 1) % (variants - 1);
 
 export interface CalcLawResult {
   ok: boolean;

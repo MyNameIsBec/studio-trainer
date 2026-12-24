@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { CalcCheck, CalcView } from '@so/shared';
 import { CalcIndex } from '../src/pages/calc/CalcIndex.tsx';
 import { CalcPage } from '../src/pages/calc/CalcPage.tsx';
+import { nextSeed } from '../src/pages/calc/client.ts';
 import { memoryStorage } from './storage.ts';
 
 const view = (seed: number): CalcView => ({
@@ -179,6 +180,20 @@ test('«Nuovi dati» cambia seme e svuota tutto', async () => {
   await screen.findByText(/^Dati numero [1-9]/);
   expect(screen.queryByRole('textbox')).toBeNull();
   expect(window.location.search).toMatch(/^\?seed=[1-9]\d*$/);
+});
+
+test('dati da un elenco: «Nuovi dati» non ridà subito la stessa voce', () => {
+  // 60 voci: i semi 1 e 60 danno la stessa, il seme 2 un'altra
+  const random = vi.spyOn(Math, 'random');
+  const draw = (...seeds: number[]) => { for (const s of seeds) random.mockReturnValueOnce((s - 1) / 999_999 + 1e-9); };
+  try {
+    draw(60, 2);
+    expect(nextSeed({ seed: 1, variants: 60 })).toBe(2);
+    draw(60);
+    expect(nextSeed({ seed: 1 })).toBe(60);
+    draw(5);
+    expect(nextSeed({ seed: 0, variants: 1 })).toBe(5);
+  } finally { random.mockRestore(); }
 });
 
 test('dopo un ricaricamento legge e risposte ci sono ancora', async () => {

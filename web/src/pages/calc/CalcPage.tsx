@@ -7,7 +7,7 @@ import { NoteText } from '../../components/NoteText.tsx';
 import { focusNext } from '../numeric/fields.tsx';
 import { parseSeed, randomSeed } from '../numeric/instance.ts';
 import {
-  calcApi, calcIndexPath, calcPath, firstResult, lastSeed, markCorrected, readDraft, rememberSeed, wasCorrected, writeDraft, type Draft, type FirstResult,
+  calcApi, calcIndexPath, calcPath, firstResult, lastSeed, markCorrected, nextSeed, readDraft, rememberSeed, wasCorrected, writeDraft, type Draft, type FirstResult,
 } from './client.ts';
 
 type Corrected = Extract<CalcCheck, { status: 'corretta' }>;
@@ -50,7 +50,7 @@ function Exercise({ prefix, id, step }: CalcPageProps) {
     return () => { alive = false; };
   }, [seed, retry]);
 
-  const renew = () => { setSeed(randomSeed()); document.documentElement.scrollIntoView?.(); };
+  const renew = () => { setSeed(view ? nextSeed(view) : randomSeed()); document.documentElement.scrollIntoView?.(); };
   return (
     <article class="numeric calc">
       <p><a href={calcIndexPath(prefix)}>Tutti gli esercizi di calcolo</a></p>

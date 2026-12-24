@@ -1,6 +1,7 @@
 /** Rotte del calcolo, memoria delle risposte e dei dati già corretti. `prefix` è quello della materia: "/fisica". */
-import type { CalcCheck, CalcCheckRequest, CalcSummary, CalcView } from '@so/shared';
+import { variantIndex, type CalcCheck, type CalcCheckRequest, type CalcSummary, type CalcView } from '@so/shared';
 import { getJson, postJson } from '../../api.ts';
+import { randomSeed } from '../numeric/instance.ts';
 
 const url = (prefix: string, id: string): string => `/api${prefix}/calc/${encodeURIComponent(id)}`;
 
@@ -16,6 +17,13 @@ export const calcPath = (prefix: string, id: string, seed?: number, step?: strin
   const query = [seed !== undefined && `seed=${seed}`, step !== undefined && `tappa=${encodeURIComponent(step)}`].filter(Boolean).join('&');
   return `${calcIndexPath(prefix)}/${encodeURIComponent(id)}${query && `?${query}`}`;
 };
+
+/** Un seme per «Nuovi dati»: dove i dati vengono da un elenco, mai la stessa voce due volte di fila. */
+export function nextSeed({ seed, variants }: Pick<CalcView, 'seed' | 'variants'>): number {
+  let next = randomSeed();
+  while (variants !== undefined && variants > 1 && variantIndex(next, variants) === variantIndex(seed, variants)) next = randomSeed();
+  return next;
+}
 
 export interface Draft { law?: number; answers: Record<string, string> }
 

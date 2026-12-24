@@ -182,3 +182,31 @@ test('giri al secondo o radianti dove si chiedono i giri in un minuto: il messag
   expect(checkPart(p, '3320 giri/s').message).toMatch(/Il numero va bene, l'unità «giri\/s» no/);
   expect(checkPart(p, '3320 V').message).toMatch(/numero puro/);
 });
+
+describe('interi: si accetta solo quel numero', () => {
+  const n: CalcPart = { id: 'n', label: 'Numerosità', value: 1246, unit: '', integer: true, alsoUnits: ['studenti'], wrong: [{ value: 1245, message: 'Per difetto.' }] };
+  test('né i decimali né l’arrotondamento a tre cifre', () => {
+    for (const text of ['1246', '1.246', '1 246', 'n = 1246', '1246,0', '1246 studenti']) expect(state(n, text), text).toBe('giusta');
+    for (const text of ['1245,85', '1250', '1245', '1247']) expect(state(n, text), text).toBe('sbagliata');
+    expect(checkPart(n, '1245').message).toBe('Per difetto.');
+    expect(expectedText(n)).toBe('1246');
+  });
+  test('zero e uno', () => {
+    const no: CalcPart = { id: 'd', label: 'Decisione', value: 0, unit: '', integer: true, wrong: [{ value: 1, message: 'Opposta.' }] };
+    const yes: CalcPart = { ...no, value: 1, wrong: [{ value: 0, message: 'Opposta.' }] };
+    expect([state(no, '0'), state(no, '1'), state(yes, '1'), state(yes, '0'), state(yes, '0,99')]).toEqual(['giusta', 'sbagliata', 'giusta', 'sbagliata', 'sbagliata']);
+    expect([checkPart(no, '1').message, checkPart(yes, '0').message]).toEqual(['Opposta.', 'Opposta.']);
+    expect([expectedText(no), expectedText(yes)]).toEqual(['0', '1']);
+  });
+});
+
+test('nomi ammessi che non sono unità di misura', () => {
+  const gb: CalcPart = { id: 'm', label: 'Media in GB', value: 63.7, unit: '', alsoUnits: ['GB'] };
+  for (const text of ['63,7', '63,7 GB', '63,7GB', '63.7 gb', '6,37·10^1 GB']) expect(state(gb, text), text).toBe('giusta');
+  expect(state({ ...gb, alsoUnits: ['GB²'] }, '63,7 GB²')).toBe('giusta');
+  expect(state({ ...gb, alsoUnits: ['GB²'] }, '63,7 GB^2')).toBe('giusta');
+  expect(state(gb, '65,7 GB')).toBe('sbagliata');
+  // il nome si toglie solo dopo un numero, e solo se è fra quelli ammessi
+  expect(state(gb, 'GB')).toBe('da-riscrivere');
+  expect(state(gb, '63,7 TB')).toBe('da-riscrivere');
+});

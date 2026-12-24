@@ -115,3 +115,10 @@ test('esercizi scritti male si rifiutano all\'avvio', () => {
   expect(() => createCalcModule([{ ...withLaw, law: { ...withLaw.law!, why: ['uno'] } }])).toThrow(/legge/);
   expect(() => createCalcModule([{ ...withLaw, law: { ...withLaw.law!, correct: 2 } }])).toThrow(/legge/);
 });
+
+test('esercizio con un elenco di varianti: la vista dice quante sono', () => {
+  const base = { title: 'T', chapter: 1, study: ['1.1'], source: { note: 'N', section: 'S' }, instance: () => ({ text: 't', parts: [], steps: [] }) };
+  const listed = createCalcModule([{ ...base, id: 'a', variants: 60 }, { ...base, id: 'b' }]);
+  expect(listed.view('a', 3)).toMatchObject({ variants: 60 });
+  expect(listed.view('b', 3)).not.toHaveProperty('variants');
+});
