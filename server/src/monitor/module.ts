@@ -3,6 +3,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { obsidianLink, type CodeExerciseView, type ExerciseSummary } from '@so/shared';
 import { BaseExerciseSchema, loadExerciseDirs } from '../exercises/content.ts';
+import { withSandboxWarning } from '../exercises/sandbox-warning.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import type { Executor } from '../runner/executor.ts';
 import { JAVA_BIN } from '../runner/sandbox.ts';
@@ -72,7 +73,7 @@ export function createMonitorModule(contentDir: string, executor: Executor, opts
       const it = items.get(id);
       if (!it) throw new Error(`esercizio inesistente: ${id}`);
       const seed = Math.floor(Math.random() * 2 ** 31);
-      return gradeMonitor(it.ex, it.dir, source, { executor, seed, libDir, javaBin });
+      return withSandboxWarning(await gradeMonitor(it.ex, it.dir, source, { executor, seed, libDir, javaBin }), executor.caps);
     },
     solution(id) {
       const it = items.get(id);

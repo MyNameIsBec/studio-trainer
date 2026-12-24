@@ -3,6 +3,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { obsidianLink, type CodeExerciseView, type ExerciseSummary } from '@so/shared';
 import { BaseExerciseSchema, loadExerciseDirs } from '../exercises/content.ts';
+import { withSandboxWarning } from '../exercises/sandbox-warning.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import type { Executor } from '../runner/executor.ts';
 import { gradeScript, type ScriptExercise } from './grader.ts';
@@ -59,7 +60,7 @@ export function createScriptModule(contentDir: string, executor: Executor): Code
     async grade(id, source) {
       const it = items.get(id);
       if (!it) throw new Error(`esercizio inesistente: ${id}`);
-      return gradeScript(it.ex, it.dir, source, executor);
+      return withSandboxWarning(await gradeScript(it.ex, it.dir, source, executor), executor.caps);
     },
     solution(id) {
       const it = items.get(id);

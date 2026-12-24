@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 import { obsidianLink, type CodeExerciseView, type ExerciseSummary, type ProgramChecker } from '@so/shared';
 import { BaseExerciseSchema } from '../exercises/content.ts';
+import { withSandboxWarning } from '../exercises/sandbox-warning.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import type { Executor } from '../runner/executor.ts';
 import { gradeProgram, type ProgramExercise } from './grader.ts';
@@ -91,7 +92,7 @@ export async function createProgramModule(contentDir: string, deps: { executor: 
       const it = items.get(id);
       if (!it) throw new Error(`esercizio inesistente: ${id}`);
       const seed = Math.floor(Math.random() * 2 ** 31);
-      return gradeProgram(it.ex, it.checker, source, { ...deps, seed });
+      return withSandboxWarning(await gradeProgram(it.ex, it.checker, source, { ...deps, seed }), deps.executor.caps);
     },
     solution(id) {
       const it = items.get(id);
