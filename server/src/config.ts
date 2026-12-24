@@ -14,7 +14,7 @@ export interface Config {
 const ROOT = path.resolve(import.meta.dirname, '../..');
 
 export function loadConfig(env: Record<string, string | undefined>): Config {
-  const port = env.SO_PORT ? Number(env.SO_PORT) : 5173;
+  const port = env.SO_PORT ? Number(env.SO_PORT) : 5180;
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error(`SO_PORT non valida: ${env.SO_PORT}`);
   return {
     host: '127.0.0.1',

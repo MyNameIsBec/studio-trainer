@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import type { ProgressSummary } from '@so/shared';
+import { apiPrefix, SUBJECTS, type ProgressSummary, type SubjectProfile } from '@so/shared';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import { computeSummary, dueByChapter } from '../progress/summary.ts';
 import type { ProgressStore } from '../store/db.ts';
@@ -14,12 +14,13 @@ export interface ProgressRoutesDeps {
   bank?: TheoryBank;
   modules?: CodeExerciseModule[];
   lessons?: Pick<Lessons, 'paths'>;
+  subject?: SubjectProfile;
 }
 
-const AttemptBody = z.object({
+const attemptBody = (chapters: number) => z.object({
   kind: z.enum(['script', 'program', 'monitor', 'theory', 'numeric']),
   exerciseId: z.string().min(1),
-  chapter: z.number().int().min(1).max(13),
+  chapter: z.number().int().min(1).max(chapters),
   outcome: z.enum(['pass', 'fail', 'error']),
   durationMs: z.number().int().min(0),
   simulationId: z.string().nullable(),
@@ -49,24 +50,26 @@ function unstudiedChapters(lessons: ProgressRoutesDeps['lessons']): Map<number, 
 }
 
 export function registerProgressRoutes(app: FastifyInstance, deps: ProgressRoutesDeps): void {
-  const { store } = deps;
-  app.post('/api/attempts', async (req, reply) => {
+  const { store, subject = SUBJECTS.so } = deps;
+  const base = apiPrefix(subject);
+  const AttemptBody = attemptBody(subject.chapters.length);
+  app.post(`${base}/attempts`, async (req, reply) => {
     const parsed = AttemptBody.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: 'tentativo non valido', details: parsed.error.issues });
     store.addAttempt({ ...parsed.data, at: new Date().toISOString() });
     return reply.code(201).send({ ok: true });
   });
 
-  app.get('/api/progress/summary', async () => {
+  app.get(`${base}/progress/summary`, async () => {
     const titles = new Map((deps.modules ?? []).flatMap((m) => m.list().map((e) => [`${m.kind}/${e.id}`, e.title])));
-    // Il titolo dei numerici lo compone il client: qui basta sapere che il modulo esiste.
+    // Il titolo dei numerici lo compone il client: qui basta sapere che il modulo esiste. Sono di Sistemi Operativi.
     const title = (kind: string, id: string): string | null =>
-      (kind === 'numeric' ? (NUMERIC_MODULES.has(id.split(':')[0]!) ? id : null) : titles.get(`${kind}/${id}`) ?? null);
+      (kind === 'numeric' ? (subject.id === 'so' && NUMERIC_MODULES.has(id.split(':')[0]!) ? id : null) : titles.get(`${kind}/${id}`) ?? null);
     const boxes = store.allBoxes();
     const now = new Date().toISOString();
     return computeSummary(
-      store.listAttempts(), deps.bank ? dueByChapter(deps.bank, boxes, now) : new Map(), title,
-      unstudiedChapters(deps.lessons), extraDue(deps, boxes, now),
+      store.listAttempts(), deps.bank ? dueByChapter(deps.bank, boxes, now, subject) : new Map(), title,
+      unstudiedChapters(deps.lessons), extraDue(deps, boxes, now), subject,
     );
   });
 }

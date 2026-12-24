@@ -20,7 +20,7 @@ function launch(port: number): Promise<{ code: number | null; out: string; err: 
       env: { PATH: path.join(tmp, 'vuota'), HOME: tmp, SO_PORT: String(port), SO_DATA_DIR: path.join(tmp, 'data') },
     });
     let out = '', err = '';
-    child.stdout.on('data', (d) => { out += d; if (out.includes('SO Trainer: http')) child.kill(); });
+    child.stdout.on('data', (d) => { out += d; if (out.includes('Studio Trainer: http')) child.kill(); });
     child.stderr.on('data', (d) => { err += d; });
     child.once('close', (code) => resolve({ code, out, err }));
   });
@@ -40,7 +40,7 @@ test('porta occupata: una frase su cosa fare, uscita 1, nessuno stack', async ()
 
 test('senza gcc né JDK l’app parte, e nel terminale dice cosa manca e cosa fare', async () => {
   const r = await launch(0);
-  expect(r.out).toContain('SO Trainer: http://localhost:');
+  expect(r.out).toContain('Studio Trainer: http://localhost:');
   expect(r.err).toMatch(/^Manca gcc: .*installa gcc e riavvia l’app\.$/m);
   expect(r.err).toMatch(/^Manca il JDK: .*installa un JDK .*e riavvia l’app\.$/m);
   expect(r.err).not.toMatch(/^\s+at /m);

@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { obsidianLink, passPercent, type TheoryAnswerResult, type TheoryChaptersView, type TheoryQuestionView } from '@so/shared';
+import { apiPrefix, obsidianLink, passPercent, SUBJECTS, type SubjectProfile, type TheoryAnswerResult, type TheoryChaptersView, type TheoryQuestionView } from '@so/shared';
 import type { ProgressStore } from '../store/db.ts';
 import { isCorrect, toQuestionView, type TheoryBank, type TheoryQuestion } from '../theory/bank.ts';
 import { dueQuestions, nextState, selectQuiz, unseenQuestions } from '../theory/leitner.ts';
@@ -8,11 +8,12 @@ import { dueQuestions, nextState, selectQuiz, unseenQuestions } from '../theory/
 export interface TheoryRoutesDeps {
   bank: TheoryBank;
   store: ProgressStore;
+  subject?: SubjectProfile;
 }
 
-const QuizQuery = z
+const quizQuery = (chapters: number) => z
   .object({
-    chapter: z.coerce.number().int().min(1).max(13).optional(),
+    chapter: z.coerce.number().int().min(1).max(chapters).optional(),
     set: z.string().min(1).optional(),
     monitor: z.string().min(1).optional(),
     size: z.coerce.number().int().min(1).max(100).default(10),
@@ -25,8 +26,10 @@ const QuizQuery = z
 const AnswerBody = z.object({ questionId: z.string(), selected: z.array(z.number().int().min(0)).min(1).max(4) });
 const FlagBody = z.object({ questionId: z.string(), reason: z.string().trim().min(1).max(500) });
 
-export function registerTheoryRoutes(app: FastifyInstance, { bank, store }: TheoryRoutesDeps): void {
-  app.get('/api/theory/chapters', async (): Promise<TheoryChaptersView> => {
+export function registerTheoryRoutes(app: FastifyInstance, { bank, store, subject = SUBJECTS.so }: TheoryRoutesDeps): void {
+  const base = apiPrefix(subject);
+  const QuizQuery = quizQuery(subject.chapters.length);
+  app.get(`${base}/theory/chapters`, async (): Promise<TheoryChaptersView> => {
     const attempts = store.listAttempts({ kind: 'theory' });
     const pct = (questions: TheoryQuestion[]): number | null => {
       const ids = new Set(questions.map((q) => q.id));
@@ -39,7 +42,7 @@ export function registerTheoryRoutes(app: FastifyInstance, { bank, store }: Theo
     };
   });
 
-  app.get('/api/theory/quiz', async (req, reply) => {
+  app.get(`${base}/theory/quiz`, async (req, reply) => {
     const parsed = QuizQuery.safeParse(req.query);
     if (!parsed.success) return reply.code(400).send({ error: 'serve uno solo tra chapter, set e monitor (size 1–100)' });
     const { chapter, set, monitor, size, ripasso, nuove } = parsed.data;
@@ -67,7 +70,7 @@ export function registerTheoryRoutes(app: FastifyInstance, { bank, store }: Theo
     return ids.map((id): TheoryQuestionView => toQuestionView(byId.get(id)!, from));
   });
 
-  app.post('/api/theory/answer', async (req, reply) => {
+  app.post(`${base}/theory/answer`, async (req, reply) => {
     const body = AnswerBody.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: 'body non valido: atteso { questionId, selected: number[] }' });
     const { questionId, selected } = body.data;
@@ -93,7 +96,7 @@ export function registerTheoryRoutes(app: FastifyInstance, { bank, store }: Theo
     return result;
   });
 
-  app.post('/api/theory/flag', async (req, reply) => {
+  app.post(`${base}/theory/flag`, async (req, reply) => {
     const body = FlagBody.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: 'segnalazione non valida: motivo di 1–500 caratteri' });
     if (!bank.get(body.data.questionId)) return reply.code(404).send({ error: 'domanda non trovata' });
