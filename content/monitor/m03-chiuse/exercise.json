@@ -29,6 +29,6 @@
   "hints": [
     "Con la chiusa vuota e il livello sbagliato nessuno uscirebbe più: qualcuno deve poter cambiare il livello, e uno solo, chi attende da più tempo. Serve quindi un ordine per canale e uno generale.",
     "Stato: barche dentro, livello, una FIFO per canale e una di tutti. `entra`: accodati in entrambe. Puoi entrare se: sei primo del tuo canale, c'è posto, e (il livello è il tuo, oppure la chiusa è vuota e sei il primo di tutti); altrimenti `wait`. Poi esci dalle code, livello del tuo canale, una barca in più, `notifyAll`. `esci`: una in meno, livello della destinazione, `notifyAll`.",
-    "Scrivi la condizione di ingresso come una variabile, per leggerla bene; il livello si cambia solo dopo il `while` e prima di registrare l'ingresso.\n```java\nboolean mio = livello == livelli[canale];\nboolean cambio = dentro == 0 && tutti.peek() == id;\n// esci dal while se primo del canale, posto e (mio || cambio)\n```"
+    "Salva `livelloCanale` in un campo. Scrivi la condizione di ingresso come variabili; il livello cambia solo dopo il `while`, prima dell'evento.\n```java\nboolean mio = livello == livelloCanale[canale];\nboolean cambio = dentro == 0 && tutti.peek() == id;\n// esci dal while se primo del canale, posto e (mio || cambio)\n```"
   ]
 }

@@ -21,7 +21,8 @@
     "La condizione di attesa va in un `while`, mai in un `if`: dopo `notifyAll()` si svegliano tutti e solo uno può entrare, gli altri devono ricontrollare e tornare in attesa.",
     "`esci` deve chiamare `notifyAll()` e non `notify()`: con una sola notifica si potrebbe svegliare un treno che non è il prossimo, che torna in attesa, e il tratto resterebbe libero per sempre. Dopo un ingresso invece `notifyAll()` non serve: il tratto è appena stato occupato e nessun altro può entrare.",
     "Deadlock: ogni treno prende una sola risorsa (il tratto) e la rilascia sempre, quindi non c'è hold-and-wait né attesa circolare.",
-    "Posticipazione indefinita (starvation): con la sola priorità un NORD-2-B può non passare mai se continuano ad arrivare treni più prioritari. Qui si usa l'aging: ogni 4 sorpassi subiti un treno sale di una classe, quindi prima o poi passa. In alternativa una quota: dopo K sorpassi consecutivi passa il più vecchio in attesa."
+    "Posticipazione indefinita (starvation): con la sola priorità un NORD-2-B può non passare mai se continuano ad arrivare treni più prioritari. Qui si usa l'aging: ogni 4 sorpassi subiti un treno sale di una classe, quindi prima o poi passa. In alternativa una quota: dopo K sorpassi consecutivi passa il più vecchio in attesa.",
+    "Sulla soglia: nel suggerimento 2 dopo 4 sorpassi passa il più vecchio, qui ogni 4 sorpassi un treno sale di una classe. Vanno bene entrambi."
   ],
   "errata": [],
   "study": ["11.2", "11.1.1", "10.2"],

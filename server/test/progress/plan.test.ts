@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Attempt, ChapterPath, ExerciseSummary, HelpEvent, PathStep, PlanItem, StudyPlan, StudySettings } from '@so/shared';
+import { MONITOR_ORDER } from '../../src/study/monitor-order.ts';
 import { buildPlan, masteryOf, romeDay, type PlanInput } from '../../src/progress/plan.ts';
 
 const NOW = '2026-12-23T09:00:00.000Z';
@@ -165,6 +166,16 @@ describe('buildPlan: lezioni, aree, contenuti', () => {
     const p = buildPlan(input({ lessons }), NOW);
     expect(keys(p).filter((k) => k.startsWith('L'))[0]).toBe('L10.1');
     expect(keys(p).indexOf('L1.1')).toBeGreaterThan(keys(p).indexOf('L10.2'));
+  });
+
+  test('monitor nuovi nell’ordine esplicito: dal più semplice, quelli d’esame dopo; gli sconosciuti in coda', () => {
+    const exercises = [ex('monitor', 'm99-ignoto'), ...MONITOR_ORDER.map((id, i) => ex('monitor', id, i < 7 ? {} : { exam: 'Appello' })).reverse()];
+    const order = [...MONITOR_ORDER, 'm99-ignoto'];
+    order.forEach((next, n) => {
+      const attempts = order.slice(0, n).map((id) => att({ kind: 'monitor', exerciseId: id, at: ago(1) }));
+      const p = buildPlan(input({ settings: settings({ minutesPerDay: 15 }), exercises, attempts }), NOW);
+      expect(p.items.flatMap((i) => (i.type === 'code' && i.reason.startsWith('nuovo') ? [i.exerciseId] : []))[0]).toBe(next);
+    });
   });
 
   const all = [ex('script', 's'), ex('program', 'fp'), ex('program', 'pt', { family: 'pthread', chapter: 4 }), ex('program', 'jv', { family: 'java-thread', chapter: 4 }), ex('monitor', 'm')];

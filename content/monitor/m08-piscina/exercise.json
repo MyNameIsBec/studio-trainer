@@ -27,7 +27,7 @@
   "study": ["11.2", "11.1.4", "10.2", "10.3"],
   "hints": [
     "Tre code FIFO (occasionali standard, occasionali veloci, abbonati) e il numero di nuotatori per corsia. La precedenza degli abbonati da sola farebbe attendere per sempre: conta quante volte gli occasionali di ogni tipo vengono superati.",
-    "Tipo t «riservato»: ha occasionali in coda e sorpassi[t] ≥ 3. Abbonato: in coda; `while` non primo, o non (nel tuo tipo c'è posto non riservato, o il tuo è pieno e l'altro ha posto non riservato); se prendi un tipo con occasionali in coda, sorpassi++. Occasionale: `while` non primo, o senza posto, o abbonati in coda e tipo non riservato; poi sorpassi=0. Entrando esci di coda. `notifyAll` sempre.",
+    "Tipo t «riservato»: occasionali in coda e sorpassi[t] ≥ 3. Abbonato: in coda; entra se primo e (nel suo tipo c'è posto non riservato, o il suo è pieno e l'altro ha posto non riservato), altrimenti `wait`; se il tipo preso ha occasionali in coda, sorpassi++. Occasionale: `while` non primo, o senza posto, o (abbonati in coda e tipo non riservato); poi sorpassi=0. Entra: via dalla coda; `notifyAll`.",
     "Un solo metodo dice se un tipo è usabile da un abbonato; l'altro tipo si guarda solo se nel preferito non c'è proprio posto.\n```java\nboolean posto = corsiaLibera(pref) >= 0;\nint t = posto ? pref : 1 - pref;\nboolean puo = corsiaLibera(t) >= 0 && !riservato(t);\n```"
   ]
 }

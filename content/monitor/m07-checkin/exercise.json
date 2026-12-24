@@ -30,7 +30,7 @@
   "study": ["11.1.2", "11.1.4", "11.2", "10.2"],
   "hints": [
     "I due tipi di postazione sono indipendenti: due contatori. La precedenza sull'assistito si ottiene contando chi attende: chi ha priorità più bassa aspetta anche se c'è qualcuno più importante in attesa.",
-    "Stato: assistiti e self liberi, gruppi in attesa, grandi in attesa. Assistito: gruppi e grandi si contano mentre aspettano. `while` nessuna assistita libera, o sei grande e attendono gruppi, o sei ordinario e attendono gruppi o grandi: `wait`. Poi scala e `notifyAll`. Self: `while` 0 `wait`. I rilasci incrementano e fanno `notifyAll`.",
-    "Il contatore si incrementa prima del `while` e si decrementa dopo. `tipo` vale 0 per i gruppi, 1 per i grandi, 2 per gli ordinari:\n```java\nwhile (liberiA == 0 || (tipo > 0 && gruppi > 0)\n        || (tipo > 1 && grandi > 0))\n    wait();\n```"
+    "Stato: assistiti e self liberi, gruppi in attesa, grandi in attesa. Assistito: gruppi e grandi si contano mentre aspettano. `while` nessuna assistita libera, o sei grande e attendono gruppi, o sei ordinario e attendono (gruppi o grandi): `wait`. Poi scala e `notifyAll`. Self: `while` 0 `wait`. I rilasci incrementano e fanno `notifyAll`.",
+    "Conta prima del `while`, scala dopo. Un flusso continuo di gruppi fermerebbe gli ordinari: va bene anche una quota. `tipo` vale 0 per i gruppi, 1 per i grandi, 2 per gli ordinari:\n```java\nwhile (liberiA == 0 || (tipo > 0 && gruppi > 0)\n        || (tipo > 1 && grandi > 0))\n    wait();\n```"
   ]
 }

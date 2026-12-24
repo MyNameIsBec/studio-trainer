@@ -9,6 +9,7 @@ import { splitNote, type NoteBlock } from '../../../scripts/theory-sections.ts';
 import type { ProgressStore } from '../store/db.ts';
 import { toQuestionView, type TheoryBank, type TheoryQuestion } from '../theory/bank.ts';
 import { selectQuiz, type LeitnerState } from '../theory/leitner.ts';
+import { monitorRank } from './monitor-order.ts';
 
 /** Sotto questa soglia una sezione non regge una tappa da sola. */
 const MIN_WORDS = 40;
@@ -256,9 +257,13 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [] }: L
     return order;
   };
 
+  // I monitor vanno nell'ordine esplicito, dopo gli altri esercizi alla pari: il confronto resta totale.
+  const simplicity = (ex: ExerciseSummary): number => (ex.kind === 'monitor' ? 1 + monitorRank(ex.id) : 0);
+
   /**
    * Gli esercizi che usano la tappa. Sono pronti quelli di cui è l'ultima sezione nel percorso: prima i non superati,
    * poi quelli che chiedono meno altre sezioni, poi quelli per cui la tappa è più centrale. In coda gli altri.
+   * I monitor invece vanno dal più semplice, secondo MONITOR_ORDER.
    */
   const practiceOf = ({ chapter, sezioni }: Step, all: ExerciseSummary[], passed: Set<string>, order: Map<string, number>): PracticeItem[] => {
     // Una sezione che non si trova più non deve trattenere un esercizio per sempre.
@@ -275,7 +280,8 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [] }: L
         const item: PracticeItem = { ...ex, passed: passed.has(`${ex.kind}/${ex.id}`), after: late ? last.ref : null };
         return [{ item, at: late ? last.at : 0, others, rank }];
       })
-      .sort((a, b) => a.at - b.at || Number(a.item.passed) - Number(b.item.passed) || a.others - b.others || a.rank - b.rank)
+      .sort((a, b) => a.at - b.at || Number(a.item.passed) - Number(b.item.passed) || simplicity(a.item) - simplicity(b.item)
+        || a.others - b.others || a.rank - b.rank)
       .map((x) => x.item);
   };
 

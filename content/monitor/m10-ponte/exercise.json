@@ -27,7 +27,7 @@
   "study": ["11.1.4", "11.2", "10.2"],
   "hints": [
     "Il vigile è una regola del monitor, da applicare quando arriva un veicolo e quando ne esce uno. Il limite P vale sugli ingressi del turno, così un senso trafficato non tiene il ponte per sempre.",
-    "Conta veicoli, ingressi del turno, speciali passati davanti a un normale (un normale li azzera). Vigile (arrivi e uscite): a ponte vuoto, se di là attendono e qui nessuno o ingressi ≥ P, `cambiaSenso` (azzera ingressi). `wait` se: senso non tuo, ponte pieno, ingressi ≥ P con attese di là, o non tocca a te: primo speciale; primo normale se niente speciali o passati 3. Sali o esci: `notifyAll`.",
+    "Conta veicoli, ingressi, speciali passati davanti a un normale (che azzera). Vigile, in coda e uscendo: a ponte vuoto, se attende l'opposto di `this.senso` e (`this.senso` no, o ingressi ≥ P), `cambiaSenso`, ingressi=0. `wait`: senso non tuo, ponte pieno, (ingressi ≥ P e attese di là), o non tocca a te (primo normale se zero speciali o passati 3, sennò primo speciale). Entra o esci: `notifyAll`.",
     "Mettiti in coda prima di chiamare il vigile, altrimenti non ti vede arrivare. Chi è il prossimo di un senso:\n```java\nboolean normale = !norm[s].isEmpty()\n        && (spec[s].isEmpty() || sorpassi[s] >= 3);\nInteger primo = normale ? norm[s].peek() : spec[s].peek();\n```"
   ]
 }
