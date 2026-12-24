@@ -1,0 +1,83 @@
+{
+  "chapter": 5,
+  "title": "ANOVA con R",
+  "note": "Statistica/ANOVA con R.md",
+  "questions": [
+    {
+      "id": "c05-q500",
+      "type": "mcq",
+      "sezione": "5.4",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-01-22-e3",
+      "stem": "In `warpbreaks` l’interazione fra lana e tensione ha p-value 0,021. Che cosa significa, al 5%?",
+      "options": [
+        "Che il tipo di lana usato e il livello di tensione applicato sono correlati fra loro",
+        "Che sia la lana sia la tensione, prese da sole, hanno un effetto significativo",
+        "Che l’effetto della tensione sulle rotture non è lo stesso per i due tipi di lana",
+        "Che il modello è sbagliato e va stimato di nuovo togliendo l’interazione"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "L’interazione dice che le differenze fra i livelli di un fattore cambiano con l’altro: con la lana A si passa da 44,6 a 24,0 rotture fra tensione bassa e media, con la B da 28,2 a 28,8. Non è un legame fra i due fattori, che qui sono combinati dallo sperimentatore in celle tutte di 9 prove. Non implica effetti principali significativi (la lana ha p = 0,058). Un termine significativo va tenuto nel modello, non tolto."
+    },
+    {
+      "id": "c05-q501",
+      "type": "mcq",
+      "sezione": "5.8",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-01-22-e3",
+      "stem": "In `warpbreaks` l’effetto principale della lana ha p-value 0,058, ma l’interazione è significativa. Quale commento è corretto?",
+      "options": [
+        "La lana non ha alcun effetto sulle rotture e si può togliere dal modello insieme all’interazione con la tensione",
+        "Al 5% le medie generali delle due lane non differiscono, ma la lana modifica l’effetto della tensione",
+        "Con un p-value di 0,058 si è dimostrato che le due lane producono, in media, lo stesso numero di rotture",
+        "Poiché 0,058 è vicino a 0,05, si può rifiutare l’ipotesi nulla e dichiarare significativo l’effetto della lana"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L’effetto principale confronta le medie generali delle due lane (31,0 e 25,3); quando c’è interazione quella media nasconde andamenti diversi. Togliere la lana cancellerebbe proprio l’effetto trovato. Non rifiutare H₀ non dimostra l’uguaglianza delle medie. E il livello si fissa prima: 0,058 è maggiore di 0,05, quindi al 5% non si rifiuta, anche se si può dire che il risultato è vicino alla soglia."
+    },
+    {
+      "id": "c05-q502",
+      "type": "mcq",
+      "sezione": "5.3",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-01-22-e3",
+      "stem": "Perché dopo l’ANOVA si usa il test di Tukey e non tanti test t separati, uno per ogni coppia di gruppi?",
+      "options": [
+        "Perché con molti test cresce la probabilità di almeno un falso allarme",
+        "Perché il test t non si può applicare quando i gruppi hanno la stessa numerosità",
+        "Perché il test di Tukey trova sempre più coppie significative dei test t separati",
+        "Perché il test t confronta le varianze dei gruppi, mentre quello di Tukey confronta le medie"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con 6 combinazioni i confronti sono 15: ciascuno al 5%, la probabilità di almeno un falso allarme sarebbe molto più alta del 5%. Tukey la tiene al 5% per l’intero insieme di confronti, e per questo è più prudente: tende a trovare meno coppie, non di più. Il test t confronta medie anche lui, e gruppi di uguale numerosità non gli creano problemi."
+    },
+    {
+      "id": "c05-q503",
+      "type": "mcq",
+      "sezione": "5.3",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-01-22-e3",
+      "stem": "In `warpbreaks` il confronto fra tensione alta e media dà una differenza di −4,7 rotture, con intervallo di Tukey [−13,5; 4,1]. Come si commenta?",
+      "options": [
+        "Con tensione alta le rotture sono significativamente meno, perché la differenza stimata è negativa",
+        "I due livelli hanno la stessa media, perché l’intervallo di confidenza contiene lo zero",
+        "La differenza è significativa, perché l’intervallo comprende soprattutto valori negativi",
+        "La differenza non è significativa, perché l’intervallo contiene lo zero"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Un intervallo che contiene lo zero corrisponde a un p-value corretto maggiore di 0,05 (qui 0,40). Il segno della stima non basta: conta l’incertezza. Contenere lo zero non dimostra però che le medie siano uguali, perché sono compatibili con i dati anche differenze di 10 rotture. E non conta quanta parte dell’intervallo stia sotto lo zero, ma se lo zero è dentro."
+    }
+  ]
+}
