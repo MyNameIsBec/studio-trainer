@@ -243,7 +243,7 @@ Coefficiente di temperatura del tungsteno: $\alpha = ${num(ALPHA_W)}\,\mathrm{°
             { value: t - 273.15, message: 'Questo è il valore in gradi Celsius scritto in kelvin: per passare ai kelvin si aggiunge 273.' },
           ]),
           // dista dal valore giusto quanto un arrotondamento: si accetta, ma lo si dice
-          caution: [{ value: delta, message: 'Se però questo è l\'aumento di temperatura T − T₀, va ancora sommata la temperatura iniziale T₀.' }],
+          caution: [{ value: delta, message: 'Se questo è l\'aumento di temperatura T − T₀, va ancora sommata la temperatura iniziale T₀.' }],
         }],
         steps: [
           tex`Se la resistività è lineare nella temperatura lo è anche la resistenza: $R = R_0\left[1+\alpha(T-T_0)\right]$.`,
