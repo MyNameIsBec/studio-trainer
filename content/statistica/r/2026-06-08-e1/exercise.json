@@ -1,0 +1,53 @@
+{
+  "id": "2026-06-08-e1",
+  "title": "Reddito, analfabetismo e regioni (`state.x77`): descrittiva, classi e regressione",
+  "chapter": 1,
+  "family": "descrittiva-regressione",
+  "exam": "Appello dell'8 giugno 2026",
+  "slot": "E1",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 08 Giugno 2026 - Svolto.md",
+    "section": "Esercizio 1"
+  },
+  "originalTrace": "Si consideri il dataset `state.x77`, disponibile in R, contenente alcune informazioni socio-demografiche ed economiche relative ai 50 stati degli Stati Uniti. Tra queste: `Income` (reddito pro capite), `Illiteracy` (tasso di analfabetismo) e `Life.Exp` (aspettativa di vita).\n\nSi consideri inoltre la variabile `state.region`, disponibile in R come oggetto separato, che indica la regione geografica di appartenenza di ciascuno stato.\n\n1. Costruire un nuovo dataset eseguendo il comando `dati <- as.data.frame(state.x77)`.\n   - Analizzare la distribuzione della variabile `Income`;\n   - aggiungere la variabile `state.region` come nuova colonna di dati;\n   - calcolare per ogni regione il numero di stati e il reddito medio;\n   - commentare i risultati.\n2. Studiare come varia `Illiteracy` in funzione della variabile `state.region`:\n   - calcolare le principali statistiche descrittive di `Illiteracy` per ciascuna regione;\n   - rappresentare graficamente la distribuzione di `Illiteracy` condizionata a `state.region`;\n   - commentare le differenze osservate.\n3. Creare una variabile qualitativa **low income**, ottenuta suddividendo la variabile `Income` in due classi: `low`, se `Income` è minore o uguale al primo quartile; `standard`, se `Income` è superiore al primo quartile. Successivamente:\n   - costruire la tabella doppia tra `state.region` e **low income**;\n   - calcolare, per ciascuna regione, la distribuzione relativa di **low income**;\n   - commentare i risultati ottenuti e **indicare quale indice statistico si potrebbe utilizzare per valutare l'eventuale associazione tra le due variabili**.\n4. Analizzare la relazione tra le variabili `Illiteracy` e `Life.Exp`:\n   - rappresentare la relazione mediante un diagramma di dispersione;\n   - calcolare il coefficiente di correlazione di Pearson e commentarne segno e intensità;\n   - adattare un modello di regressione lineare semplice, interpretando i coefficienti stimati;\n   - valutare la significatività statistica dei parametri e la bontà complessiva del modello;\n   - condurre un'analisi dei residui.",
+  "notes": [
+    "`as.data.frame(state.x77)` tiene i nomi originali delle colonne: l'aspettativa di vita è `` `Life Exp` ``, con lo spazio. Con `data.frame(state.x77)` diventerebbe `Life.Exp`.",
+    "`prop.table(tab, 1)` divide per il totale di riga: con le regioni sulle righe dà la distribuzione di `low_income` in ogni regione.",
+    "Per l'associazione tra due variabili qualitative si usano il chi-quadrato e la V di Cramér, `sqrt(chi2 / (n * (min(righe, colonne) - 1)))`."
+  ],
+  "errata": [
+    "La nota parla di asimmetria negativa lieve per `Income`: l'indice di asimmetria è +0,21. La media è sotto la mediana, ma la coda più lunga è a destra (Alaska, 6315): la distribuzione è quasi simmetrica.",
+    "La nota dice che il Sud ha la variabilità maggiore di `Illiteracy`: è l'Ovest, con deviazione standard 0,608 contro 0,552."
+  ],
+  "hints": [
+    "Procedi come la traccia: prima `Income` da sola, poi le stesse misure ripetute per regione, poi le due classi di reddito, infine il modello. Dopo ogni pezzo premi «Esegui».",
+    "Le regioni non sono in `state.x77`: vanno aggiunte come colonna, perché le righe sono nello stesso ordine. La distribuzione «per ciascuna regione» si ottiene dividendo per il totale della regione, non per i 50 stati.",
+    "Costrutti utili: `tapply(valori, gruppo, funzione)`, `ifelse()` con `quantile()`, `table()` e `prop.table()`, `lm()` e `summary()`. Un nome di colonna con uno spazio si scrive tra apici inversi."
+  ],
+  "study": [
+    "1.16",
+    "1.17",
+    "4.4",
+    "4.7"
+  ],
+  "checks": [
+    {"name": "Reddito medio", "object": "reddito_media", "form": "numero"},
+    {"name": "Reddito mediano", "object": "reddito_mediana", "form": "numero"},
+    {"name": "Deviazione standard del reddito", "object": "reddito_sd", "form": "numero", "accept": ["(function(x) sqrt(mean((x - mean(x))^2)))(dati$Income)"]},
+    {"name": "Numero di stati per regione", "object": "n_stati", "form": "vettore"},
+    {"name": "Reddito medio per regione", "object": "reddito_regione", "form": "vettore"},
+    {"name": "Analfabetismo medio per regione", "object": "analf_media", "form": "vettore"},
+    {"name": "Analfabetismo mediano per regione", "object": "analf_mediana", "form": "vettore"},
+    {"name": "Deviazione standard dell'analfabetismo per regione", "object": "analf_sd", "form": "vettore", "accept": ["tapply(dati$Illiteracy, dati$state.region, function(x) sqrt(mean((x - mean(x))^2)))"]},
+    {"name": "Classi di reddito", "object": "low_income", "form": "testo"},
+    {"name": "Tabella doppia", "object": "tab_doppia", "form": "tabella"},
+    {"name": "Distribuzione di low_income in ogni regione", "object": "tab_cond", "form": "tabella", "accept": ["100 * tab_cond"]},
+    {"name": "Correlazione", "object": "correlazione", "form": "numero"},
+    {"name": "Modello di regressione", "object": "modello", "form": "modello"},
+    {"name": "Bontà del modello", "object": "r2", "form": "numero", "accept": ["100 * r2"]},
+    {"name": "Statistica t della pendenza", "object": "t_pendenza", "form": "numero"},
+    {"name": "Significatività della pendenza", "object": "p_pendenza", "form": "numero"},
+    {"name": "Residui", "object": "residui", "form": "vettore"}
+  ],
+  "plots": 4
+}
