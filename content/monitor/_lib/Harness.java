@@ -372,6 +372,15 @@ public abstract class Harness {
         }
 
         /**
+         * Come sopra, per il thread di nome {@code nome}. Da usare in ogni scenario che promette l'ordine di arrivo: di
+         * solito {@code notifyAll} risveglia nell'ordine in cui ci si è messi in attesa, e senza questa scossa un monitor
+         * privo di una coda sembrerebbe FIFO.
+         */
+        public void scuoti(Object monitor, String nome) {
+            scuoti(monitor, thread.stream().filter(t -> t.getName().equals(nome)).findFirst().orElseThrow());
+        }
+
+        /**
          * Attende che {@code t} sia in attesa (WAITING, BLOCKED o TIMED_WAITING) in modo stabile per 200 ms, così una
          * breve contesa sul lock non viene scambiata per un'attesa nel monitor. Fallisce lo scenario se scade o se
          * il thread termina.
