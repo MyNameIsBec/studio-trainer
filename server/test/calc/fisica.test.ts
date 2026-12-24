@@ -27,6 +27,25 @@ const EXPECTED: Record<string, Record<string, number>> = {
   'sfera-isolante': { Ea: 0, Eb: 3.65e5, Ec: 1.46e6, Ed: 6.49e5 },
   'energia-condensatore': { U1: 216, U2: 54 },
   'inserimento-dielettrico': { kappa: 3.4 },
+  'corrente-orbitale': { I: 1.05 },
+  // (a) e (b) sono della nota; (c) dà un numero alla sua domanda «che cosa succede se n è più grande»
+  'velocita-di-deriva': { J: 7.54e5, v: 5.54e-5, v2: 5.54e-5 / 2 },
+  'resistivita-metallo': { R: 0.253, rho: 1.59e-8 },
+  'temperatura-filamento': { T: 1.44e3 },
+  'torcia-resistenza-interna': { R: 4.59, f: 8.16 },
+  'kirchhoff-due-maglie': { I1: 11, I2: 9.13, I3: -1.87 },
+  'carica-condensatore-rc': { tau: 2, Qmax: 180, q: 114 },
+  'resistenza-da-carica-rc': { R: 587 },
+  'angolo-velocita-campo': { theta: 48.9 },
+  // la nota dà i moduli; con gli assi della traccia la forza è entrante
+  'forza-e-accelerazione-magnetica': { F: -1.25e-13, a: 7.5e13 },
+  'campo-da-accelerazione': { B: -20.9 },
+  // la nota lascia r_p in simboli: qui vale 10 cm
+  'orbite-stessa-tensione': { r1: 10 * Math.SQRT2, r2: 10 * Math.SQRT2 },
+  'giri-nel-ciclotrone': { N: 1.56e5 },
+  'filo-sospeso': { B: 0.245 },
+  'coppia-massima-bobina': { tau: 4.91e-3 },
+  'coppia-bobina-rettangolare': { phi: 60, tau: 9.98 },
   // sorgenti magnetiche
   'campo-filo-rettilineo': { B: 1.6 },
   'campo-elettrone-in-orbita': { B: 12.5 },
@@ -64,6 +83,11 @@ const PLAUSIBLE: Record<string, [min: number, max: number]> = {
   'sfera-e-guscio': [1e5, 1e9], 'anello-carico': [1e4, 1e9], 'flusso-superficie-piana': [1e4, 1e7], 'carica-in-un-cubo': [1e5, 1e9],
   'piano-carico': [1e4, 1e7], 'filamento-e-cilindro': [50, 1e7], 'sfera-isolante': [1e4, 1e8], 'energia-condensatore': [1, 1e5],
   'inserimento-dielettrico': [1.8, 8],
+  'corrente-orbitale': [0.01, 5], 'velocita-di-deriva': [1e-7, 1e7], 'resistivita-metallo': [1e-8, 100], 'temperatura-filamento': [970, 2800],
+  'torcia-resistenza-interna': [2, 40], 'kirchhoff-due-maglie': [0.3, 200], 'carica-condensatore-rc': [0.04, 2200], 'resistenza-da-carica-rc': [4, 7e4],
+  'angolo-velocita-campo': [29, 66], 'forza-e-accelerazione-magnetica': [1e-15, 2e18], 'campo-da-accelerazione': [9, 610],
+  'orbite-stessa-tensione': [2, 110], 'giri-nel-ciclotrone': [200, 3e5], 'filo-sospeso': [1e-3, 1], 'coppia-massima-bobina': [1e-6, 30],
+  'coppia-bobina-rettangolare': [0.005, 90],
   'campo-filo-rettilineo': [0.1, 400], 'campo-elettrone-in-orbita': [0.1, 500], 'campo-nullo-due-fili': [1e-6, 1e6],
   'forza-tra-fili': [1e-5, 60], 'toroide-tokamak': [0.05, 12], 'corrente-nel-solenoide': [10, 5e3],
   'flusso-del-solenoide': [1e-3, 200], 'anello-carico-rotante': [1, 1e5],
@@ -75,8 +99,8 @@ const PLAUSIBLE: Record<string, [min: number, max: number]> = {
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1);
 
-test('39 esercizi, ognuno con il suo risultato atteso', () => {
-  expect(FISICA).toHaveLength(39);
+test('55 esercizi, ognuno con il suo risultato atteso', () => {
+  expect(FISICA).toHaveLength(55);
   expect(FISICA.map((e) => e.id).sort()).toEqual(Object.keys(EXPECTED).sort());
   expect(() => createCalcModule(FISICA)).not.toThrow();
 });
@@ -300,4 +324,257 @@ test('la legge giusta non è sempre allo stesso posto', () => {
 
 test('la spiegazione della legge non anticipa le risposte nulle di sfera e guscio', () => {
   expect(byId('sfera-e-guscio').law!.why.join(' ')).not.toMatch(/nullo/);
+});
+
+describe('corrente e forze magnetiche: i risultati soddisfano le leggi scritte con i dati della traccia', () => {
+  const each = (id: string, check: (i: CalcInstance, value: (part: string) => number, where: string) => void) => {
+    for (let seed = 0; seed <= 500; seed++) {
+      const i = byId(id).instance(seed);
+      check(i, (part) => i.parts.find((p) => p.id === part)!.value, `${id}, seme ${seed}`);
+    }
+  };
+  /** Uguali a meno di `tol` relativo. */
+  const same = (a: number, b: number, where: string, tol = 1e-9) => expect(Math.abs(a - b), `${where}: ${a} e ${b}`).toBeLessThanOrEqual(tol * Math.abs(b));
+  type Vector = [number, number, number];
+  const cross = ([a, b, c]: Vector, [x, y, z]: Vector): Vector => [b * z - c * y, c * x - a * z, a * y - b * x];
+  /** Carica (C) e massa (kg) della particella nominata nella traccia. */
+  const particle = (text: string): { q: number; m: number } => {
+    const found = ([['protone', 1, 1.67e-27], ['elettrone', -1, 9.11e-31], ['deutone', 1, 3.34e-27], ['particella alfa', 2, 6.64e-27]] as const).filter(([name]) => text.includes(name));
+    expect(found, text).toHaveLength(1);
+    return { q: found[0]![1] * 1.6e-19, m: found[0]![2] };
+  };
+  const angle = (text: string): number => evaluate(/\$([^$]+)\^\\circ\$/.exec(text)![1]!)! * Math.PI / 180;
+
+  test('Kirchhoff: maglia esterna, nodo, potenza erogata uguale a quella dissipata', () => {
+    let reversed = 0;
+    each('kirchhoff-due-maglie', (i, value, where) => {
+      const [e1, r1, r2, e3abs, r3] = data(i) as [number, number, number, number, number];
+      const positive = [...i.text.matchAll(/polo positivo dalla parte di \*\*([AB])\*\*/g)].map((m) => m[1]);
+      expect(positive[0]).toBe('A');
+      const e3 = positive[1] === 'A' ? e3abs : -e3abs;
+      if (e3 < 0) reversed++;
+      const [i1, i2, i3] = [value('I1') / 1e3, value('I2') / 1e3, value('I3') / 1e3];
+      expect(Math.abs(e1 - r1 * i1 - (e3 - r3 * i3)), where).toBeLessThan(1e-9);
+      expect(Math.abs(e1 - r1 * i1 - r2 * i2), where).toBeLessThan(1e-9);
+      expect(Math.abs(i1 + i3 - i2), where).toBeLessThan(1e-12);
+      same(r1 * i1 ** 2 + r2 * i2 ** 2 + r3 * i3 ** 2, e1 * i1 + e3 * i3, where);
+      // nessuna corrente quasi nulla rispetto alle altre (al seme 0 i dati sono quelli della nota)
+      const sizes = [i1, i2, i3].map(Math.abs);
+      if (!where.endsWith('seme 0')) expect(Math.min(...sizes) / Math.max(...sizes), where).toBeGreaterThanOrEqual(0.4);
+    });
+    expect(reversed).toBeGreaterThan(50);
+  });
+
+  test('Kirchhoff: chi arrotonda a tre cifre a ogni passaggio è accettato, da qualunque corrente parta', () => {
+    const r = (x: number) => Number(x.toPrecision(3));
+    each('kirchhoff-due-maglie', (i, value, where) => {
+      const [e1, r1, r2, e3abs, r3] = data(i) as [number, number, number, number, number];
+      const e3 = i.text.match(/\*\*B\*\*, in serie/) ? -e3abs : e3abs;
+      const [i1, i2, i3] = [r(value('I1') / 1e3), r(value('I2') / 1e3), r(value('I3') / 1e3)];
+      const accepted = (part: string, x: number, how: string) =>
+        expect(checkPart(i.parts.find((p) => p.id === part)!, `${x.toExponential(6)} A`).state, `${where}, ${part} da ${how}`).toBe('giusta');
+      accepted('I2', r(e1 - r(r1 * i1)) / r2, 'I1'); accepted('I3', r(i2 - i1), 'I1 e I2');
+      accepted('I2', r(e3 - r(r3 * i3)) / r2, 'I3'); accepted('I1', r(i2 - i3), 'I2 e I3');
+      accepted('I1', r(e1 - r(r2 * i2)) / r1, 'I2'); accepted('I3', r(e3 - r(r2 * i2)) / r3, 'I2');
+    });
+  });
+
+  test('Kirchhoff: potenziale di nodo, sovrapposizione e maglia esterna, arrotondando ogni passaggio, sono accettati', () => {
+    const r = (x: number) => Number(x.toPrecision(3));
+    for (let seed = 0; seed <= 5000; seed++) {
+      const i = byId('kirchhoff-due-maglie').instance(seed);
+      const [e1, r1, r2, e3abs, r3] = data(i) as [number, number, number, number, number];
+      const e3 = i.text.match(/\*\*B\*\*, in serie/) ? -e3abs : e3abs;
+      const accepted = (how: string, currents: number[]) => currents.forEach((x, n) =>
+        expect(checkPart(i.parts[n]!, `${x.toExponential(6)} A`).state, `seme ${seed}, I${n + 1}, ${how}: ${x * 1e3} mA, atteso ${i.parts[n]!.value}`).toBe('giusta'));
+      // V = (ℰ₁/R₁ + ℰ₃/R₃) / (1/R₁ + 1/R₂ + 1/R₃)
+      const v = r(r(r(e1 / r1) + r(e3 / r3)) / r(r(1 / r1) + r(1 / r2) + r(1 / r3)));
+      accepted('potenziale di nodo', [r(r(e1 - v) / r1), r(v / r2), r(r(e3 - v) / r3)]);
+      // una batteria alla volta: corrente erogata, poi partitore di corrente
+      const parallel = (a: number, b: number) => r(a * b / (a + b));
+      const a1 = r(e1 / r(r1 + parallel(r2, r3)));
+      const b3 = r(e3 / r(r3 + parallel(r1, r2)));
+      const [a2, a3] = [r(a1 * r3 / (r2 + r3)), r(a1 * r2 / (r2 + r3))];
+      const [b1, b2] = [r(b3 * r2 / (r1 + r2)), r(b3 * r1 / (r1 + r2))];
+      accepted('sovrapposizione', [r(a1 - b1), r(a2 + b2), r(b3 - a3)]);
+      // maglia esterna: I₃ = (R₁I₁ − Δ)/R₃ con Δ = ℰ₁ − ℰ₃, sostituita nella maglia 1–2
+      const delta = r(e1 - e3);
+      const i1 = r(r(e1 + r(r2 * delta / r3)) / r(r1 + r2 + r(r1 * r2 / r3)));
+      const i3 = r(r(r(r1 * i1) - delta) / r3);
+      accepted('maglia esterna', [i1, r(i1 + i3), i3]);
+    }
+  });
+
+  test('torcia: le cadute di tensione danno la fem totale, le potenze la frazione', () => {
+    each('torcia-resistenza-interna', (i, value, where) => {
+      const [emf, ra, rb, mA] = data(i) as [number, number, number, number];
+      const amp = mA / 1e3;
+      same(amp * (value('R') + ra + rb), 2 * emf, where);
+      same(1 - amp ** 2 * value('R') / (2 * emf * amp), value('f') / 100, where);
+    });
+  });
+
+  test('metallo: con la resistività di tabella del metallo scritto alla fine si ritrova la corrente', () => {
+    const table: Record<string, number> = { argento: 1.59, rame: 1.7, oro: 2.44, alluminio: 2.82, tungsteno: 5.6, ferro: 10, platino: 11, piombo: 22 };
+    each('resistivita-metallo', (i, _value, where) => {
+      const [length, mm, volt, amp] = data(i) as [number, number, number, number];
+      const metal = /\*\*(\p{L}+)\*\*/u.exec(i.steps.at(-1)!)![1]!;
+      same(volt / (table[metal]! * 1e-8 * length / (Math.PI * (mm / 2e3) ** 2)), amp, where, 0.006);
+    });
+  });
+
+  test('filamento: alla temperatura trovata la resistenza è quella a caldo; in kelvin la risposta è accettata', () => {
+    each('temperatura-filamento', (i, value, where) => {
+      const [r0, t0, r] = data(i) as [number, number, number];
+      same(r0 * (1 + 4.5e-3 * (value('T') - t0)), r, where);
+      expect(checkPart(i.parts[0]!, `${(value('T') + 273.15).toExponential(5)} K`).state, where).toBe('giusta');
+    });
+  });
+
+  test('RC: con la R trovata, integrando la corrente passo per passo si arriva alla tensione della traccia', () => {
+    for (const seed of [0, 1, 2, 3, 4, 5]) {
+      const i = byId('resistenza-da-carica-rc').instance(seed);
+      const [emf, uF, t, volt] = data(i) as [number, number, number, number];
+      const n = 20000;
+      let v = 0;
+      for (let k = 0; k < n; k++) v += (emf - v) / (i.parts[0]!.value * 1e3) / (uF * 1e-6) * (t / n);
+      same(v, volt, `seme ${seed}`, 1e-3);
+    }
+  });
+
+  test('angolo: acuto, e ridà la forza', () => {
+    each('angolo-velocita-campo', (i, value, where) => {
+      const numbers = data(i);
+      const [v, b, f] = numbers.slice(-4, -1) as [number, number, number];
+      expect(value('theta'), where).toBeLessThan(90);
+      same(Math.abs(particle(i.text).q) * v * b * Math.sin(value('theta') * Math.PI / 180), f, where);
+    });
+  });
+
+  test('forza: è q v × B, con il segno della carica', () => {
+    const signs = new Set<number>();
+    each('forza-e-accelerazione-magnetica', (i, value, where) => {
+      const { q, m } = particle(i.text);
+      const numbers = data(i);
+      const [b, v] = [numbers[0]!, numbers.at(-2)!];
+      const theta = angle(i.text);
+      const f = cross([v * Math.cos(theta), v * Math.sin(theta), 0], [b, 0, 0])[2] * q;
+      same(value('F'), f, where);
+      same(value('a'), Math.abs(f) / m, where);
+      signs.add(Math.sign(value('F')));
+      expect(v, where).toBeLessThan(3e7);
+    });
+    expect(signs.size).toBe(2);
+  });
+
+  test('campo: q v × B dà l\'accelerazione della traccia, verso compreso', () => {
+    const cases = new Set<string>();
+    each('campo-da-accelerazione', (i, value, where) => {
+      const { q, m } = particle(i.text);
+      const [v, a] = data(i).slice(-3, -1) as [number, number];
+      const [along, push] = [...i.text.matchAll(/verso \*\*(positivo|negativo)\*\* dell'asse \$([xz])\$/g)].map((x) => (x[1] === 'positivo' ? 1 : -1)) as [number, number];
+      const f = cross([0, 0, along * v], [0, value('B') / 1e3, 0]).map((x) => x * q);
+      same(f[0]! / m, push * a, where);
+      cases.add(`${Math.sign(q)} ${along} ${push}`);
+      expect(v, where).toBeLessThan(3e7);
+    });
+    expect(cases.size).toBe(8);
+  });
+
+  test('orbite: stesso raggio partendo da una tensione e da un campo qualsiasi', () => {
+    each('orbite-stessa-tensione', (i, value, where) => {
+      const [volt, mp, e] = [1000, 1.67e-27, 1.6e-19];
+      // velocità dall'energia, raggio da v e B, con il campo che dà al protone l'orbita della traccia
+      const speed = (m: number, q: number) => Math.sqrt(2 * q * e * volt / (m * mp));
+      const b = mp * speed(1, 1) / (e * data(i)[0]! / 100);
+      const ions = [...i.text.matchAll(/carica \$\+(\d?)e\$, massa \$(\d)\\,m_p\$/g)].map((x) => [Number(x[1] || 1), Number(x[2])] as const);
+      expect(ions, where).toHaveLength(2);
+      ions.forEach(([q, m], n) => same(i.parts[n]!.value / 100, m * mp * speed(m, q) / (q * e * b), where));
+      expect(value('r1'), where).toBeGreaterThan(0);
+    });
+  });
+
+  test('ciclotrone: due passaggi per giro portano all\'energia di uscita', () => {
+    each('giri-nel-ciclotrone', (i, value, where) => {
+      const [mev, , volt] = data(i) as [number, number, number];
+      same(2 * value('N') * particle(i.text).q * volt, mev * 1e6 * 1.6e-19, where);
+    });
+  });
+
+  test('filo: la forza su un metro di filo è verticale, verso l\'alto, grande quanto il peso', () => {
+    // x = est, y = nord, z = alto
+    const compass: Record<string, Vector> = { est: [1, 0, 0], ovest: [-1, 0, 0], nord: [0, 1, 0], sud: [0, -1, 0] };
+    const seen = new Set<string>();
+    each('filo-sospeso', (i, value, where) => {
+      const [gcm, amp, g] = data(i) as [number, number, number];
+      const to = /diretta verso \*\*(\p{L}+)\*\*/u.exec(i.text)![1]!;
+      const axis = /positiva verso \*\*(\p{L}+)\*\*/u.exec(i.parts[0]!.label)![1]!;
+      const f = cross(compass[to]!.map((x) => x * amp) as Vector, compass[axis]!.map((x) => x * value('B')) as Vector);
+      expect([Math.abs(f[0]), Math.abs(f[1])], where).toEqual([0, 0]);
+      same(f[2], gcm / 10 * g, where);
+      seen.add(to);
+    });
+    expect(seen.size).toBe(4);
+  });
+
+  test('bobina rettangolare: il momento delle forze sui lati verticali, comunque sia inclinato il piano', () => {
+    each('coppia-bobina-rettangolare', (i, value, where) => {
+      const turns = Number(/di (\d+) spire/.exec(i.text)![1]);
+      const [a, b, amp, field] = data(i) as [number, number, number, number];
+      const muZ = i.text.includes('**positiva**') ? 1 : -1;
+      const theta = angle(i.text);
+      for (const tilt of [1, -1]) {
+        // il lato libero (lungo a, parallelo a y) sta a distanza b dall'asse; la normale ha la componente z richiesta
+        const arm: Vector = [b * Math.cos(theta), 0, tilt * b * Math.sin(theta)];
+        // μ = I·(braccio × lato): il verso della corrente nel lato libero segue dal segno di μ_z
+        const current = (dir: number): Vector => [0, dir * amp * a * turns, 0];
+        const dir = cross(arm, current(1))[2] * muZ > 0 ? 1 : -1;
+        const torque = cross(arm, cross(current(dir), [field, 0, 0]));
+        same(value('tau'), torque[1], where);
+      }
+      same(value('phi') * Math.PI / 180 + theta, Math.PI / 2, where);
+    });
+  });
+});
+
+test('filamento: chi si ferma all\'aumento di temperatura non legge mai un «Giusto» senza avviso; chi arrotonda bene non lo legge', () => {
+  for (let seed = 0; seed <= 2000; seed++) {
+    const i = byId('temperatura-filamento').instance(seed);
+    const [r0, t0, r] = data(i) as [number, number, number];
+    const [part] = i.parts;
+    const delta = (r - r0) / (4.5e-3 * r0);
+    for (const x of [`${delta.toExponential(5)} °C`, `${(delta + 273.15).toExponential(5)} K`, `${delta.toExponential(5)} K`])
+      expect(checkPart(part!, x).message, `seme ${seed}: ${x}`).toMatch(/aumento di temperatura/);
+    for (const digits of [2, 3, 5])
+      expect(checkPart(part!, `${(t0 + delta).toExponential(digits)} °C`), `seme ${seed}`).toEqual({ state: 'giusta', message: 'Giusto.' });
+    expect(part!.value, `seme ${seed}: filamento acceso`).toBeGreaterThan(970);
+  }
+});
+
+test('un errore tipico nullo non spiega una risposta piccola ma non nulla', () => {
+  let seen = 0;
+  for (const e of FISICA) for (let seed = 0; seed <= 50; seed++) for (const p of e.instance(seed).parts) {
+    const zero = p.wrong?.find((w) => w.value === 0);
+    if (!zero || p.value === 0) continue;
+    seen++;
+    expect(checkPart(p, `${(p.value / 77).toExponential(5)} ${p.unit}`).message, `${e.id}, ${p.id}`).not.toContain(zero.message);
+    expect(checkPart(p, '0').message, `${e.id}, ${p.id}`).toContain(zero.message);
+  }
+  expect(seen).toBeGreaterThan(200);
+  const bobina = seedWhere('coppia-massima-bobina', (i) => Number(/di (\d+) spire/.exec(i.text)![1]) > 100);
+  const turns = Number(/di (\d+) spire/.exec(bobina.text)![1]);
+  expect(said(bobina, 'tau', bobina.parts[0]!.value / turns)).toBe('Hai contato una spira sola: il momento va moltiplicato per il numero di spire.');
+});
+
+test('angolo fra velocità e campo: accettato anche in radianti; il supplementare è riconosciuto', () => {
+  const i = byId('angolo-velocita-campo').instance(0);
+  expect(checkPart(i.parts[0]!, '0,853 rad').state).toBe('giusta');
+  expect(checkPart(i.parts[0]!, '48,9').state).toBe('giusta');
+  expect(said(i, 'theta', 131.1)).toMatch(/si chiede quello acuto/);
+});
+
+test('orbite: per una particella con carica e la stessa energia cinetica del protone non è un errore', () => {
+  const [d, alfa] = byId('orbite-stessa-tensione').instance(0).parts;
+  expect(d!.wrong!.map((w) => w.message).join(' ')).not.toMatch(/stessa energia cinetica/);
+  expect(alfa!.wrong!.map((w) => w.message).join(' ')).toMatch(/stessa energia cinetica/);
 });

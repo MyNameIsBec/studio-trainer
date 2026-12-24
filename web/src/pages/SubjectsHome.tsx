@@ -1,0 +1,86 @@
+/** `/`: le materie. `/statistica` e `/fisica`: la pagina iniziale di una materia. */
+import { useEffect, useState } from 'preact/hooks';
+import { lessonPath, SUBJECTS, type SubjectOverview, type SubjectProfile } from '@so/shared';
+import { listSubjects } from '../api.ts';
+import { useSubject } from '../subject.ts';
+
+function useOverviews() {
+  const [overviews, setOverviews] = useState<SubjectOverview[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    listSubjects().then(
+      (o) => { if (!cancelled) setOverviews(o); },
+      (e: Error) => { if (!cancelled) setError(e.message); },
+    );
+    return () => { cancelled = true; };
+  }, []);
+  return { overviews, error };
+}
+
+const DATE = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+function Progress({ subject, overview }: { subject: SubjectProfile; overview: SubjectOverview }) {
+  const { steps, resume, started, examDate, missing } = overview;
+  return (
+    <>
+      {examDate && <p>Esame: {DATE.format(new Date(examDate))}</p>}
+      {steps.total > 0 && (
+        <p>
+          <progress max={steps.total} value={steps.done} aria-label={`Avanzamento di ${subject.label}`} />{' '}
+          {steps.done} {steps.done === 1 ? 'tappa fatta' : 'tappe fatte'} su {steps.total}
+        </p>
+      )}
+      {resume && (
+        <p>
+          <a class="primary" href={lessonPath(resume.chapter, resume.sezione, false, subject.prefix)}>{started ? 'Continua' : 'Comincia'}: {resume.title}</a>
+        </p>
+      )}
+      {!resume && steps.total > 0 && <p>Percorso completato: le tappe si possono rifare.</p>}
+      {missing.length > 0 && <ul class="hint">{missing.map((m) => <li key={m}>{m}</li>)}</ul>}
+    </>
+  );
+}
+
+export function SubjectsHome() {
+  const { overviews, error } = useOverviews();
+  return (
+    <>
+      <h1>Che cosa studi oggi?</h1>
+      {error && <p class="error" role="alert">Avanzamento non disponibile: {error}</p>}
+      {Object.values(SUBJECTS).map((subject) => {
+        const overview = overviews?.find((o) => o.id === subject.id);
+        return (
+          <section key={subject.id} aria-labelledby={`materia-${subject.id}`}>
+            <h2 id={`materia-${subject.id}`}><a href={subject.home}>{subject.label}</a></h2>
+            {subject.id === 'so' && <p class="hint">I progressi dell'app Sistemi Operativi non sono qui.</p>}
+            {overview && <Progress subject={subject} overview={overview} />}
+          </section>
+        );
+      })}
+    </>
+  );
+}
+
+/** La pagina iniziale di una materia nuova: ciò che c'è già, e che cosa manca. */
+export function SubjectHome() {
+  const subject = useSubject();
+  const { overviews, error } = useOverviews();
+  const overview = overviews?.find((o) => o.id === subject.id);
+  // Solo ciò che c'è già.
+  const parts = [...(overview?.questions ? ['domanda', 'testo', 'verifica'] : ['testo']), ...(overview?.exercises ? ['esercizio'] : [])];
+  return (
+    <>
+      <h1>{subject.label}</h1>
+      {error && <p class="error" role="alert">{error}</p>}
+      {overview && <Progress subject={subject} overview={overview} />}
+      <h2>Studia</h2>
+      <p>Studia le note una tappa alla volta{parts.length > 1 && `: ${parts.join(', ')}`}.</p>
+      <ul>
+        <li><a href={`${subject.prefix}/studia`}>Vai al percorso</a></li>
+        {overview?.questions && <li><a href={`${subject.prefix}/teoria`}>Quiz di teoria per capitolo</a></li>}
+        <li><a href={`${subject.prefix}/dashboard`}>I tuoi progressi</a></li>
+      </ul>
+    </>
+  );
+}

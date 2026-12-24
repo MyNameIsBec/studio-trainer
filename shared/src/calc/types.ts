@@ -15,6 +15,11 @@ export interface CalcPart {
   /** Unità che chi risponde può aggiungere a `unit` senza cambiare il numero: «3320 giri/min» per un numero di giri. */
   alsoUnits?: string[];
   wrong?: WrongValue[];
+  /**
+   * Errori che possono cadere dentro la tolleranza: una risposta più vicina a loro che al valore giusto è accettata, ma con
+   * il messaggio accanto. Che l'errore ci sia non è certo, quindi il messaggio è condizionale («Se questo è …»).
+   */
+  caution?: WrongValue[];
 }
 
 export const DEFAULT_TOL = 0.02;

@@ -30,14 +30,19 @@ export interface NoteBlock {
   text: string;
 }
 
-/** Divide tutta la nota in blocchi, senza perdere testo: anche quello sotto i titoli non numerati. */
-export function splitNote(markdown: string): NoteBlock[] {
+/**
+ * Divide tutta la nota in blocchi, senza perdere testo: anche quello sotto i titoli non numerati.
+ * `chapter`: la nota numera le sezioni da 1 ("## 5. Titolo"), e nel capitolo 3 quella è la sezione "3.5". Lì contano solo
+ * i titoli di livello 2: "### 8.3 …" resta testo della sua sezione, perché quel numero non è affidabile.
+ */
+export function splitNote(markdown: string, chapter?: number): NoteBlock[] {
   type Open = Omit<NoteBlock, 'text'> & { lines: string[] };
   let current: Open = { sezione: null, title: '', level: 0, lines: [] };
   const blocks: Open[] = [current];
   for (const { text, level, heading } of parseLines(markdown)) {
     // "## 7.5", "### 7.5.3" e il titolo di capitolo "## 3 Processi" (solo di livello 2).
-    const numbered = level >= 2 ? /^(\d+(?:\.\d+)+)\s+(.*)$/.exec(heading) ?? (level === 2 ? /^(\d+)\s+(.*)$/.exec(heading) : null) : null;
+    const own = chapter !== undefined && level === 2 ? /^(\d+)\.\s+(.*)$/.exec(heading) : null;
+    const numbered = chapter !== undefined ? own && [heading, `${chapter}.${own[1]!}`, own[2]!] : level >= 2 ? /^(\d+(?:\.\d+)+)\s+(.*)$/.exec(heading) ?? (level === 2 ? /^(\d+)\s+(.*)$/.exec(heading) : null) : null;
     if (numbered) current = { sezione: numbered[1]!, title: numbered[2]!, level, lines: [] };
     else if (level >= 2 && heading.startsWith('Approfondimenti')) current = { sezione: 'approfondimenti', title: heading, level, lines: [] };
     // Un titolo non numerato di livello ≤ 2 chiude la sezione; quelli più profondi ne fanno parte.

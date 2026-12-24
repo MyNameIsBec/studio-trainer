@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { lessonPath, optionOrder, type PretestResult, type TheoryAnswerResult, type TheoryQuestionView } from '@so/shared';
-import { api } from '../api.ts';
 import { nextPresentation } from '../presentation.ts';
+import { useApi, useSubject } from '../subject.ts';
 
 export interface QuestionCardProps {
   question: TheoryQuestionView;
@@ -62,7 +62,9 @@ export function QuestionCard(props: QuestionCardProps) {
 }
 
 function Card({ question, mode, selected, onChange, onAnswered, grade, answered, onReread, result: known, presentation }: QuestionCardProps) {
-  const [drawn] = useState(() => (presentation === undefined ? nextPresentation() : null));
+  const api = useApi();
+  const { id: subject, prefix } = useSubject();
+  const [drawn] = useState(() => (presentation === undefined ? nextPresentation(subject) : null));
   const order = optionOrder(question, presentation === undefined ? drawn : presentation);
   const [own, setOwn] = useState<number[]>(answered?.selected ?? []);
   const [result, setResult] = useState<TheoryAnswerResult | PretestResult | null>(known ?? answered?.result ?? null);
@@ -166,7 +168,7 @@ function Card({ question, mode, selected, onChange, onAnswered, grade, answered,
               <p class="actions">
                 {!full.correct && !question.extra && (onReread
                   ? <button type="button" onClick={onReread}>Rileggi il passaggio</button>
-                  : <a href={lessonPath(question.chapter, full.sezione, true)}>Ripassa: {sectionLabel(full.sezione)}</a>)}
+                  : <a href={lessonPath(question.chapter, full.sezione, true, prefix)}>Ripassa: {sectionLabel(full.sezione)}</a>)}
                 <a href={full.link}>{question.extra ? sectionLabel(full.sezione) : `${sectionLabel(full.sezione)} in Obsidian`}</a>
               </p>
             </div>
@@ -179,6 +181,7 @@ function Card({ question, mode, selected, onChange, onAnswered, grade, answered,
 }
 
 function Flag({ questionId }: { questionId: string }) {
+  const api = useApi();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'sent'>('idle');

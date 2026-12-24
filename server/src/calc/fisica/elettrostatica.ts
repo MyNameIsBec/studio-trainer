@@ -149,12 +149,12 @@ Usa ${COSTANTI.k}.`,
 };
 
 /** `name` ha l'articolo; `text`: come la traccia presenta la particella; `q` in unità di e. */
-interface Particle { name: string; text: string; symbol: string; m: number; q: number }
+export interface Particle { name: string; text: string; symbol: string; m: number; q: number }
 
-const ELECTRON: Particle = { name: 'l\'elettrone', text: tex`un elettrone ($m = 9{,}11\times 10^{-31}\,\mathrm{kg}$)`, symbol: 'm_e', m: M_E, q: -1 };
-const PROTON: Particle = { name: 'il protone', text: tex`un protone ($m = 1{,}67\times 10^{-27}\,\mathrm{kg}$)`, symbol: 'm_p', m: M_P, q: 1 };
-const DEUTERON: Particle = { name: 'il deutone', text: tex`un deutone (carica $+e$, $m = 3{,}34\times 10^{-27}\,\mathrm{kg}$)`, symbol: 'm', m: 3.34e-27, q: 1 };
-const ALPHA: Particle = { name: 'la particella alfa', text: tex`una particella alfa (carica $+2e$, $m = 6{,}64\times 10^{-27}\,\mathrm{kg}$)`, symbol: 'm', m: 6.64e-27, q: 2 };
+export const ELECTRON: Particle = { name: 'l\'elettrone', text: tex`un elettrone ($m = 9{,}11\times 10^{-31}\,\mathrm{kg}$)`, symbol: 'm_e', m: M_E, q: -1 };
+export const PROTON: Particle = { name: 'il protone', text: tex`un protone ($m = 1{,}67\times 10^{-27}\,\mathrm{kg}$)`, symbol: 'm_p', m: M_P, q: 1 };
+export const DEUTERON: Particle = { name: 'il deutone', text: tex`un deutone (carica $+e$, $m = 3{,}34\times 10^{-27}\,\mathrm{kg}$)`, symbol: 'm', m: 3.34e-27, q: 1 };
+export const ALPHA: Particle = { name: 'la particella alfa', text: tex`una particella alfa (carica $+2e$, $m = 6{,}64\times 10^{-27}\,\mathrm{kg}$)`, symbol: 'm', m: 6.64e-27, q: 2 };
 
 const droplet = (m: number, q: number): Particle => ({
   name: 'la gocciolina', symbol: 'm', m, q,

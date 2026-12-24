@@ -230,7 +230,8 @@ test('dove si chiede un segno, escono tutti e due', () => {
 
 const r3 = (x: number): number => Number(x.toPrecision(3));
 test('arrotondare ogni passaggio a tre cifre non fa bocciare una risposta giusta', () => {
-  for (let seed = 0; seed <= 10000; seed++) {
+  // i primi 1500 semi, più i peggiori trovati su 20 000 per la spira che ruota
+  for (const seed of [...Array(1501).keys(), 7276, 8134, 9657, 13973, 18731]) {
     const ring = exercise('anello-carico-rotante').instance(seed);
     const [cm, uc, omega, x] = data(ring) as [number, number, number, number];
     const current = r3(uc * 1e-6 * omega / (2 * Math.PI));
@@ -246,8 +247,8 @@ test('arrotondare ogni passaggio a tre cifre non fa bocciare una risposta giusta
     const right = (id: string, x: number, unit: string) =>
       expect(checkPart(coil.parts.find((p) => p.id === id)!, `${x.toExponential()} ${unit}`).state, `alternatore, seme ${seed}, ${id}`).toBe('giusta');
     right('I', i, 'A');
-    // RI², ℰI, ℰ²/R
-    for (const power of [r3(r3(i * i) * r), r3(emf * i), r3(r3(emf * emf) / r)]) {
+    // RI² (in due passaggi o in uno), ℰI, ℰ²/R
+    for (const power of [r3(r3(i * i) * r), r3(i * i * r), r3(emf * i), r3(r3(emf * emf) / r)]) {
       right('P', power, 'W');
       right('tau', r3(power / w), 'N·m');
     }

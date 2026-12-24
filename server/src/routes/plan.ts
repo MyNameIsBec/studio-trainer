@@ -22,7 +22,8 @@ export interface PlanRoutesDeps {
   lessons?: Pick<Lessons, 'paths'>;
 }
 
-const SETTINGS_KEY = 'study';
+/** Data d'esame, prova e minuti; la data la legge anche la pagina iniziale. */
+export const SETTINGS_KEY = 'study';
 /** L'elenco di oggi, come è stato composto. */
 const DAY_KEY = 'plan-day';
 const Settings = z.strictObject({

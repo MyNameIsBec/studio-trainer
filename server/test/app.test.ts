@@ -13,8 +13,8 @@ beforeAll(() => {
 });
 afterAll(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
 
-test('host sempre 127.0.0.1, porta di default 5173', () => {
-  expect(loadConfig({})).toMatchObject({ host: '127.0.0.1', port: 5173 });
+test('host sempre 127.0.0.1, porta di default 5180', () => {
+  expect(loadConfig({})).toMatchObject({ host: '127.0.0.1', port: 5180 });
   expect(loadConfig({ SO_HOST: '0.0.0.0', SO_PORT: '6000' })).toMatchObject({ host: '127.0.0.1', port: 6000 });
 });
 
@@ -56,7 +56,7 @@ test('si risponde solo a chi chiama localhost o 127.0.0.1, su qualunque porta (D
   }
   const post = await app.inject({ method: 'POST', url: '/api/simulations', headers: { host: 'evil.com' }, payload: {} });
   expect(post.statusCode).toBe(403);
-  expect(post.json()).toEqual({ error: 'Indirizzo non accettato: apri SO Trainer da http://localhost:5173.' });
+  expect(post.json()).toEqual({ error: 'Indirizzo non accettato: apri Studio Trainer da http://localhost:5180.' });
 });
 
 test('il server importa @so/shared sotto type stripping', () => {

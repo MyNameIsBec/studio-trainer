@@ -79,23 +79,30 @@ export function checkPart(part: CalcPart, text: string): PartCheck {
   const raws = quantity.thousands === undefined ? [quantity.value] : [quantity.value, quantity.thousands];
   const readings: Reading[] = units.flatMap((unit) => raws.map((raw) => ({ raw, unit })));
   const tolerance = toleranceOf(part);
-  const right = readings.some(({ raw, unit }) =>
+  const right = readings.filter(({ raw, unit }) =>
     close(toUnit(raw, unit, target), part.value, tolerance) || isRounding(raw, toUnit(part.value, target, unit)));
-  if (right) return { state: 'giusta', message: 'Giusto.' };
+  if (right.length > 0) return { state: 'giusta', message: accepted(part, right.map(({ raw, unit }) => toUnit(raw, unit, target))) };
   return { state: 'sbagliata', message: explain(part, readings.map(({ raw, unit }) => toUnit(raw, unit, target)), tolerance) };
+}
+
+/** L'avviso compare solo se ogni lettura accettata è più vicina all'errore che al valore giusto. */
+function accepted(part: CalcPart, values: number[]): string {
+  const doubt = part.caution?.find((c) => values.every((x) => Math.abs(x - c.value) < Math.abs(x - part.value)));
+  return doubt ? `Accettato. ${doubt.message}` : 'Giusto.';
 }
 
 const OPPOSITE = 'Il modulo è giusto, il segno no: ricontrolla il verso.';
 
 function explain(part: CalcPart, values: number[], tolerance: number): string {
   const tol = part.tol ?? DEFAULT_TOL;
-  const listed = part.wrong ?? [];
+  const listed = [...(part.wrong ?? []), ...(part.caution ?? [])];
   // il segno opposto è un errore tipico di ogni grandezza con segno: vale anche se l'esercizio non lo elenca
   const signListed = part.value === 0 || listed.some((w) => close(w.value, -part.value, tolerance * 1e-3));
   const wrong = signListed ? listed : [...listed, { value: -part.value, message: OPPOSITE }];
   const causes = wrong
     .flatMap((w) => values.map((x) => {
-      const allowed = w.value === 0 ? tolerance : tol * Math.abs(w.value);
+      // zero è solo zero, o il residuo di un conto: un valore piccolo viene da un altro errore
+      const allowed = w.value === 0 ? ZERO_RESIDUE * Math.abs(part.value) : tol * Math.abs(w.value);
       return { message: w.message, near: close(x, w.value, allowed), distance: allowed === 0 ? 0 : Math.abs(x - w.value) / allowed };
     }))
     .filter((c) => c.near)

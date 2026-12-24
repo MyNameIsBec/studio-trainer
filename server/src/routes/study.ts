@@ -12,7 +12,8 @@ interface StepParams {
   sezione: string;
 }
 
-export function registerStudyRoutes(app: FastifyInstance, lessons: Lessons): void {
+/** `base`: `/api`, o quello della materia (`/api/statistica`). */
+export function registerStudyRoutes(app: FastifyInstance, lessons: Lessons, base = '/api'): void {
   /** Vault assente o sezione rinominata: messaggio per lo studente, non un errore del server. */
   const guarded = <T>(reply: FastifyReply, fn: () => T): T | FastifyReply => {
     try {
@@ -23,13 +24,13 @@ export function registerStudyRoutes(app: FastifyInstance, lessons: Lessons): voi
     }
   };
 
-  app.get('/api/study', async (_req, reply) => guarded(reply, () => lessons.paths()));
+  app.get(`${base}/study`, async (_req, reply) => guarded(reply, () => lessons.paths()));
 
-  app.get<{ Params: StepParams }>('/api/study/:chapter/:sezione', async (req, reply) =>
+  app.get<{ Params: StepParams }>(`${base}/study/:chapter/:sezione`, async (req, reply) =>
     guarded(reply, () => lessons.lesson(Number(req.params.chapter), req.params.sezione)));
 
   // Solo { correct }: la risposta giusta lo studente la cerca nel testo. Nessun effetto su tentativi e Leitner.
-  app.post<{ Params: StepParams }>('/api/study/:chapter/:sezione/pretest', async (req, reply) => {
+  app.post<{ Params: StepParams }>(`${base}/study/:chapter/:sezione/pretest`, async (req, reply) => {
     const body = PretestBody.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: 'body non valido: atteso { questionId, selected: number[] }' });
     const { questionId, selected } = body.data;
@@ -41,7 +42,7 @@ export function registerStudyRoutes(app: FastifyInstance, lessons: Lessons): voi
     });
   });
 
-  app.post<{ Params: StepParams }>('/api/study/:chapter/:sezione/status', async (req, reply) => {
+  app.post<{ Params: StepParams }>(`${base}/study/:chapter/:sezione/status`, async (req, reply) => {
     const body = StatusBody.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: 'stato non valido: da-fare, iniziata o fatta' });
     return guarded(reply, (): { status: LessonStatus } => ({

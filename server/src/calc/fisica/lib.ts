@@ -42,7 +42,8 @@ function drawFrom(rng: () => number): Draw {
   };
 }
 
-const MAX_DRAWS = 500;
+/** Tanti, perché il circuito a due maglie tiene circa un'estrazione su cinquanta; negli altri esercizi ne bastano poche. */
+const MAX_DRAWS = 5000;
 
 /** Vero se un errore tipico porta tanto vicino al valore giusto da non potersi distinguere. */
 export const tooClose = (part: CalcPart, wrong: WrongValue): boolean => {
@@ -116,3 +117,6 @@ export const qty = (value: number, u: string, digits = 3): string => String.raw`
 
 /** Come `qty`, con il segno anche quando è positivo. */
 export const signed = (value: number, u: string, digits = 3): string => `${value > 0 ? '+' : ''}${qty(value, u, digits)}`;
+
+/** Tre cifre significative: per i dati ricavati da altri (una forza, una tensione), così si calcola dal numero che si vede. */
+export const round3 = (x: number): number => Number(x.toPrecision(3));

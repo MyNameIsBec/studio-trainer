@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vitest';
 import { App } from '../src/App.tsx';
 
 test('nav con le sezioni', () => {
+  window.history.pushState(null, '', '/so');
   render(<App />);
   for (const l of ['Teoria', 'Script', 'C / Thread', 'Monitor', 'Simulazione', 'Numerici', 'Dashboard'])
     expect(screen.getByRole('link', { name: l })).toBeTruthy();

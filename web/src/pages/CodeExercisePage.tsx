@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { lessonPath, nextStep, promemoriaFor, sectionName, type CodeExerciseView, type CodeKind, type GradeReport, type PathPosition, type SolutionView, type StudyLink } from '@so/shared';
-import { api } from '../api.ts';
 import { CheatSheet } from '../components/CheatSheet.tsx';
 import { CodeEditor } from '../components/CodeEditor.tsx';
 import { GradeReportView } from '../components/GradeReportView.tsx';
@@ -8,6 +7,7 @@ import { HintPanel } from '../components/HintPanel.tsx';
 import { Markdown } from '../components/Markdown.tsx';
 import { MonitorFollowUp } from '../components/MonitorFollowUp.tsx';
 import { canStore, isUnsaved, readSaved, readText, removeKey, writeText } from '../storedDraft.ts';
+import { subjectKey, useApi, useSubject } from '../subject.ts';
 
 /** I testi messi da parte da «Ricomincia da capo», il primo è quello che torna con «Annulla». */
 function readBackup(key: string): string[] {
@@ -30,6 +30,7 @@ function saveBackup(key: string, list: string[]): boolean {
 
 /** Sezioni che servono per l'esercizio, come link alle lezioni nell'app. */
 function StudyLinks({ intro, links, read = false }: { intro: string; links: StudyLink[]; read?: boolean }) {
+  const { prefix } = useSubject();
   if (links.length === 0) return null;
   return (
     <p class="study-links">
@@ -37,7 +38,7 @@ function StudyLinks({ intro, links, read = false }: { intro: string; links: Stud
       {links.map(({ chapter, sezione, title }, i) => (
         <span key={`${chapter}/${sezione}`}>
           {i > 0 && ', '}
-          <a href={lessonPath(chapter, sezione, read)}>
+          <a href={lessonPath(chapter, sezione, read, prefix)}>
             {sectionName({ chapter, sezione })}{title !== null && sezione !== 'approfondimenti' && ` ${title}`}
           </a>
         </span>
@@ -48,6 +49,8 @@ function StudyLinks({ intro, links, read = false }: { intro: string; links: Stud
 
 /** Chi arriva da una lezione ritrova qui la strada: la prossima tappa dopo quella (`step`: "12/12.5"). */
 function ContinuePath({ step, primary }: { step: string; primary: boolean }) {
+  const api = useApi();
+  const { prefix } = useSubject();
   const [next, setNext] = useState<PathPosition | null>(null);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -59,11 +62,11 @@ function ContinuePath({ step, primary }: { step: string; primary: boolean }) {
   }, [step]);
   if (!loaded) return null;
   const cls = primary ? 'primary' : undefined;
-  if (!next) return <p><a class={cls} href="/studia">Torna al percorso</a></p>;
+  if (!next) return <p><a class={cls} href={`${prefix}/studia`}>Torna al percorso</a></p>;
   const { chapter, step: { sezione, title } } = next;
   return (
     <p>
-      <a class={cls} href={lessonPath(chapter, sezione)}>
+      <a class={cls} href={lessonPath(chapter, sezione, false, prefix)}>
         Continua il percorso: {sectionName({ chapter, sezione })}{sezione !== 'approfondimenti' && sezione !== 'intro' && ` ${title}`}
       </a>
     </p>
@@ -72,7 +75,9 @@ function ContinuePath({ step, primary }: { step: string; primary: boolean }) {
 
 /** `step`: la tappa ("12/12.5") da cui si è aperto l'esercizio; manca se si arriva dall'elenco. */
 export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: string; step?: string }) {
-  const draftKey = `draft:${kind}:${id}`;
+  const api = useApi();
+  const { id: subject } = useSubject();
+  const draftKey = subjectKey(subject, `draft:${kind}:${id}`);
   const [view, setView] = useState<CodeExerciseView | null>(null);
   const [code, setCode] = useState('');
   const [report, setReport] = useState<GradeReport | null>(null);
@@ -106,7 +111,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       (e: Error) => { if (!cancelled) setLoadError(e.message); },
     );
     return () => { cancelled = true; };
-  }, [kind, id]);
+  }, [draftKey]);
 
   // Un'altra scheda ha scritto: si segue, a meno che qui ci sia testo non salvato.
   // useLayoutEffect: in ascolto subito, senza finestra dopo la prima lettura.
@@ -118,7 +123,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, [view, kind, id]);
+  }, [view, draftKey]);
 
   if (loadError) return <p class="error">Errore: {loadError}</p>;
   if (!view) return <p>Caricamento…</p>;
@@ -191,7 +196,8 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       <p><a href={view.source.link}>Ripassa la nota: {view.source.note} §{view.source.section}</a></p>
       <StudyLinks intro="Ti serve:" links={view.studyLinks ?? []} />
       <div class="editor-tools">
-        <button type="button" aria-expanded={sheet} aria-controls="promemoria" onClick={() => setSheet(!sheet)}>Promemoria</button>
+        {/* Le schede sono solo di Sistemi Operativi. */}
+        {subject === 'so' && <button type="button" aria-expanded={sheet} aria-controls="promemoria" onClick={() => setSheet(!sheet)}>Promemoria</button>}
         <button type="button" disabled={code === view.starter} onClick={() => setConfirmReset(true)}>Ricomincia da capo</button>
         {backup.some((t) => t !== code) && (
           <button type="button" onClick={undo}>{code === view.starter ? 'Annulla il ripristino' : 'Scambia con il testo di prima'}</button>

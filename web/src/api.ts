@@ -2,9 +2,10 @@ import type {
   Attempt, ChapterPath, CodeExerciseView, CodeKind, ExamMode, ExerciseSummary, GradeReport, LessonStatus, LessonView, PretestResult,
   ProgressSummary, SimulationOverview, SimulationReport, SimulationReview, SimulationSubmission, SimulationView, SolutionView, StudyPlan, StudySettings,
   SubmittedSimulation,
-  Hint, Promemoria, PromemoriaKey,
+  Hint, Promemoria, PromemoriaKey, SubjectId, SubjectOverview,
   TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView,
 } from '@so/shared';
+import { apiPrefix, SUBJECTS } from '@so/shared';
 
 /** Risposta HTTP di errore; il messaggio è quello del server (`detail`), se c'è: spiega cosa fare meglio di un codice. */
 export class ApiError extends Error {
@@ -24,7 +25,7 @@ async function apiError(url: string, r: Response): Promise<ApiError> {
 
 /** Senza risposta il browser dice "Failed to fetch". */
 const send = (url: string, init?: RequestInit): Promise<Response> =>
-  fetch(url, init).catch(() => { throw new Error('il server non risponde. Controlla che SO Trainer sia avviato e riprova.'); });
+  fetch(url, init).catch(() => { throw new Error('il server non risponde. Controlla che Studio Trainer sia avviato e riprova.'); });
 
 export async function getJson<T>(url: string): Promise<T> {
   const r = await send(url);
@@ -44,45 +45,59 @@ async function sendJson<T>(method: 'POST' | 'PUT', url: string, body: unknown): 
   return (await r.json()) as T;
 }
 
-const ex = (kind: CodeKind, id: string): string => `/api/exercises/${kind}/${encodeURIComponent(id)}`;
+/** Le stesse chiamate per ogni materia: cambia solo l'inizio dell'indirizzo (`base`). */
+function createApi(base: string) {
+  const ex = (kind: CodeKind, id: string): string => `${base}/exercises/${kind}/${encodeURIComponent(id)}`;
+  const step = (chapter: string | number, sezione: string): string => `${base}/study/${encodeURIComponent(chapter)}/${encodeURIComponent(sezione)}`;
+  const sim = (id: string): string => `${base}/simulations/${encodeURIComponent(id)}`;
 
-const step = (chapter: string | number, sezione: string): string => `/api/study/${encodeURIComponent(chapter)}/${encodeURIComponent(sezione)}`;
-const sim = (id: string): string => `/api/simulations/${encodeURIComponent(id)}`;
+  return {
+    listExercises: (kind: CodeKind) => getJson<ExerciseSummary[]>(`${base}/exercises?kind=${kind}`),
+    getExercise: (kind: CodeKind, id: string) => getJson<CodeExerciseView>(ex(kind, id)),
+    grade: (kind: CodeKind, id: string, source: string) => postJson<GradeReport>(`${ex(kind, id)}/grade`, { source }),
+    solution: (kind: CodeKind, id: string) => getJson<SolutionView>(`${ex(kind, id)}/solution`),
+    hint: (kind: CodeKind, id: string, n: number) => getJson<Hint>(`${ex(kind, id)}/hints/${n}`),
+    promemoria: (key: PromemoriaKey) => getJson<Promemoria>(`${base}/promemoria/${key}`),
+    theoryChapters: () => getJson<TheoryChaptersView>(`${base}/theory/chapters`),
+    theoryQuiz: (params: Record<string, string | number>) =>
+      getJson<TheoryQuestionView[]>(`${base}/theory/quiz?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`),
+    answerTheory: (questionId: string, selected: number[]) => postJson<TheoryAnswerResult>(`${base}/theory/answer`, { questionId, selected }),
+    simulations: () => getJson<SimulationOverview>(`${base}/simulations`),
+    startSimulation: (body: { mode: ExamMode; durationMin: number; withC?: boolean; withScheduling?: boolean } | { pastExam: string }) =>
+      postJson<SimulationView>(`${base}/simulations`, body),
+    getSimulation: (id: string) => getJson<SimulationView | SubmittedSimulation>(sim(id)),
+    review: (id: string) => getJson<SimulationReview>(`${sim(id)}/review`),
+    submitSimulation: (id: string, work: SimulationSubmission) => postJson<SimulationReport>(`${sim(id)}/submit`, work),
+    abandonSimulation: async (id: string): Promise<void> => {
+      const r = await send(sim(id), { method: 'DELETE' });
+      if (!r.ok) throw await apiError(sim(id), r);
+    },
+    flagQuestion: async (questionId: string, reason: string): Promise<void> => {
+      await postJson<unknown>(`${base}/theory/flag`, { questionId, reason });
+    },
+    studyPaths: () => getJson<ChapterPath[]>(`${base}/study`),
+    lesson: (chapter: string, sezione: string) => getJson<LessonView>(step(chapter, sezione)),
+    pretest: (chapter: number, sezione: string, questionId: string, selected: number[]) =>
+      postJson<PretestResult>(`${step(chapter, sezione)}/pretest`, { questionId, selected }),
+    lessonStatus: (chapter: number, sezione: string, status: LessonStatus) =>
+      postJson<{ status: LessonStatus }>(`${step(chapter, sezione)}/status`, { status }),
+    plan: () => getJson<StudyPlan>(`${base}/plan`),
+    saveSettings: (s: StudySettings) => sendJson<StudySettings>('PUT', `${base}/settings`, s),
+    progressSummary: () => getJson<ProgressSummary>(`${base}/progress/summary`),
+    postAttempt: async (a: Omit<Attempt, 'at'>): Promise<void> => {
+      await postJson<unknown>(`${base}/attempts`, a);
+    },
+  };
+}
 
-export const api = {
-  listExercises: (kind: CodeKind) => getJson<ExerciseSummary[]>(`/api/exercises?kind=${kind}`),
-  getExercise: (kind: CodeKind, id: string) => getJson<CodeExerciseView>(ex(kind, id)),
-  grade: (kind: CodeKind, id: string, source: string) => postJson<GradeReport>(`${ex(kind, id)}/grade`, { source }),
-  solution: (kind: CodeKind, id: string) => getJson<SolutionView>(`${ex(kind, id)}/solution`),
-  hint: (kind: CodeKind, id: string, n: number) => getJson<Hint>(`${ex(kind, id)}/hints/${n}`),
-  promemoria: (key: PromemoriaKey) => getJson<Promemoria>(`/api/promemoria/${key}`),
-  theoryChapters: () => getJson<TheoryChaptersView>('/api/theory/chapters'),
-  theoryQuiz: (params: Record<string, string | number>) =>
-    getJson<TheoryQuestionView[]>(`/api/theory/quiz?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`),
-  answerTheory: (questionId: string, selected: number[]) => postJson<TheoryAnswerResult>('/api/theory/answer', { questionId, selected }),
-  simulations: () => getJson<SimulationOverview>('/api/simulations'),
-  startSimulation: (body: { mode: ExamMode; durationMin: number; withC?: boolean; withScheduling?: boolean } | { pastExam: string }) =>
-    postJson<SimulationView>('/api/simulations', body),
-  getSimulation: (id: string) => getJson<SimulationView | SubmittedSimulation>(sim(id)),
-  review: (id: string) => getJson<SimulationReview>(`${sim(id)}/review`),
-  submitSimulation: (id: string, work: SimulationSubmission) => postJson<SimulationReport>(`${sim(id)}/submit`, work),
-  abandonSimulation: async (id: string): Promise<void> => {
-    const r = await send(sim(id), { method: 'DELETE' });
-    if (!r.ok) throw await apiError(sim(id), r);
-  },
-  flagQuestion: async (questionId: string, reason: string): Promise<void> => {
-    await postJson<unknown>('/api/theory/flag', { questionId, reason });
-  },
-  studyPaths: () => getJson<ChapterPath[]>('/api/study'),
-  lesson: (chapter: string, sezione: string) => getJson<LessonView>(step(chapter, sezione)),
-  pretest: (chapter: number, sezione: string, questionId: string, selected: number[]) =>
-    postJson<PretestResult>(`${step(chapter, sezione)}/pretest`, { questionId, selected }),
-  lessonStatus: (chapter: number, sezione: string, status: LessonStatus) =>
-    postJson<{ status: LessonStatus }>(`${step(chapter, sezione)}/status`, { status }),
-  plan: () => getJson<StudyPlan>('/api/plan'),
-  saveSettings: (s: StudySettings) => sendJson<StudySettings>('PUT', '/api/settings', s),
-  progressSummary: () => getJson<ProgressSummary>('/api/progress/summary'),
-  postAttempt: async (a: Omit<Attempt, 'at'>): Promise<void> => {
-    await postJson<unknown>('/api/attempts', a);
-  },
+/** Sistemi Operativi. */
+export const api = createApi(apiPrefix(SUBJECTS.so));
+
+// Create una volta sola: una pagina che si ridisegna ritrova le stesse funzioni.
+const APIS: Record<SubjectId, typeof api> = {
+  so: api, statistica: createApi(apiPrefix(SUBJECTS.statistica)), fisica: createApi(apiPrefix(SUBJECTS.fisica)),
 };
+export const subjectApi = (id: SubjectId): typeof api => APIS[id];
+
+/** Tutte le materie, per la pagina iniziale. */
+export const listSubjects = (): Promise<SubjectOverview[]> => getJson<SubjectOverview[]>('/api/subjects');

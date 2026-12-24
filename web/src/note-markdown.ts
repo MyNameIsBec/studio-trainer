@@ -1,11 +1,41 @@
 /** Markdown delle note del vault: HTML disattivato, formule `$…$` e wikilink `[[nota|testo]]`. */
-import { Marked, type Token, type Tokens } from 'marked';
-import { CHAPTERS, LAB_CHAPTER, LAB_NOTE, lessonPath, obsidianLink } from '@so/shared';
+import { Marked, Tokenizer, type Token, type Tokens } from 'marked';
+import { lessonPath, obsidianLink, SUBJECTS, type SubjectProfile } from '@so/shared';
+
+/** Le celle di una riga di tabella, contate come fa marked: "\|" non separa. */
+const cellCount = (row: string): number => row.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).length;
+
+/** Dove una `|` può essere testo: prima nel codice (`x|y`), poi nelle formule ($P(T > |t|)$). */
+const BAR_SPANS = [/(?<!`)(`+)(?!`).*?[^`]\1(?!`)/g, /\$(?![\s$])(?:\\.|[^\\$`])+?(?<!\s)\$(?!\d)/g];
+
+/** Una riga con più celle dell'intestazione ne perderebbe il testo: si proteggono le `|` di un codice o di una formula per volta, finché le celle tornano. */
+function fitRow(row: string, columns: number): string {
+  let excess = cellCount(row) - columns;
+  for (const spans of BAR_SPANS) {
+    if (excess <= 0) break;
+    row = row.replace(spans, (span) => {
+      const bars = span.match(/(?<!\\)\|/g)?.length ?? 0;
+      if (bars > excess) return span;
+      excess -= bars;
+      return span.replace(/(?<!\\)\|/g, '\\|');
+    });
+  }
+  return row;
+}
 
 // Istanza propria: su quella globale `$1` nelle tracce degli esercizi diventerebbe una formula.
 const notes = new Marked({
   gfm: true,
-  tokenizer: { html: () => undefined, tag: () => undefined },
+  tokenizer: {
+    html: () => undefined,
+    tag: () => undefined,
+    table(src) {
+      const table = Tokenizer.prototype.table.call(this, src);
+      if (!table) return undefined;
+      const fitted = table.raw.split('\n').map((row, i) => (i < 2 ? row : fitRow(row, table.header.length))).join('\n');
+      return fitted === table.raw ? table : { ...Tokenizer.prototype.table.call(this, fitted)!, raw: table.raw };
+    },
+  },
   extensions: [
     {
       name: 'formulaBlock', level: 'block',
@@ -40,13 +70,16 @@ export type NoteToken = Token | Tokens.Generic;
 export const parseNote = (text: string): NoteToken[] => notes.lexer(text);
 
 /** Nota di teoria → lezione nell'app (alla sezione citata, se c'è); ogni altra nota → Obsidian. */
-export function wikilinkHref(target: string, label: string): string {
+export function wikilinkHref(target: string, label: string, { chapters, lab, numbering, prefix }: SubjectProfile = SUBJECTS.so): string {
   const [file = ''] = target.split('#');
-  if (`${file}.md` === LAB_NOTE) return lessonPath(LAB_CHAPTER, 'lab.1');
-  const chapter = CHAPTERS.find((c) => c.note === `${file}.md` || c.note.endsWith(`/${file}.md`));
+  if (lab && `${file}.md` === lab.note) return lessonPath(lab.chapter, 'lab.1', false, prefix);
+  const chapter = chapters.find((c) => c.note === `${file}.md` || c.note.endsWith(`/${file}.md`));
   if (!chapter) return obsidianLink(target);
-  const section = /\d+(?:\.\d+)+/.exec(`${target.slice(file.length)} ${label}`)?.[0];
-  return section?.startsWith(`${chapter.n}.`) ? lessonPath(chapter.n, section, true) : `/studia/${chapter.n}`;
+  const anchor = target.slice(file.length);
+  // "[[nota#5. Titolo]]" in una nota che numera da 1 è la sezione 3.5 del capitolo 3.
+  const own = numbering === 'capitolo' ? /^#(\d+)\.\s/.exec(anchor)?.[1] : undefined;
+  const section = numbering === 'capitolo' ? own && `${chapter.n}.${own}` : /\d+(?:\.\d+)+/.exec(`${anchor} ${label}`)?.[0];
+  return section?.startsWith(`${chapter.n}.`) ? lessonPath(chapter.n, section, true, prefix) : `${prefix}/studia/${chapter.n}`;
 }
 
 export const isSafeHref = (href: string): boolean => /^(https?:|obsidian:|mailto:|\/|#)/i.test(href);

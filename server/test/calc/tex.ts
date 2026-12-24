@@ -4,8 +4,11 @@ import type { CalcInstance } from '@so/shared';
 
 /** Il valore di un'espressione numerica in LaTeX; `null` se contiene simboli. */
 export function evaluate(tex: string): number | null {
+  // funzioni: seno e coseno di un angolo in gradi o, fra parentesi, in radianti; arcoseno in gradi; logaritmo ed esponenziale
   let s = tex.replaceAll('{,}', '.').replace(/\\(?:left|right|,|!|;)/g, '').replace(/\\[dt]frac/g, '\\frac')
-    .replace(/\\pi/g, '(Math.PI)').replace(/\\(sin|cos)\s*\(/g, 'Math.$1(').replace(/(?<![\d.])e\^\{([^{}]*)\}/g, 'Math.exp($1)')
+    .replace(/\\(sin|cos)\s*([\d.]+)\^\\circ/g, 'Math.$1($2*Math.PI/180)').replace(/\\arcsin\(([^()]*)\)/g, '(180/Math.PI*Math.asin($1))')
+    .replace(/\\ln\(([^()]*)\)/g, 'Math.log($1)').replace(/(?<![\d.])e\^\{([^{}]*)\}/g, 'Math.exp($1)').replace(/\^\\circ/g, '')
+    .replace(/\\pi/g, '(Math.PI)').replace(/\\(sin|cos)\s*\(/g, 'Math.$1(')
     .replace(/\\times\s*10\^\{(-?\d+)\}/g, 'e$1').replace(/\)\s*e(?=-?\d)/g, ')*1e').replace(/\\cdot/g, '*').replaceAll('[', '(').replaceAll(']', ')');
   s = s.replace(/\^\{([^{}]*)\}/g, '**($1)');
   // le frazioni e le radici più interne per prime
@@ -14,7 +17,7 @@ export function evaluate(tex: string): number | null {
     s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/\\sqrt\{([^{}]*)\}/g, 'Math.sqrt($1)');
   }
   s = s.replace(/\^(\d)/g, '**$1').replace(/(\d|\))\s*\(/g, '$1*(').replace(/\)\s*(\d)/g, ')*$1').replace(/^\s*-\s*(.*)$/s, '0-$1');
-  const plain = s.replace(/Math\.(?:PI|sin|cos|exp|sqrt)/g, '');
+  const plain = s.replace(/Math\.\w+/g, '');
   // una «e» che non è un esponente è un simbolo (la carica elementare)
   if (!/^[\d\s.+\-*/()e]*$/.test(plain) || /(?<![\d.])e/.test(plain) || !/\d/.test(plain)) return null;
   return Number(new Function(`return (${s});`)());
@@ -42,7 +45,7 @@ export function chains(step: string): Chain[] {
     // un conto senza unità ha quella del primo risultato che lo segue
     const unitFrom = (i: number): string => unitText(pieces.slice(i).map((p) => UNIT.exec(p)?.[1]).find((u) => u !== undefined) ?? '');
     const sums = pieces.slice(0, -1).flatMap((p, i) => {
-      if (!/\\[dt]?frac|\\cdot|[\d}]\s*[-+/]\s*\d|\)/.test(p)) return [];
+      if (!/\\[dt]?frac|\\cdot|(?:[\d}]|\\circ)\s*[-+/]\s*\d|\)/.test(p)) return [];
       const value = evaluate(p.replace(UNIT, ''));
       return value === null ? [] : [{ value, unit: unitFrom(i) }];
     });

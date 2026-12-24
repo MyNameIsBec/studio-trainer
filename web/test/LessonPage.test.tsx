@@ -345,7 +345,7 @@ test('percorso: avanzamento per capitolo, si riprende da dove si era', async () 
 
 test('rotte: la home propone Studia per prima, /studia e la lezione si aprono', async () => {
   vi.stubGlobal('fetch', vi.fn((url: string) => json(url.endsWith('/api/study') ? paths : view)));
-  window.history.pushState(null, '', '/');
+  window.history.pushState(null, '', '/so');
   const home = render(<App />);
   expect(within(screen.getByRole('main')).getAllByRole('link')[0]!.getAttribute('href')).toBe('/studia');
   expect(within(screen.getByRole('navigation')).getAllByRole('link')[0]!.textContent).toBe('Studia');
