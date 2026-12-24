@@ -45,6 +45,8 @@ public abstract class Harness {
     private static final long SCADENZA_TOTALE_MS = 15000;
     private static final long ATTESA_TERMINE_MS = 10000;
     private static final long STABILE_MS = 200;
+    /** Quanto può durare il risveglio di chi attende a tempo, senza che l'attesa ricominci da capo. */
+    private static final long RISVEGLIO_MS = 50;
     private static final int EVENTI_MOSTRATI = 40;
     private static final int FRAME_DUMP = 6;
     private static final int FRAME_ECCEZIONE = 20;
@@ -382,8 +384,9 @@ public abstract class Harness {
 
         /**
          * Attende che {@code t} sia in attesa (WAITING, BLOCKED o TIMED_WAITING) in modo stabile per 200 ms, così una
-         * breve contesa sul lock non viene scambiata per un'attesa nel monitor. Fallisce lo scenario se scade o se
-         * il thread termina.
+         * breve contesa sul lock non viene scambiata per un'attesa nel monitor. Chi attende a tempo ({@code wait(ms)}) si
+         * sveglia per ricontrollare: un risveglio breve non interrompe la sua attesa. Fallisce lo scenario se scade o
+         * se il thread termina.
          */
         public void attendiBloccato(Thread t, long timeoutMs) {
             attendiBloccato(t, timeoutMs, STABILE_MS);
@@ -396,6 +399,7 @@ public abstract class Harness {
         private void attendiBloccato(Thread t, long timeoutMs, long stabileMs, String seTermina) {
             long fine = Math.min(System.currentTimeMillis() + timeoutMs, scadenza);
             long bloccatoDa = -1;
+            long attesaATempo = Long.MIN_VALUE; // ultima volta visto in TIMED_WAITING
             while (true) {
                 controllaErrore();
                 controllaFallimento();
@@ -403,8 +407,9 @@ public abstract class Harness {
                 Thread.State s = t.getState();
                 verifica(s != Thread.State.TERMINATED, seTermina);
                 boolean inAttesa = s == Thread.State.WAITING || s == Thread.State.BLOCKED || s == Thread.State.TIMED_WAITING;
+                if (s == Thread.State.TIMED_WAITING) attesaATempo = ora;
                 if (!inAttesa) {
-                    bloccatoDa = -1;
+                    if (attesaATempo < ora - RISVEGLIO_MS) bloccatoDa = -1;
                 } else if (bloccatoDa < 0) {
                     bloccatoDa = ora;
                 }
