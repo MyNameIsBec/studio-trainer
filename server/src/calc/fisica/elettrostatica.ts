@@ -10,13 +10,16 @@ const nube: CalcExercise = {
   law: {
     question: 'Le due zone cariche sono piccole rispetto alla loro distanza. Quale legge dà la forza?',
     options: [
-      tex`$F = k\dfrac{|q_1||q_2|}{r^2}$`, tex`$F = k\dfrac{|q_1||q_2|}{r}$`, tex`$F = k\dfrac{|q_1|}{r^2}$`, tex`$F = \dfrac{\sigma}{2\varepsilon_0}$`,
+      tex`$F = k\dfrac{|q_1||q_2|}{r}$`,
+      tex`$F = k\dfrac{|q_1|}{r^2}$`,
+      tex`$F = k\dfrac{|q_1||q_2|}{r^2}$`,
+      tex`$F = \dfrac{\sigma}{2\varepsilon_0}$`,
     ],
-    correct: 0,
+    correct: 2,
     why: [
-      'È la legge di Coulomb fra cariche puntiformi: dipende dal prodotto delle cariche e dal quadrato della distanza.',
       'Con $r$ alla prima potenza si ottiene l\'energia potenziale della coppia, in joule, non la forza.',
       'Con una sola carica si ottiene il campo elettrico, in N/C: per la forza serve anche la carica che lo subisce.',
+      'È la legge di Coulomb fra cariche puntiformi: dipende dal prodotto delle cariche e dal quadrato della distanza.',
       'È il campo di un piano carico molto esteso; qui le cariche si trattano come punti.',
     ],
   },
@@ -106,7 +109,7 @@ const treCariche: CalcExercise = {
       const f = threeForces(d);
       const sum = ([a, b]: readonly [number, number]) => a + b;
       const [f12, f13, f23] = [Math.abs(f.on1[0]), Math.abs(f.on1[1]), Math.abs(f.on2[1])];
-      const part = (n: 1 | 2 | 3, terms: readonly [number, number], near: number) => {
+      const part = (n: 1 | 2 | 3, terms: readonly [number, number], near: number | null) => {
         const [a, b] = terms;
         const total = a + b;
         const flipped = Math.sign(a) === Math.sign(b) ? 'Le due forze hanno lo stesso verso: i moduli si sommano.' : 'Le due forze hanno versi opposti: i moduli si sottraggono.';
@@ -116,7 +119,10 @@ const treCariche: CalcExercise = {
             { value: a - b, message: `${flipped} Il verso della forza dovuta a una delle due cariche è sbagliato.` },
             { value: b - a, message: `${flipped} Il verso della forza dovuta a una delle due cariche è sbagliato.` },
             { value: -total, message: 'Il modulo è giusto, il verso no: controlla per ogni coppia se si attrae o si respinge.' },
-            { value: near, message: 'Hai contato solo la carica vicina: agisce anche l\'altra.' },
+            // a distanze uguali non c'è una carica più vicina
+            ...(near === null
+              ? terms.map((value) => ({ value, message: 'Hai contato solo una delle due cariche: agisce anche l\'altra.' }))
+              : [{ value: near, message: 'Hai contato solo la carica vicina: agisce anche l\'altra.' }]),
           ],
         };
       };
@@ -130,7 +136,7 @@ const treCariche: CalcExercise = {
 Trova la forza elettrica totale su ciascuna carica.
 
 Usa ${COSTANTI.k}.`,
-        parts: [part(1, f.on1, f.on1[0]), part(2, f.on2, d1 <= d2 ? f.on2[0] : f.on2[1]), part(3, f.on3, f.on3[1])],
+        parts: [part(1, f.on1, f.on1[0]), part(2, f.on2, d1 === d2 ? null : d1 < d2 ? f.on2[0] : f.on2[1]), part(3, f.on3, f.on3[1])],
         steps: [
           tex`I moduli, coppia per coppia, con le distanze in metri. Fra $q_1$ e $q_3$ la distanza è $d_1 + d_2 = ${qty(d1 + d2, 'cm')}$: $$F_{12} = k\frac{|q_1 q_2|}{d_1^2} = ${qty(f12, 'N')},\quad F_{13} = k\frac{|q_1 q_3|}{(d_1+d_2)^2} = ${qty(f13, 'N')},\quad F_{23} = k\frac{|q_2 q_3|}{d_2^2} = ${qty(f23, 'N')}$$`,
           tex`I versi: $q_1$ e $q_2$ ${pairs(q1, q2)}, $q_1$ e $q_3$ ${pairs(q1, q3)}, $q_2$ e $q_3$ ${pairs(q2, q3)}.`,
@@ -159,13 +165,18 @@ const peso: CalcExercise = {
   id: 'campo-bilancia-peso', title: 'Campo che bilancia il peso', chapter: 2, study: ['2.3'], source: source(3),
   law: {
     question: 'Quale condizione dà il campo che tiene ferma una particella carica contro il suo peso?',
-    options: [tex`$|q|E = mg$`, tex`$|q|E = m$`, tex`$k\dfrac{|q|}{r^2} = mg$`, tex`$|q|E = \tfrac{1}{2}mv^2$`],
-    correct: 0,
+    options: [
+      tex`$|q|E = m$`,
+      tex`$k\dfrac{|q|}{r^2} = mg$`,
+      tex`$|q|E = \tfrac{1}{2}mv^2$`,
+      tex`$|q|E = mg$`,
+    ],
+    correct: 3,
     why: [
-      'La particella è in equilibrio quando la forza elettrica $qE$ e il peso $mg$ hanno lo stesso modulo e versi opposti.',
       'A destra c\'è una massa, a sinistra una forza: manca $g$.',
       'È il campo che la particella crea intorno a sé, uguagliato a una forza: le dimensioni non tornano, e il campo da trovare è quello esterno.',
       'Una forza non può essere uguale a un\'energia; e qui la particella è ferma.',
+      'La particella è in equilibrio quando la forza elettrica $qE$ e il peso $mg$ hanno lo stesso modulo e versi opposti.',
     ],
   },
   instance: instanceFrom<{ negative: Particle; positive: Particle; place: string; g: number }>({
@@ -226,13 +237,15 @@ const accelerato: CalcExercise = {
   law: {
     question: 'Una carica parte da ferma in un campo elettrico uniforme. Che moto fa?',
     options: [
-      tex`Uniformemente accelerato, con $a = \dfrac{qE}{m}$`, tex`Uniformemente accelerato, con $a = \dfrac{E}{m}$`,
-      tex`Uniforme, con $v = \dfrac{qE}{m}$`, tex`Circolare uniforme, con $r = \dfrac{mv}{qE}$`,
+      tex`Uniformemente accelerato, con $a = \dfrac{E}{m}$`,
+      tex`Uniformemente accelerato, con $a = \dfrac{qE}{m}$`,
+      tex`Uniforme, con $v = \dfrac{qE}{m}$`,
+      tex`Circolare uniforme, con $r = \dfrac{mv}{qE}$`,
     ],
-    correct: 0,
+    correct: 1,
     why: [
-      'La forza $qE$ è costante, quindi per la seconda legge di Newton lo è anche l\'accelerazione: valgono le formule del moto uniformemente accelerato.',
       'Il campo è forza per unità di carica: senza $q$ non è una forza.',
+      'La forza $qE$ è costante, quindi per la seconda legge di Newton lo è anche l\'accelerazione: valgono le formule del moto uniformemente accelerato.',
       'Una forza costante dà un\'accelerazione costante, non una velocità costante.',
       'È il moto in un campo magnetico, dove la forza è perpendicolare alla velocità. Qui la forza ha sempre la stessa direzione.',
     ],
@@ -300,12 +313,17 @@ const piastre: CalcExercise = {
   id: 'piastre-parallele', title: 'Elettrone fra due piastre parallele', chapter: 2, study: ['2.4', '2.5'], source: source(5),
   law: {
     question: 'Fra due piastre piane e vicine, a una data differenza di potenziale, come si trova il campo?',
-    options: [tex`$E = \dfrac{\Delta V}{d}$`, tex`$E = \Delta V\cdot d$`, tex`$E = k\dfrac{\Delta V}{d^2}$`, tex`$E = e\,\Delta V$`],
-    correct: 0,
+    options: [
+      tex`$E = \Delta V\cdot d$`,
+      tex`$E = k\dfrac{\Delta V}{d^2}$`,
+      tex`$E = \dfrac{\Delta V}{d}$`,
+      tex`$E = e\,\Delta V$`,
+    ],
+    correct: 2,
     why: [
-      'Fra le piastre il campo è uniforme, quindi la differenza di potenziale è $Ed$.',
       'Le dimensioni non tornano: il campo si misura in V/m, quindi la tensione va divisa per la distanza.',
       'Il quadrato della distanza compare per una carica puntiforme, non per un campo uniforme.',
+      'Fra le piastre il campo è uniforme, quindi la differenza di potenziale è $Ed$.',
       'È un\'energia: il lavoro su una carica $e$ che attraversa tutta la differenza di potenziale.',
     ],
   },
@@ -384,7 +402,7 @@ const dueCariche: CalcExercise = {
     original: { q1: 5, q2: -3, cm: 35 },
     draw: (r) => {
       const s = r.sign();
-      return { q1: s * r.num(1, 9, 0.1), q2: r.pick([-s, -s, s]) * r.num(1, 9, 0.1), cm: r.num(10, 80, 0.5) };
+      return { q1: s * r.num(1, 9, 0.1), q2: r.pick([-s, -s, s]) * r.num(1, 9, 0.1), cm: r.num(10, 80, 1) };
     },
     sensible: ({ q1, q2 }) => wellConditioned(q1, q2),
     solve: ({ q1, q2, cm }) => {
@@ -419,7 +437,7 @@ Usa ${COSTANTI.k}.`,
         ],
         steps: [
           tex`Il punto medio dista $r/2 = ${qty(cm / 2, 'cm')}$ da ogni carica. I potenziali si sommano con il segno: $$V = \frac{k}{r/2}(Q_1 + Q_2) = \frac{8{,}99\times 10^{9}}{${num(r / 2)}}\cdot(${num(q1)} ${q2 < 0 ? '-' : '+'} ${num(Math.abs(q2))})\times 10^{-9} = ${qty(v, 'V')}$$`,
-          tex`Per l'energia conta la distanza fra le cariche: $$U = k\frac{Q_1Q_2}{r} = ${qty(uJ, 'J')} = ${qty(u, 'nJ')}$$`,
+          tex`Per l'energia conta la distanza fra le cariche: $$U = k\frac{Q_1Q_2}{r} = 8{,}99\times 10^{9}\cdot\frac{(${num(q1 * 1e-9)})\cdot(${num(q2 * 1e-9)})}{${num(r)}} = ${qty(uJ, 'J')} = ${qty(u, 'nJ')}$$`,
           opposite
             ? tex`Il segno negativo dice che la coppia è legata: per allontanare le cariche fino all'infinito bisogna fornire $${qty(Math.abs(u), 'nJ')}$ dall'esterno.`
             : tex`Il segno positivo dice che le cariche si respingono: per avvicinarle dall'infinito si è speso un lavoro di $${qty(u, 'nJ')}$, che il sistema restituisce se le si lascia libere.`,
@@ -439,17 +457,17 @@ const guscio: CalcExercise = {
   law: {
     question: 'La distribuzione ha simmetria sferica. Come si trova il campo a distanza $r$ dal centro, fuori dal metallo?',
     options: [
-      tex`$E = k\dfrac{q_{\mathrm{int}}}{r^2}$, con la carica racchiusa dalla sfera di raggio $r$`,
       tex`$E = k\dfrac{q_{\mathrm{tot}}}{r^2}$, con tutta la carica, a qualunque $r$`,
       tex`$E = \dfrac{\sigma}{2\varepsilon_0}$, con la densità della superficie più vicina`,
       tex`$E = k\dfrac{q_{\mathrm{int}}}{r}$, con la carica racchiusa`,
+      tex`$E = k\dfrac{q_{\mathrm{int}}}{r^2}$, con la carica racchiusa dalla sfera di raggio $r$`,
     ],
-    correct: 0,
+    correct: 3,
     why: [
-      'È il teorema di Gauss su una sfera di raggio $r$: conta solo la carica interna, come se fosse nel centro. Dentro il metallo il campo è nullo.',
       'La carica più esterna di $r$ non contribuisce: un guscio sferico non crea campo al suo interno.',
       'È il campo di un piano molto esteso, non di una sfera.',
       'Con $1/r$ si ha un potenziale, non un campo.',
+      'È il teorema di Gauss su una sfera di raggio $r$: conta solo la carica interna, come se fosse nel centro.',
     ],
   },
   instance: instanceFrom<Shell>({
@@ -467,9 +485,10 @@ const guscio: CalcExercise = {
       const total = q + shell;
       const between = radial(q, r2);
       const outside = radial(total, r4);
+      const reversed = (field: number) => `Il modulo è giusto, il verso no: la carica racchiusa è ${field > 0 ? 'positiva, quindi il campo è uscente' : 'negativa, quindi il campo è entrante'}.`;
       const label = (x: string, r: number) => tex`(${x}) $r = ${qty(r, 'cm')}$: componente radiale (positiva se **uscente**)`;
       return {
-        text: tex`Una sfera conduttrice piena, di raggio $${qty(a, 'cm')}$, ha una carica di $${signed(q, 'µC')}$. È al centro di un guscio sferico conduttore di raggio interno $${qty(b, 'cm')}$ e raggio esterno $${qty(c, 'cm')}$, che ha una carica totale di $${signed(shell, 'µC')}$.
+        text: tex`Due conduttori hanno lo stesso centro. Quello interno è una sfera piena di raggio $${qty(a, 'cm')}$, con carica $${signed(q, 'µC')}$; quello esterno è un guscio sferico spesso, che va da $${qty(b, 'cm')}$ a $${qty(c, 'cm')}$ dal centro, con carica totale $${signed(shell, 'µC')}$.
 
 Trova il campo elettrico alle quattro distanze dal centro indicate sotto.
 
@@ -487,6 +506,7 @@ Usa ${COSTANTI.k}.`,
             wrong: [
               { value: radial(total, r2), message: 'Fra la sfera e il guscio conta solo la carica della sfera: quella del guscio è più esterna.' },
               { value: 0, message: 'Qui non c\'è metallo: il campo è quello della sfera interna.' },
+              { value: -between, message: reversed(between) },
             ],
           },
           {
@@ -500,8 +520,8 @@ Usa ${COSTANTI.k}.`,
             id: 'Ed', label: label('d', r4), value: outside, unit: 'N/C',
             wrong: [
               { value: radial(q, r4), message: 'All\'esterno conta tutta la carica racchiusa: anche quella del guscio.' },
-              // se il guscio ha carica opposta al totale il valore è quello con il segno sbagliato: non si sa quale errore sia
-              ...(shell === -total ? [] : [{ value: radial(shell, r4), message: 'All\'esterno conta tutta la carica racchiusa: anche quella della sfera interna.' }]),
+              { value: radial(shell, r4), message: 'All\'esterno conta tutta la carica racchiusa: anche quella della sfera interna.' },
+              { value: -outside, message: reversed(outside) },
             ],
           },
         ],

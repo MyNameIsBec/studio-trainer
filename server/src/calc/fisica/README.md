@@ -11,7 +11,7 @@ const piano: CalcExercise = {
   chapter: 3,                    // capitolo della sezione più centrale
   study: ['3.3'],                // "3.3" = capitolo 3, "## 3. …" della nota di teoria
   source: { note: 'Esercizi - Gauss, Condensatori e Dielettrici', section: 'Esercizio 4' },
-  law: { question, options, correct: 0, why },   // un `why` per opzione; la pagina mescola le opzioni da sé
+  law: { question, options, correct: 3, why },   // un `why` per opzione, nello stesso ordine
   instance: instanceFrom({
     original: { sigma: 9 },                              // i dati della nota
     draw: (r) => ({ sigma: r.sign() * r.num(1, 40, 0.1) }),   // dati nuovi: min, max, passo
@@ -29,7 +29,11 @@ const piano: CalcExercise = {
 - **Una sola risposta possibile.** Chiedi un modulo, oppure una componente dicendo l'asse e il verso positivo («positiva verso l'alto»). L'etichetta non deve far capire il segno.
 - **Conti dai dati mostrati.** Nel testo si vedono tre cifre significative: scegli il passo di `r.num` in modo che bastino (con 3 cifre: 12,5 sì, 12,55 no), così non si calcola da un numero diverso da quello scritto.
 - **Costanti** da `lib.ts`, e scritte in fondo alla traccia con `COSTANTI`. Quelle che servono e non ci sono vanno aggiunte lì.
-- **Niente differenze quasi nulle.** Se un risultato è una somma di termini di segno opposto, metti `wellConditioned(...)` in `sensible`: altrimenti chi arrotonda i passaggi esce dalla tolleranza del 2%.
+- **Niente differenze quasi nulle.** Se un risultato è una somma di termini di segno opposto, metti `wellConditioned(...)` in `sensible`: il risultato dev'essere almeno 0,4 volte il termine più grande, altrimenti chi arrotonda i termini a tre cifre esce dalla tolleranza del 2%.
+- **Approssimazioni lecite.** Se per certi dati una formula approssimata è valida (e magari il tuo `why` lo dice), deve dare un risultato accettato: scegli i dati in modo che disti meno del 2%, con margine. Per l'anello visto da lontano servono almeno 10 raggi: con 8 dista il 2,4%.
+- **I passaggi mostrano il conto.** Per ogni risultato diverso da zero almeno una formula con i numeri, `simboli = conto = risultato`. Il test rifà quel conto con le cifre mostrate e pretende che sia accettato.
+- **La legge non sempre allo stesso posto.** Varia `correct` da un esercizio all'altro: la pagina di solito mescola le opzioni, ma non quando una parla delle altre. Il test vuole tutti e quattro i posti, nessuno in più di metà degli esercizi.
+- **I `why` non danno risposte.** Si leggono prima di fare i conti: se una spiegazione anticipa un risultato («nel metallo il campo è nullo»), va nei passaggi.
 - **Valore nullo.** Scrivi `value: 0`, non `Math.cos(Math.PI / 2)`, e dai almeno un errore tipico diverso da zero: dà la scala per riconoscere come zero il residuo di un conto (un milionesimo di quel valore); tutto il resto è sbagliato.
 - **Il risultato della nota si ricalcola, non si copia.** Se la nota sbaglia, voce in `content/fisica/ERRATA.md` e nel test il valore ricalcolato.
 
@@ -38,13 +42,14 @@ const piano: CalcExercise = {
 Ogni voce è il valore a cui porta l'errore, nella stessa unità di `value`, e una frase che dice che cosa è successo. Prendili dagli «Errore comune» delle note e dalla Guida agli Archetipi.
 
 - Calcolali dagli stessi dati, senza numeri fissi.
-- Se due errori portano allo stesso numero vince il primo dell'elenco.
-- Segno opposto e potenza di dieci sbagliata si riconoscono da soli: scrivili solo se hai una spiegazione migliore.
+- **Cause coincidenti.** Per certi dati due errori danno lo stesso numero, o quasi. Elencali tutti e due, senza condizioni né ordine: il motore scrive un solo messaggio che nomina ogni causa compatibile con la risposta. Per questo ogni messaggio deve reggersi da solo, ed essere vero solo se l'errore è quello.
+- Un messaggio deve essere vero per tutti i dati: «la carica più vicina» non esiste se le distanze sono uguali.
+- Segno opposto e potenza di dieci sbagliata si riconoscono da soli. Per una componente aggiungi comunque `-value`, con la spiegazione del verso.
 - Se per certi dati la formula sbagliata dà quasi il valore vero (l'anello visto da lontano), passa l'elenco da `distinct(value, [...])`, che toglie quelli indistinguibili. Usalo solo lì: di norma sono i dati a dover cambiare.
 
 ## Unità
 
-Quelle di `shared/src/calc/units.ts`: `N/C`, `V/m`, `N·m²/C`, `µJ`, `keV`, `T`, `Wb`, `H`, `Ω·m`, `rad/s`, `°C`… Lo studente può rispondere in qualunque unità equivalente, anche con altri prefissi. `unit: ''` è un numero puro: l'unità non si chiede. `°C` da solo è una temperatura (20 °C = 293 K); per una differenza di temperatura usa `K` e dillo nell'etichetta.
+Quelle di `shared/src/calc/units.ts`: `N/C`, `V/m`, `N·m²/C`, `µJ`, `keV`, `T`, `Wb`, `H`, `Ω·m`, `rad/s`, `°C`… Lo studente può rispondere in qualunque unità equivalente, anche con altri prefissi. Nell'esercizio separa sempre i prodotti con `·`: `Tm` si legge anche terametro, e `T·m/A` no. `unit: ''` è un numero puro: l'unità non si chiede. `°C` da solo è una temperatura (20 °C = 293 K); per una differenza di temperatura usa `K` e dillo nell'etichetta.
 
 ## Testi
 

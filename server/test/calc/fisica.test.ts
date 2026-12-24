@@ -6,6 +6,7 @@ import { FISICA } from '../../src/calc/fisica/index.ts';
 import { distinct, instanceFrom, num, qty } from '../../src/calc/fisica/lib.ts';
 import { createCalcModule } from '../../src/calc/module.ts';
 import { loadConfig } from '../../src/config.ts';
+import { chains, evaluate } from './tex.ts';
 
 /** I risultati scritti nelle note (`nota`) o, dove la nota sbaglia, ricalcolati a mano (vedi content/fisica/ERRATA.md). */
 const EXPECTED: Record<string, Record<string, number>> = {
@@ -85,6 +86,26 @@ describe.each(FISICA.map((e) => [e.id, e] as const))('%s', (id, exercise) => {
     }
   });
 
+  test('chi rifà i conti con i numeri mostrati nei passaggi è accettato', () => {
+    // gli ultimi quattro davano somme quasi nulle nelle tre cariche
+    for (const seed of [0, ...Array.from({ length: 1000 }, (_, i) => i + 1), 1668, 2436, 4730, 12966]) {
+      const { steps, parts } = exercise.instance(seed);
+      const all = steps.flatMap(chains);
+      for (const p of parts.filter((x) => x.value !== 0)) {
+        const sign = Math.sign(p.value);
+        const [target] = readUnit(p.unit);
+        const mine = all.filter((c) => {
+          const [u] = readUnit(c.unit);
+          return u && u.dim.every((d, i) => d === target!.dim[i])
+            && Math.abs(Math.abs(c.result) * u.factor / target!.factor / Math.abs(p.value) - 1) < 0.006;
+        });
+        const sums = mine.flatMap((c) => c.sums.map((x) => `${(sign * Math.abs(x.value)).toExponential(8)} ${x.unit}`));
+        expect(sums.length, `seme ${seed}, ${p.id}: nessun passaggio mostra il conto`).toBeGreaterThan(0);
+        for (const x of sums) expect(checkPart(p, x).state, `seme ${seed}, ${p.id}: ${x}, atteso ${p.value}`).toBe('giusta');
+      }
+    }
+  });
+
   test('semi diversi, dati diversi', () => {
     const texts = new Set(SEEDS.map((s) => exercise.instance(s).text));
     expect(texts.size).toBeGreaterThan(100);
@@ -119,9 +140,9 @@ test('dove il campo è nullo, il valore di un altro punto non passa per zero', (
   expect(checkPart(inside!, '0').state).toBe('giusta');
 });
 
-test('le sezioni citate esistono nella teoria, e la nota di partenza anche', () => {
-  const dir = path.join(loadConfig({}).vaultDir, 'Fisica II');
-  if (!fs.existsSync(dir)) return;
+const VAULT = path.join(loadConfig({}).vaultDir, 'Fisica II');
+test.skipIf(!fs.existsSync(VAULT))('le sezioni citate esistono nella teoria, e la nota di partenza anche', () => {
+  const dir = VAULT;
   const files = fs.readdirSync(dir);
   const theory = (chapter: string) => fs.readFileSync(path.join(dir, files.find((f) => f.startsWith(`${chapter.padStart(2, '0')} - `))!), 'utf8');
   for (const e of FISICA) {
@@ -155,4 +176,95 @@ describe('attrezzi', () => {
   test('distinct toglie solo gli errori indistinguibili', () => {
     expect(distinct(100, [{ value: 101, message: 'a' }, { value: 120, message: 'b' }]).map((w) => w.message)).toEqual(['b']);
   });
+});
+
+const byId = (id: string) => FISICA.find((e) => e.id === id)!;
+/** Il messaggio per la risposta `value`, scritta con tre cifre nell'unità della parte. */
+const said = (instance: CalcInstance, part: string, value: number): string => {
+  const p = instance.parts.find((x) => x.id === part)!;
+  return checkPart(p, `${value.toExponential(4)} ${p.unit}`).message;
+};
+/** Il primo seme la cui istanza soddisfa la condizione. */
+const seedWhere = (id: string, ok: (i: CalcInstance) => boolean): CalcInstance => {
+  for (let seed = 1; seed < 20000; seed++) {
+    const i = byId(id).instance(seed);
+    if (ok(i)) return i;
+  }
+  throw new Error(`${id}: nessun seme adatto`);
+};
+/** I numeri, con la loro unità, scritti nella traccia. */
+const data = (i: CalcInstance): number[] => [...i.text.matchAll(/([-+]?\d+(?:\{,\}\d+)?(?:\\times 10\^\{-?\d+\})?)\\,\\mathrm/g)].map((m) => evaluate(m[1]!.replace('+', ''))!);
+
+test('anello visto da lontano: il campo di una carica puntiforme è accettato', () => {
+  for (let seed = 0; seed <= 2000; seed++) {
+    const i = byId('anello-carico').instance(seed);
+    const q = data(i)[1]!;
+    const far = i.parts[3]!;
+    const x = evaluate(/x = (.+?)\\,/.exec(far.label)![1]!)!;
+    expect(checkPart(far, `${(8.99e9 * q * 1e-6 / (x * 1e-2) ** 2).toExponential(6)} N/C`).state, `seme ${seed}, x = ${x}`).toBe('giusta');
+  }
+});
+
+describe('errori che portano allo stesso valore: il messaggio li nomina tutti', () => {
+  test('condensatore, tensione dimezzata', () => {
+    const m = said(byId('energia-condensatore').instance(0), 'U2', 108);
+    expect(m).toMatch(/fattore ½/);
+    expect(m).toMatch(/non è proporzionale alla tensione/);
+  });
+  test('sfera isolante, r = 2R', () => {
+    const i = seedWhere('sfera-isolante', ({ parts }) => Math.abs(parts[2]!.value / parts[3]!.value - 4) < 1e-9);
+    const m = said(i, 'Ed', i.parts[2]!.value);
+    expect(m).toMatch(/dal centro, non dalla superficie/);
+    expect(m).toMatch(/campo sulla superficie/);
+  });
+  test('nube, distanza di 1 km', () => {
+    const i = seedWhere('nube-temporalesca', (x) => data(x)[2] === 1);
+    const m = said(i, 'F', i.parts[0]!.value * 1e3);
+    expect(m).toMatch(/non per il suo quadrato/);
+    expect(m).toMatch(/elevata al quadrato insieme/);
+  });
+  test('due cariche a mezzo metro', () => {
+    const i = seedWhere('potenziale-due-cariche', (x) => data(x)[2] === 50);
+    const m = said(i, 'U', i.parts[1]!.value * 2);
+    expect(m).toMatch(/Fattore 2/);
+    expect(m).toMatch(/quadrato della distanza/);
+  });
+  test('guscio con carica opposta al totale: segno, o solo il guscio', () => {
+    const m = said(byId('sfera-e-guscio').instance(0), 'Ed', -7.339e6);
+    expect(m).toMatch(/segno|verso/);
+    expect(m).toMatch(/anche quella della sfera interna/);
+  });
+});
+
+test('sfera e guscio: il campo con il verso sbagliato si riconosce', () => {
+  const i = seedWhere('sfera-e-guscio', () => true);
+  for (const id of ['Eb', 'Ed']) {
+    const p = i.parts.find((x) => x.id === id)!;
+    expect(p.wrong!.some((w) => w.value === -p.value), id).toBe(true);
+    expect(said(i, id, -p.value)).toMatch(/verso/);
+  }
+});
+
+test('tre cariche a distanze uguali: nessuna è «la vicina» di quella in mezzo', () => {
+  const i = seedWhere('tre-cariche-allineate', (x) => data(x)[3] === data(x)[4]);
+  const messages = i.parts[1]!.wrong!.map((w) => w.message).join(' ');
+  expect(messages).not.toMatch(/vicina/);
+  expect(messages).toMatch(/solo una delle due/);
+});
+
+test('due cariche: il punto medio si scrive in metri senza arrotondare', () => {
+  for (let seed = 1; seed <= 500; seed++) {
+    const cm = data(byId('potenziale-due-cariche').instance(seed))[2]!;
+    expect(Number((cm / 2).toPrecision(3)), `seme ${seed}`).toBe(cm / 2);
+  }
+});
+
+test('la legge giusta non è sempre allo stesso posto', () => {
+  const at = [0, 1, 2, 3].map((n) => FISICA.filter((e) => e.law!.correct === n).length);
+  expect(Math.min(...at)).toBeGreaterThan(0);
+  expect(Math.max(...at)).toBeLessThanOrEqual(FISICA.length / 2);
+});
+
+test('la spiegazione della legge non anticipa le risposte nulle di sfera e guscio', () => {
+  expect(byId('sfera-e-guscio').law!.why.join(' ')).not.toMatch(/nullo/);
 });

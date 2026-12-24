@@ -74,9 +74,12 @@ export function instanceFrom<D>({ original, draw, sensible = () => true, solve }
 export const distinct = (value: number, wrong: WrongValue[]): WrongValue[] =>
   wrong.filter((w) => !tooClose({ id: '', label: '', unit: '', value, wrong }, w));
 
-/** Somme quasi nulle amplificano gli arrotondamenti intermedi: il risultato deve restare confrontabile con i termini. */
+/**
+ * Somme quasi nulle amplificano gli arrotondamenti intermedi: il risultato dev'essere almeno 0,4 volte il termine più
+ * grande, così due termini arrotondati a tre cifre restano entro il 2%.
+ */
 export const wellConditioned = (...terms: number[]): boolean =>
-  Math.abs(terms.reduce((a, b) => a + b, 0)) >= 0.25 * Math.max(...terms.map(Math.abs));
+  Math.abs(terms.reduce((a, b) => a + b, 0)) >= 0.4 * Math.max(...terms.map(Math.abs));
 
 /** Numero in LaTeX con `digits` cifre significative: `40{,}0`, `3{,}60\times 10^{6}`. Va dentro `$…$`. */
 export function num(value: number, digits = 3): string {

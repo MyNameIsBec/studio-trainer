@@ -19,7 +19,7 @@ Ogni valore è stato ricalcolato con le costanti delle note. Qui stanno solo i p
 
 ## Guida agli Archetipi di Esercizio § Archetipo 1, «Esempio (metodo)»
 - **Nella nota:** con $q_1$, $q_2$, $q_3$ positive e in fila, le forze su $q_1$ sono «repulsione, destra».
-- **Ricalcolato:** sono tutte e due verso **sinistra**; si sommano, come dice la nota.
+- **Ricalcolato:** con $q_1$ a sinistra delle altre, come nell'esercizio 2, sono tutte e due verso **sinistra**; si sommano, come dice la nota.
 - **Motivo:** le altre due cariche stanno a destra di $q_1$ e la respingono.
 
 ## Guida agli Archetipi di Esercizio § Archetipo 2, «Varianti tipiche», flusso su superficie ruotata
@@ -27,6 +27,6 @@ Ogni valore è stato ricalcolato con le costanti delle note. Qui stanno solo i p
 - **Ricalcolato:** il flusso è nullo quando il campo è **parallelo** alla superficie, cioè perpendicolare alla sua normale. Con il campo perpendicolare alla superficie è massimo, $EA$, come scrive l'esercizio 2 di Gauss.
 
 ## 03 - Gauss, Condensatori e Dielettrici § 6, «Forza di risucchio nei dielettrici»
-- **Nella nota:** se il condensatore è isolato ($q$ costante) «il dielettrico è respinto verso l'esterno (l'energia diminuisce)».
-- **Corretto:** il dielettrico è **risucchiato** fra le armature anche a carica costante, come con la batteria collegata.
+- **Nella nota:** se il condensatore è isolato ($q$ costante) «il dielettrico è respinto verso l'esterno (l'energia diminuisce)». È sbagliato anche l'«errore comune» che segue: «i due casi (batteria collegata o scollegata) danno risultati opposti».
+- **Corretto:** il dielettrico è **risucchiato** fra le armature anche a carica costante, come con la batteria collegata: il verso della forza è lo stesso nei due casi. Di opposto c'è solo la variazione dell'energia del condensatore.
 - **Motivo:** a carica costante $U = q^2/2C$. Inserendo il dielettrico $C$ cresce e $U$ diminuisce: la forza va nel verso in cui l'energia del sistema isolato diminuisce, cioè verso l'interno.

@@ -11,12 +11,15 @@ const anello: CalcExercise = {
   law: {
     question: 'Quanto vale il campo sull\'asse di un anello di raggio $a$ e carica $Q$, a distanza $x$ dal centro?',
     options: [
-      tex`$E = \dfrac{kQx}{(x^2+a^2)^{3/2}}$`, tex`$E = \dfrac{kQ}{x^2}$`, tex`$E = \dfrac{kQ}{x^2+a^2}$`, tex`$E = \dfrac{kQ}{\sqrt{x^2+a^2}}$`,
+      tex`$E = \dfrac{kQ}{x^2}$`,
+      tex`$E = \dfrac{kQx}{(x^2+a^2)^{3/2}}$`,
+      tex`$E = \dfrac{kQ}{x^2+a^2}$`,
+      tex`$E = \dfrac{kQ}{\sqrt{x^2+a^2}}$`,
     ],
-    correct: 0,
+    correct: 1,
     why: [
-      'Ogni pezzetto dista $\\sqrt{x^2+a^2}$ dal punto, e del suo campo resta solo la componente lungo l\'asse, cioè la frazione $x/\\sqrt{x^2+a^2}$.',
       'Vale solo per $x \\gg a$, quando l\'anello sembra un punto. Vicino al centro darebbe un campo enorme, che invece è nullo.',
+      'Ogni pezzetto dista $\\sqrt{x^2+a^2}$ dal punto, e del suo campo resta solo la componente lungo l\'asse, cioè la frazione $x/\\sqrt{x^2+a^2}$.',
       'La distanza è giusta, ma così si sommano i moduli: le componenti perpendicolari all\'asse si annullano, e manca il fattore $x/\\sqrt{x^2+a^2}$.',
       'È il potenziale sull\'asse, non il campo.',
     ],
@@ -25,7 +28,7 @@ const anello: CalcExercise = {
     original: { a: 10, q: 75, x: [1, 5, 30, 100] },
     draw: (r) => {
       const a = r.num(5, 20, 0.5);
-      return { a, q: r.num(10, 95, 0.5), x: [r.num(0.1 * a, 0.2 * a, 0.1), r.num(0.4 * a, 0.7 * a, 0.1), r.num(2 * a, 4 * a, 0.5), r.num(8 * a, 12 * a, 1)] };
+      return { a, q: r.num(10, 95, 0.5), x: [r.num(0.1 * a, 0.2 * a, 0.1), r.num(0.4 * a, 0.7 * a, 0.1), r.num(2 * a, 4 * a, 0.5), r.num(10 * a, 13 * a, 1)] };
     },
     solve: ({ a, q, x: xs }) => {
       const at = (cm: number) => {
@@ -43,7 +46,7 @@ Usa ${COSTANTI.k}.`,
           const { field, point, moduli, noX } = at(cm);
           return {
             id: `E${LETTERS[i]}`, label: tex`(${LETTERS[i]}) $x = ${qty(cm, 'cm')}$: modulo del campo`, value: field, unit: 'N/C',
-            // lontano dall'anello le formule approssimate danno quasi il valore vero, com'è giusto
+            // a dieci raggi le formule approssimate danno il valore vero entro il 2%, com'è giusto: lì non sono errori
             wrong: distinct(field, [
               { value: point, message: 'Hai trattato l\'anello come una carica puntiforme: vale solo molto lontano. La distanza da ogni pezzetto è √(x²+a²).' },
               { value: moduli, message: 'Hai sommato i moduli: conta solo la componente lungo l\'asse, quindi manca il fattore x/√(x²+a²).' },
@@ -69,16 +72,16 @@ const flusso: CalcExercise = {
   law: {
     question: 'Quanto vale il flusso di un campo uniforme attraverso una superficie piana di area $A$?',
     options: [
-      tex`$\Phi = EA\cos\theta$, con $\theta$ fra il campo e la normale alla superficie`,
       tex`$\Phi = EA\cos\theta$, con $\theta$ fra il campo e la superficie`,
       tex`$\Phi = EA$, qualunque sia l'orientamento`,
+      tex`$\Phi = EA\cos\theta$, con $\theta$ fra il campo e la normale alla superficie`,
       tex`$\Phi = \dfrac{E}{A}\cos\theta$, con $\theta$ fra il campo e la normale`,
     ],
-    correct: 0,
+    correct: 2,
     why: [
-      'È il prodotto scalare $\\vec E\\cdot\\vec A$, e il vettore $\\vec A$ è perpendicolare alla superficie.',
       'L\'angolo si misura dalla normale. Dal piano della superficie servirebbe il seno: è lo scambio più comune.',
       'Una superficie parallela al campo non è attraversata da nessuna linea: l\'orientamento conta.',
+      'È il prodotto scalare $\\vec E\\cdot\\vec A$, e il vettore $\\vec A$ è perpendicolare alla superficie.',
       'Il flusso cresce con l\'area: più superficie, più linee di campo.',
     ],
   },
@@ -166,7 +169,7 @@ Usa ${COSTANTI.eps0}.`,
         ],
         steps: [
           tex`Teorema di Gauss sul cubo: $$\Phi = \frac{q_{\mathrm{int}}}{\varepsilon_0} = \frac{${num(q * 1e-6)}}{8{,}85\times 10^{-12}} = ${qty(total, 'N·m²/C')}$$ Lo spigolo non serve.`,
-          tex`La carica è nel centro, quindi le sei facce sono equivalenti: $\Phi_{\mathrm{faccia}} = \Phi/6 = ${qty(face, 'N·m²/C')}$.`,
+          tex`La carica è nel centro, quindi le sei facce sono equivalenti: $\Phi_{\mathrm{faccia}} = \dfrac{\Phi}{6} = \dfrac{${num(total)}}{6} = ${qty(face, 'N·m²/C')}$.`,
           'Se la carica si sposta restando dentro il cubo, il flusso totale non cambia, perché dipende solo dalla carica interna. Cambia invece la parte che tocca a ciascuna faccia.',
         ],
       };
@@ -178,13 +181,18 @@ const piano: CalcExercise = {
   id: 'piano-carico', title: 'Campo di un grande piano carico', chapter: 3, study: ['3.3'], source: source(4),
   law: {
     question: 'Quanto vale il campo vicino a un grande piano isolante con densità di carica $\\sigma$?',
-    options: [tex`$E = \dfrac{\sigma}{2\varepsilon_0}$`, tex`$E = \dfrac{\sigma}{\varepsilon_0}$`, tex`$E = k\dfrac{\sigma}{r^2}$`, tex`$E = \dfrac{\sigma}{2\pi\varepsilon_0 r}$`],
-    correct: 0,
+    options: [
+      tex`$E = \dfrac{\sigma}{\varepsilon_0}$`,
+      tex`$E = k\dfrac{\sigma}{r^2}$`,
+      tex`$E = \dfrac{\sigma}{2\pi\varepsilon_0 r}$`,
+      tex`$E = \dfrac{\sigma}{2\varepsilon_0}$`,
+    ],
+    correct: 3,
     why: [
-      'Il flusso esce da tutte e due le basi del cilindro gaussiano: $2EA = \\sigma A/\\varepsilon_0$.',
       'Vale sulla superficie di un conduttore, dove il campo c\'è da una parte sola, o fra due piani con cariche opposte.',
       'Il campo di un piano molto esteso è uniforme: non dipende dalla distanza.',
       'Somiglia al campo di un filo, che diminuisce con la distanza; per un piano la distanza non conta.',
+      'Il flusso esce da tutte e due le basi del cilindro gaussiano: $2EA = \\sigma A/\\varepsilon_0$.',
     ],
   },
   instance: instanceFrom({
@@ -220,12 +228,15 @@ const filamento: CalcExercise = {
   law: {
     question: 'Vicino alla metà di un filamento lungo, a distanza $r$ molto minore della lunghezza, quanto vale il campo?',
     options: [
-      tex`$E = \dfrac{\lambda}{2\pi\varepsilon_0 r}$`, tex`$E = k\dfrac{Q}{r^2}$`, tex`$E = \dfrac{\lambda}{2\varepsilon_0}$`, tex`$E = \dfrac{\lambda}{4\pi\varepsilon_0 r^2}$`,
+      tex`$E = k\dfrac{Q}{r^2}$`,
+      tex`$E = \dfrac{\lambda}{2\pi\varepsilon_0 r}$`,
+      tex`$E = \dfrac{\lambda}{2\varepsilon_0}$`,
+      tex`$E = \dfrac{\lambda}{4\pi\varepsilon_0 r^2}$`,
     ],
-    correct: 0,
+    correct: 1,
     why: [
-      'Visto da vicino il filamento sembra infinito: per Gauss, su un cilindro di lunghezza $\\ell$, $E\\cdot 2\\pi r\\ell = \\lambda\\ell/\\varepsilon_0$.',
       'Tratta tutta la carica come un punto: varrebbe solo a distanze molto maggiori della lunghezza.',
+      'Visto da vicino il filamento sembra infinito: per Gauss, su un cilindro di lunghezza $\\ell$, $E\\cdot 2\\pi r\\ell = \\lambda\\ell/\\varepsilon_0$.',
       'Ricorda il campo di un piano, che non dipende dalla distanza; quello di un filo sì.',
       'Con $\\lambda$ al posto della carica le dimensioni non tornano: il campo di un filo va come $1/r$.',
     ],
@@ -239,7 +250,7 @@ const filamento: CalcExercise = {
       const field = lambda / (2 * Math.PI * EPS0 * r);
       const flux = lambda * h / EPS0;
       return {
-        text: tex`Un filamento rettilineo lungo $${qty(length, 'm')}$ ha una carica totale di $${signed(q, 'µC')}$, distribuita in modo uniforme. Un cilindro di cartone, scarico, alto $${qty(height, 'cm')}$ e di raggio $${qty(radius, 'cm')}$, circonda il filamento a metà della sua lunghezza; il filamento è l'asse del cilindro.
+        text: tex`Lungo un filo dritto e sottile di $${qty(length, 'm')}$ è distribuita in modo uniforme una carica di $${signed(q, 'µC')}$. A metà del filo è infilato un tubo di cartone scarico, coassiale al filo, di raggio $${qty(radius, 'cm')}$ e lungo $${qty(height, 'cm')}$; il tubo e i due cerchi che lo chiudono formano un cilindro.
 
 Con le approssimazioni opportune, trova il campo sulla superficie laterale del cilindro e il flusso totale attraverso il cilindro.
 
@@ -277,13 +288,16 @@ const sfera: CalcExercise = {
   law: {
     question: 'Quanto vale il campo **dentro** una sfera isolante di raggio $R$, carica in modo uniforme nel volume?',
     options: [
-      tex`$E = \dfrac{\rho r}{3\varepsilon_0}$: cresce con $r$`, tex`$E = k\dfrac{Q}{r^2}$: diminuisce con $r$`, tex`$E = 0$`, tex`$E = k\dfrac{Q}{R^2}$: uguale in tutto il volume`,
+      tex`$E = k\dfrac{Q}{r^2}$: diminuisce con $r$`,
+      tex`$E = 0$`,
+      tex`$E = \dfrac{\rho r}{3\varepsilon_0}$: cresce con $r$`,
+      tex`$E = k\dfrac{Q}{R^2}$: uguale in tutto il volume`,
     ],
-    correct: 0,
+    correct: 2,
     why: [
-      'La sfera di raggio $r$ racchiude solo la carica $\\rho\\,\\tfrac{4}{3}\\pi r^3$: divisa per $r^2$, resta una crescita lineare.',
       'Vale fuori. Dentro, la carica più esterna di $r$ non contribuisce.',
       'Vale per un conduttore, dove la carica sta tutta sulla superficie. Qui è distribuita nel volume.',
+      'La sfera di raggio $r$ racchiude solo la carica $\\rho\\,\\tfrac{4}{3}\\pi r^3$: divisa per $r^2$, resta una crescita lineare.',
       'È il valore sulla superficie: più dentro la carica racchiusa è minore.',
     ],
   },
@@ -332,7 +346,7 @@ Usa ${COSTANTI.k}.`,
         steps: [
           tex`Per simmetria si usa il teorema di Gauss su sfere concentriche: $E = k\dfrac{q_{\mathrm{int}}}{r^2}$.`,
           '(a) Nel centro la carica racchiusa è nulla: $E = 0$.',
-          tex`(b) Dentro, la carica racchiusa è $Q\,(r/R)^3$, cioè $\rho\,\tfrac{4}{3}\pi r^3$ con $\rho = ${qty(rho, 'C/m³')}$: $$E = k\frac{Qr}{R^3} = \frac{\rho r}{3\varepsilon_0} = ${qty(eIn, 'N/C')}$$`,
+          tex`(b) Dentro, la carica racchiusa è $Q\,(r/R)^3$, cioè $\rho\,\tfrac{4}{3}\pi r^3$ con $\rho = ${qty(rho, 'C/m³')}$: $$E = k\frac{Qr}{R^3} = \frac{\rho r}{3\varepsilon_0} = \frac{${num(rho)}\cdot ${num(r)}}{3\cdot 8{,}85\times 10^{-12}} = ${qty(eIn, 'N/C')}$$`,
           tex`(c) Sulla superficie la carica è racchiusa tutta: $$E = k\frac{Q}{R^2} = 8{,}99\times 10^{9}\cdot\frac{${num(q * 1e-6)}}{(${num(R)})^2} = ${qty(eSurface, 'N/C')}$$`,
           tex`(d) Fuori la sfera equivale a una carica puntiforme nel centro: $$E = k\frac{Q}{r^2} = 8{,}99\times 10^{9}\cdot\frac{${num(q * 1e-6)}}{(${num(far)})^2} = ${qty(eOut, 'N/C')}$$`,
           'Controllo: il campo cresce in modo lineare fino alla superficie, dove è massimo, e poi diminuisce.',
@@ -346,7 +360,12 @@ const energia: CalcExercise = {
   id: 'energia-condensatore', title: 'Energia in un condensatore', chapter: 3, study: ['3.5'], source: source(7),
   law: {
     question: 'Quanta energia c\'è in un condensatore di capacità $C$ carico a tensione $\\Delta V$?',
-    options: [tex`$U = \tfrac{1}{2}C(\Delta V)^2$`, tex`$U = C(\Delta V)^2$`, tex`$U = \tfrac{1}{2}C\,\Delta V$`, tex`$U = C\,\Delta V$`],
+    options: [
+      tex`$U = \tfrac{1}{2}C(\Delta V)^2$`,
+      tex`$U = C(\Delta V)^2$`,
+      tex`$U = \tfrac{1}{2}C\,\Delta V$`,
+      tex`$U = C\,\Delta V$`,
+    ],
     correct: 0,
     why: [
       'Durante la carica la tensione cresce da zero a $\\Delta V$: in media ogni carica attraversa $\\Delta V/2$, da cui il fattore ½.',
@@ -369,13 +388,12 @@ const energia: CalcExercise = {
         ],
       });
       const [a, b] = [part('U1', '(a)', v1), part('U2', '(b)', v2)];
-      // prima degli altri: con la tensione dimezzata coincide con il fattore ½ dimenticato, ma è l'errore più probabile
-      b.wrong.unshift({ value: u(v1) * v2 / v1, message: 'L\'energia non è proporzionale alla tensione, ma al suo quadrato.' });
+      b.wrong.push({ value: u(v1) * v2 / v1, message: 'L\'energia non è proporzionale alla tensione, ma al suo quadrato.' });
       const step = (x: string, v: number) => tex`(${x}) Con $\Delta V = ${qty(v, 'V')}$: $$U = \tfrac{1}{2}\cdot ${num(c * 1e-6)}\cdot(${num(v)})^2 = ${qty(u(v) * 1e-6, 'J')} = ${qty(u(v), 'µJ')}$$`;
       return {
-        text: tex`Un condensatore da $${qty(c, 'µF')}$ è collegato a una batteria da $${qty(v1, 'V')}$.
+        text: tex`Una batteria da $${qty(v1, 'V')}$ carica un condensatore di capacità $${qty(c, 'µF')}$.
 
-Trova l'energia immagazzinata. Quanta ne conterrebbe se la batteria fosse da $${qty(v2, 'V')}$?`,
+Trova l'energia che il condensatore contiene a carica finita, e quella che conterrebbe con una batteria da $${qty(v2, 'V')}$.`,
         parts: [a, b],
         steps: [
           tex`L'energia di un condensatore carico è $U = \tfrac{1}{2}C(\Delta V)^2$, con $C = ${qty(c * 1e-6, 'F')}$.`,
@@ -391,13 +409,18 @@ const dielettrico: CalcExercise = {
   id: 'inserimento-dielettrico', title: 'Dielettrico in un condensatore isolato', chapter: 3, study: ['3.6', '3.5'], source: source(8),
   law: {
     question: 'Il condensatore è carico e scollegato dalla batteria. Che cosa resta uguale quando si inserisce il dielettrico?',
-    options: ['La carica sulle armature', 'La tensione fra le armature', 'L\'energia immagazzinata', 'La capacità'],
-    correct: 0,
+    options: [
+      'La tensione fra le armature',
+      'L\'energia immagazzinata',
+      'La capacità',
+      'La carica sulle armature',
+    ],
+    correct: 3,
     why: [
-      'Le armature sono isolate: la carica non ha dove andare. La capacità cresce di $\\kappa$, quindi la tensione scende di $\\kappa$.',
       'La tensione resta uguale se la batteria è collegata. Qui il testo dice che cambia.',
       'A carica costante $U = q^2/2C$: se la capacità cresce, l\'energia diminuisce.',
       'Il dielettrico serve proprio ad aumentarla: $C = \\kappa C_0$.',
+      'Le armature sono isolate: la carica non ha dove andare. La capacità cresce di $\\kappa$, quindi la tensione scende di $\\kappa$.',
     ],
   },
   instance: instanceFrom({
