@@ -289,7 +289,7 @@ A quale velocità deve ruotare il disco perché fra i due contatti ci sia una fe
             ],
           },
           {
-            id: 'giri', label: 'La stessa velocità in giri al minuto (scrivi solo il numero)', value: rpm, unit: '',
+            id: 'giri', label: 'Numero di giri che il disco fa in un minuto (solo il numero, **senza unità**)', value: rpm, unit: '',
             wrong: [
               { value: rpm / 60, message: 'Questi sono i giri al secondo: in un minuto sono 60 volte tanti.' },
               { value: rpm * 2 * Math.PI, message: 'Manca la divisione per 2π: ω è in radianti al secondo, e un giro è 2π radianti.' },
