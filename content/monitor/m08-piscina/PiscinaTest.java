@@ -158,6 +158,7 @@ public class PiscinaTest extends Harness {
                 Piscina p = new Piscina(1, 1, 1, 1);
                 CountDownLatch via = occupa(a, p, 0, false, false, 0);
                 for (int id = 1; id <= 3; id++) accoda(a, p, id, false, false);
+                a.scuoti(p, "Cliente1");
                 via.countDown();
                 a.attendiTerminati(5000);
                 a.verifica(ordine("ENTRA").equals(List.of(0, 1, 2, 3)), "gli occasionali 1, 2, 3 per la corsia standard, arrivati in quest'ordine, sono entrati nell'ordine " + ordine("ENTRA").subList(1, 4));
@@ -192,36 +193,14 @@ public class PiscinaTest extends Harness {
                 Piscina p = new Piscina(1, 1, 1, 1);
                 CountDownLatch via0 = occupa(a, p, 0, false, false, 0), via1 = occupa(a, p, 1, false, true, 1);
                 for (int id = 2; id <= 4; id++) accoda(a, p, id, true, false);
+                a.scuoti(p, "Cliente2");
                 via0.countDown();
                 a.attendiEventi("ENTRA", 5, "la corsia standard si libera ma non tutti gli abbonati in attesa entrano");
                 a.verifica(ordine("ENTRA").equals(List.of(0, 1, 2, 3, 4)), "gli abbonati 2, 3, 4, arrivati in quest'ordine, sono entrati nell'ordine " + ordine("ENTRA").subList(2, 5));
                 via1.countDown();
             }),
-            scenario("due posti liberati insieme: entrano entrambi", a -> {
-                for (boolean scossa : new boolean[] {true, false}) {
-                    Traccia.reset();
-                    Piscina p = new Piscina(1, 1, 2, 1);
-                    contorno(a, p, 0, false);
-                    contorno(a, p, 1, false);
-                    contorno(a, p, CONTORNO, true);
-                    CountDownLatch via = new CountDownLatch(1);
-                    Thread[] t = new Thread[4];
-                    for (int i = 2; i < 4; i++) {
-                        final int id = i;
-                        t[id] = a.accoda("Cliente" + id, "RICHIESTA", "ENTRA", id, descrivi(id, id == 3, false) + " entra, ma le corsie sono piene", () -> {
-                            int corsia = p.entra(id, id == 3, false);
-                            via.await();
-                            p.esci(id, corsia);
-                        });
-                    }
-                    if (scossa) a.scuoti(p, t[2]);
-                    a.insieme(p, () -> p.esci(0, 0), () -> p.esci(1, 0));
-                    a.attendiEvento("ENTRA", 3, "si sono liberati due posti ma l'abbonato 3 non entra");
-                    a.attendiEvento("ENTRA", 2, "si sono liberati due posti: l'abbonato 3 ne ha preso uno e l'altro è libero, ma l'occasionale 2, che gli aveva ceduto il passo, resta in attesa (manca un notifyAll dopo l'ingresso?)");
-                    via.countDown();
-                    a.attendiTerminati(5000);
-                }
-            }),
+            scenario("due posti liberati insieme: entrano entrambi", a -> dueInsieme(a, false)),
+            scenario("un posto standard e uno veloce liberati insieme: entrano entrambi", a -> dueInsieme(a, true)),
             rinvioIndefinito("abbonati senza sosta: l'occasionale prima o poi entra", "RICHIESTA", "ENTRA",
                 avvisoRinvio("Gli abbonati che arrivano senza sosta passano sempre prima di un occasionale", true), a -> {
                     Piscina p = new Piscina(1, 1, 1, 1);
@@ -247,6 +226,38 @@ public class PiscinaTest extends Harness {
         a.attendiEvento("ENTRA", id, chi + " resta in attesa anche se la corsia " + attesa + " ha un posto libero");
         a.verifica(primo("ENTRA", id).dati()[0] == attesa, chi + " entra nella corsia " + primo("ENTRA", id).dati()[0] + ", doveva entrare nella " + attesa);
         return via;
+    }
+
+    /**
+     * In attesa l'occasionale 2 (standard) e l'abbonato 3, a cui il 2 cede il passo; si liberano insieme due posti: due
+     * standard, oppure uno standard e uno veloce, che è quello preferito dall'abbonato.
+     */
+    private static void dueInsieme(Attori a, boolean ancheVeloce) {
+        for (boolean scossa : new boolean[] {true, false}) {
+            Traccia.reset();
+            Piscina p = new Piscina(1, 1, ancheVeloce ? 1 : 2, 1);
+            contorno(a, p, 0, false);
+            contorno(a, p, 1, ancheVeloce);
+            if (!ancheVeloce) contorno(a, p, CONTORNO, true);
+            CountDownLatch via = new CountDownLatch(1);
+            Thread[] t = new Thread[4];
+            for (int i = 2; i < 4; i++) {
+                final int id = i;
+                final boolean abbonato = id == 3, veloce = abbonato && ancheVeloce;
+                t[id] = a.accoda("Cliente" + id, "RICHIESTA", "ENTRA", id, descrivi(id, abbonato, veloce) + " entra, ma le corsie sono piene", () -> {
+                    int corsia = p.entra(id, abbonato, veloce);
+                    via.await();
+                    p.esci(id, corsia);
+                });
+            }
+            if (scossa) a.scuoti(p, t[2]);
+            // prima la veloce: un monitor che assegna subito il posto darebbe la standard all'abbonato, e il 2 attenderebbe a ragione
+            a.insieme(p, () -> p.esci(1, ancheVeloce ? 1 : 0), () -> p.esci(0, 0));
+            a.attendiEvento("ENTRA", 3, "si sono liberati due posti ma l'abbonato 3 non entra");
+            a.attendiEvento("ENTRA", 2, "si sono liberati due posti: l'abbonato 3 ne ha preso uno e l'altro è libero, ma l'occasionale 2, che gli aveva ceduto il passo, resta in attesa (manca un notifyAll dopo l'ingresso" + (ancheVeloce ? " in una corsia veloce" : "") + "?)");
+            via.countDown();
+            a.attendiTerminati(5000);
+        }
     }
 
     /** Un occasionale entra e, per ora, non esce. */
