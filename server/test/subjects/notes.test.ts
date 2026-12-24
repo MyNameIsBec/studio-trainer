@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 import { parseStudyRef, SUBJECTS } from '@so/shared';
 import { splitNote } from '../../../scripts/theory-sections.ts';
 import { loadConfig } from '../../src/config.ts';
-import { buildSteps, chapterBlocks } from '../../src/study/lessons.ts';
+import { buildSteps, chapterBlocks, plain } from '../../src/study/lessons.ts';
 
 const VAULT = loadConfig({}).vaultDir;
 const NOTES = [SUBJECTS.statistica, SUBJECTS.fisica].flatMap((subject) => subject.chapters.map((chapter) => ({ subject, chapter, name: `${subject.id} ${chapter.n}` })));
@@ -30,6 +30,8 @@ describe.each(NOTES)('$name', ({ subject, chapter }) => {
     const covered = steps.flatMap((s) => s.sezioni);
     expect(new Set(covered).size).toBe(covered.length);
     expect(covered).toEqual(chapterBlocks(note, chapter.n, subject).flatMap((b) => b.sezione ?? []));
+    // I titoli si leggono anche dove le formule non si disegnano.
+    for (const s of steps) expect(s.title).not.toMatch(/[$\\`]/);
     for (const sezione of covered) expect(parseStudyRef(sezione)).toEqual({ chapter: chapter.n, sezione });
   });
 
@@ -37,7 +39,7 @@ describe.each(NOTES)('$name', ({ subject, chapter }) => {
     const excluded = new Set(all.filter((b) => chapter.exclude?.includes(b.title)).flatMap((b) => [b.title, ...b.text.split('\n')]).map((l) => l.trim()));
     const body = note.slice(note.indexOf('\n---\n') + 5).split('\n').map((l) => l.trim()).filter((l) => l !== '');
     const text = steps.map((s) => `${s.title}\n${s.markdown}`).join('\n');
-    const lost = body.map((l) => l.replace(/^#+\s+(\d+\.\s+)?/, '')).filter((l) => !text.includes(l.replaceAll('`', '')) && !text.includes(l) && !excluded.has(l));
+    const lost = body.map((l) => l.replace(/^#+\s+(\d+\.\s+)?/, '')).filter((l) => !text.includes(plain(l)) && !text.includes(l) && !excluded.has(l));
     expect(lost).toEqual([]);
     const long = (lines: string[]) => lines.map((l) => l.trim()).filter((l) => l.length > 80);
     expect(long(steps.flatMap((s) => s.markdown.split('\n')))).toEqual(long(body).filter((l) => !excluded.has(l)));

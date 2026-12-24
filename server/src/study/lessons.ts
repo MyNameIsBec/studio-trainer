@@ -107,8 +107,15 @@ const splitLab = (note: string): NoteBlock[] => splitNote(note).map((block) => {
   return m ? { ...block, sezione: `lab.${m[1]!}`, title: m[2]! } : block;
 });
 
-/** I titoli si mostrano come testo semplice. */
-const plain = (title: string): string => title.replaceAll('`', '');
+const SYMBOLS: Record<string, string> = { alpha: 'α', beta: 'β', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', chi: 'χ', varepsilon: 'ε' };
+
+/** Una formula breve scritta con i caratteri normali: "\sigma^2" → "σ²". */
+const plainFormula = (tex: string): string =>
+  tex.replace(/\\([a-z]+)/gi, (_, name: string) => SYMBOLS[name] ?? name).replaceAll('^2', '²').replace(/[{}]/g, '');
+
+/** I titoli si mostrano come testo semplice: senza codice né formule. */
+export const plain = (title: string): string =>
+  title.replaceAll('`', '').replace(/\$(?![\s$])([^$]+?)(?<!\s)\$(?!\d)/g, (_, tex: string) => plainFormula(tex));
 
 function stepsOf(blocks: NoteBlock[], chapter: number, available: Available): Step[] {
   const sections = sectionsOf(blocks);
