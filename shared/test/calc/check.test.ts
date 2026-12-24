@@ -1,0 +1,143 @@
+import { describe, expect, test } from 'vitest';
+import { checkPart, expectedText, formatNumber, needsUnit, type CalcPart } from '../../src/index.ts';
+
+const field: CalcPart = {
+  id: 'a', label: 'campo', value: 6.6437e6, unit: 'N/C',
+  wrong: [{ value: 6.74e8, message: 'puntiforme' }, { value: 6.9e8, message: 'altro' }],
+};
+const state = (part: CalcPart, text: string) => checkPart(part, text).state;
+
+test('la stessa risposta scritta in tanti modi è giusta', () => {
+  for (const text of ['6,64·10^6 N/C', '6.64e6 N/C', '6,64 MN/C', '6640 kV/m', '6,64×10⁶ V/m', '6.640.000 N/C', '6,6·10^6 N/C', 'E = 6,65 MV/m'])
+    expect(state(field, text), text).toBe('giusta');
+});
+
+test('tolleranza del 2% e arrotondamento a tre cifre', () => {
+  expect(state({ ...field, value: 100 }, '102 N/C')).toBe('giusta');
+  expect(state({ ...field, value: 100 }, '102,1 N/C')).toBe('sbagliata');
+  const strict: CalcPart = { id: 'p', label: 'z', value: 1.95996, unit: '', tol: 1e-6 };
+  expect(state(strict, '1,96')).toBe('giusta');
+  expect(state(strict, '1,960')).toBe('giusta');
+  expect(state(strict, '1,95')).toBe('sbagliata');
+  // la terza cifra si conta nell'unità di chi scrive
+  expect(state({ id: 'k', label: 'K', value: 1.20240e-15, unit: 'J', tol: 1e-6 }, '7,52 keV')).toBe('giusta');
+});
+
+test('manca l\'unità: da riscrivere, non sbagliata', () => {
+  expect(checkPart(field, '6,64e6')).toEqual({ state: 'da-riscrivere', message: expect.stringMatching(/manca l'unità/i) });
+  expect(state(field, 'boh')).toBe('da-riscrivere');
+  expect(state(field, '6,64e6 foo')).toBe('da-riscrivere');
+  expect(state(field, '  ')).toBe('sbagliata');
+});
+
+test('unità di un\'altra grandezza', () => {
+  const r = checkPart(field, '6,64e6 J');
+  expect(r.state).toBe('sbagliata');
+  expect(r.message).toMatch(/«J» misura un'altra grandezza/);
+});
+
+test('errori riconosciuti: il più vicino, poi segno e potenza di dieci', () => {
+  expect(checkPart(field, '6,75e8 N/C').message).toBe('puntiforme');
+  expect(checkPart(field, '6,88e8 N/C').message).toBe('altro');
+  expect(checkPart(field, '-6,64e6 N/C').message).toMatch(/segno/);
+  expect(checkPart(field, '6,64e4 N/C').message).toMatch(/potenza di dieci/);
+  expect(checkPart(field, '5 N/C').message).toMatch(/ricontrolla la formula/);
+});
+
+test('errori diversi con lo stesso valore: un messaggio solo, con tutte le cause', () => {
+  const part = { ...field, wrong: [{ value: 5e6, message: 'Prima.' }, { value: 5.05e6, message: 'Seconda.' }, { value: 5e6, message: 'Prima.' }, { value: 9e6, message: 'Terza.' }] };
+  const { message } = checkPart(part, '5,02e6 N/C');
+  expect(message).toMatch(/errori diversi.*Prima\..*Seconda\./);
+  expect(message.match(/Prima/g)).toHaveLength(1);
+  expect(message).not.toMatch(/Terza/);
+  expect(checkPart(part, '9e6 N/C').message).toBe('Terza.');
+  // anche il segno opposto è una causa, se nessuno l'ha già scritta
+  expect(checkPart({ ...field, wrong: [{ value: -field.value, message: 'Verso.' }] }, '-6,64e6 N/C').message).toBe('Verso.');
+  const both = checkPart({ ...field, wrong: [{ value: -6.6e6, message: 'Altra carica.' }] }, '-6,64e6 N/C').message;
+  expect(both).toMatch(/Altra carica/);
+  expect(both).toMatch(/segno/);
+});
+
+test('Gm è gigametri o gauss per metro: decide la dimensione', () => {
+  expect(state({ ...field, value: 6.13e10, unit: 'm/s²' }, '61,3 Gm/s²')).toBe('giusta');
+  expect(state({ ...field, value: 2e-4, unit: 'T·m' }, '2 Gm')).toBe('giusta');
+  expect(state({ ...field, value: 3e12, unit: 'm' }, '3 Tm')).toBe('giusta');
+  expect(state({ ...field, value: 3, unit: 'T·m' }, '3 Tm')).toBe('giusta');
+  expect(state({ ...field, value: 3, unit: 'Wb·s/m²' }, '3 Ts')).toBe('giusta');
+  expect(state({ ...field, value: 3e9, unit: 's' }, '3 Gs')).toBe('giusta');
+});
+
+test('il verso scritto a parole: si spiega di usare il segno', () => {
+  for (const text of ['46,7 N verso sinistra', '46,7 N a destra', "5 N/C verso l'alto", '5 N/C uscente', '3 N (attrattiva)']) {
+    const r = checkPart(field, text);
+    expect(r.state, text).toBe('da-riscrivere');
+    expect(r.message, text).toMatch(/segno/);
+    expect(r.message, text).not.toMatch(/Non riconosco/);
+  }
+});
+
+test('una risposta giusta vince su un errore tipico vicino', () => {
+  expect(state({ ...field, wrong: [{ value: 6.65e6, message: 'no' }] }, '6,65e6 N/C')).toBe('giusta');
+});
+
+describe('valore atteso nullo', () => {
+  const zero: CalcPart = { id: 'z', label: 'flusso', value: 0, unit: 'N·m²/C', wrong: [{ value: 1.98e6, message: 'normale' }] };
+  test('zero, con o senza unità, e un residuo numerico del coseno', () => {
+    for (const text of ['0', '0 N·m²/C', '0,0 V·m', '1,2e-10 N·m²/C']) expect(state(zero, text), text).toBe('giusta');
+  });
+  test('il resto no', () => {
+    expect(checkPart(zero, '1,98e6 N·m²/C').message).toBe('normale');
+    for (const text of ['1e5 N·m²/C', '2e4 N·m²/C', '100 N·m²/C']) expect(state(zero, text), text).toBe('sbagliata');
+    expect(state(zero, '0 J')).toBe('sbagliata');
+    expect(state({ ...zero, wrong: undefined }, '0')).toBe('giusta');
+    expect(state({ ...zero, wrong: undefined }, '0,001 V·m')).toBe('sbagliata');
+  });
+  test('zero come errore tipico, anche senza unità', () => {
+    expect(checkPart({ ...field, wrong: [{ value: 0, message: 'non è nullo' }] }, '0').message).toBe('non è nullo');
+  });
+});
+
+describe('numeri puri e percentuali (Statistica)', () => {
+  const p: CalcPart = { id: 'p', label: 'P(A)', value: 0.35, unit: '' };
+  test('numero puro: non si chiede l\'unità', () => {
+    expect(needsUnit(p)).toBe(false);
+    expect(needsUnit(field)).toBe(true);
+    for (const text of ['0,35', '35%', '35 %', '7/20']) expect(state(p, text), text).toBe('giusta');
+    expect(state(p, '35')).toBe('sbagliata');
+    expect(checkPart(p, '0,35 V').message).toMatch(/numero puro/);
+  });
+  test('valore in percentuale', () => {
+    const pct = { ...p, value: 35, unit: '%' };
+    for (const text of ['35', '35%', '0,35']) expect(state(pct, text), text).toBe('giusta');
+  });
+});
+
+test('«1.200 V» vale per 1200 e per 1,2', () => {
+  expect(state({ ...field, value: 1200, unit: 'V' }, '1.200 V')).toBe('giusta');
+  expect(state({ ...field, value: 1.2, unit: 'V' }, '1.200 V')).toBe('giusta');
+});
+
+test('«6.640·10^3» vale anche 6640·10³', () => {
+  for (const text of ['6.640.10^3 N/C', '6.640·10^3 N/C', '6.640e3 N/C']) {
+    expect(state(field, text), text).toBe('giusta');
+    expect(state({ ...field, value: 6640 }, text), text).toBe('giusta');
+  }
+});
+
+test('gradi Celsius e kelvin', () => {
+  const t: CalcPart = { id: 't', label: 'T', value: 2400, unit: '°C' };
+  expect(state(t, '2400 °C')).toBe('giusta');
+  expect(state(t, '2673 K')).toBe('giusta');
+});
+
+test('valori scritti all\'italiana', () => {
+  expect([0, 133.4, 22.5, 0.03, 3.6e6, -3.853e-7, 999.7, 0.0099].map((v) => formatNumber(v)))
+    .toEqual(['0', '133', '22,5', '0,0300', '3,60·10⁶', '−3,85·10⁻⁷', '1,00·10³', '9,90·10⁻³']);
+  expect(expectedText(field)).toBe('6,64·10⁶ N/C');
+  expect(expectedText({ id: 'x', label: '', value: 1.95996, unit: '', tol: 0.001 })).toBe('1,960');
+  expect(state(field, expectedText(field))).toBe('giusta');
+});
+
+test('un\'unità sbagliata nell\'esercizio è un errore di chi lo scrive', () => {
+  expect(() => needsUnit({ ...field, unit: 'boh' })).toThrow(/boh/);
+});

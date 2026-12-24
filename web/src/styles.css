@@ -171,6 +171,13 @@ fieldset.numeric-form { border: 0; padding: 0; margin: 0; min-width: 0; }
 .steps summary { cursor: pointer; }
 .actions .hint { align-self: center; }
 
+/* esercizi di calcolo */
+.calc { max-width: 52rem; }
+.calc .option-body p, .calc-part .note p, .calc .stem p, .calc .feedback p { margin: 0.15rem 0; }
+.calc-part { margin: 0.9rem 0; }
+.calc-part .field { align-items: flex-start; }
+.calc-part input { padding: 0.25rem 0.4rem; max-width: 90vw; }
+
 /* Dashboard */
 .dash-today { padding-left: 1.3rem; }
 .dash-today li { margin: 0.35rem 0; overflow-wrap: anywhere; }
