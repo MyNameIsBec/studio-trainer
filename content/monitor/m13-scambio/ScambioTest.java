@@ -82,16 +82,18 @@ public class ScambioTest extends Harness {
                 Scambio s = new Scambio();
                 CountDownLatch via = occupa(a, s);
                 for (int id = 1; id <= 3; id++) accoda(a, s, id, SUD, 1, 'A');
+                a.scuoti(s, "Treno1");
                 via.countDown();
                 a.attendiTerminati(5000);
                 a.verifica(ordine("ENTRA").equals(List.of(0, 1, 2, 3)),
                     "tre treni SUD-1-A arrivati nell'ordine 1, 2, 3 sono entrati nell'ordine " + ordine("ENTRA").subList(1, 4));
             }),
-            rinvioIndefinito("SUD senza sosta: il treno NORD prima o poi passa", "ARRIVA", "ENTRA",
-                avvisoRinvio("I treni SUD-1-A che arrivano senza sosta passano sempre prima di un NORD-2-B", true), a -> {
+            rinvioIndefinito("treni prioritari senza sosta: quello di classe più bassa prima o poi passa", "ARRIVA", "ENTRA",
+                avvisoRinvio("I treni SUD-1-A che arrivano senza sosta passano sempre prima di un SUD-1-B", true), a -> {
                     Scambio s = new Scambio();
+                    // due classi vicine: un aging che sale di una classe alla volta non deve sembrare una precedenza rigida
                     return (id, prioritario, via) -> {
-                        s.entra(prioritario ? SUD : NORD, prioritario ? 1 : 2, prioritario ? 'A' : 'B', id);
+                        s.entra(SUD, 1, prioritario ? 'A' : 'B', id);
                         via.await();
                         s.esci(id);
                     };

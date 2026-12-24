@@ -44,7 +44,7 @@ Le chiamate a `Traccia.evento` sono già nello scheletro, dentro i metodi `synch
 ## Come viene corretto
 
 1. **Stress:** 24 thread con 3 transiti ciascuno e pause casuali, per 5 volte.
-2. **Scenari:** il tratto è occupato da un treno NORD-2-B; arrivano due treni, uno dopo l'altro; quando il tratto si libera si controlla chi entra per primo. Poi treni SUD che arrivano senza sosta davanti a un NORD.
+2. **Scenari:** il tratto è occupato da un treno NORD-2-B; arrivano due treni, uno dopo l'altro; quando il tratto si libera si controlla chi entra per primo. Poi treni SUD-1-A che arrivano senza sosta davanti a un SUD-1-B.
 
 Se i thread restano fermi per 2 secondi l'esito è **deadlock**, e vedi in quali metodi sono bloccati.
 
