@@ -90,7 +90,7 @@ function simulate(opts: { minutes: number; mode?: ExamMode; monitors?: boolean; 
       // Quello che serve la route: proprio le domande contate.
       const isExam = (id: string) => bank.get(id)!.topic !== undefined;
       const served = (item.review ? dueQuestions(ids, boxes, new Date(clock).toISOString(), isExam) : unseenQuestions(ids, boxes, isExam)).slice(0, item.count);
-      const answered = new Set(attempts.filter((a) => romeDay(a.at) === romeDay(new Date(clock).toISOString()) && a.simulationId === null).map((a) => a.exerciseId));
+      const answered = new Set(attempts.filter((a) => romeDay(a.at) === romeDay(new Date(clock).toISOString()) && (a.simulationId === null || a.outcome !== 'pass')).map((a) => a.exerciseId));
       expect(served, `${dayLabel(day)} quiz ${item.chapter}`).toEqual(item.ids.filter((id) => !answered.has(id)));
       served.forEach(answer);
     } else if (item.type === 'lesson') {
@@ -107,7 +107,12 @@ function simulate(opts: { minutes: number; mode?: ExamMode; monitors?: boolean; 
       for (const id of spec.programs) attempt({ kind: 'program', exerciseId: id, chapter: chapterOf('program', id) }, spec.id);
       if (spec.script) attempt({ kind: 'script', exerciseId: spec.script, chapter: 12 }, spec.id);
       if (spec.monitor) attempt({ kind: 'monitor', exerciseId: spec.monitor, chapter: 11 }, spec.id);
-      for (const b of spec.theoryBlocks) for (const id of b.questions) attempt({ kind: 'theory', exerciseId: id, chapter: bank.get(id)!.chapter }, spec.id);
+      for (const b of spec.theoryBlocks) for (const id of b.questions) {
+        attempt({ kind: 'theory', exerciseId: id, chapter: bank.get(id)!.chapter }, spec.id);
+        // Come alla consegna: una sbagliata torna in scatola 1, una giusta non si muove.
+        const { outcome, at } = attempts.at(-1)!;
+        if (outcome !== 'pass') boxes.set(id, nextState(boxes.get(id) ?? null, false, at));
+      }
       simulations.push({ mode: item.mode, durationMin: spec.durationMin, submittedAt: new Date(clock += 1000).toISOString() });
     }
   };
