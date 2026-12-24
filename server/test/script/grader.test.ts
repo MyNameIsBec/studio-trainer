@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, expect, test, vi } from 'vitest';
 import { createExecutor, type Executor } from '../../src/runner/executor.ts';
@@ -182,4 +183,13 @@ test('uno script che imita l\'errore della sandbox resta un fallimento', async (
   const r = await gradeScript(ex, exDir, 'echo "bwrap: finto" >&2; exit 1', executor);
   expect(r.outcome).toBe('fail');
   expect(r.infrastructure).toBeUndefined();
+});
+
+test.each(['chmod 444 .', 'mkdir d; touch d/f; chmod 000 d', 'chmod 000 . ..'])('permessi tolti dallo script (%s): fallimento con report, nessuna cartella rimasta', async (cmd) => {
+  const left = () => readdirSync(tmpdir()).filter((f) => f.startsWith('so-')).sort();
+  const before = left();
+  const r = await gradeScript(ex, exDir, `${cmd}; exit 3`, executor);
+  expect(r.outcome).toBe('fail');
+  expect(r.infrastructure).toBeUndefined();
+  expect(left()).toEqual(before);
 });

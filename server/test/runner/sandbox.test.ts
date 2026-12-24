@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, expect, test } from 'vitest';
@@ -110,4 +110,31 @@ test('withWorkDir pulisce anche su eccezione', async () => {
   await expect(withWorkDir([], async (root) => { seen = root; throw new Error('boom'); })).rejects.toThrow('boom');
   expect(seen).not.toBe('');
   expect(existsSync(seen)).toBe(false);
+});
+
+test.each(['000', '444', '555'])('withWorkDir pulisce anche cartelle con permessi %s, senza toccare ciò che sta fuori', async (octal) => {
+  const mode = parseInt(octal, 8);
+  const outside = mkdtempSync(join(tmpdir(), 'so-fuori-'));
+  writeFileSync(join(outside, 'f.txt'), 'intatto');
+  chmodSync(outside, 0o500);
+  try {
+    let seen = '';
+    const r = await withWorkDir([], async (root, work) => {
+      seen = root;
+      mkdirSync(join(work, 'a/b'), { recursive: true });
+      writeFileSync(join(work, 'a/b/x.txt'), 'x');
+      symlinkSync(outside, join(work, 'a/link'));
+      symlinkSync(join(outside, 'f.txt'), join(work, 'a/link-file'));
+      for (const d of ['a/b', 'a', '.']) chmodSync(join(work, d), mode);
+      chmodSync(root, mode);
+      return 'esito';
+    });
+    expect(r).toBe('esito');
+    expect(existsSync(seen)).toBe(false);
+    expect(statSync(outside).mode & 0o777).toBe(0o500);
+    expect(readFileSync(join(outside, 'f.txt'), 'utf8')).toBe('intatto');
+  } finally {
+    chmodSync(outside, 0o700);
+    rmSync(outside, { recursive: true, force: true });
+  }
 });
