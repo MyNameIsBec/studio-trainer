@@ -120,8 +120,10 @@ const treCariche: CalcExercise = {
           ],
         };
       };
+      const charges = [q1, q2, q3];
+      const acts = (n: number, other: number) => (charges[n - 1]! * charges[other - 1]! > 0 ? 'spinge' : 'tira');
       const step = (n: number, terms: readonly [number, number], others: [number, number]) =>
-        tex`Su $q_${n}$: $q_${others[0]}$ la spinge verso ${toward(terms[0])}, $q_${others[1]}$ verso ${toward(terms[1])}. $$F_{${n},x} = ${num(terms[0])} ${terms[1] > 0 ? '+' : '-'} ${num(Math.abs(terms[1]))} = ${qty(sum(terms), 'N')}$$ cioè $${qty(Math.abs(sum(terms)), 'N')}$ verso ${toward(sum(terms))}.`;
+        tex`Su $q_${n}$: $q_${others[0]}$ la ${acts(n, others[0])} verso ${toward(terms[0])}, $q_${others[1]}$ la ${acts(n, others[1])} verso ${toward(terms[1])}. $$F_{${n},x} = ${num(terms[0])} ${terms[1] > 0 ? '+' : '-'} ${num(Math.abs(terms[1]))} = ${qty(sum(terms), 'N')}$$ cioè $${qty(Math.abs(sum(terms)), 'N')}$ verso ${toward(sum(terms))}.`;
       return {
         text: tex`Tre cariche puntiformi stanno su una retta orizzontale; da sinistra a destra: $q_1 = ${signed(q1, 'µC')}$, $q_2 = ${signed(q2, 'µC')}$, $q_3 = ${signed(q3, 'µC')}$. La distanza fra $q_1$ e $q_2$ è $${qty(d1, 'cm')}$, quella fra $q_2$ e $q_3$ è $${qty(d2, 'cm')}$.
 
