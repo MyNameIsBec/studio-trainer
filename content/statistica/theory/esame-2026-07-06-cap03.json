@@ -1,0 +1,83 @@
+{
+ "chapter": 3,
+ "title": "Intervalli di Confidenza e Test di Ipotesi",
+ "note": "Statistica/Intervalli di Confidenza e Test di Ipotesi.md",
+ "questions": [
+  {
+   "id": "c03-q670",
+   "type": "mcq",
+   "sezione": "3.16",
+   "origine": "esame",
+   "topic": "intervalli-test",
+   "exercise": "2026-07-06-e4",
+   "stem": "Il test su H₀: μ ≤ 3,2 dà z = 0,962 e p-value 0,168. Qual è la conclusione corretta al 5%?",
+   "options": [
+    "Il consumo medio non supera 3,2 Wh: il test lo ha dimostrato",
+    "Non ci sono prove sufficienti che il consumo medio superi 3,2 Wh, anche se la media osservata è 3,28",
+    "Il consumo medio supera 3,2 Wh, perché la media osservata è 3,28",
+    "C'è una probabilità del 16,8% che il consumo medio della popolazione sia al massimo 3,2 Wh"
+   ],
+   "correct": [
+    1
+   ],
+   "spiegazione": "Una media campionaria di 3,28 si può ottenere facilmente anche se μ è 3,2: succede di superarla nel 16,8% dei campioni. Quindi non si rifiuta, ma non rifiutare non dimostra H₀. La media osservata da sola non basta, perché oscilla da un campione all'altro. Il p-value si calcola supponendo μ = 3,2: non è la probabilità di H₀."
+  },
+  {
+   "id": "c03-q671",
+   "type": "mcq",
+   "sezione": "3.13",
+   "origine": "esame",
+   "topic": "intervalli-test",
+   "exercise": "2026-07-06-e4",
+   "stem": "L'intervallo al 95% per σ è [0,211; 0,506], calcolato con s = 0,298. Perché s non è al centro?",
+   "options": [
+    "Perché c'è un errore: un intervallo di confidenza è sempre simmetrico intorno alla stima",
+    "Perché il campione contiene valori anomali, che spostano verso l'alto l'estremo superiore",
+    "Perché la stima s è distorta, e l'intervallo corregge la distorsione",
+    "Perché si usa la distribuzione chi-quadrato, che non è simmetrica"
+   ],
+   "correct": [
+    3
+   ],
+   "spiegazione": "Gli estremi si ottengono dividendo (n − 1)s² per due quantili del chi-quadrato, 21,92 e 3,82, che non sono alla stessa distanza dal centro. La forma stima ± margine vale quando la statistica ha una distribuzione simmetrica, come la normale o la t. Con pochi gradi di libertà l'asimmetria è forte, e si riduce al crescere di n."
+  },
+  {
+   "id": "c03-q672",
+   "type": "mcq",
+   "sezione": "3.8",
+   "origine": "esame",
+   "topic": "intervalli-test",
+   "exercise": "2026-07-06-e4",
+   "stem": "Il valore dichiarato σ = 0,3 appartiene all'intervallo al 95% [0,211; 0,506]. Era un risultato scontato?",
+   "options": [
+    "No: anche se σ è davvero 0,3, in circa 5 campioni su 100 l'intervallo non lo conterrebbe",
+    "Sì: l'intervallo è costruito a partire da σ = 0,3, quindi deve contenerlo per forza",
+    "Sì: un intervallo di confidenza contiene sempre il vero valore del parametro, altrimenti è sbagliato",
+    "No: era anzi improbabile, perché σ e s sono due quantità che non hanno nulla in comune"
+   ],
+   "correct": [
+    0
+   ],
+   "spiegazione": "L'intervallo usa solo i dati, tramite s: non conosce il valore 0,3 e contiene di sicuro soltanto s. Se σ è 0,3, il metodo lo comprende nel 95% dei campioni: esito molto probabile, non certo. Proprio perché può fallire, trovarlo dentro è un'informazione: i dati sono compatibili con il valore dichiarato, senza dimostrarlo."
+  },
+  {
+   "id": "c03-q673",
+   "type": "mcq",
+   "sezione": "3.18",
+   "origine": "esame",
+   "topic": "intervalli-test",
+   "exercise": "2026-07-06-e4",
+   "stem": "Nel punto 1 si usa la normale, nel punto 3 il chi-quadrato. Quale spiegazione è corretta?",
+   "options": [
+    "Nel punto 1 il campione è trattato come grande, nel punto 3 come piccolo",
+    "La normale serve per i test, il chi-quadrato per gli intervalli di confidenza",
+    "Nel punto 1 si studia la media con σ nota, nel punto 3 la varianza stimata con s²",
+    "Nel punto 1 i dati sono normali, mentre nel punto 3 non lo sono e serve una distribuzione diversa"
+   ],
+   "correct": [
+    2
+   ],
+   "spiegazione": "La distribuzione dipende da quale quantità si studia e da che cosa è noto. Con σ nota la media standardizzata è normale; (n − 1)s²/σ² segue un chi-quadrato con n − 1 gradi di libertà. Entrambe servono sia per test sia per intervalli. In tutti e due i punti il campione è lo stesso, e la normalità dei dati si suppone in entrambi: per la varianza è anzi più importante."
+  }
+ ]
+}

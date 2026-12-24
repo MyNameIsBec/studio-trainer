@@ -1,0 +1,45 @@
+{
+ "chapter": 4,
+ "title": "Regressione Lineare con R",
+ "note": "Statistica/Regressione Lineare con R.md",
+ "questions": [
+  {
+   "id": "c04-q670",
+   "type": "mcq",
+   "sezione": "4.3",
+   "origine": "esame",
+   "topic": "regressione",
+   "exercise": "2026-07-06-e1",
+   "stem": "La retta stimata è mag = 4,097 + 0,0157 · stations. Quale frase è corretta nel commento?",
+   "options": [
+    "Aggiungendo una stazione di rilevamento, la magnitudo dei terremoti aumenta di 0,0157",
+    "I terremoti rilevati da 10 stazioni in più hanno in media una magnitudo più alta di circa 0,16",
+    "Un terremoto non rilevato da nessuna stazione ha certamente magnitudo 4,097, come dice l'intercetta",
+    "La magnitudo aumenta dell'1,57% per ogni stazione in più"
+   ],
+   "correct": [
+    1
+   ],
+   "spiegazione": "La pendenza è la differenza media di magnitudo tra terremoti che differiscono di una stazione: 0,0157, cioè 0,16 ogni 10. È un'associazione: sono i terremoti forti a essere rilevati da più stazioni, non le stazioni a renderli forti. L'intercetta è fuori dai dati, che partono da 10 stazioni. La pendenza è in unità di magnitudo, non in percentuale."
+  },
+  {
+   "id": "c04-q671",
+   "type": "mcq",
+   "sezione": "4.7",
+   "origine": "esame",
+   "topic": "regressione",
+   "exercise": "2026-07-06-e1",
+   "stem": "Il test di Shapiro-Wilk sui 1000 residui dà W = 0,993 e p-value 0,0001; il grafico dei residui mostra una curvatura. Che cosa va scritto?",
+   "options": [
+    "La normalità è rifiutata, quindi il modello non vale nulla e R² = 0,72 non va riportato",
+    "Va tutto bene: con W così vicino a 1 i residui sono normali e il modello è adatto",
+    "Lo scostamento dalla normale è piccolo e visibile perché n è grande; pesa di più la curvatura, che la retta non coglie",
+    "Il p-value piccolo conferma che i residui sono normali, mentre la curvatura è un effetto del campione"
+   ],
+   "correct": [
+    2
+   ],
+   "spiegazione": "L'ipotesi nulla di Shapiro-Wilk è la normalità: un p-value piccolo la rifiuta. Con 1000 osservazioni però basta uno scostamento lieve, come indica W vicino a 1. La curvatura è un problema diverso: la relazione non è proprio lineare, e quando le stazioni sono molte la retta è solo un'approssimazione. R² resta utile come misura di quanto la retta spiega."
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "2026-07-06-e3",
+  "title": "Stazioni che rilevano un terremoto, per profondità e magnitudo: ANOVA a due vie",
+  "chapter": 5,
+  "family": "anova",
+  "exam": "Appello del 6 luglio 2026",
+  "slot": "E3",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 06 Luglio 2026 - Svolto.md",
+    "section": "Esercizio 3"
+  },
+  "originalTrace": "Si consideri il dataset `quakes`, già introdotto nell'Esercizio 1. Si vuole studiare la variabile `stations`, che indica il numero di stazioni che hanno rilevato il terremoto, in funzione delle due variabili qualitative **depth class** e **mag class** costruite nell'Esercizio 1.\n\n1. Calcolare le medie di `stations` per ciascun livello dei due fattori **depth class** e **mag class**, e per ciascuna combinazione dei fattori.\n2. Rappresentare graficamente le distribuzioni di `stations` condizionate ai due fattori mediante un grafico appropriato.\n3. Eseguire un'analisi della varianza (ANOVA) a due vie per verificare:\n   - l'effetto principale della variabile **depth class**;\n   - l'effetto principale della variabile **mag class**;\n   - l'eventuale presenza di interazione tra i due fattori.\n4. Qualora appropriato, applicare il test di Tukey HSD per i confronti multipli, identificando quali gruppi o combinazioni differiscono in modo significativo.\n5. **Spiegare il significato di effetto principale e di interazione in un'ANOVA a due vie.** In particolare, chiarire come si interpreta un'interazione significativa.",
+  "notes": [
+    "`TukeyHSD(modello)[[\"depth_class:mag_class\"]][, \"p adj\"]` estrae i p-value con i nomi delle coppie.",
+    "Con celle di numerosità diversa `aov()` dà somme dei quadrati sequenziali: la riga del primo fattore ignora il secondo. Cambiando l'ordine cambia il test sugli effetti principali, non quello sull'interazione né i confronti tra le combinazioni."
+  ],
+  "errata": [
+    "La nota conclude che la profondità è significativa (p = 0,0006) e che i superficiali hanno più stazioni. Vale con `depth_class` scritta per prima; con `mag_class` per prima il p-value è 0,43. A parità di magnitudo alta i superficiali hanno meno stazioni, non di più."
+  ],
+  "hints": [
+    "Costruisci le due classi come nell'Esercizio 1, poi confronta le medie delle quattro combinazioni: la differenza tra superficiali e profondi è la stessa nelle due classi di magnitudo?",
+    "Il modello ha tre effetti da verificare: i due fattori e la loro interazione. Se l'effetto di un fattore dipende dall'altro, i confronti utili sono quelli tra le combinazioni.",
+    "Costrutti utili: `tapply(y, list(a, b), mean)`, `aov(y ~ a * b, data = d)` con `summary()` o `anova()`, `TukeyHSD(modello)`, che contiene una tabella per ogni effetto con la colonna `p adj`."
+  ],
+  "study": [
+    "5.8",
+    "5.4",
+    "5.3"
+  ],
+  "checks": [
+    {"name": "Medie per classe di profondità", "object": "medie_depth", "form": "vettore"},
+    {"name": "Medie per classe di magnitudo", "object": "medie_mag", "form": "vettore"},
+    {"name": "Medie delle combinazioni", "object": "medie_combinazioni", "form": "tabella"},
+    {"name": "Tabella ANOVA", "object": "tab_anova", "form": "tabella", "accept": ["anova(aov(stations ~ mag_class * depth_class, d))"]},
+    {"name": "Decisioni sui tre effetti", "object": "decisioni", "form": "testo", "accept": ["c(\"non rifiuto\", \"rifiuto\", \"rifiuto\")"]},
+    {"name": "p-value dei confronti tra combinazioni", "object": "p_tukey", "form": "vettore", "accept": ["setNames(p_tukey, gsub(\":\", \".\", names(p_tukey)))", "TukeyHSD(aov(d$stations ~ interaction(d$mag_class, d$depth_class)))[[1]][, \"p adj\"]"], "pairs": true},
+    {"name": "Combinazioni che differiscono", "object": "coppie", "form": "testo", "accept": ["gsub(\":\", \".\", coppie)", "names(which(TukeyHSD(aov(d$stations ~ interaction(d$mag_class, d$depth_class)))[[1]][, \"p adj\"] < 0.05))"], "pairs": true}
+  ],
+  "plots": 1
+}
