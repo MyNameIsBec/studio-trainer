@@ -15,6 +15,7 @@ export * from './percent.ts';
 export * from './past-exams.ts';
 export * from './option-order.ts';
 export * from './study.ts';
+export * from './today.ts';
 export * from './subjects.ts';
 export * from './calc/types.ts';
 export * from './calc/units.ts';
