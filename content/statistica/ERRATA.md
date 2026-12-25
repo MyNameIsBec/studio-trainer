@@ -47,6 +47,9 @@ Valori, affermazioni o istruzioni sbagliate.
 | Probabilità e Teorema di Bayes | §21.1, probabilità totale | P(A) = P(B dato A)P(A) + P(B dato A′)P(A′) | a sinistra va P(B) |
 | Probabilità e Teorema di Bayes | §21.3, k al posto di k − 1 | nel 10 aprile P(X ≥ 4) = 0,3528 diventerebbe P(X ≥ 3) = 0,5768 | con `ppois(4, 3, lower.tail = FALSE)` si ottiene P(X ≥ 5) = 0,1847; P(X ≥ 3) viene da k − 2 |
 | Probabilità e Teorema di Bayes | §21.4, evento raro | la probabilità di almeno 2 errori è «coerente con la disuguaglianza di Bernoulli np ≤ 1» | np ≤ 1 non è una disuguaglianza di Bernoulli e non giustifica il valore: media 0,732 e P(X ≥ 2) = 0,164 si calcolano dalla binomiale |
+| Intervalli di Confidenza e Test di Ipotesi | §22, varianze non uguali | «Il test manuale condf della pastebin non si applica» | la frase non ha senso (resto di un copia e incolla). Senza varianze uguali `t.test(x1, x2)` usa Welch, che si può fare anche a mano |
+| Intervalli di Confidenza e Test di Ipotesi | §30.2, confronto fra i due test | il test con σ nota è molto conservativo «perché sottostima la dispersione reale» | σ = 1,414 è più grande di s = 0,349: l’errore standard è maggiore, non minore. E con σ corretta il test non è conservativo: rifiuta H₀ vera con probabilità α |
+| Intervalli di Confidenza e Test di Ipotesi | §30.2, regola pratica | «Se s < σ […] il test rigetta troppo spesso; se s > σ il test è troppo conservativo» | s cambia da un campione all’altro e la t ne tiene conto: con dati normali il test t rifiuta H₀ vera con probabilità α. Rifiuta troppo spesso chi usa s con i quantili della normale |
 
 ## Precisazioni
 
@@ -82,3 +85,6 @@ Il valore scritto è giusto; manca un'avvertenza o un pezzo che serve nel commen
 | Statistica Descrittiva con R | §3, costruzione | `matrix(1:10, nrow = 4, ncol = 3)`: «ERRORE» | la matrice viene creata riciclando i valori, con un warning: non è un errore che ferma R |
 | Statistica Descrittiva con R | §12, quantili | regola a mano, seguita da `quantile(x, probs = p)` | sono due convenzioni: la regola è `type = 2`, R usa `type = 7`. Per il primo quartile di `mtcars$wt` danno 2,5425 e 2,58125 |
 | Statistica Descrittiva con R | §14, formula dell'asimmetria e della curtosi | formula con s, accanto ai valori di `moments` | `moments` usa la deviazione standard con divisore n; con s (n − 1) l'asimmetria di `mpg` è 0,611, non 0,640 |
+| Intervalli di Confidenza e Test di Ipotesi | §17, decisione con l’intervallo | l’intervallo si usa «solo per test bilaterale» | vale per l’intervallo a due lati. Un test unilaterale al 5% corrisponde all’intervallo a un lato al 95%, che `t.test()` stampa con `alternative` |
+| Intervalli di Confidenza e Test di Ipotesi | §27, p-value | P(dati dato H₀) | è la probabilità, sotto H₀, di una statistica almeno così estrema, non di quei dati esatti |
+| Intervalli di Confidenza e Test di Ipotesi | §27, regione critica | «Regione critica del chi-quadrato solo a destra» | vale per indipendenza e adattamento. Nel test sulla varianza (§24) si rifiuta a sinistra, a destra o da entrambe le parti, secondo H₁ |
