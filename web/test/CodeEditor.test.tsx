@@ -63,26 +63,71 @@ test('nome per i lettori di schermo e selezione, con le righe che la precedono',
   const view = EditorView.findFromDOM(container.querySelector('.cm-editor') as HTMLElement)!;
   expect(view.contentDOM.getAttribute('aria-label')).toBe('Codice R');
   view.dispatch({ selection: { anchor: 2, head: 4 } });
-  expect(selected).toEqual({ text: 'bb', before: 'a\n', linesAbove: 1 });
+  expect(selected).toEqual({ text: 'bb', before: 'a\n', after: expect.any(String), linesAbove: 1 });
   view.dispatch({ selection: { anchor: 0 } });
   expect(selected).toBeNull();
 });
 
-test('Ctrl+Invio esegue la selezione; senza, la riga del cursore e poi passa alla successiva', () => {
+/** Editor R con `onRun` che risponde quando lo decide la prova. */
+function runner(value: string) {
   const ran: unknown[] = [];
-  const { container } = render(<CodeEditor value={'a <- 1\nbb <- 2\n\nc'} language="r" onChange={() => {}} onRun={(s) => ran.push(s)} />);
+  let reply: (next: number | undefined) => void = () => {};
+  let busy = false;
+  const onRun = (r: unknown) => {
+    if (busy) return undefined;
+    ran.push(r); busy = true;
+    return new Promise<number | undefined>((done) => { reply = (next) => { busy = false; done(next); }; });
+  };
+  const { container, unmount } = render(<CodeEditor value={value} language="r" onChange={() => {}} onRun={onRun} />);
   const view = EditorView.findFromDOM(container.querySelector('.cm-editor') as HTMLElement)!;
-  const enter = () => fireEvent.keyDown(view.contentDOM, { key: 'Enter', keyCode: 13, ctrlKey: true });
-  view.dispatch({ selection: { anchor: 9 } });
-  enter();
-  expect(ran).toEqual([{ text: 'bb <- 2', before: 'a <- 1\n', linesAbove: 1 }]);
-  expect(view.state.selection.main.head).toBe(15);
-  // riga vuota: non si esegue nulla, si passa oltre
-  enter();
-  expect(ran).toHaveLength(1);
-  expect(view.state.selection.main.head).toBe(16);
-  view.dispatch({ selection: { anchor: 0, head: 1 } });
-  enter();
-  expect(ran[1]).toEqual({ text: 'a', before: '', linesAbove: 0 });
-  expect(view.state.doc.toString()).toBe('a <- 1\nbb <- 2\n\nc');
+  return {
+    view, ran, unmount,
+    at: (anchor: number, head = anchor) => view.dispatch({ selection: { anchor, head } }),
+    enter: () => fireEvent.keyDown(view.contentDOM, { key: 'Enter', keyCode: 13, ctrlKey: true }),
+    answer: async (next?: number) => { reply(next); await new Promise((r) => setTimeout(r, 0)); },
+  };
+}
+
+test('Ctrl+Invio senza selezione: manda il file e la riga, e il cursore va alla successiva quando arriva la risposta', async () => {
+  const value = 'a <- 1\nb <- c(\n2)\n\nc';
+  const e = runner(value);
+  e.at(9);
+  e.enter();
+  expect(e.ran).toEqual([{ source: value, line: 2 }]);
+  expect(e.view.state.selection.main.head).toBe(9);
+  // premuto di nuovo durante l'esecuzione: niente richiesta, niente spostamento, niente righe aggiunte
+  e.enter(); e.enter();
+  expect(e.ran).toHaveLength(1);
+  expect(e.view.state.selection.main.head).toBe(9);
+  await e.answer(5);
+  expect(e.view.state.selection.main.head).toBe(value.length - 1);
+  e.enter();
+  expect(e.ran[1]).toEqual({ source: value, line: 5 });
+  await e.answer(undefined);
+  expect(e.view.state.selection.main.head).toBe(value.length - 1);
+  expect(e.view.state.doc.toString()).toBe(value);
+});
+
+test('Ctrl+Invio: se nel frattempo testo o cursore cambiano, il cursore resta dov’è', async () => {
+  const e = runner('a\nb\nc');
+  e.enter();
+  e.view.dispatch({ changes: { from: 5, insert: 'z' } });
+  await e.answer(2);
+  expect(e.view.state.selection.main.head).toBe(0);
+  e.enter();
+  e.at(1);
+  await e.answer(3);
+  expect(e.view.state.selection.main.head).toBe(1);
+  e.enter();
+  e.unmount();
+  await e.answer(3);
+});
+
+test('Ctrl+Invio con una selezione: ciò che c’è prima e dopo, e il cursore non si muove', async () => {
+  const e = runner('a <- 1\nbb <- 2\nc');
+  e.at(7, 9);
+  e.enter();
+  expect(e.ran).toEqual([{ text: 'bb', before: 'a <- 1\n', after: ' <- 2\nc', linesAbove: 1 }]);
+  await e.answer(3);
+  expect(e.view.state.selection.main).toMatchObject({ from: 7, to: 9 });
 });

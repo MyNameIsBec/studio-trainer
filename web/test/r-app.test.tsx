@@ -7,23 +7,32 @@ import { SUBJECTS, type CodeExerciseView, type ExerciseSummary, type GradeReport
 vi.mock('../src/components/CodeEditor', () => ({
   CodeEditor: (p: {
     value: string; readOnly?: boolean; label?: string; onChange(v: string): void;
-    onSelection?(s: { text: string; before: string; linesAbove: number } | null): void;
-    onRun?(s: { text: string; before: string; linesAbove: number }): void;
+    onSelection?(s: { text: string; before: string; after: string; linesAbove: number } | null): void;
+    onRun?(s: { source: string; line: number }): Promise<number | undefined> | undefined;
   }) => (
     <textarea
       aria-label={p.readOnly ? 'Soluzione' : p.label} value={p.value} readOnly={p.readOnly}
       onInput={(e) => p.onChange((e.target as HTMLTextAreaElement).value)}
       // Il tasto vero è provato con l'editor: qui basta che la pagina esegua ciò che riceve.
-      onKeyDown={(e) => { if (e.ctrlKey && e.key === 'Enter') p.onRun?.({ text: 'b', before: 'a\n', linesAbove: 1 }); }}
+      onKeyDown={(e) => {
+        if (!e.ctrlKey || e.key !== 'Enter') return;
+        const answer = p.onRun?.({ source: p.value, line: 2 });
+        asked.push(answer === undefined ? 'ignorato' : 'preso');
+        void answer?.then((next) => asked.push(next));
+      }}
       onSelect={(e) => {
         const t = e.target as HTMLTextAreaElement;
         const text = t.value.slice(t.selectionStart, t.selectionEnd);
         const before = t.value.slice(0, t.selectionStart);
-        p.onSelection?.(text.trim() ? { text, before, linesAbove: before.split('\n').length - 1 } : null);
+        const after = t.value.slice(t.selectionEnd);
+        p.onSelection?.(text.trim() ? { text, before, after, linesAbove: before.split('\n').length - 1 } : null);
       }}
     />
   ),
 }));
+
+/** Che cosa la pagina ha risposto a ogni Ctrl+Invio dell'editor finto. */
+const asked: unknown[] = vi.hoisted(() => []);
 
 import { App } from '../src/App.tsx';
 import { CodeExercisePage } from '../src/pages/CodeExercisePage.tsx';
@@ -68,7 +77,7 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', memoryStorage());
   run = { stdout: '[1] 311.4\nWarning message:\nqualcosa\n', plots: [png], durationMs: 400 };
   grade = graded;
-  sent = []; urls = []; passed = false; broken = null; hold = null;
+  sent = []; urls = []; asked.length = 0; passed = false; broken = null; hold = null;
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     urls.push(url);
     if (init?.method === 'POST') {
@@ -138,15 +147,45 @@ test('Esegui la selezione: si manda la selezione con ciò che la precede', async
   fireEvent.select(ta);
   await waitFor(() => expect((screen.getByRole('button', { name: 'Esegui la selezione' }) as HTMLButtonElement).disabled).toBe(false));
   click('Esegui la selezione');
-  await waitFor(() => expect(sent.map(({ url: _, ...body }) => body)).toEqual([{ before: 'a <- 1\n', code: 'b <- 2' }]));
+  await waitFor(() => expect(sent.map(({ url: _, ...body }) => body)).toEqual([{ before: 'a <- 1\n', code: 'b <- 2', after: '\nb\n' }]));
   expect(screen.queryByText(/parte da zero/)).toBeNull();
   expect(screen.getByText(/Ctrl\+Invio/)).toBeTruthy();
 });
 
-test('Ctrl+Invio esegue ciò che l’editor indica', async () => {
+test('Ctrl+Invio: si manda tutto il file con la riga del cursore, e all’editor si dice dove andare', async () => {
   const ta = await openExercise();
+  run = { stdout: '[1] 2\n', plots: [], durationMs: 3, ran: { from: 2, to: 4 }, next: 5 };
   fireEvent.keyDown(ta, { key: 'Enter', ctrlKey: true });
-  await waitFor(() => expect(sent.map(({ url: _, ...body }) => body)).toEqual([{ before: 'a\n', code: 'b' }]));
+  // due volte di fila, prima che la pagina si ridisegni: una sola richiesta
+  fireEvent.keyDown(ta, { key: 'Enter', ctrlKey: true });
+  expect(await screen.findByRole('heading', { name: 'Risultato delle righe 2-4' })).toBeTruthy();
+  expect(sent.map(({ url: _, ...body }) => body)).toEqual([{ source: view.starter, line: 2 }]);
+  expect(asked).toEqual(['preso', 'ignorato', 5]);
+});
+
+test('Ctrl+Invio: una sola riga, errori più su, e niente da eseguire', async () => {
+  const ta = await openExercise();
+  run = { stdout: '', plots: [], durationMs: 3, ran: { from: 3, to: 3 }, beforeError: { message: 'guaio', line: 1 } };
+  fireEvent.keyDown(ta, { key: 'Enter', ctrlKey: true });
+  expect(await screen.findByRole('heading', { name: 'Risultato della riga 3' })).toBeTruthy();
+  expect(screen.getByText(/Nelle righe precedenti: riga 1/)).toBeTruthy();
+  run = { stdout: '', plots: [], durationMs: 3, ran: { from: 3, to: 3 }, beforeError: { message: 'guaio', line: 1, stopped: true } };
+  fireEvent.keyDown(ta, { key: 'Enter', ctrlKey: true });
+  expect(await screen.findByText(/L’istruzione non è stata eseguita/)).toBeTruthy();
+  run = { stdout: '', plots: [], durationMs: 0 };
+  fireEvent.keyDown(ta, { key: 'Enter', ctrlKey: true });
+  expect(await screen.findByText(/non c’è nessuna istruzione/)).toBeTruthy();
+  expect(screen.queryByText(/Nessun output/)).toBeNull();
+  expect(announced()).toContain('Nessuna istruzione da eseguire');
+});
+
+test('Ctrl+Invio mentre R sta correggendo non fa nulla', async () => {
+  const ta = await openExercise();
+  click('Correggi');
+  fireEvent.keyDown(ta, { key: 'Enter', ctrlKey: true });
+  await screen.findByText('valori diversi');
+  expect(asked).toEqual(['ignorato']);
+  expect(sent).toHaveLength(1);
 });
 
 /** Seleziona la quarta riga di uno script di quattro e la esegue. */
@@ -178,8 +217,16 @@ test('selezione non eseguita: si dice, senza un risultato vuoto', async () => {
 });
 
 test('istruzione non chiusa più in alto della selezione: si dice da quale riga', async () => {
-  await runFourthLine({ stdout: '', plots: [], durationMs: 3, skippedFrom: 2 });
+  await runFourthLine({ stdout: '', plots: [], durationMs: 3, skippedFrom: 2, unclosed: true });
   expect(await screen.findByText(/Da riga 2 c’è un’istruzione non chiusa: forse manca una parentesi/)).toBeTruthy();
+  expect(screen.queryByText(/Nessun output/)).toBeNull();
+});
+
+test('selezione dentro un’istruzione che poi si chiude: nessun avviso e nessun «Nessun output»', async () => {
+  await runFourthLine({ stdout: '', plots: [], durationMs: 3, skippedFrom: 2 });
+  await screen.findByRole('heading', { name: 'Risultato della selezione' });
+  expect(screen.queryByText(/istruzione non chiusa/)).toBeNull();
+  expect(screen.queryByText(/Nessun output/)).toBeNull();
 });
 
 test('selezione a metà riga: la riga tagliata non è un avviso', async () => {
