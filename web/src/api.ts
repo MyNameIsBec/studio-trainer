@@ -3,7 +3,7 @@ import type {
   ProgressSummary, SimulationOverview, SimulationReport, SimulationReview, SimulationSubmission, SimulationView, SolutionView, StudyPlan, StudySettings,
   SubmittedSimulation,
   Hint, Promemoria, PromemoriaKey, RRunView, SubjectId, SubjectOverview,
-  TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView, TodaySettingsChange, TodayView,
+  TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView, TodayExamChange, TodaySettingsChange, TodayView,
 } from '@so/shared';
 import { apiPrefix, SUBJECTS } from '@so/shared';
 
@@ -108,3 +108,4 @@ export const listSubjects = (): Promise<SubjectOverview[]> => getJson<SubjectOve
 /** «Oggi» di Statistica e Fisica II insieme. */
 export const getToday = (): Promise<TodayView> => getJson<TodayView>('/api/today');
 export const saveToday = (change: TodaySettingsChange): Promise<unknown> => sendJson('PUT', '/api/today/settings', change);
+export const chooseExam = (change: TodayExamChange): Promise<unknown> => sendJson('PUT', '/api/today/exam', change);

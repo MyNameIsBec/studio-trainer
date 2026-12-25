@@ -154,3 +154,108 @@ test('Fisica: le domande d’orale vere entrano nel piano e l’esito le segna',
   expect((await app.inject({ method: 'POST', url: `/api/fisica/oral/${q!.id}/outcome`, payload: { run: 'g', said: [], durationMs: 1 } })).statusCode).toBe(200);
   expect(await item()).toMatchObject({ id: q!.id, done: true });
 });
+
+/** Statistica a 8 giorni con i tipi già provati: oggi tocca alla prova intera. */
+async function examDay(statistica = '2027-01-12'): Promise<void> {
+  vi.setSystemTime(new Date('2027-01-02T09:00:00.000Z'));
+  await studied();
+  vi.setSystemTime(new Date(NOW));
+  for (const e of ['e1', 'e2', 'e3', 'e4']) subjects[0]!.store.addAttempt({ kind: 'r', exerciseId: `2026-01-22-${e}`, chapter: 1, outcome: 'pass', durationMs: 0, at: '2026-12-30T10:00:00.000Z', simulationId: null });
+  await put({ examDates: { statistica, fisica: '2027-01-24' } });
+}
+const begin = async (body: object = { kind: 'appello', key: '2026-06-25' }): Promise<string> => {
+  const r = await app.inject({ method: 'POST', url: '/api/statistica/exams', payload: { ...body, durationMin: 180 } });
+  expect(r.statusCode, r.body).toBe(200);
+  return r.json().spec.id as string;
+};
+const abandon = async (id: string) => expect((await app.inject({ method: 'DELETE', url: `/api/statistica/exams/${id}` })).statusCode).toBe(204);
+const choose = (exam: string, day = '2027-01-04') => app.inject({ method: 'PUT', url: '/api/today/exam', payload: { exam, day } });
+const rehearsals = (v: TodayView) => v.subjects.flatMap((s) => s.items.filter((i) => i.type === 'rehearsal'));
+/** Una giornata normale: tutte e due le materie, nessuna prova intera, e la regola non ne parla. */
+const isNormal = (v: TodayView) => {
+  expect(rehearsals(v).filter((i) => i.path.startsWith('/statistica'))).toEqual([]);
+  for (const s of v.subjects) expect(s.items.length, s.id).toBeGreaterThan(0);
+  expect(v.rule).not.toMatch(/prova|da sola/);
+};
+
+test('prova del giorno abbandonata: la giornata si ricompone, e la stessa prova torna il giorno dopo', async () => {
+  await examDay();
+  expect((await get()).rule).toContain('sta da sola');
+  const id = await begin();
+  expect(rehearsals(await get())).toMatchObject([{ title: expect.stringMatching(/^Riprendi/) }]);
+  await abandon(id);
+  const after = await get();
+  isNormal(after);
+  expect(after).not.toHaveProperty('exam');
+  expect(await get()).toEqual(after);
+  // Anche cambiando i minuti, oggi non se ne propone un'altra.
+  await put({ minutesPerDay: 90 });
+  isNormal(await get());
+  vi.setSystemTime(new Date('2027-01-05T09:00:00.000Z'));
+  expect(rehearsals(await get())).toMatchObject([{ title: expect.stringContaining('2026-06-25'), path: '/statistica/prove', reason: expect.stringContaining('li hai già visti') }]);
+});
+
+test('prova di ieri abbandonata oggi: giornata normale, non un’altra prova', async () => {
+  await examDay();
+  await get();
+  const id = await begin();
+  vi.setSystemTime(new Date('2027-01-05T09:00:00.000Z'));
+  expect(rehearsals(await get())).toMatchObject([{ title: expect.stringMatching(/^Riprendi/) }]);
+  await abandon(id);
+  isNormal(await get());
+  vi.setSystemTime(new Date('2027-01-06T09:00:00.000Z'));
+  expect(rehearsals(await get())).toMatchObject([{ title: expect.stringContaining('2026-06-25') }]);
+});
+
+test('prova mista abbandonata: torna senza dire niente', async () => {
+  await examDay('2027-01-24');
+  const { store } = subjects[0]!;
+  for (const d of ['2026-02-05', '2026-04-10']) for (const e of ['e1', 'e2', 'e3', 'e4']) store.addAttempt({ kind: 'r', exerciseId: `${d}-${e}`, chapter: 1, outcome: 'pass', durationMs: 0, at: '2026-12-30T10:00:00.000Z', simulationId: null });
+  const [offered] = rehearsals(await get()).filter((i) => i.path === '/statistica/prove');
+  expect(offered).toMatchObject({ title: 'Prova mista' });
+  await abandon(await begin({ kind: 'mista' }));
+  isNormal(await get());
+  vi.setSystemTime(new Date('2027-01-05T09:00:00.000Z'));
+  expect(rehearsals(await get()).filter((i) => i.path === '/statistica/prove')).toEqual([offered]);
+});
+
+test('«Non oggi»: giornata normale, uguale al ricaricamento; si può annullare; la prova torna il giorno dopo', async () => {
+  await examDay();
+  const before = await get();
+  expect(before.exam).toBe('today');
+  expect((await choose('later')).statusCode).toBe(200);
+  const later = await get();
+  isNormal(later);
+  expect(later.exam).toBe('later');
+  expect(await get()).toEqual(later);
+  // Annullata, anche dopo aver studiato la propria parte.
+  for (const s of subjects) for (const q of ['k1', 'k2', 'k3']) s.store.addAttempt({ kind: 'numeric', exerciseId: `calc:${q}`, chapter: 1, outcome: 'pass', durationMs: 0, at: '2027-01-04T09:30:00.000Z', simulationId: null });
+  for (const e of ['e1', 'e2']) subjects[0]!.store.addAttempt({ kind: 'r', exerciseId: `2026-02-05-${e}`, chapter: 1, outcome: 'pass', durationMs: 0, at: '2027-01-04T09:30:00.000Z', simulationId: null });
+  expect((await get()).exam).toBe('later');
+  expect((await choose('today')).statusCode).toBe(200);
+  const back = await get();
+  expect(back.exam).toBe('today');
+  expect(back.rule).toContain('sta da sola');
+  expect(rehearsals(back)).toEqual(rehearsals(before));
+  await choose('later');
+  isNormal(await get());
+  vi.setSystemTime(new Date('2027-01-05T09:00:00.000Z'));
+  const next = await get();
+  expect(next.exam).toBe('today');
+  expect(rehearsals(next)).toMatchObject([{ title: expect.stringContaining('2026-06-25') }]);
+});
+
+test('«Non oggi»: niente pulsante a prova cominciata, consegnata o in un giorno normale; richieste non valide', async () => {
+  expect(await get()).not.toHaveProperty('exam');
+  await examDay();
+  await choose('later');
+  const id = await begin();
+  expect(await get()).not.toHaveProperty('exam');
+  expect(rehearsals(await get())).toMatchObject([{ title: expect.stringMatching(/^Riprendi/) }]);
+  await app.inject({ method: 'POST', url: `/api/statistica/exams/${id}/submit`, payload: { work: {} } });
+  expect(await get()).not.toHaveProperty('exam');
+  expect((await choose('boh')).statusCode).toBe(400);
+  const old = await choose('later', '2027-01-03');
+  expect(old.statusCode).toBe(409);
+  expect(old.json().error).toContain('il giorno è cambiato');
+});

@@ -177,6 +177,18 @@ describe('prestiti di minuti', () => {
   });
 });
 
+test.each([[20, 27], [27, 20], [null, null]] as const)('restituzione dei minuti, esami a %s e %s: la regola dice chi recupera, ed è vero', (s, f) => {
+  const log = walk([statistica({ examDate: s === null ? null : day(s) }), fisica({ examDate: f === null ? null : day(f) })], { minutes: 30, days: 14 });
+  const usual = log[0]!.rule!;
+  const back = log.filter((x) => x.rule !== usual && !/da sola/.test(x.rule ?? ''));
+  expect(back.length).toBeGreaterThan(0);
+  for (const x of back) {
+    const [, to, from] = /^Oggi (.+) recupera i minuti che nei giorni scorsi sono andati a (.+)\.$/.exec(x.rule!)!;
+    expect(new Set([to, from])).toEqual(new Set(['Statistica', 'Fisica II']));
+    expect(sum(to === 'Statistica' ? x.stat : x.fis)).toBeGreaterThan(sum(to === 'Statistica' ? x.fis : x.stat));
+  }
+});
+
 describe('giorno della prova intera', () => {
   test('anche con 300 minuti: da sola, al massimo con il ripasso in scadenza dell’altra, e lo dice', () => {
     const s = { lessons: DONE5(), examDate: day(7), attempts: triedR() };

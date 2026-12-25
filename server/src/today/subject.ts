@@ -24,6 +24,8 @@ export interface Options {
   other?: number | null;
   /** La materia non ha la precedenza di oggi: una prova che non ci sta aspetta. */
   leftover?: boolean;
+  /** Oggi niente prova scritta nuova. */
+  skipExam?: boolean;
 }
 
 export interface Composed extends Pick<TodaySubject, 'reread'> {
@@ -40,7 +42,7 @@ const spokenToday = (state: SubjectState, lessons: Lessons, minutes: number, reh
 
 /** Le voci con un posto riservato: la prova, o gli esercizi a cui oggi tocca. */
 function reserve(state: SubjectState, lessons: Lessons, options: Options): { rehearsal: RehearsalItem | null; practice: Exercise[] } {
-  const proposed = rehearsalItem(state, options.turns, options.other ?? null);
+  const proposed = rehearsalItem(state, options.turns, options.other ?? null, options.skipExam);
   const { exams } = state.input;
   const waits = proposed !== null && options.leftover === true && !exams?.open && (exams !== undefined || state.spent + proposed.minutes > options.minutes);
   const rehearsal = waits ? null : proposed;

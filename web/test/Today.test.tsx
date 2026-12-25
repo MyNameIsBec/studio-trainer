@@ -37,6 +37,11 @@ beforeEach(() => {
   refuse = null;
   gets = 0;
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    if (url === '/api/today/exam') {
+      if (refuse) return new Response(JSON.stringify({ error: refuse }), { status: 409 });
+      puts.push(JSON.parse(init!.body as string));
+      return new Response('{"ok":true}');
+    }
     if (url === '/api/today/settings') {
       if (refuse) return new Response(JSON.stringify({ error: refuse }), { status: 400 });
       puts.push(JSON.parse(init!.body as string));
@@ -184,4 +189,45 @@ test('senza il piano la pagina resta quella di prima', async () => {
   await waitFor(() => expect(gets).toBe(1));
   expect(screen.queryByRole('region', { name: 'Oggi' })).toBeNull();
   expect(screen.queryByRole('alert')).toBeNull();
+});
+
+test('«Non oggi» rimanda la prova, «Fai la prova oggi» la rimette; il pulsante non perde il fuoco', async () => {
+  const exam: TodayItem = { type: 'rehearsal', title: 'Prova intera: Appello', path: '/statistica/prove', minutes: 180, reason: 'manca poco' };
+  const examDay = view([stat({ items: [exam] }), fis({ items: [] })], { exam: 'today' });
+  current = examDay;
+  open('/');
+  const region = await today();
+  const button = region.getByRole('button', { name: 'Non oggi' });
+  button.focus();
+  current = view(undefined, { exam: 'later' });
+  fireEvent.click(button);
+  expect((await region.findByRole('button', { name: 'Fai la prova oggi' })) === document.activeElement).toBe(true);
+  expect(region.getByText(/Hai rimandato la prova/)).toBeTruthy();
+  expect(region.getByRole('link', { name: 'Calcolo: Nube' })).toBeTruthy();
+  current = examDay;
+  fireEvent.click(region.getByRole('button', { name: 'Fai la prova oggi' }));
+  await region.findByRole('button', { name: 'Non oggi' });
+  expect(puts).toEqual([{ exam: 'later', day: '2026-12-25' }, { exam: 'today', day: '2026-12-25' }]);
+});
+
+test('«Non oggi» rifiutato si legge; senza prova non c’è', async () => {
+  current = view(undefined, { exam: 'today' });
+  refuse = 'il giorno è cambiato';
+  open('/fisica');
+  const region = await today();
+  current = view();
+  fireEvent.click(region.getByRole('button', { name: 'Non oggi' }));
+  expect((await region.findByRole('alert')).textContent).toContain('il giorno è cambiato');
+  await waitFor(() => expect(region.queryByRole('button', { name: 'Non oggi' })).toBeNull());
+});
+
+test('prima materia all’esame e senza voci: niente «Comincia dalla prima voce», che porterebbe all’altra', async () => {
+  current = view([fis({ daysLeft: 0, items: [], reread: [{ label: '1. Cariche', link: '/fisica/studia/1' }] }), stat({ daysLeft: 1, doneMinutes: 0 })]);
+  open('/');
+  const region = await today();
+  expect(region.queryByRole('link', { name: /Comincia dalla prima voce|Continua da dove sei/ })).toBeNull();
+  cleanup();
+  current = view([fis({ daysLeft: 0 }), stat({ daysLeft: 1, doneMinutes: 0 })]);
+  open('/');
+  expect((await today()).getByRole('link', { name: 'Comincia dalla prima voce' }).getAttribute('href')).toBe('/fisica/teoria/capitolo/1?nuove=1&n=5');
 });

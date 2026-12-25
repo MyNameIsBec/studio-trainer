@@ -5,7 +5,7 @@ import {
   lessonPath, MAX_MINUTES_PER_DAY, MIN_MINUTES_PER_DAY, sectionName, SUBJECTS,
   type PlannedSubject, type SubjectProfile, type TodayItem, type TodaySettingsChange, type TodaySubject, type TodayView,
 } from '@so/shared';
-import { getToday, saveToday } from '../api.ts';
+import { chooseExam, getToday, saveToday } from '../api.ts';
 import { calcPath } from '../pages/calc/client.ts';
 import { oralPath } from '../pages/oral/client.ts';
 import { KIND_PATH } from '../pages/ExerciseList.tsx';
@@ -178,6 +178,32 @@ function Settings({ view, parts, onSaved }: { view: TodayView; parts: TodaySubje
   );
 }
 
+/** Il giorno della prova intera: chi non ha tre ore la rimanda, e finché è lo stesso giorno ci può ripensare. */
+function ExamDay({ view: { exam, day }, reload }: { view: TodayView; reload: () => Promise<void> }) {
+  const [error, setError] = useState<string | null>(null);
+  const busy = useRef(false);
+  if (!exam && !error) return null;
+  const choose = async () => {
+    if (busy.current) return;
+    busy.current = true;
+    setError(null);
+    try {
+      await chooseExam({ exam: exam === 'today' ? 'later' : 'today', day });
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    await reload();
+    busy.current = false;
+  };
+  return (
+    <div class="today-exam">
+      {exam && <p class="hint" role="status">{exam === 'today' ? 'Oggi non hai tempo per la prova? Rimandala: avrai una giornata normale.' : 'Hai rimandato la prova: torna nei prossimi giorni, se prima dell’esame c’è ancora posto.'}</p>}
+      {exam && <button type="button" onClick={choose}>{exam === 'today' ? 'Non oggi' : 'Fai la prova oggi'}</button>}
+      {error && <p class="error" role="alert">{error}</p>}
+    </div>
+  );
+}
+
 function useToday() {
   const [view, setView] = useState<TodayView | null>(null);
   const asked = useRef(0);
@@ -216,6 +242,9 @@ export function Today({ only, onSaved }: { only?: PlannedSubject; onSaved: () =>
   const todo = parts.flatMap((p) => p.items.filter((i) => !i.done).map((item) => ({ item, subject: SUBJECTS[p.id] })));
   // Ciò che oggi non è passato resta aperto, ma prima si va avanti con il resto.
   const next = todo.find(({ item }) => !item.tried) ?? todo[0];
+  // Alla vigilia senza voci si rilegge: il pulsante salterebbe alla materia dopo.
+  const [first] = parts;
+  const rereading = first !== undefined && (first.daysLeft === 0 || first.daysLeft === 1) && first.items.length === 0;
   const begun = parts.some((p) => p.doneMinutes > 0);
   const saved = async () => { await reload(); onSaved(); };
   return (
@@ -226,7 +255,8 @@ export function Today({ only, onSaved }: { only?: PlannedSubject; onSaved: () =>
         Sistemi Operativi non è compreso: i suoi progressi stanno nell’altra app.
       </p>
       {view.rule && <p class="hint">{view.rule}</p>}
-      {next && <p><a class="primary" href={linkOf(next.item, next.subject).href}>{begun ? 'Continua da dove sei' : 'Comincia dalla prima voce'}</a></p>}
+      {next && !rereading && <p><a class="primary" href={linkOf(next.item, next.subject).href}>{begun ? 'Continua da dove sei' : 'Comincia dalla prima voce'}</a></p>}
+      <ExamDay view={view} reload={reload} />
       {parts.map((p) => <Part key={p.id} part={p} titled={parts.length > 1} />)}
       <Settings view={view} parts={parts} onSaved={saved} />
     </section>

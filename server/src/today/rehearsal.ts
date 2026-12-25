@@ -6,14 +6,16 @@ import { CLOSE_MIN, groupBy, MINUTES, ORAL_MINUTES, type SubjectState, type Turn
 
 /** Le prove scritte di una materia. */
 export interface WrittenExams {
-  /** Gli appelli tenuti da parte come prove finali, dal più vecchio. */
-  held: { key: string; label: string }[];
+  /** Gli appelli tenuti da parte come prove finali, dal più vecchio. `seen`: cominciato e poi abbandonato. */
+  held: { key: string; label: string; seen?: boolean }[];
   /** Si può comporre una prova mista. */
   mixed: boolean;
   /** Il giorno (Roma) dell'ultima consegna; `null` se non ce ne sono. */
   lastDay: string | null;
-  /** Il giorno (Roma) in cui è cominciata l'ultima, anche se poi è stata abbandonata. */
+  /** Il giorno (Roma) in cui è cominciata l'ultima; quelle abbandonate non contano, e possono tornare. */
   lastStart: string | null;
+  /** Il giorno (Roma) in cui è cominciata l'ultima abbandonata: quel giorno non se ne propone un'altra. */
+  abandonedOn?: string | null;
   /** `left`: minuti che mancano alla fine; 0 se il tempo è scaduto. `exercises`: finché è aperta non si propongono da soli. */
   open: { id: string; label: string; left: number; exercises: string[] } | null;
 }
@@ -52,18 +54,18 @@ export function openExam(exams: WrittenExams | undefined, prefix: string): Rehea
 export const startedItem = (exams: WrittenExams, prefix: string): RehearsalItem | null =>
   exams.open && written(`Prova: ${exams.open.label}`, `${prefix}/prove/${encodeURIComponent(exams.open.id)}`, 'già cominciata', exams.open.left || CLOSE_MIN);
 
-function writtenExam(state: SubjectState, exams: WrittenExams, offered: Turns['rehearsal'], other: number | null): RehearsalItem | null {
+function writtenExam(state: SubjectState, exams: WrittenExams, offered: Turns['rehearsal'], other: number | null, skip: boolean): RehearsalItem | null {
   const { daysLeft, exercises, pending, input, today, unreadable } = state;
   const { prefix } = SUBJECTS[input.id];
   const open = openExam(exams, prefix);
   if (open) return open;
-  if (unreadable || (other !== null && other <= OTHER_NEAR && (daysLeft === null || other < daysLeft))) return null;
+  if (skip || exams.abandonedOn === today || unreadable || (other !== null && other <= OTHER_NEAR && (daysLeft === null || other < daysLeft))) return null;
   // Contano le prove cominciate; quelle solo proposte tornano.
   const last = exams.lastStart === null ? null : daysBetween(exams.lastStart, today);
   const since = offered ? daysBetween(offered.day, today) : null;
   const path = `${prefix}/prove`;
   const [next] = exams.held;
-  const final = (reason: string) => (next ? written(`Prova intera: ${next.label}`, path, reason) : exams.mixed ? written('Prova mista', path, reason) : null);
+  const final = (reason: string) => (next ? written(`Prova intera: ${next.label}`, path, next.seen ? `${reason}; gli esercizi li hai già visti` : reason) : exams.mixed ? written('Prova mista', path, reason) : null);
 
   const types = [...groupBy(exercises.filter((e) => e.kind === 'r' && !e.held), (e) => e.group).values()];
   const tried = types.filter((t) => t.some((e) => e.mastery !== 'nuovo')).length;
@@ -101,11 +103,11 @@ function oralExam({ daysLeft, pending, input, oral, unreadable }: SubjectState, 
   return oralExamItem(SUBJECTS[input.id].prefix, false, lastDay === null ? 'un esercizio e tre domande: non ne hai ancora fatta una' : 'un esercizio e tre domande, come all’esame');
 }
 
-/** La prova di oggi, se tocca. Mai alla vigilia né il giorno dell'esame. `other`: giorni all'esame dell'altra materia. */
-export function rehearsalItem(state: SubjectState, turns: Turns, other: number | null): RehearsalItem | null {
+/** La prova di oggi, se tocca. Mai alla vigilia né il giorno dell'esame. `other`: giorni all'esame dell'altra materia. `skip`: oggi niente prova scritta nuova. */
+export function rehearsalItem(state: SubjectState, turns: Turns, other: number | null, skip = false): RehearsalItem | null {
   const { input: { exams, oral }, daysLeft, today } = state;
   if (daysLeft !== null && daysLeft < 2) return null;
-  if (exams) return exams.lastDay === today && !exams.open ? null : writtenExam(state, exams, turns.rehearsal, other);
+  if (exams) return exams.lastDay === today && !exams.open ? null : writtenExam(state, exams, turns.rehearsal, other, skip);
   if (!oral || oral.exams.lastDay === today) return null;
   const day = [oral.exams.lastDay, turns.rehearsal?.day].filter((d) => d != null).sort().at(-1);
   return oralExam(state, oral.exams, day === undefined ? null : daysBetween(day, today));

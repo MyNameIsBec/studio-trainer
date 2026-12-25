@@ -39,7 +39,14 @@ export interface TodayView {
   /** Come si dividono i minuti, in una riga; `null` se c'è una sola materia. */
   rule: string | null;
   subjects: TodaySubject[];
+  /** Oggi c'è una prova intera che si può rimandare (`today`), o la si è rimandata e si può ancora fare (`later`). */
+  exam?: ExamChoice;
 }
+
+export type ExamChoice = 'today' | 'later';
+
+/** `PUT /api/today/exam`: `day` è il giorno mostrato, perché una pagina rimasta aperta da ieri non decida per oggi. */
+export interface TodayExamChange { exam: ExamChoice; day: string }
 
 /** `PUT /api/today/settings`: solo ciò che cambia, così due schede aperte non si cancellano i dati a vicenda. */
 export interface TodaySettingsChange {
