@@ -1,8 +1,8 @@
-Si consideri il dataset `Boston` del pacchetto MASS, contenente dati sulle abitazioni di Boston. Si utilizzano le variabili `medv` (valore delle abitazioni, in migliaia di dollari), `lstat` (percentuale della popolazione con status socio-economico basso), `rm` (numero medio di stanze per abitazione) e `chas` (indicatore binario: 1 se il tratto confina con il fiume Charles, 0 altrimenti).
+Si consideri il dataset `Boston` del pacchetto MASS, contenente dati sulle abitazioni di Boston. Si utilizzano le variabili `medv` (valore delle abitazioni, in migliaia di dollari), `lstat` (percentuale della popolazione con status socio-economico basso), `rm` (numero medio di stanze per abitazione) e `chas` (indicatore binario: 1 se il tratto confina con il fiume Charles, 0 altrimenti). Ogni riga del dataset è una **zona** (un tratto di censimento), non una casa: `medv` è il valore mediano delle abitazioni della zona.
 
 A ogni richiesta sono indicati, dopo la freccia, i nomi degli **oggetti da creare**: la correzione guarda il loro valore, non come lo hai calcolato.
 
-**1. Distribuzioni.** Rappresentare graficamente le distribuzioni di `medv` e `lstat` e commentare le principali caratteristiche. Indicare quale delle due variabili presenta maggiore variabilità con un opportuno indice, cioè **senza unità di misura**: si correggono la deviazione standard rapportata alla media e lo scarto interquartile (IQR) rapportato alla mediana → `variabilita`, un valore per variabile nell'ordine `medv`, `lstat`; `piu_variabile`, il nome della variabile che varia di più.
+**1. Distribuzioni.** Rappresentare graficamente le distribuzioni di `medv` e `lstat` e commentare le principali caratteristiche. Indicare quale delle due variabili presenta maggiore variabilità con un opportuno indice, cioè **senza unità di misura**: si correggono la deviazione standard rapportata alla media e lo scarto interquartile (IQR) rapportato alla mediana → `variabilita`, un valore per variabile nell'ordine `medv`, `lstat`; `piu_variabile`, il nome della variabile che varia di più. All'esame l'indice va scelto e motivato da te.
 
 **2. Vicinanza al fiume.** Studiare come varia `medv` in funzione di `chas`:
 
@@ -26,5 +26,6 @@ A ogni richiesta sono indicati, dopo la freccia, i nomi degli **oggetti da crear
 - Servono almeno 4 grafici: distribuzioni, `medv` nei due gruppi, dispersione, residui.
 - Frequenze, variabilità e `r2` vanno bene sia come proporzioni sia come percentuali.
 - Meglio non arrotondare, soprattutto nei passaggi intermedi; se arrotondi un risultato, tieni almeno 3 cifre significative (in un vettore o in una tabella con gli stessi decimali, almeno 3 nel valore maggiore). Un valore diverso da zero può diventare 0 solo se tieni almeno 3 decimali.
+- La traccia d'esame non dice quale variabile è la risposta della regressione: qui è fissata, all'esame sceglila e motiva la scelta.
 - I nomi degli elementi non sono obbligatori, ma senza nomi conta l'ordine: per `chas` e `high_medv` prima `0` e poi `1`. Nelle tabelle `chas` sta sulle righe e `high_medv` sulle colonne.
 - Tutti i risultati vanno commentati: scrivi i commenti nel codice con `#` e poi confrontali con il commento modello.

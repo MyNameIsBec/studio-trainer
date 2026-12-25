@@ -33,13 +33,13 @@
       "options": [
         "Il numero di gravidanze fa aumentare il glucosio, ma solo nelle donne che non hanno il diabete",
         "Vale il p-value più piccolo dei due, quindi l’effetto delle gravidanze è dimostrato",
-        "Le classi differiscono soprattutto perché contengono quote diverse di donne con diabete",
+        "La differenza fra le classi riflette soprattutto la diversa quota di donne con diabete",
         "I due risultati si annullano, quindi dal dataset non si può trarre alcuna conclusione"
       ],
       "correct": [
         2
       ],
-      "spiegazione": "Le diabetiche sono il 55% nella classe alta, il 29% nella bassa e il 20% nella media: il glucosio medio più alto con molte gravidanze (132,8) riflette questa composizione. A parità di diabete la differenza sparisce. Un effetto presente solo nelle non diabetiche sarebbe un’interazione, che qui non è significativa. Scegliere il p-value più comodo non è lecito. Una conclusione c’è: conta il diabete."
+      "spiegazione": "Le diabetiche sono il 55% nella classe alta, il 29% nella bassa e il 20% nella media: il glucosio medio più alto con molte gravidanze (132,8) riflette questa composizione. Tenuto conto del diabete non ci sono più prove di una differenza. Un effetto presente solo nelle non diabetiche sarebbe un’interazione, che qui non è significativa. Scegliere il p-value più comodo non è lecito. Una conclusione c’è: il glucosio è associato soprattutto al diabete."
     },
     {
       "id": "c05-q522",

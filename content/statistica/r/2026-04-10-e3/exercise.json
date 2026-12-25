@@ -35,11 +35,11 @@
     {"name": "Medie per classe di reddito", "object": "medie_dpi", "form": "vettore"},
     {"name": "Medie per classe di crescita", "object": "medie_ddpi", "form": "vettore"},
     {"name": "Medie per combinazione", "object": "medie_celle", "form": "tabella"},
-    {"name": "Tabella ANOVA", "object": "tab_anova", "form": "tabella", "accept": ["anova(aov(sr ~ ddpi_cat * dpi_cat, d))"]},
+    {"name": "Tabella ANOVA", "object": "tab_anova", "form": "tabella"},
     {"name": "Decisioni sui tre effetti", "object": "decisioni", "form": "testo"},
-    {"name": "Confronti fra classi di reddito", "object": "p_tukey_dpi", "form": "vettore", "pairs": true, "accept": ["TukeyHSD(aov(sr ~ ddpi_cat * dpi_cat, d))$dpi_cat[, \"p adj\"]", "TukeyHSD(aov(sr ~ dpi_cat + ddpi_cat, d))$dpi_cat[, \"p adj\"]", "TukeyHSD(aov(sr ~ ddpi_cat + dpi_cat, d))$dpi_cat[, \"p adj\"]"]},
-    {"name": "Classi di reddito che differiscono", "object": "coppie_dpi", "form": "testo", "pairs": true, "accept": ["names(which(TukeyHSD(aov(sr ~ ddpi_cat * dpi_cat, d))$dpi_cat[, \"p adj\"] < 0.05))", "names(which(TukeyHSD(aov(sr ~ dpi_cat + ddpi_cat, d))$dpi_cat[, \"p adj\"] < 0.05))", "names(which(TukeyHSD(aov(sr ~ ddpi_cat + dpi_cat, d))$dpi_cat[, \"p adj\"] < 0.05))"]},
-    {"name": "Confronto fra classi di crescita", "object": "p_tukey_ddpi", "form": "numero", "accept": ["TukeyHSD(aov(sr ~ ddpi_cat * dpi_cat, d))$ddpi_cat[, \"p adj\"]", "TukeyHSD(aov(sr ~ dpi_cat + ddpi_cat, d))$ddpi_cat[, \"p adj\"]", "TukeyHSD(aov(sr ~ ddpi_cat + dpi_cat, d))$ddpi_cat[, \"p adj\"]"]},
+    {"name": "Confronti fra classi di reddito", "object": "p_tukey_dpi", "form": "vettore", "pairs": true},
+    {"name": "Classi di reddito che differiscono", "object": "coppie_dpi", "form": "testo", "pairs": true},
+    {"name": "Confronto fra classi di crescita", "object": "p_tukey_ddpi", "form": "numero"},
     {"name": "Combinazioni che differiscono", "object": "coppie_celle", "form": "testo", "pairs": true, "accept": ["gsub(\":\", \".\", coppie_celle)", "sub(\"^(\\\\w+):(\\\\w+)-(\\\\w+):(\\\\w+)$\", \"\\\\2.\\\\1-\\\\4.\\\\3\", coppie_celle)"]}
   ],
   "plots": 1

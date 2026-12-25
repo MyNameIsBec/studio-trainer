@@ -16,12 +16,12 @@
   ],
   "errata": [
     "Le classi della nota, [0,1], [2,3], [4,14], sono scritte male: con i terzili 1 e 4 e l’estremo destro incluso sono [0,1], [2,4], [5,14].",
-    "La nota conclude che `npreg_cat` non è significativo senza dire che dipende dall’ordine: scritto per primo ha F = 4,65 e p = 0,011.",
-    "Secondo la nota nessun confronto di Tukey oltre a `type` è significativo: fra le combinazioni lo sono 7 su 15, tutte fra una cella con diabete e una senza."
+    "La nota dice che il disegno è sbilanciato, ma non che la conclusione su `npreg_cat` dipende dall’ordine: scritto per primo ha F = 4,65 e p = 0,011.",
+    "La nota riporta Tukey solo per `type` e per le classi di `npreg_cat`: fra le combinazioni sono significative 7 coppie su 15, tutte fra una cella con diabete e una senza."
   ],
   "hints": [
     "Crea prima la variabile in tre classi e controlla con `table()` quante donne ci sono in ogni combinazione. Poi medie, grafico, un solo modello con l’interazione.",
-    "Con celle di numerosità diversa i due effetti principali si sovrappongono: prova a scrivere i fattori nei due ordini e guarda che cosa cambia. L’interazione si legge nell’ultima riga prima dei residui.",
+    "Con celle di numerosità diversa i due effetti principali si sovrappongono: la traccia fissa l’ordine da usare; nel commento prova anche l’altro e guarda che cosa cambia. L’interazione si legge nell’ultima riga prima dei residui.",
     "Costrutti utili: `quantile(x, c(0, 1/3, 2/3, 1))`, `cut(x, estremi, include.lowest = TRUE, labels = ...)`, `tapply(y, list(a, b), mean)`, `aov(y ~ a * b)`, `TukeyHSD()`."
   ],
   "study": [
@@ -35,10 +35,10 @@
     {"name": "Medie per presenza di diabete", "object": "medie_type", "form": "vettore"},
     {"name": "Medie per classe di gravidanze", "object": "medie_npreg", "form": "vettore"},
     {"name": "Medie per combinazione", "object": "medie_celle", "form": "tabella"},
-    {"name": "Tabella ANOVA", "object": "tab_anova", "form": "tabella", "accept": ["anova(aov(glu ~ npreg_cat * type, d))"]},
-    {"name": "Decisioni su diabete e interazione", "object": "decisioni", "form": "testo"},
-    {"name": "Confronti fra classi di gravidanze", "object": "p_tukey_npreg", "form": "vettore", "pairs": true, "accept": ["TukeyHSD(aov(glu ~ npreg_cat * type, d))$npreg_cat[, \"p adj\"]", "TukeyHSD(aov(glu ~ type + npreg_cat, d))$npreg_cat[, \"p adj\"]", "TukeyHSD(aov(glu ~ npreg_cat + type, d))$npreg_cat[, \"p adj\"]"]},
-    {"name": "Classi di gravidanze che differiscono", "object": "coppie_npreg", "form": "testo", "pairs": true, "accept": ["names(which(TukeyHSD(aov(glu ~ npreg_cat * type, d))$npreg_cat[, \"p adj\"] < 0.05))", "names(which(TukeyHSD(aov(glu ~ type + npreg_cat, d))$npreg_cat[, \"p adj\"] < 0.05))", "names(which(TukeyHSD(aov(glu ~ npreg_cat + type, d))$npreg_cat[, \"p adj\"] < 0.05))"]},
+    {"name": "Tabella ANOVA", "object": "tab_anova", "form": "tabella"},
+    {"name": "Decisioni sui tre effetti", "object": "decisioni", "form": "testo"},
+    {"name": "Confronti fra classi di gravidanze", "object": "p_tukey_npreg", "form": "vettore", "pairs": true},
+    {"name": "Classi di gravidanze che differiscono", "object": "coppie_npreg", "form": "testo", "pairs": true},
     {"name": "Combinazioni che differiscono", "object": "coppie_celle", "form": "testo", "pairs": true, "accept": ["gsub(\":\", \".\", coppie_celle)", "sub(\"^(\\\\w+):(\\\\w+)-(\\\\w+):(\\\\w+)$\", \"\\\\2.\\\\1-\\\\4.\\\\3\", coppie_celle)"]}
   ],
   "plots": 1

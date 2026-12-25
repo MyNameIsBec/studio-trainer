@@ -20,7 +20,7 @@
       "correct": [
         3
       ],
-      "spiegazione": "P(S | T) = 0,9 guarda solo chi usa il tutoraggio; P(T | S) = 0,18/0,73 = 0,247 guarda tutti i promossi, fra i quali il tutoraggio è raro perché lo sceglie solo il 20% degli studenti. Bayes collega le due probabilità, non le rende uguali. Il tutoraggio alza la probabilità di successo (0,9 contro 0,73 in media). La congiunta è un terzo valore: 0,2 · 0,9 = 0,18."
+      "spiegazione": "P(S | T) = 0,9 guarda solo chi usa il tutoraggio; P(T | S) = 0,18/0,73 = 0,247 guarda tutti i promossi, fra i quali il tutoraggio è raro perché lo sceglie solo il 20% degli studenti. Bayes collega le due probabilità, non le rende uguali. Con il tutoraggio la probabilità di successo è più alta, non più bassa (0,9 contro 0,73 in media). La congiunta è un terzo valore: 0,2 · 0,9 = 0,18."
     },
     {
       "id": "c02-q501",

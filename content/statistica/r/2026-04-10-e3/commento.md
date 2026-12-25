@@ -8,7 +8,7 @@
 - **Reddito (`dpi_cat`):** F = 3,53, p-value = 0,038. Effetto significativo al 5%, ma di poco.
 - **Crescita (`ddpi_cat`):** F = 7,08, p-value = 0,011. Effetto significativo.
 
-Scrivendo i fattori nell'altro ordine i p-value cambiano poco (0,049 per il reddito e 0,008 per la crescita) e le decisioni restano le stesse. Il modello spiega circa il 25% della variabilità del risparmio: molto dipende da altro.
+Scrivendo i fattori nell'altro ordine i p-value cambiano poco (0,049 per il reddito e 0,008 per la crescita) e le decisioni restano le stesse; anche con Tukey nessuna coppia di classi di reddito diventa significativa. Il modello spiega circa il 25% della variabilità del risparmio: il resto non è spiegato da questi due fattori.
 
 **Ipotesi.** I residui sono compatibili con la normalità (Shapiro-Wilk, p-value = 0,68) e le varianze con l'uguaglianza (Bartlett, p-value = 0,77): l'ANOVA è applicabile.
 

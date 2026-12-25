@@ -1,4 +1,4 @@
-# fallisce: tab_anova, p_tukey_npreg, coppie_npreg
+# fallisce: tab_anova, decisioni, p_tukey_npreg, coppie_npreg
 # somme dei quadrati di due ANOVA a una via: ogni fattore ignora l'altro
 library(MASS)
 data(Pima.tr)
@@ -28,7 +28,7 @@ m <- aov(glu ~ type * npreg_cat, data = d)
 una <- anova(aov(glu ~ type, data = d)); due <- anova(aov(glu ~ npreg_cat, data = d))
 tab_anova <- rbind(una[1, ], due[1, ], anova(m)[3:4, ])
 tab_anova
-p <- tab_anova[c(1, 3), "Pr(>F)"]
+p <- tab_anova[1:3, "Pr(>F)"]
 decisioni <- ifelse(p < 0.05, "rifiuto", "non rifiuto")
 decisioni
 # celle sbilanciate: con i fattori nell'altro ordine gli effetti principali cambiano

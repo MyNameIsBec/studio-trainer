@@ -39,7 +39,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "Senza prove di interazione si può parlare di un effetto della crescita (circa 3 punti) valido per tutte le classi di reddito. Gli effetti principali hanno i loro test, qui significativi (p = 0,038 e 0,011). Nel campione le differenze sono 1,9, 4,1 e 3,3: non identiche, ma compatibili con un effetto unico. L’interazione riguarda `sr`, non il legame fra i due fattori."
+      "spiegazione": "Senza prove di interazione si può parlare di un effetto della crescita (circa 3 punti) valido per tutte le classi di reddito. Gli effetti principali hanno i loro test, qui significativi (p = 0,038 e 0,011). Nel campione le differenze sono 1,9, 4,1 e 3,3: compatibili con un effetto unico, che però il test non dimostra. L’interazione riguarda `sr`, non il legame fra i due fattori."
     },
     {
       "id": "c05-q562",
@@ -71,7 +71,7 @@
       "options": [
         "Che i due effetti non sono davvero significativi, perché il 25% è una quota troppo bassa",
         "Che il risparmio di un singolo paese si può prevedere bene dalle due classi a cui appartiene",
-        "Che i due fattori contano, ma gran parte delle differenze fra paesi dipende da altro",
+        "Che i due fattori sono associati a `sr`, ma lasciano non spiegata gran parte della variabilità",
         "Che nel 25% dei paesi il risparmio dipende dal reddito, negli altri dipende dal caso"
       ],
       "correct": [

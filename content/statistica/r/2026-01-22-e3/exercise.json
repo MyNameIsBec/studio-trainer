@@ -15,7 +15,7 @@
     "Le celle hanno tutte 9 osservazioni: con un disegno bilanciato la tabella ANOVA non dipende dall’ordine in cui si scrivono i fattori."
   ],
   "errata": [
-    "Fra le combinazioni la nota cita tre confronti significativi: sono cinque, tutti quelli con lana A e tensione bassa. Mancano B:L (p = 0,030) e B:M (p = 0,040).",
+    "Fra le combinazioni la nota cita «in particolare» tre confronti significativi: in tutto sono cinque, tutti quelli con lana A e tensione bassa. Non sono nominati B:L (p = 0,030) e B:M (p = 0,040).",
     "La nota non verifica le ipotesi: le varianze delle celle non sono omogenee (test di Bartlett, p = 0,024)."
   ],
   "hints": [

@@ -6,7 +6,7 @@ A ogni richiesta sono indicati, dopo la freccia, i nomi degli **oggetti da crear
 
 **1. Distribuzioni.** Rappresentare graficamente le distribuzioni di `bmi` e `glu` con opportuni grafici e commentarne le principali caratteristiche.
 
-**2. Classi.** Suddividere una variabile quantitativa in quattro classi di uguale numerosità. L'esame lascia scegliere la variabile: qui si usa `glu`, con le classi delimitate dai quartili calcolati da `quantile()` senza altre opzioni. Ogni classe comprende il suo estremo destro; la prima comprende anche il minimo.
+**2. Classi.** Suddividere una variabile quantitativa in quattro classi di uguale numerosità. L'esame lascia scegliere la variabile: qui si usa `glu` (all'esame la scelta va motivata), con le classi delimitate dai quartili calcolati da `quantile()` senza altre opzioni. Ogni classe comprende il suo estremo destro; la prima comprende anche il minimo.
 
 - Riportare gli intervalli delle classi → `estremi_classi`, i cinque estremi dal minimo al massimo;
 - contare le osservazioni di ogni classe → `freq_classi`, dalla classe più bassa alla più alta;
@@ -15,7 +15,7 @@ A ogni richiesta sono indicati, dopo la freccia, i nomi degli **oggetti da crear
 **3. Diabete.** Considerando la variabile qualitativa `type`:
 
 - costruire la tabella delle frequenze assolute e relative → `freq_ass`, `freq_rel`;
-- calcolare un opportuno indice di eterogeneità → `eterogeneita`, e commentarne il valore. Vanno bene l'indice di Gini e l'entropia, normalizzati o no; per l'entropia non normalizzata si usa il logaritmo naturale.
+- calcolare un opportuno indice di eterogeneità → `eterogeneita`, e commentarne il valore. Vanno bene l'indice di Gini e l'entropia, normalizzati o no; per l'entropia non normalizzata si usa il logaritmo naturale. All'esame l'indice va scelto e motivato da te.
 
 **4. Glucosio e diabete.** Confrontare la distribuzione di `glu` condizionatamente a `type`, con opportuni indici descrittivi → `glu_media`, `glu_mediana`, `glu_sd` (deviazione standard), un valore per gruppo; e con una rappresentazione grafica adeguata. Commentare le differenze osservate.
 
@@ -32,5 +32,6 @@ A ogni richiesta sono indicati, dopo la freccia, i nomi degli **oggetti da crear
 - Servono almeno 4 grafici: distribuzioni, `glu` nei due gruppi, dispersione, residui.
 - Frequenze relative, eterogeneità e `r2` vanno bene sia come proporzioni sia come percentuali.
 - Meglio non arrotondare, soprattutto nei passaggi intermedi; se arrotondi un risultato, tieni almeno 3 cifre significative (in un vettore o in una tabella con gli stessi decimali, almeno 3 nel valore maggiore). Un valore diverso da zero può diventare 0 solo se tieni almeno 3 decimali.
+- La traccia d'esame non dice quale variabile è la risposta della regressione: qui è fissata, all'esame sceglila e motiva la scelta.
 - I nomi degli elementi non sono obbligatori, ma senza nomi conta l'ordine: per `type` prima `No` e poi `Yes`.
 - Tutti i risultati vanno commentati: scrivi i commenti nel codice con `#` e poi confrontali con il commento modello.

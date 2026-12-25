@@ -1,6 +1,6 @@
 {
   "id": "2026-02-19-e3",
-  "title": "Valore delle case, status e numero di stanze (`Boston`): ANOVA a due vie",
+  "title": "Valore delle abitazioni, status e numero di stanze (`Boston`): ANOVA a due vie",
   "chapter": 5,
   "family": "anova",
   "exam": "Appello del 19 febbraio 2026",
@@ -14,12 +14,12 @@
     "Le celle hanno numerosità molto diverse (da 20 a 149): con i fattori nell’altro ordine cambiano le somme dei quadrati degli effetti principali e le differenze di Tukey fra i loro livelli. L’interazione, i residui e i confronti fra combinazioni non cambiano."
   ],
   "errata": [
-    "Secondo la nota l’effetto delle stanze è «più forte nelle classi basse/medie» di `lstat`: è significativo solo nella classe bassa (+9,05); nella media è +2,14 con p = 0,26.",
-    "La nota cita `basso:poche` contro `basso:molte` fra i confronti in cui l’effetto delle stanze è assente: è invece quello in cui è più forte.",
+    "Secondo la nota l’effetto delle stanze è «più forte nelle classi basse/medie» di `lstat`: nel campione è così, ma è significativo solo nella classe bassa (+9,05); nella media è +2,14 con p = 0,26.",
+    "La nota cita `basso:poche` contro `basso:molte` fra i confronti in cui l’effetto delle stanze è assente: è invece quello con la differenza più grande.",
     "La nota non verifica le ipotesi: qui normalità e varianze uguali sono entrambe rifiutate."
   ],
   "hints": [
-    "Crea le due variabili qualitative e controlla con `table()` quante case ci sono in ogni combinazione. Poi medie, grafico e un solo modello con i due fattori e la loro interazione.",
+    "Crea le due variabili qualitative e controlla con `table()` quante zone ci sono in ogni combinazione. Poi medie, grafico e un solo modello con i due fattori e la loro interazione.",
     "Se l’interazione è significativa, la domanda «quanto contano le stanze?» non ha una sola risposta: guarda la differenza fra poche e molte dentro ogni classe di `lstat`, e verificala con i confronti fra combinazioni.",
     "Costrutti utili: `cut(x, quantile(x, c(0, 1/3, 2/3, 1)), include.lowest = TRUE, labels = ...)`, `ifelse(x > median(x), ...)`, `tapply(y, list(a, b), mean)`, `aov(y ~ a * b)`, `TukeyHSD()`."
   ],
@@ -35,9 +35,9 @@
     {"name": "Medie per classe di status", "object": "medie_lstat", "form": "vettore"},
     {"name": "Medie per classe di stanze", "object": "medie_rm", "form": "vettore"},
     {"name": "Medie per combinazione", "object": "medie_celle", "form": "tabella"},
-    {"name": "Tabella ANOVA", "object": "tab_anova", "form": "tabella", "accept": ["anova(aov(medv ~ rm_cat * lstat_cat, d))"]},
+    {"name": "Tabella ANOVA", "object": "tab_anova", "form": "tabella"},
     {"name": "Decisioni sui tre effetti", "object": "decisioni", "form": "testo"},
-    {"name": "Differenze fra classi di status", "object": "diff_lstat", "form": "vettore", "pairs": true, "accept": ["TukeyHSD(aov(medv ~ rm_cat * lstat_cat, d))$lstat_cat[, \"diff\"]"]},
+    {"name": "Differenze fra classi di status", "object": "diff_lstat", "form": "vettore", "pairs": true},
     {"name": "Classi di status che differiscono", "object": "coppie_lstat", "form": "testo", "pairs": true},
     {"name": "Combinazioni che differiscono", "object": "coppie_celle", "form": "testo", "pairs": true, "accept": ["gsub(\":\", \".\", coppie_celle)", "sub(\"^(\\\\w+):(\\\\w+)-(\\\\w+):(\\\\w+)$\", \"\\\\2.\\\\1-\\\\4.\\\\3\", coppie_celle)"]}
   ],

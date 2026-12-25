@@ -25,7 +25,7 @@ interaction.plot(d$npreg_cat, d$type, d$glu, xlab = "Gravidanze", ylab = "Media 
 m <- aov(glu ~ type * npreg_cat, data = d)
 tab_anova <- anova(m)
 tab_anova
-p <- tab_anova[c(1, 3), "Pr(>F)"]
+p <- tab_anova[1:3, "Pr(>F)"]
 decisioni <- ifelse(p < 0.05, "rifiuto", "non rifiuto")
 decisioni
 # celle sbilanciate: con i fattori nell'altro ordine gli effetti principali cambiano

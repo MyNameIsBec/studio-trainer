@@ -10,12 +10,12 @@
       "origine": "esame",
       "topic": "descrittiva",
       "exercise": "2026-02-19-e1",
-      "stem": "Nei tratti sul fiume Charles il valore medio delle case è 28,4 e la mediana 23,3; negli altri 22,1 e 20,9 (migliaia di dollari). Che cosa indica la grande distanza fra media e mediana nel primo gruppo?",
+      "stem": "Nelle zone di Boston sul fiume Charles `medv` ha media 28,4 e mediana 23,3; nelle altre 22,1 e 20,9 (migliaia di dollari). Che cosa indica la grande distanza fra media e mediana nel primo gruppo?",
       "options": [
-        "Che alcune case molto costose alzano la media: la distribuzione ha una coda a destra",
-        "Che metà delle case sul fiume vale più di 28 400 dollari, contro 22 100 negli altri tratti",
+        "Che alcune zone molto costose alzano la media: la distribuzione ha una coda a destra",
+        "Che in metà delle zone sul fiume `medv` supera 28 400 dollari, contro 22 100 nelle altre",
         "Che nel calcolo c’è un errore, perché media e mediana di un gruppo devono quasi coincidere",
-        "Che i tratti sul fiume sono troppo pochi, e la media di 35 valori non è mai attendibile"
+        "Che le zone sul fiume sono troppo poche, e la media di 35 valori non è mai attendibile"
       ],
       "correct": [
         0
@@ -29,17 +29,17 @@
       "origine": "esame",
       "topic": "descrittiva",
       "exercise": "2026-02-19-e1",
-      "stem": "Le case di valore alto sono 16 su 35 vicino al fiume e 108 su 471 negli altri tratti. Quale commento è corretto?",
+      "stem": "Le zone di valore alto sono 16 su 35 vicino al fiume e 108 su 471 lontano dal fiume. Quale commento è corretto?",
       "options": [
-        "Il valore alto è più frequente lontano dal fiume, perché 108 case sono molte più di 16",
-        "La maggior parte delle case di valore alto si trova vicino al fiume, cioè il 45,7%",
+        "Il valore alto è più frequente lontano dal fiume, perché 108 zone sono molte più di 16",
+        "La maggior parte delle zone di valore alto si trova vicino al fiume, cioè il 45,7%",
         "Le due variabili sono indipendenti, perché in entrambi i gruppi prevale il valore non alto",
         "Il valore alto è relativamente più frequente vicino al fiume: 45,7% contro 22,9%"
       ],
       "correct": [
         3
       ],
-      "spiegazione": "I gruppi hanno numerosità molto diverse, quindi si confrontano le frequenze condizionate a `chas`, non i conteggi. Il 45,7% è la quota di valori alti fra i tratti sul fiume; fra le 124 case di valore alto quelle sul fiume sono 16, il 12,9%. Indipendenza vorrebbe dire quote uguali nei due gruppi: qui una è il doppio dell’altra."
+      "spiegazione": "I gruppi hanno numerosità molto diverse, quindi si confrontano le frequenze condizionate a `chas`, non i conteggi. Il 45,7% è la quota di valori alti fra le zone sul fiume; fra le 124 zone di valore alto quelle sul fiume sono 16, il 12,9%. Indipendenza vorrebbe dire quote uguali nei due gruppi: qui una è il doppio dell’altra."
     }
   ]
 }

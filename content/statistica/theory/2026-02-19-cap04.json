@@ -13,8 +13,8 @@
       "stem": "La retta stimata è medv = 34,55 − 0,95 · lstat, con `medv` in migliaia di dollari e `lstat` in percentuale. Come si legge la pendenza?",
       "options": [
         "A un punto percentuale in più di `lstat` corrisponde in media un valore più basso dello 0,95%",
-        "Quando `lstat` cresce dell’1% del suo valore, le case perdono in media 0,95 dollari ciascuna",
-        "Riducendo `lstat` di un punto in una zona, il valore delle sue case salirebbe di 950 dollari",
+        "Quando `lstat` cresce dell’1% del suo valore, le abitazioni perdono in media 0,95 dollari l’una",
+        "Riducendo `lstat` di un punto in una zona, il valore delle sue abitazioni salirebbe di 950 dollari",
         "Con un punto percentuale in più di `lstat` il valore medio è più basso di 950 dollari"
       ],
       "correct": [
@@ -53,7 +53,7 @@
         "Il legame lineare è debole, perché un coefficiente negativo è minore di zero",
         "Il legame lineare è negativo e forte: `medv` tende a scendere se `lstat` sale",
         "Il 73,8% della variabilità di `medv` è spiegato da `lstat` attraverso la retta",
-        "Per ogni punto in più di `lstat` il valore delle case diminuisce in media di 0,738"
+        "Per ogni punto in più di `lstat` il valore mediano diminuisce in media di 0,738"
       ],
       "correct": [
         1

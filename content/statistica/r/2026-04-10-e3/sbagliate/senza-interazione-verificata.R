@@ -1,4 +1,4 @@
-# fallisce: tab_anova, decisioni, coppie_celle
+# fallisce: tab_anova, decisioni, p_tukey_dpi, p_tukey_ddpi, coppie_celle
 # modello additivo: l'interazione non viene verificata
 data(LifeCycleSavings)
 d <- LifeCycleSavings

@@ -1,4 +1,4 @@
-# rm_cat per primo: cambiano effetti principali e differenze di Tukey; coppie scritte al contrario
+# aggregate, classi con ifelse, coppie significative dagli intervalli
 library(MASS)
 d <- Boston
 d$lstat_cat <- factor(ifelse(d$lstat <= quantile(d$lstat, 1/3), "basso", ifelse(d$lstat <= quantile(d$lstat, 2/3), "medio", "alto")))
@@ -7,7 +7,7 @@ medie_lstat <- aggregate(medv ~ lstat_cat, d, mean)
 medie_rm <- aggregate(medv ~ rm_cat, d, mean)
 medie_celle <- aggregate(medv ~ rm_cat + lstat_cat, d, mean)
 boxplot(medv ~ lstat_cat + rm_cat, data = d)
-m <- aov(medv ~ rm_cat * lstat_cat, data = d)
+m <- aov(medv ~ lstat_cat * rm_cat, data = d)
 tab_anova <- summary(m)
 decisioni <- rep("Rifiuto", 3)
 tk <- TukeyHSD(m)

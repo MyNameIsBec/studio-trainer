@@ -1,5 +1,5 @@
 # fallisce: high_medv, tab_doppia, tab_cond
-# usa >= : le 8 case che valgono 25 passano nella classe alta
+# usa >= : le 8 zone con medv uguale a 25 passano nella classe alta
 library(MASS)
 data(Boston)
 d <- Boston

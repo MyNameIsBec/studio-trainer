@@ -1,5 +1,5 @@
 # fallisce: tab_cond
-# frequenze condizionate al valore della casa e non al fiume
+# frequenze condizionate al valore e non al fiume
 library(MASS)
 data(Boston)
 d <- Boston

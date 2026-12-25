@@ -6,7 +6,7 @@ Si assuma che la capacità segua una distribuzione normale $X \sim N(\mu,\sigma^
 
 A ogni richiesta sono indicati, dopo la freccia, i nomi degli **oggetti da creare**: la correzione guarda il loro valore, non come lo hai calcolato.
 
-1. Supponendo **ignota la varianza** della popolazione, si vuole verificare se la capacità media effettiva delle schede sia inferiore a quanto dichiarato dall'azienda. Il testo d'esame non riporta il valore dichiarato: qui si assume che sia **64 GB**.
+1. Supponendo **ignota la varianza** della popolazione, si vuole verificare se la capacità media effettiva delle schede sia inferiore a quanto dichiarato dall'azienda. Il testo d'esame non riporta il valore dichiarato: qui si assume che sia **64 GB**; all'esame, se manca un dato, dichiara tu quale valore assumi e perché.
    - Formulare il sistema di ipotesi appropriato e individuare il test statistico da utilizzare, in un commento;
    - eseguire il test al livello $\alpha = 0.05$ → `statistica`, il valore della statistica test; `p_value`; `decisione`, `"rifiuto"` se si rifiuta $H_0$ o `"non rifiuto"` altrimenti; e trarre le opportune conclusioni.
 2. Costruire un intervallo di confidenza al 95% per la media $\mu$ supponendo **nota** la varianza della popolazione e pari a $\sigma^2 = 0.25$ → `ic_media`.

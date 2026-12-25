@@ -32,7 +32,7 @@
       "stem": "In `warpbreaks` l’effetto principale della lana ha p-value 0,058, ma l’interazione è significativa. Quale commento è corretto?",
       "options": [
         "La lana non ha alcun effetto sulle rotture e si può togliere dal modello insieme all’interazione con la tensione",
-        "Al 5% le medie generali delle due lane non differiscono, ma la lana modifica l’effetto della tensione",
+        "Al 5% non c’è prova che le medie generali delle due lane differiscano, ma la lana modifica l’effetto della tensione",
         "Con un p-value di 0,058 si è dimostrato che le due lane producono, in media, lo stesso numero di rotture",
         "Poiché 0,058 è vicino a 0,05, si può rifiutare l’ipotesi nulla e dichiarare significativo l’effetto della lana"
       ],
