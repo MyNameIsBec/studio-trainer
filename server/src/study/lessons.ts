@@ -9,7 +9,7 @@ import { splitNote, type NoteBlock } from '../../../scripts/theory-sections.ts';
 import type { ProgressStore } from '../store/db.ts';
 import { toQuestionView, type TheoryBank, type TheoryQuestion } from '../theory/bank.ts';
 import { selectQuiz, type LeitnerState } from '../theory/leitner.ts';
-import type { Erratum } from './errata.ts';
+import { stillInNote, type Erratum } from './errata.ts';
 import { monitorRank } from './monitor-order.ts';
 
 /** Sotto questa soglia una sezione non regge una tappa da sola. */
@@ -256,10 +256,11 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [], sub
     throw new StudyError(404, `La sezione «${sezione}» non c’è nella nota «${path.basename(note, '.md')}»: forse è stata rinominata.`);
   };
 
-  const errataOf = ({ chapter, sezioni }: Step): NoteErratum[] =>
+  /** Le voci sulla tappa, finché la nota contiene ancora ciò che citano. */
+  const errataOf = ({ chapter, sezioni, title, markdown }: Step): NoteErratum[] =>
     errata.flatMap(({ tipo, capitolo, sezioni: about = [], nota, giusto }) => {
       const here = capitolo === chapter ? about.filter((s) => sezioni.includes(s)) : [];
-      return here.length > 0 ? [{ tipo, sezioni: here, nota, giusto }] : [];
+      return here.length > 0 && stillInNote(nota, `${title}\n${markdown}`) ? [{ tipo, sezioni: here, nota, giusto }] : [];
     }).sort((a, b) => Number(a.tipo === 'precisazione') - Number(b.tipo === 'precisazione'));
 
   /** Prima le mai viste, poi quelle da ripassare: nell'ordine del quiz. */

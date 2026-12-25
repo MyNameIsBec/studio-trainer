@@ -101,7 +101,7 @@
       "sezioni": [
         "2.6"
       ],
-      "nota": "$U = -\\frac{1}{4\\pi\\varepsilon_0}\\frac{e^2}{r}$ è chiamata «l'energia totale del sistema».",
+      "nota": "$U = -\\frac{1}{4\\pi\\varepsilon_0}\\frac{e^2}{r}$ è presentata così: «Da cui la velocità di equilibrio e l'energia totale del sistema».",
       "giusto": "È la sola energia potenziale. L'energia totale, cinetica più potenziale, è la metà: $-\\frac{1}{2}\\frac{1}{4\\pi\\varepsilon_0}\\frac{e^2}{r}$."
     },
     {
@@ -152,7 +152,7 @@
       "sezioni": [
         "1.4"
       ],
-      "nota": "Sotto «una forza costante $F_0$» scrive $v(t) = v_L(1 - e^{-t/\\tau})$, senza condizioni.",
+      "nota": "«Sotto l'azione di una forza costante $F_0$ (es. peso) e attrito viscoso $F = -bv$:» scrive $v(t) = v_L(1 - e^{-t/\\tau})$, senza condizioni.",
       "giusto": "Vale solo se il corpo parte da fermo. In generale $v(t) = v_L + (v_0 - v_L)e^{-t/\\tau}$."
     },
     {

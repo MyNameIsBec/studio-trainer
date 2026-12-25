@@ -4,8 +4,8 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { SUBJECTS } from '@so/shared';
 import { loadConfig } from '../../src/config.ts';
-import { loadErrata } from '../../src/study/errata.ts';
-import { chapterBlocks } from '../../src/study/lessons.ts';
+import { loadErrata, missingQuotes, stillInNote } from '../../src/study/errata.ts';
+import { buildSteps } from '../../src/study/lessons.ts';
 
 const subject = SUBJECTS.fisica;
 const { contentDir, vaultDir } = loadConfig({});
@@ -15,9 +15,6 @@ const document = fs.readFileSync(path.join(contentDir, 'fisica/ERRATA.md'), 'utf
 /** Le voci di ERRATA.md: il titolo "## …" e la parte in cui stanno. */
 const documented = document.split(/^# (?=Errori$|Precisazioni$)/m).slice(1).flatMap((part) =>
   [...part.matchAll(/^## (.+)$/gm)].map((m) => ({ voce: m[1]!, tipo: part.startsWith('Errori') ? 'errore' : 'precisazione' })));
-
-/** Le note mettono in grassetto pezzi di frase: per cercare una citazione conta il testo. */
-const flat = (text: string): string => text.replaceAll('**', '').replace(/\s+/g, ' ').toLowerCase();
 
 test('errata.json e ERRATA.md hanno le stesse voci, dello stesso tipo e nello stesso ordine', () => {
   expect(documented.length).toBeGreaterThan(0);
@@ -32,16 +29,18 @@ test('capitolo e sezioni sono quelli del titolo; le voci su esercizi e guida non
   }
 });
 
-test('ogni citazione fra «» è nella sezione della nota: corretta la nota, la voce va tolta', () => {
-  const quotes = errata.flatMap(({ voce, capitolo, sezioni, nota }) => {
+// Le note sono di chi studia: correggerle è lo scopo dell'avviso, quindi qui si avverte soltanto. Il confronto si prova in study/errata.test.ts.
+test('citazioni che non sono più nelle note: si avverte, senza fallire', () => {
+  const lines = errata.flatMap(({ voce, capitolo, sezioni, nota }) => {
     if (capitolo === undefined) return [];
-    const blocks = chapterBlocks(fs.readFileSync(path.join(vaultDir, subject.chapters[capitolo - 1]!.note), 'utf8'), capitolo, subject);
-    // Il testo sotto un titolo senza numero appartiene alla sezione che lo precede.
-    let current: string | null = null;
-    const text = blocks.map((b) => { current = b.sezione ?? current; return sezioni!.includes(current ?? '') ? `${b.title}\n${b.text}` : ''; }).join('\n');
-    const found = [...nota.matchAll(/«([^»]+)»/g)].map((m) => m[1]!);
-    expect(found.length, `${voce}: nessuna citazione`).toBeGreaterThan(0);
-    return found.filter((q) => !flat(text).includes(flat(q))).map((q) => `${voce}: ${q}`);
+    const file = path.join(vaultDir, subject.chapters[capitolo - 1]!.note);
+    if (!fs.existsSync(file)) return [];
+    const text = buildSteps(fs.readFileSync(file, 'utf8'), capitolo, undefined, subject)
+      .filter((s) => s.sezioni.some((x) => sezioni!.includes(x))).map((s) => `${s.title}\n${s.markdown}`).join('\n');
+    const missing = missingQuotes(nota, text);
+    if (missing.length === 0) return [];
+    const outcome = stillInNote(nota, text) ? 'l’avviso resta, per le altre citazioni: aggiorna la voce' : 'la lezione non mostra più l’avviso: se la nota è corretta, togli la voce da errata.json e da ERRATA.md';
+    return [`- ${voce}\n  non c’è più: ${missing.map((q) => `«${q}»`).join(', ')}\n  ${outcome}`];
   });
-  expect(quotes).toEqual([]);
+  if (lines.length > 0) console.warn(`Note di Fisica II cambiate rispetto a errata.json:\n${lines.join('\n')}`);
 });
