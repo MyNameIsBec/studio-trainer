@@ -1,0 +1,1015 @@
+{
+  "chapter": 2,
+  "title": "Probabilità e Teorema di Bayes",
+  "note": "Statistica/Probabilità e Teorema di Bayes.md",
+  "questions": [
+    {
+      "id": "c02-q001",
+      "type": "mcq",
+      "sezione": "2.1",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "P(A) = 0,5, P(B) = 0,4 e P(A ∩ B) = 0,2. Qual è la probabilità che non si verifichi nessuno dei due eventi?",
+      "options": [
+        "0,1",
+        "0,7",
+        "0,5",
+        "0,3"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Almeno uno dei due si verifica con probabilità 0,5 + 0,4 − 0,2 = 0,7; nessuno dei due con probabilità 1 − 0,7 = 0,3. Si trova 0,1 dimenticando di togliere l’intersezione, che nella somma è contata due volte. 0,7 è la probabilità di almeno uno, e 0,5 è quella che non si verifichi A, qualunque cosa faccia B."
+    },
+    {
+      "id": "c02-q002",
+      "type": "mcq",
+      "sezione": "2.1",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Due eventi, entrambi con probabilità maggiore di zero, sono incompatibili. Possono anche essere indipendenti?",
+      "options": [
+        "Sì, purché le due probabilità sommate diano 1",
+        "Sì: se non hanno esiti in comune non si influenzano",
+        "No: se si verifica uno, la probabilità dell’altro scende a zero",
+        "No, a meno che le due probabilità siano uguali fra loro"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Indipendenza vuol dire che sapere dell’uno non cambia la probabilità dell’altro. Con eventi incompatibili sapere che uno è accaduto esclude l’altro: è un legame molto forte. In formule P(A ∩ B) = 0, mentre l’indipendenza richiede P(A) · P(B), che è maggiore di zero. Quanto valgono le due probabilità, o la loro somma, non cambia il ragionamento."
+    },
+    {
+      "id": "c02-q003",
+      "type": "mcq",
+      "sezione": "2.1",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Fra gli iscritti a una palestra il 30% segue lo yoga, il 40% il nuoto, il 12% entrambi. Che legame c’è fra i due corsi?",
+      "options": [
+        "Sono indipendenti: 0,12 è proprio 0,30 · 0,40",
+        "Sono incompatibili: 0,12 è molto minore di 0,40",
+        "Chi segue lo yoga segue il nuoto più spesso degli altri",
+        "Non si può dire senza conoscere P(nuoto | yoga)"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il prodotto delle due probabilità coincide con quella dell’intersezione. Lo stesso si vede dalla condizionata, che i dati permettono di calcolare: 0,12/0,30 = 0,40, uguale alla quota di tutti gli iscritti. Quindi chi segue lo yoga non sceglie il nuoto più spesso degli altri. Incompatibili vorrebbe dire nessun iscritto in entrambi i corsi."
+    },
+    {
+      "id": "c02-q004",
+      "type": "mcq",
+      "sezione": "2.2",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Un’azienda compra il 70% dei pezzi dal fornitore A (2% difettosi) e il 30% da B (5% difettosi). Un pezzo è difettoso. Con quale probabilità viene da B?",
+      "options": [
+        "0,015",
+        "0,517",
+        "0,050",
+        "0,300"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Pezzi difettosi: 0,70 · 0,02 + 0,30 · 0,05 = 0,014 + 0,015 = 0,029. Di questi 0,015 vengono da B: 0,015/0,029 = 0,517. 0,05 è la probabilità inversa, difettoso sapendo che viene da B. 0,30 è la quota di B prima di sapere del difetto. 0,015 è la probabilità congiunta, riferita a tutti i pezzi e non ai soli difettosi."
+    },
+    {
+      "id": "c02-q005",
+      "type": "mcq",
+      "sezione": "2.2",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Sono note P(A), P(B | A) e P(B | A′), salvate in `pA`, `pB_A` e `pB_nA`. Quale istruzione calcola P(B)?",
+      "options": [
+        "`(pB_A + pB_nA) / 2`",
+        "`pB_A * pA + (1 - pB_A) * (1 - pA)`",
+        "`pB_A * pA + pB_nA * pA`",
+        "`pB_A * pA + pB_nA * (1 - pA)`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "È la probabilità totale: ogni condizionata si pesa con la probabilità della propria condizione, e quella di A′ è 1 − P(A). Usare `pA` due volte dà il peso sbagliato al secondo caso. 1 − P(B | A) è P(B′ | A), non P(B | A′). La media semplice sarebbe giusta solo con P(A) = 0,5."
+    },
+    {
+      "id": "c02-q006",
+      "type": "mcq",
+      "sezione": "2.2",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Si osserva l’evento B, e si aggiorna la probabilità di A con il teorema di Bayes. In quale caso P(A | B) resta uguale a P(A)?",
+      "options": [
+        "Quando P(B | A) è molto alta, per esempio 0,95, e A è raro",
+        "Quando P(B | A) + P(B | A′) = 1, perché si compensano",
+        "Quando P(B | A) = P(B | A′), anche se sono tutte e due alte",
+        "Quando P(A) = 0,5, perché A e A′ partono alla pari"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "B informa su A solo se è più frequente in un caso che nell’altro. Se ha la stessa probabilità con A e con A′, vederlo non aggiunge nulla: con 0,95 e 0,95 la probabilità di A non cambia. Con P(B | A) = 0,95 e P(B | A′) = 0,10 un A raro, 0,01, sale a 0,088. Partire da 0,5 non blocca l’aggiornamento, e la somma di due probabilità con condizioni diverse non ha un significato: con 0,9 e 0,1, da 0,5 si sale a 0,9."
+    },
+    {
+      "id": "c02-q007",
+      "type": "mcq",
+      "sezione": "2.3",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "In una popolazione P(A) = 0,75 e P(A ∩ B′) = 0,40, dove B′ è «non abbonato a B». Quanto vale P(A ∩ B)?",
+      "options": [
+        "0,35",
+        "0,30",
+        "0,3125",
+        "0,60"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Chi ha A o ha anche B o non lo ha: P(A ∩ B) = 0,75 − 0,40 = 0,35. Moltiplicare 0,75 · 0,40 = 0,30 non ha senso, perché 0,40 è già una congiunta; 1 − 0,40 = 0,60 è il complemento rispetto a tutta la popolazione, non rispetto ad A. Attenzione: la nota scrive P(A ∩ B) = 0,3125 e P(B) = 0,35, ma i valori giusti sono 0,35 e 0,3875; l’unione, 0,7875, è corretta."
+    },
+    {
+      "id": "c02-q008",
+      "type": "mcq",
+      "sezione": "2.3",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Il 25% delle persone non ha A; fra queste, l’85% non ha nemmeno B. Quale quota della popolazione non ha né A né B?",
+      "options": [
+        "85%",
+        "21,25%",
+        "3,75%",
+        "60%"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L’85% è riferito solo a chi non ha A, quindi va moltiplicato per il 25%: 0,85 · 0,25 = 0,2125. L’85% da solo sarebbe la quota fra chi non ha A, non fra tutti. 0,15 · 0,25 = 3,75% è la quota di chi ha soltanto B. 85% − 25% = 60% sottrae percentuali calcolate su totali diversi."
+    },
+    {
+      "id": "c02-q009",
+      "type": "mcq",
+      "sezione": "2.4",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Per controllare una tabella di probabilità congiunte scrivi:\n```r\ntab <- rbind(A    = c(B = 0.3125, nonB = 0.4000),\n             nonA = c(B = 0.0375, nonB = 0.2125))\nsum(tab)\n```\nIl risultato è 0,9625. Che cosa significa?",
+      "options": [
+        "Il 3,75% della popolazione non rientra in nessuno dei quattro casi",
+        "Almeno una congiunta è sbagliata: le quattro celle devono sommare a 1",
+        "Gli eventi A e B non sono indipendenti: altrimenti la somma sarebbe 1",
+        "La tabella è accettabile: la differenza da 1 è dovuta agli arrotondamenti"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Le quattro celle (A con B, A senza B, B senza A, nessuno dei due) coprono tutti i casi senza sovrapporsi: la somma è 1, con o senza indipendenza. I valori hanno quattro decimali esatti, quindi gli arrotondamenti non spiegano 0,0375 e un caso «fuori» non esiste. Qui l’errore è nella prima cella: sapendo che P(A) = 0,75, deve essere 0,75 − 0,40 = 0,35. Attenzione: la nota scrive proprio 0,3125 in quella cella."
+    },
+    {
+      "id": "c02-q010",
+      "type": "mcq",
+      "sezione": "2.4",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "`tab` contiene le probabilità congiunte, con A e A′ sulle righe e B e B′ sulle colonne. Che cosa calcola `tab[1, 2] / sum(tab[, 2])`?",
+      "options": [
+        "P(A′ | B)",
+        "P(A ∩ B′)",
+        "P(B′ | A)",
+        "P(A | B′)"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "`tab[1, 2]` è la cella di A e B′, `sum(tab[, 2])` somma la seconda colonna ed è P(B′): il rapporto è la probabilità di A fra chi ha B′. Per P(B′ | A) si divide per la somma della riga, `sum(tab[1, ])`. La congiunta è la sola cella, senza dividere, e P(A′ | B) usa la prima colonna."
+    },
+    {
+      "id": "c02-q011",
+      "type": "mcq",
+      "sezione": "2.5",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Per due eventi si calcola P(A ∪ B) = 0,7 + 0,5 = 1,2. Che cosa si può dedurre?",
+      "options": [
+        "Che l’unione è certa: un valore maggiore di 1 si arrotonda a 1",
+        "Che i due eventi sono indipendenti, quindi le probabilità si moltiplicano",
+        "Che i due eventi hanno esiti in comune, con probabilità almeno 0,2",
+        "Che almeno una delle due probabilità di partenza è sbagliata"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La somma vale solo per eventi incompatibili; qui supera 1, quindi l’intersezione non può essere vuota. Poiché P(A ∪ B) è al massimo 1, P(A ∩ B) è almeno 0,7 + 0,5 − 1 = 0,2. Le due probabilità prese da sole vanno benissimo. L’indipendenza non segue dalla somma, e l’unione può valere molto meno di 1: per esempio 0,7 se B è contenuto in A."
+    },
+    {
+      "id": "c02-q012",
+      "type": "mcq",
+      "sezione": "2.5",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Un ritardo capita il 30% dei lunedì e il 30% dei martedì. Uno studente scrive che la probabilità di un ritardo in entrambi i giorni è 0,09. Che cosa manca?",
+      "options": [
+        "Il motivo per considerare indipendenti i due ritardi",
+        "La divisione per 0,30, perché si chiede una condizionata",
+        "Nulla: per due giorni diversi il prodotto è giusto",
+        "La sottrazione della probabilità che capitino entrambi"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "P(A ∩ B) = P(A) · P(B) vale solo se gli eventi sono indipendenti. Un cantiere che dura giorni renderebbe più probabile il ritardo del martedì dopo quello del lunedì: giorni diversi non bastano a garantire l’indipendenza. L’intersezione si sottrae nella formula dell’unione, non qui, e la domanda chiede una congiunta, non una condizionata."
+    },
+    {
+      "id": "c02-q013",
+      "type": "mcq",
+      "sezione": "2.6",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "`x <- 0:3` sono i valori di una variabile e `p` le loro probabilità. Quale istruzione calcola P(X ≥ 2)?",
+      "options": [
+        "`sum(x[p >= 2])`",
+        "`sum(p[x >= 2])`",
+        "`sum(p[x > 2])`",
+        "`sum(x >= 2) / 4`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Si scelgono le probabilità dei valori 2 e 3 e si sommano. Con `x > 2` si perde il 2. `x[p >= 2]` cerca probabilità maggiori o uguali a 2, che non esistono, e somma valori invece che probabilità. `sum(x >= 2) / 4` conta i valori come se fossero tutti ugualmente probabili."
+    },
+    {
+      "id": "c02-q014",
+      "type": "mcq",
+      "sezione": "2.6",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Con `x <- 0:3` e `p <- c(0.51, 0.38, 0.10, 0.01)`, quale istruzione dà la varianza di X?",
+      "options": [
+        "`var(x)`",
+        "`sum(x^2 * p) - sum(x * p)`",
+        "`var(x * p)`",
+        "`sum(x^2 * p) - sum(x * p)^2`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La varianza è E[X²] − (E[X])²: 0,87 − 0,61² = 0,498. Senza il quadrato sul secondo termine si trova 0,26. `var(x)` tratta 0, 1, 2, 3 come quattro dati osservati, tutti con lo stesso peso, e dà 1,67; `var(x * p)` fa lo stesso con i prodotti, che non sono valori di X."
+    },
+    {
+      "id": "c02-q015",
+      "type": "mcq",
+      "sezione": "2.6",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Una variabile ha i valori `x <- c(3, 1, 2)` con probabilità `p <- c(0.2, 0.5, 0.3)`. Si calcola `cumsum(p)` e si ottiene 0,2, 0,7, 1. Perché il secondo numero non è P(X ≤ 1)?",
+      "options": [
+        "Perché i valori non sono in ordine crescente: 0,7 somma le probabilità di 3 e di 1",
+        "Perché la funzione di ripartizione si può calcolare solo con variabili continue",
+        "Perché `cumsum()` calcola P(X < 1), e il valore 1 resta quindi escluso",
+        "Perché `cumsum()` va applicata ai valori `x`, e non alle probabilità `p`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "`cumsum()` somma nell’ordine in cui trova i numeri. Prima bisogna riordinare insieme valori e probabilità: con `ord <- order(x)`, `cumsum(p[ord])` dà 0,5, 0,8, 1, quindi P(X ≤ 1) = 0,5. Il termine corrente è sempre compreso nella somma. Cumulare `x` non dà probabilità, e la funzione di ripartizione esiste per ogni variabile aleatoria."
+    },
+    {
+      "id": "c02-q016",
+      "type": "mcq",
+      "sezione": "2.7",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "`dunif(0.2, min = 0, max = 0.5)` restituisce 2. È un errore?",
+      "options": [
+        "No: vuol dire che in 100 estrazioni il valore 0,2 esce in media 2 volte",
+        "Sì: una probabilità non può superare 1, gli argomenti vanno controllati",
+        "No: è una densità, e può superare 1; sono le aree a non poterlo fare",
+        "Sì: la densità uniforme vale 1 su qualunque intervallo"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La densità di un’uniforme è 1 diviso la lunghezza dell’intervallo: 1/0,5 = 2. Non è una probabilità; l’area totale, 2 · 0,5, vale 1. La densità è 1 solo se l’intervallo è lungo 1. Per una variabile continua la probabilità di un singolo valore è zero, quindi 2 non può essere una frequenza attesa di 0,2."
+    },
+    {
+      "id": "c02-q017",
+      "type": "mcq",
+      "sezione": "2.7",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Una variabile ha densità `f <- function(x) 3 * x^2` fra 0 e 1. Quale istruzione calcola P(X > 0,5)?",
+      "options": [
+        "`integrate(f, 0.5, 1)$value`",
+        "`sum(f(c(0.5, 1)))`",
+        "`1 - f(0.5)`",
+        "`integrate(f, 0, 0.5)$value`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La probabilità è l’area sotto la densità da 0,5 a 1: 0,875. L’area da 0 a 0,5 è P(X < 0,5) = 0,125. `f(0.5)` = 0,75 è l’altezza della curva, non una probabilità, quindi nemmeno `1 - f(0.5)` lo è: il complemento si fa con le aree. Sommare due altezze dà 3,75."
+    },
+    {
+      "id": "c02-q018",
+      "type": "mcq",
+      "sezione": "2.8",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "X assume i valori 0, 1, …, 20 con probabilità x/210. Quale istruzione calcola P(X > 17)?\n```r\nx <- 0:20\np <- x / 210\n```",
+      "options": [
+        "`1 - p[x == 17]`",
+        "`sum(p[x >= 17])`",
+        "`sum(x > 17) / length(x)`",
+        "`sum(p[x > 17])`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Servono 18, 19 e 20: (18 + 19 + 20)/210 = 0,271. Con `>=` si aggiunge il 17 e si trova 0,352. `1 - p[x == 17]` è la probabilità che X sia diverso da 17: per il complemento servirebbe la somma di tutte le probabilità fino a 17. `sum(x > 17) / length(x)` dà 3/21, come se i 21 valori fossero ugualmente probabili."
+    },
+    {
+      "id": "c02-q019",
+      "type": "mcq",
+      "sezione": "2.8",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Per X continua con densità 2x fra 0 e 1 si trova P(1/4 ≤ X ≤ 1/2) = 3/16. Quanto vale P(1/4 < X < 1/2)?",
+      "options": [
+        "Non si può calcolare: l’integrale vuole gli estremi compresi",
+        "Ancora 3/16: gli estremi hanno probabilità zero",
+        "Meno di 3/16: si tolgono le probabilità di 1/4 e di 1/2",
+        "Un po’ più di 3/16: si aggiungono le due densità"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "In una variabile continua ogni singolo punto ha probabilità zero, quindi includere o escludere gli estremi non cambia nulla: l’integrale da 1/4 a 1/2 è lo stesso. La differenza conta con le variabili discrete, come binomiale e Poisson, dove P(X ≥ 5) e P(X > 5) sono diverse."
+    },
+    {
+      "id": "c02-q020",
+      "type": "mcq",
+      "sezione": "2.9",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Il tempo di consegna è normale con media 40 e deviazione standard 6 minuti. Quale istruzione dà il tempo superato solo dal 10% delle consegne?",
+      "options": [
+        "`pnorm(0.90, 40, 6)`",
+        "`qnorm(0.10, 40, 6)`",
+        "`qnorm(0.90, 40, 6)`",
+        "`1 - pnorm(0.10, 40, 6)`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Si conosce la probabilità e si cerca il valore: serve un quantile, funzione `q`. Se il 10% sta sopra, il 90% sta sotto, quindi 0,90: 47,7 minuti. Con 0,10 si trova il tempo sotto il quale sta il 10%, 32,3 minuti. `pnorm()` fa il percorso inverso: vuole un tempo e restituisce una probabilità."
+    },
+    {
+      "id": "c02-q021",
+      "type": "mcq",
+      "sezione": "2.9",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "X conta le telefonate in un’ora ed è una Poisson di media 6. Quale domanda ha come risposta `dpois(4, 6)`?",
+      "options": [
+        "Con quale probabilità arrivano esattamente 4 telefonate?",
+        "Con quale probabilità arrivano almeno 4 telefonate?",
+        "Quante telefonate si superano solo nel 4% delle ore?",
+        "Con quale probabilità arrivano al massimo 4 telefonate?"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Per una variabile discreta la funzione `d` dà la probabilità di un singolo valore: qui 0,134. «Al massimo 4» è `ppois(4, 6)`, «almeno 4» è `1 - ppois(3, 6)`. «Quante telefonate si superano solo nel 4% delle ore» chiede un quantile, quindi una funzione `q`."
+    },
+    {
+      "id": "c02-q022",
+      "type": "mcq",
+      "sezione": "2.10",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "La durata di un volo è N(500, 625), in minuti, dove 625 è la varianza. Quale istruzione dà la probabilità che duri meno di 540 minuti?",
+      "options": [
+        "`dnorm(540, 500, 25)`",
+        "`pnorm(540, 500, 625)`",
+        "`1 - pnorm(540, 500, 25)`",
+        "`pnorm(540, 500, 25)`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "R vuole la deviazione standard, cioè la radice di 625: 25. La probabilità è 0,945. Passando 625 si trova 0,526, un valore plausibile che nasconde l’errore. `dnorm()` dà l’altezza della curva, e `1 - pnorm()` la probabilità che il volo duri più di 540 minuti."
+    },
+    {
+      "id": "c02-q023",
+      "type": "mcq",
+      "sezione": "2.10",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "La durata di una batteria è normale con media 80 e deviazione standard 10 ore. `qnorm(0.05, 80, 10)` dà 63,6. Come si legge?",
+      "options": [
+        "Il 95% delle batterie dura meno di 63,6 ore",
+        "Il 5% delle batterie dura meno di 63,6 ore",
+        "Una batteria dura 63,6 ore con probabilità 0,05",
+        "Il 5% delle batterie dura più di 63,6 ore"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "`qnorm(p, ...)` è il valore che lascia alla sua sinistra una probabilità p. Sotto 63,6 ore sta quindi il 5% delle batterie, sopra il 95%. La durata è continua: la probabilità di durare esattamente 63,6 ore è zero."
+    },
+    {
+      "id": "c02-q024",
+      "type": "mcq",
+      "sezione": "2.10",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Il peso di una confezione è N(120, 15²). Quale istruzione dà la probabilità che stia fra 110 e 130?",
+      "options": [
+        "`pnorm(130, 120, 15) + pnorm(110, 120, 15)`",
+        "`1 - pnorm(130, 120, 15) - pnorm(110, 120, 15)`",
+        "`pnorm(130, 120, 15) - pnorm(110, 120, 15)`",
+        "`dnorm(130, 120, 15) - dnorm(110, 120, 15)`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "`pnorm()` dà l’area a sinistra: da quella fino a 130 si toglie quella fino a 110, e resta 0,495. La somma vale 1, perché i due estremi sono simmetrici rispetto alla media. La differenza delle densità è 0 per la stessa simmetria, e comunque non è una probabilità. `1 - pnorm(130, 120, 15) - pnorm(110, 120, 15)` fa la differenza fra la coda sopra 130 e quella sotto 110, che sono uguali: dà 0."
+    },
+    {
+      "id": "c02-q025",
+      "type": "mcq",
+      "sezione": "2.11",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "X è una binomiale con n = 10 e p = 0,3. Quale probabilità calcola `1 - pbinom(4, 10, 0.3)`?",
+      "options": [
+        "P(X ≥ 4)",
+        "P(X ≥ 5)",
+        "P(X > 5)",
+        "P(X = 4)"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "`pbinom(4, ...)` è P(X ≤ 4); il complemento è P(X > 4), cioè 5 o più: 0,150. P(X ≥ 4) comprende anche il 4 e si scrive `1 - pbinom(3, 10, 0.3)`. P(X > 5) è `1 - pbinom(5, 10, 0.3)`, e P(X = 4) è `dbinom(4, 10, 0.3)`."
+    },
+    {
+      "id": "c02-q026",
+      "type": "mcq",
+      "sezione": "2.11",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "X è una binomiale con n = 10 e p = 0,3. Quale istruzione calcola P(3 ≤ X ≤ 7)?",
+      "options": [
+        "`dbinom(7, 10, 0.3) - dbinom(3, 10, 0.3)`",
+        "`pbinom(7, 10, 0.3) - pbinom(3, 10, 0.3)`",
+        "`pbinom(8, 10, 0.3) - pbinom(3, 10, 0.3)`",
+        "`pbinom(7, 10, 0.3) - pbinom(2, 10, 0.3)`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Da P(X ≤ 7) si toglie tutto ciò che sta sotto 3, cioè P(X ≤ 2): 0,616. Togliendo `pbinom(3, ...)` si perde il valore 3 e si trova 0,349. `pbinom(8, 10, 0.3) - pbinom(3, 10, 0.3)` dà P(4 ≤ X ≤ 8). La differenza fra due probabilità di singoli valori qui è addirittura negativa."
+    },
+    {
+      "id": "c02-q027",
+      "type": "mcq",
+      "sezione": "2.11",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "In quale caso il numero di successi NON segue una binomiale?",
+      "options": [
+        "Gli assi in 5 carte prese da un mazzo di 40, senza rimetterle",
+        "Le teste in 12 lanci di una moneta truccata, con P(testa) = 0,6",
+        "Le risposte giuste in 20 domande, scegliendo a caso fra 4 opzioni",
+        "I 6 in 30 lanci di un dado equilibrato, un lancio dopo l’altro"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Senza rimettere le carte la probabilità di un asso cambia a ogni estrazione: le prove non sono indipendenti. Negli altri casi il numero di prove è fissato, ciascuna ha due esiti e la probabilità di successo è sempre la stessa. Non serve che sia 0,5: la moneta truccata va benissimo."
+    },
+    {
+      "id": "c02-q028",
+      "type": "mcq",
+      "sezione": "2.12",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Un macchinario produce in media 0,5 difetti all’ora, secondo una Poisson. Quale istruzione dà la probabilità di almeno 2 difetti in un’ora?",
+      "options": [
+        "`1 - dpois(2, 0.5)`",
+        "`ppois(2, 0.5)`",
+        "`1 - ppois(1, 0.5)`",
+        "`1 - ppois(2, 0.5)`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "«Almeno 2» è il complemento di «al massimo 1»: 0,090. `1 - ppois(2, 0.5)` è la probabilità di almeno 3 difetti, 0,014. `1 - dpois(2, 0.5)` è la probabilità che i difetti non siano esattamente 2, e `ppois(2, 0.5)` quella di averne al massimo 2."
+    },
+    {
+      "id": "c02-q029",
+      "type": "mcq",
+      "sezione": "2.12",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Gli insetti contati su 72 parcelle hanno media 9,5 e varianza 51,9. La Poisson è un buon modello per l’insieme dei conteggi?",
+      "options": [
+        "Sì: sono conteggi, e per i conteggi la Poisson è adatta qualunque sia la varianza",
+        "Sì: la varianza è maggiore della media, come succede in ogni distribuzione di Poisson",
+        "No: la Poisson richiede una media intera, mentre qui la media osservata è 9,5",
+        "No: nella Poisson media e varianza sono uguali, qui la varianza è oltre 5 volte la media"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Nella Poisson E[X] = Var(X) = λ, quindi in un campione media e varianza dovrebbero essere vicine. Una varianza così grande segnala che le parcelle non hanno tutte lo stesso tasso: qui sono state trattate con insetticidi diversi. Essere un conteggio non basta, e λ può essere un numero qualsiasi maggiore di zero."
+    },
+    {
+      "id": "c02-q030",
+      "type": "mcq",
+      "sezione": "2.12",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "A uno sportello arrivano in media 12 persone all’ora, secondo una Poisson. Quale istruzione dà la probabilità che in 20 minuti ne arrivino al massimo 3?",
+      "options": [
+        "`ppois(3, 12 / 3)`",
+        "`ppois(3, 12) / 3`",
+        "`ppois(3, 12 * 3)`",
+        "`ppois(3 * 3, 12)`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Venti minuti sono un terzo di ora, quindi la media è 12/3 = 4: la probabilità è 0,433. Si riscala λ, non la probabilità né il numero di arrivi. Al massimo 9 persone in un’ora non equivale ad al massimo 3 in 20 minuti: gli arrivi possono distribuirsi in modo irregolare. `12 * 3` sarebbe la media di tre ore."
+    },
+    {
+      "id": "c02-q031",
+      "type": "mcq",
+      "sezione": "2.13",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Il 2% di 200 chiamate è gestito male. Per l’approssimazione di Poisson, quale parametro si usa e che cosa cambia nella deviazione standard?",
+      "options": [
+        "λ = 4; la deviazione standard passa da 1,98 a 4",
+        "λ = 4; la deviazione standard passa da 1,98 a 2",
+        "λ = 0,02; la deviazione standard passa da 1,98 a 0,14",
+        "λ = 200; la deviazione standard passa da 1,98 a 14,1"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "λ è la media, n · p = 200 · 0,02 = 4. La binomiale ha deviazione standard √(4 · 0,98) = 1,98, la Poisson √4 = 2: quasi uguali perché 1 − p è vicino a 1. Il 4 è la varianza della Poisson, non la deviazione standard. Con p o n al posto di λ si descriverebbe un altro fenomeno."
+    },
+    {
+      "id": "c02-q032",
+      "type": "mcq",
+      "sezione": "2.13",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Per P(X ≥ 15) una binomiale con n = 20 e p = 0,4 dà 0,0016, la Poisson con λ = 8 dà 0,0173. Perché sono così diverse?",
+      "options": [
+        "Perché n è troppo grande: la Poisson si usa al posto della binomiale con poche prove",
+        "Perché «almeno 15» è una coda, e la Poisson approssima bene solo i singoli valori",
+        "Perché p non è piccolo: la Poisson ha una varianza più grande, 8 contro 4,8",
+        "Perché λ è sbagliato: per approssimare questa binomiale serve λ = n · p · (1 − p)"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "L’approssimazione funziona con n grande e p piccolo, quando np(1 − p) è vicino a np. Qui 4,8 e 8 sono lontani: la Poisson è più dispersa e dà troppa probabilità ai valori estremi. λ = np è la scelta giusta, perché conserva la media. Con n = 200 e p = 0,02 l’accordo è buono: P(X ≥ 8) vale 0,049 contro 0,051. In questo caso si usa direttamente `pbinom()`."
+    },
+    {
+      "id": "c02-q056",
+      "type": "mcq",
+      "sezione": "2.13",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Si contano: (1) i pezzi difettosi in una scatola da 12, ciascuno difettoso con probabilità 0,05 indipendentemente dagli altri; (2) i graffi su una lastra, in media 0,6 per lastra. Quali modelli si usano?",
+      "options": [
+        "Poisson in entrambi i casi, perché la media è 0,6 e la distribuzione è la stessa",
+        "(1) Poisson, perché i difetti sono rari; (2) binomiale, perché 0,6 è una probabilità",
+        "Binomiale in entrambi i casi, perché si contano sempre eventi che accadono o no",
+        "(1) binomiale, perché le prove sono 12; (2) Poisson, perché non c’è un numero di prove"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Nella scatola ci sono 12 pezzi indipendenti con la stessa probabilità: X va da 0 a 12. I graffi si contano su una superficie, senza un massimo fissato, e si conosce solo la media, 0,6, che non è una probabilità. Anche nella scatola la media è 12 · 0,05 = 0,6, ma le distribuzioni non coincidono: P(X = 0) è 0,540 per la binomiale e 0,549 per la Poisson. La Poisson lì sarebbe un’approssimazione."
+    },
+    {
+      "id": "c02-q033",
+      "type": "mcq",
+      "sezione": "2.14",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "L’attesa di un autobus è uniforme fra 0 e 15 minuti. Quale istruzione dà la probabilità di aspettare meno di 5 minuti?",
+      "options": [
+        "`punif(5, 0, 15)`",
+        "`qunif(5, 0, 15)`",
+        "`dunif(5, 0, 15)`",
+        "`1 - punif(5, 0, 15)`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La funzione `p` dà P(X ≤ 5) = 5/15 = 0,333. `dunif()` restituisce la densità, 1/15 = 0,067, uguale in ogni punto. `qunif()` vuole una probabilità fra 0 e 1, non un tempo, e con 5 dà `NaN`. Il complemento è la probabilità di aspettare più di 5 minuti."
+    },
+    {
+      "id": "c02-q034",
+      "type": "mcq",
+      "sezione": "2.14",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Un’attesa è uniforme fra 0 e 15 minuti. È più probabile che duri fra 3 e 8 minuti o fra 10 e 15?",
+      "options": [
+        "Fra 10 e 15: la probabilità cumulata cresce con il tempo",
+        "È uguale: i due intervalli sono lunghi 5 minuti entrambi",
+        "Fra 3 e 8: comprende la mediana, e metà delle attese è lì",
+        "Fra 3 e 8: comprende la media, che è 7,5 minuti"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Nell’uniforme la probabilità di un intervallo dipende solo dalla sua lunghezza: 5/15 = 0,333 in entrambi i casi. I valori vicini alla media non sono più probabili, come succede invece nella normale. La cumulata cresce, ma dello stesso tanto per ogni minuto. La mediana divide le attese in due metà, 0–7,5 e 7,5–15, e non dice nulla sull’intervallo 3–8."
+    },
+    {
+      "id": "c02-q035",
+      "type": "mcq",
+      "sezione": "2.15",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Il tempo di attesa è esponenziale con media 5 minuti. Quale istruzione dà la probabilità di aspettare più di 8 minuti?",
+      "options": [
+        "`pexp(8, rate = 1/5)`",
+        "`1 - pexp(8, rate = 5)`",
+        "`1 - ppois(8, lambda = 5)`",
+        "`1 - pexp(8, rate = 1/5)`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "R vuole il tasso, che è 1 diviso la media: 0,2 al minuto. La probabilità è 0,202. Con `rate = 5` la media sarebbe 0,2 minuti e il risultato praticamente zero. Senza il complemento si ha la probabilità di aspettare al massimo 8 minuti. La Poisson conta gli arrivi in un tempo fissato, non misura l’attesa."
+    },
+    {
+      "id": "c02-q036",
+      "type": "mcq",
+      "sezione": "2.15",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Se il tempo di attesa è esponenziale, qual è la probabilità di aspettare meno della media?",
+      "options": [
+        "0,50: la media divide a metà ogni distribuzione",
+        "Dipende dalla media: più è alta, più la probabilità cresce",
+        "Circa 0,63: molte attese sono brevi, poche molto lunghe",
+        "Circa 0,37: molte attese sono lunghe, poche molto brevi"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "P(X < 1/λ) = 1 − e⁻¹ = 0,632, qualunque sia la media. L’esponenziale ha una lunga coda a destra, quindi la media sta sopra la mediana. La media divide a metà solo le distribuzioni in cui coincide con la mediana, come quelle simmetriche. 0,37 è la probabilità di aspettare più della media."
+    },
+    {
+      "id": "c02-q037",
+      "type": "mcq",
+      "sezione": "2.16",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "`1 - pt(2, df = 5)` dà 0,051, `1 - pnorm(2)` dà 0,023. Perché la prima è più grande?",
+      "options": [
+        "La t con pochi gradi di libertà ha code più pesanti della normale",
+        "La t con 5 gradi di libertà ha media maggiore di zero",
+        "`pt()` considera entrambe le code, `pnorm()` una soltanto",
+        "La t è asimmetrica: ha una coda a destra più lunga"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La t dà più probabilità ai valori lontani da zero, perché tiene conto dell’incertezza su σ. È simmetrica e ha media 0, come la normale standard. Entrambe le istruzioni calcolano solo la coda destra: per le due code si moltiplica per 2. All’aumentare dei gradi di libertà la differenza sparisce."
+    },
+    {
+      "id": "c02-q038",
+      "type": "mcq",
+      "sezione": "2.16",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "T segue una t di Student con 12 gradi di libertà. Quale istruzione calcola P(|T| > 2,3)?",
+      "options": [
+        "`pt(-2.3, df = 12)`",
+        "`1 - pt(2.3, df = 12)`",
+        "`2 * pt(2.3, df = 12)`",
+        "`2 * pt(-2.3, df = 12)`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "|T| > 2,3 comprende le due code. La t è simmetrica, quindi si raddoppia quella a sinistra di −2,3: 0,040. `1 - pt(2.3, ...)` e `pt(-2.3, ...)` sono la stessa quantità, una sola coda: 0,020. `2 * pt(2.3, ...)` raddoppia quasi tutta la distribuzione e supera 1: un segnale chiaro di errore."
+    },
+    {
+      "id": "c02-q039",
+      "type": "mcq",
+      "sezione": "2.17",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "In un’ANOVA si ottiene F = 4,2 con 2 e 27 gradi di libertà. Quale istruzione dà il p-value?",
+      "options": [
+        "`pf(4.2, 2, 27)`",
+        "`2 * (1 - pf(4.2, 2, 27))`",
+        "`1 - pf(4.2, 2, 27)`",
+        "`1 - pf(4.2, 27, 2)`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Nell’ANOVA contano solo i valori grandi di F, quindi si prende la coda destra: 0,026. I gradi di libertà vanno in ordine, prima il numeratore: scambiandoli si trova 0,210 e la conclusione al 5% cambia. Raddoppiare serve nei test a due code, come il t bilaterale. Senza il complemento si ha la probabilità di un F più piccolo."
+    },
+    {
+      "id": "c02-q040",
+      "type": "mcq",
+      "sezione": "2.17",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "La statistica F di un’ANOVA è un rapporto fra due stime di varianza. Quale valore è impossibile?",
+      "options": [
+        "0,4",
+        "−1,8",
+        "35",
+        "1,0"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Due varianze non sono mai negative, quindi nemmeno il loro rapporto: un F negativo è un errore di calcolo. Valori vicini a 1 sono quelli attesi se le medie sono uguali, valori minori di 1 capitano spesso, e valori molto grandi indicano medie diverse."
+    },
+    {
+      "id": "c02-q041",
+      "type": "mcq",
+      "sezione": "2.18",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Un call center riceve in media 1,5 chiamate all’ora, secondo una Poisson. Quale istruzione dà la probabilità di al massimo 4 chiamate in 3 ore?",
+      "options": [
+        "`dpois(4, 4.5)`",
+        "`ppois(4, 1.5)`",
+        "`ppois(4, 4.5)`",
+        "`ppois(4, 1.5)^3`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "In tre ore la media è 1,5 · 3 = 4,5, e «al massimo» è la cumulata: 0,532. Con 1,5 si risponde per una sola ora, 0,981. Elevare al cubo dà la probabilità di al massimo 4 chiamate in ciascuna delle tre ore, cioè un altro evento. `dpois()` è la probabilità di esattamente 4 chiamate."
+    },
+    {
+      "id": "c02-q042",
+      "type": "mcq",
+      "sezione": "2.18",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Un test ha 20 domande con 4 opzioni. Rispondendo a caso P(X ≥ 8) = 0,10. Se 200 persone rispondono tutte a caso, che cosa ci si aspetta?",
+      "options": [
+        "Circa 20 persone con almeno 8 risposte giuste",
+        "Che ciascuna dia in media 8 risposte giuste",
+        "Circa 20 persone con esattamente 8 risposte giuste",
+        "Nessuna persona con almeno 8 risposte giuste: la media è 5"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "0,10 è la probabilità per una persona; su 200 il numero atteso è 200 · 0,10 = 20. Il valore medio è 20 · 0,25 = 5, ma attorno alla media c’è variabilità e un punteggio di 8 non è raro. «Almeno 8» comprende anche 9, 10 e oltre: esattamente 8 ha probabilità 0,06."
+    },
+    {
+      "id": "c02-q043",
+      "type": "mcq",
+      "sezione": "2.19",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "I tempi di attesa in un ufficio hanno una distribuzione molto asimmetrica. Si estraggono 200 persone. Che cosa dice il teorema del limite centrale?",
+      "options": [
+        "La media campionaria coincide con quella della popolazione",
+        "La media campionaria ha una distribuzione circa normale",
+        "La popolazione diventa simmetrica se il campione è grande",
+        "I 200 tempi osservati hanno una distribuzione circa normale"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il teorema riguarda la media, vista come variabile che cambia da un campione all’altro. L’istogramma dei 200 tempi somiglia invece alla popolazione, quindi resta asimmetrico, per quanto grande sia il campione. La media campionaria si avvicina a quella vera ma non coincide, e la popolazione non dipende da quanti ne estraiamo."
+    },
+    {
+      "id": "c02-q044",
+      "type": "mcq",
+      "sezione": "2.19",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Le lampade durano in media 1000 ore, con deviazione standard 100. Quale istruzione dà la probabilità che la media di 50 lampade sia minore di 980?",
+      "options": [
+        "`pnorm(980, 1000, 100)`",
+        "`pnorm(980, 1000, 100 / 50)`",
+        "`pnorm(980, 1000, 100 * sqrt(50))`",
+        "`pnorm(980, 1000, 100 / sqrt(50))`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La media di n osservazioni ha deviazione standard σ/√n = 14,1: la probabilità è 0,079. Con 100 si calcola la probabilità che una singola lampada duri meno di 980 ore, 0,42. Dividere per n dimentica la radice: 100²/50 è la varianza della media, non 100/50 la sua deviazione standard. Moltiplicare farebbe crescere l’incertezza con il campione."
+    },
+    {
+      "id": "c02-q045",
+      "type": "mcq",
+      "sezione": "2.19",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Si simulano 10 000 medie di campioni di 25 osservazioni da una popolazione con σ = 10. Intorno a quale valore ci si aspetta la loro deviazione standard?",
+      "options": [
+        "2",
+        "0,1",
+        "0,4",
+        "10"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "È σ/√n = 10/5 = 2. 10 è la deviazione standard delle singole osservazioni. 0,4 è σ/n. 0,1 è σ/√10 000: ma 10 000 è il numero di medie simulate, che rende più precisa la simulazione e non cambia la variabilità di ciascuna media."
+    },
+    {
+      "id": "c02-q046",
+      "type": "mcq",
+      "sezione": "2.20",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "X è una binomiale con n = 100 e p = 0,03. Con la regola «np e n(1 − p) entrambi maggiori di 5», quale approssimazione è ragionevole?",
+      "options": [
+        "Nessuna delle due: bisogna usare per forza la binomiale",
+        "La Poisson con λ = 3: np è troppo piccolo per la normale",
+        "La normale con media 3 e varianza 2,91: n è abbastanza grande",
+        "La Poisson con λ = 100: conta il numero di prove"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "np = 3 è minore di 5, quindi la normale non è adatta: X è concentrata su pochi valori vicini a zero ed è asimmetrica. n grande da solo non basta. Con p piccolo e n grande va bene la Poisson di media np = 3: per P(X = 5) dà 0,1008 contro 0,1013. La binomiale esatta si può sempre calcolare, ma l’approssimazione qui esiste ed è buona."
+    },
+    {
+      "id": "c02-q047",
+      "type": "mcq",
+      "sezione": "2.20",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "X è una binomiale con n = 100 e p = 0,4. Quale normale la approssima?",
+      "options": [
+        "Media 40 e deviazione standard 6,3",
+        "Media 40 e deviazione standard 24",
+        "Media 40 e deviazione standard 4,9",
+        "Media 0,4 e deviazione standard 0,49"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La media è np = 40, la varianza np(1 − p) = 24, quindi la deviazione standard è √24 = 4,9. 24 è la varianza. 6,3 è √40, la deviazione standard di una Poisson con la stessa media. 0,4 e 0,49 descrivono una singola prova, non il numero di successi in 100."
+    },
+    {
+      "id": "c02-q048",
+      "type": "mcq",
+      "sezione": "2.21",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Sono dati P(A) = 0,3, P(B | A) = 0,9 e P(B | A′) = 0,1, da cui P(B) = 0,34. Quale calcolo dà P(A′ | B′)?",
+      "options": [
+        "`0.1 * 0.7 / 0.34`",
+        "`1 - 0.1`",
+        "`(1 - 0.1) * 0.3 / (1 - 0.34)`",
+        "`(1 - 0.1) * 0.7 / (1 - 0.34)`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Al numeratore va P(B′ | A′) · P(A′) = 0,9 · 0,7, al denominatore P(B′) = 0,66: il risultato è 0,955. Con 0,3 si pesa per P(A) invece che per P(A′). `0.1 * 0.7 / 0.34` è P(A′ | B): non si è passati al complemento di B. `1 - 0.1` è P(B′ | A′), con evento e condizione scambiati. Attenzione: la nota scrive P(A) davanti alla formula della probabilità totale; quella formula dà P(B), qui 0,34."
+    },
+    {
+      "id": "c02-q049",
+      "type": "mcq",
+      "sezione": "2.21",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "X è una Poisson con media 3 e la traccia chiede P(X ≥ 4). Uno studente scrive `ppois(4, 3, lower.tail = FALSE)`. Che cosa ha calcolato?",
+      "options": [
+        "P(X ≥ 5), 0,185: con `lower.tail = FALSE` il 4 è escluso",
+        "P(X ≥ 4), 0,353: con `lower.tail = FALSE` il 4 è compreso",
+        "P(X ≤ 4), 0,815: `lower.tail = FALSE` vale per variabili continue",
+        "P(X ≥ 3), 0,577: con `lower.tail = FALSE` si parte da uno prima"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con `lower.tail = FALSE` R dà P(X > 4), cioè da 5 in su. Per comprendere il 4 si scrive `ppois(3, 3, lower.tail = FALSE)`, che dà 0,353. L’opzione funziona allo stesso modo per variabili discrete e continue. Attenzione: la nota scrive che usare k al posto di k − 1 porta a P(X ≥ 3) = 0,577; porta invece a P(X ≥ 5) = 0,185."
+    },
+    {
+      "id": "c02-q050",
+      "type": "mcq",
+      "sezione": "2.21",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Ogni consegna ha un errore con probabilità 0,061, indipendentemente dalle altre. Quanto vale la probabilità di almeno 2 errori in 12 consegne?",
+      "options": [
+        "0,033, cioè `1 - pbinom(2, 12, 0.061)`",
+        "0,164, cioè `1 - pbinom(1, 12, 0.061)`",
+        "0,131, cioè `dbinom(2, 12, 0.061)`",
+        "0,967, cioè `pbinom(2, 12, 0.061)`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "«Almeno 2» è il complemento di 0 o 1 errori. `dbinom(2, ...)` è la probabilità di esattamente 2 errori, `1 - pbinom(2, ...)` quella di almeno 3, `pbinom(2, ...)` quella di al massimo 2. Attenzione: la nota scrive P(X ≥ 2) = 0,131, che è invece P(X = 2)."
+    },
+    {
+      "id": "c02-q051",
+      "type": "mcq",
+      "sezione": "2.21",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Una variabile vale 0, 1, 2, 3, 4 con probabilità 0,10, 0,25, k, 0,20, 0,15. Che cosa si fa prima di calcolare valore atteso e varianza?",
+      "options": [
+        "Si pone k = 0,20, la media delle altre probabilità",
+        "Si divide ogni probabilità per 0,70, la somma di quelle note",
+        "Si ricava k = 0,30, perché le probabilità sommano a 1",
+        "Si toglie il valore 2, perché la sua probabilità è ignota"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "1 − (0,10 + 0,25 + 0,20 + 0,15) = 0,30. Con k = 0,20 la somma sarebbe 0,90 e non 1. Togliere il 2 o dividere per 0,70 vuol dire studiare un’altra variabile, condizionata a non valere 2. Con k = 0,30 si trovano E[X] = 2,05 e Var(X) = 1,4475."
+    },
+    {
+      "id": "c02-q052",
+      "type": "mcq",
+      "sezione": "2.22",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "`qbinom(0.95, 10, 0.3)` restituisce 5. Come si legge?",
+      "options": [
+        "5 è il numero di successi superato nel 95% dei casi",
+        "La probabilità di avere al massimo 5 successi è esattamente 0,95",
+        "La probabilità di avere esattamente 5 successi in 10 prove è 0,95",
+        "5 è il più piccolo numero di successi k con P(X ≤ k) almeno 0,95"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Con una variabile discreta la cumulata sale a salti e di solito non tocca esattamente 0,95: P(X ≤ 4) = 0,850 è troppo poco, P(X ≤ 5) = 0,953 basta. La probabilità di esattamente 5 successi è `dbinom(5, 10, 0.3)` = 0,103. Il 5 viene superato in circa il 5% dei casi, non nel 95%."
+    },
+    {
+      "id": "c02-q053",
+      "type": "mcq",
+      "sezione": "2.22",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Ogni pezzo è difettoso con probabilità `p`, indipendentemente dagli altri. Che cosa calcola `1 - dbinom(0, 5, p)`?",
+      "options": [
+        "La probabilità di esattamente un difettoso su 5 pezzi",
+        "La probabilità di 5 difettosi su 5 pezzi",
+        "La probabilità di almeno un difettoso su 5 pezzi",
+        "La probabilità di nessun difettoso su 5 pezzi"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "`dbinom(0, 5, p)` è la probabilità che i difettosi siano zero; il complemento comprende tutti i casi da 1 a 5. Un difettoso esatto è `dbinom(1, 5, p)`, cinque difettosi sono `dbinom(5, 5, p)`. Lo stesso valore si ottiene con `1 - pbinom(0, 5, p)`."
+    },
+    {
+      "id": "c02-q054",
+      "type": "mcq",
+      "sezione": "2.23",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Un test diagnostico dà positivo al 95% dei malati e al 10% dei sani. È malato l’1% della popolazione. Una persona presa a caso è positiva. Con quale probabilità è malata?",
+      "options": [
+        "Circa il 9%: i falsi positivi fra i tanti sani superano i malati trovati",
+        "Circa il 95%: è la probabilità che il test riconosca un malato",
+        "Circa l’1%: il risultato del test non cambia quanti sono i malati",
+        "Circa il 90%: è la probabilità che il test dia negativo a un sano"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Su 10 000 persone i malati sono 100, di cui 95 positivi; i sani sono 9900, di cui 990 positivi. Fra i 1085 positivi i malati sono 95, cioè l’8,8%. 95% e 90% descrivono il test sapendo già chi è malato o sano: sono probabilità condizionate all’inverso. 1% è la probabilità prima del test, che il risultato positivo fa salire."
+    },
+    {
+      "id": "c02-q055",
+      "type": "mcq",
+      "sezione": "2.23",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Compri un biglietto in 50 lotterie indipendenti; in ciascuna vinci con probabilità 0,01. Qual è la probabilità di almeno una vincita?",
+      "options": [
+        "0,500, cioè 50 · 0,01",
+        "0,395, cioè 1 − 0,99⁵⁰",
+        "0,306, cioè 50 · 0,01 · 0,99⁴⁹",
+        "0,010, perché le lotterie sono indipendenti"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Non vincere mai ha probabilità 0,99⁵⁰ = 0,605, quindi almeno una vincita 0,395. 50 · 0,01 = 0,5 è il numero atteso di vincite; come probabilità conterebbe più volte i casi con due o più vincite. 0,306 è la probabilità di esattamente una vincita. 0,010 vale per una sola lotteria: l’indipendenza permette di moltiplicare, non lascia tutto uguale."
+    }
+  ]
+}
