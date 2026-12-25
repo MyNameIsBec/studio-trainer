@@ -68,12 +68,14 @@ function pickToday(chapters: ChapterPriority[]): ChapterPriority[] {
 function mostFailed(attempts: Attempt[], titles: (kind: string, id: string) => string | null): ProgressSummary['mostFailed'] {
   type Group = Omit<ProgressSummary['mostFailed'][number], 'title'>;
   const groups = new Map<string, Group>();
-  for (const { kind, exerciseId, outcome } of attempts) {
+  for (const { kind, exerciseId, outcome, simulationId } of attempts) {
     if (kind === 'theory') continue;
     const key = `${kind}/${exerciseId}`;
     const group = groups.get(key) ?? { kind, exerciseId, fails: 0, attempts: 0, recovered: false };
     group.attempts++;
     if (outcome !== 'pass') group.fails++;
+    // Solo R: il riepilogo di Sistemi Operativi non cambia.
+    if (outcome !== 'pass' && kind === 'r' && simulationId !== null) group.inExam = (group.inExam ?? 0) + 1;
     group.recovered = outcome === 'pass';
     groups.set(key, group);
   }

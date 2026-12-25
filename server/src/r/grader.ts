@@ -131,5 +131,5 @@ function reportOf(ex: RExercise, run: RExecution, compared: Answer | { broken: s
       ? `Non usi ${names(ex.forbidden)}, come chiede la traccia`
       : `La traccia chiede di non usare ${names(used)}: fai i calcoli con le formule`));
   }
-  return report(checks.every((c) => c.passed) ? 'pass' : 'fail', checks);
+  return { ...report(checks.every((c) => c.passed) ? 'pass' : 'fail', checks), ...(run.interrupted && { interrupted: true }) };
 }

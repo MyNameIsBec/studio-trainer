@@ -4,6 +4,7 @@ import { lessonPath, SUBJECTS, type SubjectOverview, type SubjectProfile } from 
 import { listSubjects } from '../api.ts';
 import { useSubject } from '../subject.ts';
 import { calcIndexPath } from './calc/client.ts';
+import { examIndexPath } from './exam/client.ts';
 import { KIND_PATH } from './ExerciseList.tsx';
 import { oralIndexPath } from './oral/client.ts';
 
@@ -83,6 +84,7 @@ export function SubjectHome() {
         <li><a href={`${subject.prefix}/studia`}>Vai al percorso</a></li>
         {overview?.questions && <li><a href={`${subject.prefix}/teoria`}>Quiz di teoria per capitolo</a></li>}
         {overview?.r && <li><a href={`${subject.prefix}${KIND_PATH.r}`}>Esercizi in R</a></li>}
+        {overview?.r && <li><a href={examIndexPath(subject.prefix)}>Prove d’esame</a></li>}
         {overview?.calc && <li><a href={calcIndexPath(subject.prefix)}>Esercizi di calcolo</a></li>}
         {overview?.oral && <li><a href={oralIndexPath(subject.prefix)}>Allenati all’orale</a></li>}
         <li><a href={`${subject.prefix}/dashboard`}>I tuoi progressi</a></li>

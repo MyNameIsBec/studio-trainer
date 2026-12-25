@@ -104,12 +104,19 @@ describe.runIf(install !== null)('correzione', () => {
 
   test('ciclo infinito: gli oggetti già creati contano', async () => {
     const r = await grade('media <- 7 / 3\nrepeat {}');
+    expect(r.interrupted).toBe(true);
     expect(failed(r)).toEqual(['esecuzione', 'Quote', 'grafici']);
+  }, 30_000);
+
+  test('un errore vero non è un’interruzione, nemmeno se il codice ne imita il messaggio o chiama quit()', async () => {
+    for (const end of ['stop("ahi")', 'stop("tempo scaduto: dopo 16 secondi")', 'quit()', 'quote <- 1']) {
+      expect(await grade(`media <- 7 / 3\n${end}`), end).not.toHaveProperty('interrupted');
+    }
   }, 30_000);
 
   test('R ucciso: resta ciò che c’era prima dell’istruzione fatale', async () => {
     const r = await grade('media <- 7 / 3; plot(1)\ntools::pskill(Sys.getpid(), 9)');
-    expect(r).toMatchObject({ outcome: 'fail' });
+    expect(r).toMatchObject({ outcome: 'fail', interrupted: true });
     expect(failed(r)).toEqual(['esecuzione', 'Quote']);
     expect(r.checks[0]!.message).toMatch(/^Riga 2: R si è interrotto/);
     expect(r.checks[2]!.message).toContain('alla riga 2');
@@ -118,6 +125,7 @@ describe.runIf(install !== null)('correzione', () => {
   test('istruzione che non si lascia interrompere: tempo scaduto, ma gli oggetti restano', async () => {
     const r = await grade('media <- 7 / 3\nSys.sleep(60)\nquote <- c(1, 2, 4) / 7');
     expect(failed(r)).toEqual(['esecuzione', 'Quote', 'grafici']);
+    expect(r.interrupted).toBe(true);
     expect(r.checks[0]!.message).toMatch(/^Riga 2: tempo scaduto/);
   }, 40_000);
 
