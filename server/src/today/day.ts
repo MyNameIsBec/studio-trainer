@@ -134,6 +134,10 @@ function composeDay(inputs: SubjectInput[], total: number, turns: Turns[], now: 
   return { composed, borrowed, rule };
 }
 
+/** Una voce che riempie la giornata: la regola con cui si dividono i minuti oggi non dice niente. */
+const aloneRule = (minutes: number, perDay: number): string =>
+  `Oggi c’è una voce da ${minutes} minuti, ${minutes > perDay ? `più dei ${perDay} che hai scelto` : 'tutto il tuo tempo'}: sta da sola, il resto riprende domani.`;
+
 export function todayPlan(inputs: SubjectInput[], minutesPerDay: number, saved: SavedToday | null, now: string): { view: TodayView; save: SavedToday } {
   const today = romeDay(now);
   const turns = inputs.map((i) => turnsFor(saved?.subjects[i.id], saved?.day, today));
@@ -160,10 +164,11 @@ export function todayPlan(inputs: SubjectInput[], minutesPerDay: number, saved: 
     })),
   };
 
+  const alone = Object.values(save.subjects).map((s) => s.borrowed).find((n) => n !== undefined && n >= minutesPerDay);
   return {
     save,
     view: {
-      day: today, minutesPerDay, rule: day.rule,
+      day: today, minutesPerDay, rule: alone === undefined ? day.rule : aloneRule(alone, minutesPerDay),
       subjects: inputs.map((input, n) => {
         const { items, borrowed } = save.subjects[input.id]!;
         const { spent, notices, reread } = day.composed[n]!;
@@ -172,9 +177,8 @@ export function todayPlan(inputs: SubjectInput[], minutesPerDay: number, saved: 
           id: input.id, examDate: input.examDate,
           daysLeft: input.examDate === null ? null : daysBetween(today, input.examDate),
           items: mark(items, input, works[n]!, today), doneMinutes: spent, reread,
-          notices: [...notices, ...(borrowed === undefined ? []
-            : borrowed >= minutesPerDay ? [`Oggi c’è una voce da ${borrowed} minuti, ${borrowed > minutesPerDay ? `più dei ${minutesPerDay} che hai scelto` : 'tutto il tuo tempo'}: sta da sola, il resto riprende domani.`]
-              : [`Oggi c’è una voce da ${borrowed} minuti: a ${label} va più tempo del solito, all’altra materia quello che resta.`])],
+          notices: [...notices, ...(borrowed === undefined || borrowed >= minutesPerDay ? []
+            : [`Oggi c’è una voce da ${borrowed} minuti: a ${label} va più tempo del solito, all’altra materia quello che resta.`])],
         };
       }).sort((a, b) => Number(isEve(b.daysLeft)) - Number(isEve(a.daysLeft))),
     },

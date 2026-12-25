@@ -39,7 +39,7 @@ export function openExam(exams: WrittenExams | undefined, prefix: string): Rehea
   if (!exams?.open) return null;
   const { id, label, left } = exams.open;
   return written(`Riprendi la prova: ${label}`, `${prefix}/prove/${encodeURIComponent(id)}`,
-    left > 0 ? 'l’hai già cominciata, e il tempo scorre' : 'il tempo è finito: consegnala o abbandonala', left > 0 ? left : CLOSE_MIN);
+    left > 0 ? 'l’hai già cominciata, e il tempo scorre' : 'il tempo dell’esame è passato: consegnala, anche se è incompleta', left > 0 ? left : CLOSE_MIN);
 }
 
 /** `last`: giorni dall'ultima prova fatta o proposta; `done`: dall'ultima fatta. */

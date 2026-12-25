@@ -290,7 +290,7 @@ export function composeSubject(input: SubjectInput, options: Options): Composed 
   const { rehearsal, practice: turn } = reserve(state, lessons, options);
   if (rehearsal && rehearsal.minutes >= left) {
     // La prova riempie la giornata, e sta da sola.
-    return { items: [rehearsal], spent, notices, reread: [] };
+    return { items: [rehearsal], spent, notices: input.lessonProblems, reread: [] };
   }
   left -= rehearsal?.minutes ?? 0;
 

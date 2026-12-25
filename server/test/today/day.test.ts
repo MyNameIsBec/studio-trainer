@@ -63,7 +63,7 @@ describe('due materie, un totale', () => {
     const f = { examDate: day(20) };
     const first = plan({ s, f });
     expect(first.view.subjects.map((x) => x.items.map((i) => i.type))).toEqual([['rehearsal'], []]);
-    expect(first.view.subjects[0]!.notices.join()).toContain('180 minuti, più dei 120');
+    expect(first.view.rule).toContain('180 minuti, più dei 120');
     const [item] = plan({ s: { ...s, exams: exams({ lastDay: day(0) }) }, f, now: LATER }, first.save).view.subjects[0]!.items;
     expect(item).toMatchObject({ type: 'rehearsal', done: true });
   });
