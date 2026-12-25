@@ -37,7 +37,7 @@
     "dove $\\theta$ è l'angolo fra velocità e campo. È molto diversa dalla forza elettrica, per tre motivi.",
     "Primo, agisce solo se la carica si muove, e dipende dalla direzione del moto. È massima quando la velocità è perpendicolare al campo; è nulla se la carica è ferma o si muove lungo le linee di campo.",
     "Secondo, non è diretta come il campo, ma è perpendicolare sia a $\\vec B$ sia a $\\vec v$. Il verso lo trovo con la mano destra: le dita ruotano da $\\vec v$ verso $\\vec B$, per l'angolo più piccolo, e il pollice indica la forza su una carica positiva. Per un elettrone il verso è l'opposto.",
-    "Terzo, non compie lavoro. Dato che è sempre perpendicolare alla velocità, è perpendicolare a ogni spostamento. Quindi l'energia cinetica non cambia: la forza magnetica può curvare la traiettoria, ma non può accelerare o frenare la particella.",
+    "Terzo, non compie lavoro. Dato che è sempre perpendicolare alla velocità, è perpendicolare a ogni spostamento. Quindi l'energia cinetica non cambia: la forza magnetica può curvare la traiettoria, ma non può cambiare il modulo della velocità.",
     "Dalla formula ricavo anche l'unità del campo, il tesla: è un newton su ampere per metro. Un tesla è un campo intenso; quello terrestre è di circa mezzo gauss, cioè $5\\times 10^{-5}\\,\\mathrm{T}$.",
     "Se oltre al campo magnetico c'è un campo elettrico, le due forze si sommano:",
     "$$\\vec F = q\\left(\\vec E + \\vec v\\times\\vec B\\right)$$",

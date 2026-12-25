@@ -207,6 +207,22 @@ test('il cronometro informa, non interrompe, e si ferma al confronto', async () 
   await waitFor(() => expect(sent[0]!.body.durationMs).toBeGreaterThan(195_000));
 });
 
+test('riaperta il giorno dopo per il ripasso: si ricomincia, anche col tempo', async () => {
+  localStorage.setItem('fisica:orale:o02-coulomb', JSON.stringify({
+    run: 'ieri', text: 'vecchia', elapsedMs: 200_000, said: [1], open: [0], card: card('o02-coulomb'), outcome: { passed: false, nextInDays: 1 }, day: new Date(Date.now() - 86_400_000).toDateString(),
+  }));
+  open('/fisica/orale/o02-coulomb');
+  await screen.findByRole('heading', { level: 1 });
+  await waitFor(() => expect(notes().value).toBe(''));
+  expect(screen.getByRole('timer').textContent).toBe('0:00');
+  expect(screen.queryByRole('region', { name: 'Esito' })).toBeNull();
+  await toCompare();
+  click('Registra l’esito');
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0]!.body.durationMs).toBeLessThan(10_000);
+  expect(sent[0]!.body.run).not.toBe('ieri');
+});
+
 test('dalla tappa: «Prova a dirlo», con le domande più avanti a parte, e ritorno', async () => {
   open('/fisica/studia/3/3.2?passo=pratica');
   await screen.findByRole('heading', { name: 'Prova a dirlo' });

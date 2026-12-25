@@ -65,10 +65,13 @@ export function isPending(key: string): boolean {
 
 /**
  * Un valore che resta nel browser. `update` parte sempre dall'ultima versione, anche se la chiama un cronometro;
- * se la stessa cosa è aperta in due schede, vale ciò che si è scritto per ultimo.
+ * se la stessa cosa è aperta in due schede, vale ciò che si è scritto per ultimo. `stale`: ciò che era salvato non serve più.
  */
-export function useStored<T>(key: string, initial: () => T): { value: T; update(change: Partial<T>): void; replace(value: T): void; saved: boolean } {
-  const [value, setValue] = useState<T>(() => readJson<T>(key) ?? initial());
+export function useStored<T>(key: string, initial: () => T, stale: (saved: T) => boolean = () => false): { value: T; update(change: Partial<T>): void; replace(value: T): void; saved: boolean } {
+  const [value, setValue] = useState<T>(() => {
+    const old = readJson<T>(key);
+    return old === null || stale(old) ? initial() : old;
+  });
   const [saved, setSaved] = useState(true);
   const latest = useRef(value);
   const mounted = useRef(true);

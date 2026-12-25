@@ -39,16 +39,11 @@ export interface OralWorkProps {
 
 export function OralWork({ view, storageKey, level, stale, onDone }: OralWorkProps) {
   const { id: subject, prefix } = useSubject();
-  const { value: draft, update, replace, saved } = useStored<OralDraft>(subjectKey(subject, storageKey), newOralDraft);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    if (stale?.(draft)) replace(newOralDraft());
-    setReady(true);
-  }, []);
+  const { value: draft, update, saved } = useStored<OralDraft>(subjectKey(subject, storageKey), newOralDraft, stale);
   const { card, outcome } = draft;
-  useEffect(() => { if (ready && outcome) onDone?.(); }, [ready, outcome]);
+  useEffect(() => { if (outcome) onDone?.(); }, [outcome]);
 
-  const time = useElapsed(draft.elapsedMs, ready && !card, (elapsedMs) => update({ elapsedMs }));
+  const time = useElapsed(draft.elapsedMs, !card, (elapsedMs) => update({ elapsedMs }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sending = useRef(false);

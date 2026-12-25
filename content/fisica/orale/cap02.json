@@ -253,7 +253,7 @@
      "answer": "No, solo quello elettrostatico. Il campo indotto da un flusso magnetico variabile ha circuitazione diversa da zero, e per lui il potenziale non si può definire."
     }
    ],
-   "mistake": "Dire che dove il potenziale è nullo è nullo anche il campo: fra due cariche opposte, a metà strada, $V = 0$ ma il campo c'è. Il campo dipende da come il potenziale varia, non dal suo valore."
+   "mistake": "Dire che dove il potenziale è nullo è nullo anche il campo: fra due cariche uguali e di segno opposto, a metà strada, $V = 0$ ma il campo c'è. Il campo dipende da come il potenziale varia, non dal suo valore."
   },
   {
    "id": "o02-energia-idrogeno",
@@ -305,7 +305,7 @@
     },
     {
      "question": "Che cosa vuol dire un'energia potenziale positiva?",
-     "answer": "Che il sistema tende a disgregarsi: se libero le cariche si allontanano e l'energia diventa cinetica."
+     "answer": "Per due cariche, che hanno lo stesso segno e si respingono: se le libero si allontanano, e l'energia diventa cinetica."
     }
    ],
    "mistake": "Fermarsi all'energia potenziale e chiamarla energia totale: manca quella cinetica, e il risultato verrebbe il doppio.",

@@ -257,7 +257,7 @@
     "In base alla suscettività distinguo tre comportamenti.",
     "I diamagnetici, come rame, acqua e bismuto, hanno suscettività negativa e molto piccola. I loro atomi non hanno un momento proprio: il campo ne induce uno, che si oppone al campo. Vengono debolmente respinti da un magnete. Questo effetto c'è in tutti i materiali, ma negli altri è coperto da effetti più forti.",
     "I paramagnetici, come l'alluminio, hanno suscettività positiva e piccola. Gli atomi hanno un momento magnetico proprio, orientato a caso dall'agitazione termica; il campo li allinea in parte. Sono debolmente attratti, e l'effetto diminuisce se la temperatura aumenta.",
-    "I ferromagnetici, cioè ferro, nichel, cobalto, hanno effetti migliaia di volte più intensi. I momenti atomici sono già allineati fra loro in piccole regioni, i domini. Il campo fa crescere i domini orientati come lui. Il legame fra $\\vec B$ e $\\vec H$ qui non è lineare e dipende dalla storia del materiale: è l'isteresi. Parte della magnetizzazione può restare anche senza campo, e per questo esistono i magneti permanenti.",
+    "I ferromagnetici, cioè ferro, nichel, cobalto, hanno effetti enormemente più intensi, con $\\mu_r$ anche di centinaia o migliaia. I momenti atomici sono già allineati fra loro in piccole regioni, i domini. Il campo fa crescere i domini orientati come lui. Il legame fra $\\vec B$ e $\\vec H$ qui non è lineare e dipende dalla storia del materiale: è l'isteresi. Parte della magnetizzazione può restare anche senza campo, e per questo esistono i magneti permanenti.",
     "Sopra una certa temperatura, detta di Curie, un ferromagnetico perde queste proprietà e diventa paramagnetico."
    ],
    "followUps": [
@@ -308,7 +308,7 @@
     "Adesso riduco la corrente fino a zero. La curva non torna sui propri passi: con $H$ uguale a zero resta un campo $B_r$, il campo residuo. Il materiale è diventato un magnete permanente.",
     "Per annullare $B$ devo invertire la corrente e arrivare a un certo valore opposto di $H$: è il campo coercitivo, $H_c$. Se continuo, il materiale satura nell'altro verso. Tornando indietro la curva si chiude, e forma il ciclo di isteresi.",
     "L'area racchiusa dal ciclo ha un significato preciso: è l'energia dissipata in calore, per unità di volume, a ogni ciclo. Serve a spostare in modo irreversibile i confini dei domini.",
-    "Da qui viene la distinzione fra due tipi di materiali. Quelli duri, come l'acciaio e le leghe per magneti, hanno un ciclo largo, con campo coercitivo grande: è difficile smagnetizzarli, e servono per i magneti permanenti. Quelli dolci, come il ferro puro, hanno un ciclo stretto: dissipano poco e si usano nei nuclei di trasformatori e motori, dove il campo si inverte cinquanta volte al secondo o più."
+    "Da qui viene la distinzione fra due tipi di materiali. Quelli duri, come l'acciaio e le leghe per magneti, hanno un ciclo largo, con campo coercitivo grande: è difficile smagnetizzarli, e servono per i magneti permanenti. Quelli dolci, come il ferro puro, hanno un ciclo stretto: dissipano poco e si usano nei nuclei di trasformatori e motori, dove il campo compie cinquanta cicli al secondo o più."
    ],
    "followUps": [
     {
