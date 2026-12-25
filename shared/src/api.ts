@@ -44,6 +44,8 @@ export interface GradeReport {
   durationMs: number;
   /** L'esito `error` dipende dal computer (sandbox, Java), non dallo studente: non è un tentativo. */
   infrastructure?: boolean;
+  /** Solo R: fermato dal tempo o ucciso (memoria?). È un esito, ma può dipendere dal computer carico: in prova si può ricorreggere. */
+  interrupted?: true;
 }
 
 /** «Esegui» di un esercizio R: ciò che si vedrebbe in console. Non è un tentativo. */
@@ -115,6 +117,8 @@ export interface CodeExerciseView {
   hintCount: number;
   /** Solo esercizi in R: almeno un tentativo superato. */
   passed?: boolean;
+  /** Solo esercizi in R: fa parte della prova in corso, e un aiuto letto ora finisce nel resoconto. */
+  inOpenExam?: true;
 }
 
 export interface Hint { n: number; text: string }

@@ -24,7 +24,7 @@ const StartBody = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('mista'), durationMin }),
 ]);
 const SubmitBody = z.object({ work: z.partialRecord(z.enum(R_SLOTS), z.object({ code: z.string(), comment: z.string() })) });
-const GradeBody = z.object({ slot: z.enum(R_SLOTS) });
+const GradeBody = z.object({ slot: z.enum(R_SLOTS), again: z.literal(true).optional() });
 /** Oltre il default di 1 MB: una consegna non va mai rifiutata perché è lunga. */
 const SUBMIT_BODY_LIMIT = 16 * 1024 * 1024;
 
@@ -33,11 +33,15 @@ const passed = (r: GradeReport | undefined): boolean => r?.outcome === 'pass';
 const failed = (r: GradeReport | undefined): boolean => r !== undefined && !r.infrastructure && !passed(r);
 const withoutTitle = (study: string[]): StudyLink[] => study.flatMap((ref) => { const s = parseStudyRef(ref); return s ? [{ ...s, title: null }] : []; });
 
+/** Durante la prova il commento modello non c'è: la traccia lo dice com'è. */
+export const examTrace = (trace: string): string =>
+  trace.replace('e poi confrontali con il commento modello', 'o nel riquadro del commento; dopo la consegna li confronterai con il commento modello');
+
 export function registerRExamRoutes(app: FastifyInstance, { module, store, subject, links = withoutTitle }: RExamRoutesDeps): void {
   const base = `${apiPrefix(subject)}/exams`;
   /** Ciò che nel frattempo non c'è più nei contenuti si salta: il resto si deve poter consegnare. */
   const itemsOf = ({ exercises }: RExamSpec): RExamItem[] => exercises.filter((e) => module.chapterOf(e.id) !== null);
-  const seen = () => historyOf(store.listAttempts({ kind: 'r' }).filter((a) => a.outcome !== 'error'), store.listHelp());
+  const seen = () => historyOf(store.listAttempts({ kind: 'r' }).filter((a) => a.outcome !== 'error'), store.listHelp(), store.startedRExams());
 
   /** Gli esercizi andati male in queste prove (dalla più recente) che nell'ultimo tentativo non sono superati. */
   const redoOf = (exams: SavedRExam[]): RExamRedo[] => {
@@ -59,12 +63,14 @@ export function registerRExamRoutes(app: FastifyInstance, { module, store, subje
     const study = [...new Set(items.filter((e) => failed(results[e.slot])).flatMap((e) => module.view(e.id)!.study ?? []))];
     const chapters = new Map<number, StudyLink[]>();
     for (const link of links(study)) chapters.set(link.chapter, [...(chapters.get(link.chapter) ?? []), link]);
+    const help = store.listHelp().filter((h) => h.kind === 'r' && h.at >= spec.startedAt && h.at <= submittedAt);
     return {
       state: 'consegnata', spec, submittedAt,
       exercises: items.map(({ slot, id }) => {
         const { title, exam = '', trace, starter, source } = module.view(id)!;
         const { code, comment } = work?.[slot] ?? { code: starter, comment: '' };
-        return { slot, id, title, exam, trace, code, comment, blank: !hasCode(code, starter), report: results[slot]!, source };
+        const read = (['hint', 'solution'] as const).filter((what) => help.some((h) => h.exerciseId === id && h.what === what));
+        return { slot, id, title, exam, trace, code, comment, blank: !hasCode(code, starter), report: results[slot]!, ...(read.length > 0 && { help: read }), source };
       }),
       review: [...chapters].sort(([a], [b]) => a - b)
         .map(([chapter, sections]) => ({ chapter, title: subject.chapters[chapter - 1]?.title ?? '', sections })),
@@ -77,10 +83,10 @@ export function registerRExamRoutes(app: FastifyInstance, { module, store, subje
     const items = itemsOf(spec);
     if (submittedAt === null) {
       // Solo ciò che serve a lavorare: titolo, capitolo e provenienza direbbero come si risolve.
-      return { state: 'aperta', spec, exercises: items.map(({ slot, id }) => { const { trace, starter } = module.view(id)!; return { slot, id, trace, starter }; }) };
+      return { state: 'aperta', spec, exercises: items.map(({ slot, id }) => { const { trace, starter } = module.view(id)!; return { slot, id, trace: examTrace(trace), starter }; }) };
     }
     const left = items.filter((e) => !results[e.slot]).map((e) => e.slot);
-    return left.length > 0 ? { state: 'in-correzione', spec, submittedAt, total: items.length, left } : reportOf(saved, submittedAt);
+    return left.length > 0 ? { state: 'in-correzione', spec, submittedAt, total: items.length, left, work: saved.work ?? {} } : reportOf(saved, submittedAt);
   };
 
   /** Una correzione alla volta, anche con due schede aperte: ogni R occupa molta memoria. */
@@ -103,17 +109,23 @@ export function registerRExamRoutes(app: FastifyInstance, { module, store, subje
     }
   };
 
-  /** Corregge ciò che è stato consegnato. Un esito vero non si rifà: il tentativo si registra una volta sola. */
-  const gradeSlot = (examId: string, slot: RSlot): Promise<void> => inTurn(async () => {
+  /**
+   * Corregge ciò che è stato consegnato. Un esito vero non si rifà; uno interrotto (tempo o memoria) solo a richiesta
+   * (`again`). La prova ha un tentativo solo per esercizio: quello nuovo prende il posto del vecchio.
+   */
+  const gradeSlot = (examId: string, slot: RSlot, again: boolean): Promise<void> => inTurn(async () => {
     const { spec, work, results, submittedAt } = store.getRExam(examId)!;
     const item = itemsOf(spec).find((e) => e.slot === slot);
-    if (!item || (results[slot] && !results[slot].infrastructure)) return;
+    const old = results[slot];
+    if (!item || (old && !old.infrastructure && !(again && old.interrupted))) return;
     const report = await gradeSource(item.id, work?.[slot]?.code ?? module.view(item.id)!.starter);
+    // Se ora è il computer a non farcela, resta l'esito di prima.
+    if (report.infrastructure && old?.interrupted) return;
     store.transaction(() => {
       store.setRExamResult(examId, slot, report);
       const outcome = attemptOutcome(report);
       if (!outcome) return;
-      store.addAttempt({
+      store.replaceExamAttempt({
         kind: 'r', exerciseId: item.id, chapter: module.chapterOf(item.id)!, outcome, durationMs: report.durationMs, at: submittedAt!, simulationId: examId,
       });
     });
@@ -198,7 +210,7 @@ export function registerRExamRoutes(app: FastifyInstance, { module, store, subje
     const saved = store.getRExam(id);
     if (!saved) return reply.code(404).send(NOT_FOUND);
     if (saved.submittedAt === null) return reply.code(409).send({ error: 'la prova non è ancora consegnata' });
-    await gradeSlot(id, body.data.slot);
+    await gradeSlot(id, body.data.slot, body.data.again === true);
     return viewOf(store.getRExam(id)!);
   });
 }

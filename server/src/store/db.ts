@@ -65,8 +65,12 @@ export interface ProgressStore {
   submitRExam(id: string, work: RExamWork, at: string): boolean;
   /** L'esito di un esercizio; sostituisce quello di prima. */
   setRExamResult(id: string, slot: RSlot, report: GradeReport): void;
-  /** Solo se non ancora consegnata. */
+  /** Abbandona, solo se non ancora consegnata: il lavoro sparisce, resta quali esercizi si sono visti e quando. */
   deleteRExam(id: string): boolean;
+  /** Tutte le prove avviate, anche abbandonate, in ordine di avvio. */
+  startedRExams(): RExamSpec[];
+  /** Mette `a` al posto del tentativo della stessa prova e dello stesso esercizio. */
+  replaceExamAttempt(a: Attempt & { simulationId: string }): void;
   getSetting(key: string): string | null;
   setSetting(key: string, value: string): void;
   /** Esegue `fn` in una transazione: se lancia, non resta nulla di scritto. */
@@ -120,6 +124,10 @@ CREATE TABLE IF NOT EXISTS r_exams (
   submitted_at TEXT,
   work_json TEXT,
   results_json TEXT NOT NULL DEFAULT '{}'
+);
+CREATE TABLE IF NOT EXISTS r_exams_abandoned (
+  id TEXT PRIMARY KEY,
+  spec_json TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
@@ -234,7 +242,20 @@ export function openStore(file: string): ProgressStore {
       db.prepare('UPDATE r_exams SET results_json = json_set(results_json, ?, json(?)) WHERE id = ?').run(`$.${slot}`, JSON.stringify(report), id);
     },
     deleteRExam(id) {
-      return db.prepare('DELETE FROM r_exams WHERE id = ? AND submitted_at IS NULL').run(id).changes === 1;
+      return db.transaction(() => {
+        db.prepare('INSERT OR IGNORE INTO r_exams_abandoned (id, spec_json) SELECT id, spec_json FROM r_exams WHERE id = ? AND submitted_at IS NULL').run(id);
+        return db.prepare('DELETE FROM r_exams WHERE id = ? AND submitted_at IS NULL').run(id).changes === 1;
+      })();
+    },
+    startedRExams() {
+      const rows = db.prepare('SELECT spec_json FROM r_exams UNION ALL SELECT spec_json FROM r_exams_abandoned').pluck().all() as string[];
+      return rows.map((json) => JSON.parse(json) as RExamSpec).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+    },
+    replaceExamAttempt(a) {
+      db.transaction(() => {
+        db.prepare('DELETE FROM attempts WHERE kind = ? AND exercise_id = ? AND simulation_id = ?').run(a.kind, a.exerciseId, a.simulationId);
+        insert.run(a.kind, a.exerciseId, a.chapter, a.outcome, a.durationMs, a.at, a.simulationId);
+      })();
     },
     getSetting(key) {
       return (db.prepare('SELECT value FROM settings WHERE key = ?').pluck().get(key) as string | undefined) ?? null;

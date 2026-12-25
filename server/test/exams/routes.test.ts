@@ -1,4 +1,5 @@
 /** Le prove di Statistica: una sola in corso, nessun aiuto prima della consegna, correzione un esercizio alla volta. */
+import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { FastifyInstance } from 'fastify';
@@ -8,6 +9,7 @@ import {
 } from '@so/shared';
 import { buildApp } from '../../src/app.ts';
 import { loadConfig } from '../../src/config.ts';
+import { examTrace } from '../../src/exams/routes.ts';
 import type { RModule } from '../../src/r/module.ts';
 import { openStore, type ProgressStore } from '../../src/store/db.ts';
 import { loadTheoryBank } from '../../src/theory/bank.ts';
@@ -20,6 +22,7 @@ const URL = '/api/statistica/exams';
 /** Il codice decide l'esito: "giusto", "rotto" (guasto del computer), "lancia" (il correttore si interrompe). */
 const reportOf = (exerciseId: string, source: string): GradeReport => {
   const base = { exerciseId, kind: 'r' as const, warnings: [], notices: [], durationMs: 7 };
+  if (source.includes('lento')) return { ...base, outcome: 'fail', interrupted: true, checks: [{ name: 'esecuzione', passed: false, severity: 'error', message: 'tempo scaduto' }] };
   if (source.includes('rotto')) return { ...base, outcome: 'error', infrastructure: true, checks: [] };
   const passed = source.includes('giusto');
   return { ...base, outcome: passed ? 'pass' : 'fail', checks: [{ name: 'esecuzione', passed: true, severity: 'error', message: '' }, { name: 'Medie', passed, severity: 'error', message: '', ...(!passed && { missing: 'medie' }) }] };
@@ -73,7 +76,7 @@ const start = async (body: object = { kind: 'appello', key: DATES[0], durationMi
 const work = (codes: Partial<Record<keyof typeof CHAPTER, string>>): RExamWork =>
   Object.fromEntries(Object.entries(codes).map(([slot, code]) => [slot, { code, comment: `commento ${slot}` }]));
 const submit = (e: ROpenExam, w: RExamWork) => post(`${URL}/${e.spec.id}/submit`, { work: w });
-const gradeSlot = (e: ROpenExam, slot: string) => post(`${URL}/${e.spec.id}/grade`, { slot });
+const gradeSlot = (e: ROpenExam, slot: string, again?: true) => post(`${URL}/${e.spec.id}/grade`, { slot, again });
 const finish = async (e: ROpenExam, w: RExamWork): Promise<RExamReport> => {
   expect((await submit(e, w)).statusCode).toBe(200);
   for (const slot of R_SLOTS) await gradeSlot(e, slot);
@@ -230,6 +233,100 @@ test('elenco degli esercizi e riepilogo: i tentativi in prova contano e si ricon
   expect(byKind.find((k) => k.kind === 'r')).toEqual({ kind: 'r', attempts: 5, passed: 1 });
   expect(mostFailed.find((m) => m.exerciseId === `${DATES[0]}-e2`)).toMatchObject({ fails: 1, inExam: 1 });
   expect(mostFailed.find((m) => m.exerciseId === `${DATES[1]}-e1`)).not.toHaveProperty('inExam');
+});
+
+const historyIn = async (key: string) => (await get<RExamOverview>(URL)).appelli.find((a) => a.key === key)!.exercises.map((x) => x.history);
+
+test('una prova abbandonata lascia il segno: i suoi esercizi non sono più nuovi, e la mista ne preferisce altri', async () => {
+  const e = await start();
+  await app.inject({ method: 'DELETE', url: `${URL}/${e.spec.id}` });
+  expect(await historyIn(DATES[0]!)).toEqual(R_SLOTS.map(() => 'visto-in-prova'));
+  expect(await historyIn(DATES[1]!)).toEqual(R_SLOTS.map(() => 'nuovo'));
+  // Con quattro appelli uno per posto: la mista deve toccare anche questo, ma con un solo esercizio già visto.
+  expect((await get<RExamOverview>(URL)).mixed!.history.filter((h) => h !== 'nuovo')).toEqual(['visto-in-prova']);
+  expect((await get<RExamOverview>(URL)).history).toEqual([]);
+});
+
+test('una prova consegnata con R guasto conta come vista', async () => {
+  await finish(await start(), work({ E1: 'rotto', E2: 'rotto', E3: 'rotto', E4: 'rotto' }));
+  expect(store.listAttempts()).toEqual([]);
+  expect(await historyIn(DATES[0]!)).toEqual(R_SLOTS.map(() => 'visto-in-prova'));
+});
+
+test('tempo scaduto: si ricorregge solo a richiesta; l’esito e il tentativo restano uno solo', async () => {
+  const e = await start();
+  await finish(e, work({ E1: 'lento', E2: 'no', E3: 'giusto', E4: 'giusto' }));
+  const ofE1 = () => store.listAttempts().filter((a) => a.exerciseId.endsWith('e1'));
+  const before = ofE1();
+  expect(before).toMatchObject([{ outcome: 'fail', simulationId: e.spec.id }]);
+  const calls = grade.mock.calls.length;
+  await gradeSlot(e, 'E1'); // un'altra scheda che corregge: niente da fare
+  await gradeSlot(e, 'E2', true); // un esito vero non si rifà
+  expect(grade).toHaveBeenCalledTimes(calls);
+
+  grade.mockImplementation(async (id) => reportOf(id, 'rotto'));
+  expect(((await gradeSlot(e, 'E1', true)).json() as RExamReport).exercises[0]!.report).toMatchObject({ interrupted: true, outcome: 'fail' });
+  expect(ofE1()).toEqual(before);
+
+  grade.mockImplementation(async (id) => reportOf(id, 'giusto'));
+  const done = (await gradeSlot(e, 'E1', true)).json() as RExamReport;
+  expect(done.exercises[0]).toMatchObject({ code: 'lento', report: { outcome: 'pass' } });
+  expect(done.redo.map((x) => x.slot)).toEqual(['E2']);
+  expect(ofE1()).toEqual([{ ...before[0]!, outcome: 'pass' }]);
+});
+
+test('la nuova correzione non tocca i tentativi fatti fuori dalla prova', async () => {
+  const e = await start();
+  await finish(e, work({ E1: 'lento' }));
+  await post(`/api/statistica/exercises/r/${DATES[0]}-e1/grade`, { source: 'no' });
+  grade.mockImplementation(async (id) => reportOf(id, 'giusto'));
+  await gradeSlot(e, 'E1', true);
+  expect(store.listAttempts().filter((a) => a.exerciseId.endsWith('e1')).map((a) => [a.simulationId, a.outcome])).toEqual([[e.spec.id, 'pass'], [null, 'fail']]);
+});
+
+test('aiuti letti durante la prova: la pagina dell’esercizio avvisa e il resoconto lo dice, anche se era già superato', async () => {
+  const exercise = `/api/statistica/exercises/r/${DATES[0]}`;
+  await post(`${exercise}-e1/grade`, { source: 'giusto' });
+  await get(`${exercise}-e4/solution`); // prima: non conta
+  expect(await get(`${exercise}-e1`)).not.toHaveProperty('inOpenExam');
+  await new Promise((r) => setTimeout(r, 5));
+  const e = await start();
+  expect(await get(`${exercise}-e1`)).toMatchObject({ inOpenExam: true });
+  expect(await get(`/api/statistica/exercises/r/${DATES[1]}-e1`)).not.toHaveProperty('inOpenExam');
+  expect((await app.inject('/api/statistica/exercises?kind=r')).body).not.toContain('inOpenExam');
+  await get(`${exercise}-e1/solution`);
+  await get(`${exercise}-e2/hints/1`);
+  await get(`${exercise}-e2/hints/2`);
+  await get(`${exercise}-e2/solution`);
+  await new Promise((r) => setTimeout(r, 5));
+  const report = await finish(e, {});
+  await get(`${exercise}-e3/solution`); // dopo la consegna: non conta
+  expect((await get<RExamReport>(`${URL}/${e.spec.id}`)).exercises.map((x) => x.help)).toEqual([['solution'], ['hint', 'solution'], undefined, undefined]);
+  expect(report.exercises[0]!.help).toEqual(['solution']);
+  expect(await get(`${exercise}-e1`)).not.toHaveProperty('inOpenExam');
+});
+
+test('la correzione in corso dice che cosa è stato consegnato: serve a non buttare un testo diverso', async () => {
+  const e = await start();
+  const w = work({ E1: 'giusto' });
+  expect((await submit(e, w)).json()).toMatchObject({ state: 'in-correzione', work: w });
+});
+
+test('in prova il commento modello si annuncia per dopo la consegna, in tutte le tracce vere', async () => {
+  const dir = path.join(import.meta.dirname, '../../../content/statistica/r');
+  const traces = fs.readdirSync(dir).filter((d) => /-e\d$/.test(d)).map((d) => fs.readFileSync(path.join(dir, d, 'trace.md'), 'utf8'));
+  expect(traces).toHaveLength(28);
+  for (const t of traces) {
+    expect(t).toContain('e poi confrontali con il commento modello');
+    expect(examTrace(t)).not.toContain('e poi confrontali');
+    expect(examTrace(t)).toContain('dopo la consegna li confronterai con il commento modello');
+  }
+  const view = module.view;
+  module.view = (id) => { const v = view(id); return v && { ...v, trace: traces[0]! }; };
+  const e = await start();
+  expect(e.exercises[0]!.trace).toBe(examTrace(traces[0]!));
+  expect((await finish(e, {})).exercises[0]!.trace).toBe(traces[0]);
+  expect((await get<{ trace: string }>(`/api/statistica/exercises/r/${DATES[0]}-e1`)).trace).toBe(traces[0]);
 });
 
 test('un esercizio tolto dai contenuti non blocca la prova', async () => {

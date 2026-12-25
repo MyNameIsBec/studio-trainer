@@ -200,7 +200,7 @@ local({
   run_student <- function() {
     wanted <- readLines(at("wanted.txt"), encoding = "UTF-8")
     state <- new.env()
-    state$line <- NULL; state$error <- NULL; state$plots <- 0; state$devices <- 0; state$done <- FALSE
+    state$line <- NULL; state$error <- NULL; state$plots <- 0; state$devices <- 0; state$done <- FALSE; state$late <- FALSE
     state$seen <- character(); state$warnings <- list()
     # con una selezione: `before` è vero mentre si esegue ciò che la precede
     cursor <- if (file.exists(at("line"))) as.integer(readLines(at("line")))
@@ -336,7 +336,7 @@ local({
       if (quit && !state$before) cat("[quit() alla riga ", state$line, ": R si chiude, il resto del codice non viene eseguito]\n", sep = "")
       grDevices::graphics.off()
       save_objects()
-      write_json(c(if (!is.null(state$error)) list(error = state$error), if (quit) list(quit = state$line), list(plots = state$plots),
+      write_json(c(if (!is.null(state$error)) list(error = state$error), if (quit) list(quit = state$line), if (state$late) list(late = TRUE), list(plots = state$plots),
         if (selection) list(before = state$before, before_errors = state$before_errors), if (!is.null(state$skipped)) list(skipped = state$skipped),
         if (state$unclosed) list(unclosed = TRUE)), "run.json")
     }
@@ -382,6 +382,7 @@ local({
         invokeRestart("muffleWarning")
       }), error = function(e) {
         late <- grepl("reached (elapsed|CPU) time limit", conditionMessage(e))
+        if (late) state$late <- TRUE
         if (late) fail(sprintf("tempo scaduto: dopo %d secondi il codice non era finito (un ciclo che non termina?)", CODE_SECONDS), state$line)
         else fail(located(e, "Error"), state$line)
         if (late) "stop" else "error"

@@ -24,7 +24,8 @@ export interface RExamSpec {
 export type RExamWork = Partial<Record<RSlot, { code: string; comment: string }>>;
 
 /** Che cosa lo studente ha già fatto di un esercizio; conta l'ultimo tentativo. */
-export type RHistory = 'nuovo' | 'soluzione-vista' | 'non-superato' | 'superato';
+/** `visto-in-prova`: capitato in una prova abbandonata o mai corretta. */
+export type RHistory = 'nuovo' | 'visto-in-prova' | 'soluzione-vista' | 'non-superato' | 'superato';
 
 /** Un esercizio andato male in una prova e non ancora superato dopo. */
 export interface RExamRedo { id: string; slot: RSlot; title: string; exam: string }
@@ -56,6 +57,8 @@ export interface RGradingExam {
   submittedAt: string;
   total: number;
   left: RSlot[];
+  /** Ciò che è arrivato: le bozze del browser si tolgono solo se coincidono. */
+  work: RExamWork;
 }
 
 export interface RGradedExercise extends RExamItem {
@@ -67,6 +70,8 @@ export interface RGradedExercise extends RExamItem {
   /** Il codice è rimasto quello di partenza. */
   blank: boolean;
   report: GradeReport;
+  /** Aiuti letti nella pagina dell'esercizio fra l'avvio e la consegna. */
+  help?: ('hint' | 'solution')[];
   source: SourceRef;
 }
 

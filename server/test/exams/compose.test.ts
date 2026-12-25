@@ -55,3 +55,14 @@ test('storia: vale l’ultimo tentativo; la sola soluzione letta conta come vist
     ['a', { history: 'non-superato', at: '2026-12-02' }], ['b', { history: 'superato', at: '2026-12-05' }], ['c', { history: 'soluzione-vista', at: '2026-12-04' }],
   ]);
 });
+
+test('storia: un esercizio capitato in una prova avviata è visto; tentativi e soluzione letta dicono di più', () => {
+  const started = (startedAt: string, ...ids: string[]) => ({ startedAt, exercises: ids.map((id) => ({ slot: 'E1' as const, id })) });
+  const map = historyOf(
+    [attempt('a', 'pass', '2026-12-02')], [{ kind: 'r', exerciseId: 'b', what: 'solution', at: '2026-12-02' }],
+    [started('2026-12-01', 'c'), started('2026-12-05', 'a', 'b', 'c')],
+  );
+  expect(Object.fromEntries(map)).toEqual({
+    a: { history: 'superato', at: '2026-12-05' }, b: { history: 'soluzione-vista', at: '2026-12-05' }, c: { history: 'visto-in-prova', at: '2026-12-05' },
+  });
+});

@@ -1,5 +1,5 @@
 /** Composizione delle prove di Statistica: funzioni pure sugli esercizi in R e su ciò che lo studente ha già fatto. */
-import { mulberry32, parseRExerciseId, R_SLOTS, shuffle, type Attempt, type ExerciseSummary, type RExamItem, type RHistory } from '@so/shared';
+import { mulberry32, parseRExerciseId, R_SLOTS, shuffle, type Attempt, type ExerciseSummary, type RExamItem, type RExamSpec, type RHistory } from '@so/shared';
 import type { HelpRecord } from '../store/db.ts';
 
 export interface Appello { key: string; label: string; exercises: RExamItem[] }
@@ -23,14 +23,23 @@ export function appelli(list: Pick<ExerciseSummary, 'id' | 'exam'>[]): Appello[]
 /** Gli esercizi già visti; chi non c'è è nuovo. */
 export type SeenMap = Map<string, { history: RHistory; at: string }>;
 
-/** `attempts` in ordine di tempo crescente. Conta l'ultimo tentativo; la soluzione letta senza provarci è comunque «visto». */
-export function historyOf(attempts: Attempt[], help: HelpRecord[]): SeenMap {
+/**
+ * `attempts` in ordine di tempo crescente. Conta l'ultimo tentativo; la soluzione letta senza provarci è comunque «visto»,
+ * e così ogni esercizio di una prova avviata (`started`), anche se poi è stata abbandonata o R era guasto.
+ */
+export function historyOf(attempts: Attempt[], help: HelpRecord[], started: Pick<RExamSpec, 'startedAt' | 'exercises'>[] = []): SeenMap {
   const seen: SeenMap = new Map();
   for (const { exerciseId, outcome, at } of attempts) seen.set(exerciseId, { history: outcome === 'pass' ? 'superato' : 'non-superato', at });
   for (const { exerciseId, what, kind, at } of help) {
     if (kind !== 'r' || what !== 'solution') continue;
     const before = seen.get(exerciseId);
     seen.set(exerciseId, { history: before?.history ?? 'soluzione-vista', at: before && before.at > at ? before.at : at });
+  }
+  for (const { startedAt, exercises } of started) {
+    for (const { id } of exercises) {
+      const before = seen.get(id);
+      seen.set(id, { history: before?.history ?? 'visto-in-prova', at: before && before.at > startedAt ? before.at : startedAt });
+    }
   }
   return seen;
 }

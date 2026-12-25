@@ -33,6 +33,8 @@ export function registerExerciseRoutes(
   const byKind = (kind: string): CodeExerciseModule | undefined => modules.find((m) => m.kind === kind);
   const passedR = (): Set<string> => new Set(store.listAttempts({ kind: 'r' }).filter((a) => a.outcome === 'pass').map((a) => a.exerciseId));
 
+  const inOpenExam = (id: string): boolean => store.listRExams().some((e) => e.submittedAt === null && e.spec.exercises.some((x) => x.id === id));
+
   app.get(`${base}/exercises`, async (req, reply) => {
     const { kind } = req.query as { kind?: string };
     if (kind === undefined) return modules.flatMap((m) => m.list());
@@ -53,7 +55,7 @@ export function registerExerciseRoutes(
     const { kind, id } = req.params as { kind: string; id: string };
     const view = byKind(kind)?.view(id);
     if (!view) return reply.code(404).send({ error: 'esercizio non trovato' });
-    return { ...view, ...(view.kind === 'r' && { passed: passedR().has(id) }), ...(view.study && studyLinks && { studyLinks: studyLinks(view.study) }) } satisfies CodeExerciseView;
+    return { ...view, ...(view.kind === 'r' && { passed: passedR().has(id), ...(inOpenExam(id) && { inOpenExam: true as const }) }), ...(view.study && studyLinks && { studyLinks: studyLinks(view.study) }) } satisfies CodeExerciseView;
   });
 
   // senza HEAD: chiederlo registrerebbe un aiuto che nessuno ha visto
@@ -62,8 +64,8 @@ export function registerExerciseRoutes(
     const mod = byKind(kind);
     const sol = mod?.solution(id);
     if (!mod || !sol) return reply.code(404).send({ error: 'esercizio non trovato' });
-    // In R il commento modello sta qui: rileggerlo dopo aver superato l'esercizio non è un aiuto.
-    if (mod.kind !== 'r' || !passedR().has(id)) store.addHelp(mod.kind, id, 'solution', new Date().toISOString());
+    // In R il commento modello sta qui: rileggerlo dopo aver superato l'esercizio non è un aiuto, tranne durante una prova che lo contiene.
+    if (mod.kind !== 'r' || !passedR().has(id) || inOpenExam(id)) store.addHelp(mod.kind, id, 'solution', new Date().toISOString());
     return sol;
   });
 
