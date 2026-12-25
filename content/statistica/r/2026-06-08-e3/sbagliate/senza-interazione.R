@@ -1,4 +1,4 @@
-# fallisce: tab_anova, decisioni
+# fallisce: tab_anova, decisioni, p_tukey
 # ANOVA senza l'interazione: una delle tre verifiche manca
 dati <- as.data.frame(state.x77)
 dati$state.region <- state.region

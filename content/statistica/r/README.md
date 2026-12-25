@@ -30,7 +30,7 @@ Campi di base come negli altri esercizi (`id`, `title`, `chapter`, `family`, `so
 | Campo | Significato |
 |---|---|
 | `name` | titolo mostrato allo studente, unico nell'esercizio; non deve svelare il metodo |
-| `object` | oggetto da creare. Vale anche la colonna di un data.frame con quel nome (`d$classe <- ...`) |
+| `object` | oggetto da creare. Vale anche la colonna di un data.frame con quel nome (`d$classe <- ...`). In `solution.R` serve però anche un oggetto con quel nome: `classe <- d$classe` |
 | `form` | come leggere il valore (sotto) |
 | `accept` | altre espressioni R valide, valutate **dopo** `solution.R`: possono usare tutti i suoi oggetti. Basta che la risposta sia uguale a una, tutta intera |
 | `tol` | tolleranza relativa; di norma si omette |
@@ -83,7 +83,7 @@ Con `pairs: true` la coppia `B-A` vale quanto `A-B`, perché l'ordine dipende da
 | p-value o differenze di ogni confronto | `"form": "vettore", "pairs": true`: servono i nomi delle coppie. Una differenza scritta al contrario deve cambiare segno; se tutte le differenze attese sono fra 0 e 1 il segno non si controlla |
 | tabella intera di `TukeyHSD` | `"form": "tabella", "pairs": true`: con la coppia al contrario `diff` cambia segno, `lwr` e `upr` si scambiano |
 
-**Celle di numerosità diversa**: `aov(y ~ a * b)` e `aov(y ~ b * a)` danno differenze e **p-value di Tukey diversi**, non solo un'altra tabella ANOVA. Serve `accept` con l'altro ordine, ripetendo tutto il calcolo: `"TukeyHSD(aov(y ~ b * a, d))$a[, \"p adj\"]"`. L'8 giugno, E3, per South-Northeast si passa da 0,0073 a 0,166. `accept` con l'altro ordine va messo in **tutti** i controlli che ne dipendono: tabella ANOVA (e ogni suo numero chiesto da solo), p-value di Tukey, `coppie`.
+**Celle di numerosità diversa**: `aov(y ~ a * b)` e `aov(y ~ b * a)` danno differenze e **p-value di Tukey diversi**, non solo un'altra tabella ANOVA. Può cambiare anche la decisione su un effetto (8 giugno, reddito: 0,190 o 0,0001; 6 luglio, profondità: 0,0006 o 0,43).
 
 Contano sia l'ordine sia l'interazione. L'8 giugno, E3, p-value di South-Northeast (`reg`, `low`):
 
@@ -92,10 +92,9 @@ Contano sia l'ordine sia l'interazione. L'8 giugno, E3, p-value di South-Northea
 | p-value | 0,0073 | 0,166 | 0,0059 | 0,152 |
 | coppie significative | 3 | 1 | 3 | 1 |
 
-Quindi, per i p-value di Tukey e per `coppie`, una delle due:
+Quindi **la traccia fissa il modello**: con l'interazione e con un fattore scritto per primo, quello che l'esame elenca per primo, dicendo che con celle sbilanciate l'ordine conta. Niente `accept` con l'altro ordine: i controlli sono indipendenti, e accettando entrambi passerebbe una decisione che contraddice la tabella dello studente. Il confronto fra i due ordini va nel commento modello e in una domanda; fra le `sbagliate` si mettono l'altro ordine e una decisione incoerente. Esempi: `2026-06-08-e3`, `2026-07-06-e3`.
 
-- la traccia lascia libero il modello, e valgono **tutte e quattro** le forme: quella di `solution.R` più le altre tre in `accept`;
-- la traccia fissa il modello («con l'interazione»), e `accept` ha solo l'altro ordine dei fattori.
+I p-value di Tukey fra le **combinazioni**, nel modello con l'interazione, non dipendono dall'ordine.
 
 ## Una risposta giusta non va mai bocciata
 
@@ -108,15 +107,15 @@ Per ogni punto in cui si può rispondere in più modi: o tutte le forme valide i
 | «indice di variabilità appropriato» | gli indici possibili sono troppi per `accept` (MAD/mediana, CV², campo di variazione/media...): si fissa la famiglia nella traccia, «un indice senza unità di misura: si correggono la deviazione standard rapportata alla media e l'IQR rapportato alla mediana», e si accettano tutti e due, in frazione e in percentuale |
 | orientamento di una tabella senza etichette | si fissa nella traccia: «classi di profondità sulle righe, colonne `high`, `standard`» |
 | medie di ogni combinazione | `tabella`: vanno bene `tapply` con due fattori, un data.frame con cella, n e media, `interaction()`, `aggregate`, `addmargins(..., FUN = mean)` |
-| confronti di Tukey | `pairs: true`; con celle di numerosità diversa anche `accept` (sopra) |
-| Tukey con o senza l'interazione | chi toglie l'interazione non significativa ottiene altri p-value (8 giugno, South-Northeast: 0,0059 contro 0,0073). La traccia fissa il modello, oppure `accept` ha anche quello additivo, con celle sbilanciate nei due ordini (sopra) |
+| confronti di Tukey | `pairs: true`; con celle di numerosità diversa la traccia fissa il modello (sopra) |
+| Tukey con o senza l'interazione | chi toglie l'interazione non significativa ottiene altri p-value (8 giugno, South-Northeast: 0,0059 contro 0,0073). La traccia fissa il modello (sopra) |
 | curtosi grezza o in eccesso | `accept`: `"curtosi - 3"` se la soluzione dà quella grezza; `labstatR` e `moments` usano n |
 | chi-quadrato 2 x 2 con o senza Yates | `accept`: `"chisq.test(tab, correct = FALSE)$statistic"`, e lo stesso per il p-value |
 | eterogeneità | la traccia fissa l'indice (Gini o entropia). Per l'entropia **non** normalizzata fissa anche la base del logaritmo (`log` o `log2`): il valore cambia; in quella normalizzata la base si semplifica. Se si confrontano variabili con un numero diverso di classi chiede quello **normalizzato**; altrimenti `accept` ha anche `"gini * k / (k - 1)"` |
 | decisione di un test | un `testo`: la traccia dà le parole ammesse, `"rifiuto"` o `"non rifiuto"` |
 | frequenze tutte uguali e piccole (25 giugno, E1: `Plant` = 0,0833) | 0.083 ha 2 sole cifre significative e verrebbe respinto: `tol: 0.005`, oppure la traccia avvisa di tenerne 3 |
 | «scegliere una variabile» e intervalli delle classi (5 febbraio, E1) | la traccia fissa la variabile, come si calcolano i quantili (`quantile()` di R, tipo 7) e la forma del risultato: per esempio un `vettore` con i cinque estremi, dal minimo al massimo, non le etichette di `cut()` |
-| ANOVA con celle di numerosità diversa | le somme dei quadrati dipendono dall'ordine dei fattori. `accept`: `"anova(aov(y ~ b * a, d))"`. Se i controlli sono numeri singoli, ognuno ha il suo `accept` |
+| ANOVA con celle di numerosità diversa | le somme dei quadrati dipendono dall'ordine dei fattori: la traccia fissa quale va scritto per primo (sopra) |
 | classi («tre classi», «uguale ampiezza») | si fissano nella traccia: quantili o ampiezza, etichette, estremi inclusi |
 | risposta ed esplicativa della regressione | si fissano nella traccia |
 | estremi di un intervallo | un `vettore` di due valori; la traccia dice «estremo inferiore e superiore, in quest'ordine» |

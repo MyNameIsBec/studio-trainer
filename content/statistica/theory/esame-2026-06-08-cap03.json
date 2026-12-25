@@ -39,7 +39,7 @@
    "correct": [
     1
    ],
-   "spiegazione": "Stare dentro l'intervallo significa che il valore non è escluso dai dati, non che è quello vero: 0,55 o 0,65 sono altrettanto compatibili. La stima puntuale 0,60 da sola non esclude 0,5, perché ha un errore standard di 0,055. Qualcosa però si può dire già ora: al livello del 5% non ci sono prove sufficienti che p sia diverso da 0,5."
+   "spiegazione": "Stare dentro l'intervallo significa che il valore non è escluso dai dati, non che è quello vero: 0,55 e 0,65, più vicini alla stima, sono anzi più compatibili di 0,5, che sta quasi al bordo. La stima puntuale 0,60 da sola non esclude 0,5, perché ha un errore standard di 0,055. Qualcosa però si può dire già ora: al livello del 5% non ci sono prove sufficienti che p sia diverso da 0,5."
   },
   {
    "id": "c03-q612",

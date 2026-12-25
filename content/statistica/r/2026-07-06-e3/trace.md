@@ -7,7 +7,7 @@ A ogni richiesta sono indicati, dopo la freccia, i nomi degli **oggetti da crear
 
 1. Calcolare le medie osservate di `stations` per ciascun livello dei due fattori → `medie_depth`, `medie_mag`, e per ciascuna combinazione dei fattori → `medie_combinazioni`, con le classi di profondità sulle righe e quelle di magnitudo sulle colonne.
 2. Rappresentare graficamente le distribuzioni di `stations` condizionate ai due fattori mediante un grafico appropriato.
-3. Eseguire un'analisi della varianza (ANOVA) a due vie, in un solo modello con i due effetti principali e l'interazione → `tab_anova`, la tabella che ne dà R (somme dei quadrati sequenziali), per verificare al livello 0,05:
+3. Eseguire un'analisi della varianza (ANOVA) a due vie, in un solo modello con i due effetti principali e l'interazione, **scrivendo per prima `depth_class`**: le combinazioni hanno numerosità diverse, quindi l'ordine dei fattori conta → `tab_anova`, la tabella che ne dà R (somme dei quadrati sequenziali), per verificare al livello 0,05:
    - l'effetto principale della variabile `depth_class`;
    - l'effetto principale della variabile `mag_class`;
    - l'eventuale presenza di interazione tra i due fattori.
@@ -19,7 +19,7 @@ A ogni richiesta sono indicati, dopo la freccia, i nomi degli **oggetti da crear
 **Regole di correzione**
 
 - Serve almeno un grafico.
-- Le celle hanno numerosità diverse, quindi i risultati sugli effetti principali cambiano con l'ordine dei due fattori nel modello: vanno bene entrambi gli ordini. Scrivi nel commento quale hai usato. In `decisioni` l'ordine resta profondità, magnitudo, interazione.
+- Si correggono i risultati del modello indicato: con i fattori nell'altro ordine i valori degli effetti principali sono diversi. All'esame l'ordine lo scegli tu, e va dichiarato: confronta i due ordini nel commento.
 - In `coppie` l'ordine non conta, e una coppia scritta al contrario vale lo stesso.
 - Meglio non arrotondare, nemmeno i passaggi intermedi; se lo fai, tieni almeno 3 cifre significative (in un vettore o in una tabella con gli stessi decimali, almeno 3 nel valore maggiore). Un valore diverso da zero può diventare 0 solo se tieni almeno 3 decimali.
 - Negli altri vettori e tabelle i nomi non sono obbligatori, ma senza nomi conta l'ordine: `profondo`, `superficiale`; `high`, `standard`.

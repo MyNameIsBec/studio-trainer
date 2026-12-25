@@ -7,7 +7,7 @@ A ogni richiesta sono indicati, dopo la freccia, i nomi degli **oggetti da crear
 **1. Reddito e regioni.** Costruire un nuovo dataset con il comando `dati <- as.data.frame(state.x77)`. L'aspettativa di vita vi si chiama `Life Exp`, con lo spazio. Poi:
 
 - analizzare la distribuzione della variabile `Income`, anche con un grafico → `reddito_media`, `reddito_mediana`, `reddito_sd` (deviazione standard);
-- aggiungere a `dati` la variabile `state.region` come nuova colonna, con lo stesso nome;
+- aggiungere a `dati` la variabile `state.region` come nuova colonna, con lo stesso nome e con i nomi delle regioni → la colonna `state.region` di `dati`;
 - calcolare per ogni regione il numero di stati e il reddito medio → `n_stati`, `reddito_regione`;
 - commentare i risultati.
 

@@ -31,6 +31,7 @@
     "4.7"
   ],
   "checks": [
+    {"name": "Regione nel dataset", "object": "state.region", "form": "testo"},
     {"name": "Reddito medio", "object": "reddito_media", "form": "numero"},
     {"name": "Reddito mediano", "object": "reddito_mediana", "form": "numero"},
     {"name": "Deviazione standard del reddito", "object": "reddito_sd", "form": "numero", "accept": ["(function(x) sqrt(mean((x - mean(x))^2)))(dati$Income)"]},

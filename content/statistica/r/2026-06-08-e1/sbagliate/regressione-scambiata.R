@@ -13,6 +13,7 @@ boxplot(dati$Income, main = "Reddito pro capite", ylab = "Income")
 par(mfrow = c(1, 1))
 
 dati$state.region <- state.region
+state.region <- dati$state.region # la colonna come oggetto a sé: serve solo al correttore
 n_stati <- table(dati$state.region)
 reddito_regione <- tapply(dati$Income, dati$state.region, mean)
 n_stati

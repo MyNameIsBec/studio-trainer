@@ -16,7 +16,7 @@
     "`names(which.max(x))` dà il nome dell'elemento più grande."
   ],
   "errata": [
-    "La nota dice che `Plant` è molto più eterogenea di `Type` (Gini 0,917 contro 0,5). Il massimo dell'indice però dipende dal numero di modalità: con l'indice normalizzato valgono entrambe 1.",
+    "Precisazione: la nota dice, giustamente, che «entrambe le distribuzioni sono al massimo di eterogeneità, ma quella di `Plant` (più modalità) ha Gini molto più alto». Non aggiunge che per confrontarle si usa l'indice normalizzato, che vale 1 per tutte e due.",
     "La nota descrive le piante `Mc` come non raffreddate: sono quelle del Mississippi raffreddate (*chilled*).",
     "La nota vede una «leggera» curvatura nei residui: è netta. I residui medi vanno da −8,9 alla concentrazione minima a +5,0 a 350, e tornano a −3,6 a 1000."
   ],

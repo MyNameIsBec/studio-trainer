@@ -1,7 +1,7 @@
 # Esercizio 1 - state.x77
 dati <- as.data.frame(state.x77)
 
-# 1. Income e regioni: reddito_media, reddito_mediana, reddito_sd, n_stati, reddito_regione
+# 1. Income e regioni: reddito_media, reddito_mediana, reddito_sd, colonna state.region, n_stati, reddito_regione
 
 
 # 2. Illiteracy per regione: analf_media, analf_mediana, analf_sd

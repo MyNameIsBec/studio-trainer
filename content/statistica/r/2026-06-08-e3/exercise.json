@@ -16,7 +16,7 @@
     "La combinazione North Central e `low` è vuota: `tapply()` dà `NA`, i gradi di libertà dell'interazione sono 2 e non 3, e Tukey non può confrontarla."
   ],
   "errata": [
-    "La nota conclude che il reddito non ha effetto (p-value 0,190). Vale con `state.region` scritta per prima; con `low_income` per prima il p-value è 0,0001, perché i due fattori sono associati (10 dei 13 stati `low` sono nel Sud)."
+    "Precisazione: la nota trova per il reddito un p-value di 0,190, giusto per l'ordine che usa («non c'è evidenza che il reddito basso riduca l'aspettativa di vita (dati regioni)»). Non avverte però che con `low_income` scritta per prima il p-value è 0,0001, perché i due fattori sono associati (10 dei 13 stati `low` sono nel Sud)."
   ],
   "hints": [
     "Prima costruisci i due fattori come nell'Esercizio 1, poi guarda le medie e il grafico: ti fanno capire che cosa aspettarti dall'ANOVA.",
@@ -32,10 +32,10 @@
     {"name": "Medie per regione", "object": "medie_regione", "form": "vettore"},
     {"name": "Medie per classe di reddito", "object": "medie_low_income", "form": "vettore"},
     {"name": "Medie delle combinazioni", "object": "medie_combinazioni", "form": "tabella"},
-    {"name": "Tabella ANOVA", "object": "tab_anova", "form": "tabella", "accept": ["anova(aov(`Life Exp` ~ low_income * state.region, dati))"]},
-    {"name": "Decisioni sui tre effetti", "object": "decisioni", "form": "testo", "accept": ["c(\"rifiuto\", \"rifiuto\", \"non rifiuto\")"]},
-    {"name": "p-value dei confronti tra regioni", "object": "p_tukey", "form": "vettore", "accept": ["TukeyHSD(aov(`Life Exp` ~ low_income * state.region, dati))$state.region[, \"p adj\"]", "TukeyHSD(aov(`Life Exp` ~ state.region + low_income, dati))$state.region[, \"p adj\"]", "TukeyHSD(aov(`Life Exp` ~ low_income + state.region, dati))$state.region[, \"p adj\"]", "TukeyHSD(aov(`Life Exp` ~ state.region, dati))$state.region[, \"p adj\"]"], "pairs": true},
-    {"name": "Regioni che differiscono", "object": "coppie", "form": "testo", "accept": ["names(which(TukeyHSD(aov(`Life Exp` ~ low_income * state.region, dati))$state.region[, \"p adj\"] < 0.05))", "names(which(TukeyHSD(aov(`Life Exp` ~ state.region + low_income, dati))$state.region[, \"p adj\"] < 0.05))", "names(which(TukeyHSD(aov(`Life Exp` ~ low_income + state.region, dati))$state.region[, \"p adj\"] < 0.05))", "names(which(TukeyHSD(aov(`Life Exp` ~ state.region, dati))$state.region[, \"p adj\"] < 0.05))"], "pairs": true}
+    {"name": "Tabella ANOVA", "object": "tab_anova", "form": "tabella"},
+    {"name": "Decisioni sui tre effetti", "object": "decisioni", "form": "testo"},
+    {"name": "p-value dei confronti tra regioni", "object": "p_tukey", "form": "vettore", "pairs": true},
+    {"name": "Regioni che differiscono", "object": "coppie", "form": "testo", "pairs": true}
   ],
   "plots": 1
 }

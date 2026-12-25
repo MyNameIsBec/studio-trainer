@@ -6,7 +6,7 @@ A ogni richiesta sono indicati, dopo la freccia, i nomi degli **oggetti da crear
 
 - calcolare le principali statistiche descrittive per entrambe le variabili → `medie`, `mediane`, `deviazioni` (standard): tre vettori con un valore per variabile, nell'ordine `conc`, `uptake`;
 - rappresentare graficamente le distribuzioni delle due variabili mediante grafici appropriati;
-- confrontare la variabilità delle due variabili con un indice appropriato, cioè **senza unità di misura**, motivando la scelta: si correggono la deviazione standard rapportata alla media e lo scarto interquartile (IQR) rapportato alla mediana → `variabilita`, un valore per variabile nello stesso ordine; `piu_variabile`, il nome della variabile che varia di più;
+- confrontare la variabilità delle due variabili con un indice appropriato, cioè **senza unità di misura**, motivando la scelta: si correggono la deviazione standard rapportata alla media e lo scarto interquartile (IQR) rapportato alla mediana (all'esame l'indice va scelto e motivato da soli) → `variabilita`, un valore per variabile nello stesso ordine; `piu_variabile`, il nome della variabile che varia di più;
 - commentare i risultati ottenuti.
 
 **2. Singole piante.** Considerare la variabile `Plant`:
@@ -19,7 +19,7 @@ A ogni richiesta sono indicati, dopo la freccia, i nomi degli **oggetti da crear
 **3. Variabili qualitative.** Studiare le distribuzioni marginali di `Type` e `Plant`:
 
 - costruire le frequenze assolute e relative di entrambe le variabili → `freq_ass_type`, `freq_rel_type`, `freq_ass_plant`, `freq_rel_plant`;
-- confrontare il grado di eterogeneità delle due distribuzioni con un indice statistico appropriato. Le due variabili hanno un numero diverso di modalità, quindi serve un indice **normalizzato**, che vada da 0 (una sola modalità presente) a 1 (modalità ugualmente frequenti) qualunque sia il loro numero → `eterogeneita`, un vettore con il valore di `Type` e quello di `Plant`, in quest'ordine; `piu_eterogenea`: `"Type"`, `"Plant"` oppure `"nessuna"` se hanno la stessa eterogeneità. Commentare i risultati.
+- confrontare il grado di eterogeneità delle due distribuzioni con un indice statistico appropriato. Le due variabili hanno un numero diverso di modalità, quindi serve un indice **normalizzato**, che vada da 0 (una sola modalità presente) a 1 (modalità ugualmente frequenti) qualunque sia il loro numero (anche questo, all'esame, va scelto e motivato da soli) → `eterogeneita`, un vettore con il valore di `Type` e quello di `Plant`, in quest'ordine; `piu_eterogenea`: `"Type"`, `"Plant"` oppure `"nessuna"` se hanno la stessa eterogeneità. Commentare i risultati.
 
 **4. Relazione tra `conc` e `uptake`.**
 

@@ -12,7 +12,7 @@
    "exercise": "2026-07-06-e1",
    "stem": "La profondità ha media 311 km e mediana 247 km. L'istogramma mostra due gruppi, uno sotto i 100 km o poco oltre e uno tra 500 e 650 km, e l'indice di asimmetria è 0,20. Quale commento è corretto?",
    "options": [
-    "La distribuzione ha due picchi: media e mediana cadono dove ci sono pochi terremoti e la descrivono male",
+    "La distribuzione ha due picchi: né la media né la mediana cadono in uno dei due, e da sole la descrivono male",
     "La media supera la mediana, quindi c'è una forte asimmetria positiva con una lunga coda di terremoti molto profondi",
     "La maggior parte dei terremoti avviene intorno ai 311 km, il valore medio",
     "La distribuzione è normale, perché l'indice di asimmetria è vicino a zero"
@@ -20,7 +20,7 @@
    "correct": [
     0
    ],
-   "spiegazione": "Con due gruppi separati il centro è quasi vuoto: né 311 né 247 km sono profondità tipiche. La differenza tra media e mediana dipende da quanti eventi ci sono in ciascun gruppo, non da una coda lunga, e infatti l'indice è vicino a zero. Un indice vicino a zero però non basta per parlare di normale: la forma si guarda nell'istogramma."
+   "spiegazione": "I terremoti si concentrano in due gruppi, e né 311 né 247 km cadono in uno di essi: da sole, media e mediana non fanno capire che i gruppi sono due. La differenza tra media e mediana dipende da quanti eventi ci sono in ciascun gruppo, non da una coda lunga, e infatti l'indice è vicino a zero. Un indice vicino a zero però non basta per parlare di normale: la forma si guarda nell'istogramma."
   },
   {
    "id": "c01-q671",

@@ -39,7 +39,7 @@
    "correct": [
     3
    ],
-   "spiegazione": "Gli estremi si ottengono dividendo (n − 1)s² per due quantili del chi-quadrato, 21,92 e 3,82, che non sono alla stessa distanza dal centro. La forma stima ± margine vale quando la statistica ha una distribuzione simmetrica, come la normale o la t. Con pochi gradi di libertà l'asimmetria è forte, e si riduce al crescere di n."
+   "spiegazione": "Gli estremi si ottengono dividendo (n − 1)s² per due quantili del chi-quadrato, 21,92 e 3,82, che non sono alla stessa distanza dal centro, e poi si fa la radice quadrata, perché l'intervallo è per σ e non per σ². La forma stima ± margine vale quando la statistica ha una distribuzione simmetrica, come la normale o la t. Con pochi gradi di libertà l'asimmetria è forte, e si riduce al crescere di n."
   },
   {
    "id": "c03-q672",
