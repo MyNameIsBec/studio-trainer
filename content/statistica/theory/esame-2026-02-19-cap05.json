@@ -77,7 +77,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "Un p-value piccolo in questi test è una prova **contro** l’ipotesi di normalità o di varianze uguali, non a favore del modello. Il teorema del limite centrale rende le medie quasi normali, ma non i residui e non le varianze uguali. D’altra parte, con un campione grande e differenze come 31,0 contro 14,9, la conclusione su `lstat` non dipende da queste violazioni: va data, segnalando il limite."
+      "spiegazione": "Un p-value piccolo in questi test è una prova contro l’ipotesi di normalità o di varianze uguali, non a favore del modello. Il teorema del limite centrale rende le medie quasi normali, ma non i residui e non le varianze uguali. D’altra parte, con un campione grande e differenze come 31,0 contro 14,9, la conclusione su `lstat` non dipende da queste violazioni: va data, segnalando il limite."
     }
   ]
 }
