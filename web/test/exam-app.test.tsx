@@ -356,13 +356,29 @@ test('due schede: si segue l’altra; se il testo salvato è cambiato senza sape
   // Anche ricaricando, il testo di qui non si perde.
   open(`/statistica/prove/${ID}`);
   expect(((await screen.findByRole('textbox', { name: 'Codice R, E1' })) as HTMLTextAreaElement).value).toBe('scritto di qua');
-  fireEvent.click(button('Usa quello dell’altra scheda'));
+  fireEvent.click(button('Usa l’altra versione'));
   expect(code('E1').value).toBe('scritto di là');
   localStorage.setItem(key('E1', 'codice'), 'ancora di là');
   write(code('E1'), 'ancora di qua');
-  fireEvent.click(await screen.findByRole('button', { name: 'Tieni quello di questa scheda' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Tieni questa versione' }));
   expect(localStorage.getItem(key('E1', 'codice'))).toBe('ancora di qua');
   expect(screen.queryByText(/cambiato in un’altra scheda/)).toBeNull();
+});
+
+test('un testo in sospeso in un’altra scheda blocca la consegna e si sceglie qui', async () => {
+  await begin();
+  write(code('E3'), 'di qua');
+  localStorage.setItem(`${key('E3', 'codice')}:conflitto`, 'in sospeso di là');
+  await handIn();
+  expect(await screen.findByText(/Prima di consegnare scegli/)).toBeTruthy();
+  expect(server.work).toBeNull();
+  expect(tab('E3').getAttribute('aria-selected')).toBe('true');
+  expect(code('E3').value).toBe('in sospeso di là');
+  fireEvent.click(button('Usa l’altra versione'));
+  expect(code('E3').value).toBe('di qua');
+  await handIn();
+  await screen.findByRole('heading', { level: 1, name: /resoconto/ });
+  expect(server.work!.E3!.code).toBe('di qua');
 });
 
 test('consegnata o abbandonata dall’altra scheda: questa lo scopre', async () => {

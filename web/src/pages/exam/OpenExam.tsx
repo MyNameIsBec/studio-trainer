@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { hasCode, type ROpenExam, type RSlot } from '@so/shared';
 import { NoteText } from '../../components/NoteText.tsx';
 import { useSubject } from '../../subject.ts';
-import { isStarted, readWork, useField, type Field } from './draft.ts';
+import { isStarted, pendingChoice, readWork, useField, type Field } from './draft.ts';
 import { RWorkbench } from './RWorkbench.tsx';
 
 const TICK_MS = 500;
@@ -37,10 +37,10 @@ function Conflict({ what, field }: { what: string; field: Field }) {
   if (!field.conflict) return null;
   return (
     <div class="confirm" role="alert">
-      <p>{what} di questo esercizio è cambiato in un’altra scheda. Li abbiamo tenuti tutti e due: qui vedi quello di questa scheda.</p>
+      <p>{what} di questo esercizio è cambiato in un’altra scheda. Ci sono due versioni, conservate entrambe: qui vedi quella non ancora salvata.</p>
       <div class="actions">
-        <button type="button" onClick={() => field.resolve('questa')}>Tieni quello di questa scheda</button>
-        <button type="button" onClick={() => field.resolve('altra')}>Usa quello dell’altra scheda</button>
+        <button type="button" onClick={() => field.resolve('questa')}>Tieni questa versione</button>
+        <button type="button" onClick={() => field.resolve('altra')}>Usa l’altra versione</button>
       </div>
     </div>
   );
@@ -101,6 +101,8 @@ export function OpenExam({ exam, sending, error, onSubmit }: {
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [choose, setChoose] = useState(false);
+  /** Riquadri da rimontare perché rileggano una scelta rimasta aperta in un'altra scheda. */
+  const [reread, setReread] = useState<Partial<Record<RSlot, number>>>({});
   const [started] = useState(() => isStarted(subject, spec.id));
   const left = useLeft(spec);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -128,6 +130,13 @@ export function OpenExam({ exam, sending, error, onSubmit }: {
   const submit = () => {
     setConfirming(false);
     if (conflicted >= 0) { setChoose(true); show(conflicted); return; }
+    const pending = pendingChoice(subject, spec.id);
+    if (pending) {
+      setReread((r) => ({ ...r, [pending]: (r[pending] ?? 0) + 1 }));
+      setChoose(true);
+      show(exercises.findIndex((e) => e.slot === pending));
+      return;
+    }
     setChoose(false);
     onSubmit(readWork(subject, exam));
   };
@@ -152,7 +161,7 @@ export function OpenExam({ exam, sending, error, onSubmit }: {
           })}
         </div>
         {confirming && <ConfirmSubmit missing={missing} onCancel={() => { setConfirming(false); submitButton.current?.focus(); }} onConfirm={submit} />}
-        {choose && conflicted >= 0 && <p class="error" role="alert">Prima di consegnare scegli quale testo tenere in {exercises[conflicted]!.slot}.</p>}
+        {choose && conflicted >= 0 && <p class="error" role="alert">Prima di consegnare scegli quale versione tenere in {exercises[conflicted]!.slot}.</p>}
         {error && <p class="error" role="alert">{error}</p>}
         {Object.values(states).some((s) => !s.saved) && (
           <p class="error" role="alert">Il browser non riesce a salvare il lavoro: non chiudere né ricaricare la pagina prima della consegna.</p>
@@ -166,7 +175,7 @@ export function OpenExam({ exam, sending, error, onSubmit }: {
       {/* Tutti montati: cambiando esercizio ogni editor tiene il proprio cursore e il proprio annulla. */}
       {exercises.map((e, i) => (
         <ExercisePanel
-          key={e.slot} examId={spec.id} exercise={e} active={i === active} busy={busy} setBusy={setBusy}
+          key={`${e.slot}-${reread[e.slot] ?? 0}`} examId={spec.id} exercise={e} active={i === active} busy={busy} setBusy={setBusy}
           onState={(slot, s) => setStates((all) => ({ ...all, [slot]: s }))}
         />
       ))}

@@ -336,10 +336,10 @@ body:has(.simulation > div:not([hidden]) .exam-bar) header :is(nav, .subject) { 
 .exam-tabs button { line-height: 1.2; }
 .exam-time:empty { margin: 0; }
 .exam-slot { font-size: 1.4rem; margin: 0.75rem 0; }
-.simulation progress { accent-color: var(--accent); max-width: 100%; }
+.r-exam progress { accent-color: var(--accent); max-width: 100%; }
 /* un riquadro chiesto dalla barra fissa non deve coprire tutta la pagina */
-.exam-top .confirm { background: var(--bg); max-height: 60vh; overflow: auto; }
+.r-exam .exam-top .confirm { background: var(--bg); max-height: 60vh; overflow: auto; }
 .exam-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1rem; }
 .exam-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
-.simulation-report .graded-code { overflow-wrap: anywhere; }
-.simulation-report thead th { font-weight: 600; }
+.r-exam .graded-code { overflow-wrap: anywhere; }
+.r-exam thead th { font-weight: 600; }

@@ -30,7 +30,7 @@ export function ReportPage({ report, onChange }: { report: RExamReport; onChange
   const used = minutesUsed(spec.startedAt, submittedAt);
   const over = used - spec.durationMin;
   return (
-    <article class="simulation-report r-page">
+    <article class="simulation-report r-page r-exam">
       <h1 ref={title} tabIndex={-1}>{spec.label}: resoconto</h1>
       <p>
         Consegnata il {dateTime(submittedAt)}. Tempo usato: {duration(used)} su {duration(spec.durationMin)}

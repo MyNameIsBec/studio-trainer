@@ -37,6 +37,10 @@ export function readWork(subject: SubjectId, { spec, exercises }: ROpenExam): RE
   }]));
 }
 
+/** Il primo esercizio con due versioni fra cui scegliere, anche se la scelta è rimasta aperta in un'altra scheda. */
+export const pendingChoice = (subject: SubjectId, id: string): RSlot | undefined =>
+  R_SLOTS.find((slot) => FIELDS.some((field) => readSaved(mineKey(fieldKey(subject, id, slot, field))) !== null));
+
 export interface Field {
   text: string;
   set(text: string): void;

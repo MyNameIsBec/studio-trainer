@@ -74,7 +74,7 @@ export function ExamPage({ id }: { id: string }) {
   if (!view) return <p>Caricamento…</p>;
   if (view.state === 'consegnata') return <ReportPage report={view} onChange={show} />;
   return (
-    <article class="simulation">
+    <article class="simulation r-exam">
       <div key={epoch}>
         {view.state === 'aperta'
           ? <OpenExam exam={view} sending={sending} error={submitError} onSubmit={(w) => void submit(w)} />
