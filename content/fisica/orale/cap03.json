@@ -233,7 +233,8 @@
      "key": true
     },
     {
-     "text": "Dice che tutto il conduttore è allo stesso potenziale."
+     "text": "Dice che tutto il conduttore è allo stesso potenziale.",
+     "key": true
     },
     {
      "text": "Dice che appena fuori il campo è perpendicolare alla superficie e vale $\\sigma/\\varepsilon_0$."

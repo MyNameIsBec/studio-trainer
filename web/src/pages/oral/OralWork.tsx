@@ -79,16 +79,18 @@ export function OralWork({ view, storageKey, level, keepOutcome = false, onCompa
     setTimeout(() => { compareTitle.current?.scrollIntoView({ block: 'start' }); compareTitle.current?.focus({ preventScroll: true }); });
   });
   const record = () => once(async () => {
-    const { run, said, elapsedMs } = draft;
+    // Dall'ultima versione: una spunta messa nello stesso istante conta.
+    let last = draft;
+    update((now) => { last = now; return { sent: true }; });
+    const { run, said, elapsedMs } = last;
     const same = (change: Partial<OralDraft>) => update((now) => (now.run === run ? change : {}));
-    update({ sent: true });
     try {
       const done = await oralApi.outcome(prefix, view.id, { run, said, durationMs: Math.round(elapsedMs) });
       // Anche se intanto si è cambiata pagina: l'esito è registrato e la bozza deve saperlo.
       same({ outcome: done, day: today() });
     } catch (e) {
       // Il server ha rifiutato il primo invio: non c'è niente di registrato e si può cambiare. Senza risposta non si sa.
-      if (e instanceof ApiError && !draft.sent) same({ sent: false });
+      if (e instanceof ApiError && !last.sent) same({ sent: false });
       throw e;
     }
     setTimeout(() => { result.current?.scrollIntoView({ block: 'nearest' }); result.current?.focus({ preventScroll: true }); });

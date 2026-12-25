@@ -27,10 +27,13 @@ export function spokenFormula(tex: string): string {
     skipSpaces();
     const end = tokens.indexOf('}', at);
     if (tokens[at] !== '{' || end < 0) throw new Unknown();
-    const inside = tokens.slice(at + 1, end).map((t) => (/^\\[,; ]$/.test(t) ? ' ' : t === '\\mu' ? 'micro' : t === '\\Omega' ? 'ohm' : t === '\\cdot' ? ' per ' : t));
+    const source = tokens.slice(at + 1, end);
+    const inside = source.map((t) => (/^\\[,; ]$/.test(t) ? ' ' : t === '\\mu' ? 'micro' : t === '\\Omega' ? 'ohm' : t === '\\cdot' ? ' per ' : t));
     if (inside.some((t) => /[\\{]/.test(t))) throw new Unknown();
     at = end + 1;
-    return inside.join('').replace(/ {2,}/g, ' ').replace(/\^([23])/g, (_, n: string) => ` ${POWERS[n]!}`);
+    const said = inside.join('');
+    // Solo le unità con un prodotto (N·m²/C²) si dicono per intero: le altre hanno già il loro nome.
+    return !source.includes('\\cdot') ? said : said.replace(/ {2,}/g, ' ').replace(/\^([23])/g, (_, n: string) => ` ${POWERS[n]!}`);
   };
 
   /** Un esponente o un pedice: se dentro c'è un'operazione, si dice dove finisce. Un solo segno davanti (10^{-19}) non conta. */

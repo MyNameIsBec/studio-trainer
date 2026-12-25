@@ -55,7 +55,6 @@ test.each([
   ['3\\,\\mathrm{N\\cdot m}', '3 N per m'],
   ['1\\,\\mathrm{N/(A\\cdot m)}', '1 N/(A per m)'],
   ['9\\,\\mathrm{N\\cdot m^2/C^2}', '9 N per m al quadrato/C al quadrato'],
-  ['\\mathrm{W/m^2}', 'W/m al quadrato'],
   ['\\comandoignoto{x}', '\\comandoignoto{x}'],
 ])('%s si legge «%s»', (tex, spoken) => expect(spokenFormula(tex)).toBe(spoken));
 

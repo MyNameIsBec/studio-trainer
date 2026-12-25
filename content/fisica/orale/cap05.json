@@ -75,7 +75,8 @@
      "text": "Dice che il periodo $T = 2\\pi m/(|q|B)$ non dipende dalla velocità."
     },
     {
-     "text": "Con una velocità obliqua descrive l'elica: giro attorno al campo più avanzamento uniforme."
+     "text": "Con una velocità obliqua descrive l'elica: giro attorno al campo più avanzamento uniforme.",
+     "key": true
     },
     {
      "text": "Dice che cariche opposte girano in versi opposti."

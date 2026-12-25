@@ -350,6 +350,16 @@ test('due spunte nello stesso istante restano tutte e due', async () => {
   expect(JSON.parse(localStorage.getItem('fisica:orale:o02-coulomb')!).said).toEqual([0, 2]);
 });
 
+test('una spunta e «Registra l’esito» nello stesso istante: si invia anche la spunta', async () => {
+  open('/fisica/orale/o02-coulomb');
+  await screen.findByRole('heading', { level: 1 });
+  await toCompare();
+  const [box, send] = [screen.getByRole('checkbox', { name: /Enuncia/ }), screen.getByRole('button', { name: 'Registra l’esito' })];
+  await act(() => { box.click(); send.click(); });
+  await result();
+  expect(sent[0]!.body.said).toEqual([0]);
+});
+
 test('le formule dei punti da spuntare hanno un nome che si legge', async () => {
   localStorage.setItem('fisica:orale:o02-coulomb', JSON.stringify({
     run: 'giro-uno', text: '', elapsedMs: 0, said: [], open: [], day: new Date().toDateString(),
