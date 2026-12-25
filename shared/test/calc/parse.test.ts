@@ -4,8 +4,15 @@ import { parseQuantity, readUnit } from '../../src/index.ts';
 const ok = (text: string) => {
   const q = parseQuantity(text);
   if ('error' in q) throw new Error(`${text}: ${q.error}`);
-  return q;
+  const { decimals: _, ...rest } = q;
+  return rest;
 };
+
+test('posto dell\'ultima cifra scritta', () => {
+  const place = (text: string) => (parseQuantity(text) as { decimals?: number }).decimals;
+  for (const [text, d] of [['0,300', 3], ['12', 0], ['29,9%', 1], ['1,42·10^3', -1], ['2.99e-1', 3], ['1.200,50', 2], ['1.200.000', 0], ['36,82 °C', 2], ['1/3', undefined], ['10^3', undefined]] as const)
+    expect(place(text), text).toBe(d);
+});
 
 describe('numeri', () => {
   test.each([

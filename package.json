@@ -13,7 +13,8 @@
     "test": "vitest run",
     "typecheck": "tsc -p shared && tsc -p server && tsc -p web",
     "verify:monitors": "node scripts/verify-monitors.ts",
-    "verify:r": "node scripts/verify-r.ts"
+    "verify:r": "node scripts/verify-r.ts",
+    "verify:calcolo": "Rscript scripts/genera-calcolo-statistica.R --controlla"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

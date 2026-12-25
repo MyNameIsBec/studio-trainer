@@ -8,6 +8,7 @@ import { SUBJECTS, type CalcExercise, type LessonView, type ProgressSummary, typ
 import { buildApp } from '../../src/app.ts';
 import { FISICA } from '../../src/calc/fisica/index.ts';
 import { createCalcModule } from '../../src/calc/module.ts';
+import { loadStatistica } from '../../src/calc/statistica/index.ts';
 import { loadConfig, type Config } from '../../src/config.ts';
 import { openStore, type ProgressStore } from '../../src/store/db.ts';
 import { openSubject, type SubjectContext } from '../../src/subjects/context.ts';
@@ -99,26 +100,29 @@ test('un esercizio di calcolo tolto non compare fra i più sbagliati', async () 
   expect((await get<ProgressSummary>('/api/fisica/progress/summary')).mostFailed).toEqual([]);
 });
 
-/** Con le note vere: ogni esercizio di Fisica si raggiunge studiando. */
+/** Con le note vere: ogni esercizio si raggiunge studiando. */
 const real = loadConfig({});
-test.skipIf(!fs.existsSync(path.join(real.vaultDir, SUBJECTS.fisica.chapters[0]!.note)))('note vere: ogni esercizio di Fisica è pronto in una tappa e una sola', async () => {
-  const fisica = openSubject({ ...config, vaultDir: real.vaultDir, dataDir: path.join(tmp, 'vere') }, SUBJECTS.fisica, [], createCalcModule(FISICA));
-  const other = buildApp({ config: { ...config, vaultDir: real.vaultDir }, store: soStore, subjects: [fisica] });
-  const paths = (await other.inject('/api/fisica/study')).json() as { chapter: number; steps: { sezione: string; practice: number }[] }[];
+const realNotes = [SUBJECTS.fisica, SUBJECTS.statistica].every((s) => fs.existsSync(path.join(real.vaultDir, s.chapters[0]!.note)));
+test.skipIf(!realNotes).each([
+  ['fisica', FISICA], ['statistica', loadStatistica(real.contentDir)],
+] as const)('note vere: ogni esercizio di %s è pronto in una tappa e una sola', async (id, exercises) => {
+  const subject = openSubject({ ...config, vaultDir: real.vaultDir, dataDir: path.join(tmp, 'vere') }, SUBJECTS[id], [], createCalcModule([...exercises]));
+  const other = buildApp({ config: { ...config, vaultDir: real.vaultDir }, store: soStore, subjects: [subject] });
+  const paths = (await other.inject(`/api/${id}/study`)).json() as { chapter: number; steps: { sezione: string; practice: number }[] }[];
   const ready: string[] = [];
   const cited = new Set<string>();
   for (const { chapter, steps } of paths) {
     for (const { sezione, practice } of steps) {
-      const view = (await other.inject(`/api/fisica/study/${chapter}/${sezione}`)).json() as LessonView;
+      const view = (await other.inject(`/api/${id}/study/${chapter}/${sezione}`)).json() as LessonView;
       for (const p of view.practice) for (const s of view.sezioni) if (p.study!.includes(s)) cited.add(`${p.id} ${s}`);
       const now = view.practice.filter((p) => !p.after);
       expect(now.length, `${chapter}/${sezione}`).toBe(practice);
       ready.push(...now.map((p) => p.id));
     }
   }
-  expect(ready.sort()).toEqual(FISICA.map((e) => e.id).sort());
+  expect(ready.sort()).toEqual(exercises.map((e) => e.id).sort());
   // Nessun riferimento a sezioni che le note non hanno.
-  expect([...cited].sort()).toEqual(FISICA.flatMap((e) => e.study.map((s) => `${e.id} ${s}`)).sort());
+  expect([...cited].sort()).toEqual(exercises.flatMap((e) => e.study.map((s) => `${e.id} ${s}`)).sort());
   await other.close();
-  fisica.store.close();
+  subject.store.close();
 });

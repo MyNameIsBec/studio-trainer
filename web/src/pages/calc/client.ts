@@ -1,6 +1,7 @@
 /** Rotte del calcolo, memoria delle risposte e dei dati già corretti. `prefix` è quello della materia: "/fisica". */
-import type { CalcCheck, CalcCheckRequest, CalcSummary, CalcView } from '@so/shared';
+import { variantIndex, type CalcCheck, type CalcCheckRequest, type CalcSummary, type CalcView } from '@so/shared';
 import { getJson, postJson } from '../../api.ts';
+import { randomSeed } from '../numeric/instance.ts';
 
 const url = (prefix: string, id: string): string => `/api${prefix}/calc/${encodeURIComponent(id)}`;
 
@@ -38,6 +39,52 @@ export const wasCorrected = (prefix: string, id: string, seed: number): boolean 
 export function markCorrected(prefix: string, id: string, seed: number, passed: boolean): void {
   if (wasCorrected(prefix, id, seed)) return;
   try { localStorage.setItem(key(prefix, id, seed), passed ? 'superato' : 'non-superato'); } catch { /* si perde solo il ricordo fra due visite */ }
+}
+
+type Shown = Pick<CalcView, 'id' | 'seed' | 'variants'>;
+const seenKey = (prefix: string, id: string): string => `calc:${prefix}:${id}:viste`;
+
+/** Le voci dell'elenco già viste in questo giro. La prima volta si ricavano dai tentativi già registrati. */
+function seenVariants(prefix: string, id: string, variants: number): Set<number> {
+  try {
+    const saved = localStorage.getItem(seenKey(prefix, id));
+    if (saved !== null) return new Set(JSON.parse(saved) as number[]);
+    const start = key(prefix, id, 0).slice(0, -1);
+    const seeds = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? '')
+      .filter((k) => k.startsWith(start) && /^\d+$/.test(k.slice(start.length))).map((k) => Number(k.slice(start.length)));
+    return new Set(seeds.map((s) => variantIndex(s, variants)));
+  } catch { return new Set(); }
+}
+
+function saveSeen(prefix: string, id: string, seen: Set<number>): void {
+  try { localStorage.setItem(seenKey(prefix, id), JSON.stringify([...seen])); } catch { /* le voci possono ripetersi prima */ }
+}
+
+export const wasSeen = (prefix: string, { id, seed, variants }: Shown): boolean =>
+  variants !== undefined && seenVariants(prefix, id, variants).has(variantIndex(seed, variants));
+
+export function markSeen(prefix: string, { id, seed, variants }: Shown): void {
+  if (variants !== undefined) saveSeen(prefix, id, seenVariants(prefix, id, variants).add(variantIndex(seed, variants)));
+}
+
+/**
+ * Un seme per «Nuovi dati». Se i dati vengono da un elenco si pesca fra le voci non ancora viste: è come scorrere un
+ * mazzo mescolato, che ricomincia quando è finito. Una voce già corretta torna con un altro seme, così il tentativo conta.
+ */
+export function nextSeed(prefix: string, { id, seed, variants }: Shown): number {
+  if (variants === undefined || variants < 2) return randomSeed();
+  const current = variantIndex(seed, variants);
+  let seen = seenVariants(prefix, id, variants).add(current);
+  const left = (): number[] => Array.from({ length: variants }, (_, i) => i)
+    // la voce 0 ha un seme solo: corretta una volta, non può più contare
+    .filter((i) => !seen.has(i) && !(i === 0 && wasCorrected(prefix, id, 0)));
+  if (left().length === 0) saveSeen(prefix, id, seen = new Set([current]));
+  const pool = left();
+  const chosen = pool[Math.floor(Math.random() * pool.length)] ?? current;
+  if (chosen === 0) return 0;
+  let next = chosen;
+  while (wasCorrected(prefix, id, next)) next += variants - 1;
+  return next;
 }
 
 const lastKey = (prefix: string, id: string): string => `calc:${prefix}:${id}:ultimo`;
