@@ -3,9 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   obsidianLink, parseStudyRef, SUBJECTS,
-  type ChapterPath, type LessonStatus, type LessonStep, type LessonView, type PracticeExercise, type PracticeItem, type SectionRef, type StudyLink, type SubjectProfile,
+  type ChapterPath, type LessonStatus, type LessonStep, type LessonView, type OralPractice, type PracticeExercise, type PracticeItem, type SectionRef, type StudyLink, type SubjectProfile,
 } from '@so/shared';
 import { splitNote, type NoteBlock } from '../../../scripts/theory-sections.ts';
+import { oralRecordId, type OralBank } from '../oral/bank.ts';
 import type { ProgressStore } from '../store/db.ts';
 import { toQuestionView, type TheoryBank, type TheoryQuestion } from '../theory/bank.ts';
 import { selectQuiz, type LeitnerState } from '../theory/leitner.ts';
@@ -173,6 +174,7 @@ export interface LessonsDeps {
   store: ProgressStore;
   exercises?: () => PracticeExercise[];
   subject?: SubjectProfile;
+  oral?: OralBank;
 }
 
 interface LoadedNote {
@@ -188,7 +190,7 @@ interface Chapter {
   labError?: StudyError;
 }
 
-export function createLessons({ vaultDir, bank, store, exercises = () => [], subject = SUBJECTS.so }: LessonsDeps): Lessons {
+export function createLessons({ vaultDir, bank, store, exercises = () => [], subject = SUBJECTS.so, oral }: LessonsDeps): Lessons {
   const { chapters, lab } = subject;
   const cache = new Map<string, LoadedNote>();
 
@@ -277,11 +279,11 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [], sub
   const simplicity = (ex: PracticeExercise): number => (ex.kind === 'monitor' ? 1 + monitorRank(ex.id) : 0);
 
   /**
-   * Gli esercizi che usano la tappa. Sono pronti quelli di cui è l'ultima sezione nel percorso: prima i non superati,
-   * poi quelli che chiedono meno altre sezioni, poi quelli per cui la tappa è più centrale. In coda gli altri.
-   * I monitor invece vanno dal più semplice, secondo MONITOR_ORDER.
+   * Gli esercizi e le domande d'orale che usano la tappa. Sono pronti quelli di cui è l'ultima sezione nel percorso:
+   * prima i non superati, poi secondo `simple`, poi quelli che chiedono meno altre sezioni, poi quelli per cui la
+   * tappa è più centrale. In coda gli altri.
    */
-  const practiceOf = ({ chapter, sezioni }: Step, all: PracticeExercise[], passed: Set<string>, order: Map<string, number>): PracticeItem[] => {
+  const usesOf = <T extends { study?: string[] }>({ chapter, sezioni }: Step, all: T[], isPassed: (x: T) => boolean, order: Map<string, number>, simple: (x: T) => number = () => 0): { use: T; passed: boolean; after: SectionRef | null }[] => {
     // Una sezione che non si trova più non deve trattenere un esercizio per sempre.
     const position = (r: SectionRef): number => order.get(`${r.chapter}/${r.sezione}`) ?? -1;
     const here = position({ chapter, sezione: sezioni[0]! });
@@ -293,12 +295,19 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [], sub
         const last = refs.map((ref) => ({ ref, at: position(ref) })).reduce((a, b) => (b.at > a.at ? b : a));
         const others = refs.filter((r) => r.chapter !== chapter || !sezioni.includes(r.sezione)).length;
         const late = last.at > here;
-        const item: PracticeItem = { ...ex, passed: passed.has(`${ex.kind}/${ex.id}`), after: late ? last.ref : null };
-        return [{ item, at: late ? last.at : 0, others, rank }];
+        return [{ item: { use: ex, passed: isPassed(ex), after: late ? last.ref : null }, at: late ? last.at : 0, others, rank }];
       })
-      .sort((a, b) => a.at - b.at || Number(a.item.passed) - Number(b.item.passed) || simplicity(a.item) - simplicity(b.item)
+      .sort((a, b) => a.at - b.at || Number(a.item.passed) - Number(b.item.passed) || simple(a.item.use) - simple(b.item.use)
         || a.others - b.others || a.rank - b.rank)
       .map((x) => x.item);
+  };
+  const practiceOf = (step: Step, all: PracticeExercise[], passed: Set<string>, order: Map<string, number>): PracticeItem[] =>
+    usesOf(step, all, (ex) => passed.has(`${ex.kind}/${ex.id}`), order, simplicity).map(({ use, ...state }) => ({ ...use, ...state }));
+  /** Superata qui vuol dire che l'ultima volta è andata bene: una risposta a voce si dimentica. */
+  const oralOf = (step: Step, order: Map<string, number>): OralPractice[] => {
+    const boxes = store.allBoxes();
+    return usesOf(step, oral?.list() ?? [], (q) => (boxes.get(oralRecordId(q.id))?.box ?? 1) > 1, order)
+      .map(({ use: { id, question, minutes }, ...state }) => ({ id, question, minutes, ...state }));
   };
 
   /** Gli approfondimenti sono facoltativi, tranne quelli che servono a un esercizio. */
@@ -352,6 +361,8 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [], sub
       const next = steps[i + 1]?.sezione ?? null;
       const all = exercises();
       const optional = isOptional(chapter, step.sezione, all);
+      const order = pathOrder();
+      const spoken = oralOf(step, order);
       return {
         ...step,
         title: titleOf(step, optional), optional,
@@ -359,7 +370,8 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [], sub
         status: records().get(`${chapter}/${step.sezione}`)?.status ?? 'da-fare',
         pretest: check[0] ?? null,
         check,
-        practice: practiceOf(step, all, passedExercises(), pathOrder()),
+        practice: practiceOf(step, all, passedExercises(), order),
+        ...(spoken.length > 0 && { oral: spoken }),
         prev: steps[i - 1]?.sezione ?? null,
         next, nextOptional: next !== null && isOptional(chapter, next, all),
       };

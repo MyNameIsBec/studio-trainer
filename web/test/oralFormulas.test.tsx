@@ -11,7 +11,7 @@ const dir = path.join(import.meta.dirname, '../../content/fisica/orale');
 function check(tokens: NoteToken[], where: string): void {
   for (const t of tokens) {
     if (t.type === 'formula' || t.type === 'formulaBlock') {
-      expect(() => katex.renderToString((t as { tex: string }).tex, { throwOnError: true, strict: 'error' }), `${where}: ${t.raw}`).not.toThrow();
+      expect(() => katex.renderToString((t as unknown as { tex: string }).tex, { throwOnError: true, strict: 'error' }), `${where}: ${t.raw}`).not.toThrow();
     } else if (t.type === 'list') (t as unknown as { items: { tokens: NoteToken[] }[] }).items.forEach((i) => check(i.tokens, where));
     else if ('tokens' in t && t.tokens) check(t.tokens, where);
     else if ('text' in t) expect(t.text, `${where}: formula non riconosciuta`).not.toMatch(/[$\\^_`*]/);

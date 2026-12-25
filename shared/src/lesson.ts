@@ -33,6 +33,16 @@ export interface PracticeItem extends PracticeExercise {
   after: SectionRef | null;
 }
 
+/** Una domanda d'orale su questa tappa. */
+export interface OralPractice {
+  id: string;
+  question: string;
+  minutes: number;
+  /** L'ultima volta è andata bene. */
+  passed: boolean;
+  after: SectionRef | null;
+}
+
 export interface LessonView extends LessonStep {
   status: LessonStatus;
   /** Domanda da provare prima di leggere: è anche la prima di `check`. */
@@ -41,6 +51,8 @@ export interface LessonView extends LessonStep {
   check: TheoryQuestionView[];
   /** Esercizi (di codice o di calcolo) che usano la tappa: prima quelli che si possono già fare, dal più semplice. */
   practice: PracticeItem[];
+  /** Domande d'orale su questa tappa, nello stesso ordine degli esercizi; assente se non ce ne sono. */
+  oral?: OralPractice[];
   /** Tappa precedente e successiva nel capitolo. */
   prev: string | null;
   next: string | null;

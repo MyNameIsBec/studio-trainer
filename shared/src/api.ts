@@ -142,6 +142,8 @@ export interface ProgressSummary {
   extraDue: { key: string; title: string; due: number }[];
   /** Presente se la materia non ha ancora domande: un quiz non si può proporre. */
   noQuiz?: true;
+  /** Domande d'orale da ripetere oggi; presente solo se la materia ha l'orale. */
+  oral?: { id: string; question: string; chapter: number }[];
 }
 
 /** Blocco di teoria della simulazione: THEORY_BLOCK_SIZE id di domande sullo stesso argomento. */

@@ -6,6 +6,7 @@ import { resumeStep, type ChapterPath, type SubjectId, type SubjectOverview, typ
 import type { CalcModule } from '../calc/module.ts';
 import type { Config } from '../config.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
+import { loadOralBank, type OralBank } from '../oral/bank.ts';
 import { SETTINGS_KEY } from '../routes/plan.ts';
 import { openStore, type ProgressStore } from '../store/db.ts';
 import { createLessons, StudyError, type Lessons } from '../study/lessons.ts';
@@ -18,6 +19,8 @@ export interface SubjectContext {
   modules: CodeExerciseModule[];
   /** Esercizi a risposta numerica; Sistemi Operativi non ne ha. */
   calc?: CalcModule;
+  /** Domande d'orale; manca se la materia non ne ha. */
+  oral?: OralBank;
   /** Se manca, `buildApp` la ricava dagli altri campi. */
   lessons?: Lessons;
   /** Contenuti che non si sono potuti leggere, in frasi per lo studente. */
@@ -29,13 +32,13 @@ export const subjectContentDir = ({ contentDir }: Pick<Config, 'contentDir'>, id
 export const progressFile = ({ dataDir }: Pick<Config, 'dataDir'>, id: SubjectId): string =>
   path.join(id === 'so' ? dataDir : path.join(dataDir, id), 'progress.sqlite');
 
-/** Le domande della materia; un file guasto le toglie tutte, ma non deve impedire l'avvio delle altre materie. */
-function openBank(dir: string, profile: SubjectProfile): Pick<SubjectContext, 'bank' | 'problems'> {
+/** Un file guasto toglie tutte le domande di quel tipo, ma non deve impedire l'avvio delle altre materie. */
+function readable<T>(dir: string, what: string, load: (dir: string) => T): { value: T | null; problems: string[] } {
   try {
-    return { bank: loadTheoryBank(dir, profile) };
+    return { value: load(dir), problems: [] };
   } catch (e) {
     const reason = (e as Error).message.replaceAll(dir + path.sep, '').replaceAll(dir, path.basename(dir)).replace(/\s+/g, ' ');
-    return { bank: loadTheoryBank('', profile), problems: [`Domande di teoria non caricate: ${reason}`] };
+    return { value: null, problems: [`${what} non caricate: ${reason}`] };
   }
 }
 
@@ -43,16 +46,22 @@ function openBank(dir: string, profile: SubjectProfile): Pick<SubjectContext, 'b
 export function openSubject(config: Config, profile: SubjectProfile, modules: CodeExerciseModule[] = [], calc?: CalcModule): SubjectContext {
   const file = progressFile(config, profile.id);
   fs.mkdirSync(path.dirname(file), { recursive: true });
+  const dir = subjectContentDir(config, profile.id);
+  const theory = readable(path.join(dir, 'theory'), 'Domande di teoria', (d) => loadTheoryBank(d, profile));
+  const oral = readable(path.join(dir, 'orale'), 'Domande d’orale', (d) => loadOralBank(d, profile));
+  const problems = [...theory.problems, ...oral.problems];
   return {
     profile, modules, calc,
     store: openStore(file),
-    ...openBank(path.join(subjectContentDir(config, profile.id), 'theory'), profile),
+    bank: theory.value ?? loadTheoryBank('', profile),
+    ...(oral.value && oral.value.list().length > 0 && { oral: oral.value }),
+    ...(problems.length > 0 && { problems }),
   };
 }
 
-export const subjectLessons = (config: Config, { profile, store, bank, modules, calc }: SubjectContext): Lessons =>
+export const subjectLessons = (config: Config, { profile, store, bank, modules, calc, oral }: SubjectContext): Lessons =>
   createLessons({
-    vaultDir: config.vaultDir, bank, store, subject: profile,
+    vaultDir: config.vaultDir, bank, store, oral, subject: profile,
     exercises: () => [...modules.flatMap((m) => m.list()), ...(calc?.list() ?? []).map((e) => ({ ...e, kind: 'calc' as const }))],
   });
 
@@ -78,7 +87,7 @@ function pathsOf(lessons: Lessons | undefined): { paths: ChapterPath[]; problems
 }
 
 /** Data d'esame, avanzamento e contenuti mancanti, per la pagina iniziale. */
-export function subjectOverview(config: Config, { profile, store, bank, modules, calc, lessons, problems: unread = [] }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): SubjectOverview {
+export function subjectOverview(config: Config, { profile, store, bank, modules, calc, oral, lessons, problems: unread = [] }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): SubjectOverview {
   const { paths, problems } = pathsOf(lessons);
   const required = paths.flatMap((p) => p.steps).filter((s) => !s.optional);
   const next = resumeStep(paths);
@@ -92,7 +101,7 @@ export function subjectOverview(config: Config, { profile, store, bank, modules,
     steps: { done: required.filter((s) => s.status === 'fatta').length, total: required.length },
     resume: next && { chapter: next.chapter, sezione: next.step.sezione, title: next.step.title },
     started: paths.some((p) => p.steps.some((s) => s.status !== 'da-fare')),
-    questions, exercises, calc: hasCalc,
+    questions, exercises, calc: hasCalc, ...(oral && { oral: true as const }),
     missing: [
       ...problems, ...unread,
       ...(!fs.existsSync(dir) ? [`Manca la cartella dei contenuti: ${path.join(path.basename(config.contentDir), profile.id)}.`] : []),
