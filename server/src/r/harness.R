@@ -2,6 +2,8 @@
 #   Rscript --vanilla harness.R esegui  <root>   legge code.R e wanted.txt; scrive objects.rds, run.json e plots/*.png
 #                                                se c'è before.R (ciò che precede una selezione) lo esegue prima, in
 #                                                silenzio, e scrive hidden.txt: le immagini da non mostrare
+#                                                se c'è line (la riga del cursore), code.R è tutto il file: sceglie le
+#                                                istruzioni che la toccano, scrive span.json ed esegue prima ciò che precede
 #                                                e, prima di ogni istruzione, objects.rds e progress.json
 #   Rscript --vanilla harness.R correggi <root>  legge solution.R, checks.R, code/<n>.R e objects/<n>.rds (una risposta
 #                                                per numero; gli oggetti possono mancare); scrive check.json, con i
@@ -126,6 +128,42 @@ local({
     list(steps = steps, errors = errors, skipped = skipped)
   }
 
+  # Le istruzioni che toccano la riga `cursor` (o, da una riga vuota o di commento, la successiva): c(from, to) e la riga
+  # della successiva. Due istruzioni che condividono una riga vanno insieme; un errore di sintassi è un'istruzione a sé.
+  statement_at <- function(lines, cursor) {
+    from <- integer(); to <- integer()
+    add <- function(a, b) { from <<- c(from, a); to <<- c(to, b) }
+    rest <- lines
+    repeat {
+      code <- read_code(rest)
+      for (ref in attr(code$exprs, "srcref")) add(ref[1], ref[3])
+      if (is.null(code$error)) break
+      unfinished <- grepl("istruzione non finita", code$error$message, fixed = TRUE)
+      add(code$start, if (unfinished) length(lines) else code$at)
+      if (unfinished || code$at >= length(lines)) break
+      rest[seq_len(code$at)] <- ""
+    }
+    ahead <- which(to >= cursor)
+    if (!length(ahead)) return(NULL)
+    first <- ahead[which.min(from[ahead])]
+    span <- c(from[first], to[first])
+    repeat {
+      touching <- from <= span[2] & to >= span[1]
+      wider <- c(min(from[touching]), max(to[touching]))
+      if (all(wider == span)) break
+      span <- wider
+    }
+    later <- from[from > span[2]]
+    c(list(from = span[1], to = span[2]), if (length(later)) list(`next` = min(later)))
+  }
+
+  # L'istruzione che parte dalla riga `skipped` non si chiude nemmeno con il testo che segue la selezione.
+  never_closed <- function(lines, skipped) {
+    lines[seq_len(skipped - 1)] <- ""
+    code <- read_code(lines)
+    !is.null(code$error) && code$start == skipped
+  }
+
   # Le funzioni che il codice nomina. In `r$t.test` è un elemento di lista; in do.call("t.test", ...) il nome è una stringa.
   named_functions <- function(code) {
     # dove le funzioni di base ricevono il nome di un'altra funzione: argomento e posizione
@@ -165,8 +203,9 @@ local({
     state$line <- NULL; state$error <- NULL; state$plots <- 0; state$devices <- 0; state$done <- FALSE
     state$seen <- character(); state$warnings <- list()
     # con una selezione: `before` è vero mentre si esegue ciò che la precede
-    selection <- file.exists(at("before.R"))
-    state$before <- FALSE; state$before_errors <- list(); state$skipped <- NULL
+    cursor <- if (file.exists(at("line"))) as.integer(readLines(at("line")))
+    selection <- file.exists(at("before.R")) || !is.null(cursor)
+    state$before <- FALSE; state$before_errors <- list(); state$skipped <- NULL; state$unclosed <- FALSE
     state$pages <- list(); state$hidden <- character(); state$drawn <- list()
 
     # Abitudini d'esame che senza schermo o senza rete fermerebbero il codice.
@@ -298,7 +337,8 @@ local({
       grDevices::graphics.off()
       save_objects()
       write_json(c(if (!is.null(state$error)) list(error = state$error), if (quit) list(quit = state$line), list(plots = state$plots),
-        if (selection) list(before = state$before, before_errors = state$before_errors), if (!is.null(state$skipped)) list(skipped = state$skipped)), "run.json")
+        if (selection) list(before = state$before, before_errors = state$before_errors), if (!is.null(state$skipped)) list(skipped = state$skipped),
+        if (state$unclosed) list(unclosed = TRUE)), "run.json")
     }
     # quit() non passa dalla fine del ciclo qui sotto, ma chiama i finalizzatori.
     reg.finalizer(state, function(e) finish(quit = TRUE), onexit = TRUE)
@@ -351,13 +391,28 @@ local({
       })
     }
 
+    lines <- readLines(at("code.R"), encoding = "UTF-8", warn = FALSE)
+    before_lines <- if (file.exists(at("before.R"))) readLines(at("before.R"), encoding = "UTF-8", warn = FALSE)
+    if (!is.null(cursor)) {
+      span <- statement_at(lines, cursor)
+      # niente da eseguire: nemmeno ciò che precede
+      if (is.null(span)) return(finish(quit = FALSE))
+      # subito: deve restare anche se R viene ucciso
+      write_json(span, "span.json")
+      before_lines <- lines[seq_len(span$from - 1)]
+      lines <- c(rep("", span$from - 1), lines[span$from:span$to])
+    }
+
     setTimeLimit(elapsed = CODE_SECONDS)
     if (selection) {
       state$before <- TRUE
       quiet <- file(nullfile(), "w")
       sink(quiet, type = "message")
-      before <- read_before(readLines(at("before.R"), encoding = "UTF-8", warn = FALSE), file.exists(at("cut")))
+      before <- read_before(before_lines, file.exists(at("cut")))
       state$before_errors <- before$errors; state$skipped <- before$skipped
+      if (!is.null(before$skipped) && file.exists(at("whole"))) {
+        state$unclosed <- never_closed(readLines(at("whole"), encoding = "UTF-8", warn = FALSE), before$skipped)
+      }
       for (step in before$steps) {
         if (sink.number() == 0) sink(quiet) # anche se il codice ha chiamato sink()
         if (run_step(step$expr, step$line) == "stop") return(finish(quit = FALSE))
@@ -366,9 +421,12 @@ local({
       state$warnings <- list()
       hide_pages()
       state$before <- FALSE
+      # ciò che system() ha stampato fin qui non passa da sink(): run.ts scarta tutto quello che precede il segno
+      cat(readLines(at("mark")), "\n", sep = "")
+      flush(stdout())
     }
     sink(stdout(), type = "message")
-    code <- read_code(readLines(at("code.R"), encoding = "UTF-8", warn = FALSE))
+    code <- read_code(lines)
     for (i in seq_along(code$exprs)) {
       ok <- run_step(code$exprs[[i]], line_of(code$exprs, i)) == "ok"
       show_changed()

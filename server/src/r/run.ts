@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { copyFile, lstat, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { RRunView } from '@so/shared';
@@ -67,6 +68,9 @@ export interface RExecution {
   error?: RRunView['error'];
   beforeError?: RRunView['beforeError'];
   skippedFrom?: number;
+  unclosed?: true;
+  ran?: RRunView['ran'];
+  next?: number;
   infrastructure?: true;
   plots: string[];
   /** Grafici disegnati: più delle immagini se una ne contiene diversi (`par(mfrow = ...)`). */
@@ -80,7 +84,8 @@ export interface RExecution {
 }
 
 interface Located { message: string; line: number }
-interface RunMeta { error?: Located; quit?: number; plots: number; before?: boolean; before_errors?: Located[]; skipped?: number }
+interface RunMeta { error?: Located; quit?: number; plots: number; before?: boolean; before_errors?: Located[]; skipped?: number; unclosed?: true }
+interface Span { from: number; to: number; next?: number }
 interface Progress { line: number; plots: number; before: boolean }
 
 /** Ciò che precede una selezione, dall'inizio del file. `cut`: la selezione comincia in mezzo a una riga di codice. */
@@ -93,6 +98,12 @@ function beforeOf(before: string | undefined, code: string): Before | null {
   // se dopo c'è solo un commento o la fine della riga, l'istruzione prima della selezione è finita
   return { text, cut: rows.at(-1)!.trim() !== '' && !/^\s*(#|\n|$)/.test(code), lines: rows.length - 1 };
 }
+
+/**
+ * Quale parte del file eseguire: `before` precede una selezione e `after` la segue; `line` è la riga del cursore, e allora
+ * il sorgente è tutto il file.
+ */
+export interface RPart { before?: string; after?: string; line?: number }
 
 /** Il primo errore, in ordine di riga, e quanti altri; con `stopped` conta quello che ha fermato tutto. */
 function beforeErrorOf(errors: Located[], stopped?: { message: string; line?: number }): RRunView['beforeError'] {
@@ -108,12 +119,13 @@ async function readJson<T>(path: string): Promise<T | null> {
 }
 
 /**
- * Esegue il codice nella sandbox; `wanted`: gli oggetti da conservare per la correzione. `before`: ciò che precede una
- * selezione, eseguito prima in silenzio; le righe degli errori si contano da lì.
+ * Esegue il codice nella sandbox; `wanted`: gli oggetti da conservare per la correzione. Ciò che precede la parte da
+ * eseguire gira prima, in silenzio; le righe degli errori si contano dall'inizio del file.
  */
-export async function executeR(source: string, wanted: string[], deps: RDeps, precedingText?: string): Promise<RExecution> {
+export async function executeR(source: string, wanted: string[], deps: RDeps, part: RPart = {}): Promise<RExecution> {
   const { source: code, notices } = normalizeSource(source);
-  const before = beforeOf(precedingText, code);
+  const before = beforeOf(part.before, code);
+  const selection = before !== null || part.line !== undefined;
   const empty = { stdout: '', stdoutTruncated: false, plots: [], plotCount: 0, notes: [], notices, objects: null, durationMs: 0 };
   const { install, executor } = deps;
   if (!install) return { ...empty, error: { message: NO_R }, infrastructure: true };
@@ -123,7 +135,12 @@ export async function executeR(source: string, wanted: string[], deps: RDeps, pr
     if (before) {
       await writeFile(join(root, 'before.R'), before.text);
       if (before.cut) await writeFile(join(root, 'cut'), '');
+      // unito come testo: il taglio può cadere a metà riga
+      if (part.after !== undefined) await writeFile(join(root, 'whole'), before.text + code + normalizeSource(part.after).source);
     }
+    if (part.line !== undefined) await writeFile(join(root, 'line'), `${part.line}\n`);
+    const mark = `studio-trainer-${randomUUID()}`;
+    if (selection) await writeFile(join(root, 'mark'), `${mark}\n`);
     await writeFile(join(root, 'wanted.txt'), wanted.map((w) => `${w}\n`).join(''));
     const r = await execHarness('esegui', root, work, { executor, install });
     if (await didNotStart(r, executor, 'r')) return { ...empty, error: { message: 'Impossibile avviare R nella sandbox' }, infrastructure: true };
@@ -131,8 +148,8 @@ export async function executeR(source: string, wanted: string[], deps: RDeps, pr
     const meta = await readJson<RunMeta>(join(root, 'run.json'));
     const progress = meta ? null : await readJson<Progress>(join(root, 'progress.json'));
     // R si è fermato prima di arrivare alla selezione
-    const early = before !== null && (meta ? meta.before === true : progress?.before !== false);
-    const hidden = before ? (await readRegular(join(root, 'hidden.txt'), MAX_OUTPUT_BYTES))?.toString('utf8').split('\n') ?? [] : [];
+    const early = selection && (meta ? meta.before === true : progress?.before !== false);
+    const hidden = selection ? (await readRegular(join(root, 'hidden.txt'), MAX_OUTPUT_BYTES))?.toString('utf8').split('\n') ?? [] : [];
     const images = early ? [] : (await readdir(join(root, 'plots')).catch(() => []))
       .filter((f) => f.endsWith('.png') && !hidden.includes(f)).sort();
     const pages = images.length;
@@ -140,10 +157,16 @@ export async function executeR(source: string, wanted: string[], deps: RDeps, pr
       ...(r.stdoutTruncated ? [`Uscita troncata a ${MAX_OUTPUT_BYTES / 1024} KB`] : []),
       ...(pages > MAX_PLOTS_SHOWN ? [`Si vedono solo le prime ${MAX_PLOTS_SHOWN} immagini su ${pages}`] : []),
     ];
+    const span = part.line === undefined ? null : await readJson<Span>(join(root, 'span.json'));
+    // senza il segno (uscita troncata prima) non si sa che cosa sia della selezione: non si mostra nulla
+    const marked = r.stdout.indexOf(`${mark}\n`);
+    const stdout = !selection ? r.stdout : marked < 0 ? '' : r.stdout.slice(marked + mark.length + 1);
     const out = {
-      stdout: r.stdout, stdoutTruncated: r.stdoutTruncated, plots: await readPlots(join(root, 'plots'), images), notices, durationMs: r.durationMs,
+      stdout, stdoutTruncated: r.stdoutTruncated, plots: await readPlots(join(root, 'plots'), images), notices, durationMs: r.durationMs,
       objects: await readRegular(join(root, 'objects.rds'), MAX_OBJECTS_BYTES),
       ...(meta?.skipped !== undefined && { skippedFrom: meta.skipped }),
+      ...(meta?.unclosed && { unclosed: true as const }),
+      ...(span && { ran: { from: span.from, to: span.to }, ...(span.next !== undefined && { next: span.next }) }),
     };
     if (!meta) {
       const message = r.status === 'timeout'
@@ -164,13 +187,14 @@ export async function executeR(source: string, wanted: string[], deps: RDeps, pr
   });
 }
 
-/** «Esegui»: nessuna correzione. Gli avvisi vanno in coda all'uscita, tra parentesi quadre. `before`: ciò che precede una selezione. */
-export async function runR(source: string, deps: RDeps, before?: string): Promise<RRunView> {
-  const r = await executeR(source, [], deps, before);
+/** «Esegui»: nessuna correzione. Gli avvisi vanno in coda all'uscita, tra parentesi quadre. `part`: quale parte del file. */
+export async function runR(source: string, deps: RDeps, before?: string, part: Omit<RPart, 'before'> = {}): Promise<RRunView> {
+  const r = await executeR(source, [], deps, { before, ...part });
   const tail = [...(deps.executor.caps.bwrap ? [] : [NO_BWRAP_WARNING]), ...r.notes].map((n) => `[${n}]\n`).join('');
   return {
     stdout: r.stdout + (tail && r.stdout && !r.stdout.endsWith('\n') ? '\n' : '') + tail,
     ...(r.error && { error: r.error }), ...(r.beforeError && { beforeError: r.beforeError }),
-    ...(r.skippedFrom !== undefined && { skippedFrom: r.skippedFrom }), plots: r.plots, durationMs: r.durationMs, ...(r.infrastructure && { infrastructure: true }),
+    ...(r.skippedFrom !== undefined && { skippedFrom: r.skippedFrom }), ...(r.unclosed && { unclosed: r.unclosed }),
+    ...(r.ran && { ran: r.ran }), ...(r.next !== undefined && { next: r.next }), plots: r.plots, durationMs: r.durationMs, ...(r.infrastructure && { infrastructure: true }),
   };
 }
