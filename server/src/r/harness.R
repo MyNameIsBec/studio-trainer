@@ -101,15 +101,17 @@ local({
       called <- if (is.call(e)) walk(e[[1]])
       if (length(called) == 1 && called %in% names(by_name)) {
         where <- by_name[[called]]; args <- as.list(e)[-1]
-        name <- if (where[1] %in% names(args)) args[[where[1]]] else {
+        given <- if (where[1] %in% names(args)) args[where[1]] else {
           free <- if (is.null(names(args))) args else args[names(args) == ""]
-          if (length(free) >= as.integer(where[2])) free[[as.integer(where[2])]]
+          free[seq_along(free) == as.integer(where[2])]
         }
-        if (is.character(name)) out <- c(out, name)
+        # solo dentro una lista: in tapply(x, g, ) l'argomento è vuoto, e assegnarlo a una variabile darebbe errore a leggerla
+        out <- c(out, unlist(Filter(is.character, given)))
       }
       out
     }
-    unique(walk(code))
+    # un'istruzione che walk() non regge (una somma di migliaia di termini) non deve impedire la correzione
+    unique(unlist(lapply(seq_along(code), function(i) tryCatch(walk(code[[i]]), error = function(e) all.names(code[i])))))
   }
 
   run_student <- function() {
@@ -288,7 +290,7 @@ local({
     answers <- lapply(seq_along(list.files(at("code"))), function(n) {
       objects <- at("objects", paste0(n, ".rds"))
       code <- read_code(readLines(at("code", paste0(n, ".R")), encoding = "UTF-8", warn = FALSE))
-      list(results = results_of(if (file.exists(objects)) readRDS(objects)), forbidden = as.list(intersect(forbidden, named_functions(code$exprs))))
+      list(results = results_of(if (file.exists(objects)) readRDS(objects)), forbidden = as.list(if (length(forbidden)) intersect(forbidden, named_functions(code$exprs))))
     })
     write_json(list(answers = answers), "check.json")
   }

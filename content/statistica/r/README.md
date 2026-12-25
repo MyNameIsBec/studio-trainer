@@ -85,6 +85,18 @@ Con `pairs: true` la coppia `B-A` vale quanto `A-B`, perché l'ordine dipende da
 
 **Celle di numerosità diversa**: `aov(y ~ a * b)` e `aov(y ~ b * a)` danno differenze e **p-value di Tukey diversi**, non solo un'altra tabella ANOVA. Serve `accept` con l'altro ordine, ripetendo tutto il calcolo: `"TukeyHSD(aov(y ~ b * a, d))$a[, \"p adj\"]"`. L'8 giugno, E3, per South-Northeast si passa da 0,0073 a 0,166. `accept` con l'altro ordine va messo in **tutti** i controlli che ne dipendono: tabella ANOVA (e ogni suo numero chiesto da solo), p-value di Tukey, `coppie`.
 
+Contano sia l'ordine sia l'interazione. L'8 giugno, E3, p-value di South-Northeast (`reg`, `low`):
+
+| Modello | `a * b` | `b * a` | `a + b` | `b + a` |
+|---|---|---|---|---|
+| p-value | 0,0073 | 0,166 | 0,0059 | 0,152 |
+| coppie significative | 3 | 1 | 3 | 1 |
+
+Quindi, per i p-value di Tukey e per `coppie`, una delle due:
+
+- la traccia lascia libero il modello, e valgono **tutte e quattro** le forme: quella di `solution.R` più le altre tre in `accept`;
+- la traccia fissa il modello («con l'interazione»), e `accept` ha solo l'altro ordine dei fattori.
+
 ## Una risposta giusta non va mai bocciata
 
 Per ogni punto in cui si può rispondere in più modi: o tutte le forme valide in `accept`, o la scelta scritta nella traccia. Si preferisce `accept` quando fissarla svelerebbe il metodo.
@@ -97,10 +109,10 @@ Per ogni punto in cui si può rispondere in più modi: o tutte le forme valide i
 | orientamento di una tabella senza etichette | si fissa nella traccia: «classi di profondità sulle righe, colonne `high`, `standard`» |
 | medie di ogni combinazione | `tabella`: vanno bene `tapply` con due fattori, un data.frame con cella, n e media, `interaction()`, `aggregate`, `addmargins(..., FUN = mean)` |
 | confronti di Tukey | `pairs: true`; con celle di numerosità diversa anche `accept` (sopra) |
-| Tukey con o senza l'interazione | chi toglie l'interazione non significativa ottiene altri p-value (8 giugno, South-Northeast: 0,0059 contro 0,0073). La traccia fissa il modello, oppure `accept` ha anche `"TukeyHSD(aov(y ~ a + b, d))$a[, \"p adj\"]"` |
+| Tukey con o senza l'interazione | chi toglie l'interazione non significativa ottiene altri p-value (8 giugno, South-Northeast: 0,0059 contro 0,0073). La traccia fissa il modello, oppure `accept` ha anche quello additivo, con celle sbilanciate nei due ordini (sopra) |
 | curtosi grezza o in eccesso | `accept`: `"curtosi - 3"` se la soluzione dà quella grezza; `labstatR` e `moments` usano n |
 | chi-quadrato 2 x 2 con o senza Yates | `accept`: `"chisq.test(tab, correct = FALSE)$statistic"`, e lo stesso per il p-value |
-| eterogeneità | la traccia fissa l'indice (Gini o entropia). Se si confrontano variabili con un numero diverso di classi chiede quello **normalizzato**; altrimenti `accept` ha anche `"gini * k / (k - 1)"` |
+| eterogeneità | la traccia fissa l'indice (Gini o entropia). Per l'entropia **non** normalizzata fissa anche la base del logaritmo (`log` o `log2`): il valore cambia; in quella normalizzata la base si semplifica. Se si confrontano variabili con un numero diverso di classi chiede quello **normalizzato**; altrimenti `accept` ha anche `"gini * k / (k - 1)"` |
 | decisione di un test | un `testo`: la traccia dà le parole ammesse, `"rifiuto"` o `"non rifiuto"` |
 | frequenze tutte uguali e piccole (25 giugno, E1: `Plant` = 0,0833) | 0.083 ha 2 sole cifre significative e verrebbe respinto: `tol: 0.005`, oppure la traccia avvisa di tenerne 3 |
 | «scegliere una variabile» e intervalli delle classi (5 febbraio, E1) | la traccia fissa la variabile, come si calcolano i quantili (`quantile()` di R, tipo 7) e la forma del risultato: per esempio un `vettore` con i cinque estremi, dal minimo al massimo, non le etichette di `cut()` |
