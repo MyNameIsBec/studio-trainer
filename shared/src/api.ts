@@ -49,6 +49,13 @@ export interface RRunView {
   stdout: string;
   /** `line`: la riga da cui parte l'istruzione che si è fermata. */
   error?: { message: string; line?: number };
+  /**
+   * Il primo errore nelle righe prima della selezione. `more`: quanti altri, se ce ne sono. `stopped`: lì il codice si è
+   * fermato del tutto e la selezione non è stata eseguita; altrimenti si è proseguito, come in console.
+   */
+  beforeError?: { message: string; line?: number; more?: number; stopped?: true };
+  /** Riga da cui parte l'istruzione che la selezione taglia: la parte prima della selezione non è stata eseguita. */
+  skippedFrom?: number;
   /** Grafici, come indirizzi `data:`. */
   plots: string[];
   durationMs: number;
