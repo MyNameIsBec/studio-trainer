@@ -147,6 +147,15 @@ test('esame passato, vigilia, tutto fatto, da riprovare', async () => {
   expect(region.getByText('Per questa materia oggi non c’è niente da fare.')).toBeTruthy();
 });
 
+test('vigilia senza niente in scadenza: capitoli da rileggere, non «niente da fare»', async () => {
+  current = view([fis({ daysLeft: 1, items: [], doneMinutes: 0, reread: [{ label: '1. Cariche', link: '/fisica/studia/1' }] })], { rule: null });
+  open('/');
+  const region = await today();
+  expect(region.getByText('Non c’è niente in scadenza: rileggi con calma i capitoli qui sotto.')).toBeTruthy();
+  expect(region.getByText('Da rileggere:')).toBeTruthy();
+  expect(region.queryByText(/non c’è niente da fare/)).toBeNull();
+});
+
 test('tornando alla pagina l’elenco si rilegge: scheda, «indietro», mezzanotte di Roma', async () => {
   vi.useFakeTimers({ now: new Date('2026-12-25T22:58:30Z'), toFake: ['Date', 'setInterval', 'clearInterval'] });
   open('/');

@@ -99,7 +99,8 @@ function Part({ part, titled }: { part: TodaySubject; titled: boolean }) {
       {!past && (
         <p class={todo.length === 0 && doneMinutes > 0 ? 'plan-done' : 'hint'}>
           {todo.length === 0
-            ? doneMinutes > 0 ? `Per oggi hai finito: circa ${doneMinutes} minuti fatti.` : 'Per questa materia oggi non c’è niente da fare.'
+            ? doneMinutes > 0 ? `Per oggi hai finito: circa ${doneMinutes} minuti fatti.`
+              : reread.length > 0 ? 'Non c’è niente in scadenza: rileggi con calma i capitoli qui sotto.' : 'Per questa materia oggi non c’è niente da fare.'
             : left === 0 ? `Resta da riprovare ciò che oggi non è passato (${doneMinutes} minuti già fatti).`
               : `Da fare: circa ${left} minuti${doneMinutes > 0 ? `, dopo i ${doneMinutes} già fatti` : ''}.`}
         </p>
@@ -107,7 +108,7 @@ function Part({ part, titled }: { part: TodaySubject; titled: boolean }) {
       {items.length > 0 && <Items items={items} subject={subject} />}
       {reread.length > 0 && (
         <>
-          <p>Se hai tempo, rileggi:</p>
+          <p>{items.length > 0 ? 'Se hai tempo, rileggi:' : 'Da rileggere:'}</p>
           <ul class="plan-reread">{reread.map((r) => <li key={r.link}><a href={r.link}>{r.label}</a></li>)}</ul>
         </>
       )}
