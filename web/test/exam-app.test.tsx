@@ -5,15 +5,23 @@ import {
   R_SLOTS, type GradeReport, type RExamOverview, type RExamReport, type RExamSpec, type RExamView, type RExamWork, type RGradedExercise, type RRunView, type RSlot, type SubjectOverview,
 } from '@so/shared';
 
+type Sel = { text: string; before: string; after: string; linesAbove: number };
+/** Dove l'editor porterebbe il cursore dopo ogni Ctrl+Invio; niente se non ha eseguito. */
+let cursorTo: (number | undefined)[] = [];
+let ignored = 0;
 vi.mock('../src/components/CodeEditor', () => ({
   CodeEditor: (p: {
-    value: string; label?: string; onChange(v: string): void;
-    onSelection?(s: { text: string; before: string; linesAbove: number } | null): void; onRun?(s: { text: string; before: string; linesAbove: number }): void;
+    value: string; label?: string; onChange(v: string): void; onSelection?(s: Sel | null): void;
+    onRun?(s: Sel | { source: string; line: number }): Promise<number | undefined> | undefined;
   }) => (
     <textarea
       aria-label={p.label} value={p.value} onInput={(e) => p.onChange((e.target as HTMLTextAreaElement).value)}
-      onKeyDown={(e) => { if (e.ctrlKey && e.key === 'Enter') p.onRun?.({ text: 'b', before: 'a\n', linesAbove: 1 }); }}
-      onSelect={() => p.onSelection?.({ text: 'b', before: 'a\n', linesAbove: 1 })}
+      onKeyDown={(e) => {
+        if (!e.ctrlKey || e.key !== 'Enter') return;
+        const answer = p.onRun?.({ source: p.value, line: 2 });
+        if (answer) void answer.then((next) => cursorTo.push(next)); else ignored++;
+      }}
+      onSelect={() => p.onSelection?.({ text: 'b', before: 'a\n', after: '\nc', linesAbove: 1 })}
     />
   ),
 }));
@@ -44,6 +52,7 @@ let server: {
   gate: Promise<void> | null;
   run: RRunView;
   runs: unknown[];
+  runGate: Promise<void> | null;
 };
 const json = (b: unknown, status = 200) => new Response(status === 204 ? null : JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } });
 const overviewOf = (): SubjectOverview => ({ id: 'statistica', r: true, examDate: null, steps: { done: 0, total: 0 }, resume: null, started: false, questions: true, exercises: true, missing: [] });
@@ -106,7 +115,7 @@ async function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
     }
     return json(view());
   }
-  if (url.endsWith('/run')) { server.runs.push(body); return json(server.run); }
+  if (url.endsWith('/run')) { server.runs.push(body); await server.runGate; return json(server.run); }
   if (url.endsWith('/solution')) return json({ code: 'SOLUZIONE', notes: [], errata: [], commento: 'La media è **alta**.' });
   if (url.startsWith('/api/statistica/theory/quiz?exercise=')) {
     const id = url.split('=')[1]!;
@@ -116,6 +125,7 @@ async function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
 }
 
 beforeEach(() => {
+  cursorTo = []; ignored = 0;
   vi.useFakeTimers({ shouldAdvanceTime: true, now: NOW });
   vi.stubGlobal('localStorage', memoryStorage());
   vi.stubGlobal('sessionStorage', memoryStorage());
@@ -130,7 +140,7 @@ beforeEach(() => {
       ],
       mixed: { history: ['nuovo', 'nuovo', 'nuovo', 'nuovo'] }, open: null, history: [], redo: [],
     },
-    spec: null, work: null, results: {}, submittedAt: '', outcome: () => ({}), calls: [], down: false, loseSubmit: false, gate: null, run: { stdout: '[1] 42\n', plots: [], durationMs: 3 }, runs: [],
+    spec: null, work: null, results: {}, submittedAt: '', outcome: () => ({}), calls: [], down: false, loseSubmit: false, gate: null, run: { stdout: '[1] 42\n', plots: [], durationMs: 3 }, runs: [], runGate: null,
   };
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); window.history.pushState(null, '', '/'); });
@@ -155,7 +165,7 @@ test('avvio: menu, durata con la sua provenienza, che cosa si è già fatto, un 
   expect(within(screen.getByRole('navigation')).getByRole('link', { name: 'Prove' }).getAttribute('href')).toBe('/statistica/prove');
   const duration = (await screen.findByRole('spinbutton', { name: /Durata/ })) as HTMLInputElement;
   expect(duration.value).toBe('180');
-  expect(screen.getByText(/dalle note.*testo d’esame non/)).toBeTruthy();
+  expect(screen.getByText(/testi dei 7 appelli nelle note non indicano la durata.*«Simulazione piena: 3 ore».*90 minuti/)).toBeTruthy();
   const card = (name: string) => screen.getByRole('heading', { name }).closest('section')!.textContent!;
   expect(card('Appello del 6 luglio 2026')).toMatch(/Hai già visto 3 esercizi su 4 \(E1 superato, E2 non superato, E3 soluzione letta\): la prova misura meno/);
   expect(card('Appello del 22 gennaio 2026')).toMatch(/tutti nuovi/);
@@ -181,15 +191,41 @@ test('durante la prova: testo, editor, esecuzione e commento; nessun aiuto né e
   expect(await screen.findByText('[1] 42')).toBeTruthy();
   fireEvent.select(code('E1'));
   fireEvent.click(button('Esegui la selezione'));
-  await waitFor(() => expect(server.runs).toEqual([{ source: 'a\nb' }, { before: 'a\n', code: 'b' }]));
+  await waitFor(() => expect(server.runs).toEqual([{ source: 'a\nb' }, { before: 'a\n', code: 'b', after: '\nc' }]));
   await waitFor(() => expect(button('Esegui').disabled).toBe(false));
-  fireEvent.keyDown(code('E1'), { key: 'Enter', ctrlKey: true });
-  await waitFor(() => expect(server.runs).toHaveLength(3));
   for (const no of [/Correggi/, /uggeriment/, /soluzione/i, /modello/i]) expect(screen.queryByRole('button', { name: no })).toBeNull();
   const links = [...document.querySelectorAll('.simulation a')];
   expect(links).toEqual([]);
   expect(server.calls.filter((c) => /solution|hints|grade|quiz/.test(c))).toEqual([]);
   expect(screen.queryByText(/Titolo E1|superato/i)).toBeNull();
+});
+
+test('Ctrl+Invio come nella pagina degli esercizi: istruzione del cursore, poi la successiva; niente mentre R lavora', async () => {
+  await begin();
+  write(code('E1'), 'x <- c(1,\n2)\ny');
+  server.run = { stdout: '[1] 2\n', plots: [], durationMs: 3, ran: { from: 1, to: 2 }, next: 3 };
+  let release!: () => void;
+  server.runGate = new Promise((r) => { release = r; });
+  const press = () => fireEvent.keyDown(code('E1'), { key: 'Enter', ctrlKey: true });
+  press(); press();
+  expect(ignored).toBe(1);
+  await waitFor(() => expect(button('Esecuzione in corso…').disabled).toBe(true));
+  fireEvent.click(tab('E2'));
+  fireEvent.keyDown(code('E2'), { key: 'Enter', ctrlKey: true });
+  expect(ignored).toBe(2);
+  fireEvent.click(tab('E1'));
+  release();
+  expect(await screen.findByRole('heading', { name: 'Risultato delle righe 1-2' })).toBeTruthy();
+  expect(cursorTo).toEqual([3]);
+  expect(server.runs).toEqual([{ source: 'x <- c(1,\n2)\ny', line: 2 }]);
+  server.run = { stdout: '', plots: [], durationMs: 3 };
+  press();
+  expect(await screen.findByRole('heading', { name: 'Niente da eseguire' })).toBeTruthy();
+  expect(screen.getByText('Nessuna istruzione da eseguire')).toBeTruthy();
+  server.run = { stdout: '', plots: [], durationMs: 3, ran: { from: 2, to: 2 }, beforeError: { message: 'guaio', line: 1, stopped: true } };
+  press();
+  expect(await screen.findByText('Istruzione non eseguita: errore nelle righe precedenti')).toBeTruthy();
+  for (const no of [/Ancora da fare/, /Correggi/, /uggeriment/, /commento modello/i, /soluzione/i]) expect(screen.queryByText(no)).toBeNull();
 });
 
 test('schede da tastiera: frecce, Home e Fine', async () => {
@@ -379,6 +415,20 @@ test('un testo in sospeso in un’altra scheda blocca la consegna e si sceglie q
   await handIn();
   await screen.findByRole('heading', { level: 1, name: /resoconto/ });
   expect(server.work!.E3!.code).toBe('di qua');
+});
+
+test('se la scelta fra due versioni si apre mentre R lavora, poi si può di nuovo eseguire', async () => {
+  await begin();
+  write(code('E1'), 'di qua');
+  let release!: () => void;
+  server.runGate = new Promise((r) => { release = r; });
+  fireEvent.click(button('Esegui'));
+  await waitFor(() => expect(server.runs).toHaveLength(1));
+  localStorage.setItem(`${key('E1', 'codice')}:conflitto`, 'di là');
+  await handIn();
+  await screen.findByText(/Prima di consegnare scegli/);
+  release();
+  await waitFor(() => expect(button('Esegui').disabled).toBe(false));
 });
 
 test('consegnata o abbandonata dall’altra scheda: questa lo scopre', async () => {

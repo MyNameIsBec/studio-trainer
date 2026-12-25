@@ -54,7 +54,7 @@ export function StartPage() {
               type="number" min={MIN_DURATION_MIN} max={MAX_DURATION_MIN} value={minutes} aria-describedby="prova-durata" onInput={(e) => setMinutes((e.target as HTMLInputElement).value)}
             /></label>
             <p class="hint" id="prova-durata">
-              I {R_EXAM_MIN} minuti vengono dalle note («Simulazione piena: 3 ore»); il testo d’esame non indica una durata. Il tempo informa e basta: quando finisce puoi continuare.
+              I testi dei 7 appelli nelle note non indicano la durata. I {R_EXAM_MIN} minuti vengono dal piano di allenamento («Simulazione piena: 3 ore»); la nota «Simulazione d’Esame 2026» indica invece 90 minuti. Il tempo informa e basta: quando finisce puoi continuare.
             </p>
             {!valid && <p class="error">La durata va da {MIN_DURATION_MIN} a {MAX_DURATION_MIN} minuti.</p>}
           </div>

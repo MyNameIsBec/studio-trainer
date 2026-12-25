@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { lessonPath, nextStep, promemoriaFor, sectionName, type CodeExerciseView, type CodeKind, type GradeReport, type PathPosition, type RRunView, type SolutionView, type StudyLink } from '@so/shared';
+import { lessonPath, nextStep, promemoriaFor, sectionName, type CodeExerciseView, type CodeKind, type GradeReport, type PathPosition, type SolutionView, type StudyLink } from '@so/shared';
 import { CheatSheet } from '../components/CheatSheet.tsx';
 import { CodeEditor, type CodeRun, type CodeSelection } from '../components/CodeEditor.tsx';
 import { GradeReportView, score } from '../components/GradeReportView.tsx';
@@ -8,6 +8,7 @@ import { Markdown } from '../components/Markdown.tsx';
 import { FollowUp } from '../components/FollowUp.tsx';
 import { RComment } from '../components/RComment.tsx';
 import { RRunOutput } from '../components/RRunOutput.tsx';
+import { RUN_KEY_HINT, runAnnouncement, runCode, type RunOutput } from '../rRun.ts';
 import { canStore, isUnsaved, readSaved, readText, removeKey, writeText } from '../storedDraft.ts';
 import { subjectKey, useApi, useSubject } from '../subject.ts';
 import { BackToStep } from './calc/CalcPage.tsx';
@@ -88,7 +89,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
   const [report, setReport] = useState<GradeReport | null>(null);
   const [busy, setBusy] = useState<'run' | 'grade' | null>(null);
   /** Solo R: l'ultimo «Esegui» e la parte di codice selezionata. */
-  const [output, setOutput] = useState<{ view: RRunView; selectionLine: number | null; cursor: boolean } | null>(null);
+  const [output, setOutput] = useState<RunOutput | null>(null);
   const [selected, setSelected] = useState<CodeSelection | null>(null);
   /** Solo R: dopo un «Esegui» la correzione in vista è di prima; e ciò che sentono i lettori di schermo. */
   const [stale, setStale] = useState(false);
@@ -199,26 +200,15 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       if (request.current === n) setActionError(`Correzione non riuscita: ${(e as Error).message}`);
     } finally { if (request.current === n) { setBusy(null); working.current = false; } }
   };
-  // Di una selezione si manda anche ciò che la precede: R lo esegue in silenzio, e le righe restano quelle dell'editor.
-  // Dal cursore si manda tutto il file con la riga, e la risposta dice dove andare dopo.
   const execute = async (part: CodeRun | null): Promise<number | undefined> => {
     const n = ++request.current;
     working.current = true;
     setBusy('run'); setActionError(null); setOutput(null); setAnnounce('');
-    const cursor = part !== null && 'line' in part;
     try {
-      const view = await api.runR(id, part === null ? { source: code }
-        : 'line' in part ? { source: part.source, line: part.line } : { before: part.before, code: part.text, after: part.after });
+      const result = await runCode(api, id, code, part);
       if (request.current !== n) return;
-      const selectionLine = part === null ? null : 'line' in part ? view.ran?.from ?? part.line : part.linesAbove + 1;
-      setOutput({ view, selectionLine, cursor }); setStale(true);
-      const { error, beforeError } = view;
-      setAnnounce(beforeError?.stopped ? `${cursor ? 'Istruzione non eseguita' : 'Selezione non eseguita'}: errore nelle righe precedenti`
-        : view.infrastructure ? 'R non si è potuto avviare'
-          : cursor && !view.ran && !error ? 'Nessuna istruzione da eseguire'
-            : (error ? `Esecuzione finita con un errore${error.line === undefined ? '' : ` alla riga ${error.line}`}` : 'Esecuzione finita')
-              + (beforeError ? `; ci sono errori nelle righe prima ${cursor ? 'dell’istruzione' : 'della selezione'}` : ''));
-      return view.next;
+      setOutput(result); setStale(true); setAnnounce(runAnnouncement(result));
+      return result.view.next;
     } catch (e) {
       if (request.current === n) setActionError(`Esecuzione non riuscita: ${(e as Error).message}`);
     } finally { if (request.current === n) { setBusy(null); working.current = false; } }
@@ -296,7 +286,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       {solutionNote && <p class="hint" id="r-soluzione-nota">La soluzione modello contiene i risultati: leggerla registra «soluzione vista».</p>}
       {r && (
         <p class="hint" id="r-selezione">
-          «Esegui» prova il codice senza correggerlo. Ctrl+Invio esegue la selezione, oppure tutta l’istruzione sulla riga del cursore e poi passa alla successiva: le righe sopra vengono eseguite prima, in silenzio.
+          «Esegui» prova il codice senza correggerlo. {RUN_KEY_HINT}
         </p>
       )}
       {r && <p class="sr-only" role="status">{busy ? 'R sta lavorando…' : announce}</p>}

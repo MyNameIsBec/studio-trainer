@@ -5,7 +5,7 @@ import type { StudyLink } from './lesson.ts';
 export const R_SLOTS = ['E1', 'E2', 'E3', 'E4'] as const;
 export type RSlot = (typeof R_SLOTS)[number];
 
-/** Dalle note («Simulazione piena: 3 ore»); il testo d'esame non dà una durata. */
+/** Dal piano di allenamento nelle note («Simulazione piena: 3 ore»); un'altra nota dice 90 minuti e i testi dei 7 appelli nulla. */
 export const R_EXAM_MIN = 180;
 
 export interface RExamItem { slot: RSlot; id: string }
