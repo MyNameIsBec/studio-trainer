@@ -51,8 +51,7 @@ export async function readRegular(path: string, maxBytes: number): Promise<Buffe
   return readFile(path).catch(() => null);
 }
 
-async function readPlots(dir: string): Promise<string[]> {
-  const names = (await readdir(dir).catch(() => [])).filter((f) => f.endsWith('.png')).sort();
+async function readPlots(dir: string, names: string[]): Promise<string[]> {
   const plots: string[] = [];
   for (const name of names.slice(0, MAX_PLOTS_SHOWN)) {
     const png = await readRegular(join(dir, name), MAX_PLOT_BYTES);
@@ -66,6 +65,8 @@ export interface RExecution {
   stdout: string;
   stdoutTruncated: boolean;
   error?: RRunView['error'];
+  beforeError?: RRunView['beforeError'];
+  skippedFrom?: number;
   infrastructure?: true;
   plots: string[];
   /** Grafici disegnati: più delle immagini se una ne contiene diversi (`par(mfrow = ...)`). */
@@ -78,55 +79,98 @@ export interface RExecution {
   durationMs: number;
 }
 
-interface RunMeta { error?: { message: string; line: number }; quit?: number; plots: number }
+interface Located { message: string; line: number }
+interface RunMeta { error?: Located; quit?: number; plots: number; before?: boolean; before_errors?: Located[]; skipped?: number }
+interface Progress { line: number; plots: number; before: boolean }
+
+/** Ciò che precede una selezione, dall'inizio del file. `cut`: la selezione comincia in mezzo a una riga di codice. */
+interface Before { text: string; cut: boolean; lines: number }
+
+function beforeOf(before: string | undefined, code: string): Before | null {
+  if (!before) return null;
+  const { source: text } = normalizeSource(before);
+  const rows = text.split('\n');
+  // se dopo c'è solo un commento o la fine della riga, l'istruzione prima della selezione è finita
+  return { text, cut: rows.at(-1)!.trim() !== '' && !/^\s*(#|\n|$)/.test(code), lines: rows.length - 1 };
+}
+
+/** Il primo errore, in ordine di riga, e quanti altri; con `stopped` conta quello che ha fermato tutto. */
+function beforeErrorOf(errors: Located[], stopped?: { message: string; line?: number }): RRunView['beforeError'] {
+  const first = stopped ?? [...errors].sort((a, b) => a.line - b.line)[0];
+  if (!first) return undefined;
+  const more = stopped ? 0 : errors.length - 1;
+  return { ...first, ...(more > 0 && { more }), ...(stopped && { stopped: true as const }) };
+}
 
 async function readJson<T>(path: string): Promise<T | null> {
   const text = await readRegular(path, MAX_OUTPUT_BYTES);
   try { return text && JSON.parse(text.toString('utf8')) as T; } catch { return null; }
 }
 
-/** Esegue il codice nella sandbox; `wanted`: gli oggetti da conservare per la correzione. */
-export async function executeR(source: string, wanted: string[], deps: RDeps): Promise<RExecution> {
+/**
+ * Esegue il codice nella sandbox; `wanted`: gli oggetti da conservare per la correzione. `before`: ciò che precede una
+ * selezione, eseguito prima in silenzio; le righe degli errori si contano da lì.
+ */
+export async function executeR(source: string, wanted: string[], deps: RDeps, precedingText?: string): Promise<RExecution> {
   const { source: code, notices } = normalizeSource(source);
+  const before = beforeOf(precedingText, code);
   const empty = { stdout: '', stdoutTruncated: false, plots: [], plotCount: 0, notes: [], notices, objects: null, durationMs: 0 };
   const { install, executor } = deps;
   if (!install) return { ...empty, error: { message: NO_R }, infrastructure: true };
   return withWorkDir([], async (root, work): Promise<RExecution> => {
     await mkdir(join(root, 'plots'));
-    await writeFile(join(root, 'code.R'), code);
+    await writeFile(join(root, 'code.R'), '\n'.repeat(before?.lines ?? 0) + code);
+    if (before) {
+      await writeFile(join(root, 'before.R'), before.text);
+      if (before.cut) await writeFile(join(root, 'cut'), '');
+    }
     await writeFile(join(root, 'wanted.txt'), wanted.map((w) => `${w}\n`).join(''));
     const r = await execHarness('esegui', root, work, { executor, install });
     if (await didNotStart(r, executor, 'r')) return { ...empty, error: { message: 'Impossibile avviare R nella sandbox' }, infrastructure: true };
 
     const meta = await readJson<RunMeta>(join(root, 'run.json'));
-    const pages = (await readdir(join(root, 'plots')).catch(() => [])).length;
+    const progress = meta ? null : await readJson<Progress>(join(root, 'progress.json'));
+    // R si è fermato prima di arrivare alla selezione
+    const early = before !== null && (meta ? meta.before === true : progress?.before !== false);
+    const hidden = before ? (await readRegular(join(root, 'hidden.txt'), MAX_OUTPUT_BYTES))?.toString('utf8').split('\n') ?? [] : [];
+    const images = early ? [] : (await readdir(join(root, 'plots')).catch(() => []))
+      .filter((f) => f.endsWith('.png') && !hidden.includes(f)).sort();
+    const pages = images.length;
     const notes = [
       ...(r.stdoutTruncated ? [`Uscita troncata a ${MAX_OUTPUT_BYTES / 1024} KB`] : []),
       ...(pages > MAX_PLOTS_SHOWN ? [`Si vedono solo le prime ${MAX_PLOTS_SHOWN} immagini su ${pages}`] : []),
     ];
     const out = {
-      stdout: r.stdout, stdoutTruncated: r.stdoutTruncated, plots: await readPlots(join(root, 'plots')), notices, durationMs: r.durationMs,
+      stdout: r.stdout, stdoutTruncated: r.stdoutTruncated, plots: await readPlots(join(root, 'plots'), images), notices, durationMs: r.durationMs,
       objects: await readRegular(join(root, 'objects.rds'), MAX_OBJECTS_BYTES),
+      ...(meta?.skipped !== undefined && { skippedFrom: meta.skipped }),
     };
     if (!meta) {
       const message = r.status === 'timeout'
         ? `tempo scaduto: R non ha finito entro ${R_TIMEOUT_MS / 1000} s`
         : 'R si è interrotto all’improvviso (memoria esaurita?)';
-      const last = await readJson<{ line: number; plots: number }>(join(root, 'progress.json'));
-      return { ...out, plotCount: Math.max(last?.plots ?? 0, out.plots.length), notes, error: { message, ...(last && { line: last.line }) } };
+      const error = { message, ...(progress && { line: progress.line }) };
+      if (early) return { ...out, stdout: '', plotCount: 0, notes: [], beforeError: beforeErrorOf([], error)! };
+      return { ...out, plotCount: Math.max(progress?.plots ?? 0, out.plots.length), notes, error };
     }
+    const errors = meta.before_errors ?? [];
+    if (early) {
+      const stopped = meta.quit === undefined ? errors.at(-1)! : { message: '`quit()` chiude R: la selezione non è stata eseguita', line: meta.quit };
+      return { ...out, stdout: '', plotCount: 0, notes: [], beforeError: beforeErrorOf(errors, stopped)! };
+    }
+    const beforeError = beforeErrorOf(errors);
     if (meta.quit !== undefined) notes.push(`\`quit()\` alla riga ${meta.quit} chiude R: ciò che segue non è stato eseguito`);
-    return {
-      ...out, plotCount: meta.plots, notes, ...(meta.error && { error: meta.error }) };
+    return { ...out, plotCount: meta.plots, notes, ...(meta.error && { error: meta.error }), ...(beforeError && { beforeError }) };
   });
 }
 
-/** «Esegui»: nessuna correzione. Gli avvisi vanno in coda all'uscita, tra parentesi quadre. */
-export async function runR(source: string, deps: RDeps): Promise<RRunView> {
-  const r = await executeR(source, [], deps);
+/** «Esegui»: nessuna correzione. Gli avvisi vanno in coda all'uscita, tra parentesi quadre. `before`: ciò che precede una selezione. */
+export async function runR(source: string, deps: RDeps, before?: string): Promise<RRunView> {
+  const r = await executeR(source, [], deps, before);
   const tail = [...(deps.executor.caps.bwrap ? [] : [NO_BWRAP_WARNING]), ...r.notes].map((n) => `[${n}]\n`).join('');
   return {
     stdout: r.stdout + (tail && r.stdout && !r.stdout.endsWith('\n') ? '\n' : '') + tail,
-    ...(r.error && { error: r.error }), plots: r.plots, durationMs: r.durationMs, ...(r.infrastructure && { infrastructure: true }),
+    ...(r.error && { error: r.error }), ...(r.beforeError && { beforeError: r.beforeError }),
+    ...(r.skippedFrom !== undefined && { skippedFrom: r.skippedFrom }), plots: r.plots, durationMs: r.durationMs, ...(r.infrastructure && { infrastructure: true }),
   };
 }

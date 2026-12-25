@@ -45,8 +45,8 @@ export function loadRExercises(contentDir: string): { dir: string; data: RExerci
 }
 
 export interface RModule extends CodeExerciseModule {
-  /** «Esegui»: solo uscita, errore e grafici. */
-  run(id: string, source: string): Promise<RRunView>;
+  /** «Esegui»: solo uscita, errore e grafici. `before`: ciò che precede una selezione. */
+  run(id: string, source: string, before?: string): Promise<RRunView>;
 }
 
 /** `install`: R del computer (null: non c'è); se non è dato si cerca con `detect`, e di nuovo a ogni richiesta finché manca. */
@@ -90,9 +90,9 @@ export async function createRModule(
       const { data, dir } = get(id);
       return withSandboxWarning(await gradeR(data, dir, source, await ready()), executor.caps);
     },
-    async run(id, source) {
+    async run(id, source, before) {
       get(id);
-      return runR(source, await ready());
+      return runR(source, await ready(), before);
     },
     solution(id) {
       const it = items.get(id);
