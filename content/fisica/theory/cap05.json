@@ -18,7 +18,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "Non si osservano poli magnetici isolati: le linee di $\\vec B$ sono sempre chiuse. Il magnetismo della calamita viene da correnti microscopiche distribuite in tutto il materiale, non da due cariche magnetiche alle estremità, quindi ogni frammento, comunque sia tagliato, ha entrambi i poli."
+      "spiegazione": "Non si osservano poli magnetici isolati: le linee di $\\vec B$ sono sempre chiuse. Il magnetismo della calamita viene da correnti microscopiche e dai momenti magnetici propri (spin) degli elettroni, distribuiti in tutto il materiale, non da due cariche magnetiche alle estremità, quindi ogni frammento, comunque sia tagliato, ha entrambi i poli."
     },
     {
       "id": "c05-q002",
@@ -120,7 +120,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "Dove le linee convergono, la forza magnetica ha una componente che spinge verso il campo più debole: $v_\\parallel$ si riduce fino a invertirsi. È lo specchio magnetico. Il modulo di $\\vec v$ non cambia, perché la forza non compie lavoro: ciò che perde $v_\\parallel$ lo guadagna $v_\\perp$."
+      "spiegazione": "Dove le linee convergono, la forza magnetica ha una componente che spinge verso il campo più debole: $v_\\parallel$ si riduce fino a invertirsi. È lo specchio magnetico. Il modulo di $\\vec v$ non cambia, perché la forza non compie lavoro: ciò che perde $v_\\parallel$ lo guadagna $v_\\perp$. Attenzione: la nota scrive «verso le regioni a campo più intenso». È un errore: sono respinte da quelle regioni, verso il campo più debole."
     },
     {
       "id": "c05-q008",
@@ -137,7 +137,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "Le velocità sono diverse: da $q\\Delta V = \\frac{1}{2}mv^2$ si ha $v = \\sqrt{2q\\Delta V/m}$, e quindi $r = \\frac{mv}{qB} = \\frac{1}{B}\\sqrt{2m\\Delta V/q}$, che va come $\\sqrt{m}$. Il quadruplo si avrebbe con velocità uguali. Raggio uguale vorrebbe dire non poter separare gli isotopi, che è proprio lo scopo dello spettrometro di massa."
+      "spiegazione": "Le velocità sono diverse: da $q\\Delta V = \\frac{1}{2}mv^2$ si ha $v = \\sqrt{2q\\Delta V/m}$, e quindi $r = \\frac{mv}{qB} = \\frac{1}{B}\\sqrt{2m\\Delta V/q}$, che va come $\\sqrt{m}$. Il quadruplo si avrebbe con velocità uguali. Raggio uguale vorrebbe dire non poter separare gli isotopi, che è proprio lo scopo dello spettrometro di massa. La nota dice che il raggio «dipende da $m/q$»: a parità di velocità è proporzionale a $m/q$, a parità di differenza di potenziale a $\\sqrt{m/q}$."
     },
     {
       "id": "c05-q009",
@@ -171,7 +171,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "$\\vec F = i\\,\\vec l\\times\\vec B$: ruotando le dita della mano destra da nord (corrente) verso l'alto (campo), il pollice indica est. Ovest si ottiene scambiando i fattori del prodotto vettoriale, cioè partendo dal campo. L'alto è parallelo a $\\vec B$ e il sud è parallelo al filo: la forza è perpendicolare a entrambi."
+      "spiegazione": "$\\vec F = i\\,\\vec l\\times\\vec B$: ruotando le dita della mano destra da nord (corrente) verso l'alto (campo), il pollice indica est. Ovest si ottiene scambiando i fattori del prodotto vettoriale, cioè partendo dal campo. L'alto è parallelo a $\\vec B$ e il sud è parallelo al filo: la forza è perpendicolare a entrambi. Attenzione: la «regola pratica» della nota, con il campo che entra nel palmo della mano destra, dà il verso opposto. Con la destra il campo deve uscire dal palmo."
     },
     {
       "id": "c05-q011",
@@ -188,7 +188,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "Serve una forza verso l'alto: $\\vec l\\times\\vec B$, con $\\vec l$ a est e $\\vec B$ a nord, dà proprio l'alto. Con il campo a sud la forza spingerebbe il filo in basso, aggiungendosi al peso. Un campo verso est o ovest è parallelo al filo e non produce forza."
+      "spiegazione": "Serve una forza verso l'alto: $\\vec l\\times\\vec B$, con $\\vec l$ a est e $\\vec B$ a nord, dà proprio l'alto. Con il campo a sud la forza spingerebbe il filo in basso, aggiungendosi al peso. Un campo verso est o ovest è parallelo al filo e non produce forza. Attenzione: la «regola pratica» della nota, con il campo che entra nel palmo della mano destra, dà il verso opposto. Con la destra il campo deve uscire dal palmo."
     },
     {
       "id": "c05-q012",
@@ -308,6 +308,40 @@
         0
       ],
       "spiegazione": "L'accumulo cresce finché la forza elettrica trasversale $qE_H$ è uguale e opposta a $qv_dB$: da lì in poi i portatori procedono dritti, e la tensione di Hall è quella di questo campo. Il campo magnetico resta quello applicato e la corrente continua a scorrere. La forza magnetica non cambia il modulo della velocità."
+    },
+    {
+      "id": "c05-q019",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "sezione",
+      "stem": "Un protone entra in un campo magnetico uniforme con velocità parallela alle linee di campo. Per effetto del solo campo magnetico, il suo moto è:",
+      "options": [
+        "rettilineo accelerato, perché il campo lo spinge in avanti",
+        "rettilineo uniforme, perché la forza è nulla",
+        "circolare uniforme, perché la forza è centripeta",
+        "elicoidale, perché avanza e intanto gira"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "$F = |q|vB\\sin\\theta$ e con $\\theta = 0$ il seno è nullo: nessuna forza, nessuna deviazione. Il campo magnetico non spinge mai lungo le proprie linee; a farlo, su una carica positiva, è il campo elettrico. Il moto è circolare se la velocità è perpendicolare al campo, elicoidale se ha tutte e due le componenti."
+    },
+    {
+      "id": "c05-q020",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "sezione",
+      "stem": "Una particella carica entra in un campo magnetico uniforme con velocità a $30^\\circ$ dalle linee di campo, e descrive un'elica. Come si comportano le due componenti della velocità, parallela e perpendicolare al campo?",
+      "options": [
+        "La parallela cresce nel tempo, la perpendicolare ruota con modulo costante",
+        "La parallela resta costante, la perpendicolare si riduce fino ad annullarsi",
+        "Ruotano entrambe, e l'asse dell'elica è inclinato rispetto al campo",
+        "La parallela resta costante, la perpendicolare ruota con modulo costante"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La forza è perpendicolare a $\\vec B$, quindi non tocca $v_\\parallel$: lungo il campo il moto è uniforme. Dipende solo da $v_\\perp$, che fa ruotare senza cambiarne il modulo, su una circonferenza di raggio $mv_\\perp/|q|B$. I due moti insieme danno un'elica con l'asse parallelo al campo. $v_\\parallel$ cambierebbe in un campo non uniforme, come nella bottiglia magnetica."
     }
   ]
 }

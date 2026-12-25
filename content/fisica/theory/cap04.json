@@ -222,7 +222,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "Il voltmetro ha una resistenza grandissima: in serie quasi blocca la corrente. Ai suoi capi cade praticamente tutta la tensione del generatore, ed è quella che segna, non zero. A rischiare di bruciarsi è l'amperometro messo in parallelo: ha resistenza quasi nulla e, ai capi di una tensione, è percorso da una corrente enorme."
+      "spiegazione": "Il voltmetro ha una resistenza grandissima: in serie quasi blocca la corrente. Ai suoi capi cade praticamente tutta la tensione del generatore, ed è quella che segna, non zero. A rischiare di bruciarsi è l'amperometro messo in parallelo: ha resistenza quasi nulla e, ai capi di una tensione, è percorso da una corrente enorme. Attenzione: la nota dice che si brucia anche il voltmetro in serie. Vale solo per l'amperometro in parallelo."
     },
     {
       "id": "c04-q014",
@@ -341,7 +341,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "La tensione sul condensatore non può saltare, perché la carica impiega un certo tempo ad arrivare: parte da zero e tutta la fem cade su $R$, quindi $i = \\mathcal{E}/R$, il valore massimo. $\\mathcal{E}$ e $0$ sono i valori a regime. La corrente, al contrario della tensione sul condensatore, può saltare."
+      "spiegazione": "La tensione sul condensatore non può saltare, perché la carica impiega un certo tempo ad arrivare: parte da zero e tutta la fem cade su $R$, quindi $i = \\mathcal{E}/R$, il valore massimo. $\\mathcal{E}$ e $0$ sono i valori a regime. La corrente, al contrario della tensione sul condensatore, può saltare. La nota parla di cortocircuito in $t = 0^+$ senza condizioni: vale solo se il condensatore è scarico, come qui."
     },
     {
       "id": "c04-q021",
