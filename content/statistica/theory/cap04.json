@@ -315,10 +315,10 @@
       "sezione": "4.6",
       "origine": "sezione",
       "topic": "regressione",
-      "stem": "Un modello ha R² = 0,05 e pendenza con p = 0,002, su 200 osservazioni. Quale commento è corretto?",
+      "stem": "Un modello ha R² = 0,047 e pendenza con p = 0,002, su 200 osservazioni. Quale commento è corretto?",
       "options": [
         "C’è evidenza di un legame, ma le previsioni saranno imprecise",
-        "Il modello è inutile: con R² = 0,05 non c’è evidenza di alcun legame",
+        "Il modello è inutile: con R² = 0,047 non c’è evidenza di alcun legame",
         "Il legame è molto forte, perché il p-value è molto minore di 0,05",
         "I due risultati si contraddicono: con p così piccolo R² deve essere alto"
       ],
@@ -369,17 +369,17 @@
       "sezione": "4.7",
       "origine": "sezione",
       "topic": "regressione",
-      "stem": "Un punto ha leverage alta ma cade quasi esattamente sulla retta. È influente?",
+      "stem": "Un punto ha leverage alta, ma cade quasi esattamente sulla retta stimata senza di lui. È influente?",
       "options": [
-        "Non per forza: toglierlo può cambiare poco la retta",
+        "No: aggiungerlo o toglierlo cambia poco la retta",
         "No: un punto con leverage alta è sempre un errore di misura",
-        "Sì: un punto vicino alla retta ha sempre distanza di Cook alta",
+        "Sì: un punto lontano dagli altri ha sempre distanza di Cook alta",
         "Sì: leverage alta significa che il punto sposta la retta"
       ],
       "correct": [
         0
       ],
-      "spiegazione": "La leverage dice solo quanto la x del punto è lontana dalle altre, cioè quanto potrebbe pesare. Diventa influente se ha anche un residuo grande: la distanza di Cook combina le due cose. Con residuo quasi nullo è piccola. Un valore estremo di x può essere del tutto corretto. Si controlla ristimando il modello senza quel punto. Attenzione: la nota scrive, nel template d’esame, che i punti con leverage alta influenzano la retta; possono farlo, ma conta anche il residuo."
+      "spiegazione": "La leverage dice solo quanto la x del punto è lontana dalle altre, cioè quanto potrebbe pesare. Qui il punto conferma la retta degli altri dati: aggiungerlo la lascia quasi uguale e la distanza di Cook è vicina a zero. Un valore estremo di x può essere del tutto corretto. Non basta invece vedere un residuo piccolo nel modello che comprende il punto: può essere piccolo proprio perché il punto ha attirato la retta. Si guarda la distanza di Cook o si ristima il modello senza di lui. Attenzione: la nota scrive, nel template d’esame, che i punti con leverage alta influenzano la retta; possono farlo, ma non è detto."
     },
     {
       "id": "c04-q022",

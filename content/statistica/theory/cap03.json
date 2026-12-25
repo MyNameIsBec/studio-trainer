@@ -189,7 +189,7 @@
       "sezione": "3.6",
       "origine": "sezione",
       "topic": "intervalli-test",
-      "stem": "Per stimare μ di una popolazione normale, media e mediana campionarie sono entrambe corrette. In una simulazione l’errore quadratico medio è 0,79 per la media e 1,14 per la mediana. Che cosa se ne conclude?",
+      "stem": "Per stimare μ di una popolazione normale, media e mediana campionarie sono entrambe corrette. In una simulazione con campioni di 20 osservazioni (σ = 4) l’errore quadratico medio è 0,79 per la media e 1,18 per la mediana. Che cosa se ne conclude?",
       "options": [
         "La media è preferibile: a parità di correttezza ha varianza minore",
         "La mediana è distorta: il suo errore quadratico medio è maggiore",
