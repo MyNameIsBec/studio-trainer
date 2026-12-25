@@ -42,16 +42,27 @@ function Check({ c }: { c: CheckResult }) {
   );
 }
 
+/** "3 controlli giusti su 19". */
+export function score({ checks }: GradeReport): string {
+  const n = checks.filter((c) => c.passed).length;
+  return `${n} ${n === 1 ? 'controllo giusto' : 'controlli giusti'} su ${checks.length}`;
+}
+
 /** `collapsePassed`: i controlli superati stanno in un riquadro chiuso, restano in vista quelli falliti. */
 export function GradeReportView({ report, collapsePassed = false }: { report: GradeReport; collapsePassed?: boolean }) {
   const o = OUTCOME[report.outcome];
   const failed = report.checks.filter((c) => !c.passed);
   const passed = report.checks.filter((c) => c.passed);
+  // In R si lavora a pezzi: ciò che non è ancora stato creato non è un errore, e sta in un riquadro solo.
+  const r = report.kind === 'r';
+  const todo = r ? [...new Set(failed.flatMap((c) => c.missing ?? []))] : [];
+  const wrong = r ? failed.filter((c) => c.missing === undefined) : failed;
   const list = (checks: CheckResult[]) => <ul class="checks">{checks.map((c, i) => <Check key={`${c.name}${i}`} c={c} />)}</ul>;
   return (
     <section class="report">
       <span class={`badge ${o.cls}`}>{o.label}</span>
       <small> {report.durationMs} ms</small>
+      {r && !report.infrastructure && <p>{score(report)}</p>}
       {report.notices.length > 0 && <ul class="notices">{report.notices.map((n) => <li key={n}>{n}</li>)}</ul>}
       {report.warnings.length > 0 && (
         <div class="warnings" role="note">
@@ -60,7 +71,14 @@ export function GradeReportView({ report, collapsePassed = false }: { report: Gr
         </div>
       )}
       {report.compileOutput && <pre class="compile-output">{report.compileOutput}</pre>}
-      {list(collapsePassed ? failed : [...failed, ...passed])}
+      {todo.length === 0 && list(collapsePassed ? wrong : [...wrong, ...passed])}
+      {todo.length > 0 && (
+        <>
+          {list(wrong)}
+          <p class="todo"><strong>Ancora da fare:</strong> {todo.map((name, i) => <span key={name}>{i > 0 && ', '}<code>{name}</code></span>)}</p>
+          {!collapsePassed && list(passed)}
+        </>
+      )}
       {collapsePassed && passed.length > 0 && <details><summary>Controlli superati ({passed.length})</summary>{list(passed)}</details>}
       {report.plots && <Plots plots={report.plots} />}
       {report.stdout !== undefined && (

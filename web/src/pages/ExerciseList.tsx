@@ -21,7 +21,8 @@ export function ExerciseList({ kind }: { kind: CodeKind }) {
     api.listExercises(kind).then(setItems, (e: Error) => setError(e.message));
   }, [kind]);
 
-  if (error) return <p class="error">Impossibile caricare gli esercizi: {error}</p>;
+  // Per R il server dice già tutto («Esercizi in R non caricati: …»).
+  if (error) return <p class="error">{kind !== 'r' && 'Impossibile caricare gli esercizi: '}{error}</p>;
   if (!items) return <p>Caricamento…</p>;
   if (kind === 'r') return <ExamList items={items} href={(id) => `${prefix}${KIND_PATH.r}/${id}`} />;
   const families = new Map<string, ExerciseSummary[]>();

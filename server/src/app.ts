@@ -31,10 +31,10 @@ export interface AppDeps {
 }
 
 /** Le rotte che ogni materia ha, sotto il suo prefisso. */
-function mountSubject(app: FastifyInstance, { profile, store, bank, modules, calc, lessons }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): void {
+function mountSubject(app: FastifyInstance, { profile, store, bank, modules, calc, lessons, exerciseProblems }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): void {
   const base = apiPrefix(profile);
   registerProgressRoutes(app, { store, bank, modules, calc, lessons, subject: profile });
-  registerExerciseRoutes(app, modules, store, lessons?.links, base);
+  registerExerciseRoutes(app, modules, store, lessons?.links, base, exerciseProblems?.[0]);
   if (bank) registerTheoryRoutes(app, { bank, store, subject: profile });
   if (lessons) registerStudyRoutes(app, lessons, base);
   if (calc) registerCalcRoutes(app, { module: calc, store, prefix: base });

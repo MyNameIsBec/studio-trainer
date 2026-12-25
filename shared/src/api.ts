@@ -24,6 +24,8 @@ export interface CheckResult {
   message: string;
   expected?: string;
   actual?: string;
+  /** Esercizi R: nome dell'oggetto che il codice non ha ancora creato. */
+  missing?: string;
 }
 
 export interface GradeReport {
@@ -97,6 +99,8 @@ export interface CodeExerciseView {
   source: SourceRef;
   /** Quanti suggerimenti ci sono; i testi si chiedono uno alla volta. */
   hintCount: number;
+  /** Solo esercizi in R: almeno un tentativo superato. */
+  passed?: boolean;
 }
 
 export interface Hint { n: number; text: string }

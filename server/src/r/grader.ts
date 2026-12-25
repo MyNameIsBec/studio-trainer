@@ -115,7 +115,10 @@ function reportOf(ex: RExercise, run: RExecution, compared: Answer | { broken: s
   } else {
     const stopped = `il codice si è fermato prima${line === undefined ? '' : `, alla riga ${line}`}`;
     compared.results.forEach(({ missing, message, ...c }, i) =>
-      checks.push({ name: ex.checks[i]!.name, severity: 'error', ...c, message: missing && run.error ? `${message} (${stopped})` : message }));
+      checks.push({
+        name: ex.checks[i]!.name, severity: 'error', ...c, message: missing && run.error ? `${message} (${stopped})` : message,
+        ...(missing && { missing: ex.checks[i]!.object }),
+      }));
   }
   if (ex.plots !== undefined) {
     checks.push(check(PLOTS_CHECK, run.plotCount >= ex.plots, `Grafici disegnati: ${run.plotCount}; ne servono almeno ${ex.plots}`));

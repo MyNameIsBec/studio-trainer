@@ -120,7 +120,7 @@ export function subjectOverview(config: Config, { profile, store, bank, modules,
       ...problems, ...unread, ...exerciseProblems,
       ...(!fs.existsSync(dir) ? [`Manca la cartella dei contenuti: ${path.join(path.basename(config.contentDir), profile.id)}.`] : []),
       ...(!questions && unread.length === 0 ? ['Non ci sono ancora domande di teoria.'] : []),
-      ...(!exercises ? ['Non ci sono ancora esercizi.'] : []),
+      ...(!exercises && exerciseProblems.length === 0 ? ['Non ci sono ancora esercizi.'] : []),
     ],
   };
 }

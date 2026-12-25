@@ -27,18 +27,23 @@ export function registerExerciseRoutes(
   studyLinks?: (study: string[]) => StudyLink[],
   /** `/api`, o quello della materia (`/api/statistica`). */
   base = '/api',
+  /** Perché gli esercizi in R non si sono potuti leggere. */
+  rProblem?: string,
 ): void {
   const byKind = (kind: string): CodeExerciseModule | undefined => modules.find((m) => m.kind === kind);
+  const passedR = (): Set<string> => new Set(store.listAttempts({ kind: 'r' }).filter((a) => a.outcome === 'pass').map((a) => a.exerciseId));
 
   app.get(`${base}/exercises`, async (req, reply) => {
     const { kind } = req.query as { kind?: string };
     if (kind === undefined) return modules.flatMap((m) => m.list());
     const mod = byKind(kind);
     if (!mod && !(base === '/api' ? KindSchema : SubjectKindSchema).safeParse(kind).success) return reply.code(400).send({ error: 'tipo di esercizio non valido' });
+    // Un elenco vuoto direbbe che non ce ne sono: si dice invece che cosa non va.
+    if (!mod && kind === 'r' && rProblem) return reply.code(503).send({ error: rProblem });
     const list = mod?.list() ?? [];
     // Il segno dei superati nell'elenco di R; gli elenchi di Sistemi Operativi non cambiano.
     if (mod?.kind !== 'r') return list;
-    const passed = new Set(store.listAttempts({ kind: 'r' }).filter((a) => a.outcome === 'pass').map((a) => a.exerciseId));
+    const passed = passedR();
     return list.map((e) => ({ ...e, passed: passed.has(e.id) }));
   });
 
@@ -46,7 +51,7 @@ export function registerExerciseRoutes(
     const { kind, id } = req.params as { kind: string; id: string };
     const view = byKind(kind)?.view(id);
     if (!view) return reply.code(404).send({ error: 'esercizio non trovato' });
-    return { ...view, ...(view.study && studyLinks && { studyLinks: studyLinks(view.study) }) } satisfies CodeExerciseView;
+    return { ...view, ...(view.kind === 'r' && { passed: passedR().has(id) }), ...(view.study && studyLinks && { studyLinks: studyLinks(view.study) }) } satisfies CodeExerciseView;
   });
 
   // senza HEAD: chiederlo registrerebbe un aiuto che nessuno ha visto
@@ -55,7 +60,8 @@ export function registerExerciseRoutes(
     const mod = byKind(kind);
     const sol = mod?.solution(id);
     if (!mod || !sol) return reply.code(404).send({ error: 'esercizio non trovato' });
-    store.addHelp(mod.kind, id, 'solution', new Date().toISOString());
+    // In R il commento modello sta qui: rileggerlo dopo aver superato l'esercizio non è un aiuto.
+    if (mod.kind !== 'r' || !passedR().has(id)) store.addHelp(mod.kind, id, 'solution', new Date().toISOString());
     return sol;
   });
 

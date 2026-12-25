@@ -40,7 +40,8 @@ async function mount(): Promise<void> {
 beforeEach(async () => {
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'so-r-'));
   config = { ...loadConfig({ SO_DATA_DIR: path.join(tmp, 'data'), SO_CONTENT_DIR: path.join(tmp, 'content'), SO_VAULT_DIR: path.join(tmp, 'vault') }), webDist: path.join(tmp, 'nope') };
-  fs.cpSync(path.join(loadConfig({}).contentDir, 'statistica', 'r'), path.join(config.contentDir, 'statistica', 'r'), { recursive: true });
+  // Un esercizio solo: la banca vera ne ha molti, e cambiano.
+  fs.cpSync(path.join(loadConfig({}).contentDir, 'statistica', 'r', ID), path.join(config.contentDir, 'statistica', 'r', ID), { recursive: true });
   const note = path.join(config.vaultDir, SUBJECTS.statistica.chapters[0]!.note);
   fs.mkdirSync(path.dirname(note), { recursive: true });
   fs.writeFileSync(note, `# Descrittiva\n\n## 13. Variabili\n\n${words(50)}\n`);
@@ -110,9 +111,31 @@ test('un esercizio R guasto toglie solo gli esercizi R, e la materia dice perch�
   const all = await get<SubjectOverview[]>('/api/subjects');
   expect(all.find((s) => s.id === 'statistica')).toMatchObject({ exercises: false, missing: expect.arrayContaining([expect.stringContaining('Esercizi in R non caricati')]) });
   expect(all.find((s) => s.id === 'so')).not.toHaveProperty('r');
-  expect(await get('/api/statistica/exercises?kind=r')).toEqual([]);
+  // Un messaggio solo, quello vero: non «non ci sono ancora esercizi».
+  expect(all.find((s) => s.id === 'statistica')!.missing).not.toContain('Non ci sono ancora esercizi.');
+  const list = await app.inject('/api/statistica/exercises?kind=r');
+  expect(list.statusCode).toBe(503);
+  expect(list.json()).toEqual({ error: expect.stringContaining('Esercizi in R non caricati') });
 });
 
 test('panoramica: Statistica dice che ha esercizi in R', async () => {
   expect((await get<SubjectOverview[]>('/api/subjects')).find((s) => s.id === 'statistica')).toMatchObject({ r: true, exercises: true });
+});
+
+test('la soluzione: registra l’aiuto solo a chi non ha superato; la scheda dice se è superato', async () => {
+  const helps = () => statistica.store.listHelp().length;
+  expect(await get(`/api/statistica/exercises/r/${ID}`)).toMatchObject({ passed: false });
+  await get(`/api/statistica/exercises/r/${ID}/solution`);
+  expect(helps()).toBe(1);
+  await post('/api/statistica/attempts', attempt('r'));
+  expect(await get(`/api/statistica/exercises/r/${ID}`)).toMatchObject({ passed: true });
+  await get(`/api/statistica/exercises/r/${ID}/solution`);
+  expect(helps()).toBe(1);
+});
+
+test('il quiz di Sistemi Operativi non conosce `exercise` e risponde come prima', async () => {
+  const bad = await app.inject('/api/theory/quiz?exercise=x');
+  expect(bad.statusCode).toBe(400);
+  expect(bad.json()).toEqual({ error: 'serve uno solo tra chapter, set e monitor (size 1–100)' });
+  expect((await app.inject('/api/theory/quiz?chapter=1&exercise=x')).statusCode).toBe(200);
 });

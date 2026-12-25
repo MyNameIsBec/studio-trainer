@@ -8,6 +8,17 @@ const exercises = loadRExercises(path.join(import.meta.dirname, '../../../conten
 
 test('ci sono esercizi', () => expect(exercises.length).toBeGreaterThan(0));
 
+// Un id scritto male non darebbe errore: la domanda non comparirebbe sotto nessun esercizio.
+test('ogni domanda di interpretazione cita un esercizio che c’è', () => {
+  const dir = path.join(import.meta.dirname, '../../../content/statistica/theory');
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')) : [];
+  const ids = new Set(exercises.map((e) => e.id));
+  for (const f of files) {
+    const { questions } = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as { questions: { id: string; exercise?: string }[] };
+    for (const q of questions) if (q.exercise !== undefined) expect([...ids], `${f} ${q.id}`).toContain(q.exercise);
+  }
+});
+
 describe.each(exercises)('$id', ({ dir, data }) => {
   const read = (f: string) => fs.readFileSync(path.join(dir, f), 'utf8');
 

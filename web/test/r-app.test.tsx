@@ -1,7 +1,7 @@
 /** Gli esercizi in R: menu, elenco per appello, pagina con Esegui, Correggi, grafici, commento e domande, ritorno alla tappa. */
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { CodeExerciseView, ExerciseSummary, GradeReport, RRunView, SubjectOverview, TheoryQuestionView } from '@so/shared';
+import { SUBJECTS, type CodeExerciseView, type ExerciseSummary, type GradeReport, type RRunView, type SubjectOverview, type TheoryQuestionView } from '@so/shared';
 
 // Come l'editor vero, riferisce la selezione: qui quella fatta nella textarea.
 vi.mock('../src/components/CodeEditor', () => ({
@@ -19,6 +19,8 @@ vi.mock('../src/components/CodeEditor', () => ({
 }));
 
 import { App } from '../src/App.tsx';
+import { CodeExercisePage } from '../src/pages/CodeExercisePage.tsx';
+import { SubjectProvider } from '../src/subject.ts';
 import { memoryStorage } from './storage.ts';
 
 const ID = '2026-07-06-e1';
@@ -46,6 +48,11 @@ const overview: SubjectOverview = { id: 'statistica', r: true, examDate: null, s
 let run: RRunView;
 let grade: GradeReport;
 let sent: { url: string; source: string }[];
+/** Se l'esercizio risulta già superato, ed errore dell'elenco (contenuto guasto). */
+let passed: boolean;
+let broken: string | null;
+/** Se c'è, «Esegui» risponde solo quando lo si chiama. */
+let hold: (() => void) | null | 'wait';
 let urls: string[];
 const json = (b: unknown) => new Response(JSON.stringify(b), { headers: { 'content-type': 'application/json' } });
 
@@ -54,16 +61,22 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', memoryStorage());
   run = { stdout: '[1] 311.4\nWarning message:\nqualcosa\n', plots: [png], durationMs: 400 };
   grade = graded;
-  sent = []; urls = [];
+  sent = []; urls = []; passed = false; broken = null; hold = null;
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     urls.push(url);
     if (init?.method === 'POST') {
       sent.push({ url, source: (JSON.parse(init.body as string) as { source: string }).source });
+      if (url.endsWith('/run') && hold === 'wait') {
+        const answer = run;
+        await new Promise<void>((done) => { hold = done; });
+        return json(answer);
+      }
       return json(url.endsWith('/run') ? run : grade);
     }
     if (url === '/api/subjects') return json([overview]);
-    if (url === '/api/statistica/exercises?kind=r') return json(list);
-    if (url === `/api/statistica/exercises/r/${ID}`) return json(view);
+    if (url === '/api/statistica/exercises?kind=r') return broken ? new Response(JSON.stringify({ error: broken }), { status: 503 }) : json(list);
+    if (url === `/api/statistica/exercises/r/${ID}`) return json({ ...view, passed });
+    if (url === '/api/statistica/exercises/r/altro') return json({ ...view, id: 'altro', title: 'Altro esercizio', passed });
     if (url.endsWith('/solution')) return json({ code: 'medie <- 1', notes: [], errata: [], commento: 'La profondità ha **due gruppi**.' });
     if (url === `/api/statistica/theory/quiz?exercise=${ID}`) return json([question]);
     if (url === '/api/statistica/study') return json([]);
@@ -145,7 +158,9 @@ test('Correggi: controlli, grafici e domande di interpretazione; la nota svolta 
   click('Correggi');
   expect(await screen.findByText('valori diversi')).toBeTruthy();
   expect(screen.getByRole('img', { name: 'Grafico 2 di 2' })).toBeTruthy();
-  expect(await screen.findByText(question.stem)).toBeTruthy();
+  // Non superato: le domande stanno dietro un clic, perché svelano risultati.
+  fireEvent.click(await screen.findByRole('button', { name: 'Mostra le domande di interpretazione' }));
+  expect(screen.getByText(question.stem)).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'Domande di interpretazione' })).toBeTruthy();
   expect(screen.getByRole('link', { name: /soluzione svolta/ }).getAttribute('href')).toBe('obsidian://x');
   expect(sent).toEqual([{ url: `/api/statistica/exercises/r/${ID}/grade`, source: view.starter }]);
@@ -193,4 +208,100 @@ test('Correggi toglie il risultato di «Esegui», che parlava del codice di prim
   await screen.findByText('valori diversi');
   expect(screen.queryByText(/Errore alla riga/)).toBeNull();
   expect(screen.queryByRole('img', { name: 'Grafico 1 di 1' })).toBeNull();
+});
+
+test('gli oggetti non ancora creati stanno in un riquadro solo, fra gli errori veri e i controlli giusti', async () => {
+  const miss = (name: string, object: string) => ({ name, passed: false, severity: 'error' as const, message: `manca l'oggetto \`${object}\` (il codice si è fermato prima, alla riga 3)`, missing: object });
+  grade = { ...graded, plots: [], checks: [
+    { name: 'esecuzione', passed: false, severity: 'error', message: 'Riga 3: boh' },
+    { name: 'Medie', passed: true, severity: 'error', message: '`medie` è corretto' },
+    miss('Variabilità', 'variabilita'), miss('Frequenze', 'freq_ass'),
+    { name: 'Mediane', passed: false, severity: 'error', message: 'valori diversi' },
+  ] };
+  await openExercise();
+  click('Correggi');
+  const todo = await screen.findByText(/Ancora da fare/);
+  expect(todo.closest('.todo')!.textContent).toContain('Ancora da fare: variabilita, freq_ass');
+  expect(screen.queryByText(/manca l’oggetto|manca l'oggetto/)).toBeNull();
+  expect(screen.getByText('Non superato')).toBeTruthy();
+  expect(screen.getByText('1 controllo giusto su 5')).toBeTruthy();
+  const text = document.querySelector('.report')!.textContent!;
+  const at = ['Riga 3: boh', 'valori diversi', 'Ancora da fare', 'è corretto'].map((s) => text.indexOf(s));
+  expect(at).toEqual([...at].sort((a, b) => a - b));
+  expect(at[0]).toBeGreaterThan(-1);
+});
+
+const announced = () => [...document.querySelectorAll('.sr-only[role="status"]')].map((e) => e.textContent).join();
+
+test('i lettori di schermo sentono la fine dell’esecuzione e l’esito', async () => {
+  await openExercise();
+  click('Esegui');
+  await waitFor(() => expect(announced()).toContain('Esecuzione finita'));
+  run = { stdout: '', plots: [], durationMs: 1, error: { message: 'boh', line: 2 } };
+  click('Esegui');
+  await waitFor(() => expect(announced()).toContain('Esecuzione finita con un errore alla riga 2'));
+  click('Correggi');
+  await waitFor(() => expect(announced()).toContain('Non superato: 0 controlli giusti su 1'));
+});
+
+test('il commento modello avverte: contiene i risultati, e che cosa si registra', async () => {
+  await openExercise();
+  expect(screen.getByText(/contiene i risultati.*registra «soluzione vista»/)).toBeTruthy();
+  passed = true;
+  await openExercise();
+  expect(screen.getByText(/contiene i risultati.*non registra nulla/)).toBeTruthy();
+  click('Correggi');
+  // Superato: le domande si vedono subito.
+  expect(await screen.findByText(question.stem)).toBeTruthy();
+});
+
+test('«Esegui» segna la correzione di prima come vecchia', async () => {
+  await openExercise();
+  click('Correggi');
+  await screen.findByText('valori diversi');
+  expect(screen.queryByText(/correzione di prima/i)).toBeNull();
+  click('Esegui');
+  expect(await screen.findByText(/correzione di prima/i)).toBeTruthy();
+  click('Correggi');
+  await waitFor(() => expect(screen.queryByText(/correzione di prima/i)).toBeNull());
+});
+
+test('l’errore si legge una volta anche se in coda c’è altro', async () => {
+  await openExercise();
+  run = { stdout: "[1] 7\nguasto grave\n[Uscita troncata a 64 KB]\n", plots: [], durationMs: 5, error: { message: 'guasto grave', line: 3 } };
+  click('Esegui');
+  await screen.findByText(/Errore alla riga 3/);
+  expect(screen.getAllByText(/guasto grave/)).toHaveLength(1);
+  expect(screen.getByText(/Uscita troncata/)).toBeTruthy();
+});
+
+test('da un esercizio a un altro e ritorno: la risposta vecchia di «Esegui» si scarta', async () => {
+  const page = (id: string) => <CodeExercisePage kind="r" id={id} />;
+  const inSubject = (id: string) => <SubjectProvider value={SUBJECTS.statistica}>{page(id)}</SubjectProvider>;
+  const { rerender } = render(inSubject(ID));
+  await screen.findByRole('textbox', { name: 'Codice R' });
+  hold = 'wait';
+  click('Esegui');
+  await waitFor(() => expect(typeof hold).toBe('function'));
+  rerender(inSubject('altro'));
+  await screen.findByRole('heading', { name: 'Altro esercizio' });
+  rerender(inSubject(ID));
+  await screen.findByRole('heading', { name: 'Terremoti' });
+  await act(async () => { (hold as () => void)(); await new Promise((r) => setTimeout(r, 20)); });
+  expect(screen.queryByText(/311\.4/)).toBeNull();
+});
+
+test('il commento segue le modifiche di un’altra scheda', async () => {
+  await openExercise();
+  const key = `statistica:draft:r:${ID}:commento`;
+  localStorage.setItem(key, 'dall’altra scheda');
+  await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key })); });
+  expect((screen.getByRole('textbox', { name: 'Il tuo commento' }) as HTMLTextAreaElement).value).toBe('dall’altra scheda');
+});
+
+test('contenuto guasto: l’elenco dice solo il motivo vero', async () => {
+  broken = 'Esercizi in R non caricati: exercise.json illeggibile';
+  open('/statistica/r');
+  expect(await screen.findByText(broken)).toBeTruthy();
+  expect(screen.queryByText(/Non ci sono ancora/)).toBeNull();
 });

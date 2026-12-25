@@ -44,8 +44,9 @@ export function registerTheoryRoutes(app: FastifyInstance, { bank, store, subjec
   });
 
   app.get(`${base}/theory/quiz`, async (req, reply) => {
-    const parsed = QuizQuery.safeParse(req.query);
-    if (!parsed.success) return reply.code(400).send({ error: 'serve uno solo tra chapter, set, monitor ed exercise (size 1–100)' });
+    // `exercise` c'è solo fuori da Sistemi Operativi, che lo ignora e risponde come sempre.
+    const parsed = QuizQuery.safeParse(subject.id === 'so' ? { ...(req.query as object), exercise: undefined } : req.query);
+    if (!parsed.success) return reply.code(400).send({ error: subject.id === 'so' ? 'serve uno solo tra chapter, set e monitor (size 1–100)' : 'serve uno solo tra chapter, set, monitor ed exercise (size 1–100)' });
     const { chapter, set, monitor, exercise, size, ripasso, nuove } = parsed.data;
     // Domande di coda: tutte, nell'ordine del file.
     if (monitor !== undefined) return bank.byMonitor(monitor).map((q) => toQuestionView(q, q.chapter));

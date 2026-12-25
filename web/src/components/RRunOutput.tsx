@@ -5,8 +5,9 @@ import { Plots } from './Plots.tsx';
 export function RRunOutput({ output, selection }: { output: RRunView; selection: boolean }) {
   const { error, plots, infrastructure } = output;
   // L'errore è già nel suo riquadro: in coda all'uscita sarebbe ripetuto.
-  const printed = output.stdout.trimEnd();
-  const stdout = error && printed.endsWith(error.message) ? printed.slice(0, -error.message.length).trimEnd() : output.stdout;
+  // Dopo l'errore possono esserci note del motore: si toglie l'ultima copia, non per forza la coda.
+  const at = error ? output.stdout.lastIndexOf(error.message) : -1;
+  const stdout = at < 0 ? output.stdout : (output.stdout.slice(0, at) + output.stdout.slice(at + error!.message.length).replace(/^\n/, '')).trimEnd();
   return (
     <section class="r-run" aria-labelledby="r-run-title">
       <h2 id="r-run-title">{selection ? 'Risultato della selezione' : 'Risultato dell’esecuzione'}</h2>
