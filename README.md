@@ -71,7 +71,7 @@ npx vitest run --project server server/test/today server/test/subjects
 ```
 
 `npm test` li lancia tutti, ma è lungo: i test di Java da soli hanno preso 47 minuti. Conviene un gruppo alla volta, cioè
-una cartella di `server/test`. Quelli lenti lanciano processi veri: `monitor`, `content` e `runner` (Java), `program` (C),
+una cartella di `server/test`. Quelli lenti lanciano processi veri: `monitor`, `content` e `runner` (Java), `program` (C e Java),
 `r` (R, qualche minuto).
 
 Con poca memoria (8 GB): un gruppo per volta, `--maxWorkers=2`, e niente Java insieme al resto. Un test che fallisce solo
