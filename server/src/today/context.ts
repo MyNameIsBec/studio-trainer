@@ -37,7 +37,8 @@ export interface Turn { day: string; again: boolean }
 export type PracticeKind = 'r' | 'calc';
 export type Turns = Partial<Record<PracticeKind | 'rehearsal', Turn>>;
 
-export interface Step extends PathStep { chapter: number }
+/** `order`: il posto nel percorso. */
+export interface Step extends PathStep { chapter: number; order: number }
 
 export interface Exercise {
   kind: PracticeKind;
@@ -81,7 +82,7 @@ export type SubjectState = ReturnType<typeof subjectState>;
 
 export function subjectState(input: SubjectInput, now: string) {
   const today = romeDay(now);
-  const steps: Step[] = input.lessons.flatMap((p) => p.steps.map((s) => ({ ...s, chapter: p.chapter })));
+  const steps: Step[] = input.lessons.flatMap((p) => p.steps.map((s) => ({ ...s, chapter: p.chapter }))).map((s, order) => ({ ...s, order }));
   const required = steps.filter((s) => !s.optional && !isDone(s));
   // Si comincia dalla tappa che la home chiama «Continua»; quelle rimaste indietro vengono dopo.
   const resume = resumeStep(input.lessons);
@@ -95,7 +96,7 @@ export function subjectState(input: SubjectInput, now: string) {
     const r = parseStudyRef(ref);
     const found = r && steps.find((s) => s.chapter === r.chapter && s.sezioni.includes(r.sezione));
     return found && !isDone(found) ? [found] : [];
-  }))].sort((a, b) => steps.indexOf(a) - steps.indexOf(b));
+  }))].sort((a, b) => a.order - b.order);
   const recentExams = [...new Set(input.r.flatMap((e) => parseExerciseDate(e.id) ?? []))].sort().slice(-HELD_EXAMS);
 
   const exercise = (kind: PracticeKind, key: string, e: ExerciseSummary | CalcSummary, group: string): Exercise => {

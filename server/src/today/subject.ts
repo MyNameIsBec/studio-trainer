@@ -15,10 +15,13 @@ export type { Rehearsal, SubjectInput, Turns } from './context.ts';
 const FINAL_DAYS = 5;
 /** Alla vigilia il ripasso è leggero. */
 const EVE_MINUTES = 30;
-/** Quanto del tempo va agli esercizi: mentre si studia, a percorso finito, negli ultimi giorni. */
-const PRACTICE = { studying: 1 / 3, finished: 2 / 3, final: 1 };
-/** Parte del tempo che in media resta alle tappe, tolti ripasso ed esercizi: serve a dire se ci stanno. */
-const LESSON_PART = 0.4;
+/** Quanto del tempo va agli esercizi: mentre si studia, se l'esame è vicino e le tappe non ci stanno, a percorso finito, negli ultimi giorni. */
+const PRACTICE = { studying: 0.4, pressed: 0.6, finished: 2 / 3, final: 3 / 4 };
+/** Finché restano tappe: il ripasso al massimo un terzo del tempo (sotto la metà consentita), le tappe almeno un quarto. */
+const REVIEW_PART = 1 / 3;
+const LESSON_FLOOR = 1 / 4;
+/** Dove ci sono esercizi R, a quelli di calcolo va una parte più piccola: il tempo serve alle tappe. */
+const CALC_BESIDE_R = 1 / 4;
 const QUIZ_SIZE = 10;
 const REPEAT_AFTER = 7;
 /** Le prove intere si propongono da due settimane prima; a percorso non finito, solo nell'ultima. */
@@ -46,16 +49,41 @@ const isFinal = (daysLeft: number | null): boolean => daysLeft !== null && daysL
 
 interface Lessons {
   steps: { step: Step; reason: string }[];
-  /** Minuti al giorno, in tutto, con cui le tappe rimaste starebbero nei giorni rimasti; `null` se ci stanno già o manca la data. */
+  /**
+   * Minuti al giorno, in tutto, con cui le tappe rimaste starebbero nei giorni rimasti, o più del massimo se non basta
+   * nemmeno quello; `null` se ci stanno già o manca la data. Negli ultimi giorni conta solo che ne restano.
+   */
   wanted: number | null;
 }
 
-function wantedMinutes({ pending, daysLeft }: SubjectState, { total, share }: { total: number; share: number }): number | null {
+/** Quanti esercizi al giorno, in media: uno o più se la parte ne contiene, altrimenti uno ogni tanti giorni. */
+function pace(kind: PracticeKind, minutes: number): number {
+  const perDay = minutes / MINUTES[kind];
+  return perDay >= 1 ? Math.floor(perDay) : 1 / Math.round(1 / perDay);
+}
+
+/** I minuti di tappe che il piano dà in media ogni giorno a una materia che ne ha `minutes`. */
+function lessonMinutes(minutes: number, hasR: boolean): number {
+  const practice = minutes * PRACTICE.studying;
+  const calc = MINUTES.calc * pace('calc', practice * (hasR ? CALC_BESIDE_R : 1));
+  const usual = Math.max(minutes * LESSON_FLOOR, minutes * (1 - REVIEW_PART) - calc);
+  if (!hasR) return usual;
+  const perDay = pace('r', practice);
+  const room = Math.max(0, minutes - MINUTES.r * Math.max(1, perDay));
+  const days = Math.min(1, perDay);
+  return days * Math.min(room, Math.max(minutes * LESSON_FLOOR, room - minutes * REVIEW_PART)) + (1 - days) * usual;
+}
+
+function wantedMinutes({ pending, daysLeft, exercises }: SubjectState, { total, share }: { total: number; share: number }): number | null {
   if (daysLeft === null || pending.length === 0) return null;
-  const days = Math.max(1, daysLeft > FINAL_DAYS ? daysLeft - FINAL_DAYS : daysLeft - 1);
-  const perDay = pending.reduce((n, s) => n + s.minutes, 0) / days / LESSON_PART;
-  const wanted = Math.ceil((perDay * total) / Math.max(1, share) / 5) * 5;
-  return wanted > total || isFinal(daysLeft) ? wanted : null;
+  if (isFinal(daysLeft)) return total;
+  const left = pending.reduce((n, s) => n + s.minutes, 0);
+  const hasR = exercises.some((e) => e.kind === 'r');
+  const enough = (t: number): boolean => lessonMinutes((t * share) / total, hasR) * (daysLeft - FINAL_DAYS) >= left;
+  if (enough(total)) return null;
+  let wanted = Math.floor(total / 5) * 5 + 5;
+  while (wanted <= MAX_MINUTES_PER_DAY && !enough(wanted)) wanted += 5;
+  return wanted;
 }
 
 /**
@@ -92,32 +120,39 @@ function lessonsOf(state: SubjectState, usual: { total: number; share: number })
 function paceNotice({ pending, daysLeft }: SubjectState, wanted: number): string {
   const count = pending.length === 1 ? 'Resta 1 tappa' : `Restano ${pending.length} tappe`;
   const minutes = pending.reduce((n, s) => n + s.minutes, 0);
-  const need = wanted > MAX_MINUTES_PER_DAY ? 'non ci starebbero tutte' : `per farle tutte servirebbero circa ${wanted} minuti al giorno in tutto`;
-  const plan = isFinal(daysLeft) ? 'da qui all’esame entrano solo quelle che servono agli esercizi' : 'il piano comincia da quelle che servono agli esercizi d’esame';
-  return `${count} (${minutes} minuti): ${need}; ${plan}.`;
+  if (isFinal(daysLeft)) {
+    const extra = Math.ceil(minutes / Math.max(1, daysLeft! - 1) / 5) * 5;
+    return `${count} (${minutes} minuti). Da qui all’esame il piano apre solo quelle che servono agli esercizi: per leggerle tutte servirebbero circa ${extra} minuti al giorno in più.`;
+  }
+  const need = wanted > MAX_MINUTES_PER_DAY ? `non ci starebbero tutte nemmeno con ${MAX_MINUTES_PER_DAY} minuti al giorno` : `per farle tutte servirebbero circa ${wanted} minuti al giorno in tutto`;
+  return `${count} (${minutes} minuti): ${need}. Si comincia da quelle che servono agli esercizi d’esame.`;
 }
 
 // ---- pratica ----------------------------------------------------------------------------------------------------------
 
 function practicePart(state: SubjectState, lessons: Lessons): number {
-  return isFinal(state.daysLeft) ? PRACTICE.final : lessons.steps.length > 0 ? PRACTICE.studying : PRACTICE.finished;
+  // A pochi giorni dall'esame, aver provato almeno un esercizio R per tipo viene prima del ripasso.
+  const r = groupBy(state.exercises.filter((e) => e.kind === 'r'), (e) => e.group);
+  if (isFinal(state.daysLeft) && [...r.values()].some((group) => group.every((e) => e.mastery === 'nuovo'))) return 1;
+  return isFinal(state.daysLeft) ? PRACTICE.final : lessons.steps.length === 0 ? PRACTICE.finished : lessons.wanted !== null && state.daysLeft! <= 2 * FINAL_DAYS ? PRACTICE.pressed : PRACTICE.studying;
 }
 
-/** Quanti esercizi di quel tipo oggi: uno o più se la parte ne contiene, altrimenti uno ogni tanti giorni. */
-function turnsToday(state: SubjectState, kind: PracticeKind, minutes: number, part: number, turns: Turns): number {
-  const perDay = (minutes * part) / MINUTES[kind];
+/** A quanti esercizi di quel tipo tocca oggi. */
+function turnsToday(state: SubjectState, kind: PracticeKind, minutes: number, turns: Turns): number {
+  const perDay = pace(kind, minutes);
   const done = state.doneToday(kind);
-  if (perDay >= 1) return Math.max(0, Math.floor(perDay) - done);
+  if (perDay >= 1) return Math.max(0, perDay - done);
   const last = turns[kind]?.day;
-  return done === 0 && (last === undefined || daysBetween(last, state.today) >= Math.ceil(1 / perDay)) ? 1 : 0;
+  return done === 0 && (last === undefined || daysBetween(last, state.today) >= Math.round(1 / perDay)) ? 1 : 0;
 }
 
 /** Gli esercizi che si possono fare oggi: rifacimenti e nuovi si alternano, i nuovi girano fra i tipi provati meno. */
-function candidates({ exercises }: SubjectState, kind: PracticeKind, turns: Turns): Exercise[] {
+function candidates({ exercises, daysLeft }: SubjectState, kind: PracticeKind, turns: Turns): Exercise[] {
   const mine = exercises.filter((e) => e.kind === kind && !e.today);
   const again = mine.filter(isRetry).sort((a, b) => b.since - a.since);
   const tried = new Map<string, number>();
   for (const e of exercises) if (e.kind === kind && e.mastery !== 'nuovo') tried.set(e.group, (tried.get(e.group) ?? 0) + 1);
+  const seen = new Set(tried.keys());
   const fresh: Exercise[] = [];
   const pool = mine.filter((e) => e.mastery === 'nuovo' && e.missing.length === 0 && !e.held);
   while (pool.length > 0) {
@@ -126,8 +161,11 @@ function candidates({ exercises }: SubjectState, kind: PracticeKind, turns: Turn
     tried.set(next.group, (tried.get(next.group) ?? 0) + 1);
     fresh.push(next);
   }
-  const [a, b] = turns[kind]?.again ? [fresh, again] : [again, fresh];
-  return Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter((e) => e !== undefined);
+  // Vicino all'esame conta averne provato almeno uno per tipo: quelli vengono prima di ogni rifacimento.
+  const unseen = isFinal(daysLeft) ? fresh.filter((e, i) => !seen.has(e.group) && fresh.findIndex((x) => x.group === e.group) === i) : [];
+  const rest = fresh.filter((e) => !unseen.includes(e));
+  const [a, b] = turns[kind]?.again ? [rest, again] : [again, rest];
+  return unseen.concat(Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter((e) => e !== undefined));
 }
 
 const again = (e: Exercise): string =>
@@ -193,13 +231,13 @@ function rehearsalItem(state: SubjectState, lessons: Lessons, { minutes, turns }
 function reserve(state: SubjectState, lessons: Lessons, options: Options): { rehearsal: TodayItem | null; practice: Exercise[] } {
   const rehearsal = rehearsalItem(state, lessons, options);
   if (rehearsal && rehearsal.minutes >= options.minutes) return { rehearsal, practice: [] };
-  const part = practicePart(state, lessons);
-  const pick = (kind: PracticeKind) => candidates(state, kind, options.turns).slice(0, turnsToday(state, kind, options.minutes, part, options.turns));
+  const pick = (kind: PracticeKind, part = practicePart(state, lessons)) => candidates(state, kind, options.turns).slice(0, turnsToday(state, kind, options.minutes * part, options.turns));
   const r = pick('r');
   if (r.length > 0 || state.doneToday('r') > 0) return { rehearsal, practice: r };
   // Negli ultimi giorni solo esercizi d'esame: quelli di calcolo, dove c'è R, sono un ripiego o un ripasso.
   const onlyRetries = isFinal(state.daysLeft) && candidates(state, 'r', options.turns).length > 0;
-  return { rehearsal, practice: pick('calc').filter((e) => !onlyRetries || isRetry(e)) };
+  const beside = lessons.steps.length > 0 && state.exercises.some((e) => e.kind === 'r') ? CALC_BESIDE_R : 1;
+  return { rehearsal, practice: pick('calc', practicePart(state, lessons) * beside).filter((e) => !onlyRetries || isRetry(e)) };
 }
 
 /**
@@ -215,7 +253,7 @@ export function neededMinutes(input: SubjectInput, options: Options): { minutes:
   if (practice.length > 0) return { minutes: state.spent + MINUTES[practice[0]!.kind], big: MINUTES[practice[0]!.kind] };
   const next = lessons.steps[0]?.step.minutes ?? 0;
   const due = dueQuizzes(state).reduce((n, g) => n + g.ids.length, 0);
-  return { minutes: state.spent + next + Math.min(due, Math.floor(options.minutes / 2)) };
+  return { minutes: state.spent + next + Math.min(due, Math.floor(options.minutes * REVIEW_PART)) };
 }
 
 export function composeSubject(input: SubjectInput, options: Options): Composed {
@@ -249,28 +287,37 @@ export function composeSubject(input: SubjectInput, options: Options): Composed 
   };
   turn.forEach(take);
 
-  // Il ripasso, rifacimenti compresi, sta nella metà dei minuti e lascia posto a una tappa, finché ce ne sono.
+  // Il ripasso, rifacimenti compresi, ha un limite e lascia posto alle tappe, finché ce ne sono.
   const studying = lessons.steps.length > 0;
   const redo = practice.filter(isRetry).reduce((n, e) => n + MINUTES[e.kind], 0);
   const half = Math.floor(options.minutes / 2);
   const due = quizzes.reduce((n, g) => n + g.ids.length, 0);
-  let review = Math.max(0, Math.min(due, left, studying ? Math.min(half - redo, left - lessons.steps[0]!.step.minutes) : half));
+  const lessonRoom = studying ? Math.max(lessons.steps[0]!.step.minutes, Math.floor(options.minutes * LESSON_FLOOR)) : 0;
+  let review = Math.max(0, Math.min(due, left - lessonRoom, studying ? Math.floor(options.minutes * REVIEW_PART) - redo : half));
   left -= review;
 
   const chosen: Lessons['steps'] = [];
-  for (const l of lessons.steps) {
-    if (l.step.minutes > left) break;
-    chosen.push(l);
-    left -= l.step.minutes;
-  }
+  const read = (steps: Lessons['steps']): void => {
+    for (const l of steps) {
+      if (chosen.some((c) => c.step === l.step)) continue;
+      if (l.step.minutes > left) break;
+      chosen.push(l);
+      left -= l.step.minutes;
+    }
+  };
+  read(lessons.steps);
 
   // Niente più tappe da aggiungere: il resto va a ciò che è in scadenza e ad altra pratica.
   let fresh: TodayItem[] = [];
   if (chosen.length === lessons.steps.length) {
     const more = Math.min(left, due - review);
-    if (!studying) { review += more; left -= more; }
+    review += more;
+    left -= more;
     const onlyExam = isFinal(daysLeft) && practice.some((e) => e.kind === 'r');
-    for (const kind of ['r', 'calc'] as const) if (kind === 'r' || !onlyExam) candidates(state, kind, options.turns).forEach(take);
+    candidates(state, 'r', options.turns).forEach(take);
+    // Negli ultimi giorni il tempo che avanza sblocca altri esercizi d'esame, prima di passare all'altra materia.
+    if (isFinal(daysLeft)) read(unlocking(state, Infinity));
+    if (!onlyExam) candidates(state, 'calc', options.turns).forEach(take);
     if (!isFinal(daysLeft)) {
       fresh = quizItems(newQuizzes(state), Math.min(left, QUIZ_SIZE), false);
       left -= fresh.reduce((n, i) => n + i.minutes, 0);
@@ -278,6 +325,8 @@ export function composeSubject(input: SubjectInput, options: Options): Composed 
     }
   }
 
+  // Scelte per importanza, si leggono nell'ordine delle note.
+  chosen.sort((a, b) => a.step.order - b.step.order);
   const items: TodayItem[] = [
     ...(rehearsal ? [rehearsal] : []),
     ...quizItems(quizzes, review, true),

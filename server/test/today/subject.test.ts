@@ -99,6 +99,18 @@ describe('vicino all’esame', () => {
     expect(notices.join()).toMatch(/50 tappe.*250 minuti/);
   });
 
+  test('ultimi giorni: prima un esercizio per ogni tipo mai provato, poi i rifacimenti', () => {
+    const attempts = [attempt({ outcome: 'fail', at: at(-2) })];
+    const { items } = compose(statistica({ lessons: allDone, examDate: day(3), attempts }), 80);
+    expect(rIds(items).sort()).toEqual(['2026-01-22-e1', '2026-01-22-e3']);
+  });
+
+  test('ultimi giorni: il tempo che avanza sblocca altri esercizi d’esame', () => {
+    const r = rExercises.map((e) => (e.id === '2026-02-05-e2' ? { ...e, study: ['2.7'] } : e));
+    const lessons = (['1', '2', '5', '3'].reduce((all, c) => all.map((p) => (String(p.chapter) === c ? { ...p, steps: p.steps.map((s) => (/\.[24]$/.test(s.sezione) ? { ...s, status: 'fatta' as const, at: at(-2) } : s)) } : p)), paths(5, 10)));
+    expect(of(compose(statistica({ r, lessons, examDate: day(3) }), 50).items, 'lesson').map((i) => i.sezione)).toEqual(['2.7']);
+  });
+
   test('vigilia e giorno stesso: solo quiz di ripasso, breve, e i capitoli da rileggere', () => {
     for (const left of [0, 1]) {
       const { items, reread } = compose(statistica({ examDate: day(left), boxes: due(90) }), 120);
