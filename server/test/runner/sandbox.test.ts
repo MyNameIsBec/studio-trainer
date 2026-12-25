@@ -12,6 +12,7 @@ test('LIMITS per profilo', () => {
   expect(LIMITS.script).toEqual({ tasksMax: 64, memoryMax: '512M', fileSizeBytes: 1048576, cpuSeconds: 10 });
   expect(LIMITS.c).toEqual({ tasksMax: 64, memoryMax: '512M', fileSizeBytes: 1048576, cpuSeconds: 10 });
   expect(LIMITS.java).toEqual({ tasksMax: 512, memoryMax: '1G', fileSizeBytes: 1048576, cpuSeconds: 60 });
+  expect(LIMITS.r).toEqual({ tasksMax: 64, memoryMax: '1G', fileSizeBytes: 16777216, cpuSeconds: 40 });
 });
 
 test('wrapCommand con tutti gli strati', () => {

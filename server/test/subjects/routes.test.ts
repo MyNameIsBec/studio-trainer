@@ -177,3 +177,45 @@ test('banca di una materia: argomenti, sezioni e laboratorio sono quelli del suo
   expect(load([question('c03-q001', 'lab.1')])).toThrow('sezione non valida');
   expect(load([question('c03-q001', '3.5', { monitor: 'm01' })])).toThrow('domande di coda');
 });
+
+const erratum = (over: object = {}) => ({ voce: 'v1', tipo: 'errore', capitolo: 3, sezioni: ['3.6'], nota: 'scrive «a»', giusto: 'è b', ...over });
+const reopen = async (errata: string) => {
+  fs.writeFileSync(path.join(config.contentDir, 'statistica/errata.json'), errata);
+  await app.close();
+  subjects[0]!.store.close();
+  subjects[0] = openSubject(config, SUBJECTS.statistica, [fakeModule('fail')]);
+  app = buildApp({ config, store: soStore, bank: loadTheoryBank(path.join(config.contentDir, 'theory')), modules: [fakeModule('pass')], subjects });
+};
+
+test('gli errori della nota arrivano con la loro lezione, prima delle precisazioni, e solo lì', async () => {
+  await reopen(JSON.stringify({ voci: [
+    erratum({ voce: 'p', tipo: 'precisazione', nota: 'scrive «c»' }), erratum(), erratum({ voce: 'v2', sezioni: ['3.5'] }),
+    erratum({ voce: 'esame svolto', capitolo: undefined, sezioni: undefined }),
+  ] }));
+  expect((await get('/api/statistica/study/3/3.6')).json().errata).toEqual([
+    { tipo: 'errore', sezioni: ['3.6'], nota: 'scrive «a»', giusto: 'è b' },
+    { tipo: 'precisazione', sezioni: ['3.6'], nota: 'scrive «c»', giusto: 'è b' },
+  ]);
+  for (const url of ['/api/statistica/study/3/3.8', '/api/study/3/3.1']) {
+    const lesson = (await get(url)).json();
+    expect(lesson.markdown, url).toBeTruthy();
+    expect(lesson, url).not.toHaveProperty('errata');
+  }
+});
+
+test('un errata.json guasto toglie solo gli avvisi, e lo si dice', async () => {
+  await reopen(JSON.stringify({ voci: [erratum({ sezioni: ['4.1'] })] }));
+  const lesson = (await get('/api/statistica/study/3/3.6')).json();
+  expect(lesson.markdown).toBeTruthy();
+  expect(lesson).not.toHaveProperty('errata');
+  expect((await get('/api/statistica/theory/quiz?chapter=3')).json()).toHaveLength(2);
+  const { missing } = await overview('statistica');
+  expect(missing.filter((m) => m.includes('errata.json'))).toEqual([expect.stringMatching(/^Avvisi sugli errori delle note non caricati: errata\.json: /)]);
+  expect(missing.join()).not.toContain(config.contentDir);
+});
+
+test('un errata.json guasto non nasconde che mancano le domande', async () => {
+  fs.rmSync(path.join(config.contentDir, 'statistica/theory'), { recursive: true });
+  await reopen('{ rotto');
+  expect((await overview('statistica')).missing).toContain('Non ci sono ancora domande di teoria.');
+});

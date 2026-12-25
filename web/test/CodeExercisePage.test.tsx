@@ -519,3 +519,11 @@ test('due schede: cambiando esercizio o chiudendo la pagina non si ascolta più 
   expect(removed.mock.calls.map((c) => c[0])).toContain('storage');
   removed.mockRestore();
 });
+
+test('fuori da R la correzione non annuncia R', async () => {
+  render(<CodeExercisePage kind="script" id="s01-conteggio-match" />);
+  await screen.findByText(/match\(es\)/);
+  fireEvent.click(screen.getByRole('button', { name: 'Esegui e correggi' }));
+  await screen.findByRole('button', { name: 'Correzione in corso…' });
+  expect(screen.queryByText(/R sta lavorando/)).toBeNull();
+});

@@ -1,0 +1,39 @@
+{
+  "id": "2026-06-25-e3",
+  "title": "Assorbimento di CO2 per origine e trattamento: ANOVA a due vie",
+  "chapter": 5,
+  "family": "anova",
+  "exam": "Appello del 25 giugno 2026",
+  "slot": "E3",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 25 Giugno 2026 - Svolto.md",
+    "section": "Esercizio 3"
+  },
+  "originalTrace": "Si consideri il dataset `CO2`. Si vuole studiare la variabile `uptake` in funzione dei due fattori `Type` e `Treatment`.\n\n1. Calcolare le medie di `uptake` per ciascun livello dei due fattori e per ciascuna combinazione dei fattori.\n2. Rappresentare graficamente le distribuzioni di `uptake` condizionate ai due fattori mediante un grafico appropriato.\n3. Eseguire un'analisi della varianza (ANOVA) a due vie per verificare:\n   - l'effetto principale della variabile `Type`;\n   - l'effetto principale della variabile `Treatment`;\n   - l'eventuale presenza di interazione tra i due fattori.\n4. Qualora appropriato, applicare il test di Tukey HSD per i confronti multipli, identificando quali gruppi o combinazioni differiscono in modo significativo.",
+  "notes": [
+    "`TukeyHSD(modello)[[\"Type:Treatment\"]][, \"p adj\"]` estrae i p-value con i nomi delle coppie.",
+    "Le quattro celle hanno 21 osservazioni ciascuna: con un disegno bilanciato l'ordine dei fattori non cambia la tabella ANOVA.",
+    "Per un fattore con due soli livelli Tukey non aggiunge nulla: dà lo stesso p-value dell'ANOVA."
+  ],
+  "errata": [],
+  "hints": [
+    "Guarda prima le medie delle quattro combinazioni e il grafico: chiediti se la differenza tra i trattamenti è la stessa nelle due origini.",
+    "Il modello ha tre effetti da verificare: i due fattori e la loro interazione. Il test di Tukey sullo stesso modello confronta anche le combinazioni a due a due.",
+    "Costrutti utili: `tapply(y, list(a, b), mean)`, `aov(y ~ a * b, data = CO2)` con `summary()` o `anova()`, `TukeyHSD(modello)`, che contiene una tabella per ogni effetto con la colonna `p adj`."
+  ],
+  "study": [
+    "5.8",
+    "5.4",
+    "5.3"
+  ],
+  "checks": [
+    {"name": "Medie per origine", "object": "medie_type", "form": "vettore"},
+    {"name": "Medie per trattamento", "object": "medie_treatment", "form": "vettore"},
+    {"name": "Medie delle combinazioni", "object": "medie_combinazioni", "form": "tabella"},
+    {"name": "Tabella ANOVA", "object": "tab_anova", "form": "tabella"},
+    {"name": "Decisioni sui tre effetti", "object": "decisioni", "form": "testo"},
+    {"name": "p-value dei confronti tra combinazioni", "object": "p_tukey", "form": "vettore", "accept": ["setNames(p_tukey, gsub(\":\", \".\", names(p_tukey)))", "TukeyHSD(aov(uptake ~ interaction(Treatment, Type), CO2))[[1]][, \"p adj\"]"], "pairs": true},
+    {"name": "Combinazioni che differiscono", "object": "coppie", "form": "testo", "accept": ["gsub(\":\", \".\", coppie)", "names(which(TukeyHSD(aov(uptake ~ interaction(Treatment, Type), CO2))[[1]][, \"p adj\"] < 0.05))"], "pairs": true}
+  ],
+  "plots": 1
+}

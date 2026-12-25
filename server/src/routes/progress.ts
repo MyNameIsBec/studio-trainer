@@ -22,10 +22,11 @@ export interface ProgressRoutesDeps {
   oral?: OralBank;
 }
 
-const attemptBody = (chapters: number) => z.object({
-  kind: z.enum(['script', 'program', 'monitor', 'theory', 'numeric']),
+const attemptBody = ({ id, chapters }: SubjectProfile) => z.object({
+  // Sistemi Operativi non ha esercizi in R, e il suo piano non li saprebbe collocare.
+  kind: z.enum(['script', 'program', 'monitor', 'r', 'theory', 'numeric']).refine((k) => k !== 'r' || id !== 'so'),
   exerciseId: z.string().min(1),
-  chapter: z.number().int().min(1).max(chapters),
+  chapter: z.number().int().min(1).max(chapters.length),
   outcome: z.enum(['pass', 'fail', 'error']),
   durationMs: z.number().int().min(0),
   simulationId: z.string().nullable(),
@@ -57,7 +58,7 @@ function unstudiedChapters(lessons: ProgressRoutesDeps['lessons']): Map<number, 
 export function registerProgressRoutes(app: FastifyInstance, deps: ProgressRoutesDeps): void {
   const { store, subject = SUBJECTS.so } = deps;
   const base = apiPrefix(subject);
-  const AttemptBody = attemptBody(subject.chapters.length);
+  const AttemptBody = attemptBody(subject);
   app.post(`${base}/attempts`, async (req, reply) => {
     const parsed = AttemptBody.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: 'tentativo non valido', details: parsed.error.issues });

@@ -55,6 +55,8 @@ export interface SubjectOverview {
   calc?: boolean;
   /** Presente se la materia ha le domande d'orale (`<materia>/orale`). */
   oral?: true;
+  /** Presente se la materia ha esercizi in R (`<materia>/r`). */
+  r?: boolean;
   /** YYYY-MM-DD; null se non è stata scritta. */
   examDate: string | null;
   /** Tappe obbligatorie del percorso. */

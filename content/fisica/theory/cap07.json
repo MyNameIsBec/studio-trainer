@@ -154,7 +154,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "Il campo indotto non è conservativo: $\\oint\\vec E\\cdot d\\vec l = -d\\Phi_B/dt$, ed è proprio questa la fem. Agisce sulle cariche come ogni campo elettrico, anche se sono ferme, e c'è anche nel vuoto: la spira serve solo a far scorrere la corrente. Le linee che partono e finiscono sulle cariche sono quelle elettrostatiche; quelle indotte si possono chiudere su sé stesse."
+      "spiegazione": "Il campo indotto non è conservativo: $\\oint\\vec E\\cdot d\\vec l = -d\\Phi_B/dt$, ed è proprio questa la fem. Agisce sulle cariche come ogni campo elettrico, anche se sono ferme, e c'è anche nel vuoto: la spira serve solo a far scorrere la corrente. Le linee che partono e finiscono sulle cariche sono quelle elettrostatiche; quelle indotte si possono chiudere su sé stesse. Attenzione: nel «Risultato chiave» la nota scrive che a variare nel tempo è un campo elettrico. È un errore: è il campo magnetico, e genera quello elettrico."
     },
     {
       "id": "c07-q010",
@@ -171,7 +171,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "Campo, area e orientamento restano gli stessi: $d\\Phi_B/dt = 0$. Sulle cariche la forza magnetica c'è, e in ciascuno dei due lati perpendicolari alla velocità nasce una fem $Blv$, ma nel giro della spira le due si oppongono e si annullano. $Blv$ è la fem di una sola barretta, o di una spira che sta entrando nel campo o ne sta uscendo."
+      "spiegazione": "Campo, area e orientamento restano gli stessi: $d\\Phi_B/dt = 0$. Sulle cariche la forza magnetica c'è, e in ciascuno dei due lati perpendicolari alla velocità nasce una fem $Blv$, ma nel giro della spira le due si oppongono e si annullano. $Blv$ è la fem di una sola barretta, o di una spira che sta entrando nel campo o ne sta uscendo. Nella nota l'esempio con $Blv$ è intitolato a una spira, ma riguarda una barretta."
     },
     {
       "id": "c07-q011",

@@ -205,7 +205,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "$1 - e^{-2} \\approx 0{,}86$. Il 63% si ha dopo un solo $\\tau$, e raddoppiando il tempo la frazione non raddoppia: in ogni intervallo $\\tau$ si recupera il 63% di ciò che ancora manca. Il 95% si ha dopo $3\\tau$. Il 100% non si raggiunge mai in un tempo finito."
+      "spiegazione": "$1 - e^{-2} \\approx 0{,}86$. Il 63% si ha dopo un solo $\\tau$, e raddoppiando il tempo la frazione non raddoppia: in ogni intervallo $\\tau$ si recupera il 63% di ciò che ancora manca. Il 95% si ha dopo $3\\tau$. Il 100% non si raggiunge mai in un tempo finito. La nota non lo precisa, ma questa formula vale solo se il corpo parte da fermo."
     },
     {
       "id": "c01-q013",

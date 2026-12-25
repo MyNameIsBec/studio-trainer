@@ -4,6 +4,7 @@ import { SUBJECTS } from '@so/shared';
 import { buildApp } from './app.ts';
 import { FISICA } from './calc/fisica/index.ts';
 import { createCalcModule } from './calc/module.ts';
+import { loadStatistica } from './calc/statistica/index.ts';
 import { loadConfig } from './config.ts';
 import { createMonitorModule } from './monitor/module.ts';
 import { createProgramModule } from './program/module.ts';
@@ -12,7 +13,7 @@ import { createExecutor } from './runner/executor.ts';
 import { JAVA_BIN, describeSandbox, detectSandbox } from './runner/sandbox.ts';
 import { createScriptModule } from './script/module.ts';
 import { openStore } from './store/db.ts';
-import { openSubject, progressFile } from './subjects/context.ts';
+import { openRModules, openSubject, progressFile, subjectContentDir } from './subjects/context.ts';
 import { loadTheoryBank } from './theory/bank.ts';
 
 const config = loadConfig(process.env);
@@ -30,9 +31,19 @@ const modules = [
   createMonitorModule(config.contentDir, executor),
 ];
 const bank = loadTheoryBank(path.join(config.contentDir, 'theory'));
-// Statistica non ha ancora esercizi di calcolo: con l'elenco vuoto il menu non li mostra.
+const r = await openRModules(subjectContentDir(config, 'statistica'), executor);
+for (const problem of r.problems) console.error(problem);
+if (r.modules.some((m) => m.missingTools?.length)) console.error('Manca R: gli esercizi di Statistica si vedono ma non si eseguono, tutto il resto funziona; installa R e riprova.');
+/** Riletta a ogni richiesta: chi corregge la nota non deve riavviare. */
+const statisticaNote = (chapter: number): string | null => {
+  try {
+    return fs.readFileSync(path.join(config.vaultDir, SUBJECTS.statistica.chapters[chapter - 1]!.note), 'utf8');
+  } catch {
+    return null;
+  }
+};
 const subjects = [
-  openSubject(config, SUBJECTS.statistica, [], createCalcModule([])),
+  openSubject(config, SUBJECTS.statistica, r.modules, createCalcModule(loadStatistica(config.contentDir), statisticaNote), r.problems),
   openSubject(config, SUBJECTS.fisica, [], createCalcModule(FISICA)),
 ];
 const app = buildApp({ config, store, executor, modules, bank, subjects });

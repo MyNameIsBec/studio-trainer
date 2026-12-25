@@ -1,0 +1,26 @@
+# formule, Gini normalizzato, valori arrotondati senza nomi
+library(MASS)
+attach(Pima.tr)
+hist(bmi); hist(glu)
+estremi_classi <- c(min(glu), quantile(glu, .25), median(glu), quantile(glu, .75), max(glu))
+freq_classi <- diff(c(0, sapply(estremi_classi[-1], function(e) sum(glu <= e))))
+n1 <- sum(type == "Yes")
+freq_ass <- c(200 - n1, n1)
+freq_rel <- freq_ass / 200
+k <- 2
+eterogeneita <- round(k / (k - 1) * (1 - sum(freq_rel^2)), 3)
+con <- glu[type == "Yes"]; senza <- glu[type == "No"]
+glu_media <- round(c(mean(senza), mean(con)), 1)
+glu_mediana <- c(median(senza), median(con))
+glu_sd <- round(c(sd(senza), sd(con)), 2)
+par(mfrow = c(1, 2)); hist(senza); hist(con); par(mfrow = c(1, 1))
+plot(bmi, glu)
+b1 <- cov(bmi, glu) / var(bmi)
+b0 <- mean(glu) - b1 * mean(bmi)
+modello <- lm(glu ~ bmi)
+correlazione <- round(b1 * sd(bmi) / sd(glu), 3)
+residui <- glu - (b0 + b1 * bmi)
+r2 <- round(1 - sum(residui^2) / sum((glu - mean(glu))^2), 4)
+t_pendenza <- round(b1 / sqrt(sum(residui^2) / 198 / sum((bmi - mean(bmi))^2)), 2)
+p_pendenza <- 2 * (1 - pt(b1 / sqrt(sum(residui^2) / 198 / sum((bmi - mean(bmi))^2)), 198))
+hist(residui)

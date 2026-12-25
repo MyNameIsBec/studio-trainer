@@ -106,6 +106,14 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .phases li::before { content: counter(passo) '. '; }
 .phases [aria-current] { color: var(--fg); font-weight: 600; }
 .look-for { border-left: 4px solid var(--accent); padding: 0.25rem 0.75rem; margin: 0.75rem 0; }
+.errata { border: 1px solid var(--border); border-left: 4px solid var(--ko); border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; }
+.errata.precisazione { border-left-color: var(--border); }
+.errata h3 { margin: 0; font-size: 1rem; color: var(--ko); }
+.errata.precisazione h3 { color: var(--muted); }
+.errata dl { margin: 0.4rem 0 0; }
+.errata dl + dl { border-top: 1px solid var(--border); padding-top: 0.4rem; }
+.errata dt { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.errata dd { margin: 0 0 0.35rem; overflow-wrap: anywhere; }
 .keys { margin-top: 2rem; font-size: 0.85rem; }
 .note-tools { display: flex; align-items: center; gap: 1rem; min-height: 2.2rem; margin-bottom: 0.5rem; }
 .note li { margin: 0.25rem 0; }
@@ -317,3 +325,20 @@ body:has(.simulation > div:not([hidden]) .exam-bar) header :is(nav, .subject) { 
 .oral-follow li { margin-bottom: 0.75rem; }
 .oral-follow .recall-body { margin-top: 0.25rem; }
 .oral-next { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+
+/* Esercizi in R */
+.plots { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.75rem 0; }
+/* i grafici di R hanno il fondo bianco anche con il tema scuro */
+.plots img { max-width: 100%; height: auto; background: #fff; border: 1px solid var(--border); border-radius: 4px; }
+.r-run pre, .r-comment textarea { max-width: 100%; box-sizing: border-box; }
+.r-run pre { max-height: 24rem; }
+.r-error { border-left: 4px solid var(--ko); padding: 0.25rem 0.75rem; margin: 0.75rem 0; }
+.r-error > strong { color: var(--ko); }
+.r-error pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.r-comment textarea { width: 100%; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem; resize: vertical; }
+.r-model { border-left: 4px solid var(--accent); padding: 0.25rem 0.75rem; }
+/* su schermi stretti atteso e ottenuto uno sotto l'altro */
+@media (max-width: 30rem) { .r-page .compare { grid-template-columns: minmax(0, 1fr); } }
+.todo { border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.5rem 0; overflow-wrap: anywhere; }
+.todo code { font-size: 0.9rem; }
+.r-before { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.25rem 0; }

@@ -1,0 +1,64 @@
+{
+  "chapter": 2,
+  "title": "Probabilità e Teorema di Bayes",
+  "note": "Statistica/Probabilità e Teorema di Bayes.md",
+  "questions": [
+    {
+      "id": "c02-q540",
+      "type": "mcq",
+      "sezione": "2.11",
+      "origine": "esame",
+      "topic": "probabilita",
+      "exercise": "2026-02-19-e2",
+      "stem": "Perché il numero di utenti premium fra 20 scelti a caso si descrive con una binomiale?",
+      "options": [
+        "Perché gli utenti premium arrivano sulla piattaforma con un tasso medio costante",
+        "Perché sono 20 prove indipendenti, con due esiti e la stessa probabilità 0,40",
+        "Perché 20 osservazioni bastano per usare l’approssimazione con la normale",
+        "Perché la probabilità di guardare un film è diversa fra premium e non premium"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La binomiale conta i successi in un numero fissato di prove indipendenti con probabilità costante: qui n = 20 e p = P(A) = 0,40. Un tasso medio di arrivi in un intervallo di tempo porta alla Poisson. L’approssimazione normale è un modo di calcolare, non il motivo della scelta. La visione dei film non entra nella terza domanda, che riguarda solo l’abbonamento."
+    },
+    {
+      "id": "c02-q541",
+      "type": "mcq",
+      "sezione": "2.11",
+      "origine": "esame",
+      "topic": "probabilita",
+      "exercise": "2026-02-19-e2",
+      "stem": "Con n = 20 e p = 0,40 si trova P(X ≥ 15) = 0,0016. In un campione di 20 utenti se ne osservano davvero 15 premium. Che cosa è ragionevole concludere?",
+      "options": [
+        "O è capitato un evento molto raro, o la quota vera di premium è più alta di 0,40",
+        "Che la quota vera di utenti premium è sicuramente il 75%, cioè 15 su 20",
+        "Che il calcolo è sbagliato, perché un evento così raro non può accadere",
+        "Che c’è una probabilità dello 0,16% che la quota di premium sia 0,40"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "È il ragionamento dei test: un risultato quasi impossibile sotto l’ipotesi p = 0,40 mette in dubbio l’ipotesi (o la casualità del campione). La stima 15/20 = 0,75 è incerta, non sicura. Un evento raro può accadere. E 0,0016 è la probabilità di un risultato così estremo se p = 0,40, non la probabilità che p sia 0,40."
+    },
+    {
+      "id": "c02-q542",
+      "type": "mcq",
+      "sezione": "2.2",
+      "origine": "esame",
+      "topic": "probabilita",
+      "exercise": "2026-02-19-e2",
+      "stem": "P(niente premium) = 0,60, ma P(niente premium | nessun film) = 0,833. Che cosa spiega l’aumento?",
+      "options": [
+        "Gli utenti senza premium sono la maggioranza, e questo basta a far salire la probabilità",
+        "Le due probabilità dovrebbero essere uguali: la differenza viene dagli arrotondamenti",
+        "Chi non guarda film disdice l’abbonamento, quindi non guardare film è la causa",
+        "Chi non ha il premium resta senza film più spesso (0,50) di chi lo ha (0,15)"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "L’informazione «nessun film» fa pendere verso il gruppo in cui è più comune: 0,50 contro 0,15. La maggioranza da sola non basta: se i due gruppi guardassero film con la stessa probabilità, resterebbe 0,60. Le due probabilità sono uguali solo se gli eventi sono indipendenti. Il calcolo aggiorna una probabilità e non dice nulla sulle cause o sulle disdette."
+    }
+  ]
+}

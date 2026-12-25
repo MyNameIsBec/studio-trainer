@@ -52,7 +52,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "$V_a - V_b = L\\,di/dt$ è negativa quando la corrente diminuisce. L'induttore si comporta come un generatore che spinge la corrente nello stesso verso. Che la corrente entri dal terminale a potenziale maggiore vale per un resistore, non sempre per un induttore. L'induttore si oppone alla variazione della corrente, non alla corrente; ed è un cortocircuito solo se la corrente è costante."
+      "spiegazione": "$V_a - V_b = L\\,di/dt$ è negativa quando la corrente diminuisce. L'induttore si comporta come un generatore che spinge la corrente nello stesso verso. Che la corrente entri dal terminale a potenziale maggiore vale per un resistore, non sempre per un induttore. L'induttore si oppone alla variazione della corrente, non alla corrente; ed è un cortocircuito solo se la corrente è costante. La nota usa $\\mathcal{E}_L$ sia per $-L\\,di/dt$, la fem, sia per $+L\\,di/dt$, che è la tensione $V_a - V_b$."
     },
     {
       "id": "c08-q004",
@@ -120,7 +120,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "La corrente nell'induttore non può cambiare di colpo: subito dopo l'apertura ha lo stesso valore di prima e si richiude nella lampada. Su una resistenza grande quella corrente produce una tensione $Ri$ che può superare di molto i $12\\,\\mathrm{V}$. L'induttore accumula energia nel campo magnetico, non carica, e la batteria ormai è scollegata."
+      "spiegazione": "La corrente nell'induttore non può cambiare di colpo: subito dopo l'apertura ha lo stesso valore di prima e si richiude nella lampada. Su una resistenza grande quella corrente produce una tensione $Ri$ che può superare di molto i $12\\,\\mathrm{V}$. L'induttore accumula energia nel campo magnetico, non carica, e la batteria ormai è scollegata. La nota dice che la fem dell'induttore «tende a ridurre la corrente», e subito dopo, più esattamente, che «si oppone alle variazioni della corrente»: qui la corrente tende a calare e la fem la sostiene."
     },
     {
       "id": "c08-q008",
@@ -472,12 +472,46 @@
         "Nella frequenza, non nella velocità",
         "Nella velocità, non nella frequenza",
         "Nella frequenza e nella velocità",
-        "Nel fenomeno che le genera"
+        "Nel mezzo materiale che le trasporta"
       ],
       "correct": [
         0
       ],
-      "spiegazione": "Sono tutte onde elettromagnetiche e nel vuoto viaggiano a $c = 1/\\sqrt{\\mu_0\\varepsilon_0}$; cambiano frequenza e lunghezza d'onda. Lo spettro è continuo e i nomi indicano solo intervalli. L'origine è comune: cariche accelerate."
+      "spiegazione": "Sono tutte onde elettromagnetiche e nel vuoto viaggiano a $c = 1/\\sqrt{\\mu_0\\varepsilon_0}$; cambiano frequenza e lunghezza d'onda. Lo spettro è continuo e i nomi indicano solo intervalli. L'origine è comune, cariche accelerate, e nessuna ha bisogno di un mezzo materiale."
+    },
+    {
+      "id": "c08-q029",
+      "type": "mcq",
+      "sezione": "8.2",
+      "origine": "sezione",
+      "stem": "Un circuito RL è a regime, con corrente $I$. A $t = 0$ si esclude la batteria, e la maglia resta chiusa su $R$ e $L$. Da quel momento la corrente:",
+      "options": [
+        "si annulla subito, perché non c'è più la batteria",
+        "diminuisce in modo lineare, partendo da $I$",
+        "cambia verso, poi si annulla in modo esponenziale",
+        "diminuisce in modo esponenziale, partendo da $I$"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La corrente nell'induttore non può saltare: parte da $I$, con $I = \\mathcal{E}/R$, e segue $i(t) = I\\,e^{-t/\\tau}$, con $\\tau = L/R$. Diminuisce sempre più lentamente, perché la tensione su $R$ cala con la corrente. A sostenerla, nello stesso verso, è l'energia dell'induttore, che finisce in calore in $R$. Attenzione: la nota scrive che a $t = 0^+$ la fem autoindotta vale $-\\mathcal{E}$. Quella è la tensione $\\Delta V_L = L\\,di/dt$; la fem $-L\\,di/dt$ vale $+\\mathcal{E}$, e infatti sostiene la corrente."
+    },
+    {
+      "id": "c08-q030",
+      "type": "mcq",
+      "sezione": "8.8",
+      "origine": "sezione",
+      "stem": "Che cosa dimostrò per la prima volta l'esperimento di Hertz?",
+      "options": [
+        "Che un campo magnetico variabile induce una corrente in un circuito",
+        "Che un circuito oscillante genera davvero le onde previste da Maxwell",
+        "Che la luce è fatta di particelle con energia legata alla frequenza",
+        "Che fra le armature di un condensatore passano cariche elettriche"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Le equazioni di Maxwell prevedevano onde elettromagnetiche, ma nessuno le aveva ancora prodotte e rivelate: Hertz lo fece con la scarica oscillante fra due sfere, equivalente a un circuito LC. L'induzione era già nota da Faraday. Fra le armature non passano cariche: la corrente di spostamento è legata al campo che varia. I fotoni arrivarono dopo, con Einstein."
     }
   ]
 }

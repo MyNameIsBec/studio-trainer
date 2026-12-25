@@ -24,7 +24,7 @@ export function CalcIndex({ prefix, chapterTitle }: CalcIndexProps) {
   return (
     <div class="exercise-list">
       <h1>Esercizi di calcolo</h1>
-      <p class="hint">Ogni esercizio si può rifare con dati nuovi. La prima volta si apre con quelli originali.</p>
+      <p class="hint">Ogni esercizio si può rifare con dati nuovi. La prima volta si apre con quelli {prefix === '/statistica' ? 'di un appello o della nota' : 'originali'}.</p>
       {error && <p class="error" role="alert">Esercizi non caricati: {error}</p>}
       {!list && !error && <p>Caricamento…</p>}
       {list?.length === 0 && <p>Non ci sono ancora esercizi di calcolo.</p>}

@@ -8,7 +8,7 @@ import { api } from '../api.ts';
 import { TodayBrief } from '../pages/DashboardPage.tsx';
 import { KIND_PATH } from '../pages/ExerciseList.tsx';
 
-const CODE_LABEL: Record<CodeKind, string> = { script: 'Script', program: 'C / Thread', monitor: 'Monitor' };
+const CODE_LABEL: Record<CodeKind, string> = { script: 'Script', program: 'C / Thread', monitor: 'Monitor', r: 'R' };
 const AREA_LABEL: Record<StudyArea, string> = { script: 'Script', c: 'C / Thread', monitor: 'Monitor', theory: 'Teoria' };
 
 const rome = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' });

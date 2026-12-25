@@ -7,7 +7,7 @@ import { NoteText } from '../../components/NoteText.tsx';
 import { focusNext } from '../numeric/fields.tsx';
 import { parseSeed, randomSeed } from '../numeric/instance.ts';
 import {
-  calcApi, calcIndexPath, calcPath, firstResult, lastSeed, markCorrected, readDraft, rememberSeed, wasCorrected, writeDraft, type Draft, type FirstResult,
+  calcApi, calcIndexPath, calcPath, firstResult, lastSeed, markCorrected, markSeen, nextSeed, readDraft, rememberSeed, wasCorrected, wasSeen, writeDraft, type Draft, type FirstResult,
 } from './client.ts';
 
 type Corrected = Extract<CalcCheck, { status: 'corretta' }>;
@@ -20,12 +20,27 @@ export interface CalcPageProps {
   step?: string;
 }
 
+/** In Fisica si sceglie una legge; in Statistica una distribuzione, una statistica o una formula. */
+const WORDS = {
+  fisica: {
+    title: 'La legge', confirm: 'Conferma la legge', right: 'Legge giusta', wrong: 'Non è questa la legge',
+    spoiled: 'Con la legge sbagliata', but: 'ma la legge scelta all\'inizio no', and: 'e la legge scelta all\'inizio era sbagliata',
+    digits: 'Bastano tre cifre significative; virgola e punto valgono come separatore dei decimali.',
+  },
+  statistica: {
+    title: 'Il metodo', confirm: 'Conferma la scelta', right: 'Scelta giusta', wrong: 'Non è questa la scelta giusta',
+    spoiled: 'Con il metodo sbagliato', but: 'ma il metodo scelto all\'inizio no', and: 'e il metodo scelto all\'inizio era sbagliato',
+    digits: 'Nei passaggi tieni almeno quattro cifre significative; nelle risposte i decimali che chiede la traccia. Virgola e punto valgono come separatore dei decimali.',
+  },
+};
+const words = (prefix: string) => (subjectOfPath(prefix).id === 'statistica' ? WORDS.statistica : WORDS.fisica);
+
 const Text = ({ text }: { text: string }) => <NoteText text={text} cover={false} />;
 
-/** Senza seme nell'indirizzo: gli ultimi dati lasciati a metà; se sono corretti, dati nuovi. La prima volta, gli originali. */
-function openingSeed(prefix: string, id: string): number {
+/** Senza seme nell'indirizzo: gli ultimi dati lasciati a metà; se sono corretti, dati nuovi (`drawn`). La prima volta, gli originali. */
+function openingSeed(prefix: string, id: string): { seed: number; drawn: boolean } {
   const seed = lastSeed(prefix, id) ?? 0;
-  return wasCorrected(prefix, id, seed) ? randomSeed() : seed;
+  return wasCorrected(prefix, id, seed) ? { seed: randomSeed(), drawn: true } : { seed, drawn: false };
 }
 
 /** `<materia>/calcolo/<id>?seed=` */
@@ -35,8 +50,11 @@ export function CalcPage(props: CalcPageProps) {
 
 function Exercise({ prefix, id, step }: CalcPageProps) {
   // l'URL è letto una volta: poi è la pagina ad aggiornarlo
-  const [seed, setSeed] = useState(() =>
-    parseSeed(new URLSearchParams(window.location.search).get('seed') ?? '') ?? openingSeed(prefix, id));
+  const [opening] = useState(() => {
+    const asked = parseSeed(new URLSearchParams(window.location.search).get('seed') ?? '');
+    return asked === null ? openingSeed(prefix, id) : { seed: asked, drawn: false };
+  });
+  const [seed, setSeed] = useState(opening.seed);
   const [view, setView] = useState<CalcView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
@@ -46,11 +64,18 @@ function Exercise({ prefix, id, step }: CalcPageProps) {
     window.history.replaceState(null, '', calcPath(prefix, id, seed, step));
     rememberSeed(prefix, id, seed);
     setView(null); setError(null);
-    calcApi.view(prefix, id, seed).then((v) => { if (alive) setView(v); }, (e: Error) => { if (alive) setError(e.message); });
+    calcApi.view(prefix, id, seed).then((v) => {
+      if (!alive) return;
+      // solo ora si sa quante voci ha l'elenco: se quella pescata riaprendo è già stata vista se ne prende un'altra
+      if (opening.drawn && seed === opening.seed && wasSeen(prefix, v)) { opening.drawn = false; setSeed(nextSeed(prefix, v)); return; }
+      opening.drawn = false;
+      markSeen(prefix, v);
+      setView(v);
+    }, (e: Error) => { if (alive) setError(e.message); });
     return () => { alive = false; };
   }, [seed, retry]);
 
-  const renew = () => { setSeed(randomSeed()); document.documentElement.scrollIntoView?.(); };
+  const renew = () => { setSeed(view ? nextSeed(prefix, view) : randomSeed()); document.documentElement.scrollIntoView?.(); };
   return (
     <article class="numeric calc">
       <p><a href={calcIndexPath(prefix)}>Tutti gli esercizi di calcolo</a></p>
@@ -61,7 +86,7 @@ function Exercise({ prefix, id, step }: CalcPageProps) {
           <h1>{view.title}</h1>
           <div class="controls">
             <button type="button" onClick={renew}>Nuovi dati</button>
-            <span class="hint">{view.seed === 0 ? 'Dati originali della nota.' : `Dati n. ${view.seed}.`}</span>
+            <span class="hint">{view.origin ?? (view.seed === 0 ? 'Dati originali della nota.' : `Dati n. ${view.seed}.`)}</span>
           </div>
           <Work key={view.seed} prefix={prefix} view={view} renew={renew} />
         </>
@@ -86,9 +111,9 @@ const REOPENED: Record<FirstResult, string> = {
 };
 
 /** Che cosa resta registrato dopo questa correzione; `previous` è l'esito della prima, se non è questa. */
-function standing(previous: FirstResult | null, passed: boolean, lawOk: boolean, retry: string): string | null {
+function standing(previous: FirstResult | null, passed: boolean, lawOk: boolean, spoiled: string, retry: string): string | null {
   if (previous === 'superato') return 'Questo esercizio è già superato e resta superato: la prima risposta era giusta.';
-  if (!lawOk) return `Con la legge sbagliata questi dati non si possono più superare: ${retry}`;
+  if (!lawOk) return `${spoiled} questi dati non si possono più superare: ${retry}`;
   if (previous === 'non-superato') return `${passed ? 'Ora è giusto, ma conta la prima risposta' : 'Conta la prima risposta, che non era giusta'}: ${retry}`;
   return previous === 'ignoto' ? 'Conta la prima correzione: questa non cambia l\'esito registrato.' : null;
 }
@@ -135,6 +160,7 @@ export function Work({ prefix, view, renew, onCorrected }: WorkProps) {
               {refs.map((r, i) => <span key={r.sezione}>{i > 0 && ', '}<a href={`${prefix}${lessonPath(r.chapter, r.sezione, true)}`}>{sectionName(r)}</a></span>)}
             </p>
           )}
+          {view.studyWarning && <div class="study-warning"><Text text={view.studyWarning} /></div>}
           <Results prefix={prefix} view={view} draft={draft} update={update} started={started.current} renew={renew} onCorrected={onCorrected} retry={`per segnarlo come superato rifallo ${withNew}.`} />
         </>
       )}
@@ -179,10 +205,11 @@ function Law({ prefix, view, law, chosen, result, onResult }: {
   // scelta già confermata prima di un ricaricamento
   useEffect(() => { if (chosen !== undefined && !result) void confirm(chosen, false); }, []);
 
+  const say = words(prefix);
   const order = optionOrder({ id: view.id, type: 'mcq', options: law.options }, view.seed);
   return (
     <section class="question-card">
-      <h2>1. La legge</h2>
+      <h2>1. {say.title}</h2>
       <form onSubmit={(e) => { e.preventDefault(); if (!busy && !result && selected !== null) void confirm(selected, true); }}>
         <div class="stem" id="legge"><Text text={law.question} /></div>
         <fieldset disabled={busy || result !== null} aria-labelledby="legge">
@@ -199,13 +226,13 @@ function Law({ prefix, view, law, chosen, result, onResult }: {
             );
           })}
         </fieldset>
-        {!result && <button type="submit" disabled={busy || selected === null}>{busy ? 'Invio…' : 'Conferma la legge'}</button>}
+        {!result && <button type="submit" disabled={busy || selected === null}>{busy ? 'Invio…' : say.confirm}</button>}
       </form>
       {error && <p class="error" role="alert">Risposta non inviata: {error}</p>}
       <div role="status">
         {result && (
           <div class={`feedback ${result.ok ? 'ok' : 'ko'}`} ref={feedback} tabIndex={-1}>
-            <strong>{result.ok ? 'Legge giusta' : 'Non è questa la legge'}</strong>
+            <strong>{result.ok ? say.right : say.wrong}</strong>
             {!result.ok && result.chosenWhy && <Text text={`La tua scelta: ${result.chosenWhy}`} />}
             <Text text={result.ok ? result.correctWhy : `Quella giusta: ${result.correctWhy}`} />
           </div>
@@ -259,6 +286,7 @@ function Results({ prefix, view, draft, update, started, renew, onCorrected, ret
     }
   };
 
+  const say = words(prefix);
   const check = graded?.check;
   const outcome = (part: string): { ok: boolean; message: string } | null => {
     if (!graded || (graded.answers[part] ?? '') !== (answers[part] ?? '')) return null;
@@ -273,7 +301,7 @@ function Results({ prefix, view, draft, update, started, renew, onCorrected, ret
   const right = done?.parts.filter((p) => p.ok).length ?? 0;
   const lawOk = done?.law?.ok !== false;
   const score = `✗ ${right} ${right === 1 ? 'risultato giusto' : 'risultati giusti'} su ${parts.length}`;
-  const note = done && standing(previous, done.passed, lawOk, retry);
+  const note = done && standing(previous, done.passed, lawOk, say.spoiled, retry);
 
   return (
     <section>
@@ -281,7 +309,7 @@ function Results({ prefix, view, draft, update, started, renew, onCorrected, ret
       <p class="hint">
         {units && 'Scrivi numero e unità di misura, per esempio '}{units && <code>6,64·10^6 N/C</code>}{units && ', '}
         {units && <code>6,64e6 N/C</code>}{units && ' o '}{units && <code>6,64 MN/C</code>}{units && '. '}
-        Bastano tre cifre significative; virgola e punto valgono come separatore dei decimali.
+        {say.digits}
       </p>
       <form
         class="numeric-form" onSubmit={(e) => { e.preventDefault(); void correct(); }}
@@ -326,8 +354,8 @@ function Results({ prefix, view, draft, update, started, renew, onCorrected, ret
             <p class={`summary ${done.passed ? 'ok' : 'ko'}`}>
               {done.passed ? '✓ Tutto giusto.'
                 : lawOk ? `${score}. Puoi correggerti e riprovare, o guardare i passaggi.`
-                  : right === parts.length ? '✗ I risultati sono giusti, ma la legge scelta all\'inizio no: non conta come superato.'
-                    : `${score}, e la legge scelta all'inizio era sbagliata.`}
+                  : right === parts.length ? `✗ I risultati sono giusti, ${say.but}: non conta come superato.`
+                    : `${score}, ${say.and}.`}
             </p>
             {note && <p class="hint">{note}</p>}
           </>
@@ -345,7 +373,7 @@ function Results({ prefix, view, draft, update, started, renew, onCorrected, ret
           <ol>{steps.steps.map((s, i) => <li key={i}><Text text={s} /></li>)}</ol>
           <h3>Risultati attesi</h3>
           <ul>{parts.map((p, i) => <li key={p.id}><Text text={p.label} /><strong>{steps.parts[i]!.expected}</strong></li>)}</ul>
-          <p class="hint">Dalla nota «{steps.source.note}», {steps.source.section}.</p>
+          <p class="hint">{view.origin ? 'Il modello è nella' : 'Dalla'} nota «{steps.source.note}», {steps.source.section}.</p>
         </section>
       )}
     </section>

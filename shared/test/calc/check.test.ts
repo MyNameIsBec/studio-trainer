@@ -182,3 +182,84 @@ test('giri al secondo o radianti dove si chiedono i giri in un minuto: il messag
   expect(checkPart(p, '3320 giri/s').message).toMatch(/Il numero va bene, l'unità «giri\/s» no/);
   expect(checkPart(p, '3320 V').message).toMatch(/numero puro/);
 });
+
+describe('interi: si accetta solo quel numero', () => {
+  const n: CalcPart = { id: 'n', label: 'Numerosità', value: 1246, unit: '', integer: true, alsoUnits: ['studenti'], wrong: [{ value: 1245, message: 'Per difetto.' }] };
+  test('né i decimali né l’arrotondamento a tre cifre', () => {
+    for (const text of ['1246', '1.246', '1 246', 'n = 1246', '1246,0', '1246 studenti']) expect(state(n, text), text).toBe('giusta');
+    for (const text of ['1245,85', '1250', '1245', '1247']) expect(state(n, text), text).toBe('sbagliata');
+    expect(checkPart(n, '1245').message).toBe('Per difetto.');
+    expect(expectedText(n)).toBe('1246');
+  });
+  test('zero e uno', () => {
+    const no: CalcPart = { id: 'd', label: 'Decisione', value: 0, unit: '', integer: true, wrong: [{ value: 1, message: 'Opposta.' }] };
+    const yes: CalcPart = { ...no, value: 1, wrong: [{ value: 0, message: 'Opposta.' }] };
+    expect([state(no, '0'), state(no, '1'), state(yes, '1'), state(yes, '0'), state(yes, '0,99')]).toEqual(['giusta', 'sbagliata', 'giusta', 'sbagliata', 'sbagliata']);
+    expect([checkPart(no, '1').message, checkPart(yes, '0').message]).toEqual(['Opposta.', 'Opposta.']);
+    expect([expectedText(no), expectedText(yes)]).toEqual(['0', '1']);
+  });
+});
+
+test('nomi ammessi che non sono unità di misura', () => {
+  const gb: CalcPart = { id: 'm', label: 'Media in GB', value: 63.7, unit: '', alsoUnits: ['GB'] };
+  for (const text of ['63,7', '63,7 GB', '63,7GB', '63.7 gb', '6,37·10^1 GB']) expect(state(gb, text), text).toBe('giusta');
+  expect(state({ ...gb, alsoUnits: ['GB²'] }, '63,7 GB²')).toBe('giusta');
+  expect(state({ ...gb, alsoUnits: ['GB²'] }, '63,7 GB^2')).toBe('giusta');
+  expect(state(gb, '65,7 GB')).toBe('sbagliata');
+  // il nome si toglie solo dopo un numero, e solo se è fra quelli ammessi
+  expect(state(gb, 'GB')).toBe('da-riscrivere');
+  expect(state(gb, '63,7 TB')).toBe('da-riscrivere');
+});
+
+test('interi: un errore tipico si riconosce solo sul suo numero', () => {
+  const n: CalcPart = { id: 'n', label: 'Numerosità', value: 246, unit: '', integer: true, wrong: [{ value: 245, message: 'Per difetto.' }, { value: 247, message: 'Arrotondamento.' }] };
+  expect(checkPart(n, '245').message).toBe('Per difetto.');
+  expect(checkPart(n, '247').message).toBe('Arrotondamento.');
+  expect(checkPart(n, '248').message).toMatch(/ricontrolla/);
+});
+
+test('`within`: due errori vicini si riconoscono ciascuno nel suo tratto', () => {
+  const p: CalcPart = { id: 'e', label: 'Estremo', value: 37.038, unit: '', tol: 0.0002, wrong: [
+    { value: 37.014, message: 'Normale.', within: 0.003 }, { value: 37.0215, message: 'Media a tre cifre.', within: 0.003 }] };
+  expect(checkPart(p, '37,02').message).toBe('Media a tre cifre.');
+  expect(checkPart(p, '37,014').message).toBe('Normale.');
+});
+
+test('lo stesso errore fra i riconosciuti e fra i dubbi si nomina una volta', () => {
+  const p: CalcPart = { id: 'p', label: 'P(B)', value: 0.73, unit: '', tol: 0.003, wrong: [{ value: 0.7333, message: 'Media.' }], caution: [{ value: 0.7333, message: 'Forse media.' }] };
+  expect(checkPart(p, '0,7333').message).toBe('Media.');
+  expect(checkPart(p, '0,7318')).toEqual({ state: 'giusta', message: 'Accettato. Forse media.' });
+});
+
+test('grandezza con l’unità già detta nella domanda: né «numero puro» né esempi di un’altra materia', () => {
+  const p: CalcPart = { id: 'm', label: 'Media', value: 36.82, unit: '', alsoUnits: ['°C', 'C', 'gradi'], stated: '°C', example: '36,8 °C' };
+  for (const text of ['36,82', '36,82 °C', '36,82 C', '36,82 gradi']) expect(state(p, text), text).toBe('giusta');
+  expect(checkPart(p, '36,82 kg').message).toBe('Qui l\'unità è «°C», non «kg».');
+  for (const text of ['36,82 boh', 'boh']) {
+    expect(checkPart(p, text).message).toContain('per esempio 36,8 °C');
+    expect(checkPart(p, text).message).not.toContain('N/C');
+  }
+  expect(checkPart({ ...p, alsoUnits: undefined, stated: undefined }, '36,82 kg').message).toMatch(/numero puro/);
+});
+
+describe('avviso di quasi coincidenza: non accusa chi ha arrotondato il valore giusto', () => {
+  const near = { value: 0.29895, message: 'Hai usato 10 gradi.', accepted: 'Controlla: hai usato 10 gradi.' };
+  const p: CalcPart = { id: 'p', label: 'p', value: 0.29935, unit: '', caution: [near] };
+  test('valore atteso arrotondato alle cifre scritte: nessun avviso', () => {
+    for (const text of ['0,299', '0,2994', '29,9%', '2,99e-1', '0.299']) expect(checkPart(p, text), text).toEqual({ state: 'giusta', message: 'Giusto.' });
+    // tre decimali bastano, anche se le cifre significative sono una
+    expect(checkPart({ ...p, value: 0.0016, tol: 0.4, caution: [{ ...near, value: 0.0021 }] }, '0,002').message).toBe('Giusto.');
+    expect(checkPart({ ...p, value: 0.0016, tol: 0.4, caution: [{ ...near, value: 0.0021 }] }, '0,2%').message).toBe('Giusto.');
+  });
+  test('negli altri casi l\'avviso resta, con le parole di chi è accettato', () => {
+    expect(checkPart(p, '0,2990')).toEqual({ state: 'giusta', message: 'Accettato. Controlla: hai usato 10 gradi.' });
+    // due cifre sono poche per dire che è il valore giusto arrotondato
+    expect(checkPart({ ...p, value: 0.304, caution: [{ ...near, value: 0.301 }] }, '0,30').message).toMatch(/^Accettato/);
+  });
+  test('fuori tolleranza vale il messaggio dell\'errore', () => {
+    expect(checkPart({ ...p, tol: 0.001 }, '0,2988')).toEqual({ state: 'sbagliata', message: 'Hai usato 10 gradi.' });
+  });
+  test('`always`: l\'errore è proprio l\'arrotondamento', () => {
+    expect(checkPart({ ...p, value: 36.8167, caution: [{ value: 36.8, message: 'Media corta.', always: true }] }, '36,8').message).toBe('Accettato. Media corta.');
+  });
+});

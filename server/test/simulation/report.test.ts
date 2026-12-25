@@ -11,7 +11,7 @@ const graded = (kind: CodeKind, exerciseId: string, outcome: Outcome): GradeRepo
 const code = { script: graded('script', 's1', 'pass'), programs: [graded('program', 'f1', 'fail')], monitor: graded('monitor', 'm1', 'pass') };
 const ans = (questionId: string, correct: boolean): TheoryAnswerResult =>
   ({ questionId, correct, correctIndices: [0], spiegazione: 'x', sezione: '1.1', link: '', box: 1 });
-const chapterOf = (kind: CodeKind): number => ({ script: 12, program: 3, monitor: 11 })[kind];
+const chapterOf = (kind: CodeKind): number => ({ script: 12, program: 3, monitor: 11, r: 1 })[kind];
 const thCh = (id: string): number => Number(id.slice(1, 3));
 const plus = (iso: string, s: number) => new Date(Date.parse(iso) + s * 1000).toISOString();
 

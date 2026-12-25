@@ -171,7 +171,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "La carica racchiusa è $\\sigma A$ in entrambi i casi. Per il piano il flusso esce da due basi, $2EA = \\sigma A/\\varepsilon_0$; per il conduttore da una sola, $EA = \\sigma A/\\varepsilon_0$. La superficie laterale non dà flusso, perché il campo le è parallelo. In equilibrio la carica del conduttore sta in superficie, non nel volume."
+      "spiegazione": "La carica racchiusa è $\\sigma A$ in entrambi i casi. Per il piano il flusso esce da due basi, $2EA = \\sigma A/\\varepsilon_0$; per il conduttore da una sola, $EA = \\sigma A/\\varepsilon_0$. La superficie laterale non dà flusso, perché il campo le è parallelo. In equilibrio la carica del conduttore sta in superficie, non nel volume. La nota attribuisce il fattore 2 alle «due facce»: vale solo per una lastra carica su entrambe."
     },
     {
       "id": "c03-q011",
@@ -239,7 +239,7 @@
       "correct": [
         3
       ],
-      "spiegazione": "Il campo nel materiale è nullo, quindi per Gauss sulla parete interna c'è $-Q$; essendo il conduttore neutro, su quella esterna resta $+Q$, che produce campo fuori. Il conduttore isolato scherma l'interno dalle cariche esterne, non il contrario. Il campo nella cavità è nullo solo se la cavità è vuota."
+      "spiegazione": "Il campo nel materiale è nullo, quindi per Gauss sulla parete interna c'è $-Q$; essendo il conduttore neutro, su quella esterna resta $+Q$, che produce campo fuori. Il conduttore isolato scherma l'interno dalle cariche esterne, non il contrario. Il campo nella cavità è nullo solo se la cavità è vuota. L'elenco della nota mette ogni carica in eccesso sulla superficie esterna: vale solo se nella cavità non ci sono cariche."
     },
     {
       "id": "c03-q015",
@@ -256,7 +256,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "Sulla parete interna ci deve essere $-Q$, altrimenti il campo nel materiale non sarebbe nullo: vale con o senza terra. Il collegamento porta il conduttore al potenziale dell'infinito e lascia andare via la carica $+Q$ esterna, che resterebbe se il conduttore fosse isolato e neutro. Così all'esterno il campo è nullo."
+      "spiegazione": "Sulla parete interna ci deve essere $-Q$, altrimenti il campo nel materiale non sarebbe nullo: vale con o senza terra. Il collegamento porta il conduttore al potenziale dell'infinito e lascia andare via la carica $+Q$ esterna, che resterebbe se il conduttore fosse isolato e neutro. Così all'esterno il campo è nullo. La nota mette $+Q$ sulla superficie esterna: sottintende, senza dirlo, un conduttore neutro e isolato."
     },
     {
       "id": "c03-q016",
@@ -375,7 +375,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "Le armature sono isolate: la carica libera non può cambiare. La capacità cresce di $\\kappa$ volte, quindi $V = q/C$ si riduce di $\\kappa$ volte, e con essa il campo, $E = E_0/\\kappa$. Anche l'energia $q^2/2C$ diminuisce di $\\kappa$ volte: è servita a tirare dentro il dielettrico."
+      "spiegazione": "Le armature sono isolate: la carica libera non può cambiare. La capacità cresce di $\\kappa$ volte, quindi $V = q/C$ si riduce di $\\kappa$ volte, e con essa il campo, $E = E_0/\\kappa$. Anche l'energia $q^2/2C$ diminuisce di $\\kappa$ volte: è servita a tirare dentro il dielettrico. Attenzione: la nota dice che a condensatore isolato il dielettrico è respinto. È un errore: è risucchiato."
     },
     {
       "id": "c03-q023",
@@ -409,7 +409,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "Le cariche di polarizzazione sono attirate da quelle, opposte, delle armature: la lastra è risucchiata sempre. Con il condensatore isolato $U = q^2/2C$ diminuisce entrando, e la forza va in quel verso. A tensione costante l'energia del condensatore cresce, ma la batteria fornisce il doppio dell'aumento. A cambiare fra i due casi è il segno della variazione di energia, non il verso della forza."
+      "spiegazione": "Le cariche di polarizzazione sono attirate da quelle, opposte, delle armature: la lastra è risucchiata sempre. Con il condensatore isolato $U = q^2/2C$ diminuisce entrando, e la forza va in quel verso. A tensione costante l'energia del condensatore cresce, ma la batteria fornisce il doppio dell'aumento. A cambiare fra i due casi è il segno della variazione di energia, non il verso della forza. Attenzione: la nota dice che a condensatore isolato il dielettrico è respinto. È un errore: è risucchiato in entrambi i casi."
     },
     {
       "id": "c03-q025",
@@ -444,6 +444,91 @@
         3
       ],
       "spiegazione": "La rigidità dielettrica è il campo massimo sopportato dal materiale: la tensione massima è $E_{max}d$ e raddoppia con lo spessore. La capacità $\\kappa\\varepsilon_0A/d$ invece si dimezza. Il limite è uguale per il campo, non per la tensione: reggere più tensione, a parità di area e materiale, costa capacità."
+    },
+    {
+      "id": "c03-q027",
+      "type": "mcq",
+      "sezione": "3.4",
+      "origine": "sezione",
+      "stem": "Un conduttore cavo, carico e isolato, ha la cavità vuota. All'equilibrio, dove sta la carica in eccesso e quanto vale il campo nella cavità?",
+      "options": [
+        "Tutta sulla superficie esterna; il campo nella cavità non è nullo",
+        "Metà su ciascuna superficie; il campo nella cavità è nullo",
+        "Tutta sulla superficie esterna; il campo nella cavità è nullo",
+        "Tutta sulla superficie interna; il campo nella cavità non è nullo"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Una superficie di Gauss dentro il materiale, dove il campo è nullo, dice che la carica totale sulla parete interna è zero. Non ci sono nemmeno zone positive e negative che si compensano: le linee andrebbero dalle une alle altre attraverso la cavità, e lungo un percorso chiuso che passa per la cavità e torna nel metallo la circuitazione non sarebbe nulla. Quindi la parete interna è scarica e il campo nella cavità è zero."
+    },
+    {
+      "id": "c03-q028",
+      "type": "mcq",
+      "sezione": "3.4",
+      "origine": "sezione",
+      "stem": "Una gabbia metallica chiusa, vuota e non collegata a terra, è portata in un forte campo elettrostatico. Perché all'interno il campo resta nullo?",
+      "options": [
+        "La gabbia si porta a potenziale zero, e dove il potenziale è zero il campo è nullo",
+        "Le cariche del metallo si ridistribuiscono, e il loro campo annulla all'interno quello esterno",
+        "Il metallo assorbe le linee di campo, e la gabbia acquista una carica totale non nulla",
+        "Il campo esterno entra nella gabbia, ma agisce soltanto sulle cariche in movimento"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "È la gabbia di Faraday. Sulla superficie esterna si separano cariche positive e negative finché il campo nel metallo, e con esso quello nella cavità, è nullo. La carica totale della gabbia isolata resta zero. Il potenziale è costante, non per forza zero: a contare è che non vari. La terra non serve per schermare l'interno; serve per schermare l'esterno da una carica posta dentro."
+    },
+    {
+      "id": "c03-q029",
+      "type": "mcq",
+      "sezione": "3.5",
+      "origine": "sezione",
+      "stem": "Un condensatore piano in aria è carico e isolato dal generatore. Si raddoppia la distanza fra le armature, trascurando gli effetti di bordo. Che cosa succede alla densità di energia del campo?",
+      "options": [
+        "Resta uguale: raddoppiano sia l'energia sia il volume",
+        "Raddoppia: l'energia raddoppia e l'area è la stessa",
+        "Si dimezza: la stessa energia occupa un volume doppio",
+        "Diventa un quarto: il campo si dimezza"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La densità è $u = \\frac{1}{2}\\varepsilon_0E^2$ e dipende solo dal campo, che a carica costante non cambia: $E = \\sigma/\\varepsilon_0$. L'energia totale, densità per volume, raddoppia, ed è il lavoro fatto per allontanare le armature: riempie di campo un volume doppio. Il campo si dimezzerebbe, e la densità diventerebbe un quarto, con il condensatore collegato alla batteria."
+    },
+    {
+      "id": "c03-q030",
+      "type": "mcq",
+      "sezione": "3.6",
+      "origine": "sezione",
+      "stem": "Una lastra di dielettrico isolata e neutra ha polarizzazione $\\vec P$ uniforme, perpendicolare alle due facce grandi. La densità di carica di polarizzazione è:",
+      "options": [
+        "$-P$ sulla faccia da cui $\\vec P$ esce, $+P$ su quella opposta",
+        "$+P$ su tutte e due le facce, perché conta solo il modulo",
+        "zero sulle due facce grandi, $+P$ sul bordo laterale",
+        "$+P$ sulla faccia da cui $\\vec P$ esce, $-P$ su quella opposta"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "$\\sigma_p = \\vec P\\cdot\\hat n$, con $\\hat n$ sempre uscente dal materiale: è $+P$ dove $\\vec P$ e la normale sono concordi, $-P$ dove sono opposti, zero sul bordo, dove sono perpendicolari. $\\vec P$ è il momento di dipolo per unità di volume e va dalle cariche negative alle positive, quindi punta verso la faccia positiva. La carica totale resta nulla."
+    },
+    {
+      "id": "c03-q031",
+      "type": "mcq",
+      "sezione": "3.6",
+      "origine": "sezione",
+      "stem": "Un condensatore isolato, che nel vuoto ha campo $E_0$, viene riempito con un dielettrico lineare di suscettività $\\chi_e = 3$. Il campo nel dielettrico vale:",
+      "options": [
+        "$E_0/3$",
+        "$3E_0/4$",
+        "$E_0/4$",
+        "$4E_0$"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La costante dielettrica è $\\kappa = 1 + \\chi_e = 4$, e a carica costante $E = E_0/\\kappa$. $E_0/3$ scambia la suscettività con $\\kappa$. $3E_0/4$ è il campo delle cariche di polarizzazione, che si sottrae: $P/\\varepsilon_0 = \\chi_eE = 3E_0/4$, e infatti $E_0 - 3E_0/4 = E_0/4$. Con suscettività nulla si ritrova il vuoto, $\\kappa = 1$."
     }
   ]
 }

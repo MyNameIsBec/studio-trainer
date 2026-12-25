@@ -291,6 +291,23 @@
         0
       ],
       "spiegazione": "Salendo e scendendo con $H$ si percorrono rami diversi del ciclo: per esempio con $H = 0$ si può avere $+B_r$, $-B_r$ o zero, secondo ciò che è successo prima. Crescere in modo non proporzionale è la non linearità, un'altra proprietà dei ferromagneti: una curva può essere non lineare e tuttavia univoca."
+    },
+    {
+      "id": "c06-q018",
+      "type": "mcq",
+      "sezione": "6.2",
+      "origine": "sezione",
+      "stem": "Un solenoide ideale, molto lungo e con spire fitte, è percorso da corrente. Com'è il campo magnetico all'esterno, lontano dalle estremità?",
+      "options": [
+        "Uguale a quello interno, ma di verso opposto",
+        "La metà di quello interno, come alle estremità",
+        "Decrescente come $1/r$, come attorno a un filo",
+        "Praticamente nullo, mentre all'interno è uniforme"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "All'esterno i contributi dei lati opposti delle spire si compensano, all'interno si sommano e danno $\\mu_0ni$. Le linee che escono da un'estremità si richiudono all'esterno, ma si sparpagliano in uno spazio enorme: per questo lì il campo è quasi nullo. La metà del valore interno si ha sull'asse proprio alle estremità, e $1/r$ è l'andamento di un filo rettilineo."
     }
   ]
 }

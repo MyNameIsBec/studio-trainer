@@ -1,0 +1,45 @@
+{
+  "chapter": 1,
+  "title": "Statistica Descrittiva con R",
+  "note": "Statistica/Statistica Descrittiva con R.md",
+  "questions": [
+    {
+      "id": "c01-q500",
+      "type": "mcq",
+      "sezione": "1.13",
+      "origine": "esame",
+      "topic": "descrittiva",
+      "exercise": "2026-01-22-e1",
+      "stem": "In `airquality`, senza i valori mancanti, le deviazioni standard sono 33,3 ppb per l’ozono e 91,2 Langley per la radiazione solare; le medie sono 42,1 e 184,8. Quale variabile varia di più?",
+      "options": [
+        "La radiazione solare: la sua deviazione standard è quasi il triplo di quella dell’ozono",
+        "Nessuna conclusione è possibile: due variabili con unità diverse non si possono mai confrontare",
+        "L’ozono: rapportata alla media, la sua deviazione standard vale circa il 79%, contro il 49%",
+        "La radiazione solare: ha la media più alta, quindi anche la dispersione relativa più alta"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Con unità di misura diverse si confronta il coefficiente di variazione, che non ha unità: 33,3/42,1 = 0,79 per l’ozono e 91,2/184,8 = 0,49 per la radiazione. Confrontare 91,2 con 33,3 mescola Langley e ppb. Il confronto è quindi possibile, ma con un indice relativo; e una media alta, a parità di deviazione standard, abbassa la variabilità relativa."
+    },
+    {
+      "id": "c01-q501",
+      "type": "mcq",
+      "sezione": "1.16",
+      "origine": "esame",
+      "topic": "descrittiva",
+      "exercise": "2026-01-22-e1",
+      "stem": "I giorni con ozono sopra la mediana sono 21 su 26 a luglio e 7 su 24 a maggio. Che cosa si può scrivere nel commento?",
+      "options": [
+        "Il mese di luglio causa l’aumento dell’ozono, perché la percentuale è quasi tripla rispetto a maggio",
+        "Nel campione l’ozono alto è più frequente a luglio (81%) che a maggio (29%)",
+        "Luglio e maggio non si possono confrontare, perché hanno un numero diverso di giorni osservati",
+        "L’81% dei giorni con ozono alto dell’intero periodo cade in luglio, il 29% in maggio"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Si confrontano le frequenze condizionate al mese, 21/26 = 0,81 e 7/24 = 0,29, che servono proprio quando i gruppi hanno numerosità diverse. L’associazione non prova una causa: a luglio cambiano anche temperatura, vento e sole. Dire che l’81% dei giorni con ozono alto cade in luglio inverte il condizionamento: quei giorni sono 55 e a luglio ce ne sono 21, cioè il 38%."
+    }
+  ]
+}

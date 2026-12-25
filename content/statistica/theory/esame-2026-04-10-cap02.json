@@ -1,0 +1,64 @@
+{
+  "chapter": 2,
+  "title": "Probabilità e Teorema di Bayes",
+  "note": "Statistica/Probabilità e Teorema di Bayes.md",
+  "questions": [
+    {
+      "id": "c02-q560",
+      "type": "mcq",
+      "sezione": "2.12",
+      "origine": "esame",
+      "topic": "probabilita",
+      "exercise": "2026-04-10-e2",
+      "stem": "Perché per il numero di studenti che arrivano allo sportello in un’ora si sceglie la Poisson e non la binomiale?",
+      "options": [
+        "Perché la media, 3, è un numero intero, mentre nella binomiale non lo può essere",
+        "Perché la Poisson si usa quando gli arrivi dipendono l’uno dall’altro, la binomiale no",
+        "Perché si contano arrivi in un tempo fissato, senza un numero di prove",
+        "Perché gli studenti sono pochi: con numeri piccoli la binomiale non è mai applicabile"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La binomiale richiede un numero n di prove fissato e una probabilità p per ciascuna; qui non si conoscono né n né p, ma solo il ritmo medio, 3 all’ora. La media di una binomiale può essere intera (20 · 0,4 = 8). La Poisson suppone arrivi indipendenti, non dipendenti. E la binomiale vale per qualunque n, anche piccolo."
+    },
+    {
+      "id": "c02-q561",
+      "type": "mcq",
+      "sezione": "2.12",
+      "origine": "esame",
+      "topic": "probabilita",
+      "exercise": "2026-04-10-e2",
+      "stem": "Con media 3 studenti all’ora, P(X ≥ 4) = 0,353. Che cosa significa per chi organizza lo sportello?",
+      "options": [
+        "Che ogni ora arriverà in media il 35% di studenti in più rispetto ai 3 che erano previsti",
+        "Che in circa un’ora su tre arriveranno almeno 4 studenti: non è un caso raro",
+        "Che 4 o più studenti non arriveranno quasi mai, perché 4 è maggiore della media",
+        "Che nel 35,3% delle ore arriveranno esattamente 4 studenti, e nelle altre 3 o meno"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "È la frequenza attesa, a lungo andare, delle ore con 4 arrivi o più. Superare la media non è raro: la deviazione standard è √3 = 1,7, quindi 4 è vicinissimo a 3. La probabilità di esattamente 4 arrivi è minore, 0,168. E la media resta 3: 0,353 è una probabilità, non un aumento."
+    },
+    {
+      "id": "c02-q562",
+      "type": "mcq",
+      "sezione": "2.2",
+      "origine": "esame",
+      "topic": "probabilita",
+      "exercise": "2026-04-10-e2",
+      "stem": "Uno studente calcola P(non segue | non supera) come 1 − 0,35 = 0,65, mentre il valore giusto è 0,634. Che errore ha fatto?",
+      "options": [
+        "Ha calcolato P(non supera | non segue): ha scambiato l’evento con la condizione",
+        "Ha arrotondato troppo presto: i due valori sono la stessa probabilità, a meno di errori",
+        "Ha calcolato la probabilità congiunta di non seguire le lezioni e non superare l’esame",
+        "Ha usato la probabilità di chi segue le lezioni al posto di quella di chi non le segue"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "0,35 è P(supera | non segue), quindi 1 − 0,35 è P(non supera | non segue). Per invertire serve Bayes: 0,65 · 0,40 / 0,41 = 0,634. I due valori si somigliano solo per caso: se seguisse il 90% degli studenti, il primo resterebbe 0,65 e il secondo scenderebbe a 0,22. La congiunta è 0,65 · 0,40 = 0,26. Per chi segue si avrebbe 1 − 0,75 = 0,25."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "chapter": 1,
+  "title": "Statistica Descrittiva con R",
+  "note": "Statistica/Statistica Descrittiva con R.md",
+  "questions": [
+    {
+      "id": "c01-q520",
+      "type": "mcq",
+      "sezione": "1.17",
+      "origine": "esame",
+      "topic": "descrittiva",
+      "exercise": "2026-02-05-e1",
+      "stem": "In `Pima.tr` il 34% delle donne ha il diabete e l’indice di Gini di `type` è 0,449. Come si commenta?",
+      "options": [
+        "L’eterogeneità è media, perché l’indice di Gini va da 0 a 1 e 0,449 sta circa a metà",
+        "L’eterogeneità è bassa, perché una delle due modalità ha una frequenza quasi doppia dell’altra",
+        "Il 44,9% delle donne del campione appartiene a un gruppo diverso da quello più frequente",
+        "L’eterogeneità è alta: con due modalità il massimo è 0,5, quindi si è al 90% del massimo"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il massimo dell’indice di Gini non è 1 ma 1 − 1/k: con k = 2 è 0,5, e 0,449/0,5 = 0,90. La frequenza doppia non basta a renderla bassa: sarebbe bassa con frequenze come 95% e 5% (Gini 0,095). L’indice non è una percentuale di donne: chi non sta nel gruppo più frequente è il 34%."
+    },
+    {
+      "id": "c01-q521",
+      "type": "mcq",
+      "sezione": "1.17",
+      "origine": "esame",
+      "topic": "descrittiva",
+      "exercise": "2026-02-05-e1",
+      "stem": "`glu` è divisa in quattro classi con i quartili: [56; 100], (100; 120,5], (120,5; 144], (144; 199]. Che cosa indica il fatto che le classi centrali sono più strette?",
+      "options": [
+        "Che nelle classi centrali ci sono meno donne, perché un intervallo più corto ne contiene di meno",
+        "Che le classi sono state costruite male: di uguale numerosità significa di uguale ampiezza",
+        "Che i valori sono più addensati al centro: lo stesso numero di donne sta in un intervallo più corto",
+        "Che la distribuzione è simmetrica, perché le due classi centrali sono strette entrambe"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Con i quartili ogni classe contiene circa un quarto delle osservazioni (qui 55, 45, 52 e 48): se l’intervallo è corto, la densità è alta. Uguale numerosità e uguale ampiezza sono due criteri diversi. La simmetria si giudica confrontando le distanze dalla mediana: la classe più alta (55 punti) è più larga della più bassa (44), quindi c’è una leggera coda a destra."
+    },
+    {
+      "id": "c01-q522",
+      "type": "mcq",
+      "sezione": "1.16",
+      "origine": "esame",
+      "topic": "descrittiva",
+      "exercise": "2026-02-05-e1",
+      "stem": "Il glucosio ha media 145,1 (s = 30,1) nelle donne con diabete e 113,1 (s = 26,6) nelle altre. Quale commento descrive meglio i due gruppi?",
+      "options": [
+        "Tutte le donne con diabete hanno un glucosio più alto di quello delle donne senza diabete",
+        "I valori sono in media più alti con il diabete, ma le due distribuzioni si sovrappongono in buona parte",
+        "I due gruppi sono praticamente uguali, perché le due deviazioni standard sono molto vicine",
+        "Il glucosio permette di riconoscere con certezza il diabete, perché le medie sono molto diverse"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La differenza fra le medie è 32, poco più di una deviazione standard: è netta, ma i valori vanno da 56 a 193 in un gruppo e da 80 a 199 nell’altro. Un confronto fra medie non riguarda ogni singola donna, e con una sovrapposizione così ampia non si può decidere con certezza a quale gruppo appartiene una donna. Deviazioni standard simili dicono che la dispersione è simile, non che lo sono i livelli."
+    }
+  ]
+}

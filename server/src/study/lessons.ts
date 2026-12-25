@@ -3,13 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   obsidianLink, parseStudyRef, SUBJECTS,
-  type ChapterPath, type LessonStatus, type LessonStep, type LessonView, type OralPractice, type PracticeExercise, type PracticeItem, type SectionRef, type StudyLink, type SubjectProfile,
+  type ChapterPath, type LessonStatus, type LessonStep, type LessonView, type NoteErratum, type OralPractice, type PracticeExercise, type PracticeItem, type SectionRef, type StudyLink, type SubjectProfile,
 } from '@so/shared';
 import { splitNote, type NoteBlock } from '../../../scripts/theory-sections.ts';
 import { oralRecordId, type OralBank } from '../oral/bank.ts';
 import type { ProgressStore } from '../store/db.ts';
 import { toQuestionView, type TheoryBank, type TheoryQuestion } from '../theory/bank.ts';
 import { selectQuiz, type LeitnerState } from '../theory/leitner.ts';
+import { stillInNote, type Erratum } from './errata.ts';
 import { monitorRank } from './monitor-order.ts';
 
 /** Sotto questa soglia una sezione non regge una tappa da sola. */
@@ -175,6 +176,8 @@ export interface LessonsDeps {
   exercises?: () => PracticeExercise[];
   subject?: SubjectProfile;
   oral?: OralBank;
+  /** Errori noti delle note (errata.json). */
+  errata?: Erratum[];
 }
 
 interface LoadedNote {
@@ -190,7 +193,7 @@ interface Chapter {
   labError?: StudyError;
 }
 
-export function createLessons({ vaultDir, bank, store, exercises = () => [], subject = SUBJECTS.so, oral }: LessonsDeps): Lessons {
+export function createLessons({ vaultDir, bank, store, exercises = () => [], subject = SUBJECTS.so, oral, errata = [] }: LessonsDeps): Lessons {
   const { chapters, lab } = subject;
   const cache = new Map<string, LoadedNote>();
 
@@ -254,6 +257,13 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [], sub
     const note = isLab && chapter === lab?.chapter ? lab.note : chapters[chapter - 1]!.note;
     throw new StudyError(404, `La sezione «${sezione}» non c’è nella nota «${path.basename(note, '.md')}»: forse è stata rinominata.`);
   };
+
+  /** Le voci sulla tappa, finché la nota contiene ancora ciò che citano. */
+  const errataOf = ({ chapter, sezioni, title, markdown }: Step): NoteErratum[] =>
+    errata.flatMap(({ tipo, capitolo, sezioni: about = [], nota, giusto }) => {
+      const here = capitolo === chapter ? about.filter((s) => sezioni.includes(s)) : [];
+      return here.length > 0 && stillInNote(nota, `${title}\n${markdown}`) ? [{ tipo, sezioni: here, nota, giusto }] : [];
+    }).sort((a, b) => Number(a.tipo === 'precisazione') - Number(b.tipo === 'precisazione'));
 
   /** Prima le mai viste, poi quelle da ripassare: nell'ordine del quiz. */
   const askOrder = (questions: TheoryQuestion[], boxes: Map<string, LeitnerState>): TheoryQuestion[] => {
@@ -363,8 +373,9 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [], sub
       const optional = isOptional(chapter, step.sezione, all);
       const order = pathOrder();
       const spoken = oralOf(step, order);
+      const wrong = errataOf(step);
       return {
-        ...step,
+        ...step, ...(wrong.length > 0 && { errata: wrong }),
         title: titleOf(step, optional), optional,
         link: obsidianLink(lab && step.sezione.startsWith('lab.') ? lab.note : chapters[chapter - 1]!.note),
         status: records().get(`${chapter}/${step.sezione}`)?.status ?? 'da-fare',

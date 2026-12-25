@@ -1,0 +1,40 @@
+{
+  "id": "2026-02-05-e4",
+  "title": "Caffeina negli energy drink: test e intervalli per media, varianza e deviazione standard",
+  "chapter": 3,
+  "family": "intervalli-test",
+  "exam": "Appello del 5 febbraio 2026",
+  "slot": "E4",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 05 Febbraio 2026 - Svolto.md",
+    "section": "Esercizio 4"
+  },
+  "originalTrace": "Un'azienda produce energy drink e vuole verificare se la quantità media di caffeina in una bottiglia sia almeno 80 mg. Si misura la quantità di caffeina su un campione casuale di 12 bottiglie, ottenendo i seguenti valori (in mg):\n\n$$x = (78.5,\\ 81.2,\\ 79.8,\\ 82.0,\\ 80.5,\\ 79.9,\\ 80.1,\\ 79.7,\\ 81.0,\\ 78.8,\\ 79.5,\\ 80.3)$$\n\nSi assume che la quantità di caffeina segua una distribuzione normale $X \\sim N(\\mu, \\sigma^2)$. Si richiede di:\n\n1. Testare al livello di significatività $\\alpha = 0.05$ l'ipotesi\n$$H_0 : \\mu = 80 \\quad \\text{vs} \\quad H_1 : \\mu > 80$$\n2. Costruire un intervallo di confidenza al 95% per la media $\\mu$.\n3. Costruire un intervallo di confidenza al 95% per la varianza $\\sigma^2$ e per la deviazione standard $\\sigma$.",
+  "notes": [
+    "`t.test(x, mu = 80, alternative = \"greater\")` dà statistica e p-value; per l’intervallo con due estremi serve `t.test(x)$conf.int`.",
+    "Nell’intervallo per la varianza il quantile grande del chi-quadrato va nel denominatore dell’estremo **inferiore**."
+  ],
+  "errata": [
+    "La nota scrive s = 1,0236 e s² = 1,0477: i valori giusti sono s = 0,9876 e s² = 0,9754. La statistica e gli intervalli della nota sono corretti.",
+    "La nota conclude che la dichiarazione dell’azienda è «sostenuta dai dati»: non rifiutare H₀ non la dimostra."
+  ],
+  "hints": [
+    "La varianza è data o va stimata? Che cosa dice H₁ sulla coda da usare? Rispondi a queste due domande prima di scrivere codice.",
+    "Per la media si usa la t di Student con n − 1 gradi di libertà. Per la varianza si parte da (n − 1)s², che diviso per σ² segue un chi-quadrato con n − 1 gradi di libertà; da lì si ricava l’intervallo per σ² e poi quello per σ.",
+    "Funzioni utili: `var()`, `sd()`, `qt()`, `pt(..., lower.tail = FALSE)`, `qchisq(c(0.975, 0.025), n - 1)`, `sqrt()`, oppure `t.test()` per la parte sulla media."
+  ],
+  "study": [
+    "3.19",
+    "3.10",
+    "3.13",
+    "3.20"
+  ],
+  "checks": [
+    {"name": "Statistica test", "object": "statistica", "form": "numero"},
+    {"name": "p-value", "object": "p_value", "form": "numero"},
+    {"name": "Decisione", "object": "decisione", "form": "testo"},
+    {"name": "Intervallo per la media", "object": "ic_media", "form": "vettore"},
+    {"name": "Intervallo per la varianza", "object": "ic_varianza", "form": "vettore"},
+    {"name": "Intervallo per la deviazione standard", "object": "ic_dev_std", "form": "vettore"}
+  ]
+}

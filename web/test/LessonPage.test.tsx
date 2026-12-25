@@ -1,9 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { ChapterPath, LessonView, PathStep, PracticeItem, SectionRef, TheoryQuestionView } from '@so/shared';
+import { SUBJECTS, type ChapterPath, type LessonView, type PathStep, type PracticeItem, type SectionRef, type TheoryQuestionView } from '@so/shared';
 import { App } from '../src/App.tsx';
 import { LessonPage } from '../src/pages/LessonPage.tsx';
 import { StudyIndexPage } from '../src/pages/StudyIndexPage.tsx';
+import { SubjectProvider } from '../src/subject.ts';
 import { memoryStorage } from './storage.ts';
 
 const q = (id: string): TheoryQuestionView => ({
@@ -392,4 +393,41 @@ test('verifica: opzioni mescolate, stesso ordine dopo il ricaricamento; una veri
   open('verifica');
   await screen.findByText('Perché q1.');
   expect(texts()).toEqual(['uno', 'due', 'tre', 'quattro']);
+});
+
+const ERRATA: NonNullable<LessonView['errata']> = [
+  { tipo: 'errore', sezioni: ['7.5.3'], nota: 'dice che è «respinto»', giusto: 'è risucchiato' },
+  { tipo: 'precisazione', sezioni: ['7.5'], nota: 'non pone condizioni', giusto: 'vale solo da fermi' },
+];
+
+test('errori della nota: non si vedono nella prova iniziale, si vedono in testa alla lettura', async () => {
+  view = { ...view, errata: ERRATA };
+  const { container } = open();
+  await answer('tre');
+  expect(container.textContent).not.toMatch(/respinto|risucchiato|contiene un errore/);
+  fireEvent.click(await button('Leggi il testo'));
+  const box = await screen.findByRole('complementary', { name: 'In questa sezione la nota contiene un errore' });
+  expect(box.textContent).toContain('dice che è «respinto»');
+  expect(box.textContent).toContain('è risucchiato');
+  expect(box.textContent).not.toContain('vale solo da fermi');
+  const softer = screen.getByRole('complementary', { name: 'In questa sezione la nota va precisata' });
+  expect(softer.textContent).toContain('vale solo da fermi');
+  expect(softer.textContent).toContain('§7.5'); // la tappa unisce più sezioni: si dice quale
+  const note = container.querySelector('.note')!;
+  for (const b of [box, softer]) expect(b.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+test('errori della nota: più d’uno, con le formule disegnate', async () => {
+  view = { ...view, sezioni: ['7.5.3'], errata: [ERRATA[0]!, { ...ERRATA[0]!, nota: 'scrive $x^2$', giusto: 'è $x^3$' }] };
+  const { container } = render(<SubjectProvider value={SUBJECTS.fisica}><LessonPage chapter="7" sezione="7.5.3" passo="leggi" /></SubjectProvider>);
+  const box = await screen.findByRole('complementary', { name: 'In questa sezione la nota contiene 2 errori' });
+  await waitFor(() => expect(box.querySelectorAll('.katex')).toHaveLength(2));
+  expect(box.textContent).not.toContain('§');
+  expect(container.querySelectorAll('.errata')).toHaveLength(1);
+});
+
+test('senza voci nessun riquadro', async () => {
+  const { container } = open('leggi');
+  expect(await screen.findByText(/i fault crescono/)).toBeTruthy();
+  expect(container.querySelector('.errata')).toBeNull();
 });

@@ -3,8 +3,8 @@ import type { StudyLink } from './lesson.ts';
 import type { SchedAlgo, SchedAnswer } from './numeric/scheduling.ts';
 import type { FieldResult } from './numeric/types.ts';
 
-export type ExerciseKind = 'script' | 'program' | 'monitor' | 'theory' | 'numeric';
-export type CodeKind = 'script' | 'program' | 'monitor';
+export type ExerciseKind = 'script' | 'program' | 'monitor' | 'r' | 'theory' | 'numeric';
+export type CodeKind = 'script' | 'program' | 'monitor' | 'r';
 export type Outcome = 'pass' | 'fail' | 'error';
 
 export interface Attempt {
@@ -24,6 +24,8 @@ export interface CheckResult {
   message: string;
   expected?: string;
   actual?: string;
+  /** Esercizi R: nome dell'oggetto che il codice non ha ancora creato. */
+  missing?: string;
 }
 
 export interface GradeReport {
@@ -37,8 +39,34 @@ export interface GradeReport {
   stdout?: string;
   /** Vero se `stdout` è stato troncato a 64 KB. */
   stdoutTruncated?: boolean;
+  /** Grafici disegnati dal codice R, come indirizzi `data:`. */
+  plots?: string[];
   durationMs: number;
   /** L'esito `error` dipende dal computer (sandbox, Java), non dallo studente: non è un tentativo. */
+  infrastructure?: boolean;
+}
+
+/** «Esegui» di un esercizio R: ciò che si vedrebbe in console. Non è un tentativo. */
+export interface RRunView {
+  stdout: string;
+  /** `line`: la riga da cui parte l'istruzione che si è fermata. */
+  error?: { message: string; line?: number };
+  /**
+   * Il primo errore nelle righe prima della selezione. `more`: quanti altri, se ce ne sono. `stopped`: lì il codice si è
+   * fermato del tutto e la selezione non è stata eseguita; altrimenti si è proseguito, come in console.
+   */
+  beforeError?: { message: string; line?: number; more?: number; stopped?: true };
+  /** Riga da cui parte l'istruzione che la selezione taglia: la parte prima della selezione non è stata eseguita. */
+  skippedFrom?: number;
+  /** Quell'istruzione non si chiude nemmeno con il testo che segue la selezione. */
+  unclosed?: true;
+  /** Con la riga del cursore: le righe eseguite, e la prima dell'istruzione successiva. */
+  ran?: { from: number; to: number };
+  next?: number;
+  /** Grafici, come indirizzi `data:`. */
+  plots: string[];
+  durationMs: number;
+  /** L'errore dipende dal computer (sandbox, R mancante), non dal codice. */
   infrastructure?: boolean;
 }
 
@@ -54,6 +82,8 @@ export interface ExerciseSummary {
   variant?: 'thread-function';
   /** Sezioni delle note che servono per risolverlo, dalla più centrale (vedi `parseStudyRef`). */
   study?: string[];
+  /** Solo nell'elenco degli esercizi in R: almeno un tentativo superato. */
+  passed?: boolean;
 }
 
 export interface SourceRef {
@@ -76,11 +106,13 @@ export interface CodeExerciseView {
   trace: string;
   originalTrace: string;
   starter: string;
-  language: 'bash' | 'c' | 'java';
+  language: 'bash' | 'c' | 'java' | 'r';
   fileName: string;
   source: SourceRef;
   /** Quanti suggerimenti ci sono; i testi si chiedono uno alla volta. */
   hintCount: number;
+  /** Solo esercizi in R: almeno un tentativo superato. */
+  passed?: boolean;
 }
 
 export interface Hint { n: number; text: string }
@@ -89,6 +121,8 @@ export interface SolutionView {
   code: string;
   notes: string[];
   errata: string[];
+  /** Commento modello ai risultati (markdown), da confrontare con il proprio. */
+  commento?: string;
 }
 
 /** Domanda di teoria come la vede il client: senza risposte né spiegazione. */
@@ -105,6 +139,8 @@ export interface TheoryQuestionView {
   topic?: ExamTopicId;
   /** Domanda di coda di un monitor. */
   monitor?: string;
+  /** Domanda di interpretazione sui risultati di un esercizio. */
+  exercise?: string;
 }
 
 export interface TheoryAnswerResult {

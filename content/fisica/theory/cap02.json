@@ -229,7 +229,7 @@
       "type": "mcq",
       "sezione": "2.4",
       "origine": "sezione",
-      "stem": "Un elettrone è lasciato libero, da fermo, in un campo elettrostatico. All'inizio si muove verso punti in cui:",
+      "stem": "Un elettrone è lasciato libero, da fermo, in un punto dove il campo elettrostatico non è nullo. All'inizio si muove verso punti in cui:",
       "options": [
         "il potenziale è minore e la sua energia potenziale è minore",
         "il potenziale è maggiore e la sua energia potenziale è maggiore",
@@ -297,7 +297,7 @@
       "type": "mcq",
       "sezione": "2.5",
       "origine": "sezione",
-      "stem": "Un elettrone entra fra due piastre di deflessione con velocità $v_x$ perpendicolare al campo uniforme $E$. Se la velocità d'ingresso raddoppia, la deflessione all'uscita:",
+      "stem": "Un elettrone entra fra due piastre di deflessione con velocità $v_x$ perpendicolare al campo uniforme $E$. Se la velocità d'ingresso raddoppia, e in entrambi i casi esce senza toccare le piastre, la deflessione all'uscita:",
       "options": [
         "diventa un quarto",
         "diventa la metà",
@@ -341,7 +341,7 @@
       "correct": [
         3
       ],
-      "spiegazione": "Da $ke^2/r^2 = m_ev^2/r$ si ricava l'energia cinetica $\\frac{1}{2}m_ev^2 = ke^2/2r$. Sommandola a $U = -ke^2/r$ resta $-ke^2/2r$. $-ke^2/r$ è la sola energia potenziale; $+ke^2/2r$ è la sola energia cinetica; $-3ke^2/2r$ si ottiene sottraendo la cinetica invece di sommarla."
+      "spiegazione": "Da $ke^2/r^2 = m_ev^2/r$ si ricava l'energia cinetica $\\frac{1}{2}m_ev^2 = ke^2/2r$. Sommandola a $U = -ke^2/r$ resta $-ke^2/2r$. $-ke^2/r$ è la sola energia potenziale; $+ke^2/2r$ è la sola energia cinetica; $-3ke^2/2r$ si ottiene sottraendo la cinetica invece di sommarla. La nota chiama «energia totale» $-ke^2/r$, che è la sola energia potenziale."
     },
     {
       "id": "c02-q021",
@@ -546,6 +546,40 @@
         1
       ],
       "spiegazione": "Se $\\vec E$ avesse una componente lungo la superficie, spostando una carica in quella direzione si compirebbe lavoro e $V$ cambierebbe, contro l'ipotesi. Il modulo del campo invece può variare da punto a punto: è maggiore dove le equipotenziali sono più fitte. Il campo può essere diverso da zero, e le equipotenziali esistono anche nel vuoto."
+    },
+    {
+      "id": "c02-q033",
+      "type": "mcq",
+      "sezione": "2.4",
+      "origine": "sezione",
+      "stem": "Una carica di prova si muove nel campo di una carica fissa: si allontana lungo una strada e torna al punto di partenza lungo un'altra. Il lavoro totale della forza elettrostatica è:",
+      "options": [
+        "nullo, perché dipende solo dagli estremi, che coincidono",
+        "nullo, perché la forza è sempre perpendicolare allo spostamento",
+        "positivo, se la strada del ritorno è più corta dell'andata",
+        "negativo, perché lungo la strada la carica perde energia"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il campo elettrostatico è conservativo: $\\oint\\vec E\\cdot d\\vec l = 0$ lungo qualunque linea chiusa. Lungo la strada la forza compie lavoro, positivo in alcuni tratti e negativo in altri, ma la somma è zero; a essere sempre perpendicolare allo spostamento è la forza magnetica. Non c'è attrito, quindi non si perde energia. Per il campo elettrico indotto da un flusso magnetico variabile, invece, la circuitazione può non essere nulla."
+    },
+    {
+      "id": "c02-q034",
+      "type": "mcq",
+      "sezione": "2.4",
+      "origine": "sezione",
+      "stem": "La circuitazione del campo elettrostatico è nulla lungo ogni linea chiusa. Quale disegno di linee di campo è quindi impossibile con sole cariche ferme?",
+      "options": [
+        "Linee che escono da una carica e arrivano all'infinito",
+        "Linee chiuse su sé stesse, come circonferenze concentriche",
+        "Linee parallele ed equidistanti fra due piani carichi",
+        "Linee curve che vanno da una carica positiva a una negativa"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Percorrendo una linea di campo chiusa, $\\vec E\\cdot d\\vec l$ sarebbe sempre positivo e la circuitazione non potrebbe essere nulla: una carica guadagnerebbe energia a ogni giro. Gli altri disegni sono quelli di una carica isolata, del condensatore piano e del dipolo. Linee chiuse ha invece il campo magnetico, e può averle il campo elettrico indotto."
     }
   ]
 }

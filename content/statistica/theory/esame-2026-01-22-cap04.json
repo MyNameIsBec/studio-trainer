@@ -1,0 +1,64 @@
+{
+  "chapter": 4,
+  "title": "Regressione Lineare con R",
+  "note": "Statistica/Regressione Lineare con R.md",
+  "questions": [
+    {
+      "id": "c04-q500",
+      "type": "mcq",
+      "sezione": "4.5",
+      "origine": "esame",
+      "topic": "regressione",
+      "exercise": "2026-01-22-e1",
+      "stem": "Nel modello Ozone = 99,04 − 5,73 · Wind la pendenza ha un p-value di circa 9·10⁻¹³ e R² vale 0,375. Quale lettura è corretta?",
+      "options": [
+        "Il p-value piccolissimo garantisce che le previsioni dell’ozono con questo modello siano precise",
+        "La relazione lineare è significativa, ma il vento spiega solo il 37,5% della variabilità dell’ozono",
+        "Il modello è sbagliato nel 62,5% dei casi, quindi la pendenza non può essere significativa",
+        "C’è una probabilità di circa 9·10⁻¹³ che il vento non abbia alcun effetto sull’ozono"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Significatività e bontà di adattamento sono cose diverse. Il p-value dice che una pendenza così lontana da zero sarebbe rarissima se quella vera fosse zero: non è la probabilità che l’effetto non esista, e non dice nulla sulla precisione delle previsioni. R² = 0,375 è la quota di variabilità spiegata; il restante 62,5% è variabilità residua, non una percentuale di casi sbagliati."
+    },
+    {
+      "id": "c04-q501",
+      "type": "mcq",
+      "sezione": "4.7",
+      "origine": "esame",
+      "topic": "regressione",
+      "exercise": "2026-01-22-e1",
+      "stem": "Nel grafico dei residui di Ozone ~ Wind i residui sono in media positivi per i valori stimati più bassi e più alti, negativi al centro. Che cosa se ne conclude?",
+      "options": [
+        "La relazione non è lineare: la retta non descrive la curvatura dei dati",
+        "Il modello è adeguato, perché nel complesso la media dei residui è uguale a zero",
+        "I residui non sono normali, e basta aumentare il numero di osservazioni per rimediare",
+        "Ci sono valori anomali agli estremi: tolti quelli, la retta descrive bene i dati"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Un andamento a U indica che la forma del modello è sbagliata; qui un termine quadratico in Wind sarebbe nettamente significativo. La media dei residui è sempre zero quando c’è l’intercetta, quindi non prova nulla. Normalità e linearità sono ipotesi diverse, e più dati non raddrizzano una curva. Un andamento sistematico di molti punti non è un problema di pochi valori anomali."
+    },
+    {
+      "id": "c04-q502",
+      "type": "mcq",
+      "sezione": "4.8",
+      "origine": "esame",
+      "topic": "regressione",
+      "exercise": "2026-01-22-e1",
+      "stem": "Con vento a 12 mph si ottiene una stima di 30,3 ppb. R dà due intervalli al 95%: [24,5; 36,0] e [−22,4; 83,0]. Quale vale per l’ozono di una giornata con quel vento?",
+      "options": [
+        "[24,5; 36,0]: è il più stretto, quindi è quello che stima il valore con maggiore precisione",
+        "[24,5; 36,0]: l’altro contiene valori negativi, quindi deriva da un errore di calcolo",
+        "Uno qualsiasi dei due: hanno lo stesso livello di confidenza e lo stesso centro",
+        "[−22,4; 83,0]: oltre all’incertezza sulla retta comprende la variabilità delle singole giornate"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "L’intervallo stretto (`confidence`) riguarda l’ozono medio di tutte le giornate con vento a 12 mph; quello largo (`prediction`) riguarda una singola giornata, che si scosta dalla media per conto suo. Lo stesso livello e lo stesso centro non li rendono equivalenti, perché rispondono a domande diverse. I valori negativi non sono un errore di calcolo: mostrano che le ipotesi del modello, normalità e varianza costante, qui reggono male."
+    }
+  ]
+}

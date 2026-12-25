@@ -4,6 +4,8 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import { apiPrefix, SUBJECTS } from '@so/shared';
 import { registerCalcRoutes } from './calc/routes.ts';
+import type { RModule } from './r/module.ts';
+import { registerRRunRoute } from './r/routes.ts';
 import type { Config } from './config.ts';
 import { registerOralRoutes } from './oral/routes.ts';
 import { registerPlanRoutes } from './routes/plan.ts';
@@ -30,14 +32,17 @@ export interface AppDeps {
 }
 
 /** Le rotte che ogni materia ha, sotto il suo prefisso. */
-function mountSubject(app: FastifyInstance, { profile, store, bank, modules, calc, oral, lessons }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): void {
+function mountSubject(app: FastifyInstance, { profile, store, bank, modules, calc, oral, lessons, exerciseProblems }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): void {
   const base = apiPrefix(profile);
   registerProgressRoutes(app, { store, bank, modules, calc, lessons, oral, subject: profile });
-  registerExerciseRoutes(app, modules, store, lessons?.links, base);
+  registerExerciseRoutes(app, modules, store, lessons?.links, base, exerciseProblems?.[0]);
   if (bank) registerTheoryRoutes(app, { bank, store, subject: profile });
   if (lessons) registerStudyRoutes(app, lessons, base);
   if (calc) registerCalcRoutes(app, { module: calc, store, prefix: base });
   if (oral) registerOralRoutes(app, { oral, store, bank, calc, lessons, subject: profile });
+  // «Esegui», solo dove si studia con R: mai in Sistemi Operativi.
+  const r = modules?.find((m): m is RModule => m.kind === 'r');
+  if (r && profile.id !== 'so') registerRRunRoute(app, { module: r, prefix: base });
 }
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);

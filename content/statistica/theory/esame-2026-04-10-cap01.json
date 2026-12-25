@@ -1,0 +1,45 @@
+{
+  "chapter": 1,
+  "title": "Statistica Descrittiva con R",
+  "note": "Statistica/Statistica Descrittiva con R.md",
+  "questions": [
+    {
+      "id": "c01-q560",
+      "type": "mcq",
+      "sezione": "1.17",
+      "origine": "esame",
+      "topic": "descrittiva",
+      "exercise": "2026-04-10-e1",
+      "stem": "Le tre classi di `pop15` contengono il 40%, il 14% e il 46% dei paesi; l’indice di Gini è 0,609. Come si commenta?",
+      "options": [
+        "L’eterogeneità è media: 0,609 è poco sopra la metà dell’intervallo da 0 a 1 dell’indice",
+        "L’eterogeneità è alta: il massimo con tre classi è 0,667, quindi si è al 91% del massimo",
+        "L’eterogeneità è bassa: una delle tre classi contiene molti meno paesi delle altre due",
+        "L’eterogeneità è massima: i paesi sono distribuiti su tutte le classi che si potevano avere"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il massimo dell’indice di Gini è 1 − 1/k, con k = 3 vale 2/3; 0,609/0,667 = 0,913. Leggerlo su una scala da 0 a 1 lo fa sembrare più basso di quanto sia. La classe centrale poco popolata abbassa l’indice, ma di poco. Il massimo si raggiunge solo con frequenze tutte uguali, non appena ogni classe contiene qualche paese."
+    },
+    {
+      "id": "c01-q561",
+      "type": "mcq",
+      "sezione": "1.11",
+      "origine": "esame",
+      "topic": "descrittiva",
+      "exercise": "2026-04-10-e1",
+      "stem": "Perché, dividendo `pop15` in tre classi di uguale numerosità invece che di uguale ampiezza, l’indice di Gini non direbbe quasi nulla?",
+      "options": [
+        "Perché le frequenze sarebbero uguali per costruzione, e l’indice sempre alto",
+        "Perché con classi di uguale numerosità l’indice di Gini non si può proprio calcolare",
+        "Perché le classi avrebbero larghezze diverse, e l’indice dipende dalla loro larghezza",
+        "Perché ogni paese starebbe in una classe diversa, e l’indice sarebbe sempre zero"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con i terzili ogni classe contiene circa un terzo dei paesi (17, 16, 17) e Gini vale 0,666 su 0,667 qualunque sia la forma di `pop15`: misura il modo di dividere, non i dati. L’indice si può calcolare, ma non informa. Dipende solo dalle frequenze, non dalla larghezza delle classi. E vale zero quando tutti i paesi stanno in una sola classe, il caso opposto."
+    }
+  ]
+}

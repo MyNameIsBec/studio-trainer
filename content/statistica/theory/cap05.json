@@ -1,0 +1,475 @@
+{
+  "chapter": 5,
+  "title": "ANOVA con R",
+  "note": "Statistica/ANOVA con R.md",
+  "questions": [
+    {
+      "id": "c05-q001",
+      "type": "mcq",
+      "sezione": "5.1",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "L’ANOVA confronta due stime di varianza, una fra i gruppi e una entro i gruppi. Perché questo dice qualcosa sulle medie?",
+      "options": [
+        "Se le medie sono diverse, le due stime di varianza tendono a coincidere",
+        "Se le medie sono diverse, la variabilità fra i gruppi supera quella dovuta al caso",
+        "Se le medie sono diverse, la variabilità entro i gruppi supera quella fra i gruppi",
+        "Se le medie sono diverse, i gruppi hanno per forza anche varianze diverse"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Con medie uguali anche le medie campionarie variano un po’ per caso, e le due stime sono in media simili: F è vicino a 1. Se le medie vere sono diverse, la variabilità fra i gruppi cresce e F diventa grande; quella entro i gruppi non cambia. Le varianze dei gruppi non c’entrano: l’ANOVA le suppone uguali."
+    },
+    {
+      "id": "c05-q002",
+      "type": "mcq",
+      "sezione": "5.1",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "In quale caso serve un’ANOVA a una via?",
+      "options": [
+        "Verificare se il fertilizzante scelto dipende dalla regione",
+        "Confrontare la resa media dello stesso campo con il valore dichiarato, 45",
+        "Prevedere la resa di un raccolto dai millimetri di pioggia caduti",
+        "Confrontare la resa media di un raccolto con tre fertilizzanti diversi"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "L’ANOVA a una via confronta le medie di una variabile numerica fra i livelli di un fattore. Con la pioggia, che è numerica, si usa la regressione. Fertilizzante e regione sono due variabili categoriche: test chi-quadrato di indipendenza. Una media contro un valore fissato è un test t per un campione."
+    },
+    {
+      "id": "c05-q003",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Il peso di 30 piante è confrontato fra tre gruppi (`ctrl`, `trt1`, `trt2`):\n```\n            Df Sum Sq Mean Sq F value Pr(>F)\ngroup        2  3.766  1.8832   4.846 0.0159 *\nResiduals   27 10.492  0.3886\n---\nSignif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1\n```\nChe cosa si conclude al 5%?",
+      "options": [
+        "Le tre medie non sono tutte uguali",
+        "Le tre medie sono uguali, perché 0,0159 è minore di 0,05",
+        "Le tre medie sono tutte diverse fra loro",
+        "I due trattamenti aumentano il peso rispetto al controllo"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "p = 0,0159 < 0,05: si rifiuta l’uguaglianza delle tre medie. L’alternativa è «almeno una differisce», non «tutte differiscono», e la tabella non dice né quale né in che direzione: servono le medie dei gruppi e il test di Tukey. Un p-value piccolo porta a rifiutare H₀, non a confermarla."
+    },
+    {
+      "id": "c05-q004",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "In un’ANOVA a una via i gradi di libertà sono 2 per il fattore e 27 per i residui. Quanti gruppi e quante osservazioni ci sono?",
+      "options": [
+        "3 gruppi e 29 osservazioni",
+        "2 gruppi e 27 osservazioni",
+        "3 gruppi e 30 osservazioni",
+        "2 gruppi e 29 osservazioni"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il fattore ha k − 1 gradi di libertà, quindi k = 3. I residui ne hanno N − k = 27, quindi N = 30. 29 è il totale dei gradi di libertà, N − 1. È un controllo utile: se con tre gruppi si legge 1 al posto di 2, il fattore è stato trattato come una variabile numerica."
+    },
+    {
+      "id": "c05-q005",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "In una tabella ANOVA la somma dei quadrati fra i gruppi è 60 con 3 gradi di libertà, quella dei residui 80 con 20. Quanto vale F?",
+      "options": [
+        "0,43",
+        "5",
+        "15",
+        "0,75"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Prima si divide ogni somma per i suoi gradi di libertà: 60/3 = 20 e 80/20 = 4. Poi F = 20/4 = 5. 0,75 è il rapporto delle due somme non divise. 0,43 è la quota fra i gruppi sul totale, 60/140. 15 si ottiene dividendo solo la seconda somma, 60/4."
+    },
+    {
+      "id": "c05-q006",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Per i pesi di `PlantGrowth` si calcolano a mano le tre somme dei quadrati: 14,258, 3,766 e 10,492. `SST == (SSB + SSW)` restituisce `FALSE`. Perché?",
+      "options": [
+        "La scomposizione è approssimata: vale solo con campioni molto grandi",
+        "I conti sono sbagliati: la scomposizione vale in modo esatto",
+        "`==` confronta i vettori, per i numeri singoli si usa il segno `=`",
+        "Il computer arrotonda le ultime cifre: si confronta con `all.equal()`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "L’uguaglianza SST = SSB + SSW è esatta in matematica, per ogni campione. Nel computer i decimali sono arrotondati, qui la differenza è di circa 2 · 10⁻¹⁵, e `==` richiede che le cifre siano tutte identiche: a volte dà `TRUE`, a volte no. `isTRUE(all.equal(SST, SSB + SSW))` ammette una piccola tolleranza e dà `TRUE`. `=` assegna un valore, non confronta."
+    },
+    {
+      "id": "c05-q007",
+      "type": "mcq",
+      "sezione": "5.3",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Dopo l’ANOVA sul peso delle piante si esegue `TukeyHSD(m)`:\n```\n            diff        lwr       upr     p adj\ntrt1-ctrl -0.371 -1.0622161 0.3202161 0.3908711\ntrt2-ctrl  0.494 -0.1972161 1.1852161 0.1979960\ntrt2-trt1  0.865  0.1737839 1.5562161 0.0120064\n```\nQuale commento è corretto al 5%?",
+      "options": [
+        "`trt2` supera `trt1`; per nessuno dei due c’è prova di differenza dal controllo",
+        "`trt1` e il controllo hanno la stessa media, perché 0,39 è maggiore di 0,05",
+        "`trt2` supera sia `trt1` sia il controllo, perché entrambe le differenze sono positive",
+        "`trt1` supera `trt2`, perché l’intervallo della terza riga è tutto positivo"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Solo la terza riga ha p < 0,05 e un intervallo che non contiene lo zero. `trt2-trt1` è la media di `trt2` meno quella di `trt1`: positiva, quindi è `trt2` a essere più alto. Il segno di `trt2-ctrl` non basta, perché l’intervallo contiene lo zero. p = 0,39 non dimostra che le medie siano uguali."
+    },
+    {
+      "id": "c05-q008",
+      "type": "mcq",
+      "sezione": "5.3",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "In un’altra prova Tukey dà, per la coppia C − A, differenza 0,25 e intervallo [−3,02; 3,52]. Che cosa si scrive?",
+      "options": [
+        "A e C hanno la stessa media",
+        "La differenza è significativa: 0,25 è dentro l’intervallo",
+        "Non ci sono prove di una differenza fra A e C",
+        "Non ci sono prove che le due medie siano uguali, quindi differiscono"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "L’intervallo contiene lo zero, quindi la differenza non è significativa; contiene però anche differenze di 3 unità in un verso o nell’altro, e non dimostra l’uguaglianza. Ma la mancanza di una dimostrazione di uguaglianza non è una prova di differenza. La differenza stimata sta sempre al centro del proprio intervallo: conta dove si trova lo zero. Attenzione: la nota scrive che «A e C non differiscono»; la formula corretta è che non ci sono prove di una differenza."
+    },
+    {
+      "id": "c05-q009",
+      "type": "mcq",
+      "sezione": "5.3",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Perché i p-value di Tukey sono più grandi di quelli di singoli test t fatti con la stessa varianza residua?",
+      "options": [
+        "Usano soltanto i dati della coppia, quindi meno osservazioni",
+        "Sono unilaterali, mentre i test t di solito sono bilaterali",
+        "Tengono conto che si confrontano più coppie insieme",
+        "Correggono la mancanza di normalità dei residui"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Tukey mantiene al 5% la probabilità di almeno un falso allarme su tutte le coppie, e per farlo richiede differenze più grandi. Usa la varianza residua di tutti i gruppi, non solo dei due confrontati. I confronti sono bilaterali. Non corregge la non normalità, che va controllata a parte."
+    },
+    {
+      "id": "c05-q010",
+      "type": "mcq",
+      "sezione": "5.4",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Nel grafico di interazione le due linee salgono entrambe, una molto più ripida dell’altra, e non si incrociano. Che cosa suggerisce?",
+      "options": [
+        "Nessuna interazione: le linee vanno nella stessa direzione",
+        "Nessuna interazione: le linee non si incrociano",
+        "Nessun effetto principale: conta solo l’interazione",
+        "Una possibile interazione: le linee non sono parallele"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Senza interazione l’effetto di un fattore è lo stesso a ogni livello dell’altro, e le linee sono parallele. Pendenze diverse indicano che l’effetto cambia di intensità, anche se non cambia verso; per decidere si guarda il p-value dell’interazione. Entrambe le linee salgono, quindi un effetto principale è plausibile. Attenzione: la nota scrive che con interazione le linee «si incrociano»; basta che non siano parallele."
+    },
+    {
+      "id": "c05-q011",
+      "type": "mcq",
+      "sezione": "5.4",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Medie di cella: con il metodo 1 si producono 10 pezzi a bassa temperatura e 14 ad alta; con il metodo 2 se ne producono 12 a bassa. Quale media ad alta temperatura indicherebbe assenza di interazione?",
+      "options": [
+        "16",
+        "13",
+        "14",
+        "12"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Senza interazione l’effetto della temperatura è lo stesso per i due metodi: +4 con il metodo 1, quindi 12 + 4 = 16 con il metodo 2. Con 14 le due medie ad alta temperatura sarebbero uguali, ma l’effetto sarebbe +2. Con 12 la temperatura non avrebbe effetto sul metodo 2. 13 è la media fra 12 e 14, e darebbe +1."
+    },
+    {
+      "id": "c05-q012",
+      "type": "mcq",
+      "sezione": "5.5",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Crescita dei denti (`len`) secondo il supplemento (`supp`) e la dose, come fattore (`dose`):\n```\n            Df Sum Sq Mean Sq F value   Pr(>F)\nsupp         1  205.4   205.4  15.572 0.000231 ***\ndose         2 2426.4  1213.2  92.000  < 2e-16 ***\nsupp:dose    2  108.3    54.2   4.107 0.021860 *\nResiduals   54  712.1    13.2\n---\nSignif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1\n```\nChe cosa si commenta per prima cosa al 5%?",
+      "options": [
+        "Il supplemento, che sta nella prima riga: il suo effetto vale per ogni dose",
+        "L’interazione: l’effetto del supplemento cambia con la dose",
+        "I residui, che hanno la somma dei quadrati più grande dopo la dose",
+        "La dose, che ha l’F più grande: l’interazione, con F = 4,1, è trascurabile"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "p = 0,022 < 0,05 per `supp:dose`: l’effetto di un fattore dipende dal livello dell’altro, quindi gli effetti principali si leggono con cautela, a partire dalle medie di cella. Un F più piccolo di un altro può essere comunque significativo. L’ordine delle righe segue la formula, non l’importanza. La riga dei residui non ha un test."
+    },
+    {
+      "id": "c05-q013",
+      "type": "mcq",
+      "sezione": "5.5",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Le medie di `len` per supplemento e dose sono:\n```\n     0.5     1     2\nOJ 13.23 22.70 26.06\nVC  7.98 16.77 26.14\n```\nL’interazione è significativa. Quale descrizione è adatta?",
+      "options": [
+        "OJ rende di più alle dosi 0,5 e 1; alla dose 2 le medie sono quasi uguali",
+        "La dose aumenta la crescita solo con VC, non con OJ",
+        "VC rende di più a ogni dose, perché alla dose 2 ha la media più alta",
+        "OJ rende di più a ogni dose, con un vantaggio che resta circa costante"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il vantaggio di OJ è circa 5,3 e 5,9 alle dosi basse e −0,1 alla dose 2: è questo cambiamento che l’interazione segnala. Un vantaggio costante sarebbe assenza di interazione. Con la dose cresce la media di entrambi i supplementi, per OJ da 13,23 a 26,06."
+    },
+    {
+      "id": "c05-q014",
+      "type": "mcq",
+      "sezione": "5.5",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "In un’ANOVA a due vie l’interazione ha p = 0,178. Quale frase è corretta?",
+      "options": [
+        "Non ci sono prove di un effetto dei due fattori: 0,178 supera 0,05",
+        "L’effetto di ciascun fattore non dipende dal livello dell’altro fattore",
+        "Non ci sono prove che l’effetto di un fattore dipenda dall’altro",
+        "I due fattori sono indipendenti fra loro"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "È un mancato rifiuto: con poche repliche per cella un’interazione reale può sfuggire. L’interazione riguarda come gli effetti si combinano, non se esistono, e nemmeno il legame fra i due fattori. Attenzione: la nota scrive che «l’effetto del metodo non dipende dalla temperatura; gli effetti sono additivi»; p = 0,178 dice soltanto che non ci sono prove del contrario."
+    },
+    {
+      "id": "c05-q015",
+      "type": "mcq",
+      "sezione": "5.5",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Un’ANOVA a due vie ha un fattore a 2 livelli, uno a 3 e 3 osservazioni in ciascuna cella. Quanti gradi di libertà hanno interazione e residui, nel modello `y ~ A * B`?",
+      "options": [
+        "5 e 17",
+        "2 e 12",
+        "6 e 12",
+        "2 e 14"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L’interazione ha (2 − 1)(3 − 1) = 2 gradi di libertà. I residui ne hanno N meno il numero di celle: 18 − 6 = 12. 14 si avrebbe senza l’interazione, `y ~ A + B`, che lascia i suoi 2 gradi ai residui. 6 è il numero di celle, 17 il totale N − 1."
+    },
+    {
+      "id": "c05-q016",
+      "type": "mcq",
+      "sezione": "5.6",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Quale verifica delle ipotesi dell’ANOVA si fa con `shapiro.test(residuals(m))`?",
+      "options": [
+        "L’uguaglianza delle varianze; un p-value alto non dà motivi per rifiutarla",
+        "L’uguaglianza delle medie; un p-value alto porta a rifiutarla",
+        "La normalità dei residui; un p-value alto porta a rifiutarla",
+        "La normalità dei residui; un p-value alto non dà motivi per rifiutarla"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Shapiro-Wilk ha come H₀ la normalità, quindi si rifiuta con p piccolo. Per le varianze si usano Bartlett o Brown-Forsythe, per le medie il test F dell’ANOVA. Si usano i residui e non i dati originali, perché con medie diverse i dati messi insieme possono non sembrare normali anche se ogni gruppo lo è."
+    },
+    {
+      "id": "c05-q017",
+      "type": "mcq",
+      "sezione": "5.6",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Per il numero di insetti trovati con 6 insetticidi `bartlett.test(count ~ spray, data = InsectSprays)` dà p = 9,1e-05. Che cosa indica?",
+      "options": [
+        "Le medie dei gruppi non sono tutte uguali: gli insetticidi hanno effetti diversi",
+        "I residui non sono normali: bisogna usare un’altra distribuzione per F",
+        "Le varianze dei gruppi sono uguali: l’ANOVA si può usare senza problemi",
+        "Le varianze dei gruppi non sono tutte uguali: un’ipotesi dell’ANOVA è violata"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "H₀ di Bartlett è l’uguaglianza delle varianze, e qui si rifiuta. Il test non riguarda le medie, che si confrontano con l’ANOVA, né è un test di normalità, anche se risente della non normalità. Una via possibile è `oneway.test(count ~ spray, data = InsectSprays)`, che di norma non suppone varianze uguali."
+    },
+    {
+      "id": "c05-q018",
+      "type": "mcq",
+      "sezione": "5.6",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Quale istruzione verifica l’uguaglianza delle varianze di `y` nei gruppi `g` con il test di Brown-Forsythe?",
+      "options": [
+        "`oneway.test(y ~ g, var.equal = FALSE)`",
+        "`oneway.test(abs(y - ave(y, g, FUN = median)) ~ g, var.equal = TRUE)`",
+        "`oneway.test(abs(y - median(y)) ~ g, var.equal = TRUE)`",
+        "`oneway.test(residuals(aov(y ~ g)) ~ g, var.equal = TRUE)`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Si calcola la distanza di ogni valore dalla mediana del proprio gruppo e si fa un’ANOVA su queste distanze: medie diverse indicano dispersioni diverse. Con la mediana generale contano anche le differenze fra i gruppi. I residui hanno media zero in ogni gruppo, quindi F sarebbe zero. `oneway.test(y ~ g, var.equal = FALSE)` confronta le medie di `y`, non le varianze. Attenzione: la nota scrive `abs(res - median(res))`, con una sola mediana per tutti, e lascia il metodo di Welch; servono la mediana di ogni gruppo e `var.equal = TRUE`."
+    },
+    {
+      "id": "c05-q019",
+      "type": "mcq",
+      "sezione": "5.7",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Quale istruzione dà i confronti di Tukey per il solo fattore `dose` del modello `m`?",
+      "options": [
+        "`TukeyHSD(dose)`",
+        "`plot(TukeyHSD(m))`",
+        "`TukeyHSD(m, \"dose\")`",
+        "`summary(m, \"dose\")`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il primo argomento è il modello di `aov()`, il secondo il nome del fattore fra virgolette. `TukeyHSD()` non accetta direttamente il fattore. `summary()` dà la tabella ANOVA, con un solo p-value per la dose. `plot(TukeyHSD(m))` disegna gli intervalli di tutti i termini del modello."
+    },
+    {
+      "id": "c05-q020",
+      "type": "mcq",
+      "sezione": "5.7",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Che cosa cambia fra `aov(y ~ A + B)` e `aov(y ~ A * B)`?",
+      "options": [
+        "Il secondo stima e verifica anche l’interazione fra A e B",
+        "Nulla: sono due modi di scrivere lo stesso modello",
+        "Il primo confronta le medie di A, il secondo quelle di B",
+        "Il secondo moltiplica i valori di A per quelli di B"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "In una formula `A * B` è l’abbreviazione di `A + B + A:B`: i due effetti principali più l’interazione. Con `+` si suppone che gli effetti si sommino e l’interazione, se c’è, finisce nei residui. Entrambi i modelli danno una riga per A e una per B."
+    },
+    {
+      "id": "c05-q021",
+      "type": "mcq",
+      "sezione": "5.8",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Consumo delle auto (`mpg`) secondo cilindri (`cyl`) e tipo di cambio (`am`), con celle di numerosità diversa. Con `mpg ~ cyl * am` la riga `am` ha p = 0,056; con `mpg ~ am * cyl` ha p = 4,85e-07. Perché?",
+      "options": [
+        "I due fattori sono legati, e `aov()` li considera in ordine",
+        "Nel secondo modello manca l’interazione, che finisce dentro `am`",
+        "Il secondo modello usa più osservazioni, quindi ha più potenza",
+        "Uno dei due comandi è sbagliato: l’ordine dei fattori non conta mai"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "`aov()` usa somme dei quadrati sequenziali: il primo fattore prende tutta la variabilità che può spiegare, il secondo solo ciò che resta. Se il disegno non è bilanciato le due parti si sovrappongono. Qui il cambio manuale è frequente fra le auto a 4 cilindri: a parità di cilindri, `am` dice poco di nuovo. Osservazioni, interazione e residui sono uguali. Nel commento va dichiarato quale ordine si è usato."
+    },
+    {
+      "id": "c05-q022",
+      "type": "mcq",
+      "sezione": "5.8",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Tasso di risparmio (`sr`) di 50 paesi secondo la classe di reddito (`dpi_cat`) e di crescita del reddito (`ddpi_cat`):\n```\n                 Df Sum Sq Mean Sq F value Pr(>F)\ndpi_cat           2  118.2   59.11   3.530 0.0379 *\nddpi_cat          1  118.6  118.60   7.082 0.0108 *\ndpi_cat:ddpi_cat  2   10.0    4.99   0.298 0.7437\nResiduals        44  736.8   16.75\n---\nSignif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1\n```\nCome si imposta il commento al 5%?",
+      "options": [
+        "C’è interazione, perché 0,744 è il p-value più grande: si commentano le celle",
+        "Nessuna prova di interazione: i due effetti principali non si possono commentare",
+        "Nessuna prova di interazione: si commentano i due effetti principali, significativi",
+        "Conta solo `ddpi_cat`, che ha il p-value più piccolo: `dpi_cat` non è significativo"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Si parte dalla riga dell’interazione: p = 0,744, nessuna prova che l’effetto della crescita cambi con il reddito. Gli effetti principali si possono quindi leggere uno alla volta: p = 0,038 e p = 0,011 sono entrambi sotto 0,05. È l’interazione significativa a rendere delicata la loro lettura, non la sua mancanza. Un p-value grande non è una prova a favore di un effetto. Attenzione: la nota scrive il 10 aprile fra i casi con un solo fattore significativo; lo sono entrambi."
+    },
+    {
+      "id": "c05-q023",
+      "type": "mcq",
+      "sezione": "5.8",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Consumo delle auto secondo cilindri (4, 6, 8) e marce (3, 4, 5). Nessuna auto a 8 cilindri ha 4 marce. Quanti gradi di libertà ha l’interazione?",
+      "options": [
+        "8, uno in meno delle celle possibili",
+        "3, uno in meno di (3 − 1)(3 − 1)",
+        "4, cioè (3 − 1)(3 − 1)",
+        "0, perché con una cella vuota non si può stimare"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Con tutte le celle occupate sarebbero 4; la cella vuota ne toglie uno. Il modello con interazione stima una media per ogni cella osservata, 8 in tutto, con 7 gradi di libertà: 2 + 2 + 3. L’interazione si stima ancora, ma solo sulle combinazioni presenti, e nel commento va detto. `tapply()` mostra `NA` nella cella vuota."
+    },
+    {
+      "id": "c05-q024",
+      "type": "mcq",
+      "sezione": "5.8",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "In un’ANOVA a due vie l’interazione è significativa. Quale passo è più utile per il commento?",
+      "options": [
+        "Le medie marginali di ciascun fattore, confrontate a coppie",
+        "Togliere l’interazione dal modello e rifare la tabella",
+        "Due ANOVA a una via, una per ciascun fattore",
+        "`interaction.plot()` e i confronti fra le singole celle"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Le medie marginali mescolano situazioni in cui l’effetto è diverso, quindi possono ingannare; due ANOVA separate hanno lo stesso difetto. Togliere un termine significativo nasconde proprio il risultato da spiegare. Per i confronti fra le celle si usa `TukeyHSD(m, \"A:B\")`, dove A e B sono i nomi dei fattori."
+    },
+    {
+      "id": "c05-q025",
+      "type": "mcq",
+      "sezione": "5.9",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "La dose è registrata come numero: 0,5, 1 e 2. Con `aov(len ~ dose)` la riga `dose` ha 1 grado di libertà. Che cosa è successo?",
+      "options": [
+        "Tutto regolare: con tre dosi il fattore ha un solo grado di libertà",
+        "Il modello è sbagliato: `aov()` vuole la dose a sinistra della tilde",
+        "R ha stimato una retta sulla dose: serve `factor(dose)`",
+        "R ha usato due sole dosi, perché 0,5 non è un numero intero"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Una variabile numerica entra nel modello con una sola pendenza, quindi 1 grado di libertà, e si suppone un andamento rettilineo. Con `factor(dose)` si confrontano tre medie e i gradi di libertà sono 2. I valori decimali non sono un problema. A sinistra della tilde va la risposta."
+    },
+    {
+      "id": "c05-q026",
+      "type": "mcq",
+      "sezione": "5.9",
+      "origine": "sezione",
+      "topic": "anova",
+      "stem": "Il peso di 71 pulcini differisce fra 6 mangimi (ANOVA, p = 5,9e-10). Uno studente scrive: «il p-value piccolissimo dimostra che le differenze di peso sono molto grandi». Che cosa va corretto?",
+      "options": [
+        "Manca la conferma di Tukey: senza, il p-value dell’ANOVA non è valido",
+        "Quanto sono grandi lo dicono le medie, non il p-value",
+        "Nulla: più il p-value è piccolo, più grandi sono le differenze fra le medie",
+        "Il p-value piccolo indica differenze piccole: la conclusione va rovesciata"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Un p-value dipende anche dalla numerosità e dalla variabilità: con molti dati risultano significative pure differenze minime. Quanto sono grandi lo dicono le medie e gli intervalli di Tukey, nell’unità della risposta. Il test F è valido da solo; Tukey aggiunge quali coppie differiscono."
+    }
+  ]
+}

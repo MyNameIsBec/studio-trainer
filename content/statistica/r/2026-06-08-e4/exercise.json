@@ -1,0 +1,33 @@
+{
+  "id": "2026-06-08-e4",
+  "title": "Studenti che usano R: stima e intervallo per una proporzione",
+  "chapter": 3,
+  "family": "intervalli-test",
+  "exam": "Appello dell'8 giugno 2026",
+  "slot": "E4",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 08 Giugno 2026 - Svolto.md",
+    "section": "Esercizio 4"
+  },
+  "originalTrace": "In un corso universitario si vuole stimare la proporzione di studenti che utilizzano regolarmente R per lo studio e le esercitazioni. Su un campione casuale di $n = 80$ studenti, 48 dichiarano di utilizzare regolarmente R.\n\n1. Stimare la proporzione $p$ di studenti che utilizzano regolarmente R.\n2. Costruire un intervallo di confidenza al 95% per la proporzione $p$, utilizzando l'approssimazione normale.\n3. Spiegare **a parole** cosa accadrebbe (e perché) all'ampiezza dell'intervallo di confidenza:\n   - se la numerosità campionaria aumentasse, mantenendo invariata la proporzione campionaria osservata;\n   - se si passasse da un livello di confidenza del 95% a un livello di confidenza del 99%.",
+  "notes": [
+    "L'approssimazione normale si usa quando n·p̂ e n·(1 − p̂) sono almeno 5: qui 48 e 32.",
+    "`prop.test(48, 80)` dà un intervallo diverso (0,484–0,706): usa un'altra formula, non centrata nella stima, con la correzione di continuità."
+  ],
+  "errata": [],
+  "hints": [
+    "La proporzione nel campione è la stima naturale di p. L'intervallo si costruisce intorno a quella stima, aggiungendo e togliendo un margine di errore.",
+    "Il margine è il prodotto di due pezzi: un quantile, che dipende dal livello di confidenza, e l'errore standard, che dipende dalla stima e da n. Le domande a parole chiedono quale dei due pezzi cambia.",
+    "`qnorm()` dà il quantile della normale standard: al 95% si lascia il 2,5% in ciascuna coda. `stima + c(-1, 1) * margine` calcola i due estremi insieme."
+  ],
+  "study": [
+    "3.12",
+    "3.8"
+  ],
+  "checks": [
+    {"name": "Stima della proporzione", "object": "stima_p", "form": "numero", "accept": ["100 * stima_p"]},
+    {"name": "Intervallo al 95%", "object": "ic_95", "form": "vettore", "accept": ["100 * ic_95"]},
+    {"name": "Ampiezza con n maggiore", "object": "ampiezza_n_maggiore", "form": "testo"},
+    {"name": "Ampiezza al 99%", "object": "ampiezza_99", "form": "testo"}
+  ]
+}

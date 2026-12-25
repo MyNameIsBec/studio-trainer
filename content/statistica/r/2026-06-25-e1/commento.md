@@ -1,0 +1,13 @@
+**1. Variabili quantitative.** `conc` ha media 435 mL/L e mediana 350: l'asimmetria è positiva (indice 0,73). Non è però un fenomeno osservato: sono 7 concentrazioni scelte da chi ha fatto l'esperimento, da 95 a 1000, con 12 misure ciascuna. `uptake` ha media 27,2 μmol/m²s e mediana 28,3, va da 7,7 a 45,5 ed è quasi simmetrica (indice −0,11). Nessuna delle due ha valori estremi nel boxplot.
+
+Le unità di misura sono diverse, quindi le deviazioni standard (295,9 e 10,8) non si possono confrontare. Si usa il coefficiente di variazione, che non ha unità: 68,0% per `conc` e 39,7% per `uptake`. **In rapporto alla media varia di più `conc`.**
+
+**2. Singole piante.** La media più alta è di **Qn3 (37,6)**, la più bassa di **Mc2 (12,1)**: circa un terzo. Qn3 ha anche il massimo assoluto (45,5), Mc2 il minimo (7,7). Tutte le piante del Quebec (medie da 30,0 a 37,6) superano quelle del Mississippi (da 12,1 a 27,3). Tra queste ultime le tre raffreddate, `Mc`, assorbono meno di tutte, da 12,1 a 18,0, e restano basse anche alle concentrazioni maggiori.
+
+**3. Variabili qualitative.** `Type` ha due modalità con 42 osservazioni ciascuna (50%), `Plant` ne ha dodici con 7 osservazioni ciascuna (8,33%). Il semplice indice di Gini vale 0,5 e 0,917, ma il suo massimo dipende dal numero di modalità: è 1/2 con due e 11/12 con dodici. Diviso per il massimo vale 1 in entrambi i casi: **le due variabili hanno la stessa eterogeneità, la massima possibile**. È una conseguenza del disegno dell'esperimento, che è bilanciato, non una scoperta sulle piante.
+
+**4. Relazione tra `conc` e `uptake`.** La correlazione è r = 0,485: positiva, di intensità media. La retta stimata è uptake = 19,50 + 0,0177 · conc: a 100 mL/L in più corrispondono in media 1,77 unità di assorbimento in più. L'intercetta, 19,5, sarebbe l'assorbimento medio a concentrazione zero, un valore fuori dai dati (il minimo è 95).
+
+La pendenza è significativa (t = 5,02, p-value = 3·10⁻⁶), ma R² = 0,235: la retta spiega solo il 23,5% della variabilità. Il resto dipende anche dall'origine e dal trattamento delle piante, che il modello non considera.
+
+L'analisi dei residui mostra che **la retta non è adatta**. In media i residui sono −8,9 a 95 mL/L, circa +5 tra 250 e 350 e −3,6 a 1000: l'assorbimento cresce in fretta all'inizio e poi quasi si ferma. Inoltre la dispersione è molto minore alla concentrazione più bassa. Il test di Shapiro-Wilk non rifiuta la normalità, ma di poco (W = 0,971, p-value = 0,052), e non segnala la curvatura: quella si vede nel grafico. Infine le 7 misure della stessa pianta non sono indipendenti, quindi il p-value va preso con cautela.

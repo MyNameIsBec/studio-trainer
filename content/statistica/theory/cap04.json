@@ -1,0 +1,763 @@
+{
+  "chapter": 4,
+  "title": "Regressione Lineare con R",
+  "note": "Statistica/Regressione Lineare con R.md",
+  "questions": [
+    {
+      "id": "c04-q001",
+      "type": "mcq",
+      "sezione": "4.1",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Per 32 auto si vuole prevedere il consumo conoscendo il peso. Perché la sola correlazione non basta?",
+      "options": [
+        "Vale soltanto se le due variabili sono misurate nella stessa unità",
+        "Dà la direzione del legame, ma non può dire quanto sia forte",
+        "Richiede di scegliere una variabile risposta, e qui non è chiaro quale sia",
+        "Non dà un’equazione per calcolare il valore previsto"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La correlazione riassume il legame lineare in un numero fra −1 e 1. Per una previsione serve la retta, con intercetta e pendenza, cioè la regressione. La correlazione dice anche quanto il legame è forte, non dipende dalle unità di misura e tratta le due variabili alla pari: è la regressione a richiedere una risposta, che qui è il consumo."
+    },
+    {
+      "id": "c04-q002",
+      "type": "mcq",
+      "sezione": "4.1",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "La correlazione fra peso e miglia per gallone è −0,868. Che valore si ottiene scambiando le due variabili? E la pendenza della retta?",
+      "options": [
+        "Restano uguali entrambe",
+        "Cambiano entrambe",
+        "La correlazione resta −0,868, la pendenza cambia",
+        "La correlazione diventa 0,868, la pendenza resta uguale"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "`cor(x, y)` e `cor(y, x)` sono la stessa quantità, segno compreso. La pendenza no: `lm(mpg ~ wt)` dà −5,34 miglia per gallone ogni 1000 libbre, `lm(wt ~ mpg)` dà −0,14 mila libbre per ogni miglio per gallone. Sono domande diverse, in unità diverse, e nella regressione conta chi è la risposta."
+    },
+    {
+      "id": "c04-q003",
+      "type": "mcq",
+      "sezione": "4.2",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Il peso delle auto viene convertito da tonnellate a chilogrammi. Che cosa succede a covarianza e correlazione con il consumo?",
+      "options": [
+        "Si moltiplicano entrambe per 1000",
+        "La covarianza si moltiplica per 1000, la correlazione non cambia",
+        "La covarianza non cambia, la correlazione si divide per 1000",
+        "Non cambia nessuna delle due: il legame è lo stesso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La covarianza è espressa nel prodotto delle due unità, quindi segue il cambio di scala. La correlazione la divide per le due deviazioni standard, e quella del peso si moltiplica anch’essa per 1000: il fattore si elimina. Per questo per giudicare la forza di un legame si guarda la correlazione."
+    },
+    {
+      "id": "c04-q004",
+      "type": "mcq",
+      "sezione": "4.2",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Con `x <- -3:3` e `y <- x^2`, `cor(x, y)` dà 0. Che cosa se ne conclude?",
+      "options": [
+        "Non c’è un legame lineare, ma y dipende da x",
+        "x e y sono indipendenti: conoscere x non aiuta a trovare y",
+        "Il campione è troppo piccolo perché la correlazione si veda",
+        "C’è un errore: con una dipendenza esatta `cor()` deve dare 1"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La correlazione misura solo il legame lineare. Qui a sinistra y scende e a destra sale: i due andamenti si compensano. `cor()` vale 1 in valore assoluto solo se i punti stanno su una retta. Con più valori simmetrici il risultato sarebbe ancora 0: per accorgersi del legame bisogna guardare il grafico."
+    },
+    {
+      "id": "c04-q005",
+      "type": "mcq",
+      "sezione": "4.2",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "In un esercizio la covarianza è definita con divisore n. `cov(x, y)` su 50 osservazioni dà 991,26. Che cosa si deve fare?",
+      "options": [
+        "Nulla: `cov()` divide già per n, come nella definizione data",
+        "Dividere per 50, perché `cov()` dà soltanto la somma",
+        "Moltiplicare per 50/49, perché `cov()` divide per n",
+        "Moltiplicare per 49/50, perché `cov()` divide per n − 1"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "`cov()`, come `var()` e `sd()`, usa il divisore n − 1. Moltiplicando per (n − 1)/n si passa al divisore n: 971,44. La correlazione è la stessa con entrambi, perché il fattore si semplifica. Attenzione: la nota scrive «versione campionaria» accanto alla formula con (n − 1)/n; di solito si chiama campionaria quella con n − 1, cioè il risultato diretto di `cov()`."
+    },
+    {
+      "id": "c04-q042",
+      "type": "mcq",
+      "sezione": "4.2",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Per le auto di `mtcars` le correlazioni con le miglia per gallone sono: cilindrata −0,848, rapporto al ponte 0,681, tempo sul quarto di miglio 0,419. Quale lettura è corretta?",
+      "options": [
+        "Il legame più forte è con la cilindrata, e va in senso contrario",
+        "Il legame più forte è con il rapporto al ponte, perché r è il più alto",
+        "Il legame più debole è con la cilindrata, perché r è negativo",
+        "Il legame con la cilindrata è circa il doppio di quello con il tempo, e va nello stesso senso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "L’intensità del legame lineare è il valore assoluto di r: 0,848 è il più vicino a 1. Il segno dice solo la direzione: qui, più cilindrata e meno miglia per gallone. Un r negativo non è «meno» di uno positivo. 0,848 è circa il doppio di 0,419, ma r non è una scala di proporzioni, e le due direzioni sono opposte."
+    },
+    {
+      "id": "c04-q006",
+      "type": "mcq",
+      "sezione": "4.3",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Per 50 auto la distanza di frenata (piedi) è stimata da −17,58 + 3,93 · velocità (miglia orarie). Come si legge 3,93?",
+      "options": [
+        "Per ogni piede in più di distanza la velocità media prevista cresce di 3,93 miglia orarie",
+        "Per ogni miglio orario in più la distanza media prevista cresce di 3,93 piedi",
+        "A 1 miglio orario la distanza media prevista è 3,93 piedi",
+        "Per ogni miglio orario in più la distanza cresce del 3,93%"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La pendenza è la variazione media della risposta per un aumento di una unità della variabile esplicativa, nell’unità della risposta e non in percentuale. Il valore previsto a 1 miglio orario comprende anche l’intercetta. Scambiare i ruoli delle variabili darebbe un’altra retta."
+    },
+    {
+      "id": "c04-q007",
+      "type": "mcq",
+      "sezione": "4.3",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Nella stessa retta, −17,58 + 3,93 · velocità, con velocità osservate fra 4 e 25 miglia orarie, che senso ha l’intercetta −17,58?",
+      "options": [
+        "È la distanza media delle 50 auto, con il segno cambiato",
+        "A velocità 0 l’auto percorre 17,58 piedi all’indietro",
+        "Serve a posizionare la retta: velocità 0 è fuori dai dati osservati",
+        "Il modello è sbagliato: l’intercetta di una distanza è positiva"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "L’intercetta è il valore previsto per x = 0. Se 0 è lontano dai dati, quel valore è un’estrapolazione e può non avere un significato fisico, anche quando la retta descrive bene l’intervallo osservato. La distanza media è 42,98, ed è il valore previsto alla velocità media."
+    },
+    {
+      "id": "c04-q008",
+      "type": "mcq",
+      "sezione": "4.3",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Per un’osservazione la retta prevede 42 e il valore osservato è 50. Quanto vale il residuo, e che cosa indica?",
+      "options": [
+        "+8: il punto sta sopra la retta",
+        "+8: il punto sta sotto la retta",
+        "−8: il punto sta sotto la retta",
+        "64: è lo scarto al quadrato"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il residuo è osservato meno previsto: 50 − 42 = 8. Positivo vuol dire che il modello ha previsto troppo poco. I quadrati servono al metodo dei minimi quadrati, che ne minimizza la somma, ma il residuo è lo scarto con il suo segno."
+    },
+    {
+      "id": "c04-q009",
+      "type": "mcq",
+      "sezione": "4.3",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Le deviazioni standard sono 2 per x e 6 per y, la correlazione è 0,5. Quanto vale la pendenza della retta di y su x?",
+      "options": [
+        "0,17",
+        "0,5",
+        "1,5",
+        "3"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "β = Cov(X,Y)/Var(X) = r · s_y/s_x = 0,5 · 6/2 = 1,5. 0,5 è la correlazione, che coincide con la pendenza solo se le due deviazioni standard sono uguali. 3 è il rapporto delle deviazioni senza r. 0,17 è r · s_x/s_y, la pendenza della retta di x su y."
+    },
+    {
+      "id": "c04-q010",
+      "type": "mcq",
+      "sezione": "4.4",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "In R, quale istruzione stima la retta che prevede `dist` a partire da `speed`, con i dati in `cars`?",
+      "options": [
+        "`lm(dist ~ speed, data = cars)`",
+        "`lm(dist, speed, data = cars)`",
+        "`lm(speed ~ dist, data = cars)`",
+        "`cor(cars$dist, cars$speed)`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "A sinistra della tilde va la risposta, a destra la variabile esplicativa. Invertendole si ottiene un modello legittimo ma per un’altra domanda, prevedere la velocità dalla distanza. Senza tilde non c’è una formula e R dà errore. `cor()` dà la correlazione, non i coefficienti."
+    },
+    {
+      "id": "c04-q011",
+      "type": "mcq",
+      "sezione": "4.4",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Dal modello del consumo (miglia per gallone, `mpg`) sul peso (`wt`, migliaia di libbre):\n```\n            Estimate Std. Error t value Pr(>|t|)\n(Intercept)  37.2851     1.8776  19.858  < 2e-16 ***\nwt           -5.3445     0.5591  -9.559 1.29e-10 ***\n---\nSignif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1\n\nResidual standard error: 3.046 on 30 degrees of freedom\nMultiple R-squared:  0.7528,    Adjusted R-squared:  0.7446\nF-statistic: 91.38 on 1 and 30 DF,  p-value: 1.294e-10\n```\nQual è la retta stimata?",
+      "options": [
+        "mpg = −5,34 + 37,29 · wt",
+        "mpg = 37,29 − 5,34 · wt",
+        "mpg = 1,88 + 0,56 · wt",
+        "wt = 37,29 − 5,34 · mpg"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "I coefficienti stanno nella colonna `Estimate`: la riga `(Intercept)` dà il termine noto, la riga `wt` la pendenza. La colonna `Std. Error` dice quanto le stime sono incerte. La risposta è la variabile a sinistra della tilde, `mpg`."
+    },
+    {
+      "id": "c04-q012",
+      "type": "mcq",
+      "sezione": "4.4",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "In un `summary(lm(...))` si legge `Residual standard error: 3.046 on 30 degrees of freedom`. Che cosa dicono i due numeri?",
+      "options": [
+        "La retta spiega circa il 3% della variabilità di y; le osservazioni sono 32",
+        "I punti si scostano dalla retta di circa 3 unità di x; le osservazioni sono 31",
+        "La pendenza ha errore standard 3,046; le osservazioni sono 30",
+        "I punti si scostano dalla retta di circa 3 unità di y; le osservazioni sono 32"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "3,046 è la stima della deviazione standard degli errori, nell’unità della risposta: dà l’ordine di grandezza dei residui. In una regressione semplice i gradi di libertà sono n − 2, quindi n = 32. L’errore standard della pendenza è nella tabella dei coefficienti, la quota di variabilità spiegata è R²."
+    },
+    {
+      "id": "c04-q013",
+      "type": "mcq",
+      "sezione": "4.5",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Dal modello della distanza di frenata sulla velocità:\n```\n            Estimate Std. Error t value Pr(>|t|)\n(Intercept) -17.5791     6.7584  -2.601   0.0123 *\nspeed         3.9324     0.4155   9.464 1.49e-12 ***\n```\nChe cosa verifica il p-value della riga `speed`, e che cosa si conclude al 5%?",
+      "options": [
+        "H₀: β = 0; non si rifiuta, il p-value è quasi zero",
+        "H₀: β = 3,93; si rifiuta, la pendenza vera è un altro numero",
+        "H₀: β = 0; si rifiuta, c’è evidenza di un legame lineare",
+        "H₀: β ≠ 0; si rifiuta, la pendenza è nulla"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Ogni riga verifica che il suo coefficiente sia zero. Il p-value 1,49e-12 è un numero con 11 zeri dopo la virgola: molto minore di 0,05, quindi si rifiuta. Il test non riguarda il valore stimato 3,93. L’ipotesi nulla contiene l’uguaglianza, β = 0, e rifiutarla porta a β ≠ 0."
+    },
+    {
+      "id": "c04-q014",
+      "type": "mcq",
+      "sezione": "4.5",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "In una regressione semplice con 20 osservazioni la pendenza è 1,2 con errore standard 0,8. Si rifiuta β = 0 al 5%?",
+      "options": [
+        "Sì: t = 1,5, sopra il livello α = 0,05",
+        "No: t = 1,5, sotto il valore critico `qt(0.975, 18)` = 2,10",
+        "Sì: la pendenza stimata è 1,2, lontana da zero",
+        "No: t = 0,96, sotto il valore critico `qt(0.975, 18)` = 2,10"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "t è il rapporto fra stima ed errore standard, 1,2/0,8 = 1,5 (0,96 è il prodotto). Con n − 2 = 18 gradi di libertà la soglia è 2,10, e il p-value è 0,15. Una pendenza è lontana da zero solo rispetto alla sua incertezza. La statistica si confronta con il valore critico, il p-value con α."
+    },
+    {
+      "id": "c04-q015",
+      "type": "mcq",
+      "sezione": "4.5",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "La pendenza stimata è 3,93 con errore standard 0,42; n = 50 e `qt(0.975, 48)` = 2,01. Qual è l’intervallo al 95% per la pendenza vera?",
+      "options": [
+        "Circa da 3,8 a 4,0",
+        "Circa da 3,5 a 4,3",
+        "Circa da −0,8 a 0,8",
+        "Circa da 3,1 a 4,8"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "3,93 ± 2,01 · 0,42 = 3,93 ± 0,84. Con un solo errore standard si ottiene circa [3,5; 4,3], che ha una confidenza di circa il 68%. Intorno a zero sta l’intervallo delle stime che non fanno rifiutare, non quello della pendenza. L’intervallo da 3,8 a 4,0 divide ancora per √50, ma l’errore standard tiene già conto di n. In R basta `confint(modello)`."
+    },
+    {
+      "id": "c04-q016",
+      "type": "mcq",
+      "sezione": "4.6",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Una regressione semplice ha SST = 200 e SSE = 50. Quanto vale R², e come si commenta?",
+      "options": [
+        "0,75: la retta spiega il 75% della variabilità di y",
+        "0,25: la retta spiega il 25% della variabilità di y",
+        "0,75: la retta passa per il 75% dei punti",
+        "0,87: la retta spiega l’87% della variabilità di y"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "R² = 1 − SSE/SST = 1 − 50/200 = 0,75. 0,25 è la quota residua, non spiegata. R² è una quota di varianza, non una percentuale di osservazioni previste bene. 0,87 è la radice di R², cioè il valore assoluto della correlazione."
+    },
+    {
+      "id": "c04-q017",
+      "type": "mcq",
+      "sezione": "4.6",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "In una regressione semplice R² = 0,753 e la pendenza è −5,34. Quanto vale la correlazione?",
+      "options": [
+        "0,567",
+        "−0,753",
+        "−0,868",
+        "0,868"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "In regressione semplice R² = r², quindi r = ±√0,753 = ±0,868, e il segno è quello della pendenza. Con 0,868 si dimentica che la retta scende. −0,753 dimentica la radice, 0,567 è 0,753 al quadrato: si va nella direzione sbagliata."
+    },
+    {
+      "id": "c04-q018",
+      "type": "mcq",
+      "sezione": "4.6",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Due studi stimano una regressione semplice. Il primo ha n = 12, R² = 0,30 e p = 0,065; il secondo n = 1000, R² = 0,01 e p = 0,002. Quale confronto è corretto?",
+      "options": [
+        "Nel secondo l’evidenza di un legame è più forte, ma il legame è più debole",
+        "I due risultati si contraddicono: a R² più alto corrisponde p più piccolo",
+        "Nel primo l’evidenza di un legame è più forte, perché R² è più alto",
+        "Nel secondo il legame è più forte, perché il suo p-value è più piccolo"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "R² dice quanta variabilità spiega la retta, il p-value quanto il legame si distingue da zero, e dipende anche da n. Con 1000 osservazioni si riconosce anche un legame che spiega l’1% della variabilità; con 12, un R² di 0,30 può ancora venire dal caso. A R² più alto corrisponde un p-value più piccolo solo a parità di n."
+    },
+    {
+      "id": "c04-q019",
+      "type": "mcq",
+      "sezione": "4.7",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Le 15 righe di `women` danno altezza e peso medi di gruppi di donne. I residui di `lm(weight ~ height)` formano una U. Quale istruzione aggiunge al modello il termine quadratico?",
+      "options": [
+        "`lm(height ~ weight + I(weight^2), data = women)`",
+        "`lm(weight ~ height, data = women, subset = -15)`",
+        "`lm(weight ~ height + height^2, data = women)`",
+        "`lm(weight ~ height + I(height^2), data = women)`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Una U nei residui indica una curva che la retta non coglie. Nelle formule di R `^` non è una potenza: `height + height^2` vale come `height` da solo e il modello resta la retta. `I()` fa calcolare davvero il quadrato. Scambiare risposta e predittore risponde a un’altra domanda, e togliere un’osservazione non cambia la forma del modello."
+    },
+    {
+      "id": "c04-q020",
+      "type": "mcq",
+      "sezione": "4.7",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Per il modello `dist ~ speed` si esegue `shapiro.test(residuals(m))` e si ottiene p = 0,0215. Che cosa si conclude al 5%?",
+      "options": [
+        "I residui sono normali, perché il p-value è piccolo",
+        "Ci sono prove che i residui non siano normali",
+        "La pendenza è significativa, perché il p-value è piccolo",
+        "La varianza dei residui non è costante"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Nel test di Shapiro-Wilk H₀ è la normalità: p < 0,05 porta a rifiutarla. Qui un p-value piccolo segnala un problema, al contrario di quanto si spera nel test sulla pendenza, che è un’altra riga e un’altra ipotesi. L’omoschedasticità si valuta con i grafici dei residui."
+    },
+    {
+      "id": "c04-q021",
+      "type": "mcq",
+      "sezione": "4.7",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Un punto ha leverage alta, ma cade quasi esattamente sulla retta stimata senza di lui. È influente?",
+      "options": [
+        "No: aggiungerlo o toglierlo cambia poco la retta",
+        "No: un punto con leverage alta è sempre un errore di misura",
+        "Sì: un punto lontano dagli altri ha sempre distanza di Cook alta",
+        "Sì: leverage alta significa che il punto sposta la retta"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La leverage dice solo quanto la x del punto è lontana dalle altre, cioè quanto potrebbe pesare. Qui il punto conferma la retta degli altri dati: aggiungerlo la lascia quasi uguale e la distanza di Cook è vicina a zero. Un valore estremo di x può essere del tutto corretto. Non basta invece vedere un residuo piccolo nel modello che comprende il punto: può essere piccolo proprio perché il punto ha attirato la retta. Si guarda la distanza di Cook o si ristima il modello senza di lui. Attenzione: la nota scrive, nel template d’esame, che i punti con leverage alta influenzano la retta; possono farlo, ma non è detto."
+    },
+    {
+      "id": "c04-q022",
+      "type": "mcq",
+      "sezione": "4.7",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "I residui si allargano a imbuto al crescere dei valori previsti. Quale parte dell’output di `summary(m)` diventa meno affidabile?",
+      "options": [
+        "Nessuna: i residui restano a media zero",
+        "Il segno e il valore della pendenza stimata",
+        "Errori standard, t e p-value",
+        "Il numero dei gradi di libertà"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Le formule degli errori standard suppongono una varianza costante: se non lo è, t, p-value e intervalli possono essere sbagliati. Le stime dei minimi quadrati restano invece corrette in media, e i gradi di libertà dipendono solo da n e dal numero di coefficienti. La media zero dei residui è automatica e non protegge da questo problema."
+    },
+    {
+      "id": "c04-q023",
+      "type": "mcq",
+      "sezione": "4.8",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "`m <- lm(dist ~ speed, data = cars)`. Quale istruzione prevede la distanza a 15 miglia orarie?",
+      "options": [
+        "`predict(m, newdata = 15)`",
+        "`predict(m, newdata = data.frame(speed = 15))`",
+        "`predict(m, newdata = data.frame(x = 15))`",
+        "`predict(m, newdata = data.frame(dist = 15))`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "`newdata` deve essere un data frame con una colonna chiamata come la variabile esplicativa del modello, `speed`. Un numero da solo dà errore. Con un nome diverso, `x` o `dist`, R non trova `speed` fra i nuovi dati e si ferma. Se però esiste già un vettore `speed`, per esempio dopo `attach(cars)`, usa quello: dà 50 previsioni e soltanto un avviso. La previsione è −17,58 + 3,93 · 15, cioè 41,4 piedi."
+    },
+    {
+      "id": "c04-q024",
+      "type": "mcq",
+      "sezione": "4.8",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "A 15 miglia orarie `predict()` dà due intervalli al 95%:\n```\n       fit      lwr      upr\n1 41.40704 37.02115 45.79292\n       fit      lwr      upr\n1 41.40704 10.17482 72.63925\n```\nUna singola auto frena a quella velocità. Quale intervallo si usa per la sua distanza?",
+      "options": [
+        "Il primo, `confidence`: in media la singola auto coincide con la retta",
+        "Il primo, `confidence`: è più stretto, quindi più preciso",
+        "Uno qualsiasi: il valore previsto, 41,4, è lo stesso",
+        "Il secondo, `prediction`: riguarda una nuova osservazione"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "`confidence` riguarda la distanza media di tutte le auto a quella velocità. Una singola auto si scosta dalla media, quindi il suo intervallo è molto più largo: da 10 a 73 piedi. Il centro è uguale, la domanda no; essere stretto non è un pregio se l’intervallo risponde ad altro. Attenzione: la nota scrive soltanto il caso `interval = \"confidence\"`; per una nuova osservazione serve `interval = \"prediction\"`."
+    },
+    {
+      "id": "c04-q025",
+      "type": "mcq",
+      "sezione": "4.8",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Un modello è stimato su auto con peso fra 1000 e 2500 kg. Si calcola la previsione per un camion di 9000 kg. Qual è il problema?",
+      "options": [
+        "Nessuno: con R² alto la retta vale per qualunque peso",
+        "`predict()` dà errore, perché il valore è fuori dall’intervallo osservato",
+        "Si estrapola: la retta potrebbe non valere così lontano",
+        "La previsione sarà per forza troppo bassa"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "R calcola il valore senza avvertire. Il modello descrive però la relazione nell’intervallo osservato, e R² misura l’adattamento lì, non altrove. Fuori potrebbe piegarsi in un verso o nell’altro: non si sa nemmeno in quale direzione sia l’errore."
+    },
+    {
+      "id": "c04-q026",
+      "type": "mcq",
+      "sezione": "4.9",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Dalla tabella `anova(m)` di una regressione semplice:\n```\n          Df Sum Sq Mean Sq F value   Pr(>F)\nspeed      1  21186 21185.5  89.567 1.49e-12 ***\nResiduals 48  11354   236.5\n```\nQuanto vale t per la pendenza, in valore assoluto?",
+      "options": [
+        "9,46",
+        "89,57",
+        "8022",
+        "48"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "In regressione semplice F = t², quindi |t| = √89,57 = 9,46, con lo stesso p-value. 48 sono i gradi di libertà residui, n − 2. Il segno di t non si ricava da F: serve quello della pendenza."
+    },
+    {
+      "id": "c04-q027",
+      "type": "mcq",
+      "sezione": "4.9",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "In una regressione semplice con n = 30 si trova F = 6,2. Quale istruzione dà il p-value?",
+      "options": [
+        "`2 * (1 - pf(6.2, 1, 28))`",
+        "`1 - pf(6.2, 1, 30)`",
+        "`1 - pf(6.2, 28, 1)`",
+        "`1 - pf(6.2, 1, 28)`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Un predittore dà 1 grado di libertà al numeratore, i residui n − 2 = 28 al denominatore, in quest’ordine: p = 0,019. Il test F usa solo la coda destra e non si raddoppia: il valore coincide già con quello del test t bilaterale."
+    },
+    {
+      "id": "c04-q028",
+      "type": "mcq",
+      "sezione": "4.10",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Dal modello del consumo (`mpg`) su peso (`wt`, migliaia di libbre) e potenza (`hp`):\n```\n            Estimate Std. Error t value Pr(>|t|)\n(Intercept) 37.22727    1.59879  23.285  < 2e-16 ***\nwt          -3.87783    0.63273  -6.129 1.12e-06 ***\nhp          -0.03177    0.00903  -3.519  0.00145 **\n---\nSignif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1\n\nResidual standard error: 2.593 on 29 degrees of freedom\nMultiple R-squared:  0.8268,    Adjusted R-squared:  0.8148\nF-statistic: 69.21 on 2 and 29 DF,  p-value: 9.109e-12\n```\nCome si legge il coefficiente di `wt`?",
+      "options": [
+        "Il peso conta 122 volte la potenza, perché 3,88 è circa 122 volte 0,032",
+        "A parità di potenza, 1000 libbre in più si associano in media a 3,88 miglia per gallone in meno",
+        "Qualunque sia la potenza delle due auto, 1000 libbre in più tolgono 3,88 miglia per gallone",
+        "A parità di potenza, 1000 libbre in più si associano in media al 3,88% di miglia per gallone in meno"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "In una regressione multipla ogni coefficiente confronta unità uguali per gli altri predittori: se le due auto differiscono anche per potenza, va aggiunto l’altro termine. L’unità è quella della risposta, non una percentuale. I coefficienti non si confrontano fra loro, perché 1000 libbre e 1 cavallo sono unità diverse."
+    },
+    {
+      "id": "c04-q029",
+      "type": "mcq",
+      "sezione": "4.10",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Il coefficiente di `wt` è −5,34 in `mpg ~ wt` e −3,88 in `mpg ~ wt + hp`. Perché cambia?",
+      "options": [
+        "Le auto più pesanti tendono a essere anche più potenti",
+        "Con due predittori l’effetto totale si divide per due, in parti quasi uguali",
+        "Il secondo modello usa meno osservazioni del primo",
+        "C’è un errore: il coefficiente di una variabile non dipende dalle altre"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Peso e potenza sono correlati (0,66). Nel modello semplice la pendenza di `wt` confronta auto che differiscono anche per potenza; in quello multiplo le confronta a parità di potenza. Non c’è una divisione a metà: se i predittori non fossero correlati il coefficiente resterebbe uguale. Le osservazioni sono 32 in entrambi."
+    },
+    {
+      "id": "c04-q030",
+      "type": "mcq",
+      "sezione": "4.10",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "In un modello con dimensione, pubblicità e prezzo, il coefficiente di `prezzo` è −2,39 con p = 0,184; gli altri due hanno p < 0,01. Quale conclusione è corretta?",
+      "options": [
+        "Non ci sono prove sufficienti di un effetto di nessuno dei tre predittori",
+        "Il prezzo ha un effetto negativo significativo, perché −2,39 è minore di zero",
+        "Non ci sono prove sufficienti di un effetto del prezzo",
+        "È dimostrato che il prezzo non ha nessun effetto sulle vendite"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "p = 0,184 > 0,05: non si rifiuta β = 0, ma non lo si dimostra. Il segno della stima non basta, e questo p-value riguarda soltanto `prezzo`: per gli altri predittori si leggono le loro righe, per il modello intero il test F. Attenzione: la nota scrive che `prezzo` «non aggiunge informazione»; i suoi dati sono simulati proprio con un effetto di −2, quindi l’effetto c’è e il test non è riuscito a rilevarlo."
+    },
+    {
+      "id": "c04-q031",
+      "type": "mcq",
+      "sezione": "4.10",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Al modello `mpg ~ wt` si aggiunge una variabile di numeri casuali. Quale indicatore non può diminuire?",
+      "options": [
+        "t di `wt`",
+        "F globale",
+        "R² corretto",
+        "R²"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Con un predittore in più la somma dei quadrati dei residui non può crescere, quindi R² resta uguale o sale, anche se la variabile è inutile. R² corretto tiene conto del numero di predittori e può scendere, come F e come il t di `wt` in valore assoluto. Per confrontare modelli con un numero diverso di predittori si guarda R² corretto."
+    },
+    {
+      "id": "c04-q032",
+      "type": "mcq",
+      "sezione": "4.11",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Per 10 studenti la retta è voto = 16,07 + 0,773 · ore, con ore fra 2 e 20. Che cosa si può scrivere nel commento?",
+      "options": [
+        "Chi studia 40 ore prende in media 47 punti",
+        "Chi studia un’ora in più ha in media un voto più alto di 0,77 punti",
+        "Il 77% dei voti dipende dalle ore di studio",
+        "Un’ora di studio in più fa salire di 0,77 punti il voto di ogni studente"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La pendenza descrive una differenza media fra studenti. «Fa salire il voto di ogni studente» aggiunge due cose che i dati non mostrano: una causa e un effetto uguale per tutti. 40 ore è fuori dai dati, e il risultato, 47, è impossibile per un voto. La quota di variabilità spiegata è R², 0,92, non la pendenza."
+    },
+    {
+      "id": "c04-q033",
+      "type": "mcq",
+      "sezione": "4.11",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Con ore di studio fra 2 e 20 (media 10), per quale numero di ore è più stretto l’intervallo di confidenza del voto medio previsto?",
+      "options": [
+        "10 ore, vicino alla media delle ore osservate",
+        "2 ore, dove il voto previsto è più basso",
+        "20 ore, dove il voto previsto è più alto",
+        "Nessuno in particolare: è largo uguale per tutti"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La retta stimata passa per il punto delle medie, e lì è più stabile; allontanandosi, l’incertezza sulla pendenza pesa di più. Conta quindi la distanza dalla media di x, non il valore previsto. Per questo 6 e 14 ore, entrambe a distanza 4 dalla media, danno intervalli della stessa ampiezza."
+    },
+    {
+      "id": "c04-q034",
+      "type": "mcq",
+      "sezione": "4.12",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Nel modello del prezzo degli appartamenti il coefficiente di `eta` è −1067 (euro per anno). Quale confronto descrive?",
+      "options": [
+        "Lo stesso appartamento, prima e dopo un anno",
+        "Due appartamenti qualsiasi della stessa città, con un anno di differenza",
+        "L’appartamento medio e uno con età zero",
+        "Due appartamenti uguali nel resto, con un anno di differenza"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il coefficiente vale a parità degli altri predittori del modello: il più vecchio dei due costa in media 1067 euro in meno. Due appartamenti qualsiasi possono differire anche nel resto. I dati confrontano appartamenti diversi in uno stesso momento, non seguono un appartamento nel tempo. L’età zero riguarda l’intercetta."
+    },
+    {
+      "id": "c04-q035",
+      "type": "mcq",
+      "sezione": "4.12",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Un modello con 4 predittori è stimato su 80 appartamenti. Il test F globale dà p < 2,2e-16. Che cosa significa, e con quali gradi di libertà?",
+      "options": [
+        "Almeno un predittore è utile; 4 e 76",
+        "Tutti e quattro i predittori sono utili; 4 e 76",
+        "Almeno un predittore è utile; 4 e 75",
+        "Tutti e quattro i predittori sono utili; 4 e 75"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "H₀ è che tutti e quattro i coefficienti siano zero: rifiutarla vuol dire che almeno uno non lo è. Quali, lo dicono i test t dei singoli coefficienti. I gradi di libertà residui sono n − p − 1 = 80 − 4 − 1 = 75: si conta anche l’intercetta."
+    },
+    {
+      "id": "c04-q036",
+      "type": "mcq",
+      "sezione": "4.13",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Un modello di regressione ha R² = 0,82. Prima di usarlo per fare previsioni, che cosa bisogna ancora controllare?",
+      "options": [
+        "Che la pendenza sia maggiore di 0,7",
+        "I residui: un R² alto può nascondere una relazione curva",
+        "Che R² sia uguale alla correlazione fra le variabili",
+        "Nulla: sopra 0,7 un modello di regressione è già da considerare buono"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "R² misura quanta varianza è spiegata, non se la forma del modello è giusta: la retta sui dati `women` ha R² = 0,99 e residui chiaramente a U. In regressione semplice R² è il quadrato della correlazione, non la correlazione. La pendenza dipende dalle unità di misura e non ha soglie. Attenzione: la nota scrive «R² alto (> 0,7 buono)»; non è una soglia generale, dipende dal campo e dall’uso del modello."
+    },
+    {
+      "id": "c04-q037",
+      "type": "mcq",
+      "sezione": "4.13",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "`cor.test(x, y)` e `summary(lm(y ~ x))` sono eseguiti sugli stessi dati. Che cosa hanno in comune?",
+      "options": [
+        "Nulla: verificano ipotesi che non hanno legame fra loro",
+        "L’intervallo di confidenza, che riguarda la stessa quantità",
+        "La stima: correlazione e pendenza sono lo stesso numero",
+        "Il p-value del test sulla correlazione e quello sulla pendenza"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "In regressione semplice la pendenza è zero esattamente quando la correlazione è zero, e i due test danno lo stesso t e lo stesso p-value. Le stime sono diverse, −0,868 e −5,34 per peso e consumo delle auto, e quindi anche i loro intervalli."
+    },
+    {
+      "id": "c04-q038",
+      "type": "mcq",
+      "sezione": "4.14",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Il dataset `airquality` ha 153 righe, con valori mancanti in `Ozone` e `Solar.R`. Perché `lm(Ozone ~ Wind, data = airquality)` e lo stesso modello su `na.omit(airquality)` danno risultati diversi?",
+      "options": [
+        "Il primo tiene le righe a cui manca soltanto `Solar.R`",
+        "Il primo si ferma con un errore, perché ci sono valori mancanti",
+        "Il primo sostituisce i valori mancanti con la media della colonna",
+        "Il primo usa tutte le 153 righe, il secondo solo quelle complete"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "`lm()` scarta le righe con valori mancanti nelle variabili del modello: ne restano 116. `na.omit()` toglie ogni riga con almeno un valore mancante, anche in colonne non usate: ne restano 111. Le pendenze sono −5,55 e −5,73. R non sostituisce mai i mancanti da solo. Attenzione: la nota scrive che senza `na.omit()` `lm()` elimina 42 righe; ne elimina 37."
+    },
+    {
+      "id": "c04-q039",
+      "type": "mcq",
+      "sezione": "4.14",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Fra l’analfabetismo e l’aspettativa di vita in 50 stati la pendenza è negativa e significativa. Quale frase è adatta alla consegna?",
+      "options": [
+        "Una persona analfabeta ha in media una vita più breve di una che sa leggere",
+        "Dove c’è più analfabetismo l’aspettativa di vita è in media più bassa",
+        "Riducendo l’analfabetismo l’aspettativa di vita aumenterebbe",
+        "L’analfabetismo non conta: la correlazione non dimostra una causa"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Sono dati osservati: si descrive un’associazione. Reddito e servizi sanitari potrebbero spiegare entrambe le variabili, quindi non si può prevedere l’effetto di un intervento. I dati riguardano stati, non persone, e il legame fra gli stati può non valere fra gli individui. Dire che non conta sarebbe un errore opposto: la causa non è dimostrata, ma nemmeno esclusa."
+    },
+    {
+      "id": "c04-q040",
+      "type": "mcq",
+      "sezione": "4.14",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Per 150 fiori di `iris`, di tre specie, la retta di `Sepal.Width` su `Sepal.Length` ha pendenza −0,062 con p = 0,152. Dentro ogni specie, invece, r va da 0,46 a 0,74 con p < 0,001. Quale commento è corretto al 5%?",
+      "options": [
+        "Ci sono prove di un legame negativo, ma debole: la pendenza è −0,062",
+        "Non ci sono prove sufficienti di un legame, nemmeno dentro ciascuna specie",
+        "Nell’insieme dei fiori non ci sono prove sufficienti di un legame lineare",
+        "Nell’insieme dei fiori è dimostrato che fra le due misure non c’è legame"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "p = 0,152 non permette di rifiutare β = 0, ma nemmeno di concludere che il legame manchi. La retta mescola tre specie: dentro ciascuna le prove di un legame ci sono, ed è positivo, ma questo modello non può mostrarlo. Il segno di una pendenza non significativa non si commenta come un risultato. Attenzione: la nota scrive che un altro modello non significativo, quello del 10 aprile, è «ben specificato» perché i residui sembrano normali; lì un termine quadratico risulta però significativo (p = 0,03), segno di una possibile curva."
+    },
+    {
+      "id": "c04-q041",
+      "type": "mcq",
+      "sezione": "4.14",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Per 10 studenti si stima la retta del voto sulle ore di studio. Shapiro-Wilk sui residui dà p = 0,75, e uno studente scrive: «quindi il modello è adeguato». Che cosa manca?",
+      "options": [
+        "Un test sui voti: Shapiro-Wilk si applica alla risposta, non ai residui",
+        "Nulla: con p = 0,75 tutte le ipotesi del modello sono verificate",
+        "Il controllo della forma: residui normali possono seguire una curva",
+        "Il rifiuto della normalità: con p = 0,75 i residui non sono normali"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il test non trova prove contro la normalità, e si ferma lì: non guarda in che ordine i residui compaiono. Qui sono negativi per le ore più basse e più alte e positivi al centro, e il termine quadratico è molto significativo (p = 0,0002): si vede nel grafico dei residui contro i valori stimati. Il test va fatto sui residui, com’è stato fatto. Attenzione: la nota scrive per il 6 luglio che i residui sono «sostanzialmente regolari» e attribuisce il rifiuto di Shapiro-Wilk (p = 0,0001) alla numerosità; il grafico mostra però una curvatura, che la numerosità non spiega."
+    }
+  ]
+}

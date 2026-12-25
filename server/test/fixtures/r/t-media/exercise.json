@@ -1,0 +1,11 @@
+{
+  "id": "t-media", "title": "Media e grafico", "chapter": 1, "family": "prova", "exam": "Prova", "slot": "E1",
+  "source": { "note": "Statistica/Statistica Descrittiva con R.md", "section": "12" },
+  "originalTrace": "Calcolare la media di x.", "notes": [], "errata": [], "study": ["1.12"],
+  "hints": ["Somma i valori e dividi per quanti sono.", "Esiste una funzione di base che lo fa già.", "La funzione si chiama `mean()`."],
+  "checks": [
+    { "name": "Media", "object": "media", "form": "numero" },
+    { "name": "Quote", "object": "quote", "form": "vettore", "accept": ["100 * quote"] }
+  ],
+  "plots": 1
+}

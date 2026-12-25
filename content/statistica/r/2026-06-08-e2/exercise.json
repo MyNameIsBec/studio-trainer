@@ -1,0 +1,35 @@
+{
+  "id": "2026-06-08-e2",
+  "title": "Notifiche durante una lezione: variabile aleatoria discreta",
+  "chapter": 2,
+  "family": "probabilita",
+  "exam": "Appello dell'8 giugno 2026",
+  "slot": "E2",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 08 Giugno 2026 - Svolto.md",
+    "section": "Esercizio 2"
+  },
+  "originalTrace": "Il numero di notifiche ricevute da uno studente sul telefono durante una lezione di 10 minuti è descritto dalla variabile aleatoria discreta $X$, con la seguente distribuzione di probabilità:\n\n| $x$ | 0 | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|---|\n| $P(X=x)$ | 0.10 | 0.25 | $k$ | 0.20 | 0.15 |\n\n1. Determinare il valore di $k$ affinché la funzione assegnata sia una distribuzione di probabilità.\n2. Calcolare:\n   - $P(X \\ge 2)$;\n   - $P(1 \\le X \\le 3)$;\n   - il valore atteso $E(X)$.\n3. Calcolare la varianza e la deviazione standard di $X$.\n4. Si considerino 2 intervalli indipendenti di 10 minuti. Calcolare la probabilità che in entrambi gli intervalli lo studente non riceva alcuna notifica.",
+  "notes": [
+    "`mean(x)` e `var(x)` sui valori 0, 1, 2, 3, 4 non c'entrano: ignorano le probabilità.",
+    "Var(X) si può calcolare in due modi: `sum((x - m)^2 * p)` oppure `sum(x^2 * p) - m^2`."
+  ],
+  "errata": [],
+  "hints": [
+    "Parti dalla proprietà che ogni distribuzione di probabilità deve avere: da lì si ricava k. Tutto il resto si calcola dalla tabella completa.",
+    "Le probabilità di un evento si ottengono sommando quelle dei valori che lo compongono. Per la varianza servono i valori, le loro probabilità e il valore atteso già trovato.",
+    "In R bastano due vettori della stessa lunghezza, uno con i valori e uno con le probabilità: `sum(p[x >= 2])` somma quelle scelte e `sum(x * p)` fa la media pesata."
+  ],
+  "study": [
+    "2.6"
+  ],
+  "checks": [
+    {"name": "Valore di k", "object": "k", "form": "numero"},
+    {"name": "Almeno 2 notifiche", "object": "prob_almeno_2", "form": "numero", "accept": ["100 * prob_almeno_2"]},
+    {"name": "Da 1 a 3 notifiche", "object": "prob_da_1_a_3", "form": "numero", "accept": ["100 * prob_da_1_a_3"]},
+    {"name": "Valore atteso", "object": "valore_atteso", "form": "numero"},
+    {"name": "Varianza", "object": "varianza", "form": "numero"},
+    {"name": "Deviazione standard", "object": "deviazione", "form": "numero"},
+    {"name": "Nessuna notifica in due intervalli", "object": "prob_nessuna_in_due", "form": "numero", "accept": ["100 * prob_nessuna_in_due"]}
+  ]
+}

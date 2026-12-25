@@ -1,0 +1,39 @@
+{
+  "id": "2026-04-10-e4",
+  "title": "Capacità delle schede di memoria: test e intervalli per media e varianza",
+  "chapter": 3,
+  "family": "intervalli-test",
+  "exam": "Appello del 10 aprile 2026",
+  "slot": "E4",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 10 Aprile 2026 - Svolto.md",
+    "section": "Esercizio 4"
+  },
+  "originalTrace": "Un'azienda produce schede di memoria e misura la capacità reale su un campione casuale di 12 schede, ottenendo i seguenti valori (in GB):\n\n$$x = (63.2,\\ 64.5,\\ 62.8,\\ 64.1,\\ 63.7,\\ 64.0,\\ 63.5,\\ 64.3,\\ 62.9,\\ 63.8,\\ 64.2,\\ 63.4)$$\n\nSi assuma che la capacità segua una distribuzione normale $X \\sim N(\\mu,\\sigma^2)$.\n\n1. Supponendo **ignota la varianza** della popolazione, si vuole verificare se la capacità media effettiva delle schede sia inferiore a quanto dichiarato dall'azienda.\n   - formulare il sistema di ipotesi appropriato e individuare il test statistico da utilizzare;\n   - eseguire il test al livello $\\alpha = 0.05$ e trarre le opportune conclusioni.\n2. Costruire un intervallo di confidenza al 95% per la media $\\mu$ supponendo **nota** la varianza della popolazione e pari a $\\sigma^2 = 0.25$.\n\n   Commentare, **senza effettuare calcoli**, cosa cambierebbe (in termini di distribuzione utilizzata e ampiezza dell'intervallo) nel caso in cui la varianza fosse ignota, spiegandone il motivo.\n3. Supponendo **ignota** la varianza della popolazione, costruire un intervallo di confidenza al 95% per la varianza $\\sigma^2$ e per la deviazione standard $\\sigma$.",
+  "notes": [
+    "Il testo ufficiale non riporta il valore dichiarato dall’azienda: 64 GB è un’aggiunta di questa app, la taglia commerciale coerente con i dati. All’esame, se manca un dato, va dichiarato quale valore si assume e perché.",
+    "Con un valore dichiarato di 63,5 o 63,75 GB non si rifiuterebbe H₀: la conclusione dipende da questa scelta."
+  ],
+  "errata": [
+    "La nota indica 2,201 come quantile della t con 10 gradi di libertà: i gradi di libertà sono 11 (n − 1)."
+  ],
+  "hints": [
+    "Il primo punto chiede di scegliere le ipotesi: che cosa vuole dimostrare chi fa la verifica? Quella frase va in H₁, e da lì si capisce quale coda usare.",
+    "Guarda punto per punto se la varianza è nota: cambia la distribuzione da usare per la media. Per la varianza si parte da (n − 1)s²/σ², che segue un chi-quadrato con n − 1 gradi di libertà.",
+    "Funzioni utili: `sd()`, `var()`, `pt()` e `qt()` con n − 1 gradi di libertà, `qnorm(0.975)`, `qchisq(c(0.975, 0.025), n - 1)`, `sqrt()`, oppure `t.test()` per il test."
+  ],
+  "study": [
+    "3.19",
+    "3.9",
+    "3.13",
+    "3.11"
+  ],
+  "checks": [
+    {"name": "Statistica test", "object": "statistica", "form": "numero"},
+    {"name": "p-value", "object": "p_value", "form": "numero"},
+    {"name": "Decisione", "object": "decisione", "form": "testo"},
+    {"name": "Intervallo per la media", "object": "ic_media", "form": "vettore"},
+    {"name": "Intervallo per la varianza", "object": "ic_varianza", "form": "vettore"},
+    {"name": "Intervallo per la deviazione standard", "object": "ic_dev_std", "form": "vettore"}
+  ]
+}

@@ -1,13 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { lessonPath, nextStep, promemoriaFor, sectionName, type CodeExerciseView, type CodeKind, type GradeReport, type PathPosition, type SolutionView, type StudyLink } from '@so/shared';
+import { lessonPath, nextStep, promemoriaFor, sectionName, type CodeExerciseView, type CodeKind, type GradeReport, type PathPosition, type RRunView, type SolutionView, type StudyLink } from '@so/shared';
 import { CheatSheet } from '../components/CheatSheet.tsx';
-import { CodeEditor } from '../components/CodeEditor.tsx';
-import { GradeReportView } from '../components/GradeReportView.tsx';
+import { CodeEditor, type CodeRun, type CodeSelection } from '../components/CodeEditor.tsx';
+import { GradeReportView, score } from '../components/GradeReportView.tsx';
 import { HintPanel } from '../components/HintPanel.tsx';
 import { Markdown } from '../components/Markdown.tsx';
-import { MonitorFollowUp } from '../components/MonitorFollowUp.tsx';
+import { FollowUp } from '../components/FollowUp.tsx';
+import { RComment } from '../components/RComment.tsx';
+import { RRunOutput } from '../components/RRunOutput.tsx';
 import { canStore, isUnsaved, readSaved, readText, removeKey, writeText } from '../storedDraft.ts';
 import { subjectKey, useApi, useSubject } from '../subject.ts';
+import { BackToStep } from './calc/CalcPage.tsx';
+import { slotOf } from './ExerciseList.tsx';
 
 /** I testi messi da parte da «Ricomincia da capo», il primo è quello che torna con «Annulla». */
 function readBackup(key: string): string[] {
@@ -76,12 +80,25 @@ function ContinuePath({ step, primary }: { step: string; primary: boolean }) {
 /** `step`: la tappa ("12/12.5") da cui si è aperto l'esercizio; manca se si arriva dall'elenco. */
 export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: string; step?: string }) {
   const api = useApi();
-  const { id: subject } = useSubject();
+  const { id: subject, prefix } = useSubject();
+  const r = kind === 'r';
   const draftKey = subjectKey(subject, `draft:${kind}:${id}`);
   const [view, setView] = useState<CodeExerciseView | null>(null);
   const [code, setCode] = useState('');
   const [report, setReport] = useState<GradeReport | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'run' | 'grade' | null>(null);
+  /** Solo R: l'ultimo «Esegui» e la parte di codice selezionata. */
+  const [output, setOutput] = useState<{ view: RRunView; selectionLine: number | null; cursor: boolean } | null>(null);
+  const [selected, setSelected] = useState<CodeSelection | null>(null);
+  /** Solo R: dopo un «Esegui» la correzione in vista è di prima; e ciò che sentono i lettori di schermo. */
+  const [stale, setStale] = useState(false);
+  const [announce, setAnnounce] = useState('');
+  /** Solo R: superato in questa visita. Una correzione successiva andata male non lo toglie. */
+  const [passedNow, setPassedNow] = useState(false);
+  /** Numero dell'ultima richiesta di esecuzione o correzione: cambiando esercizio quelle in volo non valgono più. */
+  const request = useRef(0);
+  /** R sta lavorando: a differenza di `busy` vale subito, anche per due tasti premuti prima che la pagina si ridisegni. */
+  const working = useRef(false);
   const [solution, setSolution] = useState<SolutionView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -100,7 +117,11 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
 
   useEffect(() => {
     let cancelled = false;
-    setView(null); setReport(null); setSolution(null); setLoadError(null); setActionError(null); setBusy(false);
+    request.current++;
+    working.current = false;
+    setStale(false); setAnnounce(''); setPassedNow(false);
+    setView(null); setReport(null); setSolution(null); setLoadError(null); setActionError(null); setBusy(null);
+    setOutput(null); setSelected(null);
     setSheet(false); setConfirmReset(false); setRefused(null);
     api.getExercise(kind, id).then(
       (v) => {
@@ -165,15 +186,46 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
     setBackup(readBackup(backupKey));
   };
   const run = async () => {
-    const key = draftKey;
-    setBusy(true); setActionError(null);
+    const n = ++request.current;
+    working.current = true;
+    setBusy('grade'); setActionError(null); setOutput(null); setAnnounce('');
     try {
-      const r = await api.grade(kind, id, code);
-      if (current.current === key) setReport(r);
+      const result = await api.grade(kind, id, code);
+      if (request.current !== n) return;
+      setReport(result); setStale(false);
+      if (result.outcome === 'pass') setPassedNow(true);
+      setAnnounce(result.infrastructure ? 'Correzione non riuscita' : `Correzione finita. ${result.outcome === 'pass' ? 'Superato' : 'Non superato'}: ${score(result)}`);
     } catch (e) {
-      if (current.current === key) setActionError(`Correzione non riuscita: ${(e as Error).message}`);
-    } finally { if (current.current === key) setBusy(false); }
+      if (request.current === n) setActionError(`Correzione non riuscita: ${(e as Error).message}`);
+    } finally { if (request.current === n) { setBusy(null); working.current = false; } }
   };
+  // Di una selezione si manda anche ciò che la precede: R lo esegue in silenzio, e le righe restano quelle dell'editor.
+  // Dal cursore si manda tutto il file con la riga, e la risposta dice dove andare dopo.
+  const execute = async (part: CodeRun | null): Promise<number | undefined> => {
+    const n = ++request.current;
+    working.current = true;
+    setBusy('run'); setActionError(null); setOutput(null); setAnnounce('');
+    const cursor = part !== null && 'line' in part;
+    try {
+      const view = await api.runR(id, part === null ? { source: code }
+        : 'line' in part ? { source: part.source, line: part.line } : { before: part.before, code: part.text, after: part.after });
+      if (request.current !== n) return;
+      const selectionLine = part === null ? null : 'line' in part ? view.ran?.from ?? part.line : part.linesAbove + 1;
+      setOutput({ view, selectionLine, cursor }); setStale(true);
+      const { error, beforeError } = view;
+      setAnnounce(beforeError?.stopped ? `${cursor ? 'Istruzione non eseguita' : 'Selezione non eseguita'}: errore nelle righe precedenti`
+        : view.infrastructure ? 'R non si è potuto avviare'
+          : cursor && !view.ran && !error ? 'Nessuna istruzione da eseguire'
+            : (error ? `Esecuzione finita con un errore${error.line === undefined ? '' : ` alla riga ${error.line}`}` : 'Esecuzione finita')
+              + (beforeError ? `; ci sono errori nelle righe prima ${cursor ? 'dell’istruzione' : 'della selezione'}` : ''));
+      return view.next;
+    } catch (e) {
+      if (request.current === n) setActionError(`Esecuzione non riuscita: ${(e as Error).message}`);
+    } finally { if (request.current === n) { setBusy(null); working.current = false; } }
+  };
+  const graded = report && !report.infrastructure;
+  const passed = view.passed === true || passedNow;
+  const solutionNote = r && !passed && report !== null && !solution;
   const showSolution = async () => {
     const key = draftKey;
     try {
@@ -185,15 +237,19 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
   };
 
   return (
-    <article class="code-exercise">
+    <article class={r ? 'code-exercise r-page' : 'code-exercise'}>
       {/* Di solito la traccia si apre con il suo titolo, a volte più preciso. */}
       {!/^\s*# /.test(view.trace) && <h1>{view.title}</h1>}
+      {r && view.exam && <p class="hint">{view.exam}{slotOf(view.id) && `, esercizio ${slotOf(view.id)}`}</p>}
       <Markdown text={view.trace} />
       <details>
         <summary>Traccia originale</summary>
         <Markdown text={view.originalTrace} />
       </details>
-      <p><a href={view.source.link}>Ripassa la nota: {view.source.note} §{view.source.section}</a></p>
+      {/* In R la nota di origine è l'esame svolto: la si propone solo a correzione fatta. */}
+      {r
+        ? graded && <p><a href={view.source.link}>Leggi la soluzione svolta in Obsidian: {view.source.section}</a></p>
+        : <p><a href={view.source.link}>Ripassa la nota: {view.source.note} §{view.source.section}</a></p>}
       <StudyLinks intro="Ti serve:" links={view.studyLinks ?? []} />
       <div class="editor-tools">
         {/* Le schede sono solo di Sistemi Operativi. */}
@@ -217,20 +273,55 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       )}
       {refused && <p class="error" role="alert">{refused}</p>}
       <div class={sheet ? 'editor-row with-sheet' : 'editor-row'}>
-        <div><CodeEditor value={code} language={view.language} onChange={(v) => { if (v !== shown.current) edit(v); }} /></div>
+        <div>
+          <CodeEditor
+            value={code} language={view.language} onChange={(v) => { if (v !== shown.current) edit(v); }}
+            {...(r && { label: 'Codice R', onSelection: setSelected, onRun: (part: CodeRun) => (working.current ? undefined : execute(part)) })}
+          />
+        </div>
         {sheet && <CheatSheet key={draftKey} keys={promemoriaFor(view.kind, view.family)} />}
       </div>
       <div class="actions">
-        <button type="button" disabled={busy} onClick={run}>{busy ? 'Correzione in corso…' : 'Esegui e correggi'}</button>
-        {report && !solution && <button type="button" onClick={showSolution}>Mostra soluzione modello</button>}
+        {r && (
+          <>
+            <button type="button" disabled={busy !== null} onClick={() => execute(null)}>{busy === 'run' ? 'Esecuzione in corso…' : 'Esegui'}</button>
+            <button type="button" disabled={busy !== null || !selected} aria-describedby="r-selezione" onClick={() => execute(selected)}>Esegui la selezione</button>
+          </>
+        )}
+        <button type="button" class={r ? 'primary' : undefined} disabled={busy !== null} onClick={run}>
+          {busy === 'grade' ? 'Correzione in corso…' : r ? 'Correggi' : 'Esegui e correggi'}
+        </button>
+        {report && !solution && <button type="button" aria-describedby={solutionNote ? 'r-soluzione-nota' : undefined} onClick={showSolution}>Mostra soluzione modello</button>}
       </div>
+      {solutionNote && <p class="hint" id="r-soluzione-nota">La soluzione modello contiene i risultati: leggerla registra «soluzione vista».</p>}
+      {r && (
+        <p class="hint" id="r-selezione">
+          «Esegui» prova il codice senza correggerlo. Ctrl+Invio esegue la selezione, oppure tutta l’istruzione sulla riga del cursore e poi passa alla successiva: le righe sopra vengono eseguite prima, in silenzio.
+        </p>
+      )}
+      {r && <p class="sr-only" role="status">{busy ? 'R sta lavorando…' : announce}</p>}
       <HintPanel key={draftKey} kind={kind} id={id} count={view.hintCount} />
       {actionError && <p class="error" role="alert">{actionError}</p>}
+      {output && <RRunOutput output={output.view} selectionLine={output.selectionLine} cursor={output.cursor} />}
+      {r && report?.infrastructure && (
+        <p class="warnings" role="alert">La correzione non si è potuta fare per un problema del computer: non dipende dal tuo codice e il tentativo non è stato registrato.</p>
+      )}
+      {r && report && stale && <p class="hint">Correzione di prima dell’ultimo «Esegui»: se hai cambiato il codice, premi di nuovo «Correggi».</p>}
       {report && <GradeReportView report={report} />}
-      {report && report.outcome !== 'pass' && <StudyLinks read intro="Prima di riprovare, ripassa:" links={view.studyLinks ?? []} />}
+      {r && <RComment key={draftKey} id={id} passed={passed} />}
+      {report && report.outcome !== 'pass' && !(r && report.infrastructure) && <StudyLinks read intro="Prima di riprovare, ripassa:" links={view.studyLinks ?? []} />}
+      {r && step && <BackToStep prefix={prefix} step={step} />}
       {step && <ContinuePath step={step} primary={report?.outcome === 'pass'} />}
       {/* Il confronto con `view.id` evita di usare, cambiando esercizio, l'esito di quello precedente. */}
-      {kind === 'monitor' && view.id === id && report?.exerciseId === id && <MonitorFollowUp key={id} monitorId={id} />}
+      {kind === 'monitor' && view.id === id && report?.exerciseId === id && (
+        <FollowUp key={id} query={{ monitor: id }} title="Deadlock e posticipazione indefinita" />
+      )}
+      {r && view.id === id && graded && report.exerciseId === id && (
+        <FollowUp
+          key={id} query={{ exercise: id }} title="Domande di interpretazione"
+          {...(!passed && { warning: { text: 'Queste domande svelano alcuni risultati dell’esercizio.', button: 'Mostra le domande di interpretazione' } })}
+        />
+      )}
       {solution && (
         <section class="solution">
           <h2>Soluzione modello</h2>

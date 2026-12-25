@@ -1,0 +1,40 @@
+{
+  "id": "2026-02-19-e4",
+  "title": "Voti all’esame di Statistica: test, intervalli e proporzione",
+  "chapter": 3,
+  "family": "intervalli-test",
+  "exam": "Appello del 19 febbraio 2026",
+  "slot": "E4",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 19 Febbraio 2026 - Svolto.md",
+    "section": "Esercizio 4"
+  },
+  "originalTrace": "Si consideri un campione casuale di 10 voti (in trentesimi) ottenuti all'esame di Statistica:\n\n$$x = (22,\\ 18,\\ 25,\\ 30,\\ 16,\\ 21,\\ 15,\\ 24,\\ 17,\\ 20)$$\n\nSi assuma che i voti provengano da una popolazione normale $X \\sim N(\\mu,\\sigma^2)$ con $\\mu$, $\\sigma^2$ ignoti.\n\n1. Testare al livello di significatività $\\alpha = 0.01$ l'ipotesi\n$$H_0 : \\mu = 20 \\quad \\text{vs} \\quad H_1 : \\mu > 20$$\n2. Supponendo ora che la varianza della popolazione sia nota e pari a $\\sigma^2 = 8$, costruire un intervallo di confidenza al 95% per la media $\\mu$.\n3. Considerando come \"sufficiente\" un voto maggiore o uguale a 18, stimare la proporzione $p$ di studenti sufficienti e costruire un intervallo di confidenza al 95% per $p$ utilizzando l'approssimazione normale.",
+  "notes": [
+    "Per la proporzione si usa la formula del corso, p̂ ± z·√(p̂(1 − p̂)/n). `prop.test()` usa un’altra versione dell’approssimazione normale e dà estremi un po’ diversi, [0,397; 0,892] senza correzione di continuità: anche questa è accettata.",
+    "La varianza σ² = 8 vale solo per il punto 2: nel test del punto 1 la varianza è ignota."
+  ],
+  "errata": [
+    "La nota scrive s = 4,6387: il valore giusto è 4,6380. Statistica e p-value della nota sono corretti.",
+    "Secondo la nota l’approssimazione normale per la proporzione è «al limite»: con n(1 − p̂) = 3 la condizione usuale (almeno 5) non è soddisfatta."
+  ],
+  "hints": [
+    "Sono tre problemi diversi: media con varianza ignota, media con varianza nota, proporzione. Per ognuno scrivi quale distribuzione serve e perché.",
+    "Attenzione al livello: nel test è l’1%, negli intervalli la confidenza è il 95%. Per la proporzione, conta prima quanti voti sono sufficienti, 18 compreso.",
+    "Funzioni utili: `qt()` e `pt()` con n − 1 gradi di libertà, `qnorm(0.975)`, `sd()`, `mean(x >= 18)` che dà direttamente una proporzione, oppure `t.test()` per il primo punto."
+  ],
+  "study": [
+    "3.19",
+    "3.9",
+    "3.12",
+    "3.30"
+  ],
+  "checks": [
+    {"name": "Statistica test", "object": "statistica", "form": "numero"},
+    {"name": "p-value", "object": "p_value", "form": "numero"},
+    {"name": "Decisione", "object": "decisione", "form": "testo"},
+    {"name": "Intervallo per la media", "object": "ic_media", "form": "vettore"},
+    {"name": "Proporzione di sufficienti", "object": "p_sufficienti", "form": "numero", "accept": ["100 * p_sufficienti"]},
+    {"name": "Intervallo per la proporzione", "object": "ic_proporzione", "form": "vettore", "accept": ["100 * ic_proporzione", "prop.test(sum(x >= 18), length(x))$conf.int", "100 * prop.test(sum(x >= 18), length(x))$conf.int", "prop.test(sum(x >= 18), length(x), correct = FALSE)$conf.int", "100 * prop.test(sum(x >= 18), length(x), correct = FALSE)$conf.int", "mean(x >= 18) + c(-1, 1) * qnorm(0.975) * sd(x >= 18) / sqrt(length(x))", "100 * (mean(x >= 18) + c(-1, 1) * qnorm(0.975) * sd(x >= 18) / sqrt(length(x)))"]}
+  ]
+}

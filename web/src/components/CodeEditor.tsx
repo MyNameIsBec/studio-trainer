@@ -1,18 +1,20 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { basicSetup } from 'codemirror';
-import { EditorState } from '@codemirror/state';
+import { EditorState, Prec } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
 import { StreamLanguage, indentUnit, type LanguageSupport } from '@codemirror/language';
+import { r } from '@codemirror/legacy-modes/mode/r';
 import { shell } from '@codemirror/legacy-modes/mode/shell';
 import { cpp } from '@codemirror/lang-cpp';
 import { java } from '@codemirror/lang-java';
 import { oneDark } from '@codemirror/theme-one-dark';
 
-type Language = 'bash' | 'c' | 'java';
+type Language = 'bash' | 'c' | 'java' | 'r';
 
 function languageExtension(language: Language): LanguageSupport | StreamLanguage<unknown> {
   if (language === 'bash') return StreamLanguage.define(shell);
+  if (language === 'r') return StreamLanguage.define(r);
   return language === 'c' ? cpp() : java();
 }
 
@@ -27,11 +29,46 @@ function measureOnScreen(host: HTMLElement, v: EditorView): void {
   host.style.cssText = '';
 }
 
-export function CodeEditor(p: { value: string; language: Language; onChange(v: string): void; readOnly?: boolean }) {
+/** Il testo scelto, ciò che lo precede e lo segue, e quante righe ci sono sopra. */
+export interface CodeSelection { text: string; before: string; after: string; linesAbove: number }
+/** Ctrl+Invio senza selezione: tutto il testo e la riga del cursore; quale istruzione sia lo decide R. */
+export interface CursorLine { source: string; line: number }
+export type CodeRun = CodeSelection | CursorLine;
+
+const selectionOf = (state: EditorState, from: number, to: number): CodeSelection =>
+  ({ text: state.sliceDoc(from, to), before: state.sliceDoc(0, from), after: state.sliceDoc(to), linesAbove: state.doc.lineAt(from).number - 1 });
+
+/** Come in RStudio: esegue la selezione, o l'istruzione del cursore e poi porta il cursore alla successiva. */
+function runFrom(v: EditorView, onRun: (run: CodeRun) => Promise<number | undefined> | undefined): void {
+  const { doc, selection } = v.state;
+  const { from, to, empty, head } = selection.main;
+  if (!empty) { void onRun(selectionOf(v.state, from, to)); return; }
+  void onRun({ source: doc.toString(), line: doc.lineAt(head).number })?.then((next) => {
+    // solo se nel frattempo lo studente non ha scritto né spostato il cursore (e l'editor c'è ancora)
+    if (next === undefined || !v.dom.isConnected || !v.state.doc.eq(doc) || !v.state.selection.eq(selection) || next > doc.lines) return;
+    v.dispatch({ selection: { anchor: doc.line(next).from }, scrollIntoView: true });
+  });
+}
+
+export function CodeEditor(p: {
+  value: string; language: Language; onChange(v: string): void; readOnly?: boolean;
+  /** Nome dell'editor per i lettori di schermo. */
+  label?: string;
+  onSelection?(s: CodeSelection | null): void;
+  /**
+   * Se c'è, Ctrl+Invio (Cmd su Mac) esegue la selezione o l'istruzione del cursore. Risponde con la riga a cui portare il
+   * cursore; `undefined` se non esegue (un'esecuzione è già in corso).
+   */
+  onRun?(run: CodeRun): Promise<number | undefined> | undefined;
+}) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const onChange = useRef(p.onChange);
   onChange.current = p.onChange;
+  const onSelection = useRef(p.onSelection);
+  onSelection.current = p.onSelection;
+  const onRun = useRef(p.onRun);
+  onRun.current = p.onRun;
 
   useEffect(() => {
     const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
@@ -40,13 +77,21 @@ export function CodeEditor(p: { value: string; language: Language; onChange(v: s
       state: EditorState.create({
         doc: p.value,
         extensions: [
+          // prima di basicSetup, che con Ctrl+Invio aggiunge una riga vuota
+          ...(p.onRun ? [Prec.highest(keymap.of([{ key: 'Mod-Enter', run: (v) => { runFrom(v, (s) => onRun.current?.(s)); return true; } }]))] : []),
           basicSetup,
           keymap.of([indentWithTab]), // Esc e poi Tab esce: lo gestisce già CodeMirror
           indentUnit.of('    '), // come gli scheletri
           languageExtension(p.language),
           ...(dark ? [oneDark] : []),
           EditorState.readOnly.of(p.readOnly ?? false),
-          EditorView.updateListener.of((u) => { if (u.docChanged) onChange.current(u.state.doc.toString()); }),
+          ...(p.label ? [EditorView.contentAttributes.of({ 'aria-label': p.label })] : []),
+          EditorView.updateListener.of((u) => {
+            if (u.docChanged) onChange.current(u.state.doc.toString());
+            if (!onSelection.current || !(u.selectionSet || u.docChanged)) return;
+            const { from, to } = u.state.selection.main;
+            onSelection.current(u.state.sliceDoc(from, to).trim() ? selectionOf(u.state, from, to) : null);
+          }),
         ],
       }),
     });

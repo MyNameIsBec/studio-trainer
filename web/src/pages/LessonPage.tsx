@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { lessonPath, sectionName, type LessonView, type OralPractice, type PracticeItem, type SubjectId, type TheoryAnswerResult, type TheoryQuestionView } from '@so/shared';
+import { lessonPath, sectionName, type LessonView, type NoteErratum, type OralPractice, type PracticeItem, type SubjectId, type TheoryAnswerResult, type TheoryQuestionView } from '@so/shared';
 import { NoteText } from '../components/NoteText.tsx';
 import { QuestionCard, RichText } from '../components/QuestionCard.tsx';
 import { nextPresentation } from '../presentation.ts';
@@ -202,6 +202,7 @@ function Lesson({ view, requested, passo, onRestart }: { view: LessonView; reque
           {reread === null && tried && view.pretest && (
             <aside class="look-for"><strong>Mentre leggi, cerca {tried === 'giusta' ? 'il perché della tua risposta a' : 'la risposta a'}:</strong> <RichText text={view.pretest.stem} /></aside>
           )}
+          <Errata items={view.errata ?? []} several={view.sezioni.length > 1} />
           <NoteText text={view.markdown} cover={reread === null} />
           <div class="actions">
             {view.check.length === 0
@@ -241,6 +242,30 @@ function Lesson({ view, requested, passo, onRestart }: { view: LessonView; reque
       )}
       <p class="hint keys"><kbd>→</kbd> o <kbd>Invio</kbd> per avanzare{phase === 'leggi' && <>, <kbd>Tab</kbd> per muoverti tra i termini</>}.</p>
     </article>
+  );
+}
+
+/** Dove la nota sbaglia, prima di leggerla; in tono minore ciò che va solo precisato. `several`: la tappa unisce più sezioni, si dice quale. */
+function Errata({ items, several }: { items: NoteErratum[]; several: boolean }) {
+  const box = (tipo: NoteErratum['tipo'], title: (n: number) => string, right: string) => {
+    const mine = items.filter((e) => e.tipo === tipo);
+    return mine.length > 0 && (
+      <aside class={`errata ${tipo}`} aria-labelledby={`errata-${tipo}`}>
+        <h3 id={`errata-${tipo}`}>{title(mine.length)}</h3>
+        {mine.map((e, i) => (
+          <dl key={i}>
+            <dt>{several && `${e.sezioni.map((s) => `§${s}`).join(', ')} · `}Nella nota</dt><dd><RichText text={e.nota} /></dd>
+            <dt>{right}</dt><dd><RichText text={e.giusto} /></dd>
+          </dl>
+        ))}
+      </aside>
+    );
+  };
+  return (
+    <>
+      {box('errore', (n) => `In questa sezione la nota contiene ${n === 1 ? 'un errore' : `${n} errori`}`, 'Corretto')}
+      {box('precisazione', () => 'In questa sezione la nota va precisata', 'Da sapere')}
+    </>
   );
 }
 
