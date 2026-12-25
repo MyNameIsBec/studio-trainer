@@ -412,7 +412,7 @@ test('superato in questa visita: resta superato anche se la correzione dopo va m
   const page = (id: string) => <SubjectProvider value={SUBJECTS.statistica}><CodeExercisePage kind="r" id={id} /></SubjectProvider>;
   const { rerender } = render(page(ID));
   await screen.findByRole('textbox', { name: 'Codice R' });
-  grade = { ...graded, outcome: 'pass' };
+  grade = { ...graded, outcome: 'pass', checks: [] };
   click('Correggi');
   await screen.findByText(question.stem);
   grade = graded;
