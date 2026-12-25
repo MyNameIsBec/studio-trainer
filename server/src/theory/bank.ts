@@ -16,6 +16,7 @@ const questionSchema = ({ topics }: SubjectProfile) => z.strictObject({
   // Il tipo elenca gli argomenti di Sistemi Operativi; a decidere quali sono validi è il profilo della materia.
   topic: z.custom<ExamTopicId>((id) => topics.some((t) => t.id === id), 'argomento sconosciuto').optional(),
   monitor: z.string().min(1).optional(),
+  exercise: z.string().min(1).optional(),
 });
 
 const EXTRA_ID = /^x\d{2}-q\d{3}$/;
@@ -61,6 +62,8 @@ export const theoryFileSchema = (subject: SubjectProfile) => z
 
       if (q.monitor !== undefined && (subject.id !== 'so' || extra || file.chapter !== 10 || q.type !== 'mcq'))
         fail('monitor', 'le domande di coda sono solo mcq del capitolo 10');
+      if (q.exercise !== undefined && (subject.id === 'so' || extra))
+        fail('exercise', 'le domande di un esercizio non valgono in Sistemi Operativi né negli insiemi extra');
     });
   });
 
@@ -73,9 +76,9 @@ export interface TheoryQuestion extends Omit<TheoryQuestionView, 'chapter' | 'mu
 }
 
 export interface TheoryBank {
-  /** Solo file non extra; `count` esclude le domande di coda dei monitor. */
+  /** Solo file non extra; `count` esclude le domande di coda dei monitor e degli esercizi. */
   chapters(): { chapter: number; title: string; count: number }[];
-  /** Esclude extra e domande di coda dei monitor. */
+  /** Esclude extra e domande di coda. */
   byChapter(n: number): TheoryQuestion[];
   /** `key` = nome del file senza .json. */
   extraSets(): { key: string; chapter: number; title: string; count: number }[];
@@ -83,6 +86,7 @@ export interface TheoryBank {
   /** Anche extra; mai domande di coda. */
   byTopic(topic: ExamTopicId): (TheoryQuestion & { chapter: number })[];
   byMonitor(monitorId: string): (TheoryQuestion & { chapter: number })[];
+  byExercise(exerciseId: string): (TheoryQuestion & { chapter: number })[];
   get(id: string): (TheoryQuestion & { chapter: number; note: string }) | null;
 }
 
@@ -130,16 +134,21 @@ export function loadTheoryBank(dir: string, subject: SubjectProfile = SUBJECTS.s
   const extras = files.filter((f) => f.extra);
   const withChapter = (match: (q: TheoryQuestion) => boolean) =>
     files.flatMap((f) => f.questions.filter(match).map((q) => ({ ...q, chapter: f.chapter })));
-  const byChapter = (n: number) => plain.filter((f) => f.chapter === n).flatMap((f) => f.questions.filter((q) => !q.monitor));
+  /** Le domande che seguono un monitor o un esercizio non stanno nei quiz. */
+  const followsUp = (q: TheoryQuestion): boolean => q.monitor !== undefined || q.exercise !== undefined;
+  const byChapter = (n: number) => plain.filter((f) => f.chapter === n).flatMap((f) => f.questions.filter((q) => !followsUp(q)));
 
   return {
     chapters: () =>
-      [...new Map(plain.map((f) => [f.chapter, f.title]))].map(([chapter, title]) => ({ chapter, title, count: byChapter(chapter).length })),
+      [...new Map(plain.map((f) => [f.chapter, f.title]))].map(([chapter, title]) => ({ chapter, title, count: byChapter(chapter).length }))
+        // un capitolo con le sole domande degli esercizi non ha un quiz
+        .filter((c) => c.count > 0 || !plain.some((f) => f.chapter === c.chapter && f.questions.some((q) => q.exercise !== undefined))),
     byChapter,
     extraSets: () => extras.map((f) => ({ key: f.key, chapter: f.chapter, title: f.title, count: f.questions.length })),
     byExtra: (key) => extras.find((f) => f.key === key)?.questions ?? [],
-    byTopic: (topic) => withChapter((q) => q.topic === topic && !q.monitor),
+    byTopic: (topic) => withChapter((q) => q.topic === topic && !followsUp(q)),
     byMonitor: (monitorId) => withChapter((q) => q.monitor === monitorId),
+    byExercise: (exerciseId) => withChapter((q) => q.exercise === exerciseId),
     get: (id) => all.get(id) ?? null,
   };
 }
@@ -153,6 +162,7 @@ export function toQuestionView(q: TheoryQuestion, chapter: number): TheoryQuesti
     multiple: q.correct.length > 1, extra: q.extra,
     ...(q.topic && { topic: q.topic }),
     ...(q.monitor && { monitor: q.monitor }),
+    ...(q.exercise && { exercise: q.exercise }),
   };
 }
 

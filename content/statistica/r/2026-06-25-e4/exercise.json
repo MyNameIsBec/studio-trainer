@@ -1,0 +1,42 @@
+{
+  "id": "2026-06-25-e4",
+  "title": "Tempi di una procedura: intervalli al 99% e test sulla media, a mano",
+  "chapter": 3,
+  "family": "intervalli-test",
+  "exam": "Appello del 25 giugno 2026",
+  "slot": "E4",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 25 Giugno 2026 - Svolto.md",
+    "section": "Esercizio 4"
+  },
+  "originalTrace": "In un laboratorio informatico si vuole valutare il tempo necessario per completare una procedura automatizzata. Su un campione casuale di $n = 12$ esecuzioni si osservano i seguenti tempi, espressi in secondi:\n\n$$x = (38.4,\\ 41.2,\\ 39.7,\\ 42.5,\\ 40.1,\\ 37.9,\\ 43.0,\\ 39.2,\\ 41.8,\\ 40.6,\\ 38.8,\\ 42.1).$$\n\nInoltre, su un secondo campione indipendente di 100 esecuzioni della stessa procedura, 18 hanno richiesto più di 42 secondi.\n\n1. Costruire un intervallo di confidenza al 99% per il tempo medio $\\mu$, assumendo ignota la varianza della popolazione (**non usare la funzione `t.test`**).\n2. Verificare, al livello di significatività $\\alpha = 0.05$, se il tempo medio della procedura è diverso da 40 secondi (**non usare la funzione `t.test`**).\n3. Utilizzando il secondo campione, stimare la proporzione $p$ di esecuzioni che richiedono più di 42 secondi e costruire un intervallo di confidenza al 99% per $p$, utilizzando l'approssimazione normale.\n4. Spiegare il significato di **livello di confidenza** e di **livello di significatività** $\\alpha$, evidenziando la differenza tra un intervallo di confidenza e un test di ipotesi.",
+  "notes": [
+    "La traccia vieta `t.test`, ma fuori dall'esame è un buon controllo: `t.test(x, mu = 40, conf.level = 0.99)`.",
+    "Il p-value bilaterale è `2 * pt(-abs(t), n - 1)`: il valore assoluto evita l'errore di segno."
+  ],
+  "errata": [
+    "La nota scrive s = 1,6932: il valore giusto è 1,6925. Gli intervalli e la statistica t sono corretti."
+  ],
+  "hints": [
+    "I due intervalli hanno la stessa struttura, stima più o meno margine. Prima di scegliere il quantile chiediti che cosa si conosce della popolazione in ciascun caso.",
+    "Per la media: errore standard dalla deviazione standard del campione, poi il quantile giusto per il 99%. Per il test: di quanti errori standard la media osservata dista da 40, e quanto è probabile una distanza così grande in entrambe le direzioni.",
+    "Funzioni utili: `mean()`, `sd()`, `sqrt()`, i quantili con `qt()` o `qnorm()`, le probabilità con `pt()` o `pnorm()`. Al 99% resta lo 0,5% in ciascuna coda."
+  ],
+  "study": [
+    "3.10",
+    "3.19",
+    "3.12",
+    "3.8"
+  ],
+  "checks": [
+    {"name": "Intervallo al 99% per la media", "object": "ic_99_media", "form": "vettore"},
+    {"name": "Statistica del test", "object": "statistica", "form": "numero", "accept": ["-statistica"]},
+    {"name": "p-value del test", "object": "p_value", "form": "numero"},
+    {"name": "Decisione", "object": "decisione", "form": "testo"},
+    {"name": "Stima della proporzione", "object": "stima_p", "form": "numero", "accept": ["100 * stima_p"]},
+    {"name": "Intervallo al 99% per la proporzione", "object": "ic_99_p", "form": "vettore", "accept": ["100 * ic_99_p", "stima_p + c(-1, 1) * 2.58 * sqrt(stima_p * (1 - stima_p) / 100)", "100 * (stima_p + c(-1, 1) * 2.58 * sqrt(stima_p * (1 - stima_p) / 100))", "stima_p + c(-1, 1) * 2.57 * sqrt(stima_p * (1 - stima_p) / 100)", "100 * (stima_p + c(-1, 1) * 2.57 * sqrt(stima_p * (1 - stima_p) / 100))", "stima_p + c(-1, 1) * 2.575 * sqrt(stima_p * (1 - stima_p) / 100)", "100 * (stima_p + c(-1, 1) * 2.575 * sqrt(stima_p * (1 - stima_p) / 100))"]}
+  ],
+  "forbidden": [
+    "t.test"
+  ]
+}

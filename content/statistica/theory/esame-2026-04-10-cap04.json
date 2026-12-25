@@ -1,0 +1,64 @@
+{
+  "chapter": 4,
+  "title": "Regressione Lineare con R",
+  "note": "Statistica/Regressione Lineare con R.md",
+  "questions": [
+    {
+      "id": "c04-q560",
+      "type": "mcq",
+      "sezione": "4.5",
+      "origine": "esame",
+      "topic": "regressione",
+      "exercise": "2026-04-10-e1",
+      "stem": "Nella regressione di `sr` su `dpi` la pendenza ha p-value 0,124 e R² è 0,049. Quale conclusione è corretta?",
+      "options": [
+        "I dati non bastano ad affermare che ci sia una relazione lineare fra reddito e risparmio",
+        "Si è dimostrato che fra il reddito e il tasso di risparmio non esiste alcuna relazione",
+        "C’è una relazione significativa, perché la pendenza stimata è diversa da zero",
+        "Il modello è buono, perché un p-value alto indica un buon adattamento della retta"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con p = 0,124 non si rifiuta l’ipotesi di pendenza nulla al 5%, ma non rifiutare non è dimostrare: potrebbe esserci una relazione debole o curva, come fanno pensare i residui. La stima è sempre diversa da zero, per caso: il test chiede se lo è abbastanza. Qui H₀ è «pendenza zero», quindi un p-value alto non parla a favore del modello, e R² = 0,049 mostra che spiega pochissimo."
+    },
+    {
+      "id": "c04-q561",
+      "type": "mcq",
+      "sezione": "4.4",
+      "origine": "esame",
+      "topic": "regressione",
+      "exercise": "2026-04-10-e1",
+      "stem": "La pendenza della retta di `sr` (in percentuale) su `dpi` è 0,000996. Significa che il reddito conta poco perché il numero è piccolissimo?",
+      "options": [
+        "Sì: una pendenza così vicina a zero indica sempre che l’esplicativa non ha alcun effetto",
+        "Sì: la pendenza misura l’intensità del legame lineare, proprio come la correlazione",
+        "No: è piccola perché è una percentuale, e va moltiplicata per 100 per poterla leggere",
+        "No: a 1000 unità di `dpi` in più corrisponde in media circa 1 punto in più di `sr`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La pendenza è in punti di `sr` per unità di `dpi`, e `dpi` va da 89 a 4002: conviene leggerla su una variazione realistica, per esempio 1000. Se il reddito fosse espresso in migliaia la pendenza sarebbe 0,996, con lo stesso p-value. L’intensità del legame la misura la correlazione (0,22), che non ha unità. Non è una percentuale da moltiplicare per 100."
+    },
+    {
+      "id": "c04-q562",
+      "type": "mcq",
+      "sezione": "4.7",
+      "origine": "esame",
+      "topic": "regressione",
+      "exercise": "2026-04-10-e1",
+      "stem": "Il test di Shapiro-Wilk sui residui di `sr ~ dpi` dà p = 0,63. Che cosa si può scrivere?",
+      "options": [
+        "Tutte le ipotesi del modello sono verificate, quindi il modello descrive bene il risparmio",
+        "I residui non sono normali, perché il p-value del test è molto maggiore di 0,05",
+        "I residui sono compatibili con la normalità; le altre ipotesi vanno viste a parte",
+        "La pendenza è significativa, perché il p-value del test sui residui è molto alto"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "L’ipotesi nulla di Shapiro-Wilk è la normalità: con p = 0,63 non si rifiuta. Il test riguarda solo la forma della distribuzione: nel grafico dei residui si intravede infatti una curvatura che il test non può vedere. Avere residui normali non significa che il modello spieghi molto (R² = 0,049), e non c’entra con la significatività della pendenza, che ha un suo test."
+    }
+  ]
+}

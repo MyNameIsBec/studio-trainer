@@ -1,0 +1,64 @@
+{
+ "chapter": 2,
+ "title": "Probabilità e Teorema di Bayes",
+ "note": "Statistica/Probabilità e Teorema di Bayes.md",
+ "questions": [
+  {
+   "id": "c02-q670",
+   "type": "mcq",
+   "sezione": "2.11",
+   "origine": "esame",
+   "topic": "probabilita",
+   "exercise": "2026-07-06-e2",
+   "stem": "Perché il numero di consegne con errore su 12 si descrive con una binomiale?",
+   "options": [
+    "Perché gli errori sono rari e si contano in un intervallo di tempo, senza un numero massimo",
+    "Perché ci sono due dispositivi, computer e smartphone, e «binomiale» indica due categorie",
+    "Perché 12 consegne sono abbastanza per usare l'approssimazione con la distribuzione normale",
+    "Perché sono 12 prove indipendenti, ciascuna con due esiti e la stessa probabilità di errore"
+   ],
+   "correct": [
+    3
+   ],
+   "spiegazione": "Servono un numero fisso di prove, due esiti per prova, probabilità costante e indipendenza. I due esiti sono errore o nessun errore, non i due dispositivi: quelli servono solo a calcolare p = 0,061. Contare eventi nel tempo senza un massimo è la situazione della Poisson. L'approssimazione normale qui sarebbe pessima, perché np vale solo 0,73."
+  },
+  {
+   "id": "c02-q671",
+   "type": "mcq",
+   "sezione": "2.2",
+   "origine": "esame",
+   "topic": "probabilita",
+   "exercise": "2026-07-06-e2",
+   "stem": "Gli smartphone fanno il 35% delle consegne, ma 0,035 su 0,061 degli errori. Qual è la probabilità che una consegna con errore venga da smartphone, e perché non è 0,10?",
+   "options": [
+    "0,574: 0,10 è la probabilità di errore sapendo che si usa lo smartphone, qui si chiede il contrario",
+    "0,035: è la probabilità che una consegna venga da smartphone e abbia un errore",
+    "0,35: la quota di smartphone non cambia, sia che ci sia un errore sia che non ci sia",
+    "È proprio 0,10: P(errore | smartphone) e P(smartphone | errore) sono la stessa cosa scritta in due modi"
+   ],
+   "correct": [
+    0
+   ],
+   "spiegazione": "P(smartphone | errore) = 0,035 / 0,061 = 0,574. Scambiare evento e condizione è l'errore più comune: 0,10 dice quanto spesso sbaglia chi usa lo smartphone, 0,574 quanti degli errori vengono da lì. 0,035 è la probabilità dei due fatti insieme, da dividere per P(errore). La quota di partenza, 0,35, sale perché con lo smartphone si sbaglia di più."
+  },
+  {
+   "id": "c02-q672",
+   "type": "mcq",
+   "sezione": "2.11",
+   "origine": "esame",
+   "topic": "probabilita",
+   "exercise": "2026-07-06-e2",
+   "stem": "Nella sessione da 12 consegne, P(X ≤ 1) = 0,836. Quale lettura è corretta?",
+   "options": [
+    "L'83,6% delle consegne non presenta errori di caricamento",
+    "In circa 84 sessioni su 100 come questa ci sarebbe al massimo una consegna con errore",
+    "C'è una probabilità di 0,836 che esattamente una consegna su dodici presenti un errore",
+    "La probabilità di almeno un errore nella sessione è 1 − 0,836 = 0,164"
+   ],
+   "correct": [
+    1
+   ],
+   "spiegazione": "L'evento riguarda l'intera sessione: zero oppure una consegna con errore. La singola consegna è senza errori con probabilità 0,939. «Al massimo una» comprende anche nessuna: P(X = 1) da sola è 0,366. Il contrario è «almeno due», con probabilità 0,164; almeno un errore ha invece probabilità 1 − P(X = 0) = 0,530."
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "2026-01-22-e2",
+  "title": "Preparazione all’esame: recupero, studio autonomo, tutoraggio",
+  "chapter": 2,
+  "family": "probabilita",
+  "exam": "Appello del 22 gennaio 2026",
+  "slot": "E2",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 22 Gennaio 2026 - Svolto.md",
+    "section": "Esercizio 2"
+  },
+  "originalTrace": "Un'università vuole analizzare come gli studenti si preparano per l'esame finale scegliendo una sola modalità di preparazione tra tre possibili:\n\n- lezioni di recupero (evento $R$)\n- studio autonomo (evento $A$)\n- tutoraggio individuale (evento $T$)\n\nSi osserva che:\n\n- il 50% degli studenti sceglie le lezioni di recupero, il 30% lo studio autonomo e il 20% il tutoraggio individuale;\n- la probabilità di superare l'esame è 0.8 per chi segue le lezioni di recupero, 0.5 per chi studia autonomamente e 0.9 per chi usa il tutoraggio individuale.\n\n1. Calcolare la probabilità che uno studente scelto a caso superi l'esame.\n2. Supponendo che uno studente abbia superato l'esame, calcolare la probabilità che abbia utilizzato il tutoraggio individuale.",
+  "notes": [
+    "Le tre modalità sono incompatibili e coprono tutti gli studenti (0,50 + 0,30 + 0,20 = 1): è la condizione per usare la probabilità totale."
+  ],
+  "errata": [],
+  "hints": [
+    "Dai un nome ai dati: tre probabilità di scelta e tre probabilità di superare l’esame, una per modalità. Quali delle due domande va «in avanti» e quale torna indietro dal risultato alla causa?",
+    "Per la prima domanda pesa ogni probabilità di successo con la quota di studenti che sceglie quella modalità e somma. Per la seconda, quanto del totale trovato viene da chi ha scelto il tutoraggio?",
+    "Con due vettori nello stesso ordine, `scelta * successo` dà il contributo di ogni modalità e `sum()` il totale; la seconda risposta è un contributo diviso per il totale."
+  ],
+  "study": [
+    "2.2",
+    "2.1",
+    "2.21"
+  ],
+  "checks": [
+    {"name": "Probabilità di superare l’esame", "object": "p_supera", "form": "numero", "accept": ["100 * p_supera"]},
+    {"name": "Tutoraggio fra chi ha superato", "object": "p_tutoraggio_supera", "form": "numero", "accept": ["100 * p_tutoraggio_supera"]}
+  ]
+}

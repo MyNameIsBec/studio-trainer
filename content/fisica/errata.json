@@ -1,0 +1,199 @@
+{
+  "voci": [
+    {
+      "voce": "Esercizi - Elettrostatica - Campo e Potenziale § Esercizio 2 (`tre-cariche-allineate`), punto (a)",
+      "tipo": "errore",
+      "nota": "$q_1$ è «respinta da $q_2$ (destra)», e la forza totale è $133\\,\\mathrm{N}$ verso destra.",
+      "giusto": "$q_2$ sta a destra e respinge $q_1$ verso sinistra: la forza totale è $46{,}7\\,\\mathrm{N}$ verso sinistra."
+    },
+    {
+      "voce": "Esercizi - Elettrostatica - Campo e Potenziale § Esercizio 2 (`tre-cariche-allineate`), punto (b)",
+      "tipo": "errore",
+      "nota": "$q_2$ è «attratta da $q_1$ (sinistra)», e la forza totale è $22{,}5\\,\\mathrm{N}$ verso sinistra.",
+      "giusto": "$q_1$ e $q_2$ hanno lo stesso segno e si respingono: la forza totale su $q_2$ è $157\\,\\mathrm{N}$ verso destra."
+    },
+    {
+      "voce": "Esercizi - Elettrostatica - Campo e Potenziale § Esercizio 6 (`potenziale-due-cariche`), punto (b)",
+      "tipo": "errore",
+      "nota": "$U = -3{,}85\\times10^{-7}\\,\\mathrm{J}$ è convertito in $-385\\,\\mathrm{\\mu J}$.",
+      "giusto": "Il valore in joule è giusto, la conversione no: sono $-385\\,\\mathrm{nJ}$."
+    },
+    {
+      "voce": "Guida agli Archetipi di Esercizio § Archetipo 1, «Esempio (metodo)»",
+      "tipo": "errore",
+      "nota": "Con tre cariche positive in fila, le forze sulla prima a sinistra sono «repulsione, destra».",
+      "giusto": "Le altre due cariche stanno a destra e la respingono: le forze sono verso sinistra."
+    },
+    {
+      "voce": "Guida agli Archetipi di Esercizio § Archetipo 2, «Varianti tipiche», flusso su superficie ruotata",
+      "tipo": "errore",
+      "nota": "Il flusso è nullo con il campo «perpendicolare» alla superficie.",
+      "giusto": "È nullo con il campo parallelo alla superficie, cioè perpendicolare alla normale; con il campo perpendicolare alla superficie è massimo."
+    },
+    {
+      "voce": "03 - Gauss, Condensatori e Dielettrici § 6, «Forza di risucchio nei dielettrici»",
+      "tipo": "errore",
+      "capitolo": 3,
+      "sezioni": [
+        "3.6"
+      ],
+      "nota": "A condensatore isolato «il dielettrico è respinto verso l'esterno», e «i due casi (batteria collegata o scollegata) danno risultati opposti».",
+      "giusto": "Il dielettrico è risucchiato fra le armature in tutti e due i casi. Di opposto c'è solo la variazione dell'energia del condensatore: a carica costante diminuisce, a tensione costante cresce."
+    },
+    {
+      "voce": "Esercizi - Magnetismo - Forze e Moto di Cariche § Esercizio 1 (`angolo-velocita-campo`)",
+      "tipo": "errore",
+      "nota": "L'angolo fra velocità e campo è $48{,}9^\\circ$, come unica risposta.",
+      "giusto": "Può essere anche $131^\\circ$: ha lo stesso seno. L'app chiede l'angolo acuto."
+    },
+    {
+      "voce": "05 - Magnetismo - Forze e Moto di Cariche § 3, «Regola pratica (mano destra)»",
+      "tipo": "errore",
+      "capitolo": 5,
+      "sezioni": [
+        "5.3"
+      ],
+      "nota": "Con la mano destra: «con $\\vec{B}$ entrante nel palmo, le dita lungo $\\vec{i}$, il pollice indica $\\vec{F}$».",
+      "giusto": "Così si trova il verso opposto. Con la mano destra il campo deve uscire dal palmo; se entra nel palmo, la regola vale per la mano sinistra."
+    },
+    {
+      "voce": "05 - Magnetismo - Forze e Moto di Cariche § 2, «Bottiglia magnetica e fasce di Van Allen»",
+      "tipo": "errore",
+      "capitolo": 5,
+      "sezioni": [
+        "5.2"
+      ],
+      "nota": "Nella bottiglia magnetica «le particelle vengono riflesse verso le regioni a campo più intenso».",
+      "giusto": "Sono riflesse dalle regioni a campo più intenso, verso quelle a campo più debole."
+    },
+    {
+      "voce": "04 - Corrente Elettrica e Circuiti RC § 4, «Strumenti di misura», errore comune",
+      "tipo": "errore",
+      "capitolo": 4,
+      "sezioni": [
+        "4.4"
+      ],
+      "nota": "«Un amperometro in parallelo (o un voltmetro in serie) altera il circuito e brucia lo strumento».",
+      "giusto": "Rischia di bruciarsi solo l'amperometro in parallelo. Un voltmetro in serie altera il circuito ma non si danneggia: la sua resistenza riduce la corrente quasi a zero."
+    },
+    {
+      "voce": "Guida agli Archetipi di Esercizio § Formulario, 4. Corrente e circuiti, «Scarica»",
+      "tipo": "errore",
+      "nota": "Alla scarica è attribuita $V_C(t) = \\varepsilon(1-e^{-t/\\tau})$.",
+      "giusto": "Quella è la carica. Durante la scarica $V_C(t) = V_0e^{-t/\\tau}$."
+    },
+    {
+      "voce": "Esercizi - Induzione e Equazioni di Maxwell § Esercizio 3 (`fem-ali-aereo`), punto (b)",
+      "tipo": "errore",
+      "nota": "È «a potenziale più alto» l'estremità est.",
+      "giusto": "Gli elettroni sono spinti a est, quindi è a potenziale più alto l'estremità ovest, di $1{,}18\\,\\mathrm{mV}$."
+    },
+    {
+      "voce": "Esercizi - Induzione e Equazioni di Maxwell § Esercizio 3 (`fem-ali-aereo`), punto (c)",
+      "tipo": "errore",
+      "nota": "Volando verso est la differenza di potenziale sarebbe fra «alto e basso» dell'aereo.",
+      "giusto": "La forza è orizzontale, verso nord: la differenza di potenziale resta fra le estremità delle ali, ancora di $1{,}18\\,\\mathrm{mV}$."
+    },
+    {
+      "voce": "02 - Elettrostatica - Campo e Potenziale § 6, energia dell'atomo di idrogeno",
+      "tipo": "errore",
+      "capitolo": 2,
+      "sezioni": [
+        "2.6"
+      ],
+      "nota": "$U = -\\frac{1}{4\\pi\\varepsilon_0}\\frac{e^2}{r}$ è presentata così: «Da cui la velocità di equilibrio e l'energia totale del sistema».",
+      "giusto": "È la sola energia potenziale. L'energia totale, cinetica più potenziale, è la metà: $-\\frac{1}{2}\\frac{1}{4\\pi\\varepsilon_0}\\frac{e^2}{r}$."
+    },
+    {
+      "voce": "03 - Gauss, Condensatori e Dielettrici § 3, «Teorema di Coulomb», origine del fattore 2",
+      "tipo": "errore",
+      "capitolo": 3,
+      "sezioni": [
+        "3.3"
+      ],
+      "nota": "Il campo fuori da un conduttore è il doppio di quello di un piano isolato perché «le due facce contribuiscono».",
+      "giusto": "Il fattore 2 viene dal campo nullo all'interno: tutto il flusso esce da una sola base della scatola a pillola. La spiegazione delle due facce vale solo per una lastra carica su entrambe."
+    },
+    {
+      "voce": "07 - Induzione e Equazioni di Maxwell § 3, «Risultato chiave»",
+      "tipo": "errore",
+      "capitolo": 7,
+      "sezioni": [
+        "7.3"
+      ],
+      "nota": "«un campo elettrico che varia nel tempo (o un moto) \"sposta\" le cariche nel circuito».",
+      "giusto": "A variare nel tempo è un campo magnetico: genera il campo elettrico indotto, che sposta le cariche. Nel caso del moto le sposta la forza magnetica."
+    },
+    {
+      "voce": "07 - Induzione e Equazioni di Maxwell § 3, titolo dell'esempio «spira che si muove in campo uniforme»",
+      "tipo": "errore",
+      "capitolo": 7,
+      "sezioni": [
+        "7.3"
+      ],
+      "nota": "L'esempio con $\\mathcal{E} = Blv$ è intitolato «spira che si muove in campo uniforme».",
+      "giusto": "$Blv$ è la fem di una barretta. In una spira rigida che trasla restando tutta nel campo uniforme la fem totale è nulla."
+    },
+    {
+      "voce": "08 - Induttanza e Onde Elettromagnetiche § 1 e § 2, segno di $\\mathcal{E}_L$",
+      "tipo": "errore",
+      "capitolo": 8,
+      "sezioni": [
+        "8.1",
+        "8.2"
+      ],
+      "nota": "Usa lo stesso simbolo con due segni: prima $-L\\,di/dt$, poi «La relazione $\\mathcal{E}_L = L\\,di/dt$». Al § 2, nella decrescita, scrive che la f.e.m. autoindotta «a $t = 0^+$ vale $-\\mathcal{E}$».",
+      "giusto": "La f.e.m. autoindotta è $-L\\,di/dt$. Con il segno più è la tensione ai capi dell'induttore, $\\Delta V_L = L\\,di/dt$, ed è lei che va nell'equazione del circuito. Nella decrescita a $t = 0^+$ è $\\Delta V_L$ a valere $-\\mathcal{E}$; la f.e.m. vale $+\\mathcal{E}$ e sostiene la corrente."
+    },
+    {
+      "voce": "01 - Richiami di Meccanica e Oscillazioni § 4, «Velocità limite»",
+      "tipo": "precisazione",
+      "capitolo": 1,
+      "sezioni": [
+        "1.4"
+      ],
+      "nota": "«Sotto l'azione di una forza costante $F_0$ (es. peso) e attrito viscoso $F = -bv$:» scrive $v(t) = v_L(1 - e^{-t/\\tau})$, senza condizioni.",
+      "giusto": "Vale solo se il corpo parte da fermo. In generale $v(t) = v_L + (v_0 - v_L)e^{-t/\\tau}$."
+    },
+    {
+      "voce": "03 - Gauss, Condensatori e Dielettrici § 4, punto 2 dell'elenco",
+      "tipo": "precisazione",
+      "capitolo": 3,
+      "sezioni": [
+        "3.4"
+      ],
+      "nota": "«Ogni carica in eccesso sta sulla superficie esterna», senza condizioni.",
+      "giusto": "Vale se nelle cavità non ci sono cariche. Con una carica $Q$ nella cavità, sulla superficie interna c'è $-Q$; su quella esterna c'è $+Q$ solo se il conduttore è neutro e isolato."
+    },
+    {
+      "voce": "04 - Corrente Elettrica e Circuiti RC § 7, errore comune",
+      "tipo": "precisazione",
+      "capitolo": 4,
+      "sezioni": [
+        "4.7"
+      ],
+      "nota": "«In $t = 0^+$ il condensatore si comporta come un cortocircuito», senza condizioni.",
+      "giusto": "Vale solo se il condensatore è scarico. Se ha già una tensione $V_0$, in $t = 0^+$ si comporta come un generatore di tensione $V_0$."
+    },
+    {
+      "voce": "05 - Magnetismo - Forze e Moto di Cariche § 2, «Spettrometro di massa di Dempster»",
+      "tipo": "precisazione",
+      "capitolo": 5,
+      "sezioni": [
+        "5.2"
+      ],
+      "nota": "Nello spettrometro il raggio «dipende da $m/q$», e la massa si ricava da $m = qBr/v$.",
+      "giusto": "Anche $v$ dipende dalla massa. A parità di differenza di potenziale il raggio va come $\\sqrt{m/q}$, e la massa è $m = \\frac{qB^2r^2}{2\\Delta V}$."
+    },
+    {
+      "voce": "08 - Induttanza e Onde Elettromagnetiche § 2, «forza controelettromotrice»",
+      "tipo": "precisazione",
+      "capitolo": 8,
+      "sezioni": [
+        "8.2"
+      ],
+      "nota": "L'induttore produce una «f.e.m. che tende a ridurre la corrente che lo alimenta».",
+      "giusto": "Vale solo mentre la corrente cresce. Se diminuisce, la f.e.m. la sostiene: l'induttore si oppone alle variazioni della corrente, come la nota dice subito dopo."
+    }
+  ]
+}

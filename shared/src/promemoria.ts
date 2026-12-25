@@ -8,6 +8,7 @@ export interface Promemoria { title: string; markdown: string }
 
 /** Le schede utili a un esercizio, dal tipo e dalla famiglia. */
 export function promemoriaFor(kind: CodeKind, family: string): PromemoriaKey[] {
+  if (kind === 'r') return [];
   if (kind === 'script') return ['bash', 'grep-awk'];
   if (family === 'fork-pipe') return ['c-processi'];
   if (family === 'pthread') return ['c-pthread'];

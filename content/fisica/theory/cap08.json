@@ -1,0 +1,517 @@
+{
+  "chapter": 8,
+  "title": "Induttanza e Onde Elettromagnetiche",
+  "note": "Fisica II/08 - Induttanza e Onde Elettromagnetiche.md",
+  "questions": [
+    {
+      "id": "c08-q001",
+      "type": "mcq",
+      "sezione": "8.1",
+      "origine": "sezione",
+      "stem": "In un solenoide in aria si raddoppia la corrente. Che cosa succede all'autoflusso e all'induttanza?",
+      "options": [
+        "L'autoflusso resta uguale, l'induttanza si dimezza",
+        "Raddoppiano sia l'autoflusso sia l'induttanza",
+        "L'autoflusso raddoppia, l'induttanza quadruplica",
+        "L'autoflusso raddoppia, l'induttanza resta uguale"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "$\\Phi_B = Li$: il flusso è proporzionale alla corrente e $L$ è il rapporto costante, fissato da numero di spire, lunghezza e sezione. È come la capacità, che non dipende dalla carica. Leggere $L = \\Phi_B/i$ come se il flusso fosse fisso porta a dire, sbagliando, che $L$ si dimezza."
+    },
+    {
+      "id": "c08-q002",
+      "type": "mcq",
+      "sezione": "8.1",
+      "origine": "sezione",
+      "stem": "Si raddoppia il numero di spire di un solenoide lungo, lasciando uguali lunghezza e sezione. L'induttanza:",
+      "options": [
+        "quadruplica",
+        "raddoppia",
+        "resta uguale",
+        "diventa otto volte più grande"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "$L = \\mu_0N^2A/l$. Il numero di spire conta due volte: a parità di corrente raddoppia il campo, e quel campo è concatenato con un numero doppio di spire. Raddoppierebbe considerando uno solo dei due effetti, oppure raddoppiando anche la lunghezza."
+    },
+    {
+      "id": "c08-q003",
+      "type": "mcq",
+      "sezione": "8.1",
+      "origine": "sezione",
+      "stem": "In un induttore ideale la corrente entra dal terminale $a$ ed esce dal terminale $b$, e sta diminuendo. Quale terminale è a potenziale maggiore?",
+      "options": [
+        "$a$: la corrente entra sempre dal terminale a potenziale maggiore",
+        "$a$: l'induttore si oppone sempre al passaggio della corrente",
+        "$b$: l'induttore tende a sostenere la corrente che diminuisce",
+        "Hanno lo stesso potenziale: un induttore ideale è un cortocircuito"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "$V_a - V_b = L\\,di/dt$ è negativa quando la corrente diminuisce. L'induttore si comporta come un generatore che spinge la corrente nello stesso verso. Che la corrente entri dal terminale a potenziale maggiore vale per un resistore, non sempre per un induttore. L'induttore si oppone alla variazione della corrente, non alla corrente; ed è un cortocircuito solo se la corrente è costante. La nota usa $\\mathcal{E}_L$ sia per $-L\\,di/dt$, la fem, sia per $+L\\,di/dt$, che è la tensione $V_a - V_b$."
+    },
+    {
+      "id": "c08-q004",
+      "type": "mcq",
+      "sezione": "8.1",
+      "origine": "sezione",
+      "stem": "In un induttore ideale da $10\\,\\mathrm{mH}$ la corrente cresce in modo lineare da $0$ a $4\\,\\mathrm{A}$ in $2\\,\\mathrm{ms}$. Durante la crescita il modulo della tensione ai suoi capi:",
+      "options": [
+        "cresce in modo lineare da $0$ a $20\\,\\mathrm{V}$",
+        "resta costante a $20\\,\\mathrm{V}$",
+        "resta costante a $40\\,\\mathrm{mV}$",
+        "è nullo, perché l'induttore è ideale"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "$L\\,di/dt = 0{,}010\\cdot\\frac{4}{0{,}002} = 20\\,\\mathrm{V}$: la derivata di una retta è costante, quindi lo è anche la tensione. Crescerebbe come la corrente in un resistore. $40\\,\\mathrm{mV}$ è il valore numerico di $L\\,i$, che è un flusso. Ideale vuol dire senza resistenza, non senza tensione."
+    },
+    {
+      "id": "c08-q005",
+      "type": "mcq",
+      "sezione": "8.2",
+      "origine": "sezione",
+      "stem": "Una batteria, un resistore $R$ e un induttore ideale $L$, senza corrente iniziale, sono in serie. Subito dopo la chiusura dell'interruttore l'induttore si comporta come:",
+      "options": [
+        "un circuito aperto: la corrente è nulla e su $L$ c'è tutta la fem",
+        "un cortocircuito: la corrente è $\\mathcal{E}/R$ e su $L$ non c'è tensione",
+        "un circuito aperto: la corrente è nulla e su $L$ non c'è tensione",
+        "un resistore uguale a $R$: la fem si divide a metà fra $R$ e $L$"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La corrente in un induttore non può saltare: parte da zero, su $R$ non cade tensione e $L\\,di/dt = \\mathcal{E}$. Il cortocircuito, con corrente $\\mathcal{E}/R$, è il comportamento a regime. È il contrario del condensatore scarico, che all'inizio è un cortocircuito e a regime un circuito aperto."
+    },
+    {
+      "id": "c08-q006",
+      "type": "mcq",
+      "sezione": "8.2",
+      "origine": "sezione",
+      "stem": "In un circuito RL serie, collegato a una batteria ideale con corrente iniziale nulla, si raddoppia $R$ lasciando uguali $L$ e la fem. Che cosa cambia?",
+      "options": [
+        "Raddoppia la costante di tempo e si dimezza la corrente finale",
+        "Si dimezzano sia la costante di tempo sia la corrente finale",
+        "Si dimezza la costante di tempo e la corrente finale resta uguale",
+        "Raddoppia la costante di tempo e la corrente finale resta uguale"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "$\\tau = L/R$ e $i_\\infty = \\mathcal{E}/R$: entrambe inversamente proporzionali a $R$. La pendenza iniziale $\\mathcal{E}/L$ non cambia: la corrente parte allo stesso modo ma deve arrivare a un valore più basso, e ci mette meno. La costante di tempo raddoppia nel circuito RC, dove $\\tau = RC$."
+    },
+    {
+      "id": "c08-q007",
+      "type": "mcq",
+      "sezione": "8.2",
+      "origine": "sezione",
+      "stem": "Una batteria da $12\\,\\mathrm{V}$ alimenta due rami in parallelo: una lampada, e un induttore con un resistore in serie. A regime si apre l'interruttore, che stacca la batteria: la lampada può brillare per un attimo come se avesse molto più di $12\\,\\mathrm{V}$. Perché?",
+      "options": [
+        "L'induttore restituisce una tensione costante, sommata a quella della batteria",
+        "La corrente nell'induttore fa un salto verso l'alto quando la batteria si stacca",
+        "L'induttore mantiene la sua corrente, che ora deve passare tutta nella lampada",
+        "La lampada riceve la carica elettrica che si era accumulata nell'induttore"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La corrente nell'induttore non può cambiare di colpo: subito dopo l'apertura ha lo stesso valore di prima e si richiude nella lampada. Su una resistenza grande quella corrente produce una tensione $Ri$ che può superare di molto i $12\\,\\mathrm{V}$. L'induttore accumula energia nel campo magnetico, non carica, e la batteria ormai è scollegata. La nota dice che la fem dell'induttore «tende a ridurre la corrente», e subito dopo, più esattamente, che «si oppone alle variazioni della corrente»: qui la corrente tende a calare e la fem la sostiene."
+    },
+    {
+      "id": "c08-q008",
+      "type": "mcq",
+      "sezione": "8.2",
+      "origine": "sezione",
+      "stem": "Si confrontano un circuito RC serie e un circuito RL serie, ciascuno collegato con un interruttore a una batteria. Quali grandezze non possono variare in modo istantaneo?",
+      "options": [
+        "La corrente nel condensatore e la tensione sull'induttore",
+        "La tensione sul condensatore e la tensione sull'induttore",
+        "La corrente nel condensatore e la corrente nell'induttore",
+        "La tensione sul condensatore e la corrente nell'induttore"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Sono le grandezze da cui dipende l'energia immagazzinata, $\\frac{1}{2}CV^2$ e $\\frac{1}{2}Li^2$: un salto richiederebbe una potenza infinita. In formule, $i = C\\,dV/dt$ e $V = L\\,di/dt$ dovrebbero diventare infinite. La corrente nel condensatore e la tensione sull'induttore invece saltano, alla chiusura dell'interruttore."
+    },
+    {
+      "id": "c08-q009",
+      "type": "mcq",
+      "sezione": "8.3",
+      "origine": "sezione",
+      "stem": "In un circuito RL la corrente sta crescendo ed è arrivata a metà del suo valore finale. L'energia nell'induttore, rispetto a quella finale, è:",
+      "options": [
+        "la metà",
+        "un quarto",
+        "tre quarti",
+        "circa il 63%"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "$U_B = \\frac{1}{2}Li^2$ dipende dal quadrato della corrente: $(1/2)^2 = 1/4$. La metà sarebbe giusta se l'energia fosse proporzionale alla corrente. Il 63% è la frazione della corrente finale raggiunta dopo un tempo $\\tau$, un'altra cosa."
+    },
+    {
+      "id": "c08-q010",
+      "type": "mcq",
+      "sezione": "8.3",
+      "origine": "sezione",
+      "stem": "Un induttore ideale è percorso da una corrente costante. La tensione ai suoi capi e l'energia immagazzinata sono:",
+      "options": [
+        "la tensione nulla, l'energia nulla",
+        "la tensione diversa da zero, l'energia nulla",
+        "la tensione nulla, l'energia diversa da zero",
+        "la tensione diversa da zero, l'energia diversa da zero"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "$\\Delta V_L = L\\,di/dt = 0$, ma $U_B = \\frac{1}{2}Li^2$ dipende dal valore della corrente e non dalla sua variazione. L'energia è nel campo magnetico, che c'è finché scorre corrente. Tensione nulla vuol dire solo che in quel momento l'induttore non assorbe né cede potenza."
+    },
+    {
+      "id": "c08-q011",
+      "type": "mcq",
+      "sezione": "8.3",
+      "origine": "sezione",
+      "stem": "Un campo magnetico di $1\\,\\mathrm{T}$ e un campo elettrico di $3\\times10^6\\,\\mathrm{V/m}$, vicino al massimo che l'aria sopporta. Quale ha la densità di energia maggiore, nel vuoto o in aria?",
+      "options": [
+        "Il campo magnetico, di circa diecimila volte",
+        "Il campo elettrico, di circa diecimila volte",
+        "Il campo magnetico, di circa dieci volte",
+        "Sono circa uguali, perché sono entrambi intensi"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "$u_B = B^2/2\\mu_0 = 1/(2\\cdot4\\pi\\times10^{-7}) \\approx 4\\times10^5\\,\\mathrm{J/m^3}$, mentre $u_E = \\frac{1}{2}\\varepsilon_0E^2 = \\frac{1}{2}\\cdot8{,}85\\times10^{-12}\\cdot9\\times10^{12} \\approx 40\\,\\mathrm{J/m^3}$. Confrontare i numeri $1$ e $3\\times10^6$ non ha senso: le unità sono diverse. Il risultato spiega perché conviene immagazzinare molta energia in campi magnetici."
+    },
+    {
+      "id": "c08-q012",
+      "type": "mcq",
+      "sezione": "8.4",
+      "origine": "sezione",
+      "stem": "Due bobine molto diverse, una grande con molte spire e una piccola con poche, sono vicine e ferme. Si fa variare la corrente nella grande di $1\\,\\mathrm{A/s}$ e si misura la fem nella piccola; poi si scambiano i ruoli, con la stessa variazione. Le due fem sono:",
+      "options": [
+        "maggiore quella nella piccola, perché il campo della grande è più intenso",
+        "maggiore quella nella grande, perché ha più spire concatenate",
+        "uguali solo se le due bobine sono percorse dalla stessa corrente",
+        "uguali, perché l'accoppiamento è lo stesso nei due versi"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il coefficiente di mutua induzione è uno solo per la coppia, $M_{12} = M_{21} = M$: $|\\mathcal{E}| = M|di/dt|$ in entrambi i versi. I due effetti citati nelle altre risposte, campo più intenso da una parte e più spire dall'altra, si compensano esattamente. Contano le variazioni di corrente, non i valori."
+    },
+    {
+      "id": "c08-q013",
+      "type": "mcq",
+      "sezione": "8.4",
+      "origine": "sezione",
+      "stem": "Due spire circolari hanno lo stesso centro. Quando giacciono nello stesso piano la mutua induttanza è $M$. Si ruota una delle due di $90^\\circ$ attorno a un diametro. La mutua induttanza diventa:",
+      "options": [
+        "uguale a prima, perché dipende solo dalla forma delle spire",
+        "nulla, perché il campo dell'una non dà flusso attraverso l'altra",
+        "massima, perché le due spire sono perpendicolari fra loro",
+        "la metà, perché solo metà delle linee di campo la attraversa"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Ruotata, la seconda spira sta in un piano che contiene l'asse della prima. Il campo di una spira circolare, per simmetria, giace proprio nei piani che ne contengono l'asse: è quindi parallelo alla seconda spira in ogni punto e non la attraversa. Il flusso è nullo e $M = 0$. $M$ dipende dalla geometria di tutta la coppia, compreso l'orientamento relativo."
+    },
+    {
+      "id": "c08-q014",
+      "type": "mcq",
+      "sezione": "8.4",
+      "origine": "sezione",
+      "stem": "Nella prima di due bobine accoppiate scorre la corrente $i_1 = I_0\\sin\\omega t$. In quale istante la fem indotta nella seconda è massima in modulo?",
+      "options": [
+        "Quando $i_1$ è massima",
+        "Quando $i_1$ è a metà del massimo",
+        "In ogni istante: è costante",
+        "Quando $i_1$ passa per lo zero"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "$|\\mathcal{E}_2| = M|di_1/dt| = M\\omega I_0|\\cos\\omega t|$: il coseno è massimo in modulo dove il seno è nullo, cioè dove la corrente varia più in fretta. Quando $i_1$ è massima la sua derivata è zero, e così la fem. Costante sarebbe la fem dovuta a una corrente che cresce in modo lineare."
+    },
+    {
+      "id": "c08-q015",
+      "type": "mcq",
+      "sezione": "8.5",
+      "origine": "sezione",
+      "stem": "In un circuito LC ideale che oscilla, nell'istante in cui il condensatore è completamente scarico:",
+      "options": [
+        "la corrente è massima e l'energia è tutta nell'induttore",
+        "la corrente è nulla e l'energia è tutta nell'induttore",
+        "la corrente è nulla e l'oscillazione si interrompe",
+        "la corrente è massima e l'energia è divisa a metà"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con $q = 0$ l'energia elettrica $q^2/2C$ è nulla e tutta l'energia è $\\frac{1}{2}Li^2$, quindi la corrente è massima. L'induttore impedisce che si annulli di colpo e il condensatore si ricarica con polarità opposta. È come la massa su una molla, che passa per la posizione di equilibrio alla massima velocità."
+    },
+    {
+      "id": "c08-q016",
+      "type": "mcq",
+      "sezione": "8.5",
+      "origine": "sezione",
+      "stem": "In un circuito LC ideale si sostituisce il condensatore con uno di capacità quadrupla. La frequenza di oscillazione:",
+      "options": [
+        "raddoppia",
+        "diventa un quarto",
+        "si dimezza",
+        "resta uguale"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "$f = \\frac{1}{2\\pi\\sqrt{LC}}$: con $C$ quadrupla la radice raddoppia e la frequenza si dimezza. Diventerebbe un quarto senza la radice. A raddoppiare è il periodo: un condensatore più grande richiede più carica e l'oscillazione è più lenta."
+    },
+    {
+      "id": "c08-q017",
+      "type": "mcq",
+      "sezione": "8.5",
+      "origine": "sezione",
+      "stem": "Nell'analogia fra un circuito LC e un sistema massa-molla, a che cosa corrispondono l'induttanza $L$ e la corrente $i$?",
+      "options": [
+        "$L$ alla massa e $i$ alla velocità",
+        "$L$ alla costante elastica e $i$ alla velocità",
+        "$L$ alla massa e $i$ allo spostamento",
+        "$L$ alla costante elastica e $i$ allo spostamento"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "L'equazione $L\\,\\frac{d^2q}{dt^2} = -\\frac{q}{C}$ ha la stessa forma di $m\\,\\frac{d^2x}{dt^2} = -kx$: la carica corrisponde allo spostamento, quindi $i = dq/dt$ alla velocità, $L$ alla massa e $1/C$ alla costante elastica. $L$ è l'inerzia del circuito: si oppone alle variazioni di corrente come la massa a quelle di velocità."
+    },
+    {
+      "id": "c08-q018",
+      "type": "mcq",
+      "sezione": "8.5",
+      "origine": "sezione",
+      "stem": "Un circuito LC ideale viene fatto oscillare partendo da una carica massima doppia. Come cambiano frequenza e corrente massima?",
+      "options": [
+        "La frequenza raddoppia, la corrente massima resta uguale",
+        "La frequenza resta uguale, la corrente massima quadruplica",
+        "La frequenza si dimezza, la corrente massima raddoppia",
+        "La frequenza resta uguale, la corrente massima raddoppia"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "$\\omega = 1/\\sqrt{LC}$ non dipende dall'ampiezza, come il periodo di una molla. Da $\\frac{1}{2}\\frac{Q_{max}^2}{C} = \\frac{1}{2}LI_{max}^2$ si ha $I_{max} = \\omega Q_{max}$, proporzionale alla carica. A quadruplicare è l'energia."
+    },
+    {
+      "id": "c08-q019",
+      "type": "mcq",
+      "sezione": "8.6",
+      "origine": "sezione",
+      "stem": "Un circuito RLC serie, con elementi ideali e senza generatore, oscilla dopo la carica iniziale del condensatore. Trascurando l'irraggiamento, in quale elemento si perde l'energia?",
+      "options": [
+        "Solo nell'induttore",
+        "Nel resistore e nell'induttore",
+        "Solo nel resistore",
+        "In tutti e tre gli elementi"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Condensatore e induttore ideali immagazzinano energia e la restituiscono tutta: se la scambiano a ogni oscillazione. Solo il resistore la trasforma in calore, con potenza $Ri^2$. L'induttore si oppone alle variazioni di corrente, ma opporsi non vuol dire dissipare."
+    },
+    {
+      "id": "c08-q020",
+      "type": "mcq",
+      "sezione": "8.6",
+      "origine": "sezione",
+      "stem": "Un circuito RLC serie, con resistenza piccola e senza generatore, è l'analogo di un oscillatore massa-molla smorzato. Che cosa succede nel tempo alle oscillazioni della carica?",
+      "options": [
+        "La loro ampiezza resta costante, come in un LC",
+        "La loro ampiezza diminuisce gradualmente",
+        "La loro ampiezza aumenta, perché $R$ fornisce energia",
+        "Si interrompono al primo passaggio per lo zero"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La resistenza ha il ruolo dell'attrito viscoso: a ogni oscillazione una parte dell'energia va in calore e la carica massima è un po' più piccola. L'ampiezza costante è il caso ideale $R = 0$. Al primo passaggio per lo zero della carica la corrente non è nulla, quindi il condensatore si ricarica e l'oscillazione continua."
+    },
+    {
+      "id": "c08-q021",
+      "type": "mcq",
+      "sezione": "8.6",
+      "origine": "sezione",
+      "stem": "In un circuito RLC serie, senza generatore, che oscilla con piccola resistenza, in quale momento di un'oscillazione è massima, in buona approssimazione, la potenza dissipata?",
+      "options": [
+        "Quando la carica sul condensatore è massima",
+        "Quando la carica sul condensatore è metà di quella massima",
+        "In ogni momento: la dissipazione è costante",
+        "Quando la carica sul condensatore passa per lo zero"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La potenza dissipata è $Ri^2$ ed è massima con la corrente, cioè quando il condensatore è praticamente scarico e l'energia è nell'induttore. Quando la carica è massima la corrente è nulla e per un istante non si dissipa niente. L'energia non cala quindi in modo uniforme: diminuisce più in fretta quando la corrente è grande."
+    },
+    {
+      "id": "c08-q022",
+      "type": "mcq",
+      "sezione": "8.7",
+      "origine": "sezione",
+      "stem": "Un condensatore ad armature circolari di raggio $R$ si carica con corrente $I$, con campo elettrico uniforme fra le armature. Quanta corrente di spostamento attraversa un cerchio coassiale di raggio $R/2$, posto fra le armature?",
+      "options": [
+        "$I/2$",
+        "$I$",
+        "$I/4$",
+        "$0$"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La corrente di spostamento totale è $I$ ed è distribuita in modo uniforme sull'area $\\pi R^2$; il cerchio più piccolo ha area $\\pi R^2/4$ e ne riceve un quarto. La metà si ottiene confrontando i raggi invece delle aree. $I$ è il valore su tutta l'armatura."
+    },
+    {
+      "id": "c08-q023",
+      "type": "mcq",
+      "sezione": "8.7",
+      "origine": "sezione",
+      "stem": "Fra le armature circolari di raggio $R$ di un condensatore in carica il campo elettrico è uniforme e cresce nel tempo. Come varia $B$ con la distanza $r$ dall'asse, per $r < R$?",
+      "options": [
+        "Cresce in proporzione a $r$",
+        "Diminuisce come $1/r$",
+        "È uguale in ogni punto",
+        "È nullo in ogni punto"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Ampère-Maxwell su una circonferenza di raggio $r$: $2\\pi rB = \\mu_0\\varepsilon_0\\pi r^2\\,dE/dt$, quindi $B = \\frac{\\mu_0\\varepsilon_0}{2}r\\,dE/dt$. Il flusso racchiuso cresce come $r^2$ e la circonferenza come $r$. L'andamento $1/r$ si ha all'esterno, dove la corrente racchiusa non aumenta più. Che $\\vec E$ sia uniforme non rende uniforme $\\vec B$."
+    },
+    {
+      "id": "c08-q024",
+      "type": "mcq",
+      "sezione": "8.7",
+      "origine": "sezione",
+      "stem": "Per calcolare $dE/dt$ fra le armature di un condensatore piano di area $A$, caricato con una corrente nota $I$, non serve la distanza fra le armature. Perché?",
+      "options": [
+        "Perché la capacità non dipende dalla distanza fra le armature",
+        "Perché $E = q/(\\varepsilon_0A)$ dipende solo da carica e area",
+        "Perché durante la carica la tensione fra le armature è costante",
+        "Perché la corrente di spostamento è nulla fra le armature"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Derivando si ha $dE/dt = I/(\\varepsilon_0A)$. La distanza influisce sulla capacità $\\varepsilon_0A/d$ e sulla tensione $Ed$, ma nel campo i due effetti si compensano. Durante la carica la tensione cresce, e la corrente di spostamento fra le armature è uguale a quella nel filo, non nulla."
+    },
+    {
+      "id": "c08-q025",
+      "type": "mcq",
+      "sezione": "8.8",
+      "origine": "sezione",
+      "stem": "La velocità delle onde previste dalle equazioni di Maxwell nel vuoto è $1/\\sqrt{\\mu_0\\varepsilon_0}$. Perché questo risultato fu così importante?",
+      "options": [
+        "Dimostrava che la velocità della luce nel vuoto dipende dalla frequenza dell'onda e dalla sorgente",
+        "Mostrava che le onde elettromagnetiche sono molto più lente della luce e di natura diversa",
+        "Mostrava che per propagarsi le onde elettromagnetiche hanno bisogno di cariche e correnti",
+        "Coincideva con la velocità della luce, già misurata, e suggeriva che la luce fosse un'onda elettromagnetica"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "$\\mu_0$ e $\\varepsilon_0$ vengono da esperimenti su correnti e cariche, che non hanno a che fare con l'ottica: ritrovare circa $3\\times10^8\\,\\mathrm{m/s}$ non poteva essere un caso. Nella formula non compaiono né frequenza né sorgente: nel vuoto la velocità è la stessa per tutte le onde. L'equazione d'onda si ricava proprio dove non ci sono cariche né correnti."
+    },
+    {
+      "id": "c08-q026",
+      "type": "mcq",
+      "sezione": "8.8",
+      "origine": "sezione",
+      "stem": "L'apparato di Hertz equivale a un circuito LC. Se si dimezzano sia l'induttanza della bobina sia la capacità delle sfere, la frequenza delle oscillazioni:",
+      "options": [
+        "si dimezza",
+        "raddoppia",
+        "quadruplica",
+        "resta uguale"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "$f = \\frac{1}{2\\pi\\sqrt{LC}}$: il prodotto $LC$ si riduce a un quarto, la sua radice alla metà e la frequenza raddoppia. Quadruplicherebbe senza la radice. Resterebbe uguale se una delle due grandezze raddoppiasse mentre l'altra si dimezza. Per ottenere frequenze alte servono induttanza e capacità piccole."
+    },
+    {
+      "id": "c08-q027",
+      "type": "mcq",
+      "sezione": "8.8",
+      "origine": "sezione",
+      "stem": "Quale di queste sorgenti emette onde elettromagnetiche?",
+      "options": [
+        "Una carica ferma, purché molto grande",
+        "Una carica in moto rettilineo uniforme",
+        "Una carica che oscilla avanti e indietro",
+        "Un filo rettilineo con corrente costante"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "A generare le onde sono le cariche accelerate. Una carica ferma produce un campo elettrico costante; una in moto rettilineo uniforme ha anche un campo magnetico, ma nel suo riferimento è ferma e non irraggia. Una corrente costante in un filo rettilineo dà un campo magnetico che non varia nel tempo."
+    },
+    {
+      "id": "c08-q028",
+      "type": "mcq",
+      "sezione": "8.8",
+      "origine": "sezione",
+      "stem": "Onde radio, luce visibile e raggi X si propagano nel vuoto. In che cosa differiscono?",
+      "options": [
+        "Nella frequenza, non nella velocità",
+        "Nella velocità, non nella frequenza",
+        "Nella frequenza e nella velocità",
+        "Nel mezzo materiale che le trasporta"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Sono tutte onde elettromagnetiche e nel vuoto viaggiano a $c = 1/\\sqrt{\\mu_0\\varepsilon_0}$; cambiano frequenza e lunghezza d'onda. Lo spettro è continuo e i nomi indicano solo intervalli. L'origine è comune, cariche accelerate, e nessuna ha bisogno di un mezzo materiale."
+    },
+    {
+      "id": "c08-q029",
+      "type": "mcq",
+      "sezione": "8.2",
+      "origine": "sezione",
+      "stem": "Un circuito RL è a regime, con corrente $I$. A $t = 0$ si esclude la batteria, e la maglia resta chiusa su $R$ e $L$. Da quel momento la corrente:",
+      "options": [
+        "si annulla subito, perché non c'è più la batteria",
+        "diminuisce in modo lineare, partendo da $I$",
+        "cambia verso, poi si annulla in modo esponenziale",
+        "diminuisce in modo esponenziale, partendo da $I$"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La corrente nell'induttore non può saltare: parte da $I$, con $I = \\mathcal{E}/R$, e segue $i(t) = I\\,e^{-t/\\tau}$, con $\\tau = L/R$. Diminuisce sempre più lentamente, perché la tensione su $R$ cala con la corrente. A sostenerla, nello stesso verso, è l'energia dell'induttore, che finisce in calore in $R$. Attenzione: la nota scrive che a $t = 0^+$ la fem autoindotta vale $-\\mathcal{E}$. Quella è la tensione $\\Delta V_L = L\\,di/dt$; la fem $-L\\,di/dt$ vale $+\\mathcal{E}$, e infatti sostiene la corrente."
+    },
+    {
+      "id": "c08-q030",
+      "type": "mcq",
+      "sezione": "8.8",
+      "origine": "sezione",
+      "stem": "Che cosa dimostrò per la prima volta l'esperimento di Hertz?",
+      "options": [
+        "Che un campo magnetico variabile induce una corrente in un circuito",
+        "Che un circuito oscillante genera davvero le onde previste da Maxwell",
+        "Che la luce è fatta di particelle con energia legata alla frequenza",
+        "Che fra le armature di un condensatore passano cariche elettriche"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Le equazioni di Maxwell prevedevano onde elettromagnetiche, ma nessuno le aveva ancora prodotte e rivelate: Hertz lo fece con la scarica oscillante fra due sfere, equivalente a un circuito LC. L'induzione era già nota da Faraday. Fra le armature non passano cariche: la corrente di spostamento è legata al campo che varia. I fotoni arrivarono dopo, con Einstein."
+    }
+  ]
+}

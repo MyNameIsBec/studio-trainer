@@ -1,0 +1,398 @@
+{
+  "chapter": 4,
+  "title": "Corrente Elettrica e Circuiti RC",
+  "note": "Fisica II/04 - Corrente Elettrica e Circuiti RC.md",
+  "questions": [
+    {
+      "id": "c04-q001",
+      "type": "mcq",
+      "sezione": "4.1",
+      "origine": "sezione",
+      "stem": "In un filo metallico gli elettroni derivano verso destra. Come sono diretti la corrente convenzionale e il campo elettrico nel filo?",
+      "options": [
+        "Tutti e due verso destra",
+        "Tutti e due verso sinistra",
+        "La corrente verso destra, il campo verso sinistra",
+        "La corrente verso sinistra, il campo verso destra"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La corrente convenzionale ha il verso delle cariche positive, opposto a quello degli elettroni. La forza sugli elettroni è $-e\\vec E$: se derivano verso destra, il campo è verso sinistra. Corrente e campo sono concordi, come dice $\\vec j = \\sigma_c\\vec E$, qualunque sia il segno dei portatori."
+    },
+    {
+      "id": "c04-q002",
+      "type": "mcq",
+      "sezione": "4.1",
+      "origine": "sezione",
+      "stem": "Due fili dello stesso metallo sono collegati in serie; il secondo ha diametro doppio del primo. Nel secondo filo la velocità di deriva degli elettroni è:",
+      "options": [
+        "la metà di quella nel primo",
+        "uguale a quella nel primo",
+        "un quarto di quella nel primo",
+        "il quadruplo di quella nel primo"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "In serie la corrente è la stessa, e $v_d = i/(neS)$ è inversamente proporzionale alla sezione. Con diametro doppio la sezione è quadrupla. La metà si ottiene confondendo diametro e sezione. Uguale nei due fili è la corrente, non la velocità: dove c'è più spazio gli elettroni possono andare più piano."
+    },
+    {
+      "id": "c04-q003",
+      "type": "mcq",
+      "sezione": "4.1",
+      "origine": "sezione",
+      "stem": "La velocità di deriva in un filo è dell'ordine di $10^{-4}\\,\\mathrm{m/s}$, eppure una lampada si accende quasi subito dopo aver chiuso l'interruttore. Perché?",
+      "options": [
+        "I primi elettroni partiti dal generatore accelerano fino a una velocità vicina a quella della luce",
+        "Gli elettroni raggiungono la lampada con la velocità termica, molto maggiore di quella di deriva",
+        "La lampada si accende con gli elettroni fermi, perché per scaldarla basta la presenza del campo",
+        "Il campo si stabilisce quasi subito in tutto il filo e muove elettroni già presenti ovunque"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "A propagarsi in fretta è il campo, non la singola carica: gli elettroni liberi riempiono già tutto il filo e cominciano a derivare quasi insieme. La velocità termica è grande ma disordinata: in media non trasporta carica. Senza moto di deriva non c'è corrente, e senza corrente il filamento non si scalda."
+    },
+    {
+      "id": "c04-q004",
+      "type": "mcq",
+      "sezione": "4.2",
+      "origine": "sezione",
+      "stem": "Un filo metallico viene sostituito con uno dello stesso materiale, lungo il doppio e di diametro doppio. La resistenza:",
+      "options": [
+        "si dimezza",
+        "resta uguale",
+        "raddoppia",
+        "diventa un quarto"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "$R = \\rho l/S$: la lunghezza raddoppia e la sezione quadruplica, perché va con il quadrato del diametro, quindi $R$ diventa $2/4 = 1/2$. Resterebbe uguale se a raddoppiare fosse la sezione. Raddoppia considerando solo la lunghezza, diventa un quarto considerando solo la sezione."
+    },
+    {
+      "id": "c04-q005",
+      "type": "mcq",
+      "sezione": "4.2",
+      "origine": "sezione",
+      "stem": "Nel modello di Drude la forza $-e\\vec E$ sugli elettroni è costante, ma la velocità di deriva non cresce nel tempo. Perché?",
+      "options": [
+        "Perché la forza del campo è equilibrata dalla repulsione fra gli elettroni",
+        "Perché gli elettroni raggiungono presto la velocità massima possibile, quella termica",
+        "Perché gli urti con il reticolo tolgono in media la velocità acquistata dal campo",
+        "Perché il campo dentro un conduttore percorso da corrente è praticamente nullo"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Fra un urto e l'altro l'elettrone accelera per un tempo medio $\\tau$; l'urto rende casuale la sua velocità e l'accelerazione ricomincia. Ne risulta una velocità media proporzionale al campo, $v_d = eE\\tau/m$. Il campo è nullo nei conduttori in equilibrio, non in quelli percorsi da corrente. La velocità di deriva è molto minore di quella termica."
+    },
+    {
+      "id": "c04-q006",
+      "type": "mcq",
+      "sezione": "4.2",
+      "origine": "sezione",
+      "stem": "Ai capi di una lampadina si misurano $0{,}2\\,\\mathrm{A}$ con $2\\,\\mathrm{V}$ e $0{,}6\\,\\mathrm{A}$ con $12\\,\\mathrm{V}$. Che cosa si può dire?",
+      "options": [
+        "Non è ohmica: la sua resistenza passa da $10\\,\\Omega$ a $20\\,\\Omega$",
+        "È ohmica: all'aumentare della tensione aumenta anche la corrente",
+        "Non è ohmica: quindi non si può parlare della sua resistenza",
+        "È ohmica: la relazione $V = Ri$ è verificata in entrambe le misure"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il rapporto $V/i$ si può sempre calcolare e definisce la resistenza in quelle condizioni: $10\\,\\Omega$ e poi $20\\,\\Omega$. Un dispositivo è ohmico se quel rapporto resta costante, cioè se $V$ e $i$ sono proporzionali: non basta che crescano insieme. Qui la resistenza sale perché il filamento si scalda."
+    },
+    {
+      "id": "c04-q007",
+      "type": "mcq",
+      "sezione": "4.3",
+      "origine": "sezione",
+      "stem": "Una lampadina a incandescenza viene accesa a tensione costante. Come si comporta la corrente nel primo istante, rispetto al funzionamento a regime?",
+      "options": [
+        "È minore, perché il filamento freddo ha resistenza maggiore",
+        "È maggiore, perché il filamento freddo ha resistenza minore",
+        "È uguale, perché la tensione applicata non cambia",
+        "È nulla, perché il filamento deve prima scaldarsi"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Nei metalli la resistività cresce con la temperatura: a freddo $R$ è molto più piccola e la corrente $V/R$ è maggiore. È per questo che spesso le lampadine si bruciano all'accensione. La tensione è la stessa, ma la resistenza no. Il filamento si scalda proprio perché è percorso da corrente."
+    },
+    {
+      "id": "c04-q008",
+      "type": "mcq",
+      "sezione": "4.3",
+      "origine": "sezione",
+      "stem": "Due resistori, $R_1 < R_2$, vengono collegati allo stesso generatore ideale prima in serie e poi in parallelo. Quale dissipa più potenza?",
+      "options": [
+        "$R_1$ in serie, $R_2$ in parallelo",
+        "$R_2$ in entrambi i casi",
+        "$R_1$ in entrambi i casi",
+        "$R_2$ in serie, $R_1$ in parallelo"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "In serie la corrente è la stessa e $P = Ri^2$ è maggiore per la resistenza più grande. In parallelo è uguale la tensione e $P = V^2/R$ è maggiore per la più piccola. Le due formule sono equivalenti: si sceglie quella con la grandezza comune ai due resistori."
+    },
+    {
+      "id": "c04-q009",
+      "type": "mcq",
+      "sezione": "4.3",
+      "origine": "sezione",
+      "stem": "Perché in un semiconduttore la resistività diminuisce quando la temperatura aumenta, al contrario che nei metalli?",
+      "options": [
+        "Perché il reticolo vibra meno e ostacola meno il moto dei portatori",
+        "Perché sotto una temperatura critica la resistività si annulla del tutto",
+        "Perché i portatori liberi diminuiscono e si urtano meno fra loro",
+        "Perché aumenta il numero di portatori liberi, e questo effetto prevale"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Nei metalli il numero di portatori è fissato e, scaldando, crescono gli urti con il reticolo. Nei semiconduttori l'agitazione termica libera nuovi portatori: $n$ cresce tanto da far diminuire $\\rho$, anche se gli urti aumentano. Scaldando, il reticolo vibra di più, non di meno. L'annullarsi di $\\rho$ sotto una temperatura critica è la superconduttività."
+    },
+    {
+      "id": "c04-q010",
+      "type": "mcq",
+      "sezione": "4.4",
+      "origine": "sezione",
+      "stem": "Da quali leggi di conservazione derivano le due leggi di Kirchhoff, dei nodi e delle maglie?",
+      "options": [
+        "Nodi: energia; maglie: carica",
+        "Nodi: carica; maglie: quantità di moto",
+        "Nodi: carica; maglie: energia",
+        "Nodi: energia; maglie: quantità di moto"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "In un nodo la carica non si accumula: quanta ne entra tanta ne esce. Lungo una maglia chiusa la somma delle differenze di potenziale è nulla: una carica che torna al punto di partenza ritrova la stessa energia potenziale. La quantità di moto non entra in nessuna delle due."
+    },
+    {
+      "id": "c04-q011",
+      "type": "mcq",
+      "sezione": "4.4",
+      "origine": "sezione",
+      "stem": "Un resistore è collegato a una batteria ideale. Se ne aggiunge un secondo in parallelo. Che cosa succede alla corrente nel primo resistore e a quella erogata dalla batteria?",
+      "options": [
+        "Nel primo resta uguale, quella erogata aumenta",
+        "Nel primo diminuisce, quella erogata resta uguale",
+        "Nel primo diminuisce, quella erogata aumenta",
+        "Nel primo resta uguale, quella erogata diminuisce"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con una batteria ideale la tensione sul primo resistore non cambia, quindi nemmeno la sua corrente. Il secondo ne richiede altra: la resistenza equivalente diminuisce e la corrente totale aumenta. Pensare che la corrente totale sia fissa e si divida è l'errore più comune: la batteria fissa la tensione, non la corrente."
+    },
+    {
+      "id": "c04-q012",
+      "type": "mcq",
+      "sezione": "4.4",
+      "origine": "sezione",
+      "stem": "Due resistori uguali $R$ sono in serie su un generatore ideale di tensione $V$. Per misurare la tensione su uno dei due si usa un voltmetro la cui resistenza interna è anch'essa $R$. Che cosa segna?",
+      "options": [
+        "$V/2$",
+        "$V/3$",
+        "$2V/3$",
+        "$V/4$"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il voltmetro in parallelo al resistore dà una resistenza $R/2$, in serie con l'altra $R$: il partitore fornisce $V\\frac{R/2}{R/2 + R} = V/3$. Senza strumento la tensione sarebbe $V/2$; $2V/3$ è quella che resta sull'altro resistore. Per non alterare la misura il voltmetro deve avere una resistenza molto maggiore di quella su cui si misura."
+    },
+    {
+      "id": "c04-q013",
+      "type": "mcq",
+      "sezione": "4.4",
+      "origine": "sezione",
+      "stem": "Per errore si inserisce un voltmetro, adatto alla tensione del generatore, in serie in un circuito con un generatore e un resistore da pochi ohm. Che cosa succede?",
+      "options": [
+        "La corrente diventa enorme e lo strumento rischia di bruciarsi",
+        "La corrente diventa quasi nulla e lo strumento non si danneggia",
+        "La corrente non cambia e lo strumento segna una tensione nulla",
+        "La corrente diventa quasi nulla e lo strumento segna zero"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il voltmetro ha una resistenza grandissima: in serie quasi blocca la corrente. Ai suoi capi cade praticamente tutta la tensione del generatore, ed è quella che segna, non zero. A rischiare di bruciarsi è l'amperometro messo in parallelo: ha resistenza quasi nulla e, ai capi di una tensione, è percorso da una corrente enorme. Attenzione: la nota dice che si brucia anche il voltmetro in serie. Vale solo per l'amperometro in parallelo."
+    },
+    {
+      "id": "c04-q014",
+      "type": "mcq",
+      "sezione": "4.5",
+      "origine": "sezione",
+      "stem": "Quando la tensione ai morsetti di una batteria reale, con resistenza interna $r$, è uguale alla sua fem?",
+      "options": [
+        "Quando la batteria eroga la corrente massima",
+        "Quando la resistenza esterna è uguale a $r$",
+        "Quando la batteria non eroga corrente",
+        "Sempre, perché la fem è una caratteristica della batteria"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "$V = \\mathcal{E} - ri$: la caduta interna si annulla solo per $i = 0$, cioè a circuito aperto. Con la corrente massima, in cortocircuito, la tensione ai morsetti è zero; con resistenza esterna uguale a $r$ è $\\mathcal{E}/2$. La fem è davvero una caratteristica della batteria, la tensione ai morsetti dipende da ciò che le si collega."
+    },
+    {
+      "id": "c04-q015",
+      "type": "mcq",
+      "sezione": "4.5",
+      "origine": "sezione",
+      "stem": "Una batteria reale, con resistenza interna, alimenta una lampada. Si collega in parallelo una seconda lampada uguale. La tensione ai morsetti della batteria:",
+      "options": [
+        "aumenta, perché aumenta la corrente erogata",
+        "resta uguale, perché la fem non cambia",
+        "diminuisce, perché diminuisce la fem",
+        "diminuisce, perché aumenta la corrente erogata"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Con due lampade in parallelo la resistenza esterna si riduce e la corrente cresce, quindi cresce la caduta interna $ri$ e $V = \\mathcal{E} - ri$ si abbassa. La fem resta la stessa, ma non è la tensione che arriva alle lampade. È il motivo per cui le luci di un'auto si abbassano quando si avvia il motore."
+    },
+    {
+      "id": "c04-q016",
+      "type": "mcq",
+      "sezione": "4.5",
+      "origine": "sezione",
+      "stem": "Una pila ha fem $1{,}5\\,\\mathrm{V}$ e resistenza interna $0{,}3\\,\\Omega$. Se si collegano i morsetti con un filo di resistenza trascurabile, corrente e tensione ai morsetti valgono:",
+      "options": [
+        "$5\\,\\mathrm{A}$ e $0\\,\\mathrm{V}$",
+        "$5\\,\\mathrm{A}$ e $1{,}5\\,\\mathrm{V}$",
+        "$0{,}45\\,\\mathrm{A}$ e $0\\,\\mathrm{V}$",
+        "$0\\,\\mathrm{A}$ e $1{,}5\\,\\mathrm{V}$"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "In cortocircuito l'unica resistenza è quella interna: $i = \\mathcal{E}/r = 1{,}5/0{,}3 = 5\\,\\mathrm{A}$. Tutta la fem cade all'interno e ai morsetti resta $V = \\mathcal{E} - ri = 0$. $0{,}45$ è il prodotto $\\mathcal{E}r$ al posto del rapporto. Corrente nulla e tensione $1{,}5\\,\\mathrm{V}$ sono i valori a circuito aperto."
+    },
+    {
+      "id": "c04-q017",
+      "type": "mcq",
+      "sezione": "4.6",
+      "origine": "sezione",
+      "stem": "La tensione ai capi di un condensatore cresce in modo lineare nel tempo. La corrente nel condensatore:",
+      "options": [
+        "cresce anch'essa in modo lineare",
+        "è nulla, perché il condensatore isola",
+        "diminuisce in modo esponenziale",
+        "è costante e diversa da zero"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "$i = C\\,dV/dt$: la corrente segue la rapidità con cui varia la tensione, e la derivata di una retta è costante. Crescerebbe in modo lineare in un resistore, dove $i = V/R$. La corrente è nulla solo quando la tensione è costante. L'andamento esponenziale è quello della carica attraverso un resistore con generatore costante."
+    },
+    {
+      "id": "c04-q018",
+      "type": "mcq",
+      "sezione": "4.6",
+      "origine": "sezione",
+      "stem": "In un circuito in corrente continua, a regime, c'è un condensatore. Quale descrizione è corretta?",
+      "options": [
+        "La tensione ai suoi capi è nulla, la corrente nel suo ramo può non esserlo",
+        "La corrente nel suo ramo è nulla, la sua tensione può non esserlo",
+        "Sono nulle sia la corrente nel suo ramo sia la tensione ai suoi capi",
+        "La corrente nel suo ramo è costante e continua a caricarlo"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "A regime la tensione non varia più, quindi $i = C\\,dV/dt = 0$: il condensatore si comporta come un circuito aperto, ma resta carico, con $q = CV$. Tensione nulla e corrente qualunque descrivono un cortocircuito. Una corrente costante farebbe crescere la tensione senza limite, e non sarebbe un regime."
+    },
+    {
+      "id": "c04-q019",
+      "type": "mcq",
+      "sezione": "4.6",
+      "origine": "sezione",
+      "stem": "Che cos'è la corrente di spostamento $\\varepsilon_0\\,d\\Phi_E/dt$ fra le armature, nel vuoto, di un condensatore che si sta caricando?",
+      "options": [
+        "Un flusso di elettroni che saltano da un'armatura all'altra nel vuoto",
+        "Un termine dovuto al campo magnetico che varia, senza cariche che passano",
+        "Un termine dovuto al campo elettrico che varia, senza cariche che passano",
+        "Lo spostamento delle cariche lungo la superficie delle armature"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Fra le armature non passa nessuna carica: $\\varepsilon_0\\,d\\Phi_E/dt$ ha le dimensioni di una corrente ed è uguale a quella di conduzione nei fili, perché $\\Phi_E = q/\\varepsilon_0$. È legata alla variazione del campo elettrico; la variazione del campo magnetico è quella che compare nella legge di Faraday."
+    },
+    {
+      "id": "c04-q020",
+      "type": "mcq",
+      "sezione": "4.7",
+      "origine": "sezione",
+      "stem": "Un condensatore scarico, un resistore $R$ e un generatore di fem $\\mathcal{E}$ sono in serie. Subito dopo la chiusura dell'interruttore, la tensione sul condensatore e la corrente valgono:",
+      "options": [
+        "$0$ e $\\mathcal{E}/R$",
+        "$\\mathcal{E}$ e $0$",
+        "$0$ e $0$",
+        "$\\mathcal{E}$ e $\\mathcal{E}/R$"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La tensione sul condensatore non può saltare, perché la carica impiega un certo tempo ad arrivare: parte da zero e tutta la fem cade su $R$, quindi $i = \\mathcal{E}/R$, il valore massimo. $\\mathcal{E}$ e $0$ sono i valori a regime. La corrente, al contrario della tensione sul condensatore, può saltare. La nota parla di cortocircuito in $t = 0^+$ senza condizioni: vale solo se il condensatore è scarico, come qui."
+    },
+    {
+      "id": "c04-q021",
+      "type": "mcq",
+      "sezione": "4.7",
+      "origine": "sezione",
+      "stem": "In un circuito RC serie in carica si raddoppia $R$, lasciando uguali $C$ e la fem. Che cosa cambia?",
+      "options": [
+        "Raddoppia la costante di tempo, la carica finale si dimezza",
+        "Raddoppia la costante di tempo, la carica finale resta uguale",
+        "Si dimezza la costante di tempo, la carica finale resta uguale",
+        "Resta uguale la costante di tempo, la carica finale si dimezza"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "$\\tau = RC$ raddoppia: la corrente iniziale $\\mathcal{E}/R$ è la metà e la carica arriva più lentamente. A regime però la corrente è nulla, su $R$ non cade tensione e la carica finale è $C\\mathcal{E}$, qualunque sia $R$. La resistenza decide quanto tempo ci vuole, non dove si arriva."
+    },
+    {
+      "id": "c04-q022",
+      "type": "mcq",
+      "sezione": "4.7",
+      "origine": "sezione",
+      "stem": "In un circuito RC la corrente di scarica si scrive $i(t) = -\\frac{Q_0}{RC}e^{-t/\\tau}$. Se è positivo il verso della corrente di carica, che cosa indica il segno meno?",
+      "options": [
+        "Che la corrente scorre nel verso opposto a quello di carica",
+        "Che la corrente diminuisce nel tempo fino ad annullarsi",
+        "Che la carica sulle armature cambia segno durante la scarica",
+        "Che il condensatore assorbe energia invece di fornirla"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "$i = dq/dt$ e la carica diminuisce: la corrente esce dall'armatura positiva invece di entrarvi. Che il modulo diminuisca lo dice l'esponenziale, non il segno. La carica tende a zero senza cambiare segno, e durante la scarica il condensatore cede al resistore l'energia che aveva immagazzinato."
+    },
+    {
+      "id": "c04-q023",
+      "type": "mcq",
+      "sezione": "4.7",
+      "origine": "sezione",
+      "stem": "Un condensatore si scarica su un resistore con costante di tempo $\\tau$. Dopo un tempo $2\\tau$ quale frazione della carica iniziale gli rimane?",
+      "options": [
+        "circa il 37%",
+        "circa il 26%",
+        "circa l'86%",
+        "circa il 14%"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "$e^{-2} \\approx 0{,}135$: in ogni intervallo $\\tau$ resta il 37% di quello che c'era, e $0{,}37^2 \\approx 0{,}14$. Il 37% rimane dopo un solo $\\tau$. Il 26% viene dal togliere due volte il 37%, come se il calo fosse lineare e la frazione persa in ogni $\\tau$ fosse il 37%. L'86% è la parte perduta, non quella rimasta."
+    }
+  ]
+}

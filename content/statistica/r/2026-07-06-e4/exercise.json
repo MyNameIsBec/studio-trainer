@@ -1,0 +1,42 @@
+{
+  "id": "2026-07-06-e4",
+  "title": "Consumo energetico di un modello di IA: test sulla media e intervalli per la varianza",
+  "chapter": 3,
+  "family": "intervalli-test",
+  "exam": "Appello del 6 luglio 2026",
+  "slot": "E4",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 06 Luglio 2026 - Svolto.md",
+    "section": "Esercizio 4"
+  },
+  "originalTrace": "Un gruppo di ricerca sta valutando il consumo energetico necessario per elaborare una richiesta da parte di un modello di intelligenza artificiale. Su un campione casuale di $n = 12$ richieste si osservano i seguenti consumi, espressi in Wh:\n\n$$x = (2.8,\\ 3.4,\\ 3.1,\\ 3.6,\\ 3.0,\\ 3.7,\\ 3.3,\\ 3.5,\\ 2.9,\\ 3.6,\\ 3.1,\\ 3.4).$$\n\n1. Supponendo **nota** la varianza della popolazione, pari a $\\sigma^2 = 0.09$, verificare al livello di significatività $\\alpha = 0.05$ se il consumo medio per richiesta è maggiore di 3.2 Wh.\n2. Supponendo ora **ignota** la varianza della popolazione, stimare la varianza $\\sigma^2$ e la deviazione standard $\\sigma$.\n3. Assumendo che i consumi energetici siano normalmente distribuiti, costruire un intervallo di confidenza al 95% per la varianza $\\sigma^2$ e per la deviazione standard $\\sigma$.\n4. A partire dal valore noto $\\sigma^2 = 0.09$, ricavare il corrispondente valore di $\\sigma$. Verificare se tale valore appartiene all'intervallo di confidenza ottenuto per la deviazione standard e **commentare criticamente il risultato: il fatto che il valore appartenga, oppure non appartenga, all'intervallo era un risultato scontato? Motivare la risposta.**",
+  "notes": [
+    "L'intervallo per σ si ottiene con la radice quadrata dei due estremi di quello per σ².",
+    "Con varianza nota pari a 0,09 nell'errore standard va σ = 0,3, non 0,09."
+  ],
+  "errata": [
+    "La nota collega l'inclusione di σ = 0,3 nell'intervallo al fatto che il test sulla media non ha rifiutato. Le due cose sono separate: quel test riguarda μ e non dà informazioni su σ."
+  ],
+  "hints": [
+    "Il punto 1 e il punto 3 partono da ipotesi diverse: nel primo la varianza si conosce, nel secondo si stima. Per ognuno chiediti quale distribuzione ha la statistica che usi.",
+    "Per il test: di quanti errori standard la media supera 3,2, e quanto è probabile superarlo così tanto. Per la varianza: la quantità (n − 1)s²/σ² ha una distribuzione nota, non simmetrica, quindi servono due quantili diversi.",
+    "Funzioni utili: `pnorm()` per il p-value, `var()` e `sd()` per le stime, `qchisq(c(0.025, 0.975), df)` per i quantili. Dividendo per il quantile più grande si ottiene l'estremo più piccolo."
+  ],
+  "study": [
+    "3.18",
+    "3.13",
+    "3.3",
+    "3.16"
+  ],
+  "checks": [
+    {"name": "Statistica del test", "object": "statistica", "form": "numero"},
+    {"name": "p-value del test", "object": "p_value", "form": "numero"},
+    {"name": "Decisione", "object": "decisione", "form": "testo"},
+    {"name": "Stima della varianza", "object": "varianza", "form": "numero"},
+    {"name": "Stima della deviazione standard", "object": "deviazione", "form": "numero"},
+    {"name": "Intervallo per la varianza", "object": "ic_varianza", "form": "vettore", "accept": ["11 * varianza / c(21.92, 3.816)", "11 * varianza / c(21.92, 3.82)"]},
+    {"name": "Intervallo per la deviazione standard", "object": "ic_sigma", "form": "vettore", "accept": ["sqrt(11 * varianza / c(21.92, 3.816))", "sqrt(11 * varianza / c(21.92, 3.82))"]},
+    {"name": "Valore noto di sigma", "object": "sigma_nota", "form": "numero"},
+    {"name": "Sigma noto e intervallo", "object": "appartiene", "form": "testo", "accept": ["TRUE", "\"appartiene\""]}
+  ]
+}

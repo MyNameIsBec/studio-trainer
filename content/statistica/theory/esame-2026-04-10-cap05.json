@@ -1,0 +1,83 @@
+{
+  "chapter": 5,
+  "title": "ANOVA con R",
+  "note": "Statistica/ANOVA con R.md",
+  "questions": [
+    {
+      "id": "c05-q560",
+      "type": "mcq",
+      "sezione": "5.3",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-04-10-e3",
+      "stem": "Per `dpi_cat` il test F dà p = 0,038, ma nessuna coppia di Tukey è significativa (p = 0,064, 0,070 e 0,997). Come si commenta?",
+      "options": [
+        "Uno dei due test è stato calcolato male: se F è significativo, lo è almeno una coppia",
+        "C’è un effetto complessivo, ma i dati non bastano per dire quali classi differiscono",
+        "L’effetto del reddito non esiste: quando i due test sono in disaccordo vale quello di Tukey",
+        "Le tre classi differiscono tutte fra loro, perché il test F ha rifiutato l’uguaglianza"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "F verifica se le medie sono tutte uguali, usando insieme tutte le differenze; Tukey confronta le coppie e corregge per il numero di confronti. Vicino alla soglia possono dare esiti diversi senza errori di calcolo. Il commento riporta entrambi: indizio che la classe a reddito basso risparmi meno, ma senza una coppia sicura. Rifiutare l’uguaglianza vuol dire che almeno una media è diversa, non tutte."
+    },
+    {
+      "id": "c05-q561",
+      "type": "mcq",
+      "sezione": "5.4",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-04-10-e3",
+      "stem": "L’interazione fra classe di reddito e classe di crescita ha p = 0,744. Che cosa consente di dire?",
+      "options": [
+        "Che gli effetti dei due fattori si possono descrivere separatamente, uno alla volta",
+        "Che i due fattori non hanno effetto sul risparmio, né da soli né in combinazione",
+        "Che la differenza fra crescita alta e bassa è identica nelle tre classi di reddito",
+        "Che reddito e crescita del reddito sono due variabili indipendenti nei 50 paesi"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Senza prove di interazione si può parlare di un effetto della crescita (circa 3 punti) valido per tutte le classi di reddito. Gli effetti principali hanno i loro test, qui significativi (p = 0,038 e 0,011). Nel campione le differenze sono 1,9, 4,1 e 3,3: compatibili con un effetto unico, che però il test non dimostra. L’interazione riguarda `sr`, non il legame fra i due fattori."
+    },
+    {
+      "id": "c05-q562",
+      "type": "mcq",
+      "sezione": "5.8",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-04-10-e3",
+      "stem": "I paesi con crescita del reddito alta risparmiano in media 3,1 punti in più (intervallo di Tukey [0,7; 5,4], p = 0,011). Quale frase va nel commento?",
+      "options": [
+        "La crescita del reddito fa aumentare il risparmio di 3,1 punti in ogni paese in cui è alta",
+        "La differenza non è significativa, perché l’intervallo comprende anche valori minori di 1",
+        "Tutti i paesi con crescita alta risparmiano fra 0,7 e 5,4 punti in più degli altri paesi",
+        "La differenza è significativa, ma la sua entità è incerta: l’intervallo è ampio"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "L’intervallo non contiene lo zero, quindi la differenza fra le medie è significativa; il valore da confrontare è 0, non 1. La sua ampiezza dice che l’entità è incerta. Riguarda la differenza fra le medie dei due gruppi, non i singoli paesi. E sono dati osservati, non un esperimento: si parla di associazione, non di effetto causale."
+    },
+    {
+      "id": "c05-q563",
+      "type": "mcq",
+      "sezione": "5.8",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-04-10-e3",
+      "stem": "Il modello con reddito, crescita e interazione spiega circa il 25% della variabilità di `sr`, con due effetti significativi. Che cosa se ne ricava?",
+      "options": [
+        "Che i due effetti non sono davvero significativi, perché il 25% è una quota troppo bassa",
+        "Che il risparmio di un singolo paese si può prevedere bene dalle due classi a cui appartiene",
+        "Che i due fattori sono associati a `sr`, ma lasciano non spiegata gran parte della variabilità",
+        "Che nel 25% dei paesi il risparmio dipende dal reddito, negli altri dipende dal caso"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Significatività e quota spiegata rispondono a domande diverse: la prima dice che le medie dei gruppi differiscono, la seconda quanto i gruppi riassumono i dati. Resta il 75% di variabilità dentro i gruppi, quindi le previsioni per un singolo paese sono imprecise. La quota si riferisce alla variabilità complessiva, non a una percentuale di paesi."
+    }
+  ]
+}

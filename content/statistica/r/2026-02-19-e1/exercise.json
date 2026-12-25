@@ -1,0 +1,47 @@
+{
+  "id": "2026-02-19-e1",
+  "title": "Abitazioni di Boston (`Boston`): fiume Charles, zone di valore alto e regressione",
+  "chapter": 1,
+  "family": "descrittiva-regressione",
+  "exam": "Appello del 19 febbraio 2026",
+  "slot": "E1",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 19 Febbraio 2026 - Svolto.md",
+    "section": "Esercizio 1"
+  },
+  "originalTrace": "Si consideri il dataset `Boston` del pacchetto MASS, contenente dati sulle abitazioni di Boston. Si utilizzano le variabili `medv` (valore delle abitazioni, in $1000), `lstat` (percentuale della popolazione con status socio-economico basso), `rm` (numero medio di stanze per abitazione) e `chas` (indicatore binario: 1 se il tratto confina con il fiume Charles, 0 altrimenti).\n\n1. Rappresentare graficamente le distribuzioni delle variabili `medv` e `lstat` e commentare le principali caratteristiche osservate. Indicare quale delle due variabili presenta maggiore variabilità utilizzando un opportuno indice.\n2. Studiare come varia il valore delle abitazioni (`medv`) in funzione della vicinanza al fiume (`chas`):\n   - calcolare le statistiche descrittive di `medv` per ciascun valore di `chas`;\n   - rappresentare graficamente la distribuzione di `medv` condizionata a `chas` e commentare eventuali differenze.\n3. Suddividere la variabile `medv` in due classi utilizzando il 75° percentile, creando la nuova variabile binaria **high medv**.\n   - Costruire la tabella di contingenza fra `chas` e **high medv**.\n   - Calcolare le frequenze relative di **high medv** condizionate a `chas` e commentare se sembra esserci una relazione tra le due variabili.\n4. Studiare la relazione tra `lstat` e `medv`:\n   1. rappresentare la relazione con un diagramma di dispersione;\n   2. calcolare il coefficiente di correlazione di Pearson e commentarne segno e intensità;\n   3. adattare un modello di regressione lineare semplice; riportare i coefficienti stimati e interpretarne il significato nel contesto. Valutare la significatività statistica dei parametri e la bontà complessiva del modello;\n   4. condurre un'analisi dei residui e discutere eventuali violazioni delle assunzioni.",
+  "notes": [
+    "In otto zone `medv` vale esattamente 25, il 75° percentile: con `>` e con `>=` si ottengono classi diverse, perciò la traccia dice quale usare.",
+    "`prop.table(tab, 1)` divide per il totale di riga: con `chas` sulle righe dà le frequenze condizionate alla vicinanza al fiume.",
+    "Nel dataset `medv` non supera mai 50: 16 zone hanno esattamente questo valore, probabilmente perché i prezzi più alti sono stati registrati così."
+  ],
+  "errata": [],
+  "hints": [
+    "Lavora per blocchi: due variabili quantitative, confronto fra i due gruppi di `chas`, tabella con le zone di valore alto, regressione. Per ogni blocco chiediti che tipo di variabili sono in gioco.",
+    "Una variabile è in migliaia di dollari e l’altra in percentuale: per confrontarne la variabilità serve un indice senza unità. Per vedere se il fiume conta si confrontano le frequenze entro ciascun valore di `chas`, non i conteggi.",
+    "Costrutti utili: `sapply(d[nomi], funzione)`, `tapply(valori, gruppo, funzione)`, `ifelse(x > soglia, 1, 0)`, `table()` e `prop.table()`, `lm(risposta ~ esplicativa)` e `summary()`."
+  ],
+  "study": [
+    "1.13",
+    "1.16",
+    "1.17",
+    "4.7"
+  ],
+  "checks": [
+    {"name": "Confronto della variabilità", "object": "variabilita", "form": "vettore", "accept": ["100 * variabilita", "sapply(v, function(x) sqrt(mean((x - mean(x))^2)) / mean(x))", "100 * sapply(v, function(x) sqrt(mean((x - mean(x))^2)) / mean(x))", "sapply(v, IQR) / sapply(v, median)", "100 * sapply(v, IQR) / sapply(v, median)"]},
+    {"name": "Variabile più variabile", "object": "piu_variabile", "form": "testo"},
+    {"name": "Valore medio per vicinanza al fiume", "object": "medv_media", "form": "vettore"},
+    {"name": "Valore mediano per vicinanza al fiume", "object": "medv_mediana", "form": "vettore"},
+    {"name": "Deviazione standard per vicinanza al fiume", "object": "medv_sd", "form": "vettore", "accept": ["tapply(d$medv, d$chas, function(x) sqrt(mean((x - mean(x))^2)))"]},
+    {"name": "Zone di valore alto", "object": "high_medv", "form": "testo", "accept": ["high_medv == 1"]},
+    {"name": "Tabella di contingenza", "object": "tab_doppia", "form": "tabella", "accept": ["t(tab_doppia)"]},
+    {"name": "Frequenze condizionate", "object": "tab_cond", "form": "tabella", "accept": ["100 * tab_cond", "t(tab_cond)", "100 * t(tab_cond)"]},
+    {"name": "Correlazione", "object": "correlazione", "form": "numero"},
+    {"name": "Modello di regressione", "object": "modello", "form": "modello"},
+    {"name": "Statistica t della pendenza", "object": "t_pendenza", "form": "numero"},
+    {"name": "Significatività della pendenza", "object": "p_pendenza", "form": "numero"},
+    {"name": "Bontà del modello", "object": "r2", "form": "numero", "accept": ["100 * r2"]},
+    {"name": "Residui", "object": "residui", "form": "vettore"}
+  ],
+  "plots": 4
+}

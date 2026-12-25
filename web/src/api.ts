@@ -2,7 +2,7 @@ import type {
   Attempt, ChapterPath, CodeExerciseView, CodeKind, ExamMode, ExerciseSummary, GradeReport, LessonStatus, LessonView, PretestResult,
   ProgressSummary, SimulationOverview, SimulationReport, SimulationReview, SimulationSubmission, SimulationView, SolutionView, StudyPlan, StudySettings,
   SubmittedSimulation,
-  Hint, Promemoria, PromemoriaKey, SubjectId, SubjectOverview,
+  Hint, Promemoria, PromemoriaKey, RRunView, SubjectId, SubjectOverview,
   TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView,
 } from '@so/shared';
 import { apiPrefix, SUBJECTS } from '@so/shared';
@@ -55,6 +55,9 @@ function createApi(base: string) {
     listExercises: (kind: CodeKind) => getJson<ExerciseSummary[]>(`${base}/exercises?kind=${kind}`),
     getExercise: (kind: CodeKind, id: string) => getJson<CodeExerciseView>(ex(kind, id)),
     grade: (kind: CodeKind, id: string, source: string) => postJson<GradeReport>(`${ex(kind, id)}/grade`, { source }),
+    /** «Esegui» di un esercizio R: non corregge e non registra tentativi. */
+    /** `before`: con una selezione, tutto ciò che la precede nel file (R lo esegue in silenzio). */
+    runR: (id: string, body: { source: string; line?: number } | { before: string; code: string; after: string }) => postJson<RRunView>(`${ex('r', id)}/run`, body),
     solution: (kind: CodeKind, id: string) => getJson<SolutionView>(`${ex(kind, id)}/solution`),
     hint: (kind: CodeKind, id: string, n: number) => getJson<Hint>(`${ex(kind, id)}/hints/${n}`),
     promemoria: (key: PromemoriaKey) => getJson<Promemoria>(`${base}/promemoria/${key}`),

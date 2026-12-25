@@ -1,0 +1,313 @@
+{
+  "chapter": 6,
+  "title": "Magnetismo - Sorgenti e Materia",
+  "note": "Fisica II/06 - Magnetismo - Sorgenti e Materia.md",
+  "questions": [
+    {
+      "id": "c06-q001",
+      "type": "mcq",
+      "sezione": "6.1",
+      "origine": "sezione",
+      "stem": "Un elemento di corrente $i\\,d\\vec l$ è diretto lungo l'asse $x$. In quale punto, a parità di distanza dall'elemento, il suo contributo al campo magnetico è nullo?",
+      "options": [
+        "In un punto dell'asse $y$",
+        "In un punto a $45^\\circ$ fra $x$ e $y$",
+        "In un punto dell'asse $x$",
+        "In nessun punto a distanza finita"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "$dB = \\frac{\\mu_0}{4\\pi}\\frac{i\\,dl\\sin\\theta}{r^2}$, con $\\theta$ fra $d\\vec l$ e la congiungente: sull'asse dell'elemento $\\sin\\theta = 0$. Sull'asse $y$ il contributo è invece massimo. È una differenza importante dal campo di una carica puntiforme, che a parità di distanza è uguale in tutte le direzioni e non si annulla mai."
+    },
+    {
+      "id": "c06-q002",
+      "type": "mcq",
+      "sezione": "6.1",
+      "origine": "sezione",
+      "stem": "Un elemento di corrente è diretto verso destra nel piano del foglio. In un punto del foglio che sta sopra l'elemento, il campo $d\\vec B$ che esso produce è:",
+      "options": [
+        "entrante nel foglio",
+        "uscente dal foglio",
+        "diretto verso l'alto",
+        "diretto verso destra"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "$d\\vec B$ ha il verso di $d\\vec l\\times\\hat r$, con $\\hat r$ dall'elemento al punto: destra per alto dà uscente. Sotto l'elemento sarebbe entrante. Il campo non è diretto né lungo la congiungente, come sarebbe quello elettrico di una carica, né lungo la corrente: è perpendicolare a entrambe."
+    },
+    {
+      "id": "c06-q003",
+      "type": "mcq",
+      "sezione": "6.1",
+      "origine": "sezione",
+      "stem": "Il contributo di un elemento di corrente va come $1/r^2$, ma il campo di un filo rettilineo indefinito va come $1/r$. Perché?",
+      "options": [
+        "Allontanandosi, cresce il tratto di filo che dà un contributo apprezzabile",
+        "Allontanandosi, i contributi degli elementi lontani cambiano verso",
+        "La legge $1/r^2$ vale solo per i circuiti chiusi, non per i fili",
+        "La legge $1/r^2$ vale solo vicino al filo, lontano diventa $1/r$"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il campo è l'integrale dei contributi. A distanza $r$ contano soprattutto gli elementi in un tratto di lunghezza proporzionale a $r$: ciascuno pesa $1/r^2$, il tratto cresce come $r$ e il totale va come $1/r$. Tutti i contributi di un filo rettilineo hanno lo stesso verso. La legge elementare vale per ogni elemento, vicino o lontano."
+    },
+    {
+      "id": "c06-q004",
+      "type": "mcq",
+      "sezione": "6.2",
+      "origine": "sezione",
+      "stem": "Due fili rettilinei indefiniti, paralleli, a distanza $d$, sono percorsi dalla stessa corrente $i$ in versi opposti. Nel punto medio fra i fili il campo magnetico totale vale:",
+      "options": [
+        "$0$",
+        "$\\mu_0i/(\\pi d)$",
+        "$\\mu_0i/(2\\pi d)$",
+        "$2\\mu_0i/(\\pi d)$"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Ogni filo produce $\\frac{\\mu_0i}{2\\pi(d/2)} = \\frac{\\mu_0i}{\\pi d}$. Con correnti opposte, fra i due fili i campi sono concordi e si sommano: $2\\mu_0i/(\\pi d)$. Il campo si annulla nel punto medio se le correnti hanno lo stesso verso. $\\mu_0i/(\\pi d)$ è il contributo di un solo filo, e $\\mu_0i/(2\\pi d)$ usa $d$ invece di $d/2$."
+    },
+    {
+      "id": "c06-q005",
+      "type": "mcq",
+      "sezione": "6.2",
+      "origine": "sezione",
+      "stem": "Un filo verticale è percorso da corrente verso l'alto. Guardandolo dall'alto, come sono orientate le linee del campo magnetico?",
+      "options": [
+        "Circonferenze attorno al filo, in senso orario",
+        "Rette che escono dal filo in tutte le direzioni",
+        "Circonferenze attorno al filo, in senso antiorario",
+        "Rette parallele al filo, dirette verso l'alto"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Con il pollice della mano destra nel verso della corrente, le dita si chiudono in senso antiorario per chi vede la corrente venirgli incontro. Il senso orario è quello che vede chi guarda dal basso. Linee radiali sono quelle del campo elettrico di un filo carico; linee parallele all'asse sono quelle dentro un solenoide."
+    },
+    {
+      "id": "c06-q006",
+      "type": "mcq",
+      "sezione": "6.2",
+      "origine": "sezione",
+      "stem": "Una spira circolare è percorsa da una corrente costante. Sul suo asse, a distanze molto maggiori del raggio, si raddoppia la distanza dal centro. Il campo diventa:",
+      "options": [
+        "un quarto",
+        "la metà",
+        "un sedicesimo",
+        "un ottavo"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "In $B(z) = \\frac{\\mu_0iR^2}{2(R^2+z^2)^{3/2}}$, per $z \\gg R$, il denominatore va come $z^3$: raddoppiando $z$ si divide per 8. È l'andamento di un dipolo, come per il campo elettrico di due cariche opposte. Un quarto sarebbe quello di una carica puntiforme, la metà quello di un filo indefinito."
+    },
+    {
+      "id": "c06-q007",
+      "type": "mcq",
+      "sezione": "6.2",
+      "origine": "sezione",
+      "stem": "In un solenoide molto lungo si raddoppiano sia il numero di spire sia la lunghezza, lasciando uguale la corrente. Il campo all'interno:",
+      "options": [
+        "raddoppia",
+        "resta uguale",
+        "quadruplica",
+        "si dimezza"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "$B = \\mu_0ni$ dipende dalle spire per unità di lunghezza, $n = N/l$, che non cambia. Raddoppierebbe aumentando le spire a parità di lunghezza, e si dimezzerebbe allungando il solenoide a parità di spire. Se il solenoide è lungo, le spire aggiunte in fondo sono troppo lontane per contare."
+    },
+    {
+      "id": "c06-q008",
+      "type": "mcq",
+      "sezione": "6.3",
+      "origine": "sezione",
+      "stem": "Una linea chiusa non racchiude nessuna corrente, ma vicino passa un filo percorso da corrente. Che cosa si può dire lungo la linea?",
+      "options": [
+        "La circuitazione di $\\vec B$ è nulla, ma $\\vec B$ in genere non lo è",
+        "Sono nulli sia la circuitazione di $\\vec B$ sia $\\vec B$ in ogni punto",
+        "La circuitazione di $\\vec B$ non è nulla, perché il filo produce campo",
+        "La circuitazione di $\\vec B$ è nulla solo se la linea è una circonferenza"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il teorema di Ampère fissa la somma dei contributi $\\vec B\\cdot d\\vec l$, positivi e negativi, che qui si compensano; non dice che il campo sia nullo punto per punto. Il filo esterno contribuisce al campo ma non alla circuitazione. Il risultato vale per una linea chiusa di forma qualsiasi. È l'analogo del flusso nullo in Gauss."
+    },
+    {
+      "id": "c06-q009",
+      "type": "mcq",
+      "sezione": "6.3",
+      "origine": "sezione",
+      "stem": "Una linea chiusa, percorsa in senso antiorario, racchiude una corrente di $5\\,\\mathrm{A}$ uscente dal foglio e una di $2\\,\\mathrm{A}$ entrante. Una terza, di $3\\,\\mathrm{A}$ uscente, passa all'esterno. La circuitazione di $\\vec B$ è $\\mu_0$ moltiplicato per:",
+      "options": [
+        "$3\\,\\mathrm{A}$",
+        "$7\\,\\mathrm{A}$",
+        "$6\\,\\mathrm{A}$",
+        "$10\\,\\mathrm{A}$"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con il percorso antiorario sono positive le correnti uscenti: $5 - 2 = 3\\,\\mathrm{A}$. $7$ somma i valori senza guardare il verso; $6$ e $10$ aggiungono la corrente esterna, che non è concatenata e contribuisce al campo ma non alla circuitazione."
+    },
+    {
+      "id": "c06-q010",
+      "type": "mcq",
+      "sezione": "6.3",
+      "origine": "sezione",
+      "stem": "Un toroide ha $N$ spire percorse da corrente $i$. Applicando il teorema di Ampère a una circonferenza coassiale, tutta nel foro centrale, si trova che lì il campo è:",
+      "options": [
+        "$\\mu_0Ni/2\\pi r$, come all'interno degli avvolgimenti",
+        "massimo, perché la distanza $r$ dall'asse è più piccola",
+        "nullo, perché la circonferenza non concatena corrente",
+        "nullo, perché le correnti concatenate sono opposte"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "$B\\cdot2\\pi r = \\mu_0i_{conc}$ e nel foro nessuna spira attraversa il cerchio delimitato dal percorso. La formula $\\mu_0Ni/2\\pi r$ vale solo dentro gli avvolgimenti, dove il percorso concatena tutte le $N$ correnti. Correnti concatenate in versi opposti, a somma nulla, si hanno invece con una circonferenza che gira all'esterno del toroide."
+    },
+    {
+      "id": "c06-q011",
+      "type": "mcq",
+      "sezione": "6.3",
+      "origine": "sezione",
+      "stem": "Perché non si usa il teorema di Ampère per ricavare il campo nel centro di una spira circolare?",
+      "options": [
+        "Perché il teorema vale solo per fili rettilinei e per solenoidi, non per le spire",
+        "Perché nessuna linea chiusa può concatenare la corrente di una spira circolare",
+        "Perché nel centro della spira il campo è nullo e il teorema non dà informazioni",
+        "Perché manca un percorso lungo cui $B$ sia costante e si possa portare fuori dall'integrale"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Con correnti costanti il teorema vale per qualunque circuito, ma per ricavare $B$ serve una simmetria che renda semplice l'integrale: la spira non ce l'ha, e si integra la legge di Laplace. Linee che concatenano la corrente ce ne sono: basta girare attorno al filo della spira. Nel centro il campo è $\\mu_0i/2R$, non nullo."
+    },
+    {
+      "id": "c06-q012",
+      "type": "mcq",
+      "sezione": "6.4",
+      "origine": "sezione",
+      "stem": "Un materiale lineare con suscettività magnetica $\\chi_m = -10^{-5}$ riempie un lungo solenoide, a parità di corrente. Il campo $B$ all'interno, rispetto al vuoto:",
+      "options": [
+        "aumenta di una parte su centomila",
+        "diminuisce di una parte su centomila",
+        "si inverte e diventa molto debole",
+        "diventa centomila volte più debole"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "$\\mu_r = 1 + \\chi_m = 0{,}99999$, quindi $B = \\mu_r\\mu_0ni$ è appena più piccolo: il materiale è diamagnetico, con momenti indotti opposti al campo. Aumenterebbe di altrettanto in un paramagnetico con $\\chi_m = +10^{-5}$. Pensare che $B$ si inverta, o che diventi centomila volte più debole, è scambiare $\\chi_m$ con $\\mu_r$: il segno meno riguarda la magnetizzazione, non il campo totale."
+    },
+    {
+      "id": "c06-q013",
+      "type": "mcq",
+      "sezione": "6.4",
+      "origine": "sezione",
+      "stem": "Un lungo solenoide con $n$ spire per metro, percorso da corrente $i$, viene riempito con un materiale lineare di permeabilità relativa $\\mu_r = 1000$, a parità di corrente. All'interno:",
+      "options": [
+        "$H$ resta uguale, $B$ diventa mille volte più grande",
+        "$H$ diventa mille volte più grande, $B$ resta uguale",
+        "$H$ e $B$ diventano tutti e due mille volte più grandi",
+        "$H$ si riduce di mille volte, $B$ resta uguale"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "$H = ni$ è fissato dalla corrente nell'avvolgimento. La magnetizzazione $M = \\chi_mH$ si aggiunge e porta $B = \\mu_0(H+M) = \\mu_0\\mu_rH$ a un valore mille volte maggiore. È lo scopo dei nuclei di ferro, che però sono lineari solo in modo approssimato."
+    },
+    {
+      "id": "c06-q014",
+      "type": "mcq",
+      "sezione": "6.4",
+      "origine": "sezione",
+      "stem": "Che cosa distingue un materiale paramagnetico da uno diamagnetico quando viene posto in un campo magnetico?",
+      "options": [
+        "Nel primo la magnetizzazione resta dopo aver tolto il campo, nel secondo no",
+        "Nel primo la magnetizzazione è opposta al campo, nel secondo è concorde",
+        "Nel primo la magnetizzazione è concorde al campo, nel secondo è opposta",
+        "Nel primo la magnetizzazione è molto intensa, nel secondo è trascurabile"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Nei paramagnetici i momenti già presenti si allineano in parte con il campo, $\\chi_m > 0$; nei diamagnetici il campo induce momenti opposti, $\\chi_m < 0$. In entrambi l'effetto è debole. Una magnetizzazione intensa, che può restare anche dopo aver tolto il campo, è propria dei ferromagnetici."
+    },
+    {
+      "id": "c06-q015",
+      "type": "mcq",
+      "sezione": "6.5",
+      "origine": "sezione",
+      "stem": "Un pezzo di ferro viene portato a saturazione con un campo $H$ positivo, poi $H$ è riportato a zero. Quanto vale $B$ nel ferro?",
+      "options": [
+        "Torna a zero, come prima della magnetizzazione",
+        "Ha un valore residuo $B_r$, diverso da zero",
+        "Resta al valore di saturazione $B_{sat}$",
+        "Si inverte, assumendo il valore $-B_r$"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Una parte dei momenti resta allineata: con $H = 0$ rimane $B_r$, minore di quello di saturazione. Per annullare $B$ bisogna applicare un campo $H$ di verso opposto, il campo coercitivo. A tornare a zero, togliendo il campo, sono i paramagnetici e i diamagnetici."
+    },
+    {
+      "id": "c06-q016",
+      "type": "mcq",
+      "sezione": "6.5",
+      "origine": "sezione",
+      "stem": "Per il nucleo di un trasformatore, percorso da un campo che si inverte molte volte al secondo, quale ferromagnete conviene?",
+      "options": [
+        "Uno con ciclo di isteresi ampio, per conservare più energia a ogni ciclo",
+        "Uno con campo coercitivo grande, per non smagnetizzarsi a ogni inversione",
+        "Uno con magnetizzazione residua grande, per funzionare da calamita permanente",
+        "Uno con ciclo di isteresi stretto, per dissipare poca energia a ogni ciclo"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "A ogni ciclo si perde in calore un'energia che cresce con l'area del ciclo di isteresi: con un campo alternato serve un materiale dolce, facile da rimagnetizzare. Ciclo ampio, campo coercitivo grande e magnetizzazione residua grande sono i pregi di un magnete permanente, che deve invece resistere ai campi esterni."
+    },
+    {
+      "id": "c06-q017",
+      "type": "mcq",
+      "sezione": "6.5",
+      "origine": "sezione",
+      "stem": "Che cosa significa che in un ferromagnete la relazione fra $B$ e $H$ non è univoca?",
+      "options": [
+        "Che a uno stesso $H$ corrispondono valori di $B$ diversi, secondo la storia del materiale",
+        "Che $B$ cresce con $H$ in modo non proporzionale, fino al valore di saturazione",
+        "Che a uno stesso $H$ corrispondono valori di $B$ diversi, secondo la forma del pezzo",
+        "Che $B$ e $H$ hanno sempre versi opposti, tranne quando il materiale è saturo"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Salendo e scendendo con $H$ si percorrono rami diversi del ciclo: per esempio con $H = 0$ si può avere $+B_r$, $-B_r$ o zero, secondo ciò che è successo prima. Crescere in modo non proporzionale è la non linearità, un'altra proprietà dei ferromagneti: una curva può essere non lineare e tuttavia univoca."
+    },
+    {
+      "id": "c06-q018",
+      "type": "mcq",
+      "sezione": "6.2",
+      "origine": "sezione",
+      "stem": "Un solenoide ideale, molto lungo e con spire fitte, è percorso da corrente. Com'è il campo magnetico all'esterno, lontano dalle estremità?",
+      "options": [
+        "Uguale a quello interno, ma di verso opposto",
+        "La metà di quello interno, come alle estremità",
+        "Decrescente come $1/r$, come attorno a un filo",
+        "Praticamente nullo, mentre all'interno è uniforme"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "All'esterno i contributi dei lati opposti delle spire si compensano, all'interno si sommano e danno $\\mu_0ni$. Le linee che escono da un'estremità si richiudono all'esterno, ma si sparpagliano in uno spazio enorme: per questo lì il campo è quasi nullo. La metà del valore interno si ha sull'asse proprio alle estremità, e $1/r$ è l'andamento di un filo rettilineo."
+    }
+  ]
+}

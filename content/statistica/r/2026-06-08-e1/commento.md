@@ -1,0 +1,13 @@
+**1. Reddito e regioni.** Il reddito pro capite medio è 4436 dollari, la mediana 4519, la deviazione standard 614 (coefficiente di variazione 13,9%): gli stati sono abbastanza omogenei. La distribuzione è quasi simmetrica (indice di asimmetria 0,21): la media è un po' sotto la mediana, ma c'è un valore estremo in alto, l'Alaska con 6315. Il Sud, la regione con più stati (16), ha il reddito medio più basso, 4012 dollari; nelle altre tre regioni va da 4570 (Nord-Est) a 4703 (Ovest). La media degli stati non è il reddito medio degli abitanti, perché non tiene conto della popolazione.
+
+**2. Analfabetismo.** Il Sud ha il tasso più alto (media 1,74%, mediana 1,75%), il North Central il più basso e il più uniforme (media e mediana 0,70%, deviazione standard 0,14). L'Ovest è la regione più variabile (deviazione standard 0,61, contro 0,55 del Sud): la media, 1,02%, supera di molto la mediana, 0,60%, perché a pochi stati con valori alti (New Mexico 2,2; Hawaii 1,9; Arizona 1,8) se ne affiancano molti intorno a 0,6.
+
+**3. Classi di reddito.** Il primo quartile è 3992,75 e gli stati `low` sono 13. **Il 62,5% degli stati del Sud è a basso reddito (10 su 16)**, contro il 22,2% del Nord-Est, il 7,7% dell'Ovest e nessuno nel North Central. Le due variabili sembrano associate. Per misurarlo si usano il chi-quadrato e la V di Cramér: χ² = 17,63 con 3 gradi di libertà, p-value = 0,0005, V = 0,59, un'associazione piuttosto forte. Quattro frequenze attese su otto sono minori di 5, quindi il p-value è approssimato.
+
+**4. Analfabetismo e aspettativa di vita.** La correlazione è r = −0,588: negativa, di intensità media. Dove l'analfabetismo è più alto, l'aspettativa di vita tende a essere più bassa.
+
+La retta stimata è Life Exp = 72,39 − 1,296 · Illiteracy. A un punto percentuale in più di analfabetismo corrispondono in media 1,3 anni di vita attesa in meno. È un'associazione tra stati, non la prova di una causa: povertà e sanità possono influire su entrambe. L'intercetta, 72,39 anni, sarebbe l'aspettativa media con analfabetismo nullo, appena fuori dai valori osservati (da 0,5 a 2,8).
+
+La pendenza è significativa: t = −5,04, p-value = 7·10⁻⁶. R² = 0,346: il modello spiega il 34,6% della variabilità dell'aspettativa di vita. Il legame c'è, ma quasi due terzi della variabilità restano non spiegati.
+
+I residui hanno media zero e il grafico rispetto ai valori stimati non mostra curvature evidenti. Il test di Shapiro-Wilk non rifiuta la normalità al 5% (W = 0,957, p-value = 0,069), ma di poco. I residui più grandi sono quelli di Hawaii (+3,7 anni) e Nevada (−2,7), che la retta descrive male.

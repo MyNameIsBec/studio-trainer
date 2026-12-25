@@ -1,0 +1,41 @@
+{
+  "id": "2026-01-22-e4",
+  "title": "Temperatura dei sensori: intervalli e test con varianza nota e ignota",
+  "chapter": 3,
+  "family": "intervalli-test",
+  "exam": "Appello del 22 gennaio 2026",
+  "slot": "E4",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 22 Gennaio 2026 - Svolto.md",
+    "section": "Esercizio 4"
+  },
+  "originalTrace": "Un'azienda produttrice di smartwatch dichiara che la temperatura media interna dei sensori durante l'uso continuo è pari a 37 °C. Un laboratorio indipendente vuole verificare se, in realtà, la temperatura media sia significativamente inferiore a quanto dichiarato.\n\nSi assume che la temperatura misurata, indicata con $X$, sia una variabile casuale distribuita normalmente con media $\\mu$ e varianza $\\sigma^2$.\n\nDa un campione casuale di $n = 12$ smartwatch si ottengono le seguenti misurazioni della temperatura interna (in °C):\n\n$$x = (36.5,\\ 37.2,\\ 36.8,\\ 37.5,\\ 36.9,\\ 37.0,\\ 36.6,\\ 36.7,\\ 37.1,\\ 36.4,\\ 36.3,\\ 36.8)^\\top$$\n\nSi richiede al candidato di:\n\n**(a)** Supponendo che la varianza sia nota e pari a $\\sigma^2 = 2$, costruire un intervallo di confidenza al 95% per il parametro $\\mu$.\n\n**(b)** Nello stesso contesto con varianza nota, condurre un test d'ipotesi al livello di significatività $\\alpha = 0.05$ per:\n$$H_0 : \\mu = 37 \\quad \\text{vs} \\quad H_1 : \\mu < 37$$\n\n**(c)** Ora si assuma che la varianza sia ignota.\n\n1. Costruire l'intervallo di confidenza al 95% per $\\mu$ utilizzando la deviazione standard campionaria.\n2. Ripetere il test di ipotesi del punto (b) ($H_0 : \\mu = 37$ vs $H_1 : \\mu < 37$) usando l'approccio corretto per varianza ignota.\n3. Confrontare i risultati ottenuti con quelli del test con varianza nota:\n   - Quale dei due intervalli di confidenza è più ampio? Motivare la differenza.\n   - Il risultato del test cambia? Confrontare i risultati.",
+  "notes": [
+    "`t.test(x, mu = 37, alternative = \"less\")` dà statistica e p-value del test; il suo `conf.int` però è un intervallo a un solo estremo. Per l’intervallo al 95% con due estremi serve `t.test(x)$conf.int`."
+  ],
+  "errata": [
+    "Nel codice della nota la riga `x <- E` non si può eseguire: al posto di `E` vanno i 12 valori della traccia."
+  ],
+  "hints": [
+    "Il punto da decidere ogni volta è uno solo: la varianza è data o va stimata dai 12 valori? Da questo dipendono l’errore standard e la distribuzione da usare.",
+    "L’intervallo è media ± quantile · errore standard. Il test confronta la distanza fra media campionaria e 37, misurata in errori standard, con la coda indicata da H₁: qui solo quella sinistra.",
+    "Funzioni utili: `qnorm()` e `pnorm()` per la normale, `qt(p, gl)` e `pt(t, gl)` per la t di Student con n − 1 gradi di libertà, `sd()` per la deviazione standard campionaria, oppure `t.test()`."
+  ],
+  "study": [
+    "3.9",
+    "3.10",
+    "3.18",
+    "3.19"
+  ],
+  "checks": [
+    {"name": "Intervallo con varianza nota", "object": "ic_nota", "form": "vettore"},
+    {"name": "Statistica test con varianza nota", "object": "statistica_nota", "form": "numero"},
+    {"name": "p-value con varianza nota", "object": "p_nota", "form": "numero"},
+    {"name": "Decisione con varianza nota", "object": "decisione_nota", "form": "testo"},
+    {"name": "Intervallo con varianza ignota", "object": "ic_ignota", "form": "vettore"},
+    {"name": "Statistica test con varianza ignota", "object": "statistica_ignota", "form": "numero"},
+    {"name": "p-value con varianza ignota", "object": "p_ignota", "form": "numero"},
+    {"name": "Decisione con varianza ignota", "object": "decisione_ignota", "form": "testo"},
+    {"name": "Intervallo più ampio", "object": "piu_ampio", "form": "testo"}
+  ]
+}

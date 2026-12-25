@@ -1,0 +1,64 @@
+{
+ "chapter": 1,
+ "title": "Statistica Descrittiva con R",
+ "note": "Statistica/Statistica Descrittiva con R.md",
+ "questions": [
+  {
+   "id": "c01-q610",
+   "type": "mcq",
+   "sezione": "1.16",
+   "origine": "esame",
+   "topic": "descrittiva",
+   "exercise": "2026-06-08-e1",
+   "stem": "Per `Income` la media è 4436, la mediana 4519, l'indice di asimmetria 0,21; il boxplot segnala un solo valore estremo, l'Alaska con 6315. Qual è il commento corretto sulla forma?",
+   "options": [
+    "Forte asimmetria positiva: un valore estremo in alto rende sempre la distribuzione molto asimmetrica",
+    "Asimmetria negativa netta: quando la media è minore della mediana, la coda lunga è per forza a sinistra",
+    "Distribuzione quasi simmetrica: media e mediana sono vicine e l'indice è prossimo a zero",
+    "Distribuzione normale: media e mediana quasi uguali bastano per concluderlo"
+   ],
+   "correct": [
+    2
+   ],
+   "spiegazione": "Media e mediana differiscono di 83 dollari, contro una deviazione standard di 614, e l'indice è vicino a zero: la distribuzione è quasi simmetrica. Il segno di media meno mediana è solo un indizio: qui è negativo, mentre l'indice è positivo per effetto dell'Alaska. Un singolo valore estremo non basta a dire che l'asimmetria è forte, e la simmetria da sola non dimostra la normalità."
+  },
+  {
+   "id": "c01-q611",
+   "type": "mcq",
+   "sezione": "1.16",
+   "origine": "esame",
+   "topic": "descrittiva",
+   "exercise": "2026-06-08-e1",
+   "stem": "Nell'Ovest `Illiteracy` ha media 1,02, mediana 0,60 e deviazione standard 0,61; nel Sud media 1,74, mediana 1,75 e deviazione standard 0,55. Quale confronto è corretto?",
+   "options": [
+    "Il Sud ha i valori più alti, ma l'Ovest è più variabile e asimmetrico: pochi stati con valori alti alzano la media",
+    "Il Sud è la regione più variabile, perché ha la media più alta delle due",
+    "Nell'Ovest metà degli stati supera 1,02, perché la media divide i dati in due parti uguali",
+    "Le due regioni sono ugualmente variabili: la differenza tra 0,61 e 0,55 si annulla dividendo ogni deviazione standard per la rispettiva media"
+   ],
+   "correct": [
+    0
+   ],
+   "spiegazione": "La media alta del Sud dice dove stanno i valori, non quanto sono dispersi: la deviazione standard maggiore è dell'Ovest. Rapportandola alla media la differenza cresce (0,59 contro 0,32) e non si annulla. A dividere i dati a metà è la mediana: nell'Ovest almeno metà degli stati non supera 0,60, e la media è più alta per i valori di New Mexico, Hawaii e Arizona."
+  },
+  {
+   "id": "c01-q612",
+   "type": "mcq",
+   "sezione": "1.17",
+   "origine": "esame",
+   "topic": "descrittiva",
+   "exercise": "2026-06-08-e1",
+   "stem": "Il 62,5% degli stati del Sud è `low`, contro il 22,2% del Nord-Est, il 7,7% dell'Ovest e lo 0% del North Central. Il chi-quadrato vale 17,63 (p-value 0,0005) e la V di Cramér 0,59. Che cosa si può concludere?",
+   "options": [
+    "La V dice che il 59% degli stati a basso reddito si trova nel Sud",
+    "Regione e classe di reddito risultano associate, con intensità medio-alta",
+    "Le variabili sono indipendenti, perché il p-value è molto piccolo",
+    "L'associazione è forte perché il p-value è piccolo; la V non aggiunge informazioni"
+   ],
+   "correct": [
+    1
+   ],
+   "spiegazione": "L'ipotesi nulla del test è l'indipendenza: un p-value di 0,0005 porta a rifiutarla. Quanto è forte l'associazione lo dice la V di Cramér, che va da 0 a 1, non il p-value, che dipende anche dalla numerosità. La V non è una percentuale di casi. Resta una cautela: quattro frequenze attese su otto sono minori di 5, quindi il p-value è approssimato."
+  }
+ ]
+}

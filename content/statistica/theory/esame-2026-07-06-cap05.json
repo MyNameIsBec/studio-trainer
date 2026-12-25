@@ -1,0 +1,83 @@
+{
+ "chapter": 5,
+ "title": "ANOVA con R",
+ "note": "Statistica/ANOVA con R.md",
+ "questions": [
+  {
+   "id": "c05-q670",
+   "type": "mcq",
+   "sezione": "5.4",
+   "origine": "esame",
+   "topic": "anova",
+   "exercise": "2026-07-06-e3",
+   "stem": "L'interazione tra profondità e magnitudo ha p-value 0,003. Tra gli `high` i profondi hanno in media 5,7 stazioni in più, tra gli `standard` 0,8 in meno. Come si interpreta?",
+   "options": [
+    "Profondità e magnitudo sono associate: i terremoti superficiali sono più spesso forti",
+    "La profondità non conta, perché le due differenze hanno segno opposto e si annullano a vicenda",
+    "L'effetto della profondità dipende dalla magnitudo, quindi va descritto separatamente nelle due classi",
+    "La magnitudo non ha un effetto principale, perché con un'interazione significativa gli effetti principali spariscono"
+   ],
+   "correct": [
+    2
+   ],
+   "spiegazione": "Interazione significa che la differenza dovuta a un fattore cambia con il livello dell'altro. Riguarda la risposta (`stations`), non il legame tra i due fattori, che qui esiste ma è un'altra questione. Una media delle due differenze nasconderebbe il risultato. L'effetto della magnitudo resta enorme: i terremoti `high` hanno più stazioni in tutte e due le classi di profondità."
+  },
+  {
+   "id": "c05-q671",
+   "type": "mcq",
+   "sezione": "5.8",
+   "origine": "esame",
+   "topic": "anova",
+   "exercise": "2026-07-06-e3",
+   "stem": "In media i superficiali hanno più stazioni dei profondi (34,8 contro 31,6), ma tra gli `high` ne hanno meno (59,6 contro 65,3) e tra gli `standard` quasi lo stesso numero. Come è possibile?",
+   "options": [
+    "Tra i superficiali ci sono più terremoti `high`, che hanno molte stazioni e alzano la media complessiva",
+    "C'è un errore di calcolo: la media complessiva deve avere lo stesso segno delle differenze nelle classi",
+    "È un effetto del caso: con 1000 terremoti le medie dei gruppi più piccoli non sono attendibili",
+    "Dipende dal test di Tukey, che corregge le differenze tra le combinazioni ma non quelle tra i livelli"
+   ],
+   "correct": [
+    0
+   ],
+   "spiegazione": "La media di un gruppo è una media pesata delle medie delle sue celle. I superficiali sono `high` nel 29,9% dei casi, i profondi nel 19,4%: il peso maggiore della cella con molte stazioni alza la loro media. Per questo con `mag_class` scritta per prima l'effetto della profondità sparisce (p-value 0,43). Le medie osservate non dipendono dal test di Tukey."
+  },
+  {
+   "id": "c05-q672",
+   "type": "mcq",
+   "sezione": "5.3",
+   "origine": "esame",
+   "topic": "anova",
+   "exercise": "2026-07-06-e3",
+   "stem": "Tra le quattro combinazioni solo `superficiale:standard` e `profondo:standard` non differiscono (p-value di Tukey 0,89). Quale frase è corretta?",
+   "options": [
+    "Tra i terremoti `standard` la profondità non ha alcun effetto, con una probabilità dell'89%",
+    "La profondità non conta mai, perché in una delle due classi di magnitudo la differenza non è significativa",
+    "Il risultato contraddice l'ANOVA, in cui l'interazione tra i due fattori è significativa",
+    "Tra i terremoti `standard` non ci sono prove di una differenza dovuta alla profondità; tra gli `high` sì"
+   ],
+   "correct": [
+    3
+   ],
+   "spiegazione": "Tukey confronta le celle a due a due: tra gli `standard` la differenza, 0,8 stazioni, è compatibile con il caso, tra gli `high` quella di 5,7 no (p-value 0,017). È proprio ciò che dice l'interazione: l'effetto della profondità cambia con la magnitudo. Il p-value non è la probabilità che l'effetto sia nullo."
+  },
+  {
+   "id": "c05-q673",
+   "type": "mcq",
+   "sezione": "5.6",
+   "origine": "esame",
+   "topic": "anova",
+   "exercise": "2026-07-06-e3",
+   "stem": "Le deviazioni standard delle celle sono 22–24 per gli `high` e 10 per gli `standard`, con celle di numerosità diversa. Che cosa comporta?",
+   "options": [
+    "Nulla: con 1000 osservazioni le ipotesi dell'ANOVA non servono più",
+    "L'ipotesi di varianze uguali non regge: i p-value sono approssimati, ma l'effetto della magnitudo resta evidente",
+    "Le medie delle celle sono sbagliate e vanno ricalcolate con pesi proporzionali alle varianze",
+    "L'interazione non esiste: è solo l'effetto delle varianze diverse, e la si toglie dal modello"
+   ],
+   "correct": [
+    1
+   ],
+   "spiegazione": "L'ANOVA suppone la stessa varianza in tutte le celle, e con numerosità diverse la violazione pesa di più. Un campione grande aiuta con la normalità, non con le varianze. Le medie restano corrette: a essere approssimati sono i p-value. Quello della magnitudo (F = 1241) non lascia dubbi, quelli più vicini a 0,05 vanno letti con prudenza."
+  }
+ ]
+}

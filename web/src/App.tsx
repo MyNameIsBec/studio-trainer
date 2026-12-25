@@ -31,7 +31,7 @@ const MENU: Record<SubjectId, { path: string; label: string }[]> = {
     { path: '/numerici', label: 'Numerici' },
     COMMON.dashboard,
   ],
-  statistica: [COMMON.studia, COMMON.teoria, COMMON.dashboard],
+  statistica: [COMMON.studia, COMMON.teoria, { path: '/r', label: 'R' }, COMMON.dashboard],
   fisica: [COMMON.studia, COMMON.teoria, COMMON.dashboard],
 };
 /** Voce in più, prima della Dashboard, per le materie che hanno esercizi di calcolo: lo dice il server. */
@@ -108,7 +108,7 @@ const PAGES: Record<SubjectId, Page[]> = {
     { path: '/simulazione/:id', component: (p) => <SimulationPage id={p.id} /> },
     { path: '/ripasso/:id', component: (p) => <ReviewPage key={p.id} id={p.id!} /> },
   ],
-  statistica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES, ...CALC_PAGES],
+  statistica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES, ...codePages('/r', 'r'), ...CALC_PAGES],
   fisica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES, ...CALC_PAGES],
 };
 

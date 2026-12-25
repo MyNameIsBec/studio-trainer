@@ -41,7 +41,7 @@ export interface PlanInput {
   lessonProblems?: string[];
 }
 
-export const CODE_MINUTES: Record<CodeKind, number> = { script: 15, program: 25, monitor: 35 };
+export const CODE_MINUTES: Record<CodeKind, number> = { script: 15, program: 25, monitor: 35, r: 40 };
 export const NUMERIC_MINUTES = 15;
 const THEORY_SHARE = 0.25;
 /** Negli ultimi giorni si apre solo materiale d'esame. */
@@ -71,9 +71,13 @@ export function masteryOf(attempts: Attempt[], help: HelpEvent[]): Mastery {
   return before.length > 0 ? 'con-aiuto' : 'padroneggiato';
 }
 
-export const areaOf = (kind: CodeKind): StudyArea => (kind === 'program' ? 'c' : kind);
+/** Aree del piano di Sistemi Operativi, che non ha esercizi in R. */
+export const areaOf = (kind: CodeKind): StudyArea => {
+  if (kind === 'r') throw new Error('il piano di Sistemi Operativi non ha esercizi in R');
+  return kind === 'program' ? 'c' : kind;
+};
 export const keyOf = (kind: string, id: string): string => `${kind}/${id}`;
-export const isCode = (kind: Attempt['kind']): kind is CodeKind => kind === 'script' || kind === 'program' || kind === 'monitor';
+export const isCode = (kind: Attempt['kind']): kind is CodeKind => kind === 'script' || kind === 'program' || kind === 'monitor' || kind === 'r';
 export const numericModule = (a: Attempt): string => a.exerciseId.split(':')[0]!;
 
 /** Gli esercizi che la prova della modalità può chiedere. I thread Java non escono: restano in fondo al compito completo. */

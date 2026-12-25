@@ -1,0 +1,32 @@
+{
+  "id": "2026-02-05-e2",
+  "title": "Caffè e dolcetti al bar",
+  "chapter": 2,
+  "family": "probabilita",
+  "exam": "Appello del 5 febbraio 2026",
+  "slot": "E2",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 05 Febbraio 2026 - Svolto.md",
+    "section": "Esercizio 2"
+  },
+  "originalTrace": "Un bar vuole analizzare le abitudini dei clienti in merito all'acquisto di caffè e dolcetti. Dati raccolti in precedenza mostrano che:\n\n- la probabilità che un cliente acquisti un dolcetto è 0.65;\n- la probabilità che acquisti un caffè **dato che** ha già acquistato un dolcetto è 0.75;\n- la probabilità che un cliente non acquisti né caffè né dolcetto è 0.10.\n\nSulla base di questi dati, il candidato calcoli:\n\n1. la probabilità che un cliente acquisti sia un caffè che un dolcetto;\n2. la probabilità che un cliente acquisti un dolcetto **dato che** ha acquistato un caffè;\n3. la probabilità che un cliente non acquisti un caffè **dato che** non ha acquistato un dolcetto.",
+  "notes": [
+    "Una tabella 2 x 2 con caffè sulle colonne e dolcetto sulle righe si riempie con i tre dati della traccia e risponde a tutte le domande."
+  ],
+  "errata": [],
+  "hints": [
+    "Traduci i tre dati in simboli: quale è una probabilità semplice, quale è condizionata, quale è congiunta? Una tabella 2 x 2 aiuta a vedere che cosa manca.",
+    "Dalla prima risposta si ricava chi compra il dolcetto ma non il caffè; aggiungendo chi non compra nulla si trova chi non compra il caffè, e quindi chi lo compra.",
+    "Una probabilità condizionata è una congiunta divisa per la probabilità della condizione: controlla sempre quale evento sta dopo «dato che»."
+  ],
+  "study": [
+    "2.1",
+    "2.2",
+    "2.21"
+  ],
+  "checks": [
+    {"name": "Caffè e dolcetto insieme", "object": "p_entrambi", "form": "numero", "accept": ["100 * p_entrambi"]},
+    {"name": "Dolcetto dato il caffè", "object": "p_dolcetto_dato_caffe", "form": "numero", "accept": ["100 * p_dolcetto_dato_caffe"]},
+    {"name": "Niente caffè dato niente dolcetto", "object": "p_nocaffe_dato_nodolcetto", "form": "numero", "accept": ["100 * p_nocaffe_dato_nodolcetto"]}
+  ]
+}

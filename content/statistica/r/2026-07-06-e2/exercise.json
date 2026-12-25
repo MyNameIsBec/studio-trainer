@@ -1,0 +1,34 @@
+{
+  "id": "2026-07-06-e2",
+  "title": "Consegne con errori di caricamento: probabilità totale, Bayes e conteggio",
+  "chapter": 2,
+  "family": "probabilita",
+  "exam": "Appello del 6 luglio 2026",
+  "slot": "E2",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 06 Luglio 2026 - Svolto.md",
+    "section": "Esercizio 2"
+  },
+  "originalTrace": "Una piattaforma universitaria per la consegna delle esercitazioni registra se gli studenti caricano i file tramite computer oppure tramite smartphone. Il 65% delle consegne avviene tramite computer. La probabilità che una consegna presenti un errore di caricamento è pari a 0.04 se avviene tramite computer e pari a 0.10 se avviene tramite smartphone.\n\n1. Calcolare la probabilità che una consegna scelta a caso presenti un errore di caricamento.\n2. **Sapendo che** una consegna non presenta errori di caricamento, calcolare la probabilità che essa sia stata effettuata tramite computer.\n3. In una sessione d'esame vengono ricevute 12 consegne indipendenti. Assumendo che la probabilità di errore di caricamento sia quella calcolata precedentemente, **individuare una distribuzione appropriata** per descrivere il numero di consegne con errore e calcolare:\n   - la probabilità che esattamente 2 consegne presentino errori;\n   - la probabilità che al massimo una consegna presenti errori.",
+  "notes": [
+    "`pbinom(1, 12, p)` è uguale a `dbinom(0, 12, p) + dbinom(1, 12, p)`."
+  ],
+  "errata": [],
+  "hints": [
+    "Scrivi i dati come probabilità, distinguendo quelle semplici da quelle condizionate al dispositivo. Le 12 consegne sono un secondo problema, che usa il risultato del primo.",
+    "L'errore può arrivare da due strade, una per dispositivo: si sommano. Se si sa che l'errore non c'è, si confronta la parte dovuta al computer con il totale delle consegne corrette. Per le 12 consegne chiediti quante prove ci sono e con quanti esiti.",
+    "In R le funzioni che iniziano con `d` danno P(X = k), quelle con `p` danno P(X ≤ k). «Al massimo una» comprende anche nessuna."
+  ],
+  "study": [
+    "2.2",
+    "2.11",
+    "2.21"
+  ],
+  "checks": [
+    {"name": "Consegna con errore", "object": "prob_errore", "form": "numero", "accept": ["100 * prob_errore"]},
+    {"name": "Computer, se non c'è errore", "object": "prob_computer_se_corretta", "form": "numero", "accept": ["100 * prob_computer_se_corretta"]},
+    {"name": "Distribuzione delle consegne con errore", "object": "distribuzione", "form": "testo", "accept": ["\"distribuzione binomiale\"", "\"binom\"", "\"binomiale(12, 0.061)\"", "\"binomiale(12,0.061)\"", "\"binomiale (12, 0.061)\"", "\"binom(12, 0.061)\"", "\"binomiale(n=12, p=0.061)\"", "\"binomiale(n = 12, p = 0.061)\"", "\"binomiale con n=12 e p=0.061\"", "\"binomiale con n = 12 e p = 0.061\"", "\"binomiale(12, 0,061)\"", "\"binomiale(12,0,061)\"", "\"binomiale (12, 0,061)\"", "\"binom(12, 0,061)\"", "\"binomiale(n=12, p=0,061)\"", "\"binomiale(n = 12, p = 0,061)\"", "\"binomiale con n=12 e p=0,061\"", "\"binomiale con n = 12 e p = 0,061\""]},
+    {"name": "Esattamente 2 consegne con errore", "object": "prob_due", "form": "numero", "accept": ["100 * prob_due"]},
+    {"name": "Al massimo una consegna con errore", "object": "prob_al_massimo_una", "form": "numero", "accept": ["100 * prob_al_massimo_una"]}
+  ]
+}

@@ -5,7 +5,7 @@ import type { SavedDay } from './daily.ts';
 
 const base = { done: z.boolean().optional(), minutes: z.number(), reason: z.string() };
 const mode = z.enum(Object.keys(EXAM_MODES) as [ExamMode, ...ExamMode[]]);
-const kind = z.enum(['script', 'program', 'monitor']);
+const kind = z.enum(['script', 'program', 'monitor', 'r']);
 const Item = z.discriminatedUnion('type', [
   // `ids` può mancare: quella voce si scarta da sola, senza rifare l'elenco.
   z.looseObject({ ...base, type: z.literal('theory'), chapter: z.number(), set: z.string().optional(), review: z.boolean(), count: z.number(), ids: z.array(z.string()).optional() }),

@@ -97,7 +97,7 @@ function Exercise({ prefix, id, step }: CalcPageProps) {
 }
 
 /** Chi arriva da una lezione torna alla stessa tappa, sull'elenco dei suoi esercizi. */
-function BackToStep({ prefix, step }: { prefix: string; step: string }) {
+export function BackToStep({ prefix, step }: { prefix: string; step: string }) {
   const [, chapter, sezione] = /^(\d+)\/(.+)$/.exec(step) ?? [];
   if (sezione === undefined || !subjectOfPath(prefix).chapters.some((c) => c.n === Number(chapter))) return null;
   const ref = { chapter: Number(chapter), sezione };
