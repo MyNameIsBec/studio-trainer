@@ -1,6 +1,46 @@
 {
   "voci": [
     {
+      "voce": "Statistica Descrittiva con R, §3, selezione di elementi",
+      "tipo": "errore",
+      "capitolo": 1,
+      "sezioni": [
+        "1.3"
+      ],
+      "nota": "«`X[3, 2] # elemento in posizione [3,2]`», con `X <- matrix(1:10, ncol = 5)`.",
+      "giusto": "La matrice ha 2 righe: R si ferma con «subscript out of bounds»."
+    },
+    {
+      "voce": "Statistica Descrittiva con R, §5, operatori logici",
+      "tipo": "errore",
+      "capitolo": 1,
+      "sezioni": [
+        "1.5"
+      ],
+      "nota": "«`&&`, che valuta solo il primo elemento».",
+      "giusto": "Era così prima di R 4.3. Ora `&&` con vettori più lunghi di 1 dà errore."
+    },
+    {
+      "voce": "Statistica Descrittiva con R, §14, tabella di asimmetria e curtosi",
+      "tipo": "errore",
+      "capitolo": 1,
+      "sezioni": [
+        "1.14"
+      ],
+      "nota": "Come valori di `moments` senza i dati mancanti scrive, per `Ozone`, «1.231 | 4.129» e, per `Wind`, «0.449 | 3.222».",
+      "giusto": "Sui 111 giorni completi `moments` dà 1,248 e 4,204 per `Ozone`, 0,456 e 3,281 per `Wind`. I valori della nota usano la deviazione standard con $n - 1$. Quelli di `mpg` sono giusti."
+    },
+    {
+      "voce": "Statistica Descrittiva con R, §17, dataset degli appelli",
+      "tipo": "errore",
+      "capitolo": 1,
+      "sezioni": [
+        "1.17"
+      ],
+      "nota": "Per il 6 luglio: «dataset R su `mag` (magnesio)». Di `mag` e `state.region` dice che «vanno allegati con `attach()` o uniti con `cbind()`».",
+      "giusto": "`mag` è la magnitudo dei terremoti, già colonna di `quakes`. `state.region` è un vettore a sé, che si usa direttamente."
+    },
+    {
       "voce": "Probabilità e Teorema di Bayes, §3, passi 6 e 8, e §4",
       "tipo": "errore",
       "capitolo": 2,
@@ -10,6 +50,16 @@
       ],
       "nota": "Per $P(A \\cap B)$ e $P(B)$ usa 0,3125 e 0,35: nella tabella «`A 0.3125 0.40 0.75`», nell'unione «$0.75 + 0.35 - 0.3125$», in R «`P_A_and_B <- P_A - P_A_and_notB # 0.3125`» e «`P_B <- 1 - P_notB # 0.35`».",
       "giusto": "$P(A \\cap B) = 0{,}75 - 0{,}40 = 0{,}35$ e $P(B) = 1 - 0{,}6125 = 0{,}3875$. L'unione è giusta: $0{,}75 + 0{,}3875 - 0{,}35 = 0{,}7875$."
+    },
+    {
+      "voce": "Probabilità e Teorema di Bayes, §21.1, probabilità totale",
+      "tipo": "errore",
+      "capitolo": 2,
+      "sezioni": [
+        "2.21"
+      ],
+      "nota": "«$P(A)$ | $P(B|A)P(A) + P(B|A')P(A')$».",
+      "giusto": "È la formula di $P(B)$, non di $P(A)$."
     },
     {
       "voce": "Probabilità e Teorema di Bayes, §21.2",
@@ -32,14 +82,24 @@
       "giusto": "Quella riga dà 0,5556. Il fattore giusto è $P(A') = 0{,}6$: `(1-.50)*.6 / (1-PB)` dà 0,8333."
     },
     {
-      "voce": "Probabilità e Teorema di Bayes, §21.4, Binomiale (12; 0,061)",
+      "voce": "Probabilità e Teorema di Bayes, §21.3, k al posto di k − 1",
       "tipo": "errore",
       "capitolo": 2,
       "sezioni": [
         "2.21"
       ],
-      "nota": "«$P(\\ge2) = 0.131$».",
-      "giusto": "$P(X \\ge 2) = 0{,}164$. Il valore 0,131 è $P(X = 2)$."
+      "nota": "Chi scrive $k$ al posto di $k-1$: «nel 10 aprile $P(X\\ge4) = 0.3528$ mentre $P(X\\ge3) = 0.5768$».",
+      "giusto": "`ppois(4, 3, lower.tail = FALSE)` dà $P(X \\ge 5) = 0{,}1847$. Il valore 0,5768 si ottiene scrivendo $k - 2$."
+    },
+    {
+      "voce": "Probabilità e Teorema di Bayes, §21.4, evento raro",
+      "tipo": "errore",
+      "capitolo": 2,
+      "sezioni": [
+        "2.21"
+      ],
+      "nota": "«$P(\\ge2) = 0.131$», un evento raro «coerente con la disuguaglianza di Bernoulli $np \\le 1$».",
+      "giusto": "$P(X \\ge 2) = 0{,}164$; 0,131 è $P(X = 2)$. $np \\le 1$ non è una disuguaglianza di Bernoulli e non giustifica il valore: si calcola con `pbinom`."
     },
     {
       "voce": "Intervalli di Confidenza e Test di Ipotesi, §10, intervallo sugli stessi dati",
@@ -60,6 +120,26 @@
       ],
       "nota": "«`t = -1.7152, df = 9, p-value = 0.06018`», con «`s <- sd(x) # 7.74`». Conclude: «p-value = 0.060 > 0.05 → non si rifiuta $H_0$».",
       "giusto": "Con quei dati $s = 5{,}94$, $t = -2{,}236$ e il p-value è 0,026, minore di 0,05: si rifiuta $H_0$. L'intervallo unilatero arriva a 999,24, non a 1000,09."
+    },
+    {
+      "voce": "Intervalli di Confidenza e Test di Ipotesi, §30.2, confronto fra i due test",
+      "tipo": "errore",
+      "capitolo": 3,
+      "sezioni": [
+        "3.30"
+      ],
+      "nota": "«Il test con $\\sigma$ nota è molto conservativo perché sottostima la dispersione reale».",
+      "giusto": "$\\sigma = 1{,}414$ è più grande di $s = 0{,}349$: l'errore standard è maggiore, non minore. E con $\\sigma$ corretta il test non è conservativo: rifiuta $H_0$ vera con probabilità $\\alpha$."
+    },
+    {
+      "voce": "Intervalli di Confidenza e Test di Ipotesi, §30.2, regola pratica",
+      "tipo": "errore",
+      "capitolo": 3,
+      "sezioni": [
+        "3.30"
+      ],
+      "nota": "«Se $s < \\sigma$ l'effetto standard stimato è troppo piccolo e il test rigetta troppo spesso; se $s > \\sigma$ il test è troppo conservativo».",
+      "giusto": "$s$ cambia da un campione all'altro, e la $t$ ne tiene conto: con dati normali il test rifiuta $H_0$ vera con probabilità $\\alpha$. Rifiuta troppo spesso chi usa $s$ con i quantili della normale."
     },
     {
       "voce": "Intervalli di Confidenza e Test di Ipotesi, §30.2, confronto fra σ nota e ignota",
@@ -102,6 +182,158 @@
       "giusto": "È la formula giusta, come dice il §3.13: il quantile più grande sta sotto l'estremo inferiore. L'errore è metterci $\\chi^2_{\\alpha/2}$."
     },
     {
+      "voce": "Regressione Lineare con R, §10, `prezzo` nel modello multiplo",
+      "tipo": "errore",
+      "capitolo": 4,
+      "sezioni": [
+        "4.10"
+      ],
+      "nota": "Su `prezzo`, con $p = 0{,}184$: «non aggiunge informazione una volta controllate le altre variabili».",
+      "giusto": "È un mancato rifiuto, non una prova. I dati sono simulati con un effetto del prezzo pari a −2: l'effetto c'è, e il test non lo rileva."
+    },
+    {
+      "voce": "Regressione Lineare con R, §14.3, residui del 6 luglio",
+      "tipo": "errore",
+      "capitolo": 4,
+      "sezioni": [
+        "4.14"
+      ],
+      "nota": "Per il 6 luglio: «i residui sono sostanzialmente regolari».",
+      "giusto": "I residui di `mag ~ stations` hanno una curvatura: aggiungendo `stations^2`, il termine ha $p = 4 \\cdot 10^{-9}$. Non dipende dalla numerosità."
+    },
+    {
+      "voce": "Regressione Lineare con R, §14.3, modello del 10 aprile",
+      "tipo": "errore",
+      "capitolo": 4,
+      "sezioni": [
+        "4.14"
+      ],
+      "nota": "Per il 10 aprile: «Con $n = 50$ e Shapiro $p = 0.630$ il modello è ben specificato».",
+      "giusto": "La normalità dei residui non dice se la forma è giusta: aggiungendo `dpi^2`, il termine ha $p = 0{,}03$."
+    },
+    {
+      "voce": "Regressione Lineare con R, §14.4, righe con valori mancanti",
+      "tipo": "errore",
+      "capitolo": 4,
+      "sezioni": [
+        "4.14"
+      ],
+      "nota": "Senza `na.omit()`, «`lm()` butta via 42 righe: $n$ passa da 153 a 111».",
+      "giusto": "`lm(Ozone ~ Wind)` scarta solo le 37 righe senza `Ozone`: restano 116 giorni e la pendenza è −5,55. Con `na.omit()` ne restano 111 e la pendenza è −5,73."
+    },
+    {
+      "voce": "ANOVA con R, §5, interpretazione dell’interazione",
+      "tipo": "errore",
+      "capitolo": 5,
+      "sezioni": [
+        "5.5"
+      ],
+      "nota": "Con $p = 0{,}178$: «L'effetto del metodo non dipende dalla temperatura; gli effetti sono additivi».",
+      "giusto": "È un mancato rifiuto: non ci sono prove di interazione. Con 3 osservazioni per cella un'interazione reale può sfuggire."
+    },
+    {
+      "voce": "ANOVA con R, §6, §7 e §8, Brown-Forsythe",
+      "tipo": "errore",
+      "capitolo": 5,
+      "sezioni": [
+        "5.6",
+        "5.7",
+        "5.8"
+      ],
+      "nota": "Per il test di Brown-Forsythe usa «`abs(res - median(res))`», e nel template «`abs(residuals(m) - median(residuals(m)))`».",
+      "giusto": "Serve la mediana di ogni gruppo, e varianze uguali: `oneway.test(abs(y - ave(y, g, FUN = median)) ~ g, var.equal = TRUE)`. Sui tre fertilizzanti dà $p = 0{,}291$, l'istruzione della nota 0,420."
+    },
+    {
+      "voce": "ANOVA con R, §6, codice",
+      "tipo": "errore",
+      "capitolo": 5,
+      "sezioni": [
+        "5.6"
+      ],
+      "nota": "«`res <- residuals(modello)`», poi `res ~ gruppo, data = dati`.",
+      "giusto": "`modello` è quello a due vie, con 18 residui; `dati` ha 12 righe, e R si ferma. Servono i residui di `modello_anova`."
+    },
+    {
+      "voce": "ANOVA con R, §8, tabella degli appelli",
+      "tipo": "errore",
+      "capitolo": 5,
+      "sezioni": [
+        "5.8"
+      ],
+      "nota": "«`Boston` (504)».",
+      "giusto": "`Boston` ha 506 righe."
+    },
+    {
+      "voce": "ANOVA con R, §8, casi A, B e D",
+      "tipo": "errore",
+      "capitolo": 5,
+      "sezioni": [
+        "5.8"
+      ],
+      "nota": "Caso A, «un solo fattore significativo, interazione no (10 apr, 8 giu)»; caso B, «entrambi i fattori significativi, interazione no (19 feb, 25 giu)»; caso D, «nessun effetto significativo (5 feb)».",
+      "giusto": "Il 10 aprile ha due fattori significativi ($p = 0{,}038$ e $0{,}011$): caso B. Il 19 febbraio ha l'interazione significativa ($p = 1{,}4 \\cdot 10^{-6}$): solo caso C. Il 5 febbraio ha `type` significativo: caso A."
+    },
+    {
+      "voce": "ANOVA con R, §8, gradi di libertà del 5 febbraio",
+      "tipo": "errore",
+      "capitolo": 5,
+      "sezioni": [
+        "5.8"
+      ],
+      "nota": "«con 4×2 → $df = 3$ se completo, $df = 2$ se manca una cella (8 giu, 5 feb)».",
+      "giusto": "Il 5 febbraio il disegno è 2×3 e completo: $(2-1)(3-1) = 2$ gradi di libertà, senza celle vuote."
+    },
+    {
+      "voce": "ANOVA con R, §8, 3×2 con due celle vuote «su fattori diversi»",
+      "tipo": "errore",
+      "capitolo": 5,
+      "sezioni": [
+        "5.8"
+      ],
+      "nota": "«3×2 con 2 celle vuote su fattori diversi | 1».",
+      "giusto": "Sono 0. Con 4 celle restano 3 gradi di libertà, tutti usati dai due fattori (2 e 1)."
+    },
+    {
+      "voce": "Statistica Descrittiva con R, §3, costruzione",
+      "tipo": "precisazione",
+      "capitolo": 1,
+      "sezioni": [
+        "1.3"
+      ],
+      "nota": "Per una matrice 4×3 riempita con 10 numeri: «`# ERRORE: 4×3 = 12 > 10`».",
+      "giusto": "R crea la matrice riciclando i valori e dà un warning. Non è un errore che lo ferma."
+    },
+    {
+      "voce": "Statistica Descrittiva con R, §5, `attach()`",
+      "tipo": "precisazione",
+      "capitolo": 1,
+      "sezioni": [
+        "1.5"
+      ],
+      "nota": "«le variabili del dataframe diventano oggetti del workspace».",
+      "giusto": "Non entrano nel workspace: `ls()` non le mostra. Il data frame si aggiunge al percorso di ricerca."
+    },
+    {
+      "voce": "Statistica Descrittiva con R, §12, quantili",
+      "tipo": "precisazione",
+      "capitolo": 1,
+      "sezioni": [
+        "1.12"
+      ],
+      "nota": "Dopo la regola a mano: «`quantile(x, probs = p)`», come se desse lo stesso risultato.",
+      "giusto": "Sono due convenzioni: la regola a mano è `type = 2`, R usa `type = 7`. Per il primo quartile di `wt` in `mtcars` danno 2,5425 e 2,58125."
+    },
+    {
+      "voce": "Statistica Descrittiva con R, §14, formula dell'asimmetria e della curtosi",
+      "tipo": "precisazione",
+      "capitolo": 1,
+      "sezioni": [
+        "1.14"
+      ],
+      "nota": "La formula usa $s$: «$\\left(\\frac{x_i - \\bar{x}}{s}\\right)^3$». Accanto ci sono i valori di `moments`.",
+      "giusto": "`moments` usa la deviazione standard con divisore $n$. Con $s$, che divide per $n - 1$, l'asimmetria di `mpg` è 0,611 e non 0,640."
+    },
+    {
       "voce": "Probabilità e Teorema di Bayes, §21.3, 6 luglio",
       "tipo": "precisazione",
       "capitolo": 2,
@@ -110,6 +342,126 @@
       ],
       "nota": "Scambiare la probabilità di errore con quella di successo «sposta la risposta di Bayes da 0.664 a 0.335».",
       "giusto": "0,335 è $1 - 0{,}664$, cioè la probabilità che la consegna sia da smartphone se non ha errori. Scambiando l'evento si trova $P(\\text{computer} \\mid \\text{errore}) = 0{,}426$."
+    },
+    {
+      "voce": "Intervalli di Confidenza e Test di Ipotesi, §17, decisione con l’intervallo",
+      "tipo": "precisazione",
+      "capitolo": 3,
+      "sezioni": [
+        "3.17"
+      ],
+      "nota": "L'intervallo di confidenza si usa «solo per test bilaterale».",
+      "giusto": "Vale per l'intervallo a due lati. A un test unilaterale al 5% corrisponde l'intervallo a un lato al 95%, che `t.test()` stampa con `alternative`."
+    },
+    {
+      "voce": "Intervalli di Confidenza e Test di Ipotesi, §22, varianze non uguali",
+      "tipo": "precisazione",
+      "capitolo": 3,
+      "sezioni": [
+        "3.22"
+      ],
+      "nota": "«Il test manuale condf della pastebin non si applica».",
+      "giusto": "La frase non ha senso: è il resto di un copia e incolla. Senza varianze uguali `t.test(x1, x2)` usa Welch, che si può fare anche a mano."
+    },
+    {
+      "voce": "Intervalli di Confidenza e Test di Ipotesi, §27, p-value",
+      "tipo": "precisazione",
+      "capitolo": 3,
+      "sezioni": [
+        "3.27"
+      ],
+      "nota": "«Il p-value è $P(\\text{dati} \\mid H_0)$».",
+      "giusto": "È la probabilità, sotto $H_0$, di una statistica almeno così estrema, non di quei dati esatti."
+    },
+    {
+      "voce": "Intervalli di Confidenza e Test di Ipotesi, §27, regione critica",
+      "tipo": "precisazione",
+      "capitolo": 3,
+      "sezioni": [
+        "3.27"
+      ],
+      "nota": "«Regione critica del chi-quadrato solo a destra».",
+      "giusto": "Vale per i test di indipendenza e adattamento, con $X^2$. Nel test sulla varianza (§3.24) si rifiuta a sinistra, a destra o da entrambe le parti, secondo $H_1$."
+    },
+    {
+      "voce": "Regressione Lineare con R, §2, commento al codice",
+      "tipo": "precisazione",
+      "capitolo": 4,
+      "sezioni": [
+        "4.2"
+      ],
+      "nota": "«versione campionaria → moltiplico per (n-1)/n».",
+      "giusto": "Di solito si chiama campionaria la covarianza con $n - 1$, quella di `cov()`: 991,26. Quella calcolata, 971,44, ha divisore $n$, come la formula della nota."
+    },
+    {
+      "voce": "Regressione Lineare con R, §8, intervalli di previsione",
+      "tipo": "precisazione",
+      "capitolo": 4,
+      "sezioni": [
+        "4.8"
+      ],
+      "nota": "«`# Con intervallo di confidenza`»: per le previsioni mostra solo `interval = \"confidence\"`.",
+      "giusto": "È l'intervallo per la media di $Y$. Per una nuova osservazione serve `interval = \"prediction\"`, molto più largo."
+    },
+    {
+      "voce": "Regressione Lineare con R, §13, valutazione del modello",
+      "tipo": "precisazione",
+      "capitolo": 4,
+      "sezioni": [
+        "4.13"
+      ],
+      "nota": "«R² alto (> 0.7 buono)».",
+      "giusto": "Non è una soglia generale: dipende dal campo e dall'uso. Un $R^2$ alto non esclude residui con una curva."
+    },
+    {
+      "voce": "Regressione Lineare con R, §14.4, quarto pannello",
+      "tipo": "precisazione",
+      "capitolo": 4,
+      "sezioni": [
+        "4.14"
+      ],
+      "nota": "«punti con leverage alta, quei casi influenzano la retta».",
+      "giusto": "Leverage alta vuol dire $x$ lontana dalla media. L'influenza dipende anche dal residuo: si guarda la distanza di Cook."
+    },
+    {
+      "voce": "ANOVA con R, §2, controllo della scomposizione",
+      "tipo": "precisazione",
+      "capitolo": 5,
+      "sezioni": [
+        "5.2"
+      ],
+      "nota": "Per controllare la scomposizione: «`SST == (SSB + SSW)`».",
+      "giusto": "Con questi dati dà TRUE, con altri no, per l'arrotondamento: con `PlantGrowth` dà FALSE. Conviene `all.equal()`."
+    },
+    {
+      "voce": "ANOVA con R, §3, commento a Tukey",
+      "tipo": "precisazione",
+      "capitolo": 5,
+      "sezioni": [
+        "5.3"
+      ],
+      "nota": "«A e C non differiscono».",
+      "giusto": "$p = 0{,}975$: non ci sono prove di una differenza."
+    },
+    {
+      "voce": "ANOVA con R, §4, interazione nel grafico",
+      "tipo": "precisazione",
+      "capitolo": 5,
+      "sezioni": [
+        "5.4"
+      ],
+      "nota": "Con interazione: «linee che si incrociano».",
+      "giusto": "Basta che non siano parallele: possono divergere senza incrociarsi."
+    },
+    {
+      "voce": "ANOVA con R, §4, scomposizione con due fattori",
+      "tipo": "precisazione",
+      "capitolo": 5,
+      "sezioni": [
+        "5.4"
+      ],
+      "nota": "«$SS_T = SS_A + SS_B + SS_{AB} + SS_E$», senza condizioni.",
+      "giusto": "È esatta con celle di uguale numerosità. Con disegni sbilanciati `aov()` usa somme sequenziali, che dipendono dall'ordine dei fattori."
     }
   ]
 }

@@ -1,0 +1,1339 @@
+{
+  "chapter": 3,
+  "title": "Intervalli di Confidenza e Test di Ipotesi",
+  "note": "Statistica/Intervalli di Confidenza e Test di Ipotesi.md",
+  "questions": [
+    {
+      "id": "c03-q001",
+      "type": "mcq",
+      "sezione": "3.1",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Due studenti estraggono ciascuno un proprio campione di 30 persone dalla stessa popolazione. Quali quantità saranno quasi certamente diverse fra i due?",
+      "options": [
+        "Nessuna, perché la popolazione è la stessa",
+        "μ e σ, perché ogni campione ha i propri parametri",
+        "x̄ e μ, perché la media vera segue quella osservata",
+        "x̄ e s, perché dipendono dal campione estratto"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "μ e σ sono parametri: descrivono la popolazione e non cambiano da un campione all’altro. x̄ e s sono statistiche, calcolate sui dati, e variano con l’estrazione. La popolazione comune fa sì che le stime si aggirino intorno agli stessi valori, non che coincidano."
+    },
+    {
+      "id": "c03-q002",
+      "type": "mcq",
+      "sezione": "3.1",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Da una popolazione con σ = 10 si estraggono 30 valori e `sd()` dà 9,13. Come si interpreta la differenza?",
+      "options": [
+        "Il campione non è casuale: altrimenti s sarebbe maggiore di σ",
+        "C’è un errore: con 30 osservazioni s deve essere uguale a σ",
+        "È normale: s è una stima di σ e oscilla da un campione all’altro",
+        "È l’effetto di n − 1: dividendo per n si avrebbe proprio 10"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La deviazione standard del campione è una variabile aleatoria: a volte è sotto σ, a volte sopra. Con n più grande tende ad avvicinarsi, ma nessun n garantisce l’uguaglianza. Dividere per n invece che per n − 1 darebbe un valore ancora più piccolo, 8,98."
+    },
+    {
+      "id": "c03-q003",
+      "type": "mcq",
+      "sezione": "3.2",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Un campione di 36 misure ha deviazione standard 12. Che cosa misura il valore 12/√36 = 2?",
+      "options": [
+        "Di quanto oscilla, in modo tipico, la media fra un campione e l’altro",
+        "Di quanto diminuisce la deviazione standard aggiungendo misure",
+        "Di quanto la media calcolata è sicuramente lontana da quella vera",
+        "Di quanto si scosta, in modo tipico, una misura dalla media"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "È l’errore standard della media (stimato con s): riguarda la media campionaria, non le singole misure, per le quali vale 12. Non dà l’errore commesso in questo campione, che resta ignoto. Aggiungendo misure diminuisce l’errore standard, non la dispersione dei dati, che resta intorno a σ."
+    },
+    {
+      "id": "c03-q004",
+      "type": "mcq",
+      "sezione": "3.2",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Da una popolazione normale con media 10 e varianza 16 si estraggono campioni di 20 osservazioni. Qual è la distribuzione della media campionaria?",
+      "options": [
+        "Normale con media 0,5 e varianza 0,8",
+        "Normale con media 10 e varianza 0,8",
+        "t di Student con 19 gradi di libertà",
+        "Normale con media 10 e varianza 16"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La media campionaria ha la stessa media della popolazione e varianza σ²/n = 16/20 = 0,8. 16 è la varianza di una singola osservazione. Si divide per n la varianza, non la media. La t riguarda (x̄ − μ)/(s/√n), cioè la media standardizzata con la deviazione standard stimata."
+    },
+    {
+      "id": "c03-q005",
+      "type": "mcq",
+      "sezione": "3.3",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Da una popolazione normale si estraggono 20 valori. Quale distribuzione ha (n − 1)S²/σ²?",
+      "options": [
+        "Normale con media 19 e varianza 1",
+        "Chi-quadrato con 19 gradi di libertà",
+        "t di Student con 19 gradi di libertà",
+        "Chi-quadrato con 20 gradi di libertà"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Una somma di quadrati di scarti dalla media campionaria, divisa per σ², è un chi-quadrato con n − 1 gradi di libertà: se ne perde uno perché la media è stimata. La t riguarda la media, non la varianza. Il chi-quadrato con 19 gradi di libertà ha sì media 19, ma varianza 38 e una coda a destra: non è una normale."
+    },
+    {
+      "id": "c03-q006",
+      "type": "mcq",
+      "sezione": "3.3",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Che cosa succederebbe dividendo la somma dei quadrati degli scarti per n invece che per n − 1, su molti campioni?",
+      "options": [
+        "In media si otterrebbe proprio σ²",
+        "In media si otterrebbe un valore più grande di σ²",
+        "In media si otterrebbe un valore più piccolo di σ²",
+        "Si otterrebbe σ² ma solo con campioni piccoli"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Gli scarti si calcolano da x̄, che sta per costruzione al centro dei dati: sono in media più piccoli di quelli dalla vera μ. Dividere per n − 1 compensa esattamente, e così S² è uno stimatore corretto. L’effetto è più forte con campioni piccoli (con n = 5 si troverebbe in media l’80% di σ²) e quasi sparisce con quelli grandi."
+    },
+    {
+      "id": "c03-q007",
+      "type": "mcq",
+      "sezione": "3.4",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Un campione normale di 15 osservazioni, varianza ignota. Quale quantile serve per un intervallo di confidenza al 95% per la media?",
+      "options": [
+        "`qt(0.975, df = 14)`",
+        "`qt(0.95, df = 14)`",
+        "`qnorm(0.975)`",
+        "`qt(0.975, df = 15)`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con σ stimata da s si usa la t con n − 1 = 14 gradi di libertà. Al 95% restano due code da 2,5%, quindi l’ordine è 0,975: 2,145. Con 0,95 si avrebbe un intervallo al 90%. `qnorm()` vale quando σ è nota, e qui darebbe un intervallo troppo stretto."
+    },
+    {
+      "id": "c03-q008",
+      "type": "mcq",
+      "sezione": "3.4",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Perché (x̄ − μ)/(s/√n) è più dispersa di (x̄ − μ)/(σ/√n)?",
+      "options": [
+        "Perché s si divide per √n e σ si divide per n",
+        "Perché con s la media campionaria è meno precisa",
+        "Perché s è più piccola di σ in ogni campione",
+        "Perché da un campione all’altro cambia anche s"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Nella prima statistica variano numeratore e denominatore: quando capita un s piccolo il rapporto diventa grande. Da qui le code più pesanti della t. s può essere minore o maggiore di σ. La precisione di x̄ non dipende da come la si standardizza, e in entrambe le formule si divide per √n."
+    },
+    {
+      "id": "c03-q009",
+      "type": "mcq",
+      "sezione": "3.5",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Due campioni indipendenti, di 10 e 15 osservazioni, vengono da popolazioni normali con la stessa varianza. Quale distribuzione ha S₁²/S₂²?",
+      "options": [
+        "F con 10 e 15 gradi di libertà",
+        "F con 9 e 14 gradi di libertà",
+        "Chi-quadrato con 23 gradi di libertà",
+        "t di Student con 23 gradi di libertà"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il rapporto fra due varianze campionarie indipendenti segue una F, con n₁ − 1 gradi di libertà al numeratore e n₂ − 1 al denominatore: in ogni campione se ne perde uno per la media. Il chi-quadrato riguarda una varianza sola, rapportata a σ². La t con n₁ + n₂ − 2 = 23 gradi di libertà serve a confrontare le due medie."
+    },
+    {
+      "id": "c03-q010",
+      "type": "mcq",
+      "sezione": "3.5",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "La popolazione è chiaramente asimmetrica e σ è nota. Quando si può usare la normale per la media campionaria?",
+      "options": [
+        "Mai: con dati asimmetrici la media campionaria è asimmetrica per ogni n",
+        "Quando il campione è piccolo, perché pochi dati mostrano poca asimmetria",
+        "Sempre: se σ è nota la forma della popolazione non conta",
+        "Quando il campione è grande: vale il teorema del limite centrale"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Con una popolazione normale la distribuzione di x̄ è normale per ogni n; altrimenti lo diventa, in modo approssimato, al crescere di n. Più la popolazione è asimmetrica, più grande deve essere il campione. Conoscere σ risolve un altro problema, quello di stimarla. Pochi dati rendono l’asimmetria difficile da vedere, non assente."
+    },
+    {
+      "id": "c03-q011",
+      "type": "mcq",
+      "sezione": "3.6",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Per stimare μ di una popolazione normale, media e mediana campionarie sono entrambe corrette. In una simulazione con campioni di 20 osservazioni (σ = 4) l’errore quadratico medio è 0,79 per la media e 1,18 per la mediana. Che cosa se ne conclude?",
+      "options": [
+        "La media è preferibile: a parità di correttezza ha varianza minore",
+        "La mediana è distorta: il suo errore quadratico medio è maggiore",
+        "La mediana è preferibile: è più robusta ai valori anomali",
+        "La media dà una stima più vicina a μ in ogni singolo campione"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "L’errore quadratico medio è varianza più distorsione al quadrato: se la distorsione è zero per entrambe, la differenza è tutta di varianza, e la media è più efficiente. È un risultato medio: in un singolo campione la mediana può cadere più vicino a μ. La robustezza è un pregio con dati anomali, ma qui la popolazione è normale."
+    },
+    {
+      "id": "c03-q012",
+      "type": "mcq",
+      "sezione": "3.6",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Lo stimatore A è corretto e ha varianza 2. Lo stimatore B ha distorsione 0,5 e varianza 1. Quale ha l’errore quadratico medio più piccolo?",
+      "options": [
+        "A: uno stimatore corretto ha errore nullo",
+        "B: 1 + 0,5 = 1,5, contro 2 di A",
+        "B: 1 + 0,5² = 1,25, contro 2 di A",
+        "A: fra due stimatori si sceglie quello corretto"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "L’errore quadratico medio di B è varianza più il quadrato della distorsione, 1,25. Dimenticando il quadrato si trova 1,5: la scelta non cambia, ma il valore è sbagliato. Corretto vuol dire che le stime sono giuste in media, non che non sbaglino. Uno stimatore un po’ distorto ma più stabile può essere preferibile."
+    },
+    {
+      "id": "c03-q013",
+      "type": "mcq",
+      "sezione": "3.6",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Per stimare μ si usa soltanto la prima osservazione, X₁, ignorando le altre. Quale difetto ha questo stimatore?",
+      "options": [
+        "Nessuno: il suo valore atteso è uguale a μ",
+        "Dipende dal campione estratto, mentre x̄ no",
+        "È distorto: in media non dà μ",
+        "Non migliora al crescere di n: non è consistente"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "E[X₁] = μ, quindi è corretto, ma la sua varianza resta σ² anche con mille osservazioni; quella di x̄ è σ²/n e tende a zero. Anche x̄ dipende dal campione. La correttezza da sola non basta: contano pure la varianza e la consistenza."
+    },
+    {
+      "id": "c03-q014",
+      "type": "mcq",
+      "sezione": "3.8",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Quaranta studenti estraggono ciascuno un campione dalla stessa popolazione e costruiscono un intervallo al 95% per μ. Che cosa ci si aspetta?",
+      "options": [
+        "Che circa 2 studenti su 40 abbiano sbagliato i calcoli",
+        "Che circa 2 intervalli su 40 non contengano μ",
+        "Che i 40 intervalli siano uguali, perché il livello è lo stesso",
+        "Che tutti e 40 contengano μ, se i conti sono giusti"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il 95% è la frequenza con cui il metodo riesce: in media il 5% degli intervalli, 2 su 40, manca μ anche senza nessun errore di calcolo. Ogni campione dà un centro e, se σ è stimata, anche un’ampiezza diversa."
+    },
+    {
+      "id": "c03-q015",
+      "type": "mcq",
+      "sezione": "3.8",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Due laboratori stimano la stessa media μ e ottengono gli intervalli al 95% [4,1; 5,3] e [4,6; 5,9]. Quale commento è corretto?",
+      "options": [
+        "Sono compatibili: ogni campione dà un intervallo diverso",
+        "μ sta fra 4,6 e 5,3, perché deve stare in entrambi",
+        "μ è cambiata fra la prima e la seconda misura",
+        "Uno dei due è sbagliato, perché μ ha un solo valore"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "μ è fissa, sono gli intervalli a variare con il campione. È possibile che la contengano entrambi, uno solo o nessuno: nulla obbliga μ a stare nella parte comune, anche se i valori fra 4,6 e 5,3 sono compatibili con entrambi i campioni. Estremi diversi non indicano un errore né una variazione di μ."
+    },
+    {
+      "id": "c03-q016",
+      "type": "mcq",
+      "sezione": "3.9",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "La deviazione standard di uno strumento è nota, σ = 2, e `x` contiene 50 misure. Quale istruzione usa questa informazione per l’intervallo al 95% della media?",
+      "options": [
+        "`mean(x) + c(-1, 1) * qnorm(0.975) * 2 / 50`",
+        "`mean(x) + c(-1, 1) * qnorm(0.95) * 2 / sqrt(50)`",
+        "`mean(x) + c(-1, 1) * qnorm(0.975) * 2 / sqrt(50)`",
+        "`mean(x) + c(-1, 1) * qt(0.975, 49) * sd(x) / sqrt(50)`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Con σ nota si usano il quantile normale e σ stessa, divisa per √n. `qnorm(0.95)` lascia il 5% in ogni coda e dà un intervallo al 90%. La t con `sd(x)` è il metodo per σ ignota: qui scarterebbe un’informazione disponibile. Con `2 / 50` manca la radice, e l’intervallo sarebbe 7 volte troppo stretto."
+    },
+    {
+      "id": "c03-q017",
+      "type": "mcq",
+      "sezione": "3.9",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Con gli stessi dati e σ nota, si passa dal livello di confidenza 90% al 99%. Che cosa succede all’intervallo?",
+      "options": [
+        "Si allarga: il quantile normale è più grande",
+        "Resta uguale: dipende solo da σ e da n",
+        "Si allarga: l’errore standard aumenta con il livello",
+        "Si restringe: più confidenza significa più precisione"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Per contenere μ più spesso il metodo deve dare intervalli più larghi: il quantile passa da 1,645 a 2,576, e l’ampiezza diventa 2,576/1,645 = 1,57 volte. L’errore standard σ/√n non cambia, cambia solo il quantile. Più confidenza si paga con meno precisione; per avere entrambe serve un campione più grande."
+    },
+    {
+      "id": "c03-q018",
+      "type": "mcq",
+      "sezione": "3.10",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Per la durata di 10 batterie, dichiarata di 1000 ore, `t.test(x)` dà:\n```\n95 percent confidence interval:\n  991.5505 1000.0495\nsample estimates:\nmean of x\n    995.8\n```\nChe cosa si può dire al 95%?",
+      "options": [
+        "La media vera è 1000 ore, perché 1000 è dentro l’intervallo",
+        "Il 95% delle batterie dura fra 991,55 e 1000,05 ore",
+        "La durata media vera è 995,8 ore, quindi la dichiarazione è falsa",
+        "1000 è compatibile con i dati, anche se è vicinissimo all’estremo"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "L’intervallo raccoglie i valori di μ compatibili con i dati: 1000 c’è, per 5 centesimi di ora. Essere dentro non lo dimostra vero, e 995,8 è solo la stima. L’intervallo riguarda la media, non le singole batterie: già fra le 10 osservate 6 sono fuori. Attenzione: la nota scrive per questi dati [992,11; 1000,49]; l’intervallo giusto è quello mostrato qui."
+    },
+    {
+      "id": "c03-q019",
+      "type": "mcq",
+      "sezione": "3.10",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Il vettore `x` ha `n` valori e σ è ignota. Quale istruzione calcola il margine di errore dell’intervallo al 95% per la media?",
+      "options": [
+        "`qt(0.975, n - 1) * sd(x) / sqrt(n - 1)`",
+        "`qt(0.95, n - 1) * sd(x) / sqrt(n)`",
+        "`qt(0.975, n - 1) * sd(x) / sqrt(n)`",
+        "`qt(0.975, n - 1) * var(x) / sqrt(n)`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il margine è quantile per errore standard. Nell’errore standard va la deviazione standard, non la varianza. L’ordine del quantile è 0,975, perché il 5% si divide in due code. n − 1 sono i gradi di libertà della t, ed è già dentro `sd()`: sotto la radice va n."
+    },
+    {
+      "id": "c03-q020",
+      "type": "mcq",
+      "sezione": "3.10",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Un intervallo al 95% per una media, con σ ignota, è [244,1; 254,3]. Quanto valgono la stima puntuale e il margine di errore?",
+      "options": [
+        "249,2 e 10,2",
+        "249,2 e 5,1",
+        "244,1 e 5,1",
+        "254,3 e 10,2"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L’intervallo per la media è simmetrico: la stima è il punto centrale, (244,1 + 254,3)/2 = 249,2, e il margine è metà dell’ampiezza, 10,2/2 = 5,1. Questo non vale per l’intervallo della varianza, che non è simmetrico intorno a s²."
+    },
+    {
+      "id": "c03-q021",
+      "type": "mcq",
+      "sezione": "3.11",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Con 6 osservazioni e σ ignota, uno studente usa per sbaglio 1,96 invece del quantile t. Che effetto ha sull’intervallo «al 95%»?",
+      "options": [
+        "È troppo largo, e contiene μ in più del 95% dei campioni",
+        "È troppo stretto, e contiene μ in meno del 95% dei campioni",
+        "È centrato su un valore sbagliato, ma ha l’ampiezza giusta",
+        "Nessuno: 1,96 è il quantile al 95% per ogni campione normale"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il quantile giusto è 2,571: usando 1,96 l’intervallo è largo il 76% di quello corretto. La copertura vera sarebbe circa l’89%. Il centro resta x̄ in entrambi i casi. 1,96 vale quando σ è nota, oppure come approssimazione con campioni grandi."
+    },
+    {
+      "id": "c03-q022",
+      "type": "mcq",
+      "sezione": "3.11",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Con 500 osservazioni e σ ignota `qt(0.975, 499)` dà 1,965, `qnorm(0.975)` dà 1,960. Che cosa se ne ricava?",
+      "options": [
+        "Con campioni grandi σ diventa nota, quindi la t sarebbe un errore",
+        "La t è più precisa della normale, quindi dà intervalli più stretti",
+        "I due metodi coincidono per ogni n, le differenze sono arrotondamenti",
+        "La t resta il metodo giusto, ma qui la scelta non cambia quasi nulla"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Al crescere di n la stima s diventa molto precisa e la t si avvicina alla normale. σ però resta ignota: usare la t è corretto con ogni n. Il suo quantile è sempre un po’ più grande, quindi gli intervalli sono più larghi, non più stretti; con n piccolo la differenza è importante (2,571 con 5 gradi di libertà)."
+    },
+    {
+      "id": "c03-q023",
+      "type": "mcq",
+      "sezione": "3.12",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Su 500 intervistati 230 sono favorevoli. `p <- 230 / 500` e `n <- 500`. Quale istruzione dà l’intervallo al 95% con l’approssimazione normale?",
+      "options": [
+        "`p + c(-1, 1) * qnorm(0.975) * sqrt(p / n)`",
+        "`p + c(-1, 1) * qnorm(0.975) * p * (1 - p) / sqrt(n)`",
+        "`p + c(-1, 1) * qnorm(0.975) * sqrt(p * (1 - p) / n)`",
+        "`p + c(-1, 1) * qnorm(0.975) * sqrt(p * (1 - p)) / n`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La varianza di una proporzione è p(1 − p)/n: tutta questa quantità va sotto radice, e l’errore standard è 0,022. `p * (1 - p) / sqrt(n)` divide per √n la varianza invece della deviazione standard, in `sqrt(p * (1 - p)) / n` n resta fuori dalla radice, in `sqrt(p / n)` manca 1 − p. L’intervallo giusto è [0,416; 0,504]."
+    },
+    {
+      "id": "c03-q024",
+      "type": "mcq",
+      "sezione": "3.12",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Il 46% di 500 intervistati è favorevole; l’intervallo al 95% è [0,416; 0,504]. Si può scrivere «la maggioranza della popolazione non è favorevole»?",
+      "options": [
+        "No, al 95%: i dati sono compatibili anche con una quota del 50% o poco più",
+        "Sì: la stima, 46%, è minore del 50% e il campione è grande",
+        "No: su una popolazione non si può dire nulla partendo da un campione",
+        "Sì: quasi tutto l’intervallo sta sotto 0,50, quindi la conclusione è certa"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "0,50 è dentro l’intervallo, anche se vicino al bordo: la differenza dal 50% può dipendere dal campionamento. La stima puntuale da sola non tiene conto dell’errore. Conta se 0,50 è dentro o fuori, non quanta parte dell’intervallo gli sta sotto. Dal campione qualcosa si ricava: la quota è plausibilmente fra il 42% e il 50%."
+    },
+    {
+      "id": "c03-q025",
+      "type": "mcq",
+      "sezione": "3.13",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Per σ² si vuole un intervallo al 99%, invece che al 95%, da un campione normale di `n` valori. Quali quantili si mettono al denominatore?",
+      "options": [
+        "`qchisq(c(0.995, 0.005), n - 1)`",
+        "`qchisq(c(0.99, 0.01), n - 1)`",
+        "`qchisq(c(0.975, 0.025), n - 1)`",
+        "`qt(c(0.995, 0.005), n - 1)`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Fuori dall’intervallo resta l’1%, diviso in due code da 0,5%: gli ordini sono 0,995 e 0,005. Con 0,99 e 0,01 il livello è 98%, con 0,975 e 0,025 è 95%. La t serve per la media, e un suo quantile è negativo: darebbe un estremo negativo per una varianza. L’intervallo è `(n - 1) * var(x)` diviso per i due quantili, ed è più largo di quello al 95%."
+    },
+    {
+      "id": "c03-q026",
+      "type": "mcq",
+      "sezione": "3.13",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "L’intervallo al 95% per σ² è [4; 25] cm². Qual è l’intervallo al 95% per σ?",
+      "options": [
+        "[2; 12,5] cm",
+        "[4; 25] cm",
+        "[16; 625] cm",
+        "[2; 5] cm"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "σ è la radice di σ², e la radice conserva l’ordine: basta applicarla ai due estremi, e il livello di confidenza resta lo stesso. Elevando al quadrato si va nella direzione opposta. Dividere per 2 non è fare la radice, e l’unità cambia da cm² a cm, quindi i numeri non possono restare uguali."
+    },
+    {
+      "id": "c03-q027",
+      "type": "mcq",
+      "sezione": "3.14",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Con σ = 8000 e margine di errore 1000, al 95% la formula dà n = 245,9. Quante osservazioni servono?",
+      "options": [
+        "31: è la radice del numero ottenuto, ×2",
+        "246: si arrotonda per eccesso",
+        "245: si arrotonda per difetto, così costa meno",
+        "123: basta metà campione per ogni lato"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "n deve essere intero e il margine non deve superare 1000: con 245 lo supererebbe di poco, quindi si usa `ceiling()`. La formula (z · σ/E)² comprende già il quadrato, e il margine vale contemporaneamente sui due lati: non c’è altro da dividere o da estrarre."
+    },
+    {
+      "id": "c03-q028",
+      "type": "mcq",
+      "sezione": "3.14",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Si tiene fisso il margine di errore e si passa dal 95% al 99% di confidenza. Come cambia la dimensione del campione?",
+      "options": [
+        "Aumenta di circa il 31%",
+        "Aumenta di circa il 4%",
+        "Aumenta di circa il 73%",
+        "Diminuisce di circa il 42%"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "n è proporzionale al quadrato del quantile: (2,576/1,960)² = 1,73. Il 31% è l’aumento del solo quantile, senza il quadrato. Il 4% confronta i due livelli, 99/95, che nella formula non entrano direttamente. Il campione deve crescere: si chiede più confidenza con la stessa precisione."
+    },
+    {
+      "id": "c03-q029",
+      "type": "mcq",
+      "sezione": "3.15",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Un esercizio dà 12 misure da una popolazione normale e dice: «la varianza del processo è nota e pari a 4». Chiede un intervallo per la media. Quale metodo sfrutta tutta l’informazione data?",
+      "options": [
+        "La normale con s calcolata dai dati",
+        "La t con 11 gradi di libertà e σ = 2",
+        "La t con 11 gradi di libertà e s calcolata dai dati",
+        "La normale con σ = 2, che è nota"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Conta se σ è data, non quanto è grande il campione: con la popolazione normale e σ nota la media standardizzata è esattamente normale anche con n = 12. La t serve quando al posto di σ c’è s. La t con s darebbe un intervallo valido, ma ignorerebbe il dato sulla varianza. Mescolare i due metodi, t con σ oppure normale con s, dà un livello di confidenza diverso dal 95%."
+    },
+    {
+      "id": "c03-q030",
+      "type": "mcq",
+      "sezione": "3.15",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "L’intervallo al 95% per il rapporto fra due varianze, σ₁²/σ₂², è [0,6; 3,1]. Che cosa si conclude al 5%?",
+      "options": [
+        "La prima varianza è maggiore, perché 3,1 è lontano da 1",
+        "Non ci sono prove contro un rapporto pari a 5",
+        "Non ci sono prove che le due varianze siano diverse",
+        "Le due varianze sono uguali, perché 1 è dentro"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Per un rapporto il valore che corrisponde all’uguaglianza è 1, non 0: 1 è dentro, quindi il test bilaterale al 5% non rifiuta. Un rapporto di 5 invece è fuori, e i dati lo contraddicono. L’uguaglianza non è però dimostrata: sono compatibili anche rapporti di 0,6 o di 3. L’intervallo non è simmetrico, e un estremo lontano da 1 non basta a dire quale varianza è più grande."
+    },
+    {
+      "id": "c03-q073",
+      "type": "mcq",
+      "sezione": "3.15",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Traccia: «Su 200 clienti, 130 pagano con la carta. Si può affermare, al 5%, che la quota nella popolazione supera il 60%?» Quale metodo serve?",
+      "options": [
+        "Test z per una proporzione, unilaterale destro",
+        "Test chi-quadrato di indipendenza fra cliente e pagamento",
+        "Test z per una media con σ nota, unilaterale destro",
+        "Test t per una media con σ ignota, unilaterale destro"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il dato è un conteggio di sì e no su n prove, quindi il parametro è una proporzione; «supera» indica la coda destra. L’errore standard è √(0,6 · 0,4/200) = 0,0346, z = 0,05/0,0346 = 1,44 e p = 0,074: al 5% non si rifiuta. Il test z o t per una media richiede misure numeriche, con σ data dal testo oppure stimata con s. Il chi-quadrato di indipendenza serve con due variabili categoriche incrociate in una tabella; qui la variabile è una sola."
+    },
+    {
+      "id": "c03-q031",
+      "type": "mcq",
+      "sezione": "3.16",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Un produttore dichiara un peso medio di 500 g, ed è vero. Un controllo su 20 confezioni conclude, al 5%, che il peso medio è diverso. Che cosa è successo?",
+      "options": [
+        "Un errore di I specie: il test ha rifiutato una dichiarazione vera",
+        "Un errore di II specie: il test non ha riconosciuto che la dichiarazione è vera",
+        "Un errore di calcolo: con H₀ vera il test non può arrivare a rifiutarla",
+        "Nessun errore: se il test rifiuta H₀, il peso medio non può essere proprio 500 g"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Rifiutare un’ipotesi vera è l’errore di I specie, e la sua probabilità è α, scelta prima. L’errore di II specie è il contrario: non rifiutare un’ipotesi falsa. Un campione può essere insolito per puro caso, quindi il rifiuto è possibile anche con conti giusti e H₀ vera."
+    },
+    {
+      "id": "c03-q032",
+      "type": "mcq",
+      "sezione": "3.16",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Un test con α = 0,05 dà p = 0,07. Uno studente propone di passare ad α = 0,10 per poter rifiutare H₀. Perché non va bene?",
+      "options": [
+        "Con α più grande si rifiuta di meno, quindi non servirebbe",
+        "Il livello va fissato prima: scelto dopo, non controlla più l’errore",
+        "Con α = 0,10 il p-value andrebbe ricalcolato, e potrebbe salire",
+        "α = 0,10 non è ammesso: il livello massimo di un test è 0,05"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Se si sceglie α guardando il p-value si può sempre rifiutare, e la probabilità di errore di I specie non è più quella dichiarata. Si riporta p = 0,07 e si dice che al 5% non si rifiuta. Il p-value non dipende da α, 0,10 è un livello legittimo se deciso in anticipo, e un α più grande rende il rifiuto più facile."
+    },
+    {
+      "id": "c03-q033",
+      "type": "mcq",
+      "sezione": "3.16",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Un test su 8 osservazioni non rifiuta H₀. In quale direzione cambia la potenza se si raccolgono 80 osservazioni, con lo stesso α?",
+      "options": [
+        "Aumenta: cresce anche la probabilità di errore di I specie",
+        "Resta uguale: la potenza dipende soltanto da α",
+        "Diminuisce: con più dati aumenta anche la variabilità",
+        "Aumenta: una differenza reale si riconosce più facilmente"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La potenza è la probabilità di rifiutare H₀ quando è falsa. Con n più grande l’errore standard si riduce e le differenze reali emergono. La variabilità dei singoli dati non cresce con n. α resta quello fissato, quindi l’errore di I specie non aumenta. Per questo un mancato rifiuto con 8 osservazioni dice poco."
+    },
+    {
+      "id": "c03-q034",
+      "type": "mcq",
+      "sezione": "3.17",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "In un test bilaterale con σ nota si trova z = −2,1. Quale istruzione dà il p-value?",
+      "options": [
+        "`1 - pnorm(-2.1)`",
+        "`2 * pnorm(-2.1)`",
+        "`pnorm(-2.1)`",
+        "`2 * pnorm(2.1)`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Contano i valori lontani da zero in entrambe le direzioni: si raddoppia la coda sotto −2,1 e si trova 0,036. Una sola coda, 0,018, vale per H₁ unilaterale sinistra. `2 * pnorm(2.1)` è quasi 2, impossibile per una probabilità. `1 - pnorm(-2.1)` è l’area a destra di −2,1, 0,982."
+    },
+    {
+      "id": "c03-q035",
+      "type": "mcq",
+      "sezione": "3.17",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Si verifica H₀: μ = 50 contro H₁: μ > 50 con 12 osservazioni e si ottiene t = −1,5. Quale p-value ci si deve aspettare?",
+      "options": [
+        "Basso, circa 0,08: il valore di t è lontano da zero",
+        "Circa 0,16: si raddoppia la coda perché t è negativo",
+        "Alto, circa 0,92: la media osservata va nella direzione opposta a H₁",
+        "Nessuno: con t negativo il test unilaterale destro non si può fare"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il p-value unilaterale destro è P(T > −1,5) = 0,919: una media sotto 50 non è una prova a favore di μ > 50. 0,081 è la coda sinistra, giusta per H₁: μ < 50. 0,162 è il p-value bilaterale. Il test si può sempre fare: semplicemente non rifiuta."
+    },
+    {
+      "id": "c03-q036",
+      "type": "mcq",
+      "sezione": "3.17",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "L’intervallo al 95% per μ, a due lati, è [12,3; 15,9]. Che cosa si sa del test H₀: μ = 12 contro H₁: μ ≠ 12, sugli stessi dati e con lo stesso metodo?",
+      "options": [
+        "Il p-value è minore di 0,05",
+        "Il p-value è maggiore di 0,05",
+        "Serve la media campionaria per saperlo",
+        "Il p-value è esattamente 0,05"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "12 è fuori dall’intervallo al 95%, e questo equivale al rifiuto nel test bilaterale al 5%. Il p-value varrebbe 0,05 solo se 12 coincidesse con un estremo. La media, 14,1, non serve per rispondere. Attenzione: la nota scrive che questo metodo vale solo per i test bilaterali; vale per l’intervallo a due lati, ma ogni test unilaterale ha il suo intervallo a un lato, che `t.test()` stampa."
+    },
+    {
+      "id": "c03-q037",
+      "type": "mcq",
+      "sezione": "3.18",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "25 misure hanno media 102,1; σ = 4 è nota. Quanto vale la statistica per H₀: μ = 100?",
+      "options": [
+        "13,125",
+        "3,281",
+        "0,525",
+        "2,625"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "z = (102,1 − 100)/(4/√25) = 2,1/0,8 = 2,625. Dividendo per σ senza √n si trova 0,525, la distanza in deviazioni standard di una singola misura. Dividendo per σ/n si trova 13,125. Mettendo la varianza al posto di σ si avrebbe 0,656; 3,281 viene da 2,1/(16/25), cioè dalla varianza della media senza farne la radice."
+    },
+    {
+      "id": "c03-q038",
+      "type": "mcq",
+      "sezione": "3.18",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "La traccia dà σ = 4. Uno studente usa `t.test(x, mu = 100)`. Qual è il problema?",
+      "options": [
+        "`t.test()` stima σ dai dati: qui si calcola z a mano, con σ = 4",
+        "`t.test()` si può usare solo con due campioni, qui ce n’è uno",
+        "`t.test()` fa soltanto test unilaterali, qui serve bilaterale",
+        "Manca l’argomento `sd = 4`, che dice a `t.test()` di usare la normale"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "`t.test()` usa sempre s e la t di Student, e non ha un argomento per σ. In R base non c’è un comando per il test z su un campione: si calcolano `z <- (mean(x) - 100) / (4 / sqrt(n))` e `2 * (1 - pnorm(abs(z)))`. `t.test()` accetta anche un solo campione, e di norma è bilaterale."
+    },
+    {
+      "id": "c03-q039",
+      "type": "mcq",
+      "sezione": "3.19",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Per 10 batterie si verifica, al 5%, se la durata media è inferiore a 1000 ore:\n```\n        One Sample t-test\n\ndata:  x\nt = -2.2358, df = 9, p-value = 0.0261\nalternative hypothesis: true mean is less than 1000\n95 percent confidence interval:\n     -Inf 999.2436\nsample estimates:\nmean of x\n    995.8\n```\nQuale conclusione è corretta?",
+      "options": [
+        "Non si rifiuta H₀: la media osservata, 995,8, è troppo vicina a 1000",
+        "Si rifiuta H₀: ci sono prove che la durata media sia minore di 1000 ore",
+        "Si rifiuta H₀: è certo che la durata media sia minore di 1000 ore",
+        "Non si rifiuta H₀: 0,0261 va raddoppiato, e 0,052 supera 0,05"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "p = 0,026 < 0,05. La vicinanza a 1000 va giudicata rispetto all’errore standard, 1,88: la differenza è di oltre 2 errori standard. Il p-value è già quello del test unilaterale richiesto e non va raddoppiato. Il rifiuto è una prova, non una certezza. Attenzione: la nota scrive per questi stessi dati t = −1,7152 e p = 0,060 e non rifiuta H₀; i valori giusti sono quelli mostrati qui."
+    },
+    {
+      "id": "c03-q040",
+      "type": "mcq",
+      "sezione": "3.19",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "20 batterie: media 48,5 ore, s = 3,2. Per H₀: μ = 50 contro H₁: μ ≠ 50 si trova t = −2,096, con valore critico 2,093 e p = 0,0497. Come si commenta?",
+      "options": [
+        "Al 5% non si rifiuta H₀, perché 0,0497 si arrotonda a 0,05",
+        "Al 5% non si rifiuta H₀, perché −2,096 è minore di 2,093",
+        "Al 5% si rifiuta H₀, ma di poco: all’1% non si rifiuta",
+        "Al 5% si rifiuta H₀, quindi la media vera è 48,5 ore"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Nel test bilaterale si confronta il valore assoluto: 2,096 > 2,093. Il p-value è appena sotto 0,05, e il commento onesto lo dice. Rifiutare μ = 50 non rende vera la stima 48,5, che ha la sua incertezza. Il confronto con α si fa sul valore non arrotondato."
+    },
+    {
+      "id": "c03-q041",
+      "type": "mcq",
+      "sezione": "3.19",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "La traccia chiede: «si può affermare che il tempo medio superi 30 minuti?». Quale istruzione esegue il test giusto?",
+      "options": [
+        "`t.test(x, mu = 30, alternative = \"less\")`",
+        "`t.test(x, alternative = \"greater\")`",
+        "`t.test(x, mu = 30, alternative = \"greater\")`",
+        "`t.test(x, mu = 30)`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Ciò che si vuole provare va in H₁: μ > 30, quindi `\"greater\"`. `\"less\"` verifica la direzione opposta. Senza `alternative` il test è bilaterale, adatto a «diverso da 30». Senza `mu` R confronta la media con 0, un’ipotesi che qui non interessa e che verrebbe quasi certamente rifiutata."
+    },
+    {
+      "id": "c03-q074",
+      "type": "mcq",
+      "sezione": "3.19",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Per 10 pazienti si misura la variazione delle ore di sonno con un farmaco e si verifica se in media è diversa da zero:\n```\n        One Sample t-test\n\ndata:  variazione\nt = 1.3257, df = 9, p-value = 0.2176\nalternative hypothesis: true mean is not equal to 0\n95 percent confidence interval:\n -0.5297804  2.0297804\nsample estimates:\nmean of x\n     0.75\n```\nQuale conclusione è corretta al 5%?",
+      "options": [
+        "Non ci sono prove sufficienti, ma la media vera è 0,75: serve solo più certezza",
+        "Non ci sono prove sufficienti che il farmaco cambi in media le ore di sonno",
+        "Il farmaco non ha effetto: l’intervallo contiene lo zero e la media vera è zero",
+        "Il farmaco aumenta il sonno: la media è 0,75 e quasi tutto l’intervallo è positivo"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "p = 0,218 > 0,05 e l’intervallo contiene lo zero: non si rifiuta H₀. Non è dimostrato che l’effetto manchi: con 10 pazienti sono compatibili anche aumenti di 2 ore. 0,75 è la stima, non la media vera, che può stare in tutto l’intervallo. Conta che lo zero sia dentro, non quanta parte dell’intervallo è positiva."
+    },
+    {
+      "id": "c03-q042",
+      "type": "mcq",
+      "sezione": "3.20",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Un test t bilaterale dà t = −2,24 e p = 0,052. Quanto vale il p-value per H₁: μ < μ₀, sugli stessi dati?",
+      "options": [
+        "0,026",
+        "0,974",
+        "0,052",
+        "0,104"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il bilaterale somma due code uguali; la statistica è negativa, quindi va nella direzione di H₁ e si tiene solo la coda sinistra: metà di 0,052. 0,974 sarebbe il p-value per H₁: μ > μ₀. Raddoppiare va fatto nel passaggio opposto, da una coda a due."
+    },
+    {
+      "id": "c03-q043",
+      "type": "mcq",
+      "sezione": "3.20",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Dopo aver visto che la media campionaria è minore di μ₀, uno studente sceglie H₁: μ < μ₀ perché così il p-value si dimezza. Che cosa non va?",
+      "options": [
+        "Il p-value unilaterale è il doppio di quello bilaterale, non la metà",
+        "La direzione si decide dalla domanda che si pone, non dai dati",
+        "Nulla: è corretto scegliere l’ipotesi che i dati rendono più plausibile",
+        "H₁ deve contenere il valore osservato, quindi serve H₁: μ = x̄"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Scegliendo sempre la coda indicata dai dati, con H₀ vera si rifiuta il 10% delle volte invece del 5%. Se la traccia chiede «è diversa?» il test è bilaterale, se chiede «è inferiore?» è unilaterale, prima di guardare la media. Nella direzione osservata il p-value unilaterale è davvero la metà. H₁ non si costruisce con la stima."
+    },
+    {
+      "id": "c03-q044",
+      "type": "mcq",
+      "sezione": "3.20",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Con 10 osservazioni e α = 0,05, per quali valori di t si rifiuta H₀ se H₁ è μ < μ₀?",
+      "options": [
+        "Per t minore di −2,262",
+        "Per t minore di 1,833",
+        "Per t maggiore di 1,833",
+        "Per t minore di −1,833"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Tutto il 5% sta nella coda sinistra: la soglia è `qt(0.05, 9)` = −1,833. −2,262 è `qt(0.025, 9)`, la soglia del test bilaterale, che lascia il 2,5% per coda. t > 1,833 è la regione per H₁: μ > μ₀. Con t < 1,833 si rifiuterebbe nel 95% dei casi anche con H₀ vera."
+    },
+    {
+      "id": "c03-q045",
+      "type": "mcq",
+      "sezione": "3.21",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Che cosa stima questa simulazione?\n```r\np <- replicate(10000, t.test(rnorm(30, 100, 15), mu = 100)$p.value)\nmean(p < 0.05)\n```",
+      "options": [
+        "La probabilità di errore di II specie del test con n = 30",
+        "La potenza del test, che deve essere vicina a 1",
+        "La probabilità che H₀ sia vera, dato che il test l’ha rifiutata",
+        "La probabilità di errore di I specie, che deve essere circa 0,05"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "I dati sono generati con media 100, proprio il valore di H₀: ogni rifiuto è un errore di I specie, e la sua frequenza deve avvicinarsi ad α. Per stimare la potenza bisogna generare dati con una media diversa da 100, e l’errore di II specie è il complemento della potenza. Qui H₀ è vera per costruzione in tutte le prove."
+    },
+    {
+      "id": "c03-q046",
+      "type": "mcq",
+      "sezione": "3.21",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Con n = 30, σ = 15 e una differenza reale di 5 punti, la potenza del test t a un campione, bilaterale al 5%, è circa 0,42. Che cosa significa?",
+      "options": [
+        "In circa 58 studi su 100 come questo il test non rifiuterebbe",
+        "La differenza di 5 punti è vera con probabilità 0,42",
+        "In circa 42 studi su 100 come questo il test darebbe un falso allarme",
+        "Se il test non rifiuta, H₀ è vera con probabilità 0,58"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La potenza è la probabilità di rifiutare H₀ quando la differenza c’è: 0,42, quindi un 58% di mancati riconoscimenti. Il falso allarme riguarda H₀ vera e vale 0,05. Potenza ed errori sono probabilità sul risultato del test, non sulla verità delle ipotesi. Con uno studio così debole un mancato rifiuto dice poco."
+    },
+    {
+      "id": "c03-q047",
+      "type": "mcq",
+      "sezione": "3.21",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Per rilevare una differenza di 5 con σ = 10, α = 0,05 bilaterale e potenza 80%, con la formula approssimata (quantili della normale) servono 32 osservazioni. Quante ne servono circa per rilevare una differenza di 2,5?",
+      "options": [
+        "45",
+        "126",
+        "64",
+        "16"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "n è proporzionale a (σ/Δ)²: dimezzando la differenza n si moltiplica per 4, da 31,4 a 125,6, cioè 126. Con 64 si dimentica il quadrato, con 45 si moltiplica per √2. Differenze più piccole sono più difficili da riconoscere, quindi il campione non può ridursi a 16."
+    },
+    {
+      "id": "c03-q048",
+      "type": "mcq",
+      "sezione": "3.22",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Per la crescita dei denti (`len`) con dose 0,5 si confrontano i due supplementi, OJ e VC:\n```\n        Welch Two Sample t-test\n\ndata:  len by supp\nt = 3.1697, df = 14.969, p-value = 0.006359\nalternative hypothesis: true difference in means between group OJ and group VC is not equal to 0\n95 percent confidence interval:\n 1.719057 8.780943\nsample estimates:\nmean in group OJ mean in group VC\n           13.23             7.98\n```\nCome si legge il risultato al 5%?",
+      "options": [
+        "Nessuna differenza significativa: 1 non è compreso nell’intervallo di confidenza",
+        "VC dà una crescita media maggiore: la statistica t è positiva",
+        "OJ dà una crescita media maggiore, e la differenza è significativa",
+        "La differenza è significativa, ma non si può dire quale media è più alta"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "L’intervallo riguarda la differenza OJ − VC (i gruppi sono nell’ordine scritto da R): è tutto positivo, quindi OJ è in media più alto, 13,23 contro 7,98 (differenza 5,25). Il segno di t dice la stessa cosa. Per una differenza di medie il valore di confronto è 0, che è fuori dall’intervallo; 1 servirebbe per un rapporto."
+    },
+    {
+      "id": "c03-q049",
+      "type": "mcq",
+      "sezione": "3.22",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "La traccia dice: «si assumano varianze uguali nelle due popolazioni». Quale istruzione è giusta?",
+      "options": [
+        "`t.test(x1, x2, paired = TRUE)`",
+        "`t.test(x1, x2)`",
+        "`t.test(x1, x2, var.equal = TRUE)`",
+        "`var.test(x1, x2)`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Di norma `t.test()` usa il metodo di Welch, che non suppone varianze uguali e ha gradi di libertà non interi. Con `var.equal = TRUE` si usa la varianza comune e n₁ + n₂ − 2 gradi di libertà. `var.test()` confronta le varianze, non le medie. Con `paired = TRUE` si fa il test per dati appaiati, che richiede coppie di misure sulle stesse unità."
+    },
+    {
+      "id": "c03-q050",
+      "type": "mcq",
+      "sezione": "3.22",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "L’intervallo al 95% per μ₁ − μ₂ è [−1,2; 6,8]. Quale commento è corretto?",
+      "options": [
+        "Le due medie sono uguali: lo zero è dentro l’intervallo",
+        "Al 5% non ci sono prove di una differenza fra le due medie",
+        "La prima media è maggiore: l’intervallo è quasi tutto positivo",
+        "Al 5% non ci sono prove che la differenza sia minore di 10"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Lo zero è dentro: il test bilaterale al 5% non rifiuta. Non per questo le medie sono uguali: l’intervallo contiene anche differenze di 5 o 6. Contano la posizione dello zero rispetto agli estremi, non la parte prevalente dell’intervallo né il solo valore centrale, 2,8. Che la differenza sia minore di 10, invece, i dati lo indicano: 10 è ben fuori dall’intervallo."
+    },
+    {
+      "id": "c03-q051",
+      "type": "mcq",
+      "sezione": "3.23",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Per la crescita dei denti con dose 0,5 si confrontano le varianze dei gruppi OJ e VC:\n```\n        F test to compare two variances\n\ndata:  len by supp\nF = 2.6364, num df = 9, denom df = 9, p-value = 0.1649\nalternative hypothesis: true ratio of variances is not equal to 1\n95 percent confidence interval:\n  0.6548444 10.6141301\nsample estimates:\nratio of variances\n            2.6364\n```\nChe cosa si conclude al 5%?",
+      "options": [
+        "Non ci sono prove che le due varianze siano diverse",
+        "Le due varianze sono uguali: il rapporto è vicino a 1",
+        "La varianza di OJ è significativamente maggiore, 2,6 volte",
+        "Non ci sono prove che le due medie siano diverse: 0,16 supera 0,05"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "p = 0,16 > 0,05 e l’intervallo per il rapporto contiene 1. Il rapporto osservato, 2,64, non è vicino a 1, ma con 10 osservazioni per gruppo può nascere dal caso: non è significativo e non dimostra nemmeno l’uguaglianza. Il test riguarda le varianze: sulle medie non dice nulla, e qui il test t le trova diverse (p = 0,006)."
+    },
+    {
+      "id": "c03-q052",
+      "type": "mcq",
+      "sezione": "3.23",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "`var.test(x1, x2)` dà F = 2,5 e un certo p-value bilaterale. Che cosa darà `var.test(x2, x1)`?",
+      "options": [
+        "F = 2,5 e lo stesso p-value",
+        "F = 0,4 e un p-value diverso",
+        "F = −2,5 e lo stesso p-value",
+        "F = 0,4 e lo stesso p-value"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Scambiando i campioni il rapporto si inverte, 1/2,5 = 0,4, e si scambiano anche i gradi di libertà: la conclusione del test bilaterale non può dipendere da chi si scrive per primo. Il segno cambierebbe in una differenza, non in un rapporto di varianze, che è sempre positivo."
+    },
+    {
+      "id": "c03-q053",
+      "type": "mcq",
+      "sezione": "3.24",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Una macchina è accettabile se la varianza non supera 4. Da 20 pezzi si ottiene s² = 6. Per H₁: σ² > 4 la statistica è 28,5 e `qchisq(0.95, 19)` è 30,1. Che cosa si conclude al 5%?",
+      "options": [
+        "Si rifiuta H₀: 28,5 è molto maggiore di 4",
+        "Non si rifiuta H₀: quindi la varianza vera non supera 4",
+        "Si rifiuta H₀: la varianza del campione è 6, maggiore di 4",
+        "Non si rifiuta H₀: 28,5 è sotto la soglia di 30,1"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La statistica è 19 · 6/4 = 28,5 e va confrontata con il quantile del chi-quadrato, non con σ₀²: è sotto 30,1. La stima 6 da sola non basta, perché con 20 pezzi s² oscilla molto. Il mancato rifiuto non garantisce che la macchina sia a posto: il p-value è 0,074, vicino alla soglia."
+    },
+    {
+      "id": "c03-q054",
+      "type": "mcq",
+      "sezione": "3.24",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Per H₀: σ² = 4 contro H₁: σ² < 4, con n = 20, la statistica vale 8,2. Quale istruzione dà il p-value?",
+      "options": [
+        "`1 - pchisq(8.2, 19)`",
+        "`dchisq(8.2, 19)`",
+        "`pchisq(8.2, 19)`",
+        "`pchisq(8.2, 20)`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Con H₁ «minore» contano i valori piccoli della statistica, quindi la coda sinistra: p = 0,015. La coda destra serve per H₁: σ² > 4. I gradi di libertà sono n − 1 = 19. `dchisq()` è l’altezza della densità, non una probabilità."
+    },
+    {
+      "id": "c03-q055",
+      "type": "mcq",
+      "sezione": "3.25",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Un dado viene lanciato 60 volte e `chisq.test(c(8, 10, 9, 12, 11, 10))` dà:\n```\n        Chi-squared test for given probabilities\n\ndata:  c(8, 10, 9, 12, 11, 10)\nX-squared = 1, df = 5, p-value = 0.9626\n```\nChe cosa si conclude?",
+      "options": [
+        "Il dado è equilibrato con probabilità 0,9626",
+        "I risultati sono compatibili con un dado equilibrato",
+        "Il dado non è equilibrato, perché le frequenze sono diverse",
+        "È dimostrato che il dado è equilibrato, al 96%"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "H₀ dice che le sei facce hanno probabilità 1/6. p = 0,96 significa che, con un dado equilibrato, scostamenti almeno così grandi sono comunissimi: non c’è motivo di rifiutare. Non è la probabilità che il dado sia equilibrato, né una dimostrazione: un dado poco truccato darebbe risultati simili. Frequenze un po’ diverse sono normali."
+    },
+    {
+      "id": "c03-q056",
+      "type": "mcq",
+      "sezione": "3.25",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Un’azienda dichiara che i colori rosso, verde e blu sono prodotti al 50%, 30% e 20%. `oss` contiene i conteggi osservati. Quale istruzione verifica la dichiarazione?",
+      "options": [
+        "`chisq.test(oss, p = c(0.5, 0.3, 0.2))`",
+        "`chisq.test(oss)`",
+        "`chisq.test(oss / sum(oss), p = c(0.5, 0.3, 0.2))`",
+        "`chisq.test(cbind(oss, c(0.5, 0.3, 0.2)))`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Le probabilità teoriche si passano con `p`. Senza `p`, R verifica che le categorie siano tutte ugualmente probabili, un’altra ipotesi. I dati devono essere conteggi: con le proporzioni il chi-quadrato non tiene conto della numerosità. Affiancando conteggi e probabilità in una tabella si farebbe un test di indipendenza privo di senso."
+    },
+    {
+      "id": "c03-q057",
+      "type": "mcq",
+      "sezione": "3.26",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Si incrociano genere (2 righe) e colore preferito (3 colonne) per 60 persone:\n```\n        Pearson's Chi-squared test\n\ndata:  tabella_oss\nX-squared = 7.6667, df = 2, p-value = 0.02164\n```\nQuale conclusione è corretta al 5%?",
+      "options": [
+        "Genere e colore non sono indipendenti: ci sono prove di un legame",
+        "Genere e colore sono indipendenti: il p-value è vicino a zero",
+        "I tre colori non sono ugualmente preferiti nell’insieme delle 60 persone",
+        "L’associazione fra genere e colore è forte: il p-value è molto piccolo"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "H₀ è l’indipendenza e p = 0,022 porta a rifiutarla. Il test non confronta la popolarità dei colori nel complesso: per quello serve un test di adattamento sui totali di colonna. Il p-value non misura la forza del legame, che si valuta con la V di Cramér, qui 0,36."
+    },
+    {
+      "id": "c03-q058",
+      "type": "mcq",
+      "sezione": "3.26",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "In una tabella 2 × 3 con 60 unità la prima riga ha totale 30, la prima colonna 15. Quale frequenza ci si attende nella prima cella se le variabili sono indipendenti?",
+      "options": [
+        "22,5",
+        "7,5",
+        "15",
+        "10"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Totale di riga per totale di colonna diviso n: 30 · 15/60 = 7,5. Dividere 60 per 6 celle dà 10, che supporrebbe celle tutte ugualmente probabili. 15 è il totale di colonna, che va diviso fra le righe. 22,5 è la media dei due totali. Le frequenze attese possono non essere intere."
+    },
+    {
+      "id": "c03-q059",
+      "type": "mcq",
+      "sezione": "3.26",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Uno studente applica `chisq.test()` a una tabella di percentuali (somma 100) invece che ai conteggi di 60 persone. Che cosa succede?",
+      "options": [
+        "R si ferma con un errore, perché le percentuali non sono intere",
+        "Nulla: il test confronta solo le proporzioni, il risultato è lo stesso",
+        "Cambia il chi-quadrato, ma il p-value resta quello giusto",
+        "Il chi-quadrato è calcolato come se le persone fossero 100: il p-value è sbagliato"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "A parità di proporzioni il chi-quadrato cresce in proporzione a n: qui verrebbe 12,8 invece di 7,7 e il p-value 0,002 invece di 0,022. R non si ferma: al massimo dà un warning se le frequenze attese sono piccole. Il test va fatto sempre sui conteggi."
+    },
+    {
+      "id": "c03-q060",
+      "type": "mcq",
+      "sezione": "3.27",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Un test dà p = 0,03. Quale frase descrive correttamente questo numero?",
+      "options": [
+        "Se H₀ fosse vera, si osserverebbero proprio questi dati 3 volte su 100",
+        "Rifiutando H₀ si sbaglia con probabilità 0,03",
+        "Se H₀ fosse vera, risultati almeno così estremi capiterebbero 3 volte su 100",
+        "H₀ è vera con probabilità 0,03, quindi H₁ con probabilità 0,97"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il p-value si calcola supponendo vera H₀: non può dire quanto sia probabile H₀, né la probabilità di sbagliare in questa decisione. Conta i risultati estremi quanto quello osservato o di più, non solo quello osservato, che da solo avrebbe probabilità nulla con dati continui. Attenzione: la nota scrive che il p-value è «P(dati | H₀)»; va inteso come probabilità di dati almeno così estremi."
+    },
+    {
+      "id": "c03-q061",
+      "type": "mcq",
+      "sezione": "3.27",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Per quale test un valore molto piccolo della statistica chi-quadrato porta a rifiutare H₀?",
+      "options": [
+        "Test di adattamento a una distribuzione teorica",
+        "Test sulla varianza con H₁: σ² < σ₀²",
+        "Test sulla varianza con H₁: σ² > σ₀²",
+        "Test di indipendenza in una tabella a doppia entrata"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Nel test sulla varianza la statistica è (n − 1)s²/σ₀²: se σ² è minore di σ₀² tende a essere piccola, e si rifiuta a sinistra (anche nel bilaterale contano entrambe le code). In indipendenza e adattamento la statistica misura la distanza fra osservati e attesi: valori piccoli indicano accordo con H₀. Attenzione: la nota scrive «regione critica del chi-quadrato solo a destra»; lo scrive pensando a X², la statistica di questi due test, e non vale per il test sulla varianza."
+    },
+    {
+      "id": "c03-q062",
+      "type": "mcq",
+      "sezione": "3.28",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Hai calcolato a mano `t_oss` con n = 16 osservazioni, per H₁: μ < μ₀. Quale istruzione dà il p-value?",
+      "options": [
+        "`pt(t_oss, df = 15)`",
+        "`qt(t_oss, df = 15)`",
+        "`1 - pt(t_oss, df = 15)`",
+        "`2 * pt(abs(t_oss), df = 15, lower.tail = FALSE)`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "H₁ «minore» richiede la coda sinistra, cioè `pt()` senza complemento. Il complemento serve per H₁: μ > μ₀, il raddoppio con `abs()` per il bilaterale. `qt()` fa il percorso opposto: da una probabilità ricava un valore di t."
+    },
+    {
+      "id": "c03-q063",
+      "type": "mcq",
+      "sezione": "3.28",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Che cosa cambia fra `t.test(x, conf.level = 0.99)` e `t.test(x)`?",
+      "options": [
+        "Tutto: cambia il livello del test e quindi ogni risultato",
+        "Il p-value, che viene confrontato con 0,01 invece che con 0,05",
+        "L’intervallo di confidenza; statistica e p-value restano uguali",
+        "L’intervallo e il p-value; la statistica resta uguale"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "`conf.level` decide solo quanto è largo l’intervallo. Statistica e p-value dipendono dai dati, da `mu` e da `alternative`. R non confronta il p-value con nessun α: la decisione è di chi legge."
+    },
+    {
+      "id": "c03-q064",
+      "type": "mcq",
+      "sezione": "3.29",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Con `n` = 50 si calcola il p-value bilaterale così: `2 * (1 - pt(t_oss, 49))`. Con t_oss = −0,85 si ottiene 1,6. Che cosa manca?",
+      "options": [
+        "Il fattore 2 va tolto: `1 - pt(t_oss, 49)`",
+        "I gradi di libertà giusti: `2 * (1 - pt(t_oss, 50))`",
+        "Nulla: con una statistica negativa il p-value può superare 1",
+        "Il valore assoluto: `2 * (1 - pt(abs(t_oss), 49))`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Con t negativo `1 - pt(t_oss, ...)` è l’area a destra, 0,80, e raddoppiata supera 1: impossibile per una probabilità. Con `abs()` si prende la coda, 0,20, e il p-value è 0,40. I gradi di libertà n − 1 = 49 sono giusti. Togliere il 2 darebbe un test unilaterale destro."
+    },
+    {
+      "id": "c03-q065",
+      "type": "mcq",
+      "sezione": "3.29",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Sugli stessi 50 dati, per H₀: μ = 0,5, si ottiene 0,71 con σ nota e 0,85 con σ stimata. Perché i due valori sono diversi?",
+      "options": [
+        "Perché in questo campione s è più piccola di σ",
+        "Perché la t di Student ha code più pesanti della normale",
+        "Perché la t di Student usa 49 osservazioni invece di 50",
+        "Perché con σ nota la media campionaria è più vicina a 0,5"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Le due statistiche hanno lo stesso numeratore e la stessa √n: cambia solo il denominatore, σ = 2 oppure s = 1,66. Le code più pesanti contano dopo, quando si passa al p-value. I gradi di libertà sono 49, ma le osservazioni usate sono tutte e 50. La media dei dati è la stessa."
+    },
+    {
+      "id": "c03-q066",
+      "type": "mcq",
+      "sezione": "3.30",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Per 12 sensori (media 36,817, s = 0,349) il test H₁: μ < 37 dà p = 0,327 con σ² = 2 nota e p = 0,048 con varianza ignota. Da che cosa dipende la differenza?",
+      "options": [
+        "σ nota sottostima la variabilità dei dati, quindi il test è troppo prudente",
+        "σ nota è 1,41, quattro volte s: l’errore standard è più grande e la differenza pesa meno",
+        "La t con 11 gradi di libertà ha un valore critico più vicino a zero di quello della normale",
+        "Con varianza ignota la media campionaria è più lontana da 37"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L’errore standard è 1,41/√12 = 0,408 nel primo caso e 0,349/√12 = 0,101 nel secondo: la stessa differenza di 0,183 vale z = −0,45 oppure t = −1,82. Il valore critico della t è più lontano da zero (−1,796 contro −1,645), quindi da solo renderebbe più difficile rifiutare. Attenzione: la nota scrive che il test con σ nota è prudente «perché sottostima la dispersione»: è il contrario, σ è maggiore di s. Scrive anche che s piccola e quantile t più grande agiscono nella stessa direzione: sono effetti opposti."
+    },
+    {
+      "id": "c03-q067",
+      "type": "mcq",
+      "sezione": "3.30",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Per la lunghezza di un pezzo l’intervallo al 95% per σ² è [0,04; 0,16] cm². Qual è l’intervallo per σ in millimetri?",
+      "options": [
+        "[0,2; 0,4] mm",
+        "[0,4; 1,6] mm",
+        "[4; 16] mm",
+        "[2; 4] mm"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Prima la radice degli estremi, [0,2; 0,4] cm, poi il cambio di unità: 1 cm = 10 mm, quindi [2; 4] mm. [4; 16] è l’intervallo per σ² in mm², perché le aree si moltiplicano per 100. [0,4; 1,6] moltiplica σ² per 10 senza fare la radice, [0,2; 0,4] è ancora in centimetri. Attenzione: la nota scrive che gli estremi per σ si ottengono «elevando al quadrato» quelli per σ²; si fa la radice, come poi fa il suo codice."
+    },
+    {
+      "id": "c03-q068",
+      "type": "mcq",
+      "sezione": "3.30",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Da 12 misure si ottiene s² = 0,05. Quale istruzione dà l’intervallo al 95% per σ?\n```r\nq <- qchisq(c(0.975, 0.025), 11)\n```",
+      "options": [
+        "`11 * 0.05 / q`, cioè [0,025; 0,144]",
+        "`11 * sqrt(0.05) / q`, cioè [0,112; 0,645]",
+        "`sqrt(11 * 0.05 / q)`, cioè [0,158; 0,380]",
+        "`sqrt(12 * 0.05 / q)`, cioè [0,165; 0,397]"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Al numeratore va (n − 1)s² = 11 · 0,05, e la radice si fa alla fine, sull’intero rapporto. Con 12 si usa n al posto di n − 1. Senza radice si ha l’intervallo per σ². Fare la radice della sola s² mescola le due scale. Attenzione: la nota scrive per questo caso [0,166; 0,398]; i valori giusti sono [0,158; 0,380]."
+    },
+    {
+      "id": "c03-q069",
+      "type": "mcq",
+      "sezione": "3.30",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Con n e livello di confidenza fissati, per quale proporzione osservata l’intervallo con l’approssimazione normale è più ampio?",
+      "options": [
+        "0,90",
+        "0,50",
+        "0,10",
+        "È uguale per tutte"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L’ampiezza dipende da √(p̂(1 − p̂)), che è massima a 0,5: con n = 100 al 95% vale 0,196, contro 0,118 per 0,10 e per 0,90, che danno lo stesso valore. Perciò, se non si sa nulla di p, per scegliere n si usa 0,5, il caso peggiore. Vicino a 0 e a 1 l’intervallo è stretto, ma l’approssimazione normale è meno affidabile."
+    },
+    {
+      "id": "c03-q070",
+      "type": "mcq",
+      "sezione": "3.31",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Nell’intervallo al 95% per σ², quale quantile del chi-quadrato va al denominatore dell’estremo inferiore?",
+      "options": [
+        "Quello di ordine 0,975, il più grande",
+        "Quello di ordine 0,95, perché la coda è una sola",
+        "Quello di ordine 0,025, il più piccolo",
+        "Lo stesso dell’estremo superiore, cambiato di segno"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Più grande è il denominatore, più piccolo è il risultato: il quantile grande dà l’estremo piccolo. Al 95% restano due code da 2,5%. Il chi-quadrato non è simmetrico e non ha valori negativi, quindi servono due quantili distinti. Attenzione: la nota scrive fra gli errori da evitare proprio questa scelta, mettere χ² di ordine 1 − α/2 nell’estremo inferiore; è invece quella giusta."
+    },
+    {
+      "id": "c03-q071",
+      "type": "mcq",
+      "sezione": "3.31",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Su 80 studenti 48 usano R. Per verificare H₀: p = 0,5 con l’approssimazione normale, quale errore standard va nella statistica z?",
+      "options": [
+        "√(0,6 · 0,4)/80, con n fuori dalla radice",
+        "√(0,6 · 0,4/80), con la proporzione osservata",
+        "√(0,5 · 0,5/80), con il valore di H₀",
+        "0,5/80, con il valore di H₀ e senza radice"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il test si fa supponendo vera H₀, quindi nella varianza va p₀ = 0,5: z = 0,1/0,0559 = 1,79. La proporzione osservata si usa nell’intervallo di confidenza, dove nessun valore di p è ipotizzato. In entrambi i casi n sta sotto la radice."
+    },
+    {
+      "id": "c03-q072",
+      "type": "mcq",
+      "sezione": "3.31",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "I voti di 10 studenti hanno media 20,8 e s = 4,64. Si vuole verificare, al 5%, se la media della popolazione, supposta normale, è maggiore di 20. Quale regola è giusta?",
+      "options": [
+        "Si rifiuta se z supera `qnorm(0.95)`",
+        "Si rifiuta se t supera `qt(0.975, 9)`",
+        "Si rifiuta se la media supera 20",
+        "Si rifiuta se t supera `qt(0.95, 9)`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "4,64 viene dal campione, quindi σ è ignota e si usa la t con 9 gradi di libertà. H₁ è «maggiore», quindi tutto il 5% sta a destra e l’ordine è 0,95; 0,975 serve nel bilaterale. La media osservata supera già 20, ma bisogna chiedersi se la differenza è grande rispetto all’errore standard: t = 0,55, contro una soglia di 1,83."
+    }
+  ]
+}
