@@ -14,7 +14,7 @@ export interface WrittenExams {
   lastDay: string | null;
   /** Il giorno (Roma) in cui è cominciata l'ultima; quelle abbandonate non contano, e possono tornare. */
   lastStart: string | null;
-  /** Il giorno (Roma) in cui è cominciata l'ultima abbandonata: quel giorno non se ne propone un'altra. */
+  /** Il giorno (Roma) in cui si è abbandonata l'ultima: quel giorno non se ne propone un'altra. */
   abandonedOn?: string | null;
   /** `left`: minuti che mancano alla fine; 0 se il tempo è scaduto. `exercises`: finché è aperta non si propongono da soli. */
   open: { id: string; label: string; left: number; exercises: string[] } | null;

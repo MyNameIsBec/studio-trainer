@@ -66,7 +66,9 @@ export interface ProgressStore {
   /** L'esito di un esercizio; sostituisce quello di prima. */
   setRExamResult(id: string, slot: RSlot, report: GradeReport): void;
   /** Abbandona, solo se non ancora consegnata: il lavoro sparisce, resta quali esercizi si sono visti e quando. */
-  deleteRExam(id: string): boolean;
+  deleteRExam(id: string, at: string): boolean;
+  /** Quando si è abbandonata l'ultima prova; se non si sa (archivi di prima), quando era cominciata. */
+  lastAbandonedAt(): string | null;
   /** Tutte le prove avviate, anche abbandonate, in ordine di avvio. */
   startedRExams(): RExamSpec[];
   /** Mette `a` al posto del tentativo della stessa prova e dello stesso esercizio. */
@@ -127,7 +129,8 @@ CREATE TABLE IF NOT EXISTS r_exams (
 );
 CREATE TABLE IF NOT EXISTS r_exams_abandoned (
   id TEXT PRIMARY KEY,
-  spec_json TEXT NOT NULL
+  spec_json TEXT NOT NULL,
+  abandoned_at TEXT
 );
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
@@ -173,6 +176,10 @@ export function openStore(file: string): ProgressStore {
   const db = new Database(file);
   try {
     db.exec(SCHEMA);
+    // Negli archivi di prima la tabella c'è senza questa colonna: si aggiunge, vuota.
+    if (!(db.pragma('table_info(r_exams_abandoned)') as { name: string }[]).some((c) => c.name === 'abandoned_at')) {
+      db.exec('ALTER TABLE r_exams_abandoned ADD COLUMN abandoned_at TEXT');
+    }
   } catch (e) {
     db.close();
     throw e;
@@ -246,15 +253,19 @@ export function openStore(file: string): ProgressStore {
     setRExamResult(id, slot, report) {
       db.prepare('UPDATE r_exams SET results_json = json_set(results_json, ?, json(?)) WHERE id = ?').run(`$.${slot}`, JSON.stringify(report), id);
     },
-    deleteRExam(id) {
+    deleteRExam(id, at) {
       return db.transaction(() => {
-        db.prepare('INSERT OR IGNORE INTO r_exams_abandoned (id, spec_json) SELECT id, spec_json FROM r_exams WHERE id = ? AND submitted_at IS NULL').run(id);
+        db.prepare('INSERT OR IGNORE INTO r_exams_abandoned (id, spec_json, abandoned_at) SELECT id, spec_json, ? FROM r_exams WHERE id = ? AND submitted_at IS NULL').run(at, id);
         return db.prepare('DELETE FROM r_exams WHERE id = ? AND submitted_at IS NULL').run(id).changes === 1;
       })();
     },
     startedRExams() {
       const rows = db.prepare('SELECT spec_json FROM r_exams UNION ALL SELECT spec_json FROM r_exams_abandoned').pluck().all() as string[];
       return rows.map((json) => JSON.parse(json) as RExamSpec).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+    },
+    lastAbandonedAt() {
+      const rows = db.prepare('SELECT spec_json AS spec, abandoned_at AS at FROM r_exams_abandoned').all() as { spec: string; at: string | null }[];
+      return rows.map(({ spec, at }) => at ?? (JSON.parse(spec) as RExamSpec).startedAt).sort().at(-1) ?? null;
     },
     replaceExamAttempt(a) {
       db.transaction(() => {

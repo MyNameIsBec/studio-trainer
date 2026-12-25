@@ -81,14 +81,22 @@ test('prove di Statistica: un database già in uso si apre, e l’abbandono cons
     const add = old.prepare('INSERT INTO r_exams (id, spec_json, submitted_at) VALUES (?, ?, ?)');
     add.run('a', JSON.stringify(spec('a', '2026-12-20T10:00:00Z')), '2026-12-20T11:00:00Z');
     add.run('b', JSON.stringify(spec('b', '2026-12-21T10:00:00Z')), null);
+    // e una abbandonata quando il giorno dell'abbandono non si salvava
+    old.exec('CREATE TABLE r_exams_abandoned (id TEXT PRIMARY KEY, spec_json TEXT NOT NULL)');
+    old.prepare('INSERT INTO r_exams_abandoned VALUES (?, ?)').run('z', JSON.stringify(spec('z', '2026-12-19T10:00:00Z')));
     old.close();
     let s = openStore(file);
     expect(s.listRExams().map((e) => e.spec.id)).toEqual(['a', 'b']);
-    expect([s.deleteRExam('a'), s.deleteRExam('b'), s.deleteRExam('b')]).toEqual([false, true, false]);
+    expect(s.lastAbandonedAt()).toBe('2026-12-19T10:00:00Z');
+    const now = '2026-12-22T08:00:00Z';
+    expect([s.deleteRExam('a', now), s.deleteRExam('b', now), s.deleteRExam('b', now)]).toEqual([false, true, false]);
     s.close();
     s = openStore(file);
     expect(s.listRExams().map((e) => e.spec.id)).toEqual(['a']);
-    expect(s.startedRExams().map((e) => [e.id, e.startedAt, e.exercises[0]!.id])).toEqual([['a', '2026-12-20T10:00:00Z', 'a-e1'], ['b', '2026-12-21T10:00:00Z', 'b-e1']]);
+    expect(s.startedRExams().map((e) => [e.id, e.startedAt, e.exercises[0]!.id])).toEqual([
+      ['z', '2026-12-19T10:00:00Z', 'z-e1'], ['a', '2026-12-20T10:00:00Z', 'a-e1'], ['b', '2026-12-21T10:00:00Z', 'b-e1'],
+    ]);
+    expect(s.lastAbandonedAt()).toBe(now);
     s.close();
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

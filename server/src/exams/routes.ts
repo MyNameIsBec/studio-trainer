@@ -190,7 +190,7 @@ export function registerRExamRoutes(app: FastifyInstance, { module, store, subje
   app.delete(`${base}/:id`, async (req, reply) => {
     const { id } = req.params as { id: string };
     if (!store.getRExam(id)) return reply.code(404).send(NOT_FOUND);
-    if (!store.deleteRExam(id)) return reply.code(409).send({ error: 'prova già consegnata' });
+    if (!store.deleteRExam(id, new Date().toISOString())) return reply.code(409).send({ error: 'prova già consegnata' });
     return reply.code(204).send();
   });
 

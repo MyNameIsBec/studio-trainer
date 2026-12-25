@@ -45,15 +45,16 @@ type Planned = SubjectContext & { profile: { id: PlannedSubject } };
 function writtenExams(store: ProgressStore, r: ExerciseSummary[], now: string): WrittenExams {
   const { pool, held, kept, abandoned } = examState(store, r);
   const left = new Set(abandoned.filter((e) => e.kind === 'appello').flatMap((e) => e.exercises.map((x) => x.id)));
-  const dayOf = (e = kept.at(-1)): string | null => (e ? romeDay(e.startedAt) : null);
+  const started = kept.at(-1)?.startedAt;
+  const abandonedAt = store.lastAbandonedAt();
   const all = store.listRExams();
   const open = all.find((e) => e.submittedAt === null)?.spec;
   const submitted = all.flatMap((e) => e.submittedAt ?? []).sort().at(-1);
   return {
     held: held.map(({ key, label, exercises }) => ({ key, label, ...(exercises.some((e) => left.has(e.id)) && { seen: true }) })),
     mixed: pool.length >= R_SLOTS.length,
-    lastStart: dayOf(),
-    abandonedOn: abandoned.length === 0 ? null : dayOf(abandoned.at(-1)),
+    lastStart: started === undefined ? null : romeDay(started),
+    abandonedOn: abandonedAt === null ? null : romeDay(abandonedAt),
     lastDay: submitted === undefined ? null : romeDay(submitted),
     open: open ? { id: open.id, label: open.label, left: Math.max(0, open.durationMin - minutesUsed(open.startedAt, now)), exercises: open.exercises.map((e) => e.id) } : null,
   };

@@ -207,6 +207,20 @@ test('prova di ieri abbandonata oggi: giornata normale, non un’altra prova', a
   expect(rehearsals(await get())).toMatchObject([{ title: expect.stringContaining('2026-06-25') }]);
 });
 
+test.each([true, false])('prova di ieri abbandonata oggi, poi meno minuti: oggi non torna (elenco riletto in mezzo: %s)', async (reread) => {
+  await examDay('2027-01-13');
+  await get();
+  const id = await begin();
+  vi.setSystemTime(new Date('2027-01-05T09:00:00.000Z'));
+  await get();
+  await abandon(id);
+  if (reread) isNormal(await get());
+  await put({ minutesPerDay: 90 });
+  isNormal(await get());
+  vi.setSystemTime(new Date('2027-01-06T09:00:00.000Z'));
+  expect(rehearsals(await get())).toMatchObject([{ title: expect.stringContaining('2026-06-25') }]);
+});
+
 test('prova mista abbandonata: torna senza dire niente', async () => {
   await examDay('2027-01-24');
   const { store } = subjects[0]!;
