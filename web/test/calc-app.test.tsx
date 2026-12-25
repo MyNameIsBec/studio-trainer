@@ -46,7 +46,7 @@ beforeEach(() => {
       if (body.record) recorded.push(passed);
       return json({ ...corrected, passed, parts: [{ id: 'f', ok: passed, message: passed ? 'Giusto.' : 'No.', expected: '2' }] });
     }
-    if (url === '/api/fisica/calc') return json([{ id: 'energia', title: view.title, chapter: 3, study: ['3.5'] }]);
+    if (url === '/api/fisica/calc') return json([{ id: 'energia', title: view.title, chapter: 3, study: ['3.5'], passed: true }, { id: 'lavoro', title: 'Un lavoro', chapter: 3, study: ['3.5'] }]);
     if (url.startsWith('/api/fisica/calc/energia?')) return json({ ...view, seed: Number(new URL(url, 'http://x').searchParams.get('seed')) });
     if (url === '/api/fisica/study/3/3.5') return json({ ...lesson, practice: [{ ...lesson.practice[0]!, passed: recorded.includes(true) }] });
     if (url === '/api/fisica/study') return json([]);
@@ -79,6 +79,9 @@ test('pagina della materia: il collegamento agli esercizi di calcolo', async () 
 test('elenco con i titoli dei capitoli del profilo, ed esercizio', async () => {
   open('/fisica/calcolo');
   expect((await screen.findByRole('link', { name: view.title })).getAttribute('href')).toBe('/fisica/calcolo/energia');
+  const row = (name: string) => screen.getByRole('link', { name }).closest('li')!.textContent;
+  expect(row(view.title)).toContain('✓ superato');
+  expect(row('Un lavoro')).toBe('Un lavoro');
   expect(screen.getByRole('heading', { level: 2 }).textContent).toMatch(/^Capitolo 3\. \S+/);
   open('/fisica/calcolo/energia');
   await screen.findByRole('heading', { name: view.title });

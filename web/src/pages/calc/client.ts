@@ -1,12 +1,12 @@
 /** Rotte del calcolo, memoria delle risposte e dei dati già corretti. `prefix` è quello della materia: "/fisica". */
-import { variantIndex, type CalcCheck, type CalcCheckRequest, type CalcSummary, type CalcView } from '@so/shared';
+import { variantIndex, type CalcCheck, type CalcCheckRequest, type CalcListItem, type CalcView } from '@so/shared';
 import { getJson, postJson } from '../../api.ts';
 import { randomSeed } from '../numeric/instance.ts';
 
 const url = (prefix: string, id: string): string => `/api${prefix}/calc/${encodeURIComponent(id)}`;
 
 export const calcApi = {
-  list: (prefix: string) => getJson<CalcSummary[]>(`/api${prefix}/calc`),
+  list: (prefix: string) => getJson<CalcListItem[]>(`/api${prefix}/calc`),
   view: (prefix: string, id: string, seed: number) => getJson<CalcView>(`${url(prefix, id)}?seed=${seed}`),
   check: (prefix: string, id: string, body: CalcCheckRequest) => postJson<CalcCheck>(`${url(prefix, id)}/check`, body),
 };

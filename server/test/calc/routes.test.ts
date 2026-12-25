@@ -38,6 +38,15 @@ test('elenco: solo ciò che serve a scegliere', async () => {
   ]);
 });
 
+test('elenco: il segno di quelli superati almeno una volta, non dei soli provati', async () => {
+  const passed = async () => ((await get('')).json() as { id: string; passed?: true }[]).filter((e) => e.passed).map((e) => e.id);
+  await check('senza', { seed: 0, answers: { f: '1 mN', p: '25%' } });
+  expect(await passed()).toEqual([]);
+  await check('forza', { seed: 0, law: 0, answers: right });
+  await check('forza', { seed: 0, law: 1, answers: right });
+  expect(await passed()).toEqual(['forza']);
+});
+
 test('la vista non contiene valori, unità, legge giusta, passaggi, fonte', async () => {
   const r = await get('/forza');
   expect(r.json()).toEqual({

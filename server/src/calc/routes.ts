@@ -1,12 +1,12 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import type { CalcCheckRequest } from '@so/shared';
+import type { CalcCheckRequest, CalcListItem } from '@so/shared';
 import type { ProgressStore } from '../store/db.ts';
 import type { CalcModule } from './module.ts';
 
 export interface CalcRoutesDeps {
   module: CalcModule;
-  store: Pick<ProgressStore, 'addAttempt'>;
+  store: Pick<ProgressStore, 'addAttempt' | 'listAttempts'>;
   /** Davanti a `/calc`: "/api/fisica", "/api/statistica". */
   prefix: string;
 }
@@ -22,7 +22,10 @@ const CheckBody = z.object({
 }) satisfies z.ZodType<CalcCheckRequest>;
 
 export function registerCalcRoutes(app: FastifyInstance, { module, store, prefix }: CalcRoutesDeps): void {
-  app.get(`${prefix}/calc`, async () => module.list());
+  app.get(`${prefix}/calc`, async (): Promise<CalcListItem[]> => {
+    const passed = new Set(store.listAttempts({ kind: 'numeric' }).filter((a) => a.outcome === 'pass').map((a) => a.exerciseId));
+    return module.list().map((e) => (passed.has(`calc:${e.id}`) ? { ...e, passed: true } : e));
+  });
 
   app.get<{ Params: { id: string } }>(`${prefix}/calc/:id`, async (req, reply) => {
     const query = SeedQuery.safeParse(req.query);

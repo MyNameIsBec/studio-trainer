@@ -83,6 +83,9 @@ export interface CalcExercise {
 
 export type CalcSummary = Pick<CalcExercise, 'id' | 'title' | 'chapter' | 'study'>;
 
+/** Una voce dell'elenco (`GET <materia>/calc`). `passed`: superato almeno una volta. */
+export interface CalcListItem extends CalcSummary { passed?: true }
+
 export interface CalcView extends CalcSummary {
   seed: number;
   text: string;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import type { CalcSummary } from '@so/shared';
+import type { CalcListItem } from '@so/shared';
 import { calcApi, calcPath } from './client.ts';
 
 export interface CalcIndexProps {
@@ -11,7 +11,7 @@ export interface CalcIndexProps {
 
 /** `<materia>/calcolo`: gli esercizi, capitolo per capitolo. */
 export function CalcIndex({ prefix, chapterTitle }: CalcIndexProps) {
-  const [list, setList] = useState<CalcSummary[] | null>(null);
+  const [list, setList] = useState<CalcListItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
@@ -32,7 +32,7 @@ export function CalcIndex({ prefix, chapterTitle }: CalcIndexProps) {
         <section key={n}>
           <h2>Capitolo {n}{chapterTitle ? `. ${chapterTitle(n)}` : ''}</h2>
           <ul>
-            {list!.filter((e) => e.chapter === n).map((e) => <li key={e.id}><a href={calcPath(prefix, e.id)}>{e.title}</a></li>)}
+            {list!.filter((e) => e.chapter === n).map((e) => <li key={e.id}><a href={calcPath(prefix, e.id)}>{e.title}</a>{e.passed && <span class="badge">✓ superato</span>}</li>)}
           </ul>
         </section>
       ))}
