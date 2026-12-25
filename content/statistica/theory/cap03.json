@@ -715,7 +715,7 @@
       "options": [
         "Al 5% non si rifiuta H₀, perché 0,0497 si arrotonda a 0,05",
         "Al 5% non si rifiuta H₀, perché −2,096 è minore di 2,093",
-        "Al 5% si rifiuta H₀, ma di pochissimo: all’1% no",
+        "Al 5% si rifiuta H₀, ma di poco: all’1% non si rifiuta",
         "Al 5% si rifiuta H₀, quindi la media vera è 48,5 ore"
       ],
       "correct": [

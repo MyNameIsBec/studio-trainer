@@ -585,12 +585,12 @@
       "sezione": "4.11",
       "origine": "sezione",
       "topic": "regressione",
-      "stem": "Con ore di studio fra 2 e 20 (media 10), l’intervallo di confidenza per il voto medio previsto è più stretto per:",
+      "stem": "Con ore di studio fra 2 e 20 (media 10), per quale numero di ore è più stretto l’intervallo di confidenza del voto medio previsto?",
       "options": [
         "10 ore, vicino alla media delle ore osservate",
         "2 ore, dove il voto previsto è più basso",
         "20 ore, dove il voto previsto è più alto",
-        "è largo uguale per ogni numero di ore"
+        "Nessuno in particolare: è largo uguale per tutti"
       ],
       "correct": [
         0

@@ -315,7 +315,7 @@
       "sezione": "5.6",
       "origine": "sezione",
       "topic": "anova",
-      "stem": "Quale istruzione esegue il test di Brown-Forsythe sulla variabile `y`, con i gruppi in `g`?",
+      "stem": "Quale istruzione verifica l’uguaglianza delle varianze di `y` nei gruppi `g` con il test di Brown-Forsythe?",
       "options": [
         "`oneway.test(y ~ g, var.equal = FALSE)`",
         "`oneway.test(abs(y - ave(y, g, FUN = median)) ~ g, var.equal = TRUE)`",
