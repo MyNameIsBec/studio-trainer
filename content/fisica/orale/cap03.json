@@ -479,11 +479,7 @@
    "minutes": 3,
    "points": [
     {
-     "text": "Dice che in parallelo la differenza di potenziale è la stessa e le cariche si sommano.",
-     "key": true
-    },
-    {
-     "text": "Conclude che in parallelo $C_{eq} = C_1 + C_2$.",
+     "text": "In parallelo: dice che la differenza di potenziale è la stessa e le cariche si sommano, quindi $C_{eq} = C_1 + C_2$.",
      "key": true
     },
     {
