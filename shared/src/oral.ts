@@ -65,7 +65,7 @@ export interface OralOutcome {
 
 /** La prova simulata: un esercizio e tre domande. `exercise` è `null` se la materia non ha esercizi di calcolo. */
 export interface OralExam {
-  exercise: { id: string; title: string; chapter: number; seed: number } | null;
+  exercise: { id: string; title: string; chapter: number; study: string[]; seed: number } | null;
   questions: OralView[];
 }
 

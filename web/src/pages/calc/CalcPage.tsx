@@ -72,7 +72,7 @@ function Exercise({ prefix, id, step }: CalcPageProps) {
 }
 
 /** Chi arriva da una lezione torna alla stessa tappa, sull'elenco dei suoi esercizi. */
-function BackToStep({ prefix, step }: { prefix: string; step: string }) {
+export function BackToStep({ prefix, step }: { prefix: string; step: string }) {
   const [, chapter, sezione] = /^(\d+)\/(.+)$/.exec(step) ?? [];
   if (sezione === undefined || !subjectOfPath(prefix).chapters.some((c) => c.n === Number(chapter))) return null;
   const ref = { chapter: Number(chapter), sezione };
@@ -85,18 +85,26 @@ const REOPENED: Record<FirstResult, string> = {
   ignoto: 'Con questi dati l\'esercizio è già registrato: rifarlo non aggiunge tentativi.',
 };
 
-const RETRY = 'per segnarlo come superato rifallo con Nuovi dati.';
-
 /** Che cosa resta registrato dopo questa correzione; `previous` è l'esito della prima, se non è questa. */
-function standing(previous: FirstResult | null, passed: boolean, lawOk: boolean): string | null {
+function standing(previous: FirstResult | null, passed: boolean, lawOk: boolean, retry: string): string | null {
   if (previous === 'superato') return 'Questo esercizio è già superato e resta superato: la prima risposta era giusta.';
-  if (!lawOk) return `Con la legge sbagliata questi dati non si possono più superare: ${RETRY}`;
-  if (previous === 'non-superato') return `${passed ? 'Ora è giusto, ma conta la prima risposta' : 'Conta la prima risposta, che non era giusta'}: ${RETRY}`;
+  if (!lawOk) return `Con la legge sbagliata questi dati non si possono più superare: ${retry}`;
+  if (previous === 'non-superato') return `${passed ? 'Ora è giusto, ma conta la prima risposta' : 'Conta la prima risposta, che non era giusta'}: ${retry}`;
   return previous === 'ignoto' ? 'Conta la prima correzione: questa non cambia l\'esito registrato.' : null;
 }
 
+export interface WorkProps {
+  prefix: string;
+  view: CalcView;
+  /** Cambia i dati; manca nella prova d'orale, dove l'esercizio è quello. */
+  renew?(): void;
+  /** Chiamata a ogni correzione. */
+  onCorrected?(): void;
+}
+
 /** Un'istanza con le sue risposte: con dati nuovi si riparte da capo. */
-function Work({ prefix, view, renew }: { prefix: string; view: CalcView; renew(): void }) {
+export function Work({ prefix, view, renew, onCorrected }: WorkProps) {
+  const withNew = renew ? 'con Nuovi dati' : 'dall\'elenco degli esercizi, con Nuovi dati';
   const { id, seed } = view;
   const [draft, setDraft] = useState<Draft>(() => readDraft(prefix, id, seed));
   const [law, setLaw] = useState<CalcLawResult | null>(null);
@@ -109,7 +117,7 @@ function Work({ prefix, view, renew }: { prefix: string; view: CalcView; renew()
     <>
       <Text text={view.text} />
       {view.richiamo && <Recall text={view.richiamo} />}
-      {before && <p class="hint">{REOPENED[before]}</p>}
+      {before && <p class="hint">{REOPENED[before].replace('con Nuovi dati', withNew)}</p>}
       {view.law && (
         <Law
           prefix={prefix} view={view} law={view.law} chosen={draft.law} result={law}
@@ -119,7 +127,7 @@ function Work({ prefix, view, renew }: { prefix: string; view: CalcView; renew()
       {(!view.law || law) && (
         <>
           {law && !law.ok && before === null && (
-            <p class="hint">Con questi dati l'esercizio non si può più superare. Puoi finirlo per esercitarti, poi rifallo con Nuovi dati.</p>
+            <p class="hint">Con questi dati l'esercizio non si può più superare. Puoi finirlo per esercitarti, poi rifallo {withNew}.</p>
           )}
           {refs.length > 0 && (
             <p class="study-links">
@@ -127,7 +135,7 @@ function Work({ prefix, view, renew }: { prefix: string; view: CalcView; renew()
               {refs.map((r, i) => <span key={r.sezione}>{i > 0 && ', '}<a href={`${prefix}${lessonPath(r.chapter, r.sezione, true)}`}>{sectionName(r)}</a></span>)}
             </p>
           )}
-          <Results prefix={prefix} view={view} draft={draft} update={update} started={started.current} renew={renew} />
+          <Results prefix={prefix} view={view} draft={draft} update={update} started={started.current} renew={renew} onCorrected={onCorrected} retry={`per segnarlo come superato rifallo ${withNew}.`} />
         </>
       )}
     </>
@@ -207,8 +215,8 @@ function Law({ prefix, view, law, chosen, result, onResult }: {
   );
 }
 
-function Results({ prefix, view, draft, update, started, renew }: {
-  prefix: string; view: CalcView; draft: Draft; update(d: Draft): void; started: number; renew(): void;
+function Results({ prefix, view, draft, update, started, renew, onCorrected, retry }: WorkProps & {
+  draft: Draft; update(d: Draft): void; started: number; retry: string;
 }) {
   const { id, seed, parts } = view;
   const { answers } = draft;
@@ -241,6 +249,7 @@ function Results({ prefix, view, draft, update, started, renew }: {
       if (check.status === 'corretta') markCorrected(prefix, id, seed, check.passed);
       if (!alive.current) return;
       setGraded({ check, answers });
+      if (check.status === 'corretta') onCorrected?.();
       setPrevious(first);
     } catch (e) {
       if (alive.current) setError((e as Error).message);
@@ -264,7 +273,7 @@ function Results({ prefix, view, draft, update, started, renew }: {
   const right = done?.parts.filter((p) => p.ok).length ?? 0;
   const lawOk = done?.law?.ok !== false;
   const score = `✗ ${right} ${right === 1 ? 'risultato giusto' : 'risultati giusti'} su ${parts.length}`;
-  const note = done && standing(previous, done.passed, lawOk);
+  const note = done && standing(previous, done.passed, lawOk, retry);
 
   return (
     <section>
@@ -327,7 +336,7 @@ function Results({ prefix, view, draft, update, started, renew }: {
       {done && (
         <div class="actions">
           <button type="button" onClick={() => setSteps(done)}>Mostra i passaggi</button>
-          <button type="button" onClick={renew}>Nuovi dati</button>
+          {renew && <button type="button" onClick={renew}>Nuovi dati</button>}
         </div>
       )}
       {steps && (

@@ -1,12 +1,13 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { lessonPath, sectionName, type LessonView, type PracticeItem, type SubjectId, type TheoryAnswerResult, type TheoryQuestionView } from '@so/shared';
+import { lessonPath, sectionName, type LessonView, type OralPractice, type PracticeItem, type SubjectId, type TheoryAnswerResult, type TheoryQuestionView } from '@so/shared';
 import { NoteText } from '../components/NoteText.tsx';
 import { QuestionCard, RichText } from '../components/QuestionCard.tsx';
 import { nextPresentation } from '../presentation.ts';
 import { subjectKey, useApi, useSubject } from '../subject.ts';
 import { calcPath } from './calc/client.ts';
 import { KIND_PATH } from './ExerciseList.tsx';
+import { oralPath } from './oral/client.ts';
 
 export interface LessonPageProps {
   chapter: string;
@@ -168,7 +169,7 @@ function Lesson({ view, requested, passo, onRestart }: { view: LessonView; reque
 
   const toCheck = () => { markOpened(); if (!check) saveCheck(newCheck(view.check, subject)); goTo('verifica'); };
   const finishReading = () => { markDone(); goTo('pratica'); };
-  const ready = view.practice.filter((p) => !p.after);
+  const ready = [...view.practice, ...(view.oral ?? [])].filter((p) => !p.after);
   const phases = PHASES.filter(({ id }) => (id === 'prova' ? view.pretest && !read : id === 'verifica' ? view.check.length > 0 : true));
 
   return (
@@ -233,6 +234,7 @@ function Lesson({ view, requested, passo, onRestart }: { view: LessonView; reque
             </p>
           )}
           <Practice items={view.practice} step={`${chapter}/${sezione}`} />
+          {view.oral && <SayIt items={view.oral} step={`${chapter}/${sezione}`} />}
           <NextStep view={view} later={ready.length > 0} />
           <p><button type="button" onClick={onRestart}>Rifai la tappa</button></p>
         </section>
@@ -352,6 +354,38 @@ function Practice({ items, step }: { items: PracticeItem[]; step: string }) {
         <details>
           <summary>{later.length === 1 ? 'Un esercizio userà' : `${later.length} esercizi useranno`} questa tappa più avanti</summary>
           <ul>{later.map((it) => <li key={`${it.kind}/${it.id}`}>Dopo {sectionName(it.after!)}: <a href={href(it)}>{it.title}</a>{badges(it)}</li>)}</ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+/** Le domande d'orale della tappa. */
+function SayIt({ items, step }: { items: OralPractice[]; step: string }) {
+  const { prefix } = useSubject();
+  const [first, ...others] = items.filter((it) => !it.after);
+  const later = items.filter((it) => it.after);
+  const link = (it: OralPractice) => <><a href={oralPath(prefix, it.id, { step })}>{it.question}</a>{it.passed && <span class="badge">andata bene</span>}</>;
+  return (
+    <div class="practice">
+      <h3>Prova a dirlo</h3>
+      {first && (
+        <>
+          <p>{first.question} {first.passed && <span class="badge">andata bene</span>}</p>
+          <p class="hint">Come all’orale: rispondi a voce o con una scaletta in circa {first.minutes} minuti, poi confronti. L’app non ascolta.</p>
+          <p><a class="primary" data-esercizio={first.passed ? 'superato' : 'da-fare'} href={oralPath(prefix, first.id, { step })}>{first.passed ? 'Rispondi di nuovo' : 'Rispondi ora'}</a></p>
+        </>
+      )}
+      {others.length > 0 && (
+        <details>
+          <summary>{others.length === 1 ? 'Un’altra domanda su questa tappa' : `Altre ${others.length} domande su questa tappa`}</summary>
+          <ul>{others.map((it) => <li key={it.id}>{link(it)}</li>)}</ul>
+        </details>
+      )}
+      {later.length > 0 && (
+        <details>
+          <summary>{later.length === 1 ? 'Una domanda userà' : `${later.length} domande useranno`} questa tappa più avanti</summary>
+          <ul>{later.map((it) => <li key={it.id}>Dopo {sectionName(it.after!)}: {link(it)}</li>)}</ul>
         </details>
       )}
     </div>

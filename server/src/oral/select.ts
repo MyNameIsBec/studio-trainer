@@ -67,7 +67,7 @@ export function pickExam({ items, boxes, exercises, lastTry, weights, now, rng }
   const last = (id: string) => lastTry.get(id) ?? '';
   const [exercise] = shuffle(rng, pool.filter((e) => e.chapter === chapter)).sort((a, b) => (last(a.id) < last(b.id) ? -1 : last(a.id) > last(b.id) ? 1 : 0));
   return {
-    exercise: exercise ? { id: exercise.id, title: exercise.title, chapter: exercise.chapter, seed: Math.floor(rng() * 2 ** 32) } : null,
+    exercise: exercise ? { id: exercise.id, title: exercise.title, chapter: exercise.chapter, study: exercise.study, seed: Math.floor(rng() * 2 ** 32) } : null,
     questions,
   };
 }
