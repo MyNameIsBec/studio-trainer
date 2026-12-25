@@ -159,7 +159,7 @@ test('una risposta giusta non è mai bocciata: tutte le varianti, tutti gli arro
     });
     report[e.id] = `${refused} bocciate su ${tried}`;
   }
-  if (process.env.SO_RAPPORTO) console.log(report);
+  if (process.env.SO_RAPPORTO) fs.writeFileSync(process.env.SO_RAPPORTO, JSON.stringify(report, null, 1));
   expect(rejected.length, `${JSON.stringify(report, null, 1)}\n${rejected.slice(0, 40).join('\n')}`).toBe(0);
 });
 
