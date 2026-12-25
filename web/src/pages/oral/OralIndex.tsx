@@ -5,7 +5,7 @@ import type { OralSummary } from '@so/shared';
 import { subjectKey, useSubject } from '../../subject.ts';
 import { draftKey, EXAM_KEY, isPending, oralApi, oralExamPath, oralPath, readJson } from './client.ts';
 import type { ExamState } from './OralExam.tsx';
-import { NOT_LISTENING, RULE } from './OralWork.tsx';
+import { NOT_LISTENING, OUTSIDE, RULE } from './OralWork.tsx';
 
 export function OralIndex() {
   const { id: subject, prefix, chapters } = useSubject();
@@ -29,7 +29,7 @@ export function OralIndex() {
       <a href={oralPath(prefix, q.id)}>{q.question}</a>
       {q.status !== 'mai' && <span class="badge">{q.status === 'bene' ? 'andata bene' : 'da ripetere'}</span>}
       {isPending(subjectKey(subject, draftKey(q.id))) && <span class="badge">a metà</span>}
-      {q.outside && <span class="badge">non è nelle lezioni</span>}
+      {q.outside && <span class="badge">{OUTSIDE[q.outside]}</span>}
     </li>
   );
   return (

@@ -218,7 +218,7 @@
     }
    ],
    "mistake": "Usare per tutto il raggio la velocità del bordo: verrebbe $B\\omega r^2$, il doppio del valore giusto.",
-   "outside": true,
+   "outside": "manca",
    "worked": {
     "note": "Esercizi - Induzione e Equazioni di Maxwell",
     "section": "Esercizio 5"

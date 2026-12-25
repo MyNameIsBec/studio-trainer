@@ -71,9 +71,13 @@ export function useStored<T>(key: string, initial: () => T): { value: T; update(
   const [value, setValue] = useState<T>(() => readJson<T>(key) ?? initial());
   const [saved, setSaved] = useState(true);
   const latest = useRef(value);
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
   const replace = (next: T) => {
     latest.current = next;
-    setSaved(writeText(key, JSON.stringify(next)));
+    const ok = writeText(key, JSON.stringify(next));
+    if (!mounted.current) return; // il cronometro salva anche mentre la pagina si chiude
+    setSaved(ok);
     setValue(next);
   };
   useEffect(() => {

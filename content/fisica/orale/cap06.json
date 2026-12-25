@@ -213,7 +213,7 @@
     }
    ],
    "mistake": "Ragionare come con le cariche: lì segni uguali si respingono, qui correnti con lo stesso verso si attraggono. E la forza va come $1/d$, non come $1/d^2$.",
-   "outside": true,
+   "outside": "manca",
    "worked": {
     "note": "Esercizi - Magnetismo - Sorgenti e Materia",
     "section": "Esercizio 4"

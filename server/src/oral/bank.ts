@@ -16,7 +16,7 @@ const Question = z.strictObject({
   answer: z.array(Text).min(1),
   followUps: z.array(z.strictObject({ question: Text, answer: Text })).min(1).max(3),
   mistake: Text,
-  outside: z.literal(true).optional(),
+  outside: z.enum(['manca', 'accenno']).optional(),
   worked: z.strictObject({ note: Text, section: Text }).optional(),
   noteError: Text.optional(),
 }) satisfies z.ZodType<OralQuestion>;

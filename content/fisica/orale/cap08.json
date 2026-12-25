@@ -328,7 +328,7 @@
     }
    ],
    "mistake": "Scambiare i due esponenziali: l'ampiezza della carica va come $e^{-Rt/2L}$, l'energia circa come $e^{-Rt/L}$.",
-   "outside": true
+   "outside": "accenno"
   },
   {
    "id": "o08-campo-fra-armature",
@@ -496,7 +496,7 @@
     }
    ],
    "mistake": "Dire che i due campi sono sfasati di 90°, come carica e corrente nel circuito LC: in un'onda che viaggia nel vuoto sono in fase.",
-   "outside": true,
+   "outside": "manca",
    "worked": {
     "note": "Esercizi - Induttanza e Onde Elettromagnetiche",
     "section": "Esercizio 7"
@@ -556,7 +556,7 @@
     }
    ],
    "mistake": "Dimenticare il fattore ½ quando si usa l'ampiezza $E_{max}$: senza, si ottiene il valore di picco del vettore di Poynting, il doppio dell'intensità.",
-   "outside": true,
+   "outside": "manca",
    "worked": {
     "note": "Esercizi - Induttanza e Onde Elettromagnetiche",
     "section": "Esercizio 7"
@@ -615,7 +615,7 @@
     }
    ],
    "mistake": "Scambiare i due casi: la pressione doppia è sullo specchio, non sulla superficie nera, anche se è quella nera a scaldarsi.",
-   "outside": true,
+   "outside": "manca",
    "worked": {
     "note": "Esercizi - Induttanza e Onde Elettromagnetiche",
     "section": "Esercizio 8"

@@ -10,6 +10,8 @@ export const Text = ({ text }: { text: string }) => <NoteText text={text} cover=
 export const RULE = 'La risposta va bene se hai detto tutti i punti indispensabili e almeno metà degli altri.';
 export const NOT_LISTENING = 'L’app non registra e non ascolta nulla: sei tu a parlare e a confrontarti con i punti chiave.';
 
+export const OUTSIDE = { manca: 'non è nelle lezioni', accenno: 'nelle lezioni c’è solo un accenno' };
+
 const whenBack = (days: number): string => (days === 1 ? 'domani' : `fra ${days} giorni`);
 
 export const sectionLabel = (link: StudyLink): string => `${sectionName(link)}${link.title === null ? '' : ` ${link.title}`}`;
@@ -86,7 +88,7 @@ export function OralWork({ view, storageKey, level, stale, onDone }: OralWorkPro
   return (
     <div class="oral-work">
       <Title class="oral-question" tabIndex={-1}>{view.question}</Title>
-      {view.outside && <p class="hint">Questo argomento non è nelle lezioni, ma all’orale può capitare: la risposta modello è più completa.</p>}
+      {view.outside && <p class="hint">{view.outside === 'manca' ? 'Questo argomento non è nelle lezioni' : 'Nelle lezioni di questo argomento c’è solo un accenno'}, ma all’orale può capitare: la risposta modello è più completa.</p>}
       <p class="oral-time">
         <span class="timer" role="timer" aria-label="Tempo di risposta">{clock(time.ms)}</span>
         <span class="hint">Tempo indicativo: {view.minutes} min.{!card && ' Il cronometro non interrompe nulla.'}</span>
@@ -163,7 +165,7 @@ export function OralWork({ view, storageKey, level, stale, onDone }: OralWorkPro
             La domanda torna nel ripasso {whenBack(outcome.nextInDays)}.
           </p>
           {verdict.missed.length > 0 && <><Small>Che cosa è mancato</Small><Missed points={verdict.missed} /></>}
-          {card.links.length > 0 && <><Small>{verdict.missed.length > 0 ? 'Dove rivederlo' : 'Le sezioni di questa domanda'}</Small><SectionLinks links={card.links} /></>}
+          {card.links.length > 0 && <><Small>{card.outside === 'manca' ? 'Sezioni collegate' : verdict.missed.length > 0 ? 'Dove rivederlo' : 'Le sezioni di questa domanda'}</Small><SectionLinks links={card.links} /></>}
         </section>
       )}
     </div>

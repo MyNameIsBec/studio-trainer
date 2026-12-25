@@ -39,7 +39,7 @@ beforeEach(() => {
   const dir = path.join(config.contentDir, 'fisica', 'orale');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'cap03.json'), JSON.stringify({
-    chapter: 3, questions: [question('o03-energia', ['3.5']), question('o03-dielettrico', ['3.6', '3.5'], { outside: true, noteError: 'La nota sbaglia.' })],
+    chapter: 3, questions: [question('o03-energia', ['3.5']), question('o03-dielettrico', ['3.6', '3.5'], { outside: 'manca', noteError: 'La nota sbaglia.' })],
   }));
   fs.writeFileSync(path.join(dir, 'cap01.json'), JSON.stringify({ chapter: 1, questions: [question('o01-molla', ['1.2'])] }));
   start();
@@ -77,7 +77,7 @@ test('elenco e domanda non anticipano né punti né risposta', async () => {
   expect(await list()).toEqual([
     { id: 'o01-molla', question: 'Domanda o01-molla?', minutes: 3, chapter: 1, status: 'mai', due: false },
     { id: 'o03-energia', question: 'Domanda o03-energia?', minutes: 3, chapter: 3, status: 'mai', due: false },
-    { id: 'o03-dielettrico', question: 'Domanda o03-dielettrico?', minutes: 3, chapter: 3, outside: true, status: 'mai', due: false },
+    { id: 'o03-dielettrico', question: 'Domanda o03-dielettrico?', minutes: 3, chapter: 3, outside: 'manca', status: 'mai', due: false },
   ]);
   expect(await get('/api/fisica/oral/o03-energia')).toEqual({ id: 'o03-energia', question: 'Domanda o03-energia?', minutes: 3, chapter: 3 });
   expect((await app.inject('/api/fisica/oral/boh')).statusCode).toBe(404);
@@ -86,7 +86,7 @@ test('elenco e domanda non anticipano né punti né risposta', async () => {
 
 test('il confronto dà punti, risposta, approfondimenti e sezioni con il titolo; non registra', async () => {
   const card = await get<OralCard>('/api/fisica/oral/o03-dielettrico/card');
-  expect(card).toMatchObject({ answer: ['Risposta segreta.'], mistake: 'Errore tipico.', outside: true, noteError: 'La nota sbaglia.', followUps: [{ question: 'E poi?', answer: 'Ecco.' }] });
+  expect(card).toMatchObject({ answer: ['Risposta segreta.'], mistake: 'Errore tipico.', outside: 'manca', noteError: 'La nota sbaglia.', followUps: [{ question: 'E poi?', answer: 'Ecco.' }] });
   expect(card.points[0]).toEqual({ text: 'indispensabile', key: true });
   expect(card.links).toEqual([{ chapter: 3, sezione: '3.6', title: 'Dielettrici' }, { chapter: 3, sezione: '3.5', title: 'Energia' }]);
   expect(store().listAttempts()).toEqual([]);
@@ -131,7 +131,7 @@ test('esiti non validi: rifiutati, niente di salvato', async () => {
 });
 
 test('la prossima domanda: per capitolo, non quella appena fatta', async () => {
-  expect(await get<OralView>('/api/fisica/oral/next?chapter=3&not=o03-energia')).toEqual({ id: 'o03-dielettrico', question: 'Domanda o03-dielettrico?', minutes: 3, chapter: 3, outside: true });
+  expect(await get<OralView>('/api/fisica/oral/next?chapter=3&not=o03-energia')).toEqual({ id: 'o03-dielettrico', question: 'Domanda o03-dielettrico?', minutes: 3, chapter: 3, outside: 'manca' });
   expect((await get<OralView>('/api/fisica/oral/next')).id).toMatch(/^o0[13]-/);
   expect((await app.inject('/api/fisica/oral/next?chapter=5')).statusCode).toBe(404);
   expect((await app.inject('/api/fisica/oral/next?chapter=x')).statusCode).toBe(400);

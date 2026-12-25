@@ -38,7 +38,7 @@ describe.each(questions.map((q) => [q.id, q] as const))('%s', (_, q) => {
 
   test('l’esercizio svolto citato c’è', () => {
     if (!q.worked) return;
-    expect(q.outside).toBe(true);
+    expect(q.outside).toBe('manca');
     const note = fs.readFileSync(path.join(vaultDir, `Fisica II/${q.worked.note}.md`), 'utf8');
     expect(note).toMatch(new RegExp(`^## ${q.worked.section} `, 'm'));
   });
@@ -49,4 +49,5 @@ test('gli argomenti che le lezioni non hanno ci sono e sono segnati', () => {
     ['o06-fili-paralleli', 'o07-disco-di-faraday', 'o08-onda-piana', 'o08-poynting', 'o08-pressione', 'o08-rlc']);
   // Solo lo smorzamento manca anche dagli esercizi.
   expect(questions.filter((q) => q.outside && !q.worked).map((q) => q.id)).toEqual(['o08-rlc']);
+  expect(questions.find((q) => q.id === 'o08-rlc')!.outside).toBe('accenno'); // un paragrafo, senza formule
 });

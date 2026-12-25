@@ -8,12 +8,12 @@ import { memoryStorage } from './storage.ts';
 const overview = (id: SubjectOverview['id'], oral: boolean): SubjectOverview =>
   ({ id, calc: false, ...(oral && { oral: true }), examDate: null, steps: { done: 0, total: 0 }, resume: null, started: false, questions: false, exercises: false, missing: [] });
 const q = (id: string, chapter: number, o: Partial<OralSummary> = {}): OralSummary => ({ id, question: `Domanda ${id}?`, minutes: 3, chapter, status: 'mai', due: false, ...o });
-const LIST = [q('o02-coulomb', 2), q('o03-gauss', 3, { status: 'da-ripetere', due: true }), q('o03-filo', 3, { status: 'bene' }), q('o08-rlc', 8, { outside: true })];
+const LIST = [q('o02-coulomb', 2), q('o03-gauss', 3, { status: 'da-ripetere', due: true }), q('o03-filo', 3, { status: 'bene' }), q('o08-rlc', 8, { outside: 'manca' })];
 const card = (id: string): OralCard => ({
   points: [{ text: 'Enuncia la legge.', key: true }, { text: 'Dice le unità.' }, { text: 'Fa un esempio.' }],
   answer: [`Risposta modello di ${id}.`], followUps: [{ question: 'E se raddoppio?', answer: 'Un quarto.' }], mistake: 'Dimenticare il quadrato.',
   links: [{ chapter: Number(id.slice(1, 3)), sezione: `${Number(id.slice(1, 3))}.2`, title: 'La sezione' }],
-  ...(id === 'o08-rlc' && { outside: true as const, worked: { note: 'Esercizi - Induttanza', section: 'Esercizio 7' }, noteError: 'La nota dice altro.' }),
+  ...(id === 'o08-rlc' && { outside: 'manca' as const, worked: { note: 'Esercizi - Induttanza', section: 'Esercizio 7' }, noteError: 'La nota dice altro.' }),
 });
 const EXAM: OralExam = {
   exercise: { id: 'forza', title: 'Una forza', chapter: 5, study: ['5.3'], seed: 77 },

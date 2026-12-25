@@ -22,8 +22,8 @@ export interface OralQuestion {
   followUps: { question: string; answer: string }[];
   /** L'errore tipico da evitare. */
   mistake: string;
-  /** L'argomento non è nelle lezioni: si impara dalla risposta modello. */
-  outside?: true;
+  /** L'argomento manca dalle lezioni, o c'è solo un accenno: si impara dalla risposta modello. */
+  outside?: 'manca' | 'accenno';
   /** L'esercizio svolto delle note che lo usa, se c'è. */
   worked?: { note: string; section: string };
   /** Dove la nota da studiare dice altro, e che cosa è giusto. */
