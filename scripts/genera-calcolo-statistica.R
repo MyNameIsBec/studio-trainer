@@ -195,10 +195,10 @@ evento <- function(tipo, k, F, f) {
     massimo = list(estremo = F(k - 1), complementare = 1 - F(k)), meno = list(estremo = F(k), complementare = 1 - F(k - 1)))
   if (tipo == "esatti" && k == 0) e <- list()
   vicini <- if (tipo %in% c("almeno", "massimo")) list(solo_k = f(k)) else list()
-  # a mano: la somma dei termini dell'evento, o uno meno i pochi termini del complementare, con tre o quattro cifre
+  # a mano: la somma dei termini dell'evento, o uno meno quelli del complementare, con tre o quattro cifre
   sotto <- switch(tipo, almeno = 0:(k - 1), piu = 0:k, massimo = 0:k, meno = 0:(k - 1), k)
   validi <- scritture(v)
-  if (length(sotto) <= 5) for (r in c(cifre3, cifre4)) {
+  for (r in c(cifre3, cifre4)) {
     s <- sum(r(f(sotto)))
     validi <- c(validi, scritture(if (tipo %in% c("almeno", "piu")) 1 - s else s))
   }
@@ -514,21 +514,20 @@ numerosita <- function() {
   risolvi <- function(d) with(d, {
     e <- if (dato == "margine") massimo else massimo / 2
     q <- qnorm((1 + conf) / 2); q1 <- qnorm(conf); r <- q * sigma / e; g <- r^2; n <- ceiling(g)
-    rs <- tavola_z(q) * sigma / e; rs <- c(rs, cifre4(rs))
+    rs <- tavola_z(q) * sigma / e; tre <- setdiff(ceiling(cifre3(rs)^2), n); rs <- c(rs, cifre4(rs))
     errato <- if (dato == "margine") massimo / 2 else massimo
     list(parti = list(
       q = parte(q, TOL_Z, list(una_coda = q1), validi = tavola_z(q)),
       grezzo = parte(g, .015 * g, list(senza_quadrato = r, una_coda = (q1 * sigma / e)^2, varianza = (q * sigma^2 / e)^2, margine = (q * sigma / errato)^2), validi = c(rs^2, cifre3(rs^2))),
-      n = intero(n, list(difetto = floor(g)))),
+      n = intero(n, c(list(difetto = floor(g)), if (length(tre) > 0) list(passaggi = tre[1])))),
       altri = list(margine = e, righe = I(unique(ceiling(rs^2)))))
   })
   genera(114, list(list(contesto = "stipendi", dati = list(sigma = 8000, dato = "margine", massimo = 1000, conf = .95))), function(i) {
     nome <- ciclo(names(contesti), i); r <- contesti[[nome]]
     d <- list(sigma = estratto(r$s[1], r$s[2], r$s[3]), dato = ciclo(c("margine", "margine", "ampiezza"), i), massimo = estratto(r$e[1], r$e[2], r$e[3]), conf = ciclo(c(.95, .99, .95, .90), i))
     v <- risolvi(d); n <- v$parti$n$v
-    # stesso intero con ogni tavola e con passaggi a tre cifre
-    e <- v$altri$margine; tre_cifre <- ceiling(cifre3(tavola_z(qnorm((1 + d$conf) / 2)) * d$sigma / e)^2)
-    if (n < 20 || n > 900 || length(v$altri$righe) > 1 || any(tre_cifre != n)) return(NULL)
+    # stesso intero con ogni tavola e con passaggi a tre cifre (nella situazione della nota no: 15,7^2 dà 247)
+    if (n < 20 || n > 900 || length(v$altri$righe) > 1 || !is.null(v$parti$n$errori$passaggi)) return(NULL)
     list(contesto = nome, dati = d)
   }, risolvi)
 }

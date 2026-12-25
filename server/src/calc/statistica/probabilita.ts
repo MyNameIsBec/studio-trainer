@@ -127,7 +127,7 @@ export const bayesDue: StatExercise<{ a: number; b: number; bn: number; chiede: 
     const rPrior = chiede === 'nAnB' ? '(1 - pA)' : 'pA';
     const rGiven = chiede === 'nAnB' ? 'pB_nA' : 'pB_A';
     return {
-      text: `${c.intro} ${capital(the(a))} ${c.of} ${c.a}, il resto ${c.na}. Se ${c.one} ${c.a}, ${c.b} con probabilità ${String(b).replace('.', ',')}; se ${c.na}, con probabilità ${String(bn).replace('.', ',')}.
+      text: `${c.intro} ${capital(the(a))} ${c.of} ${c.a}, il resto no. Se ${c.one} ${c.a}, ${c.b} con probabilità ${String(b).replace('.', ',')}; se ${c.na}, con probabilità ${String(bn).replace('.', ',')}.
 
 Si sceglie a caso ${c.one}. Eventi: $A$ = «${c.a}», $B$ = «${c.b}».
 

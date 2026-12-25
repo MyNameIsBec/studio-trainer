@@ -21,7 +21,7 @@ export interface Field {
   id: string;
   label: string;
   /** Un messaggio per ogni errore tipico del JSON. */
-  errors?: Record<string, string>;
+  errors?: Record<string, string | undefined>;
   /** Unità o nomi che si possono scrivere dopo il numero. */
   names?: string[];
 }
