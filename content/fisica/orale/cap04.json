@@ -369,7 +369,7 @@
     "Il partitore di tensione è un'applicazione della serie. Collego due resistenze in serie a una tensione $V_{in}$. La corrente è $V_{in}/(R_1 + R_2)$, e su $R_1$ trovo",
     "$$V_1 = V_{in}\\,\\frac{R_1}{R_1 + R_2}$$",
     "Ogni resistenza prende una parte della tensione proporzionale al suo valore. Così da una tensione fissa ne ottengo una più bassa. Se il punto di contatto fra le due è mobile ho un potenziometro, che dà una tensione variabile da zero a $V_{in}$: è la manopola del volume.",
-    "La formula però vale se dal punto di mezzo non prelevo corrente. Se ai capi di $R_1$ collego un carico, questo va in parallelo a $R_1$, la resistenza di quel tratto diminuisce e la tensione scende. L'effetto è piccolo solo se il carico è molto maggiore di $R_1$. Per esempio, con 12 volt e due resistenze da mille ohm ho 6 volt; se aggiungo un carico anch'esso da mille ohm scendo a 4."
+    "La formula però vale se dal punto di mezzo non prelevo corrente. Se ai capi di $R_1$ collego un carico, questo va in parallelo a $R_1$, la resistenza di quel tratto diminuisce e la tensione scende. L'effetto è piccolo se il carico è molto maggiore di $R_1$. Per esempio, con 12 volt e due resistenze da mille ohm ho 6 volt; se aggiungo un carico anch'esso da mille ohm scendo a 4."
    ],
    "followUps": [
     {

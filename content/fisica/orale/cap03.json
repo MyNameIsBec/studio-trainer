@@ -628,7 +628,7 @@
     }
    ],
    "answer": [
-    "La sfera ha raggio $R$ e carica totale $Q$, distribuita con densità uniforme $\\rho$, in coulomb su metro cubo. In un isolante è possibile, perché le cariche non si spostano.",
+    "La sfera ha raggio $R$ e carica totale $Q$, distribuita con densità uniforme $\\rho$, in coulomb su metro cubo. In un isolante è possibile, perché le cariche non si spostano. Trascuro la polarizzazione del materiale.",
     "La distribuzione non cambia se la ruoto attorno al centro. Quindi il campo è radiale, e il modulo dipende solo dalla distanza $r$. Come superficie di Gauss prendo una sfera concentrica di raggio $r$: il campo le è perpendicolare in ogni punto e ha sempre lo stesso modulo, quindi il flusso è $E\\cdot 4\\pi r^2$.",
     "Fuori, cioè per $r$ maggiore di $R$, la carica racchiusa è tutta $Q$. Quindi",
     "$$E = \\frac{1}{4\\pi\\varepsilon_0}\\,\\frac{Q}{r^2}$$",
