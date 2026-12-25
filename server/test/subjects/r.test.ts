@@ -90,6 +90,16 @@ test('dopo un superato: segno nell’elenco, nella tappa e titolo nei progressi'
   expect(await get('/api/statistica/exercises?kind=r')).toMatchObject([{ passed: true }]);
 });
 
+test('progressi: un esercizio conta per ogni capitolo che tocca, una volta sola nei totali', async () => {
+  // L'E1 del 6 luglio: descrittiva (1.13, 1.17) e regressione (4.4, 4.7).
+  await post('/api/statistica/attempts', attempt('r'));
+  const s = await get<ProgressSummary>('/api/statistica/progress/summary');
+  expect(s.byChapter.filter((c) => c.attempts > 0).map((c) => [c.chapter, c.attempts, c.passed])).toEqual([[1, 1, 1], [4, 1, 1]]);
+  expect(s.byKind.find((k) => k.kind === 'r')).toEqual({ kind: 'r', attempts: 1, passed: 1 });
+  // Un capitolo toccato non è più «Mai esercitato».
+  expect(s.today.find((c) => c.chapter === 4)?.recentAttempts ?? 1).toBe(1);
+});
+
 test('domande di interpretazione: solo con l’esercizio, fuori dai quiz', async () => {
   expect(await get<TheoryQuestionView[]>(`/api/statistica/theory/quiz?exercise=${ID}`)).toEqual([expect.objectContaining({ id: 'c01-q002', exercise: ID })]);
   expect((await get<TheoryQuestionView[]>('/api/statistica/theory/quiz?chapter=1')).map((q) => q.id)).toEqual(['c01-q001']);

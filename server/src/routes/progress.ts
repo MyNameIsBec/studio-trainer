@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { apiPrefix, SUBJECTS, type ProgressSummary, type SubjectProfile } from '@so/shared';
+import { apiPrefix, parseStudyRef, SUBJECTS, type ProgressSummary, type SubjectProfile } from '@so/shared';
 import type { CalcModule } from '../calc/module.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
-import { computeSummary, dueByChapter } from '../progress/summary.ts';
+import { computeSummary, dueByChapter, type ChaptersOf } from '../progress/summary.ts';
 import type { ProgressStore } from '../store/db.ts';
 import { StudyError, type Lessons } from '../study/lessons.ts';
 import { isEmptyBank, type TheoryBank } from '../theory/bank.ts';
@@ -52,6 +52,12 @@ function unstudiedChapters(lessons: ProgressRoutesDeps['lessons']): Map<number, 
   }
 }
 
+/** Un esercizio in R parte da un capitolo ma ne usa altri: conta per tutti quelli del suo campo `study`. */
+function touchedChapters(modules: CodeExerciseModule[] = []): ChaptersOf {
+  const byId = new Map(modules.filter((m) => m.kind === 'r').flatMap((m) => m.list()).map((e) => [e.id, (e.study ?? []).flatMap((ref) => parseStudyRef(ref)?.chapter ?? [])]));
+  return ({ kind, exerciseId, chapter }) => [chapter, ...(kind === 'r' ? byId.get(exerciseId) ?? [] : [])];
+}
+
 export function registerProgressRoutes(app: FastifyInstance, deps: ProgressRoutesDeps): void {
   const { store, subject = SUBJECTS.so } = deps;
   const base = apiPrefix(subject);
@@ -73,7 +79,7 @@ export function registerProgressRoutes(app: FastifyInstance, deps: ProgressRoute
     const now = new Date().toISOString();
     const summary = computeSummary(
       store.listAttempts(), deps.bank ? dueByChapter(deps.bank, boxes, now, subject) : new Map(), title,
-      unstudiedChapters(deps.lessons), extraDue(deps, boxes, now), subject,
+      unstudiedChapters(deps.lessons), extraDue(deps, boxes, now), subject, touchedChapters(deps.modules),
     );
     return subject.id !== 'so' && isEmptyBank(deps.bank) ? { ...summary, noQuiz: true } : summary;
   });

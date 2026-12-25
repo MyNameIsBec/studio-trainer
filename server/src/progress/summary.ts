@@ -21,6 +21,9 @@ const WEAK = 0.3;
  * come `fail` gli errori dello studente (compilazione) e non salva quelli del computer.
  */
 const counted = (attempts: Attempt[]): Attempt[] => attempts.filter((a) => a.outcome !== 'error');
+/** I capitoli per cui conta un tentativo: di solito il suo, ma un esercizio può toccarne altri. */
+export type ChaptersOf = (attempt: Attempt) => readonly number[];
+const ownChapter: ChaptersOf = (a) => [a.chapter];
 const inChapters = (attempts: Attempt[]): Attempt[] => attempts.filter((a) => !(a.kind === 'theory' && isExtraQuestion(a.exerciseId)));
 const passedOf = (attempts: Attempt[]): number => attempts.filter((a) => a.outcome === 'pass').length;
 const count = (attempts: Attempt[]) => ({ attempts: attempts.length, passed: passedOf(attempts) });
@@ -44,10 +47,10 @@ export interface ChapterPriority {
  * a 5 fossero per metà falliti (nessuno: 0,5; un superato: 0,4), più 0,05 per domanda dovuta fino a 0,5.
  * `attempts` in ordine di tempo crescente.
  */
-export function chapterPriorities(attempts: Attempt[], due: Map<number, number>, { chapters } = SUBJECTS.so): ChapterPriority[] {
+export function chapterPriorities(attempts: Attempt[], due: Map<number, number>, { chapters } = SUBJECTS.so, chaptersOf = ownChapter): ChapterPriority[] {
   const all = inChapters(counted(attempts));
   return chapters.map(({ n }) => {
-    const recent = all.filter((a) => a.chapter === n).slice(-RECENT);
+    const recent = all.filter((a) => chaptersOf(a).includes(n)).slice(-RECENT);
     const { attempts: tries, passed } = count(recent);
     const estimate = (tries - passed + 0.5 * Math.max(0, MIN_EVIDENCE - tries)) / Math.max(tries, MIN_EVIDENCE);
     const questions = due.get(n) ?? 0;
@@ -99,11 +102,12 @@ export function computeSummary(
   unstudied: Map<number, string> = new Map(),
   extraDue: ProgressSummary['extraDue'] = [],
   subject: SubjectProfile = SUBJECTS.so,
+  chaptersOf: ChaptersOf = ownChapter,
 ): ProgressSummary {
   const all = counted(attempts);
   const chapters = inChapters(all);
 
-  const today = pickToday(chapterPriorities(all, due, subject)).map((c) => {
+  const today = pickToday(chapterPriorities(all, due, subject, chaptersOf)).map((c) => {
     const { title, note } = subject.chapters[c.chapter - 1]!;
     const first = c.attempts === 0 ? unstudied.get(c.chapter) : undefined;
     const why = c.attempts > 0 ? `Superato: ${passPercent(c.passed, c.attempts)}%`
@@ -119,7 +123,7 @@ export function computeSummary(
 
   return {
     byChapter: subject.chapters.map(({ n, title }) => {
-      const c = count(chapters.filter((a) => a.chapter === n));
+      const c = count(chapters.filter((a) => chaptersOf(a).includes(n)));
       return { chapter: n, title, ...c, passRate: c.attempts === 0 ? null : c.passed / c.attempts, due: due.get(n) ?? 0 };
     }),
     byKind: [...KINDS, ...(all.some((a) => a.kind === 'r') ? ['r' as const] : [])].map((kind) => ({ kind, ...count(all.filter((a) => a.kind === kind)) })),
