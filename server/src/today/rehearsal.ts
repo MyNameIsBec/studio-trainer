@@ -12,8 +12,8 @@ export interface WrittenExams {
   mixed: boolean;
   /** Il giorno (Roma) dell'ultima consegna; `null` se non ce ne sono. */
   lastDay: string | null;
-  /** `left`: minuti che mancano alla fine; 0 se il tempo è scaduto. */
-  open: { id: string; label: string; left: number } | null;
+  /** `left`: minuti che mancano alla fine; 0 se il tempo è scaduto. `exercises`: finché è aperta non si propongono da soli. */
+  open: { id: string; label: string; left: number; exercises: string[] } | null;
 }
 
 /** L'esercizio di calcolo e tre domande. */

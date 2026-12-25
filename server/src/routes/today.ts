@@ -49,7 +49,7 @@ function writtenExams(store: ProgressStore, r: ExerciseSummary[], help: HelpReco
     held: heldAppelli(pool, started, seen).map(({ key, label }) => ({ key, label })),
     mixed: pool.length >= R_SLOTS.length,
     lastDay: submitted === undefined ? null : romeDay(submitted),
-    open: open ? { id: open.id, label: open.label, left: Math.max(0, open.durationMin - minutesUsed(open.startedAt, now)) } : null,
+    open: open ? { id: open.id, label: open.label, left: Math.max(0, open.durationMin - minutesUsed(open.startedAt, now)), exercises: open.exercises.map((e) => e.id) } : null,
   };
 }
 

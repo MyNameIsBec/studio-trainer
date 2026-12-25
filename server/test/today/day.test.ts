@@ -58,6 +58,15 @@ describe('due materie, un totale', () => {
     expect(minutesOf(view)[1]).toBeLessThanOrEqual(90);
     expect(view.subjects[1]!.items.some((i) => i.type === 'rehearsal')).toBe(false);
   });
+  test('alla vigilia e nel giorno dell’altro esame nessuna prova nuova, neanche con quattro ore; quella aperta sì', () => {
+    const s = { lessons: paths(5, 10, true), examDate: day(4), attempts: TWO };
+    const open = { id: 'p1', label: 'X', left: 100, exercises: [] };
+    for (const d of [0, 1]) {
+      const rehearsals = (over: object) => plan({ s: { ...s, ...over }, f: { examDate: day(d) }, minutes: 240 }).view.subjects[1]!.items.filter((i) => i.type === 'rehearsal');
+      expect(rehearsals({})).toEqual([]);
+      expect(rehearsals({ exams: exams({ open }) })).toHaveLength(1);
+    }
+  });
   test('una prova da 180 minuti sta da sola, e lo dice; consegnata, è fatta', () => {
     const s = { lessons: paths(5, 10, true), examDate: day(7), attempts: TWO };
     const f = { examDate: day(20) };
@@ -70,7 +79,7 @@ describe('due materie, un totale', () => {
   test('prova cominciata, anche da un’altra pagina: la voce diventa «riprendila»; il giorno dopo si ripropone quella', () => {
     const s = { lessons: paths(5, 10, true), examDate: day(7), attempts: TWO };
     const first = plan({ s });
-    const going = exams({ open: { id: 'p1', label: 'Appello X', left: 100 } });
+    const going = exams({ open: { id: 'p1', label: 'Appello X', left: 100, exercises: [] } });
     const view = (now: string) => plan({ s: { ...s, exams: going }, now }, first.save).view.subjects[0]!.items[0];
     for (const now of [LATER, '2027-01-05T09:00:00.000Z']) expect(view(now)).toMatchObject({ title: 'Riprendi la prova: Appello X', path: '/statistica/prove/p1', minutes: 100 });
   });

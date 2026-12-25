@@ -34,7 +34,7 @@ export interface Options {
   turns: Turns;
   /** I minuti che di solito toccano alla materia, senza prestiti: servono all'avviso sulle tappe. */
   usual?: number;
-  /** Vigilia o giorno dell'esame dell'altra materia: qui arriva solo ciò che resta, e una prova lunga non ci sta. */
+  /** Vigilia o giorno dell'esame dell'altra materia: qui arriva solo ciò che resta, e una prova scritta nuova aspetta. */
   leftover?: boolean;
 }
 
@@ -235,7 +235,8 @@ const spokenToday = (state: SubjectState, lessons: Lessons, minutes: number, reh
 
 function reserve(state: SubjectState, lessons: Lessons, options: Options): { rehearsal: RehearsalItem | null; practice: Exercise[] } {
   const proposed = rehearsalItem(state, options.turns);
-  const rehearsal = proposed && options.leftover && proposed.minutes > options.minutes ? null : proposed;
+  const { exams } = state.input;
+  const rehearsal = proposed && options.leftover && ((exams && !exams.open) || proposed.minutes > options.minutes) ? null : proposed;
   if (rehearsal && rehearsal.minutes >= options.minutes) return { rehearsal, practice: [] };
   // Finite le tappe, anche l'orale sta nella parte di pratica: altrimenti non resterebbe posto per il ripasso.
   const talk = lessons.steps.length > 0 ? 0 : rehearsal?.minutes ?? spokenToday(state, lessons, options.minutes, rehearsal).length * ORAL_MINUTES;

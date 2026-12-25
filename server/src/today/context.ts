@@ -109,7 +109,7 @@ export function subjectState(input: SubjectInput, now: string) {
       failed: last !== undefined && last.outcome !== 'pass',
       since: last ? daysBetween(romeDay(last.at), today) : 0,
       today: [...mine, ...help.filter((h) => h.what === 'solution')].some((x) => romeDay(x.at) === today),
-      held: kind === 'r' && held.has(parseRExerciseId(e.id)?.appello ?? ''),
+      held: kind === 'r' && (held.has(parseRExerciseId(e.id)?.appello ?? '') || input.exams?.open?.exercises.includes(e.id) === true),
     };
   };
   const exercises = [

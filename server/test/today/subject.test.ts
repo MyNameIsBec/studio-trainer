@@ -211,11 +211,21 @@ describe('prova intera di Statistica', () => {
   });
 
   test('prova in corso: si riprende quella, a qualunque distanza dall’esame; scaduta, si consegna in poco tempo', () => {
-    const open = { id: 'p1', label: 'Prova mista', left: 90 };
+    const open = { id: 'p1', label: 'Prova mista', left: 90, exercises: [] };
     expect(exam({ examDate: day(12), exams: exams({ open }) })).toMatchObject({ title: 'Riprendi la prova: Prova mista', path: '/statistica/prove/p1', minutes: 90 });
     expect(exam({ exams: exams({ open: { ...open, left: 0 } }) })).toMatchObject({ minutes: 15, reason: expect.stringContaining('consegnala') });
     expect(exam({ examDate: day(1), exams: exams({ open }) })).toBeUndefined();
   });
+});
+
+test('gli esercizi della prova aperta non si propongono da soli, neanche a tempo scaduto', () => {
+  const inExam = rExercises.filter((e) => e.id.startsWith('2026-06-25')).map((e) => e.id);
+  const attempts = rExercises.filter((e) => e.id < '2026-06').map((e) => attempt({ exerciseId: e.id, at: at(-1) }));
+  const held = [{ key: '2026-07-06', label: 'Appello 2026-07-06' }];
+  const open = { id: 'p1', label: 'Appello 2026-06-25', left: 0, exercises: inExam };
+  const items = (o: typeof open | null) => rIds(compose(statistica({ lessons: allDone, attempts, exams: exams({ held, mixed: false, open: o }) }), 120).items);
+  expect(items(null).some((id) => inExam.includes(id))).toBe(true);
+  expect(items(open).filter((id) => inExam.includes(id))).toEqual([]);
 });
 
 describe('orale di Fisica', () => {
