@@ -5,6 +5,7 @@ import { CodeEditor, type CodeRun, type CodeSelection } from '../components/Code
 import { GradeReportView, score } from '../components/GradeReportView.tsx';
 import { HintPanel } from '../components/HintPanel.tsx';
 import { Markdown } from '../components/Markdown.tsx';
+import { NoteText } from '../components/NoteText.tsx';
 import { FollowUp } from '../components/FollowUp.tsx';
 import { RComment } from '../components/RComment.tsx';
 import { RRunOutput } from '../components/RRunOutput.tsx';
@@ -51,6 +52,9 @@ function StudyLinks({ intro, links, read = false }: { intro: string; links: Stud
     </p>
   );
 }
+
+/** `formulas`: solo in R. Nelle tracce di Sistemi Operativi `$1` è shell, non l'inizio di una formula. */
+const Trace = ({ text, formulas }: { text: string; formulas: boolean }) => (formulas ? <NoteText text={text} cover={false} /> : <Markdown text={text} />);
 
 /** Chi arriva da una lezione ritrova qui la strada: la prossima tappa dopo quella (`step`: "12/12.5"). */
 function ContinuePath({ step, primary }: { step: string; primary: boolean }) {
@@ -232,10 +236,10 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       {!/^\s*# /.test(view.trace) && <h1>{view.title}</h1>}
       {r && view.exam && <p class="hint">{view.exam}{slotOf(view.id) && `, esercizio ${slotOf(view.id)}`}</p>}
       {view.inOpenExam && <p class="warnings" role="note">Questo esercizio è nella prova in corso. Se leggi un suggerimento o la soluzione, il resoconto lo dirà.</p>}
-      <Markdown text={view.trace} />
+      <Trace text={view.trace} formulas={r} />
       <details>
         <summary>Traccia originale</summary>
-        <Markdown text={view.originalTrace} />
+        <Trace text={view.originalTrace} formulas={r} />
       </details>
       {/* In R la nota di origine è l'esame svolto: la si propone solo a correzione fatta. */}
       {r
