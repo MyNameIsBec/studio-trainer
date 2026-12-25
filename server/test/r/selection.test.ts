@@ -118,3 +118,79 @@ test('rotta: `before` con `code` o `source`, limite sulla somma', async () => {
     await app.close();
   }
 });
+
+const FILE = [
+  'x <- 1', // 1
+  'd <- data.frame(', '  a = 1:3,', '  b = 4:6', ')', // 2-5
+  '', '# commento', // 6-7
+  'f <- function(a) {', '  a + 1', '}', // 8-10
+  'a <- 1; b <- c(', '2)', // 11-12
+  'y <- 3 4', // 13
+  'if (x > 0) {', '  print(1)', '} else {', '  print(2)', '}', // 14-18
+  'z <- x |>', '  sum()', // 19-20
+  'z', // 21
+  'z <- mean(', 'x', // 22-23
+].join('\n');
+const at = (line: number, source = FILE) => runR(source, deps, undefined, { line });
+
+rTest('riga del cursore: si esegue l’istruzione intera, e si dice quale e dove andare', async () => {
+  // cursore -> prima riga, ultima riga, istruzione successiva
+  const cases: [number, number, number, number | undefined][] = [
+    [1, 1, 1, 2], [2, 2, 5, 8], [4, 2, 5, 8], [5, 2, 5, 8], [6, 8, 10, 11], [7, 8, 10, 11], [9, 8, 10, 11], [10, 8, 10, 11],
+    [11, 11, 12, 13], [12, 11, 12, 13], [13, 13, 13, 14], [16, 14, 18, 19], [18, 14, 18, 19], [20, 19, 20, 21], [21, 21, 21, 22],
+    [22, 22, 23, undefined], [23, 22, 23, undefined],
+  ];
+  for (const [line, from, to, next] of cases) {
+    const r = await at(line);
+    expect([line, r.ran, r.next]).toEqual([line, { from, to }, next]);
+  }
+  // ucciso o fermato dal tempo: si sa comunque che cosa si stava eseguendo
+  expect(await at(1, 'repeat {}\nx')).toMatchObject({ ran: { from: 1, to: 1 }, next: 2, error: { line: 1 } });
+}, 120_000);
+
+rTest('riga del cursore: ciò che precede è eseguito in silenzio, gli errori hanno le righe dell’editor', async () => {
+  const z = await at(21);
+  expect(z).toMatchObject({ stdout: '[1] 1\n', beforeError: { line: 13 } });
+  expect(z.error).toBeUndefined();
+  expect((await at(13)).error).toMatchObject({ line: 13, message: expect.stringContaining('sintassi') });
+  expect((await at(23)).error).toMatchObject({ line: 22, message: expect.stringContaining('non finita') });
+  expect((await at(1)).beforeError).toBeUndefined();
+  const last = await at(2, 'x <- 2\nx');
+  expect(last).toMatchObject({ stdout: '[1] 2\n', ran: { from: 2, to: 2 } });
+  expect(last.next).toBeUndefined();
+  for (const [line, source] of [[2, 'x <- 1\n# fine'], [3, 'x <- 1\n'], [1, '']] as const) {
+    const r = await at(line, source);
+    expect(r, source).toMatchObject({ stdout: '', plots: [] });
+    expect(r.ran, source).toBeUndefined();
+  }
+}, 60_000);
+
+rTest('`unclosed`: l’istruzione tagliata non si chiude nemmeno con il testo che segue', async () => {
+  const cut = (file: string, after: string) => {
+    const i = file.indexOf('|');
+    return runR(file.slice(i + 1), deps, file.slice(0, i), { after });
+  };
+  expect(await cut('x <- 1\ny <- c(\n|x', ',\n2)\ny')).toMatchObject({ skippedFrom: 2 });
+  expect((await cut('x <- 1\ny <- c(\n|x', ',\n2)\ny')).unclosed).toBeUndefined();
+  expect((await cut('x <- 1\ny <- c(\n|x', ',\n2)\nz <- 3 4')).unclosed).toBeUndefined();
+  expect(await cut('x <- 1\ny <- c(\n|x', '\nz <- 2')).toMatchObject({ skippedFrom: 2, unclosed: true });
+}, 60_000);
+
+rTest('l’uscita di system() prima della selezione non si mescola a quella della selezione', async () => {
+  const r = await select('system("echo prima; echo ancora")\nsystem2("echo", "due")\n|cat("sel\\n")');
+  expect(r.stdout).toBe('sel\n');
+  expect((await select('x <- 1\n|system("echo mia")')).stdout).toBe('mia\n');
+}, 60_000);
+
+test('rotta: `line` solo con tutto il file', async () => {
+  const module = await createRModule(join(import.meta.dirname, '../fixtures'), deps.executor, install);
+  const app = Fastify();
+  registerRRunRoute(app, { module });
+  const post = (payload: object) => app.inject({ method: 'POST', url: '/api/exercises/r/t-media/run', payload });
+  try {
+    if (install) expect((await post({ source: 'x <- 2\nx', line: 2 })).json()).toMatchObject({ stdout: '[1] 2\n', ran: { from: 2, to: 2 } });
+    for (const bad of [{ code: '1', line: 1 }, { source: '1', before: 'x', line: 1 }, { source: '1', line: 0 }]) expect((await post(bad)).statusCode).toBe(400);
+  } finally {
+    await app.close();
+  }
+}, 30_000);

@@ -7,7 +7,7 @@ import { withSandboxWarning } from '../exercises/sandbox-warning.ts';
 import type { CodeExerciseModule, Tool } from '../exercises/types.ts';
 import type { Executor } from '../runner/executor.ts';
 import { gradeR } from './grader.ts';
-import { detectR, runR, type RDeps, type RInstall } from './run.ts';
+import { detectR, runR, type RDeps, type RInstall, type RPart } from './run.ts';
 
 const CheckSchema = z.strictObject({
   name: z.string().min(1),
@@ -46,7 +46,7 @@ export function loadRExercises(contentDir: string): { dir: string; data: RExerci
 
 export interface RModule extends CodeExerciseModule {
   /** «Esegui»: solo uscita, errore e grafici. `before`: ciò che precede una selezione. */
-  run(id: string, source: string, before?: string): Promise<RRunView>;
+  run(id: string, source: string, before?: string, part?: Omit<RPart, 'before'>): Promise<RRunView>;
 }
 
 /** `install`: R del computer (null: non c'è); se non è dato si cerca con `detect`, e di nuovo a ogni richiesta finché manca. */
@@ -90,9 +90,9 @@ export async function createRModule(
       const { data, dir } = get(id);
       return withSandboxWarning(await gradeR(data, dir, source, await ready()), executor.caps);
     },
-    async run(id, source, before) {
+    async run(id, source, before, part) {
       get(id);
-      return runR(source, await ready(), before);
+      return runR(source, await ready(), before, part);
     },
     solution(id) {
       const it = items.get(id);
