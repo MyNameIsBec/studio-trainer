@@ -1,6 +1,6 @@
 /** L'orale dentro l'app: elenco, allenamento, prova, bozze, tappa e Dashboard. */
 import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { CalcCheck, CalcView, LessonView, OralCard, OralExam, OralOutcomeRequest, OralSummary, ProgressSummary, SubjectOverview } from '@so/shared';
 import { App } from '../src/App.tsx';
 import { memoryStorage } from './storage.ts';
@@ -66,6 +66,8 @@ beforeEach(() => {
   }));
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); window.history.pushState(null, '', '/'); });
+// Preact lascia un timer dopo l'ultimo disegno: deve scattare prima che la pagina finta sparisca.
+afterAll(() => new Promise((done) => { setTimeout(done, 200); }));
 
 const open = (url: string) => { cleanup(); window.history.pushState(null, '', url); render(<App />); };
 const reload = () => open(window.location.pathname + window.location.search);
