@@ -153,17 +153,17 @@
       "sezione": "3.5",
       "origine": "sezione",
       "topic": "intervalli-test",
-      "stem": "Si vuole costruire un intervallo di confidenza per la varianza di una popolazione normale. Su quale distribuzione ci si basa?",
+      "stem": "Due campioni indipendenti, di 10 e 15 osservazioni, vengono da popolazioni normali con la stessa varianza. Quale distribuzione ha S₁²/S₂²?",
       "options": [
-        "t di Student con n − 1 gradi di libertà",
-        "Chi-quadrato con n − 1 gradi di libertà",
-        "Normale standard",
-        "F con 1 e n − 1 gradi di libertà"
+        "F con 10 e 15 gradi di libertà",
+        "F con 9 e 14 gradi di libertà",
+        "Chi-quadrato con 23 gradi di libertà",
+        "t di Student con 23 gradi di libertà"
       ],
       "correct": [
         1
       ],
-      "spiegazione": "La quantità che lega S² e σ² è (n − 1)S²/σ², che segue un chi-quadrato. La t e la normale servono per la media, rispettivamente con σ ignota e nota. La F serve per il rapporto fra due varianze, quindi con due campioni."
+      "spiegazione": "Il rapporto fra due varianze campionarie indipendenti segue una F, con n₁ − 1 gradi di libertà al numeratore e n₂ − 1 al denominatore: in ogni campione se ne perde uno per la media. Il chi-quadrato riguarda una varianza sola, rapportata a σ². La t con n₁ + n₂ − 2 = 23 gradi di libertà serve a confrontare le due medie."
     },
     {
       "id": "c03-q010",
@@ -289,7 +289,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "Con σ nota si usano il quantile normale e σ stessa, divisa per √n. `qnorm(0.95)` lascia il 5% in ogni coda e dà un intervallo al 90%. La t con `sd(x)` è il metodo per σ ignota: qui scarterebbe un’informazione disponibile. Nell’ultima manca la radice, e l’intervallo sarebbe 7 volte troppo stretto."
+      "spiegazione": "Con σ nota si usano il quantile normale e σ stessa, divisa per √n. `qnorm(0.95)` lascia il 5% in ogni coda e dà un intervallo al 90%. La t con `sd(x)` è il metodo per σ ignota: qui scarterebbe un’informazione disponibile. Con `2 / 50` manca la radice, e l’intervallo sarebbe 7 volte troppo stretto."
     },
     {
       "id": "c03-q017",
@@ -415,7 +415,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "La varianza di una proporzione è p(1 − p)/n: tutta questa quantità va sotto radice, e l’errore standard è 0,022. Nella seconda si divide per √n la varianza invece della deviazione standard, nella terza n resta fuori dalla radice, nell’ultima manca 1 − p. L’intervallo giusto è [0,416; 0,504]."
+      "spiegazione": "La varianza di una proporzione è p(1 − p)/n: tutta questa quantità va sotto radice, e l’errore standard è 0,022. `p * (1 - p) / sqrt(n)` divide per √n la varianza invece della deviazione standard, in `sqrt(p * (1 - p)) / n` n resta fuori dalla radice, in `sqrt(p / n)` manca 1 − p. L’intervallo giusto è [0,416; 0,504]."
     },
     {
       "id": "c03-q024",
@@ -441,17 +441,17 @@
       "sezione": "3.13",
       "origine": "sezione",
       "topic": "intervalli-test",
-      "stem": "Quale istruzione dà l’intervallo al 95% per σ², con l’estremo inferiore scritto per primo?",
+      "stem": "Per σ² si vuole un intervallo al 99%, invece che al 95%, da un campione normale di `n` valori. Quali quantili si mettono al denominatore?",
       "options": [
-        "`(n - 1) * var(x) / qchisq(c(0.975, 0.025), n - 1)`",
-        "`(n - 1) * var(x) / qchisq(c(0.025, 0.975), n - 1)`",
-        "`(n - 1) * sd(x) / qchisq(c(0.975, 0.025), n - 1)`",
-        "`var(x) + c(-1, 1) * qchisq(0.975, n - 1)`"
+        "`qchisq(c(0.995, 0.005), n - 1)`",
+        "`qchisq(c(0.99, 0.01), n - 1)`",
+        "`qchisq(c(0.975, 0.025), n - 1)`",
+        "`qt(c(0.995, 0.005), n - 1)`"
       ],
       "correct": [
         0
       ],
-      "spiegazione": "Dividere per il quantile grande dà il numero piccolo: per l’estremo inferiore serve quindi `qchisq(0.975, ...)`. Con l’ordine opposto i due estremi sono gli stessi ma scambiati. Al numeratore va la varianza, non `sd(x)`. La forma «stima più o meno margine» vale per medie e proporzioni, non per la varianza."
+      "spiegazione": "Fuori dall’intervallo resta l’1%, diviso in due code da 0,5%: gli ordini sono 0,995 e 0,005. Con 0,99 e 0,01 il livello è 98%, con 0,975 e 0,025 è 95%. La t serve per la media, e un suo quantile è negativo: darebbe un estremo negativo per una varianza. L’intervallo è `(n - 1) * var(x)` diviso per i due quantili, ed è più largo di quello al 95%."
     },
     {
       "id": "c03-q026",
@@ -534,14 +534,32 @@
       "stem": "L’intervallo al 95% per il rapporto fra due varianze, σ₁²/σ₂², è [0,6; 3,1]. Che cosa si conclude al 5%?",
       "options": [
         "La prima varianza è maggiore, perché 3,1 è lontano da 1",
-        "Le due varianze sono diverse, perché lo 0 è fuori",
+        "Non ci sono prove contro un rapporto pari a 5",
         "Non ci sono prove che le due varianze siano diverse",
         "Le due varianze sono uguali, perché 1 è dentro"
       ],
       "correct": [
         2
       ],
-      "spiegazione": "Per un rapporto il valore che corrisponde all’uguaglianza è 1, non 0: 1 è dentro, quindi il test bilaterale al 5% non rifiuta. Non è però una dimostrazione di uguaglianza: sono compatibili anche rapporti di 0,6 o di 3. L’intervallo non è simmetrico, e un estremo lontano da 1 non basta a dire quale varianza è più grande."
+      "spiegazione": "Per un rapporto il valore che corrisponde all’uguaglianza è 1, non 0: 1 è dentro, quindi il test bilaterale al 5% non rifiuta. Un rapporto di 5 invece è fuori, e i dati lo contraddicono. L’uguaglianza non è però dimostrata: sono compatibili anche rapporti di 0,6 o di 3. L’intervallo non è simmetrico, e un estremo lontano da 1 non basta a dire quale varianza è più grande."
+    },
+    {
+      "id": "c03-q073",
+      "type": "mcq",
+      "sezione": "3.15",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Traccia: «Su 200 clienti, 130 pagano con la carta. Si può affermare, al 5%, che la quota nella popolazione supera il 60%?» Quale metodo serve?",
+      "options": [
+        "Test z per una proporzione, unilaterale destro",
+        "Test chi-quadrato di indipendenza fra cliente e pagamento",
+        "Test z per una media con σ nota, unilaterale destro",
+        "Test t per una media con σ ignota, unilaterale destro"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il dato è un conteggio di sì e no su n prove, quindi il parametro è una proporzione; «supera» indica la coda destra. L’errore standard è √(0,6 · 0,4/200) = 0,0346, z = 0,05/0,0346 = 1,44 e p = 0,074: al 5% non si rifiuta. Il test z o t per una media richiede misure numeriche, con σ data dal testo oppure stimata con s. Il chi-quadrato di indipendenza serve con due variabili categoriche incrociate in una tabella; qui la variabile è una sola."
     },
     {
       "id": "c03-q031",
@@ -742,6 +760,24 @@
       "spiegazione": "Ciò che si vuole provare va in H₁: μ > 30, quindi `\"greater\"`. `\"less\"` verifica la direzione opposta. Senza `alternative` il test è bilaterale, adatto a «diverso da 30». Senza `mu` R confronta la media con 0, un’ipotesi che qui non interessa e che verrebbe quasi certamente rifiutata."
     },
     {
+      "id": "c03-q074",
+      "type": "mcq",
+      "sezione": "3.19",
+      "origine": "sezione",
+      "topic": "intervalli-test",
+      "stem": "Per 10 pazienti si misura la variazione delle ore di sonno con un farmaco e si verifica se in media è diversa da zero:\n```\n        One Sample t-test\n\ndata:  variazione\nt = 1.3257, df = 9, p-value = 0.2176\nalternative hypothesis: true mean is not equal to 0\n95 percent confidence interval:\n -0.5297804  2.0297804\nsample estimates:\nmean of x\n     0.75\n```\nQuale conclusione è corretta al 5%?",
+      "options": [
+        "Non ci sono prove sufficienti, ma la media vera è 0,75: serve solo più certezza",
+        "Non ci sono prove sufficienti che il farmaco cambi in media le ore di sonno",
+        "Il farmaco non ha effetto: l’intervallo contiene lo zero e la media vera è zero",
+        "Il farmaco aumenta il sonno: la media è 0,75 e quasi tutto l’intervallo è positivo"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "p = 0,218 > 0,05 e l’intervallo contiene lo zero: non si rifiuta H₀. Non è dimostrato che l’effetto manchi: con 10 pazienti sono compatibili anche aumenti di 2 ore. 0,75 è la stima, non la media vera, che può stare in tutto l’intervallo. Conta che lo zero sia dentro, non quanta parte dell’intervallo è positiva."
+    },
+    {
       "id": "c03-q042",
       "type": "mcq",
       "sezione": "3.20",
@@ -819,7 +855,7 @@
       "sezione": "3.21",
       "origine": "sezione",
       "topic": "intervalli-test",
-      "stem": "Con n = 30, σ = 15 e una differenza reale di 5 punti, la potenza del test al 5% è circa 0,42. Che cosa significa?",
+      "stem": "Con n = 30, σ = 15 e una differenza reale di 5 punti, la potenza del test t a un campione, bilaterale al 5%, è circa 0,42. Che cosa significa?",
       "options": [
         "In circa 58 studi su 100 come questo il test non rifiuterebbe",
         "La differenza di 5 punti è vera con probabilità 0,42",
@@ -837,7 +873,7 @@
       "sezione": "3.21",
       "origine": "sezione",
       "topic": "intervalli-test",
-      "stem": "Per rilevare una differenza di 5 con σ = 10, α = 0,05 bilaterale e potenza 80% servono 32 osservazioni. Quante ne servono circa per rilevare una differenza di 2,5?",
+      "stem": "Per rilevare una differenza di 5 con σ = 10, α = 0,05 bilaterale e potenza 80%, con la formula approssimata (quantili della normale) servono 32 osservazioni. Quante ne servono circa per rilevare una differenza di 2,5?",
       "options": [
         "45",
         "126",
@@ -896,12 +932,12 @@
         "Le due medie sono uguali: lo zero è dentro l’intervallo",
         "Al 5% non ci sono prove di una differenza fra le due medie",
         "La prima media è maggiore: l’intervallo è quasi tutto positivo",
-        "La differenza è significativa: il centro dell’intervallo è 2,8, lontano da zero"
+        "Al 5% non ci sono prove che la differenza sia minore di 10"
       ],
       "correct": [
         1
       ],
-      "spiegazione": "Lo zero è dentro: il test bilaterale al 5% non rifiuta. Non per questo le medie sono uguali: l’intervallo contiene anche differenze di 5 o 6. Contano la posizione dello zero rispetto agli estremi, non la parte prevalente dell’intervallo né il solo valore centrale, 2,8."
+      "spiegazione": "Lo zero è dentro: il test bilaterale al 5% non rifiuta. Non per questo le medie sono uguali: l’intervallo contiene anche differenze di 5 o 6. Contano la posizione dello zero rispetto agli estremi, non la parte prevalente dell’intervallo né il solo valore centrale, 2,8. Che la differenza sia minore di 10, invece, i dati lo indicano: 10 è ben fuori dall’intervallo."
     },
     {
       "id": "c03-q051",
@@ -914,12 +950,12 @@
         "Non ci sono prove che le due varianze siano diverse",
         "Le due varianze sono uguali: il rapporto è vicino a 1",
         "La varianza di OJ è significativamente maggiore, 2,6 volte",
-        "Le due medie non sono significativamente diverse"
+        "Non ci sono prove che le due medie siano diverse: 0,16 supera 0,05"
       ],
       "correct": [
         0
       ],
-      "spiegazione": "p = 0,16 > 0,05 e l’intervallo per il rapporto contiene 1. Il rapporto osservato, 2,64, non è vicino a 1, ma con 10 osservazioni per gruppo può nascere dal caso: non è significativo e non dimostra nemmeno l’uguaglianza. Il test riguarda le varianze: sulle medie non dice nulla."
+      "spiegazione": "p = 0,16 > 0,05 e l’intervallo per il rapporto contiene 1. Il rapporto osservato, 2,64, non è vicino a 1, ma con 10 osservazioni per gruppo può nascere dal caso: non è significativo e non dimostra nemmeno l’uguaglianza. Il test riguarda le varianze: sulle medie non dice nulla, e qui il test t le trova diverse (p = 0,006)."
     },
     {
       "id": "c03-q052",
@@ -1099,7 +1135,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "Nel test sulla varianza la statistica è (n − 1)s²/σ₀²: se σ² è minore di σ₀² tende a essere piccola, e si rifiuta a sinistra (anche nel bilaterale contano entrambe le code). In indipendenza e adattamento la statistica misura la distanza fra osservati e attesi: valori piccoli indicano accordo con H₀. Attenzione: la nota scrive in generale «regione critica del chi-quadrato solo a destra»; vale per questi due test, non per quello sulla varianza."
+      "spiegazione": "Nel test sulla varianza la statistica è (n − 1)s²/σ₀²: se σ² è minore di σ₀² tende a essere piccola, e si rifiuta a sinistra (anche nel bilaterale contano entrambe le code). In indipendenza e adattamento la statistica misura la distanza fra osservati e attesi: valori piccoli indicano accordo con H₀. Attenzione: la nota scrive «regione critica del chi-quadrato solo a destra»; lo scrive pensando a X², la statistica di questi due test, e non vale per il test sulla varianza."
     },
     {
       "id": "c03-q062",
@@ -1179,7 +1215,7 @@
       "sezione": "3.30",
       "origine": "sezione",
       "topic": "intervalli-test",
-      "stem": "Per 12 sensori (media 36,82, s = 0,35) il test H₁: μ < 37 dà p = 0,327 con σ² = 2 nota e p = 0,048 con varianza ignota. Da che cosa dipende la differenza?",
+      "stem": "Per 12 sensori (media 36,817, s = 0,349) il test H₁: μ < 37 dà p = 0,327 con σ² = 2 nota e p = 0,048 con varianza ignota. Da che cosa dipende la differenza?",
       "options": [
         "σ nota sottostima la variabilità dei dati, quindi il test è troppo prudente",
         "σ nota è 1,41, quattro volte s: l’errore standard è più grande e la differenza pesa meno",
@@ -1189,7 +1225,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "L’errore standard è 1,41/√12 = 0,408 nel primo caso e 0,35/√12 = 0,101 nel secondo: la stessa differenza di 0,18 vale z = −0,45 oppure t = −1,82. Il valore critico della t è più lontano da zero (−1,796 contro −1,645), quindi da solo renderebbe più difficile rifiutare. Attenzione: la nota scrive che il test con σ nota è prudente «perché sottostima la dispersione»: è il contrario, σ è maggiore di s. Scrive anche che s piccola e quantile t più grande agiscono nella stessa direzione: sono effetti opposti."
+      "spiegazione": "L’errore standard è 1,41/√12 = 0,408 nel primo caso e 0,349/√12 = 0,101 nel secondo: la stessa differenza di 0,183 vale z = −0,45 oppure t = −1,82. Il valore critico della t è più lontano da zero (−1,796 contro −1,645), quindi da solo renderebbe più difficile rifiutare. Attenzione: la nota scrive che il test con σ nota è prudente «perché sottostima la dispersione»: è il contrario, σ è maggiore di s. Scrive anche che s piccola e quantile t più grande agiscono nella stessa direzione: sono effetti opposti."
     },
     {
       "id": "c03-q067",
@@ -1197,17 +1233,17 @@
       "sezione": "3.30",
       "origine": "sezione",
       "topic": "intervalli-test",
-      "stem": "L’intervallo al 95% per σ² della caffeina è [0,489; 2,812] mg². Come si ottiene quello per σ?",
+      "stem": "Per la lunghezza di un pezzo l’intervallo al 95% per σ² è [0,04; 0,16] cm². Qual è l’intervallo per σ in millimetri?",
       "options": [
-        "Dividendo gli estremi per √12: [0,14; 0,81] mg",
-        "Con s ± metà ampiezza: [−0,17; 2,15] mg",
-        "Con il quadrato degli estremi: [0,24; 7,91] mg",
-        "Con la radice degli estremi: [0,70; 1,68] mg"
+        "[0,2; 0,4] mm",
+        "[0,4; 1,6] mm",
+        "[4; 16] mm",
+        "[2; 4] mm"
       ],
       "correct": [
         3
       ],
-      "spiegazione": "σ = √σ², quindi si fa la radice dei due estremi. Un intervallo simmetrico intorno a s non va bene: la distribuzione è asimmetrica, e verrebbe un estremo negativo, impossibile per una deviazione standard. √n serve nell’errore standard della media. Attenzione: la nota scrive che gli estremi per σ si ottengono «elevando al quadrato» quelli per σ²; si fa la radice, come poi fa il suo codice."
+      "spiegazione": "Prima la radice degli estremi, [0,2; 0,4] cm, poi il cambio di unità: 1 cm = 10 mm, quindi [2; 4] mm. [4; 16] è l’intervallo per σ² in mm², perché le aree si moltiplicano per 100. [0,4; 1,6] moltiplica σ² per 10 senza fare la radice, [0,2; 0,4] è ancora in centimetri. Attenzione: la nota scrive che gli estremi per σ si ottengono «elevando al quadrato» quelli per σ²; si fa la radice, come poi fa il suo codice."
     },
     {
       "id": "c03-q068",
