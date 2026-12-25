@@ -46,6 +46,7 @@ function SoHome() {
   return (
     <>
       <h1>Sistemi Operativi</h1>
+      <p class="hint">I progressi dell’app Sistemi Operativi stanno in quell’altra app: qui non si vedono.</p>
       <TodayPlan />
       <h2>Studia</h2>
       <p>Studia le note una tappa alla volta: domanda, testo, verifica, esercizio.</p>

@@ -169,6 +169,7 @@ test('sulla home: al massimo 3 righe sopra «Allenati», e il link alla dashboar
   expect(h.compareDocumentPosition(train) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(container.querySelectorAll('.dash-today li')).toHaveLength(3);
   expect(hrefs(container)).toContain('/dashboard');
+  expect(screen.getByText(/progressi dell’app Sistemi Operativi stanno in quell’altra app/)).toBeTruthy();
 });
 
 test('sulla home, se il riepilogo non arriva non compare nulla', async () => {
