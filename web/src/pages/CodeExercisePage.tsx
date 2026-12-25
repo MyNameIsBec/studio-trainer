@@ -93,6 +93,8 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
   /** Solo R: dopo un «Esegui» la correzione in vista è di prima; e ciò che sentono i lettori di schermo. */
   const [stale, setStale] = useState(false);
   const [announce, setAnnounce] = useState('');
+  /** Solo R: superato in questa visita. Una correzione successiva andata male non lo toglie. */
+  const [passedNow, setPassedNow] = useState(false);
   /** Numero dell'ultima richiesta di esecuzione o correzione: cambiando esercizio quelle in volo non valgono più. */
   const request = useRef(0);
   /** R sta lavorando: a differenza di `busy` vale subito, anche per due tasti premuti prima che la pagina si ridisegni. */
@@ -117,7 +119,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
     let cancelled = false;
     request.current++;
     working.current = false;
-    setStale(false); setAnnounce('');
+    setStale(false); setAnnounce(''); setPassedNow(false);
     setView(null); setReport(null); setSolution(null); setLoadError(null); setActionError(null); setBusy(null);
     setOutput(null); setSelected(null);
     setSheet(false); setConfirmReset(false); setRefused(null);
@@ -191,6 +193,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       const result = await api.grade(kind, id, code);
       if (request.current !== n) return;
       setReport(result); setStale(false);
+      if (result.outcome === 'pass') setPassedNow(true);
       setAnnounce(result.infrastructure ? 'Correzione non riuscita' : `Correzione finita. ${result.outcome === 'pass' ? 'Superato' : 'Non superato'}: ${score(result)}`);
     } catch (e) {
       if (request.current === n) setActionError(`Correzione non riuscita: ${(e as Error).message}`);
@@ -221,7 +224,8 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
     } finally { if (request.current === n) { setBusy(null); working.current = false; } }
   };
   const graded = report && !report.infrastructure;
-  const passed = view.passed === true || report?.outcome === 'pass';
+  const passed = view.passed === true || passedNow;
+  const solutionNote = r && !passed && report !== null && !solution;
   const showSolution = async () => {
     const key = draftKey;
     try {
@@ -287,8 +291,9 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
         <button type="button" class={r ? 'primary' : undefined} disabled={busy !== null} onClick={run}>
           {busy === 'grade' ? 'Correzione in corso…' : r ? 'Correggi' : 'Esegui e correggi'}
         </button>
-        {report && !solution && <button type="button" onClick={showSolution}>Mostra soluzione modello</button>}
+        {report && !solution && <button type="button" aria-describedby={solutionNote ? 'r-soluzione-nota' : undefined} onClick={showSolution}>Mostra soluzione modello</button>}
       </div>
+      {solutionNote && <p class="hint" id="r-soluzione-nota">La soluzione modello contiene i risultati: leggerla registra «soluzione vista».</p>}
       {r && (
         <p class="hint" id="r-selezione">
           «Esegui» prova il codice senza correggerlo. Ctrl+Invio esegue la selezione, oppure tutta l’istruzione sulla riga del cursore e poi passa alla successiva: le righe sopra vengono eseguite prima, in silenzio.

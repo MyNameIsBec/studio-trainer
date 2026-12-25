@@ -323,6 +323,7 @@ test('gli oggetti non ancora creati stanno in un riquadro solo, fra gli errori v
   click('Correggi');
   const todo = await screen.findByText(/Ancora da fare/);
   expect(todo.closest('.todo')!.textContent).toContain('Ancora da fare: variabilita, freq_ass');
+  expect(screen.getByText('Se li hai già calcolati, controlla che abbiano esattamente questi nomi e che non siano creati dentro una funzione.')).toBeTruthy();
   expect(screen.queryByText(/manca l’oggetto|manca l'oggetto/)).toBeNull();
   expect(screen.getByText('Non superato')).toBeTruthy();
   expect(screen.getByText('1 controllo giusto su 5')).toBeTruthy();
@@ -405,4 +406,36 @@ test('contenuto guasto: l’elenco dice solo il motivo vero', async () => {
   open('/statistica/r');
   expect(await screen.findByText(broken)).toBeTruthy();
   expect(screen.queryByText(/Non ci sono ancora/)).toBeNull();
+});
+
+test('superato in questa visita: resta superato anche se la correzione dopo va male, fino al cambio di esercizio', async () => {
+  const page = (id: string) => <SubjectProvider value={SUBJECTS.statistica}><CodeExercisePage kind="r" id={id} /></SubjectProvider>;
+  const { rerender } = render(page(ID));
+  await screen.findByRole('textbox', { name: 'Codice R' });
+  grade = { ...graded, outcome: 'pass' };
+  click('Correggi');
+  await screen.findByText(question.stem);
+  grade = graded;
+  click('Correggi');
+  await screen.findByText('valori diversi');
+  expect(screen.getByText(/contiene i risultati.*non registra nulla/)).toBeTruthy();
+  expect(await screen.findByText(question.stem)).toBeTruthy();
+  expect(screen.queryByText(/leggerla registra/)).toBeNull();
+  rerender(page('altro'));
+  await screen.findByRole('heading', { name: 'Altro esercizio' });
+  expect(screen.getByText(/contiene i risultati.*registra «soluzione vista»/)).toBeTruthy();
+});
+
+test('soluzione modello: chi non ha superato sa che leggerla si registra', async () => {
+  const note = 'La soluzione modello contiene i risultati: leggerla registra «soluzione vista».';
+  await openExercise();
+  click('Correggi');
+  await screen.findByText('valori diversi');
+  expect(screen.getByText(note)).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Mostra soluzione modello' }).getAttribute('aria-describedby')).toBe('r-soluzione-nota');
+  passed = true;
+  await openExercise();
+  click('Correggi');
+  await screen.findByText('valori diversi');
+  expect(screen.queryByText(note)).toBeNull();
 });
