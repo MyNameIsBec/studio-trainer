@@ -94,6 +94,24 @@
       "spiegazione": "`cov()`, come `var()` e `sd()`, usa il divisore n − 1. Moltiplicando per (n − 1)/n si passa al divisore n: 971,44. La correlazione è la stessa con entrambi, perché il fattore si semplifica. Attenzione: la nota scrive «versione campionaria» accanto alla formula con (n − 1)/n; di solito si chiama campionaria quella con n − 1, cioè il risultato diretto di `cov()`."
     },
     {
+      "id": "c04-q042",
+      "type": "mcq",
+      "sezione": "4.2",
+      "origine": "sezione",
+      "topic": "regressione",
+      "stem": "Per le auto di `mtcars` le correlazioni con le miglia per gallone sono: peso −0,868, rapporto al ponte 0,681, tempo sul quarto di miglio 0,419. Quale lettura è corretta?",
+      "options": [
+        "Il legame più forte è con il peso, e va in senso contrario",
+        "Il legame più forte è con il rapporto al ponte, perché r è il più alto",
+        "Il legame più debole è con il peso, perché r è negativo",
+        "Il legame con il peso è circa il doppio di quello con il tempo, e va nello stesso senso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "L’intensità del legame lineare è il valore assoluto di r: 0,868 è il più vicino a 1. Il segno dice solo la direzione: qui, più peso e meno miglia per gallone. Un r negativo non è «meno» di uno positivo. 0,868 è circa il doppio di 0,419, ma r non è una scala di proporzioni, e le due direzioni sono opposte."
+    },
+    {
       "id": "c04-q006",
       "type": "mcq",
       "sezione": "4.3",
@@ -271,7 +289,7 @@
       "correct": [
         3
       ],
-      "spiegazione": "3,93 ± 2,01 · 0,42 = 3,93 ± 0,84. Con un solo errore standard si ottiene circa [3,5; 4,3], che ha una confidenza di circa il 68%. Intorno a zero sta l’intervallo delle stime che non fanno rifiutare, non quello della pendenza. L’ultimo divide ancora per √50, ma l’errore standard tiene già conto di n. In R basta `confint(modello)`."
+      "spiegazione": "3,93 ± 2,01 · 0,42 = 3,93 ± 0,84. Con un solo errore standard si ottiene circa [3,5; 4,3], che ha una confidenza di circa il 68%. Intorno a zero sta l’intervallo delle stime che non fanno rifiutare, non quello della pendenza. L’intervallo da 3,8 a 4,0 divide ancora per √50, ma l’errore standard tiene già conto di n. In R basta `confint(modello)`."
     },
     {
       "id": "c04-q016",
@@ -315,17 +333,17 @@
       "sezione": "4.6",
       "origine": "sezione",
       "topic": "regressione",
-      "stem": "Un modello ha R² = 0,047 e pendenza con p = 0,002, su 200 osservazioni. Quale commento è corretto?",
+      "stem": "Due studi stimano una regressione semplice. Il primo ha n = 12, R² = 0,30 e p = 0,065; il secondo n = 1000, R² = 0,01 e p = 0,002. Quale confronto è corretto?",
       "options": [
-        "C’è evidenza di un legame, ma le previsioni saranno imprecise",
-        "Il modello è inutile: con R² = 0,047 non c’è evidenza di alcun legame",
-        "Il legame è molto forte, perché il p-value è molto minore di 0,05",
-        "I due risultati si contraddicono: con p così piccolo R² deve essere alto"
+        "Nel secondo l’evidenza di un legame è più forte, ma il legame è più debole",
+        "I due risultati si contraddicono: a R² più alto corrisponde p più piccolo",
+        "Nel primo l’evidenza di un legame è più forte, perché R² è più alto",
+        "Nel secondo il legame è più forte, perché il suo p-value è più piccolo"
       ],
       "correct": [
         0
       ],
-      "spiegazione": "Il p-value dice se il legame si distingue da zero, R² quanta variabilità spiega. Con molte osservazioni anche un legame debole risulta significativo. Un p-value piccolo non misura la forza, e un R² basso non annulla l’evidenza: il modello può servire a descrivere una tendenza, molto meno a prevedere un singolo caso."
+      "spiegazione": "R² dice quanta variabilità spiega la retta, il p-value quanto il legame si distingue da zero, e dipende anche da n. Con 1000 osservazioni si riconosce anche un legame che spiega l’1% della variabilità; con 12, un R² di 0,30 può ancora venire dal caso. A R² più alto corrisponde un p-value più piccolo solo a parità di n."
     },
     {
       "id": "c04-q019",
@@ -333,17 +351,17 @@
       "sezione": "4.7",
       "origine": "sezione",
       "topic": "regressione",
-      "stem": "Nel grafico «Residuals vs Fitted» i residui formano una U: positivi ai lati, negativi al centro. Che cosa indica?",
+      "stem": "Per 15 donne, in `women`, i residui di `lm(weight ~ height)` formano una U. Quale istruzione aggiunge al modello il termine quadratico?",
       "options": [
-        "I residui non sono normali: bisogna ingrandire il campione",
-        "Il modello è adeguato: i residui positivi e negativi si compensano",
-        "La varianza degli errori cresce con i valori previsti: serve più di un campione",
-        "La relazione non è lineare: conviene provare un termine quadratico"
+        "`lm(height ~ weight + I(weight^2), data = women)`",
+        "`lm(weight ~ height, data = women, subset = -15)`",
+        "`lm(weight ~ height + height^2, data = women)`",
+        "`lm(weight ~ height + I(height^2), data = women)`"
       ],
       "correct": [
         3
       ],
-      "spiegazione": "Una curva nei residui è una parte sistematica di y che la retta non ha colto. La varianza non costante si vede come un imbuto, la normalità si giudica sul Q-Q plot. La somma dei residui è zero in ogni regressione con intercetta, quindi il fatto che si compensino non dice nulla sull’adeguatezza."
+      "spiegazione": "Una U nei residui indica una curva che la retta non coglie. Nelle formule di R `^` non è una potenza: `height + height^2` vale come `height` da solo e il modello resta la retta. `I()` fa calcolare davvero il quadrato. Scambiare risposta e predittore risponde a un’altra domanda, e togliere un’osservazione non cambia la forma del modello."
     },
     {
       "id": "c04-q020",
@@ -415,7 +433,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "`newdata` deve essere un data frame con una colonna chiamata come la variabile esplicativa del modello, `speed`. Un numero da solo dà errore. Con un nome diverso, `x` o `dist`, R non trova `speed` fra i nuovi dati e si ferma. La previsione è −17,58 + 3,93 · 15, cioè 41,4 piedi."
+      "spiegazione": "`newdata` deve essere un data frame con una colonna chiamata come la variabile esplicativa del modello, `speed`. Un numero da solo dà errore. Con un nome diverso, `x` o `dist`, R non trova `speed` fra i nuovi dati e si ferma. Se però esiste già un vettore `speed`, per esempio dopo `attach(cars)`, usa quello: dà 50 previsioni e soltanto un avviso. La previsione è −17,58 + 3,93 · 15, cioè 41,4 piedi."
     },
     {
       "id": "c04-q024",
@@ -531,9 +549,9 @@
       "sezione": "4.10",
       "origine": "sezione",
       "topic": "regressione",
-      "stem": "In un modello con dimensione, pubblicità e prezzo, il coefficiente di `prezzo` è −2,39 con p = 0,184. Quale conclusione è corretta?",
+      "stem": "In un modello con dimensione, pubblicità e prezzo, il coefficiente di `prezzo` è −2,39 con p = 0,184; gli altri due hanno p < 0,01. Quale conclusione è corretta?",
       "options": [
-        "Il modello nel suo insieme non è significativo",
+        "Non ci sono prove sufficienti di un effetto di nessuno dei tre predittori",
         "Il prezzo ha un effetto negativo significativo, perché −2,39 è minore di zero",
         "Non ci sono prove sufficienti di un effetto del prezzo",
         "È dimostrato che il prezzo non ha nessun effetto sulle vendite"
@@ -541,7 +559,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "p = 0,184 > 0,05: non si rifiuta β = 0, ma non lo si dimostra. Il segno della stima non basta, e la significatività globale si legge nel test F, che ha un’altra ipotesi nulla. Attenzione: la nota scrive che `prezzo` «non aggiunge informazione»; i suoi dati sono simulati proprio con un effetto di −2, quindi l’effetto c’è e il test non è riuscito a rilevarlo."
+      "spiegazione": "p = 0,184 > 0,05: non si rifiuta β = 0, ma non lo si dimostra. Il segno della stima non basta, e questo p-value riguarda soltanto `prezzo`: per gli altri predittori si leggono le loro righe, per il modello intero il test F. Attenzione: la nota scrive che `prezzo` «non aggiunge informazione»; i suoi dati sono simulati proprio con un effetto di −2, quindi l’effetto c’è e il test non è riuscito a rilevarlo."
     },
     {
       "id": "c04-q031",
@@ -711,17 +729,17 @@
       "sezione": "4.14",
       "origine": "sezione",
       "topic": "regressione",
-      "stem": "Una regressione su 50 osservazioni dà pendenza 0,001 con t = 1,57 e p = 0,124. Quale frase è corretta?",
+      "stem": "Per 150 fiori di `iris`, di tre specie, la retta di `Sepal.Width` su `Sepal.Length` ha pendenza −0,062 con p = 0,152. Dentro ogni specie, invece, r va da 0,46 a 0,74 con p < 0,001. Quale commento è corretto al 5%?",
       "options": [
-        "Il modello è adeguato, perché il p-value supera 0,05",
-        "Il legame è debole, perché la pendenza è quasi zero",
-        "I dati non danno prove sufficienti di un legame lineare",
-        "Fra le due variabili non c’è alcun legame"
+        "Ci sono prove di un legame negativo, ma debole: la pendenza è −0,062",
+        "Non ci sono prove sufficienti di un legame, nemmeno dentro ciascuna specie",
+        "Nell’insieme dei fiori non ci sono prove sufficienti di un legame lineare",
+        "Nell’insieme dei fiori è dimostrato che fra le due misure non c’è legame"
       ],
       "correct": [
         2
       ],
-      "spiegazione": "Non rifiutare β = 0 non dimostra che il legame manchi, e un legame curvo potrebbe sfuggire a questo test. Il valore 0,001 dipende dalle unità: se x è in dollari, può corrispondere a molto per 1000 dollari. L’adeguatezza si giudica dai residui, non dal p-value della pendenza. Attenzione: la nota scrive che questo modello, quello del 10 aprile, è «ben specificato» perché i residui sembrano normali; un termine quadratico risulta però significativo (p = 0,03), segno di una possibile curva."
+      "spiegazione": "p = 0,152 non permette di rifiutare β = 0, ma nemmeno di concludere che il legame manchi. La retta mescola tre specie: dentro ciascuna le prove di un legame ci sono, ed è positivo, ma questo modello non può mostrarlo. Il segno di una pendenza non significativa non si commenta come un risultato. Attenzione: la nota scrive che un altro modello non significativo, quello del 10 aprile, è «ben specificato» perché i residui sembrano normali; lì un termine quadratico risulta però significativo (p = 0,03), segno di una possibile curva."
     },
     {
       "id": "c04-q041",
@@ -729,17 +747,17 @@
       "sezione": "4.14",
       "origine": "sezione",
       "topic": "regressione",
-      "stem": "Con 1000 osservazioni il test di Shapiro-Wilk sui residui dà p = 0,0001. Che cosa conviene scrivere?",
+      "stem": "Per 10 studenti si stima la retta del voto sulle ore di studio. Shapiro-Wilk sui residui dà p = 0,75, e uno studente scrive: «quindi il modello è adeguato». Che cosa manca?",
       "options": [
-        "La normalità è confermata, perché il p-value è molto piccolo",
-        "Con 1000 osservazioni il test non si può usare, quindi i residui sono da ritenere normali",
-        "La normalità è rifiutata; dal Q-Q plot si valuta di quanto ci si scosta",
-        "La normalità è rifiutata, quindi la pendenza stimata è sbagliata"
+        "Un test sui voti: Shapiro-Wilk si applica alla risposta, non ai residui",
+        "Nulla: con p = 0,75 tutte le ipotesi del modello sono verificate",
+        "Il controllo della forma: residui normali possono seguire una curva",
+        "Il rifiuto della normalità: con p = 0,75 i residui non sono normali"
       ],
       "correct": [
         2
       ],
-      "spiegazione": "Con campioni grandi il test segnala anche scostamenti minimi, e i test t sui coefficienti risentono poco della non normalità: conta quanto è grande lo scostamento. `shapiro.test()` funziona fino a 5000 osservazioni. La stima dei minimi quadrati non richiede la normalità. Attenzione: la nota scrive per il 6 luglio che i residui sono «sostanzialmente regolari»; il grafico mostra invece una curvatura, cioè un difetto di linearità che n grande non cancella."
+      "spiegazione": "Il test non trova prove contro la normalità, e si ferma lì: non guarda in che ordine i residui compaiono. Qui sono negativi per le ore più basse e più alte e positivi al centro, e il termine quadratico è molto significativo (p = 0,0002): si vede nel grafico dei residui contro i valori stimati. Il test va fatto sui residui, com’è stato fatto. Attenzione: la nota scrive per il 6 luglio che i residui sono «sostanzialmente regolari»; anche lì il grafico mostra una curvatura, che il test di normalità non segnala."
     }
   ]
 }
