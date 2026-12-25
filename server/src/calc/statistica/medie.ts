@@ -22,8 +22,9 @@ const squared = (u: string): string => `${u}²`;
 const level = (conf: number): string => `${Number((conf * 100).toPrecision(6))}%`;
 const short = (x: number): number => Number(x.toPrecision(12));
 
-/** Il campione come codice R, da copiare. */
-const sampleCode = (x: number[], decimals: number): string => `x <- c(${x.map((v) => v.toFixed(decimals)).join(', ')})`;
+/** Il campione come codice R, da copiare: sei valori per riga, così non esce dalla pagina. */
+const sampleCode = (x: number[], decimals: number): string =>
+  `x <- c(${x.map((v, i) => (i > 0 && i % 6 === 0 ? '\n       ' : '') + v.toFixed(decimals)).join(', ').replaceAll(' \n', '\n')})`;
 const block = (code: string): string => `\`\`\`r\n${code}\n\`\`\``;
 /** I dati dell'originale possono avere meno decimali del contesto. */
 const decimalsOf = (x: number[], m: Measure): number => (x.every((v) => short(v * 10) % 1 === 0) ? Math.min(1, m.decimals) : m.decimals);
