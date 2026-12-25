@@ -52,14 +52,30 @@ test('nessun carattere di controllo oltre all’a capo', () => {
   expect(questions.filter((q) => texts(q).some((t) => /[\u0000-\u0009\u000b-\u001f]/.test(t))).map((q) => q.id)).toEqual([]);
 });
 
-test('la posizione della risposta giusta è bilanciata e nessun testo la cita: l’app mescola le opzioni', () => {
+test('la posizione della risposta giusta è bilanciata', () => {
   for (const i of [0, 1, 2, 3]) {
     const share = questions.filter((q) => q.correct[0] === i).length / questions.length;
     expect(share, `posizione ${i}`).toBeGreaterThan(0.2);
     expect(share, `posizione ${i}`).toBeLessThan(0.3);
   }
-  const placed = /\b(?:prim|second|terz|quart|ultim)[aoei]\s+(?:due\s+|tre\s+)?(?:opzion|rispost|alternativ)|\b(?:opzione|risposta|alternativa)\s+\(?[A-D]\b/i;
-  expect(questions.filter((q) => placed.test(`${q.stem}\n${q.spiegazione}`)).map((q) => q.id)).toEqual([]);
+});
+
+// «Nell'ultima manca la radice», «la terza istruzione»: dopo il mescolamento indicano un'altra opzione.
+const placed = [
+  /\b(?:prim|second|terz|quart|ultim)[aoei]\s+(?:due\s+|tre\s+)?(?:opzion|rispost|alternativ|istruzion|formul|comand)/i,
+  /\b(?:opzione|risposta|alternativa)\s+\(?[A-D]\b/i,
+  // «L'ultimo divide…»: senza un nome proprio della domanda («l'ultimo valore», «l'ultimo appello»).
+  /(?:\bl|\bnell|\bdell|\ball|\bcon l)['’]ultim[ao](?!\s+(?:valore|cella|riga|colonna|classe|appello|osservazione|numero|parte|passo|termine)\b|\.)/i,
+  /\bnella\s+(?:second|terz|quart)a(?=\s+(?:si|manca|c'è|il|lo|la|n)\b|\s*[,;:.])/i,
+];
+const cites = (text: string): boolean => placed.some((re) => re.test(text));
+
+test('nessun testo cita le opzioni per posizione, nemmeno nelle domande degli esercizi', () => {
+  const cited = fs.readdirSync(theoryDir).filter((f) => f.endsWith('.json')).flatMap((f) =>
+    theoryFileSchema(subject).parse(JSON.parse(fs.readFileSync(path.join(theoryDir, f), 'utf8'))).questions
+      .filter((q) => cites(`${q.stem}\n${q.spiegazione}`)).map((q) => q.id));
+  expect(cited).toEqual([]);
+  for (const ok of ["l'ultimo valore deve essere 1", 'la prima cella', 'Nella prima statistica', 'la terza domanda', 'il 7 è l’ultimo.']) expect(cites(ok), ok).toBe(false);
 });
 
 test('la risposta giusta non si riconosce dalla lunghezza', () => {

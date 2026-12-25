@@ -9,17 +9,17 @@
       "sezione": "5.1",
       "origine": "sezione",
       "topic": "anova",
-      "stem": "Si confrontano le medie di 4 gruppi con 6 test t a coppie, ciascuno al 5%. Perché è preferibile l’ANOVA?",
+      "stem": "L’ANOVA confronta due stime di varianza, una fra i gruppi e una entro i gruppi. Perché questo dice qualcosa sulle medie?",
       "options": [
-        "L’ANOVA non richiede ipotesi sulle varianze, il test t sì",
-        "Con tanti test cresce il rischio di falsi allarmi",
-        "Il test t non si può usare se i gruppi sono più di due",
-        "L’ANOVA dice anche quali gruppi sono diversi, i test t no"
+        "Se le medie sono diverse, le due stime di varianza tendono a coincidere",
+        "Se le medie sono diverse, la variabilità fra i gruppi supera quella dovuta al caso",
+        "Se le medie sono diverse, la variabilità entro i gruppi supera quella fra i gruppi",
+        "Se le medie sono diverse, i gruppi hanno per forza anche varianze diverse"
       ],
       "correct": [
         1
       ],
-      "spiegazione": "Ogni test ha il 5% di probabilità di rifiutare un’ipotesi vera; con 6 test la probabilità di almeno un errore sale (con test indipendenti sarebbe 1 − 0,95⁶ = 26%). L’ANOVA fa un solo test al 5%. Il test t si può applicare a ogni coppia, il problema è ripeterlo. L’ANOVA classica suppone varianze uguali e non dice quali gruppi differiscono: a questo serve Tukey."
+      "spiegazione": "Con medie uguali anche le medie campionarie variano un po’ per caso, e le due stime sono in media simili: F è vicino a 1. Se le medie vere sono diverse, la variabilità fra i gruppi cresce e F diventa grande; quella entro i gruppi non cambia. Le varianze dei gruppi non c’entrano: l’ANOVA le suppone uguali."
     },
     {
       "id": "c05-q002",
@@ -140,12 +140,12 @@
         "A e C hanno la stessa media",
         "La differenza è significativa: 0,25 è dentro l’intervallo",
         "Non ci sono prove di una differenza fra A e C",
-        "C è migliore di A, anche se di poco"
+        "Non ci sono prove che le due medie siano uguali, quindi differiscono"
       ],
       "correct": [
         2
       ],
-      "spiegazione": "L’intervallo contiene lo zero, quindi la differenza non è significativa; contiene però anche differenze di 3 unità in un verso o nell’altro, e non dimostra l’uguaglianza. La differenza stimata sta sempre al centro del proprio intervallo: conta dove si trova lo zero. Attenzione: la nota scrive che «A e C non differiscono»; la formula corretta è che non ci sono prove di una differenza."
+      "spiegazione": "L’intervallo contiene lo zero, quindi la differenza non è significativa; contiene però anche differenze di 3 unità in un verso o nell’altro, e non dimostra l’uguaglianza. Ma la mancanza di una dimostrazione di uguaglianza non è una prova di differenza. La differenza stimata sta sempre al centro del proprio intervallo: conta dove si trova lo zero. Attenzione: la nota scrive che «A e C non differiscono»; la formula corretta è che non ci sono prove di una differenza."
     },
     {
       "id": "c05-q009",
@@ -245,7 +245,7 @@
       "topic": "anova",
       "stem": "In un’ANOVA a due vie l’interazione ha p = 0,178. Quale frase è corretta?",
       "options": [
-        "I due fattori non hanno effetto sulla risposta",
+        "Non ci sono prove di un effetto dei due fattori: 0,178 supera 0,05",
         "L’effetto di ciascun fattore non dipende dal livello dell’altro fattore",
         "Non ci sono prove che l’effetto di un fattore dipenda dall’altro",
         "I due fattori sono indipendenti fra loro"
@@ -325,7 +325,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "Si calcola la distanza di ogni valore dalla mediana del proprio gruppo e si fa un’ANOVA su queste distanze: medie diverse indicano dispersioni diverse. Con la mediana generale contano anche le differenze fra i gruppi. I residui hanno media zero in ogni gruppo, quindi F sarebbe zero. L’ultima confronta le medie di y. Attenzione: la nota scrive `abs(res - median(res))`, con una sola mediana per tutti, e lascia il metodo di Welch; servono la mediana di ogni gruppo e `var.equal = TRUE`."
+      "spiegazione": "Si calcola la distanza di ogni valore dalla mediana del proprio gruppo e si fa un’ANOVA su queste distanze: medie diverse indicano dispersioni diverse. Con la mediana generale contano anche le differenze fra i gruppi. I residui hanno media zero in ogni gruppo, quindi F sarebbe zero. `oneway.test(y ~ g, var.equal = FALSE)` confronta le medie di `y`, non le varianze. Attenzione: la nota scrive `abs(res - median(res))`, con una sola mediana per tutti, e lascia il metodo di Welch; servono la mediana di ogni gruppo e `var.equal = TRUE`."
     },
     {
       "id": "c05-q019",
@@ -343,7 +343,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "Il primo argomento è il modello di `aov()`, il secondo il nome del fattore fra virgolette. `TukeyHSD()` non accetta direttamente il fattore. `summary()` dà la tabella ANOVA, con un solo p-value per la dose. L’ultima disegna gli intervalli di tutti i termini del modello."
+      "spiegazione": "Il primo argomento è il modello di `aov()`, il secondo il nome del fattore fra virgolette. `TukeyHSD()` non accetta direttamente il fattore. `summary()` dà la tabella ANOVA, con un solo p-value per la dose. `plot(TukeyHSD(m))` disegna gli intervalli di tutti i termini del modello."
     },
     {
       "id": "c05-q020",
@@ -387,17 +387,17 @@
       "sezione": "5.8",
       "origine": "sezione",
       "topic": "anova",
-      "stem": "In un’ANOVA `dpi_cat` ha p = 0,038, ma nel test di Tukey nessuna coppia dei suoi tre livelli ha p corretto sotto 0,05. Come si commenta?",
+      "stem": "Tasso di risparmio (`sr`) di 50 paesi secondo la classe di reddito (`dpi_cat`) e di crescita del reddito (`ddpi_cat`):\n```\n                 Df Sum Sq Mean Sq F value Pr(>F)\ndpi_cat           2  118.2   59.11   3.530 0.0379 *\nddpi_cat          1  118.6  118.60   7.082 0.0108 *\ndpi_cat:ddpi_cat  2   10.0    4.99   0.298 0.7437\nResiduals        44  736.8   16.75\n---\nSignif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1\n```\nCome si imposta il commento al 5%?",
       "options": [
-        "Vale Tukey, che è più severo: il fattore non ha effetto sulla risposta",
-        "C’è un errore di calcolo: se l’ANOVA rifiuta, almeno una coppia deve risultare",
-        "C’è un effetto globale, ma non si sa fra quali livelli",
-        "Si riporta la coppia con il p-value più piccolo, che è quella responsabile"
+        "C’è interazione, perché 0,744 è il p-value più grande: si commentano le celle",
+        "Nessuna prova di interazione: i due effetti principali non si possono commentare",
+        "Nessuna prova di interazione: si commentano i due effetti principali, significativi",
+        "Conta solo `ddpi_cat`, che ha il p-value più piccolo: `dpi_cat` non è significativo"
       ],
       "correct": [
         2
       ],
-      "spiegazione": "I due metodi rispondono a domande diverse, e vicino alla soglia possono non concordare: non è una contraddizione né un errore. Si riportano entrambi i risultati. Tukey non annulla il test F e non dimostra l’assenza di effetto. Indicare lo stesso una coppia vorrebbe dire presentare come risultato un confronto non significativo. Attenzione: la nota scrive questo caso, il 10 aprile, fra quelli con un solo fattore significativo; lo sono entrambi, con p = 0,038 e p = 0,011."
+      "spiegazione": "Si parte dalla riga dell’interazione: p = 0,744, nessuna prova che l’effetto della crescita cambi con il reddito. Gli effetti principali si possono quindi leggere uno alla volta: p = 0,038 e p = 0,011 sono entrambi sotto 0,05. È l’interazione significativa a rendere delicata la loro lettura, non la sua mancanza. Un p-value grande non è una prova a favore di un effetto. Attenzione: la nota scrive il 10 aprile fra i casi con un solo fattore significativo; lo sono entrambi."
     },
     {
       "id": "c05-q023",
