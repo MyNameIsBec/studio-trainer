@@ -90,16 +90,18 @@ export function lessonsOf(state: SubjectState, share: number): Lessons {
   return { steps: [...first.values(), ...state.pending.filter((s) => !first.has(s)).map((step) => ({ step, reason: 'prossima tappa del percorso' }))], tight };
 }
 
-/**
- * L'avviso sulle tappe che non ci stanno. `enough`: i minuti al giorno, in tutto,
- * con cui ci starebbero; `null` se non bastano nemmeno i massimi.
- */
-export function lessonNotice({ pending, daysLeft }: SubjectState, enough: number | null): string {
+/** Con che ordine il piano apre le tappe quando non ci stanno tutte. */
+function orderOf(state: SubjectState): string {
+  if (unlocking(state, Infinity).length === 0) return 'Il piano le apre in ordine.';
+  return `Il piano comincia da quelle che servono agli esercizi ${examKind(state.exercises) === 'r' ? 'd’esame' : 'di calcolo'}.`;
+}
+
+/** L'avviso sulle tappe che non ci stanno. `enough`: i minuti al giorno, in tutto, con cui ci starebbero; `null` se non c'è un numero realistico. */
+export function lessonNotice(state: SubjectState, enough: number | null): string {
+  const { pending, daysLeft } = state;
   const one = pending.length === 1;
   const count = `${one ? 'Resta 1 tappa' : `Restano ${pending.length} tappe`} (${pending.reduce((n, s) => n + s.minutes, 0)} minuti)`;
-  if (isFinal(daysLeft) && enough === null) return `${count} e l’esame è troppo vicino per ${one ? 'leggerla' : 'leggerle tutte'}: il piano apre solo quelle che servono agli esercizi.`;
-  const first = 'Intanto si comincia da quelle che servono agli esercizi d’esame.';
-  return enough === null
-    ? `${count}: prima dell’esame non ci stanno, nemmeno con il massimo dei minuti al giorno. ${first}`
-    : `${count}: con questi minuti non ci stanno prima dell’esame. Per ${one ? 'leggerla' : 'leggerle tutte'} porta i minuti al giorno, in tutto, a ${enough}. ${first}`;
+  if (enough !== null) return `${count}: con questi minuti non ci stanno prima dell’esame. Per ${one ? 'leggerla' : 'leggerle tutte'} porta i minuti al giorno, in tutto, a ${enough}. ${orderOf(state)}`;
+  if (isFinal(daysLeft)) return `${count} e l’esame è troppo vicino per ${one ? 'leggerla' : 'leggerle tutte'}: il piano apre solo quelle che servono agli esercizi.`;
+  return `${count}: con questi giorni e questi minuti difficilmente ${one ? 'la leggerai' : 'le leggerai tutte'}. ${orderOf(state)}`;
 }

@@ -33,7 +33,7 @@ export function perform(input: SubjectInput, item: TodayItem, rng: () => number,
   } else input.oral = { ...input.oral!, exams: { halfway: false, lastDay: today } };
 }
 
-export interface Walked { d: number; stat: TodayItem[]; fis: TodayItem[]; rule: string | null; notices: string[] }
+export interface Walked { d: number; stat: TodayItem[]; fis: TodayItem[]; rule: string | null; notices: string[]; about: Record<string, string> }
 
 /** Più giorni di seguito; `does`: quali voci si fanno. */
 export function walk(inputs: [SubjectInput, SubjectInput], { minutes = 120, days, does = () => true, rng = () => 0 }: {
@@ -47,7 +47,7 @@ export function walk(inputs: [SubjectInput, SubjectInput], { minutes = 120, days
     saved = save;
     const items = (id: string): TodayItem[] => view.subjects.find((s) => s.id === id)!.items;
     for (const input of inputs) for (const i of items(input.id)) if (does(d, i)) perform(input, i, rng, now);
-    return { d, stat: items('statistica'), fis: items('fisica'), rule: view.rule, notices: view.subjects.flatMap((s) => s.notices) };
+    return { d, stat: items('statistica'), fis: items('fisica'), rule: view.rule, notices: view.subjects.flatMap((s) => s.notices), about: Object.fromEntries(view.subjects.map((s) => [s.id, s.notices.join(' ')])) };
   });
 }
 export { day };

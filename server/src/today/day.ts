@@ -3,7 +3,7 @@
  * giorno dopo o se cambiano date o minuti. Funzione pura: chi la chiama salva `save`.
  */
 import { z } from 'zod';
-import { MAX_MINUTES_PER_DAY, SUBJECTS, type OralTodayItem, type PlanItem, type PlannedSubject, type RehearsalItem, type TodayItem, type TodayView } from '@so/shared';
+import { SUBJECTS, type OralTodayItem, type PlanItem, type PlannedSubject, type RehearsalItem, type TodayItem, type TodayView } from '@so/shared';
 import { itemKey, lessonKeys, markDone, progress, reachable, workOf, type DayWork, type Existing } from '../progress/daily.ts';
 import { keyOf } from '../progress/plan-context.ts';
 import { Item } from '../progress/saved-day.ts';
@@ -36,6 +36,8 @@ const Saved = z.object({
     /** Note che non si leggevano quando l'elenco è stato composto. */
     lessonProblems: z.array(z.string()),
     borrowed: z.number().optional(),
+    /** L'avviso sulle tappe è già uscito senza numero: con le stesse date e gli stessi minuti il numero non torna. */
+    plain: z.boolean().optional(),
   })),
   alone: z.object({ subject: z.string(), minutes: z.number(), exam: z.boolean(), review: z.boolean() }).optional(),
 });
@@ -52,6 +54,8 @@ interface SavedSubject {
   lessonProblems: string[];
   /** Minuti della voce per cui oggi la materia ha avuto più della sua parte. */
   borrowed?: number;
+  /** L'avviso sulle tappe è già uscito senza numero. */
+  plain?: boolean;
 }
 export interface SavedToday { day: string; minutesPerDay: number; subjects: Partial<Record<PlannedSubject, SavedSubject>>; alone?: Alone }
 
@@ -213,11 +217,15 @@ const stepsIn = (items: TodayItem[]): Set<string> => new Set(items.flatMap((i) =
 /** Ogni quanti minuti si prova a comporre la giornata, quando il conto a più giorni non basta. */
 const TRY_EVERY = 30;
 
+/** Un numero più grande di così lo studente non lo può seguire. */
+const realistic = (total: number): number => Math.min(300, 2 * total);
+
 /**
- * Gli avvisi sulle tappe che non ci stanno, e i minuti al giorno con cui ci starebbero: un numero solo, che va bene per
- * tutte le materie a cui un numero può servire. `compose`: l'elenco di oggi con altri minuti.
+ * Gli avvisi sulle tappe che non ci stanno, e i minuti al giorno con cui ci starebbero, se sono realistici: un numero solo,
+ * che va bene per tutte le materie che lo mostrano. `plain`: le materie a cui il numero è già stato tolto, e non torna.
+ * `compose`: l'elenco di oggi con altri minuti.
  */
-function lessonNotices(inputs: SubjectInput[], total: number, items: TodayItem[][], compose: (minutes: number) => Day, now: string): (string | null)[] {
+function lessonNotices(inputs: SubjectInput[], total: number, items: TodayItem[][], plain: boolean[], compose: (minutes: number) => Day, now: string): ({ text: string; numbered: boolean } | null)[] {
   const days = daysOf(inputs, romeDay(now));
   const states = inputs.map((i) => subjectState(i, now));
   const tightAt = (minutes: number): boolean[] => {
@@ -229,7 +237,6 @@ function lessonNotices(inputs: SubjectInput[], total: number, items: TodayItem[]
     return states[n]!.pending.every((s) => listed.has(`${s.chapter}/${s.sezione}`));
   };
   const warn = tightAt(total).map((t, n) => t && !covers(n, items[n]!));
-  if (!warn.includes(true)) return warn.map(() => null);
   /** Chi avrebbe ancora l'avviso: le tappe non ci stanno nei giorni rimasti, e nemmeno tutte oggi. */
   const stillAt = (minutes: number): boolean[] => {
     const tight = tightAt(minutes);
@@ -237,15 +244,20 @@ function lessonNotices(inputs: SubjectInput[], total: number, items: TodayItem[]
     const { composed, alone } = compose(minutes);
     return tight.map((t, n) => t && (alone !== undefined || !covers(n, composed[n]!.items)));
   };
-  const never = stillAt(MAX_MINUTES_PER_DAY);
-  const needs = warn.map((w, n) => w && !never[n]);
+  const max = realistic(total);
+  let needs = warn.map((w, n) => w && !plain[n] && max > total);
+  if (needs.includes(true)) {
+    const still = stillAt(max);
+    needs = needs.map((w, n) => w && !still[n]);
+  }
   let enough: number | null = null;
   if (needs.includes(true)) {
-    const fits = (still: boolean[]): boolean => still.every((s, n) => !s || never[n]);
-    for (let m = Math.floor(total / 5) * 5 + 5; m <= MAX_MINUTES_PER_DAY && enough === null; m += 5) if (fits(tightAt(m))) enough = m;
-    for (let m = Math.floor(total / TRY_EVERY + 1) * TRY_EVERY; m <= MAX_MINUTES_PER_DAY && enough === null; m += TRY_EVERY) if (fits(stillAt(m))) enough = m;
+    const fits = (still: boolean[]): boolean => needs.every((w, n) => !w || !still[n]);
+    for (let m = Math.floor(total / 5) * 5 + 5; m <= max && enough === null; m += 5) if (fits(tightAt(m))) enough = m;
+    for (let m = Math.floor(total / TRY_EVERY + 1) * TRY_EVERY; m < max && enough === null; m += TRY_EVERY) if (fits(stillAt(m))) enough = m;
+    enough ??= max;
   }
-  return warn.map((w, n) => (w ? lessonNotice(states[n]!, needs[n]! ? enough : null) : null));
+  return warn.map((w, n) => (w ? { text: lessonNotice(states[n]!, needs[n]! ? enough : null), numbered: needs[n]! } : null));
 }
 
 export function todayPlan(inputs: SubjectInput[], minutesPerDay: number, saved: SavedToday | null, now: string): { view: TodayView; save: SavedToday } {
@@ -283,9 +295,16 @@ export function todayPlan(inputs: SubjectInput[], minutesPerDay: number, saved: 
     if (i.examDate === null || i.examDate >= today) save.subjects[i.id] = { ...mine, items: withStarted(mine.items, i) };
   }
 
+  // Finché date e minuti sono gli stessi; altrimenti si ricomincia.
+  const settled = saved !== null && saved.minutesPerDay === minutesPerDay && inputs.every((i) => saved.subjects[i.id]?.examDate === i.examDate);
+  const plain = inputs.map((i) => settled && saved.subjects[i.id]!.plain === true);
   const { alone } = save;
   const lists = inputs.map((input, n) => mark(save.subjects[input.id]!.items, input, works[n]!, today));
-  const notices = alone ? [] : lessonNotices(inputs, minutesPerDay, lists, (minutes) => composeDay(inputs, minutes, turns, before, now), now);
+  const notices = alone ? [] : lessonNotices(inputs, minutesPerDay, lists, plain, (minutes) => composeDay(inputs, minutes, turns, before, now), now);
+  for (const [n, i] of inputs.entries()) {
+    const { plain: _, ...mine } = save.subjects[i.id]!;
+    save.subjects[i.id] = { ...mine, ...((plain[n] || notices[n]?.numbered === false) && { plain: true }) };
+  }
   const subjects = inputs.map((input, n) => {
     const { borrowed } = save.subjects[input.id]!;
     const { reread } = day.composed[n]!;
@@ -294,7 +313,7 @@ export function todayPlan(inputs: SubjectInput[], minutesPerDay: number, saved: 
       daysLeft: input.examDate === null ? null : daysBetween(today, input.examDate),
       items: lists[n]!, doneMinutes: day.spent[n]!, reread,
       notices: [
-        ...input.lessonProblems, ...(notices[n] ? [notices[n]!] : []),
+        ...input.lessonProblems, ...(notices[n] ? [notices[n]!.text] : []),
         ...(borrowed === undefined ? [] : [`Oggi c’è una voce da ${borrowed} minuti: a ${SUBJECTS[input.id].label} va più tempo del solito, all’altra materia quello che resta.`]),
       ],
     };

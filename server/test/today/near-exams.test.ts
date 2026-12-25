@@ -106,32 +106,51 @@ describe('prova cominciata a metà giornata', () => {
 
 describe('avviso sulle tappe', () => {
   const number = (text: string) => Number(/in tutto, a (\d+)/.exec(text)?.[1]);
-  test.each([[8, 11], [12, 16], [15, 20], [20, 27], [10, 10], [9, null]] as const)('esami a %s e %s: con il numero scritto l’avviso sparisce', (s, f) => {
-    let seen = 0;
-    for (const minutes of [30, 60, 90, 120, 180]) {
-      const at_ = (m: number) => plan({ examDate: day(s) }, { examDate: f === null ? null : day(f) }, m).view.subjects.flatMap((x) => x.notices).filter((n) => /Resta/.test(n));
-      const found = at_(minutes);
-      const numbers = [...new Set(found.map(number).filter((n) => !Number.isNaN(n)))];
-      expect(numbers.length, `${minutes}`).toBeLessThanOrEqual(1);
-      if (numbers.length === 0) continue;
-      seen++;
-      expect(numbers[0]!).toBeGreaterThan(minutes);
-      expect(at_(numbers[0]!).filter((n) => !Number.isNaN(number(n)))).toEqual([]);
+  const NO_NUMBER = /difficilmente/;
+  test.each([[8, 11], [12, 16], [15, 20], [20, 27], [10, 10], [9, null]] as const)('esami a %s e %s: il numero è realistico, e scritto nei minuti toglie l’avviso', (s, f) => {
+    for (const minutes of [30, 60, 90, 120, 180, 300]) {
+      const at_ = (m: number) => new Map(plan({ examDate: day(s) }, { examDate: f === null ? null : day(f) }, m).view.subjects.map((x) => [x.id, x.notices.filter((n) => /Rest[ao]/.test(n)).join()]));
+      const found = [...at_(minutes)].filter(([, n]) => n !== '');
+      const numbered = found.filter(([, n]) => !Number.isNaN(number(n)));
+      expect(found.filter((x) => !numbered.includes(x)).every(([, n]) => NO_NUMBER.test(n)), `${minutes}`).toBe(true);
+      const numbers = new Set(numbered.map(([, n]) => number(n)));
+      expect(numbers.size, `${minutes}`).toBeLessThanOrEqual(1);
+      for (const n of numbers) {
+        expect(n).toBeGreaterThan(minutes);
+        expect(n).toBeLessThanOrEqual(Math.min(300, 2 * minutes));
+        for (const [id] of numbered) expect(at_(n).get(id)).toBe('');
+      }
     }
-    expect(seen).toBeGreaterThan(0);
   });
-  test('se con il massimo le tappe si leggono tutte oggi, non dice che non bastano', () => {
-    const over = { examDate: day(7) };
-    const at_ = (m: number) => plan(over, { examDate: day(30) }, m).view.subjects[0]!.notices.join();
-    const n = number(at_(120));
-    expect(n).toBeGreaterThan(120);
-    expect(at_(n)).toBe('');
+  test('un numero realistico c’è, uno troppo grande no', () => {
+    const text = (m: number) => plan({ examDate: day(15) }, { examDate: day(20) }, m).view.subjects[0]!.notices.join();
+    expect(number(text(90))).toBeLessThanOrEqual(180);
+    expect(text(30)).toMatch(NO_NUMBER);
+    expect(text(30)).not.toMatch(/in tutto, a/);
   });
-  test('nemmeno il massimo basta: lo dice, senza un numero', () => {
-    const long = paths(5, 10).map((p) => ({ ...p, steps: p.steps.map((x) => ({ ...x, minutes: 40 })) }));
-    const text = plan({ examDate: day(8), lessons: long }, {}).view.subjects[0]!.notices.join();
-    expect(text).toContain('nemmeno con il massimo');
-    expect(text).not.toMatch(/in tutto, a/);
+  test('la frase dice che cosa sceglie il piano: esercizi d’esame per Statistica, di calcolo per Fisica, altrimenti l’ordine', () => {
+    const { subjects } = plan({ examDate: day(8) }, { examDate: day(8) }, 30).view;
+    expect(subjects.map((s) => s.notices.join())).toEqual([expect.stringMatching(/difficilmente.*esercizi d’esame\.$/), expect.stringMatching(/difficilmente.*esercizi di calcolo\.$/)]);
+    expect(plan({ examDate: day(8), r: [], calc: [] }, {}, 30).view.subjects[0]!.notices.join()).toMatch(/difficilmente.*in ordine\.$/);
+  });
+  test.each([[8, 11], [12, 16], [15, 20], [20, 27]])('esami a %i e %i: seguendo il piano, tolto il numero non torna', (s, f) => {
+    for (const minutes of [30, 60, 90, 120]) {
+      const log = walk([statistica({ examDate: day(s) }), fisica({ examDate: day(f) })], { minutes, days: f });
+      for (const id of ['statistica', 'fisica']) {
+        const said = log.map((x) => x.about[id]!);
+        const without = said.findIndex((n) => NO_NUMBER.test(n));
+        if (without >= 0) expect(said.slice(without).filter((n) => !Number.isNaN(number(n))), `${id} ${minutes}`).toEqual([]);
+      }
+    }
+  });
+  test('cambiati i minuti o una data, il numero può tornare', () => {
+    const { save, view } = plan({ examDate: day(15) }, { examDate: day(20) }, 30);
+    expect(view.subjects[0]!.notices.join()).toMatch(NO_NUMBER);
+    expect(number(plan({ examDate: day(15) }, { examDate: day(20) }, 90, save).view.subjects[0]!.notices.join())).toBeGreaterThan(90);
+    const marked = { ...save, minutesPerDay: 90 };
+    const text = (s: number, now?: string) => plan({ examDate: day(s) }, { examDate: day(20) }, 90, marked, now).view.subjects[0]!.notices.join();
+    expect(text(15, at(1))).toMatch(NO_NUMBER);
+    expect(number(text(16, at(1)))).toBeGreaterThan(90);
   });
   test('le tappe di oggi le coprono tutte: nessun avviso', () => {
     const lessons = DONE5();
