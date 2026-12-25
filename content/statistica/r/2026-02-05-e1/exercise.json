@@ -1,0 +1,50 @@
+{
+  "id": "2026-02-05-e1",
+  "title": "Donne Pima e diabete (`Pima.tr`): classi, eterogeneità e regressione",
+  "chapter": 1,
+  "family": "descrittiva-regressione",
+  "exam": "Appello del 5 febbraio 2026",
+  "slot": "E1",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 05 Febbraio 2026 - Svolto.md",
+    "section": "Esercizio 1"
+  },
+  "originalTrace": "Si consideri il dataset `Pima.tr`, disponibile nel pacchetto MASS, che contiene dati clinici relativi a donne di etnia Pima, utilizzati per lo studio del diabete mellito.\n\nLe variabili presenti nel dataset sono: `npreg` (numero di gravidanze), `glu` (concentrazione plasmatica di glucosio), `bp` (pressione arteriosa diastolica, mmHg), `skin` (spessore della plica cutanea del tricipite, mm), `bmi` (indice di massa corporea), `ped` (funzione pedigree del diabete), `age` (età, anni), `type` (presenza di diabete: Yes/No).\n\n1. Rappresentare graficamente le distribuzioni delle variabili `bmi` e `glu` mediante opportuni grafici e commentarne le principali caratteristiche.\n2. Scegliere una variabile quantitativa e suddividerla in quattro classi di uguale numerosità. Riportare gli intervalli delle classi ottenute e commentarne l'interpretazione.\n3. Considerando la variabile qualitativa `type`:\n   - costruire la tabella delle frequenze assolute e relative;\n   - calcolare un opportuno indice di eterogeneità e commentarne il valore.\n4. Confrontare la distribuzione della variabile `glu` condizionatamente a `type`, utilizzando opportuni indici descrittivi e una rappresentazione grafica adeguata. Commentare le differenze osservate.\n5. Analizzare la relazione tra le variabili `glu` e `bmi`:\n   - rappresentare la relazione mediante un diagramma di dispersione;\n   - calcolare il coefficiente di correlazione di Pearson e commentarne segno e intensità;\n   - adattare un modello di regressione lineare semplice, interpretando i coefficienti stimati;\n   - valutare la significatività statistica dei parametri e la bontà complessiva del modello;\n   - condurre un'analisi dei residui.",
+  "notes": [
+    "`cut(x, quantile(x), include.lowest = TRUE)` crea le quattro classi delimitate dai quartili; senza `include.lowest` il valore minimo resta fuori e diventa `NA`.",
+    "Le quattro classi non hanno esattamente 50 osservazioni perché molti valori di `glu` sono ripetuti proprio sui quartili."
+  ],
+  "errata": [
+    "La nota scrive che le distribuzioni di `glu` con e senza diabete «si sovrappongono poco»: le medie sono molto diverse, ma la sovrapposizione è ampia (da 56 a 193 senza diabete, da 80 a 199 con diabete).",
+    "Per `bmi` la nota parla di leggera asimmetria negativa: l’indice di asimmetria è 0,03, la distribuzione è simmetrica.",
+    "La nota delimita due classi di `glu` con 120: il quartile è 120,5. `cut()` arrotonda gli estremi nelle etichette, le numerosità sono giuste."
+  ],
+  "hints": [
+    "Procedi per blocchi: grafici, classi di `glu`, frequenze di `type`, confronto fra i due gruppi, regressione. Quali richieste riguardano una sola variabile e quali due?",
+    "Quattro classi di uguale numerosità sono separate dai quartili. L’eterogeneità di una variabile qualitativa si calcola solo dalle frequenze relative. Per confrontare i gruppi si applica lo stesso indice ai valori divisi per `type`.",
+    "Costrutti utili: `quantile()`, `cut(x, estremi, include.lowest = TRUE)`, `table()` e `prop.table()`, `sum(p^2)` o `sum(p * log(p))`, `tapply(valori, gruppo, funzione)`, `lm()` e `summary()`."
+  ],
+  "study": [
+    "1.17",
+    "1.13",
+    "1.16",
+    "4.4"
+  ],
+  "checks": [
+    {"name": "Intervalli delle classi", "object": "estremi_classi", "form": "vettore"},
+    {"name": "Numerosità delle classi", "object": "freq_classi", "form": "vettore"},
+    {"name": "Frequenze assolute", "object": "freq_ass", "form": "vettore"},
+    {"name": "Frequenze relative", "object": "freq_rel", "form": "vettore", "accept": ["100 * freq_rel"]},
+    {"name": "Eterogeneità", "object": "eterogeneita", "form": "numero", "accept": ["100 * eterogeneita", "2 * eterogeneita", "200 * eterogeneita", "-sum(freq_rel * log(freq_rel))", "-100 * sum(freq_rel * log(freq_rel))", "-sum(freq_rel * log2(freq_rel))", "-100 * sum(freq_rel * log2(freq_rel))"]},
+    {"name": "Glucosio medio nei due gruppi", "object": "glu_media", "form": "vettore"},
+    {"name": "Glucosio mediano nei due gruppi", "object": "glu_mediana", "form": "vettore"},
+    {"name": "Deviazione standard del glucosio nei due gruppi", "object": "glu_sd", "form": "vettore", "accept": ["tapply(d$glu, d$type, function(x) sqrt(mean((x - mean(x))^2)))"]},
+    {"name": "Correlazione", "object": "correlazione", "form": "numero"},
+    {"name": "Modello di regressione", "object": "modello", "form": "modello"},
+    {"name": "Statistica t della pendenza", "object": "t_pendenza", "form": "numero"},
+    {"name": "Significatività della pendenza", "object": "p_pendenza", "form": "numero"},
+    {"name": "Bontà del modello", "object": "r2", "form": "numero", "accept": ["100 * r2"]},
+    {"name": "Residui", "object": "residui", "form": "vettore"}
+  ],
+  "plots": 4
+}

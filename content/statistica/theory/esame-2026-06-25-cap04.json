@@ -1,0 +1,45 @@
+{
+ "chapter": 4,
+ "title": "Regressione Lineare con R",
+ "note": "Statistica/Regressione Lineare con R.md",
+ "questions": [
+  {
+   "id": "c04-q640",
+   "type": "mcq",
+   "sezione": "4.7",
+   "origine": "esame",
+   "topic": "regressione",
+   "exercise": "2026-06-25-e1",
+   "stem": "Nel modello `uptake ~ conc` i residui medi sono −8,9 alla concentrazione minima, circa +5 a quelle intermedie e −3,6 alla massima. Che cosa indica?",
+   "options": [
+    "Va tutto bene: positivi e negativi si compensano, e la media dei residui è zero",
+    "I residui non sono normali, quindi i coefficienti stimati sono sbagliati",
+    "La relazione non è lineare: cresce in fretta all'inizio e poi rallenta",
+    "Ci sono valori anomali alle due concentrazioni estreme, da eliminare prima di stimare di nuovo la retta"
+   ],
+   "correct": [
+    2
+   ],
+   "spiegazione": "In un modello adatto i residui oscillano intorno a zero senza un disegno. Qui formano un arco: la retta sovrastima agli estremi e sottostima al centro. La media zero non dice nulla, perché i minimi quadrati la garantiscono sempre. Il problema è la forma della relazione, non la normalità, e non si risolve togliendo dati che sono corretti."
+  },
+  {
+   "id": "c04-q641",
+   "type": "mcq",
+   "sezione": "4.6",
+   "origine": "esame",
+   "topic": "regressione",
+   "exercise": "2026-06-25-e1",
+   "stem": "Per `uptake ~ conc` si trova p-value 0,000003 e R² = 0,235. Quale commento è corretto?",
+   "options": [
+    "La concentrazione conta, ma la retta spiega meno di un quarto della variabilità dell'assorbimento",
+    "La concentrazione non conta: un R² sotto 0,5 significa che la relazione è dovuta al caso",
+    "Il modello è ottimo: con un p-value così piccolo le previsioni sull'assorbimento saranno molto precise",
+    "Il 23,5% delle piante segue la retta, mentre le altre hanno un comportamento diverso"
+   ],
+   "correct": [
+    0
+   ],
+   "spiegazione": "Il p-value dice che una pendenza nulla è poco compatibile con i dati; R² dice quanta variabilità la retta spiega, il 23,5%. Il resto dipende da altro, qui anche dall'origine e dal trattamento, e dalla curvatura che la retta non coglie. Un p-value piccolo non rende precise le previsioni, e R² non è una quota di piante."
+  }
+ ]
+}

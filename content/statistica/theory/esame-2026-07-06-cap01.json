@@ -1,0 +1,64 @@
+{
+ "chapter": 1,
+ "title": "Statistica Descrittiva con R",
+ "note": "Statistica/Statistica Descrittiva con R.md",
+ "questions": [
+  {
+   "id": "c01-q670",
+   "type": "mcq",
+   "sezione": "1.16",
+   "origine": "esame",
+   "topic": "descrittiva",
+   "exercise": "2026-07-06-e1",
+   "stem": "La profondità ha media 311 km e mediana 247 km. L'istogramma mostra due gruppi, uno sotto i 100 km o poco oltre e uno tra 500 e 650 km, e l'indice di asimmetria è 0,20. Quale commento è corretto?",
+   "options": [
+    "La distribuzione ha due picchi: né la media né la mediana cadono in uno dei due, e da sole la descrivono male",
+    "La media supera la mediana, quindi c'è una forte asimmetria positiva con una lunga coda di terremoti molto profondi",
+    "La maggior parte dei terremoti avviene intorno ai 311 km, il valore medio",
+    "La distribuzione è normale, perché l'indice di asimmetria è vicino a zero"
+   ],
+   "correct": [
+    0
+   ],
+   "spiegazione": "I terremoti si concentrano in due gruppi, e né 311 né 247 km cadono in uno di essi: da sole, media e mediana non fanno capire che i gruppi sono due. La differenza tra media e mediana dipende da quanti eventi ci sono in ciascun gruppo, non da una coda lunga, e infatti l'indice è vicino a zero. Un indice vicino a zero però non basta per parlare di normale: la forma si guarda nell'istogramma."
+  },
+  {
+   "id": "c01-q671",
+   "type": "mcq",
+   "sezione": "1.17",
+   "origine": "esame",
+   "topic": "descrittiva",
+   "exercise": "2026-07-06-e1",
+   "stem": "Tra i terremoti superficiali 166 su 556 sono `high`, tra i profondi 86 su 444. Come si stabilisce dove quelli forti sono più frequenti?",
+   "options": [
+    "Si confrontano 166 e 86: i superficiali `high` sono quasi il doppio dei profondi `high`",
+    "Si dividono entrambi per 1000: 16,6% contro 8,6%, quindi tra i superficiali sono quasi il doppio",
+    "Si divide ciascuno per il totale della sua classe: 29,9% contro 19,4%, più frequenti tra i superficiali",
+    "Si dividono per i 252 terremoti `high`: 65,9% contro 34,1%, quindi il 65,9% dei superficiali è `high`"
+   ],
+   "correct": [
+    2
+   ],
+   "spiegazione": "Le due classi non hanno la stessa numerosità, quindi i conteggi e le frequenze sul totale mescolano due cose: quanti sono i terremoti di una classe e quanto spesso sono forti. Servono le frequenze condizionate alla profondità. Dividere per 252 risponde a un'altra domanda: quale quota dei terremoti forti è superficiale."
+  },
+  {
+   "id": "c01-q672",
+   "type": "mcq",
+   "sezione": "1.17",
+   "origine": "esame",
+   "topic": "descrittiva",
+   "exercise": "2026-07-06-e1",
+   "stem": "Tra classe di profondità e classe di magnitudo si trova un chi-quadrato con p-value 0,0002 e una V di Cramér di 0,12. Quale commento è corretto?",
+   "options": [
+    "L'associazione è molto forte, perché il p-value è molto piccolo e il campione è grande",
+    "Non c'è associazione: con una V di 0,12 il risultato del test è dovuto al caso",
+    "I due risultati si contraddicono, quindi uno dei due indici è stato calcolato male",
+    "L'associazione è significativa ma debole: con 1000 osservazioni basta un legame piccolo per vederlo"
+   ],
+   "correct": [
+    3
+   ],
+   "spiegazione": "Il p-value dice se l'associazione si distingue dal caso, la V quanto è intensa, da 0 a 1. Con molte osservazioni anche un legame debole diventa significativo: nessuna contraddizione. Nel commento vanno riportati entrambi."
+  }
+ ]
+}

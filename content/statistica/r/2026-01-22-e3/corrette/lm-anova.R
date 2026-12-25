@@ -1,0 +1,11 @@
+# lm + anova con i fattori in ordine inverso, aggregate, coppie scritte a mano
+medie_wool <- aggregate(breaks ~ wool, warpbreaks, mean)
+medie_tension <- aggregate(breaks ~ tension, warpbreaks, mean)
+medie_celle <- aggregate(breaks ~ tension + wool, warpbreaks, mean)
+with(warpbreaks, interaction.plot(tension, wool, breaks))
+tab_anova <- anova(lm(breaks ~ tension * wool, data = warpbreaks))
+decisioni <- c("Non rifiuto", "Rifiuto", "Rifiuto")
+tk <- TukeyHSD(aov(breaks ~ tension * wool, data = warpbreaks))
+p_tukey_tension <- round(tk$tension[, 4], 4)
+coppie_tension <- c("L-M", "L-H")
+coppie_celle <- c("A:L-B:L", "A:L-A:M", "A:L-B:M", "A:L-A:H", "A:L-B:H")

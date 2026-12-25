@@ -1,0 +1,83 @@
+{
+  "chapter": 3,
+  "title": "Intervalli di Confidenza e Test di Ipotesi",
+  "note": "Statistica/Intervalli di Confidenza e Test di Ipotesi.md",
+  "questions": [
+    {
+      "id": "c03-q540",
+      "type": "mcq",
+      "sezione": "3.19",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-02-19-e4",
+      "stem": "Nel test sui voti (H₀: μ = 20, H₁: μ > 20, α = 0,01) il p-value è 0,299. Che cosa rappresenta 0,299?",
+      "options": [
+        "La probabilità che la media vera dei voti sia uguale a 20, date le osservazioni raccolte",
+        "La probabilità di sbagliare quando si decide di non rifiutare l’ipotesi nulla",
+        "La probabilità, se μ fosse 20, di una statistica grande almeno quanto quella osservata",
+        "La probabilità che la media vera dei voti sia maggiore di 20, date le osservazioni"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il p-value si calcola supponendo vera H₀ e misura quanto è insolito il campione: 0,299 vuol dire che un risultato così capita in circa tre campioni su dieci. Non è la probabilità di H₀ né di H₁, che nel test non sono eventi aleatori. L’errore che si può fare non rifiutando è quello di II specie, e la sua probabilità dipende dal valore vero di μ."
+    },
+    {
+      "id": "c03-q541",
+      "type": "mcq",
+      "sezione": "3.12",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-02-19-e4",
+      "stem": "I voti sufficienti sono 7 su 10 e l’intervallo al 95% con l’approssimazione normale è [0,416; 0,984]. Quale limite va segnalato nel commento?",
+      "options": [
+        "L’intervallo non è valido, perché non contiene tutti i valori possibili di una proporzione",
+        "Gli insufficienti sono solo 3: l’approssimazione normale con questi dati è poco affidabile",
+        "L’intervallo è troppo largo: si doveva usare il 99% per renderlo più stretto e preciso",
+        "I voti sono normali per ipotesi, quindi per la proporzione l’approssimazione è esatta"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La regola usuale chiede almeno 5 successi e 5 insuccessi; qui n(1 − p̂) = 3. Un intervallo non deve contenere tutti i valori possibili, anzi serve a escluderne. Con il 99% sarebbe più largo, non più stretto: per restringerlo servono più dati. La normalità dei voti non c’entra: il numero di sufficienti è un conteggio e segue una binomiale."
+    },
+    {
+      "id": "c03-q542",
+      "type": "mcq",
+      "sezione": "3.9",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-02-19-e4",
+      "stem": "Nel punto 2 si usa σ² = 8 data dal testo, anche se la varianza del campione è 21,5. Che effetto ha sull’intervallo per la media?",
+      "options": [
+        "Lo rende molto più stretto di quello che si avrebbe stimando la varianza dai dati",
+        "Nessuno: l’ampiezza dell’intervallo dipende solo da n e dal livello di confidenza",
+        "Lo sposta verso il basso, perché con una varianza minore cambia anche il centro",
+        "Lo rende più largo, perché la normale ha un quantile più grande della t di Student"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "L’ampiezza è 2 · quantile · errore standard: √(8/10) = 0,89 contro 4,64/√10 = 1,47, e il quantile normale (1,96) è minore di quello della t con 9 gradi di libertà (2,26). L’ampiezza passa da 6,6 a 3,5. Dipende quindi anche dalla varianza. Il centro è sempre la media campionaria, 20,8."
+    },
+    {
+      "id": "c03-q543",
+      "type": "mcq",
+      "sezione": "3.16",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-02-19-e4",
+      "stem": "Il test sui voti è fatto all’1% e non rifiuta H₀. Che cosa comporta scegliere α = 0,01 invece di 0,05?",
+      "options": [
+        "Il risultato è più sicuro in ogni caso, perché diminuiscono insieme tutti e due i tipi di errore",
+        "Il p-value diventa più piccolo, quindi per rifiutare servono meno osservazioni di prima",
+        "La probabilità che l’ipotesi nulla sia vera, quando non la si rifiuta, sale dal 95% al 99%",
+        "Si rischia meno di rifiutare un’ipotesi vera, ma si riconosce meno facilmente una differenza reale"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "α è la probabilità di rifiutare H₀ quando è vera (errore di I specie). Abbassandolo, a parità di n, cresce la probabilità di non accorgersi di una differenza che c’è (II specie): i due errori si muovono in direzioni opposte. Il p-value dipende dai dati, non da α. E 1 − α non è la probabilità che H₀ sia vera."
+    }
+  ]
+}

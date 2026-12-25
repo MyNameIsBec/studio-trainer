@@ -1,0 +1,83 @@
+{
+  "chapter": 3,
+  "title": "Intervalli di Confidenza e Test di Ipotesi",
+  "note": "Statistica/Intervalli di Confidenza e Test di Ipotesi.md",
+  "questions": [
+    {
+      "id": "c03-q500",
+      "type": "mcq",
+      "sezione": "3.11",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-01-22-e4",
+      "stem": "Nell’esercizio dei sensori (n = 12) l’intervallo al 95% con varianza nota (σ² = 2) è ampio 1,60, quello con varianza ignota 0,44. Perché il secondo è più stretto, se la t di Student ha code più pesanti?",
+      "options": [
+        "Perché la varianza stimata dai dati (0,12) è molto minore di 2, e questo conta più del quantile più grande",
+        "Perché con varianza ignota l’intervallo è sempre più stretto: si usano solo le informazioni del campione",
+        "Perché la t di Student con 11 gradi di libertà ha un quantile minore di quello della normale",
+        "Perché quando la varianza è ignota il livello di confidenza effettivo scende sotto il 95%"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "L’ampiezza dipende dal quantile e dall’errore standard. Il quantile della t è maggiore (2,201 contro 1,96), ma l’errore standard passa da √(2/12) = 0,408 a 0,349/√12 = 0,101. Se s fosse uguale a σ, l’intervallo con la t sarebbe più ampio: quindi non è «sempre più stretto». Il livello di confidenza resta 95% in entrambi i casi."
+    },
+    {
+      "id": "c03-q501",
+      "type": "mcq",
+      "sezione": "3.18",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-01-22-e4",
+      "stem": "Con varianza nota il p-value del test H₀: μ = 37 contro H₁: μ < 37 è 0,327; la media campionaria è 36,82 °C. Che cosa si può concludere al 5%?",
+      "options": [
+        "La temperatura media è uguale a 37 °C, come dichiara l’azienda: il test lo ha dimostrato",
+        "C’è una probabilità del 32,7% che la temperatura media sia davvero uguale a 37 °C",
+        "La temperatura media è inferiore a 37 °C, perché la media campionaria è 36,82 °C",
+        "I dati non danno prove sufficienti che la temperatura media sia inferiore a 37 °C"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Un p-value di 0,327 dice che, se la media fosse 37, una media campionaria così bassa o più bassa capiterebbe in circa un campione su tre: non è un risultato sorprendente. Non rifiutare non equivale a dimostrare H₀, e il p-value non è la probabilità che H₀ sia vera. Che la media campionaria sia sotto 37 non basta: bisogna tenere conto della sua variabilità."
+    },
+    {
+      "id": "c03-q502",
+      "type": "mcq",
+      "sezione": "3.20",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-01-22-e4",
+      "stem": "Con varianza ignota il test unilaterale rifiuta μ = 37 al 5% (p = 0,048), ma l’intervallo al 95% è [36,60; 37,04] e contiene 37. C’è una contraddizione?",
+      "options": [
+        "Sì: se l’intervallo contiene il valore ipotizzato, il test non può mai rifiutare l’ipotesi nulla",
+        "Sì: uno dei due calcoli deve usare la normale al posto della t di Student",
+        "No: l’intervallo lascia il 2,5% in ogni coda, il test unilaterale mette tutto il 5% in una sola",
+        "No: test e intervalli usano distribuzioni diverse e quindi non sono mai confrontabili"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "L’intervallo al 95% con due estremi corrisponde al test bilaterale al 5%, che infatti qui non rifiuterebbe (p = 0,096). Il test unilaterale sinistro ha il valore critico −1,796 invece di −2,201 e rifiuta con t = −1,822. La regola «contiene, quindi non rifiuto» vale solo fra intervallo e test corrispondenti. Entrambi usano la t con 11 gradi di libertà, quindi il confronto ha senso."
+    },
+    {
+      "id": "c03-q503",
+      "type": "mcq",
+      "sezione": "3.8",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-01-22-e4",
+      "stem": "Per la temperatura media dei sensori si ottiene l’intervallo di confidenza al 95% [36,60; 37,04]. Che cosa significa «al 95%»?",
+      "options": [
+        "Il 95% dei sensori ha una temperatura interna compresa fra 36,60 e 37,04 °C",
+        "Su molti campioni, il 95% degli intervalli così costruiti contiene μ",
+        "Ripetendo il campionamento, il 95% delle medie campionarie cadrà fra 36,60 e 37,04",
+        "Il valore vero di μ si sposta, e per il 95% del tempo resta fra 36,60 e 37,04 °C"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La confidenza riguarda la procedura: μ è un valore fisso e ignoto, sono gli estremi che cambiano da campione a campione. L’intervallo non descrive i singoli sensori, che variano molto di più (nel campione da 36,3 a 37,5). E non prevede dove cadranno le prossime medie campionarie, perché è centrato sulla media di questo campione, non su μ."
+    }
+  ]
+}

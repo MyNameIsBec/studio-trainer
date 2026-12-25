@@ -1,0 +1,64 @@
+{
+  "chapter": 2,
+  "title": "Probabilità e Teorema di Bayes",
+  "note": "Statistica/Probabilità e Teorema di Bayes.md",
+  "questions": [
+    {
+      "id": "c02-q500",
+      "type": "mcq",
+      "sezione": "2.2",
+      "origine": "esame",
+      "topic": "probabilita",
+      "exercise": "2026-01-22-e2",
+      "stem": "La probabilità di superare l’esame con il tutoraggio è 0,9, mentre la probabilità di aver usato il tutoraggio per chi ha superato è 0,247. Come mai sono così diverse?",
+      "options": [
+        "Una delle due è sbagliata: per il teorema di Bayes le due probabilità dovrebbero coincidere",
+        "La seconda è più bassa perché il tutoraggio riduce la probabilità di superare l’esame",
+        "La seconda è la probabilità di usare il tutoraggio e superare l’esame, cioè la congiunta",
+        "Condizionano a gruppi diversi: la prima a chi usa il tutoraggio, la seconda a tutti i promossi"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "P(S | T) = 0,9 guarda solo chi usa il tutoraggio; P(T | S) = 0,18/0,73 = 0,247 guarda tutti i promossi, fra i quali il tutoraggio è raro perché lo sceglie solo il 20% degli studenti. Bayes collega le due probabilità, non le rende uguali. Con il tutoraggio la probabilità di successo è più alta, non più bassa (0,9 contro 0,73 in media). La congiunta è un terzo valore: 0,2 · 0,9 = 0,18."
+    },
+    {
+      "id": "c02-q501",
+      "type": "mcq",
+      "sezione": "2.2",
+      "origine": "esame",
+      "topic": "probabilita",
+      "exercise": "2026-01-22-e2",
+      "stem": "Prima di sapere l’esito, uno studente ha usato il tutoraggio con probabilità 0,20; sapendo che ha superato l’esame, con probabilità 0,247. Che cosa dice questo aumento?",
+      "options": [
+        "Che la maggior parte degli studenti che superano l’esame ha usato il tutoraggio",
+        "Che usare il tutoraggio e superare l’esame sono due eventi indipendenti",
+        "Che superare l’esame è più frequente con il tutoraggio che nell’insieme degli studenti",
+        "Che il 4,7% degli studenti ha superato l’esame soltanto grazie al tutoraggio"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La probabilità di T cresce, sapendo S, proprio perché P(S | T) = 0,9 è maggiore di P(S) = 0,73. Se gli eventi fossero indipendenti resterebbe 0,20. Con 0,247 il tutoraggio riguarda circa un promosso su quattro, non la maggior parte: la quota più alta è del recupero, 0,40/0,73 = 0,548. La differenza fra le due probabilità non è una quota di studenti e non misura un effetto causale."
+    },
+    {
+      "id": "c02-q502",
+      "type": "mcq",
+      "sezione": "2.1",
+      "origine": "esame",
+      "topic": "probabilita",
+      "exercise": "2026-01-22-e2",
+      "stem": "Perché si può calcolare P(S) sommando 0,5 · 0,8 + 0,3 · 0,5 + 0,2 · 0,9?",
+      "options": [
+        "Perché la modalità scelta e il superamento dell’esame sono indipendenti fra loro",
+        "Perché ogni studente sceglie una e una sola delle tre modalità",
+        "Perché le tre probabilità di superare l’esame, sommate, danno il totale dei promossi",
+        "Perché le tre modalità hanno la stessa probabilità di essere scelte da uno studente"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La probabilità totale richiede una partizione: eventi incompatibili la cui unione è tutto. Qui 0,5 + 0,3 + 0,2 = 1. Se scelta ed esito fossero indipendenti le tre probabilità di successo sarebbero uguali, e non lo sono. La loro somma (0,8 + 0,5 + 0,9 = 2,2) non ha significato: vanno pesate. E i pesi sono diversi fra loro, perciò non basta la media semplice."
+    }
+  ]
+}

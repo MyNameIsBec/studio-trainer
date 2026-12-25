@@ -1,0 +1,83 @@
+{
+  "chapter": 3,
+  "title": "Intervalli di Confidenza e Test di Ipotesi",
+  "note": "Statistica/Intervalli di Confidenza e Test di Ipotesi.md",
+  "questions": [
+    {
+      "id": "c03-q560",
+      "type": "mcq",
+      "sezione": "3.16",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-04-10-e4",
+      "stem": "Si vuole verificare se la capacità media delle schede è **inferiore** ai 64 GB dichiarati. Perché H₁ è μ < 64 e non μ > 64?",
+      "options": [
+        "Perché la media campionaria è 63,7: H₁ si sceglie guardando da che parte cadono i dati",
+        "Perché in H₁ si mette sempre ciò che dichiara l’azienda, e in H₀ ciò che si sospetta",
+        "Perché con H₁: μ < 64 il p-value è sempre più piccolo, quindi il test è più preciso",
+        "Perché in H₁ si mette ciò che si vuole provare: il rifiuto di H₀ è la conclusione forte"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Un test può dare prove contro H₀, non a favore: perciò l’affermazione da dimostrare va in H₁. Le ipotesi si fissano dalla domanda, prima di vedere i dati; sceglierle dopo falsa il livello del test. La dichiarazione dell’azienda, μ = 64, sta in H₀. Il p-value è più piccolo solo se i dati vanno nella direzione di H₁: con una media sopra 64 sarebbe maggiore di 0,5."
+    },
+    {
+      "id": "c03-q561",
+      "type": "mcq",
+      "sezione": "3.19",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-04-10-e4",
+      "stem": "Il test sulle schede dà p = 0,043. Come cambia la conclusione passando da α = 0,05 a α = 0,01?",
+      "options": [
+        "In entrambi i casi si rifiuta H₀: il p-value è piccolo e non dipende dal livello scelto",
+        "Al 5% non si rifiuta H₀, all’1% sì, perché un livello più basso rende il test più severo",
+        "Al 5% si rifiuta H₀, all’1% no: le prove contro i 64 GB ci sono, ma non sono molto forti",
+        "All’1% si dimostra che la media è 64 GB, al 5% si dimostra che è inferiore a 64 GB"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Si rifiuta quando il p-value è minore di α: 0,043 è minore di 0,05 ma maggiore di 0,01. Il p-value in effetti non dipende da α, ma la decisione sì. Un livello più basso è più severo proprio perché rifiuta **meno** facilmente. E non rifiutare non dimostra H₀. Riportare il p-value, e non solo la decisione, permette a chi legge di giudicare la forza del risultato."
+    },
+    {
+      "id": "c03-q562",
+      "type": "mcq",
+      "sezione": "3.11",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-04-10-e4",
+      "stem": "Senza fare calcoli: passando da varianza nota a varianza ignota, che cosa cambia nell’intervallo per la media?",
+      "options": [
+        "Si usa il chi-quadrato con n − 1 gradi di libertà, perché la varianza va stimata dai dati",
+        "Si usano s e la t di Student: a parità di errore standard l’intervallo è più ampio",
+        "Cambia il centro dell’intervallo, perché la media campionaria va corretta per la varianza",
+        "Non cambia nulla, perché la popolazione è normale e quindi si usa comunque la normale"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Stimare σ con s aggiunge incertezza, e la t ne tiene conto con code più pesanti e un quantile più grande. L’ampiezza finale dipende anche dal valore di s, che può essere maggiore o minore di σ. Il chi-quadrato serve per l’intervallo della varianza, non della media. Il centro resta la media campionaria. La normalità della popolazione è ciò che giustifica la t, non un motivo per usare la normale."
+    },
+    {
+      "id": "c03-q563",
+      "type": "mcq",
+      "sezione": "3.13",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-04-10-e4",
+      "stem": "L’intervallo al 95% per σ delle schede è [0,390; 0,936] GB, e nel punto precedente si era presa per nota σ = 0,5. Che cosa si può dire?",
+      "options": [
+        "Che 0,5 è compatibile con i dati, ma lo sono anche valori molto diversi, come 0,4 o 0,9",
+        "Che la deviazione standard vera è 0,5, perché il valore cade dentro l’intervallo",
+        "Che 0,5 non va bene, perché non è al centro dell’intervallo trovato per σ",
+        "Che il 95% delle schede ha una capacità che si scosta dalla media di 0,39–0,94 GB"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Un valore dentro l’intervallo non è contraddetto dai dati, ma l’intervallo ne contiene infiniti altri: con 12 schede σ è stimata con poca precisione. Non deve stare al centro: l’intervallo per σ non è simmetrico, perché viene dal chi-quadrato. E riguarda il parametro σ, non gli scostamenti delle singole schede."
+    }
+  ]
+}

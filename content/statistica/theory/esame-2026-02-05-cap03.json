@@ -1,0 +1,83 @@
+{
+  "chapter": 3,
+  "title": "Intervalli di Confidenza e Test di Ipotesi",
+  "note": "Statistica/Intervalli di Confidenza e Test di Ipotesi.md",
+  "questions": [
+    {
+      "id": "c03-q520",
+      "type": "mcq",
+      "sezione": "3.19",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-02-05-e4",
+      "stem": "Nel test sulla caffeina, H₀: μ = 80 contro H₁: μ > 80, il p-value è 0,356. Quale conclusione è corretta?",
+      "options": [
+        "Il contenuto medio di caffeina è 80 mg: i dati confermano ciò che dice l’azienda",
+        "Non ci sono prove sufficienti che il contenuto medio di caffeina superi 80 mg",
+        "Il contenuto medio di caffeina è inferiore a 80 mg, perché non si è rifiutata H₀",
+        "C’è una probabilità del 35,6% che la media sia 80 e del 64,4% che sia maggiore"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Non rifiutare H₀ significa solo che il campione è compatibile con 80 mg: lo sarebbe anche con 79,8 o con 80,3. Quindi non conferma la dichiarazione e non prova nemmeno che la media sia più bassa. Il p-value è la probabilità di una statistica almeno così grande se μ = 80, non la probabilità delle ipotesi."
+    },
+    {
+      "id": "c03-q521",
+      "type": "mcq",
+      "sezione": "3.13",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-02-05-e4",
+      "stem": "L’intervallo al 95% per la varianza della caffeina è [0,489; 2,812], con stima s² = 0,975. Perché la stima non è al centro dell’intervallo?",
+      "options": [
+        "Perché si costruisce con il chi-quadrato, che non è simmetrico come la normale o la t",
+        "Perché con 12 osservazioni la stima della varianza è distorta e va corretta verso l’alto",
+        "Perché i due estremi sono stati scambiati: quello superiore andava calcolato per primo",
+        "Perché il livello di confidenza è diviso in modo diverso fra le due code della distribuzione"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "(n − 1)s²/σ² segue un chi-quadrato con 11 gradi di libertà, asimmetrico a destra: i quantili 3,816 e 21,92 non sono equidistanti da 11, e l’intervallo si allunga verso l’alto. s² con n − 1 al denominatore è uno stimatore corretto. Gli estremi sono nell’ordine giusto (0,489 < 2,812) e ogni coda lascia il 2,5%."
+    },
+    {
+      "id": "c03-q522",
+      "type": "mcq",
+      "sezione": "3.13",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-02-05-e4",
+      "stem": "Dall’intervallo [0,489; 2,812] mg² per σ² si passa a [0,700; 1,677] mg per σ facendo le radici degli estremi. Con quale livello di confidenza?",
+      "options": [
+        "Circa 97,5%, cioè la radice quadrata di 0,95, perché si è fatta una radice",
+        "Non si può sapere: la radice di un intervallo di confidenza non è un intervallo di confidenza",
+        "Meno del 95%, perché passando alla radice l’intervallo diventa più stretto del primo",
+        "Ancora 95%: σ² sta nel primo intervallo esattamente quando σ sta nel secondo"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La radice è una funzione crescente sui numeri positivi: le due affermazioni «0,489 ≤ σ² ≤ 2,812» e «0,700 ≤ σ ≤ 1,677» sono la stessa, quindi hanno la stessa confidenza. La trasformazione riguarda gli estremi, non il livello. L’ampiezza è diversa perché cambia l’unità di misura, da mg² a mg: non si possono confrontare."
+    },
+    {
+      "id": "c03-q523",
+      "type": "mcq",
+      "sezione": "3.10",
+      "origine": "esame",
+      "topic": "intervalli-test",
+      "exercise": "2026-02-05-e4",
+      "stem": "L’intervallo al 95% per la caffeina media è [79,48; 80,74] mg. Che cosa **non** si può affermare?",
+      "options": [
+        "Che, a parità di altre condizioni, con più bottiglie l’intervallo sarebbe più stretto",
+        "Che un test bilaterale al 5% non rifiuterebbe l’ipotesi di una media uguale a 80 mg",
+        "Che il 95% delle bottiglie contiene fra 79,48 e 80,74 mg di caffeina",
+        "Che una media di 79,6 mg è compatibile con i dati, al livello di confidenza del 95%"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "L’intervallo riguarda la media μ, non le singole bottiglie, che sono più disperse: nel campione 5 valori su 12 sono fuori. Le altre affermazioni sono giuste: l’ampiezza dipende da s/√n e quindi in genere diminuisce al crescere di n; 80 è dentro l’intervallo, che corrisponde al test bilaterale al 5%; anche 79,6 è dentro, quindi è un valore compatibile."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+ "chapter": 2,
+ "title": "Probabilità e Teorema di Bayes",
+ "note": "Statistica/Probabilità e Teorema di Bayes.md",
+ "questions": [
+  {
+   "id": "c02-q610",
+   "type": "mcq",
+   "sezione": "2.6",
+   "origine": "esame",
+   "topic": "probabilita",
+   "exercise": "2026-06-08-e2",
+   "stem": "Il numero di notifiche in 10 minuti ha valore atteso 2,05. Che cosa significa?",
+   "options": [
+    "In un intervallo di 10 minuti il risultato più probabile è 2,05 notifiche",
+    "Su molti intervalli di 10 minuti, il numero medio di notifiche si avvicina a 2,05",
+    "In metà degli intervalli arrivano meno di 2,05 notifiche, nell'altra metà di più",
+    "Il calcolo è sbagliato: una variabile con valori interi deve avere un valore atteso intero"
+   ],
+   "correct": [
+    1
+   ],
+   "spiegazione": "Il valore atteso è la media dei valori pesata con le probabilità: descrive la media nel lungo periodo e può non essere un valore osservabile. Il valore più probabile è la moda, qui 2 con probabilità 0,30. Il valore che divide a metà la distribuzione è la mediana, un'altra cosa ancora: qui P(X ≤ 2) è 0,65."
+  },
+  {
+   "id": "c02-q611",
+   "type": "mcq",
+   "sezione": "2.6",
+   "origine": "esame",
+   "topic": "probabilita",
+   "exercise": "2026-06-08-e2",
+   "stem": "La deviazione standard del numero di notifiche è 1,20 e la varianza 1,45. Quale frase va bene nel commento?",
+   "options": [
+    "Il numero di notifiche si scosta dalla media, in modo tipico, di circa 1,2 notifiche",
+    "Il numero di notifiche è sempre compreso tra 0,85 e 3,25",
+    "In media ogni intervallo si scosta dal valore atteso di 1,45 notifiche",
+    "Il 95% degli intervalli ha un numero di notifiche tra 0,85 e 3,25"
+   ],
+   "correct": [
+    0
+   ],
+   "spiegazione": "La deviazione standard è nella stessa unità della variabile e misura lo scostamento tipico dalla media. Non è un limite: X può valere 0 o 4, che stanno fuori da 2,05 ± 1,20. La varianza è in notifiche al quadrato, quindi non si legge come uno scostamento. La regola del 95% vale per la normale con circa due deviazioni standard, non con una."
+  },
+  {
+   "id": "c02-q612",
+   "type": "mcq",
+   "sezione": "2.1",
+   "origine": "esame",
+   "topic": "probabilita",
+   "exercise": "2026-06-08-e2",
+   "stem": "La probabilità che non arrivi nessuna notifica in due intervalli è stata calcolata come 0,10 · 0,10 = 0,01. Che cosa rende lecito questo prodotto?",
+   "options": [
+    "I due eventi sono incompatibili, quindi le probabilità si moltiplicano",
+    "I due intervalli hanno la stessa durata, e tanto basta",
+    "I due intervalli sono indipendenti, come dice il testo",
+    "Il prodotto vale sempre: P(A e B) = P(A) · P(B)"
+   ],
+   "correct": [
+    2
+   ],
+   "spiegazione": "P(A e B) = P(A) · P(B) vale solo per eventi indipendenti, e il testo lo dichiara. La stessa durata garantisce la stessa probabilità 0,10, non l'indipendenza: se uno studente avesse spento il telefono, zero notifiche nel primo intervallo renderebbe più probabile zero anche nel secondo. Eventi incompatibili non possono accadere insieme: il loro prodotto non c'entra, perché P(A e B) sarebbe 0."
+  }
+ ]
+}

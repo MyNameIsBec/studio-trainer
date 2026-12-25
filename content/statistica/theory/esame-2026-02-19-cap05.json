@@ -1,0 +1,83 @@
+{
+  "chapter": 5,
+  "title": "ANOVA con R",
+  "note": "Statistica/ANOVA con R.md",
+  "questions": [
+    {
+      "id": "c05-q540",
+      "type": "mcq",
+      "sezione": "5.4",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-02-19-e3",
+      "stem": "Fra zone con molte e con poche stanze per abitazione la differenza media di valore è 9,1 dove `lstat` è basso, 2,1 dove è medio, −0,5 dove è alto. Con interazione significativa, come si riassume?",
+      "options": [
+        "Molte stanze si associano a un valore più alto soprattutto dove `lstat` è basso",
+        "Molte stanze aumentano il valore di circa 3,6 in ogni zona, cioè la media delle differenze",
+        "Il numero di stanze non conta, perché in una delle tre classi la differenza è negativa",
+        "Dove `lstat` è alto le abitazioni hanno poche stanze, ed è questo che indica l’interazione"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con un’interazione significativa un solo numero medio nasconde ciò che conta: l’effetto va descritto livello per livello. La differenza −0,5 nella classe alta non è significativa (p = 0,997), ma quella nella classe bassa sì, quindi un legame con le stanze c’è. Che le abitazioni con poche stanze siano concentrate dove `lstat` è alto è vero, ma riguarda il legame fra i due fattori: rende sbilanciate le celle, non è l’interazione."
+    },
+    {
+      "id": "c05-q541",
+      "type": "mcq",
+      "sezione": "5.3",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-02-19-e3",
+      "stem": "Nella classe media di `lstat` le zone con molte stanze hanno `medv` più alto di 2,1, con p-value di Tukey 0,26. Quale commento è corretto?",
+      "options": [
+        "La differenza è significativa, perché l’effetto principale delle stanze ha p = 0,0001",
+        "La differenza è nulla: con p = 0,26 si dimostra che le due medie sono uguali",
+        "La differenza è significativa al 26%, quindi va riportata come effetto moderato",
+        "La differenza osservata non è significativa: può dipendere dalla variabilità del campione"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Ogni confronto ha il suo p-value corretto: 0,26 è maggiore di 0,05. L’effetto principale è una media su tutte le classi e con un’interazione può essere significativo anche se in una classe la differenza non lo è. Non rifiutare non prova l’uguaglianza. E il p-value non è un livello da dichiarare dopo aver visto i dati."
+    },
+    {
+      "id": "c05-q542",
+      "type": "mcq",
+      "sezione": "5.9",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-02-19-e3",
+      "stem": "Con `lstat_cat` per primo la differenza di Tukey fra molte e poche stanze è 1,8; con `rm_cat` per primo è 8,7, uguale alla differenza fra le medie semplici. Perché?",
+      "options": [
+        "Nel primo caso il test di Tukey corregge per i confronti multipli, nel secondo no",
+        "Nel secondo caso l’interazione non è compresa nel modello, quindi la stima è distorta",
+        "Nel primo caso si toglie prima l’effetto di `lstat`, legato al numero di stanze",
+        "Una delle due è sbagliata: con lo stesso modello le differenze devono coincidere"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Le zone con molte stanze sono soprattutto quelle con `lstat` basso, dove i valori sono più alti comunque. Mettendo `lstat_cat` per primo si confrontano le stanze al netto di `lstat`, e resta 1,8. La correzione per confronti multipli cambia p-value e intervalli, non le differenze. L’interazione è in entrambi i modelli. Con celle sbilanciate la dipendenza dall’ordine è normale, non un errore."
+    },
+    {
+      "id": "c05-q543",
+      "type": "mcq",
+      "sezione": "5.6",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-02-19-e3",
+      "stem": "Nell’ANOVA su `medv` normalità dei residui e varianze uguali sono rifiutate (p < 2·10⁻¹⁶), con 506 osservazioni. Che cosa conviene scrivere?",
+      "options": [
+        "Le ipotesi sono rispettate, perché con più di 30 osservazioni il teorema del limite centrale le garantisce",
+        "Le ipotesi non sono rispettate: i p-value sono approssimati, ma gli effetti molto netti restano credibili",
+        "L’ANOVA è inutilizzabile, quindi non si può dire se il valore delle abitazioni è legato a `lstat`",
+        "I p-value molto piccoli dei due test confermano che il modello descrive bene i dati"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Un p-value piccolo in questi test è una prova **contro** l’ipotesi di normalità o di varianze uguali, non a favore del modello. Il teorema del limite centrale rende le medie quasi normali, ma non i residui e non le varianze uguali. D’altra parte, con un campione grande e differenze come 31,0 contro 14,9, la conclusione su `lstat` non dipende da queste violazioni: va data, segnalando il limite."
+    }
+  ]
+}

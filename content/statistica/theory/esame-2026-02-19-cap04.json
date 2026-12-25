@@ -1,0 +1,64 @@
+{
+  "chapter": 4,
+  "title": "Regressione Lineare con R",
+  "note": "Statistica/Regressione Lineare con R.md",
+  "questions": [
+    {
+      "id": "c04-q540",
+      "type": "mcq",
+      "sezione": "4.4",
+      "origine": "esame",
+      "topic": "regressione",
+      "exercise": "2026-02-19-e1",
+      "stem": "La retta stimata è medv = 34,55 − 0,95 · lstat, con `medv` in migliaia di dollari e `lstat` in percentuale. Come si legge la pendenza?",
+      "options": [
+        "A un punto percentuale in più di `lstat` corrisponde in media un valore più basso dello 0,95%",
+        "Quando `lstat` cresce dell’1% del suo valore, le abitazioni perdono in media 0,95 dollari l’una",
+        "Riducendo `lstat` di un punto in una zona, il valore delle sue abitazioni salirebbe di 950 dollari",
+        "Con un punto percentuale in più di `lstat` il valore medio è più basso di 950 dollari"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La pendenza è in unità della risposta per unità dell’esplicativa: −0,95 migliaia di dollari, cioè −950 dollari, per ogni punto percentuale. Non è una variazione percentuale del valore. Un punto percentuale (da 10% a 11%) non è un aumento dell’1% (da 10% a 10,1%). E la regressione descrive un’associazione fra zone diverse: non dice che cosa accadrebbe intervenendo su una zona."
+    },
+    {
+      "id": "c04-q541",
+      "type": "mcq",
+      "sezione": "4.7",
+      "origine": "esame",
+      "topic": "regressione",
+      "exercise": "2026-02-19-e1",
+      "stem": "Nella regressione di `medv` su `lstat` R² è 0,544 e la pendenza è molto significativa, ma i residui formano una curva e sono più dispersi per i valori stimati alti. Che cosa si scrive?",
+      "options": [
+        "Il modello è adeguato: con un R² maggiore di 0,5 l’analisi dei residui non aggiunge niente",
+        "Il modello va scartato del tutto: se i residui non sono casuali, la relazione non esiste",
+        "La relazione è forte, ma linearità e varianza costante non sono rispettate",
+        "I residui non contano, perché con 506 osservazioni le assunzioni sono sempre soddisfatte"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "R² misura quanta variabilità è spiegata, non se la forma del modello è giusta: si può avere R² alto e una relazione curva. Le violazioni non cancellano l’associazione, evidente nel grafico, ma dicono che la retta sbaglia in modo sistematico agli estremi e che errori standard e p-value sono approssimati. Molte osservazioni aiutano contro la non normalità, non contro la curvatura."
+    },
+    {
+      "id": "c04-q542",
+      "type": "mcq",
+      "sezione": "4.2",
+      "origine": "esame",
+      "topic": "regressione",
+      "exercise": "2026-02-19-e1",
+      "stem": "La correlazione fra `lstat` e `medv` è −0,738. Quale affermazione è corretta?",
+      "options": [
+        "Il legame lineare è debole, perché un coefficiente negativo è minore di zero",
+        "Il legame lineare è negativo e forte: `medv` tende a scendere se `lstat` sale",
+        "Il 73,8% della variabilità di `medv` è spiegato da `lstat` attraverso la retta",
+        "Per ogni punto in più di `lstat` il valore mediano diminuisce in media di 0,738"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il segno dà la direzione, il valore assoluto l’intensità: 0,738 è vicino a 1, quindi il legame è forte. La quota di variabilità spiegata è il quadrato, 0,544. La variazione media per ogni punto è la pendenza della retta, −0,95 migliaia di dollari, che ha un’unità di misura; la correlazione non ne ha."
+    }
+  ]
+}

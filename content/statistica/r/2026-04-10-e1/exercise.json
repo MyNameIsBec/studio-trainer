@@ -1,0 +1,52 @@
+{
+  "id": "2026-04-10-e1",
+  "title": "Risparmio in 50 paesi (`LifeCycleSavings`): classi, eterogeneità e regressione",
+  "chapter": 1,
+  "family": "descrittiva-regressione",
+  "exam": "Appello del 10 aprile 2026",
+  "slot": "E1",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 10 Aprile 2026 - Svolto.md",
+    "section": "Esercizio 1"
+  },
+  "originalTrace": "Si consideri il dataset `LifeCycleSavings` disponibile in R, contenente dati relativi a **50 paesi** e ad alcune variabili economico-demografiche. Si utilizzano in particolare le variabili: `sr` (tasso di risparmio aggregato), `dpi` (reddito disponibile pro capite), `ddpi` (tasso di crescita del reddito disponibile pro capite), `pop15` (percentuale di popolazione sotto i 15 anni).\n\n1. Rappresentare graficamente le distribuzioni delle variabili `sr` e `dpi` e commentarne le principali caratteristiche. Indicare quale delle due variabili presenta maggiore variabilità utilizzando un opportuno indice.\n2. Costruire una variabile qualitativa **pop15_cat** ottenuta suddividendo `pop15` in tre classi di uguale ampiezza:\n   - calcolare le statistiche descrittive di `sr` condizionate a **pop15_cat**;\n   - rappresentare graficamente la distribuzione di `sr` condizionata a **pop15_cat**;\n   - commentare le differenze osservate.\n3. Considerando la variabile qualitativa **pop15_cat**:\n   - costruire la tabella delle frequenze assolute e relative;\n   - calcolare un opportuno **indice di eterogeneità** e commentarne il valore.\n4. Analizzare la relazione tra le variabili `dpi` e `sr`:\n   - rappresentare la relazione mediante un diagramma di dispersione e calcolare il coefficiente di correlazione;\n   - adattare un modello di regressione lineare semplice, interpretando i coefficienti stimati;\n   - valutare la significatività statistica dei parametri e la bontà complessiva del modello;\n   - condurre un'analisi dei residui.",
+  "notes": [
+    "`cut(x, 3)` divide il campo di variazione in tre parti uguali; `cut(x, seq(min(x), max(x), length.out = 4), include.lowest = TRUE)` dà le stesse classi con gli estremi esatti.",
+    "Uguale ampiezza e uguale numerosità sono due criteri diversi: con i terzili le frequenze sarebbero 17, 16, 17 e l’indice di eterogeneità sarebbe quasi al massimo per costruzione."
+  ],
+  "errata": [
+    "La nota presenta anche le classi con i terzili come possibile lettura di «uguale ampiezza»: ampiezza vuol dire larghezza dell’intervallo, quindi vale solo la prima versione.",
+    "La nota dice che 1 unità di `dpi` in più corrisponde a 0,1 punti percentuali di risparmio: sono 0,001 punti, cioè 0,1 ogni 100 unità.",
+    "La nota attribuisce la mancata significatività alla forte dispersione di `dpi`: è il contrario, una esplicativa più dispersa rende la stima della pendenza più precisa. Conta che la relazione è debole rispetto alla variabilità residua.",
+    "Nella nota W di Shapiro-Wilk è 0,9870: il valore giusto è 0,9818, il p-value 0,630 è corretto."
+  ],
+  "hints": [
+    "Quattro blocchi: due variabili quantitative, classi di `pop15` e confronto di `sr` fra le classi, frequenze ed eterogeneità, regressione. Le classi create nel secondo blocco servono anche nel terzo.",
+    "«Uguale ampiezza» riguarda la larghezza degli intervalli, non quanti paesi contengono. L’eterogeneità si calcola dalle sole frequenze relative; per giudicarla va confrontata con il suo massimo, che dipende dal numero di classi.",
+    "Costrutti utili: `cut(x, 3, labels = c(...))`, `tapply(valori, classe, funzione)`, `table()` e `prop.table()`, `sum(p^2)` o `sum(p * log(p))`, `lm(risposta ~ esplicativa)` e `summary()`."
+  ],
+  "study": [
+    "1.11",
+    "1.13",
+    "1.17",
+    "4.5"
+  ],
+  "checks": [
+    {"name": "Confronto della variabilità", "object": "variabilita", "form": "vettore", "accept": ["100 * variabilita", "sapply(v, function(x) sqrt(mean((x - mean(x))^2)) / mean(x))", "100 * sapply(v, function(x) sqrt(mean((x - mean(x))^2)) / mean(x))", "sapply(v, IQR) / sapply(v, median)", "100 * sapply(v, IQR) / sapply(v, median)"]},
+    {"name": "Variabile più variabile", "object": "piu_variabile", "form": "testo"},
+    {"name": "Classi di popolazione giovane", "object": "pop15_cat", "form": "testo"},
+    {"name": "Risparmio medio per classe", "object": "sr_media", "form": "vettore"},
+    {"name": "Risparmio mediano per classe", "object": "sr_mediana", "form": "vettore"},
+    {"name": "Deviazione standard del risparmio per classe", "object": "sr_sd", "form": "vettore", "accept": ["tapply(d$sr, pop15_cat, function(x) sqrt(mean((x - mean(x))^2)))"]},
+    {"name": "Frequenze assolute", "object": "freq_ass", "form": "vettore"},
+    {"name": "Frequenze relative", "object": "freq_rel", "form": "vettore", "accept": ["100 * freq_rel"]},
+    {"name": "Eterogeneità", "object": "eterogeneita", "form": "numero", "accept": ["100 * eterogeneita", "1.5 * eterogeneita", "150 * eterogeneita", "-sum(freq_rel * log(freq_rel))", "-100 * sum(freq_rel * log(freq_rel))", "-sum(freq_rel * log(freq_rel)) / log(3)", "-100 * sum(freq_rel * log(freq_rel)) / log(3)"]},
+    {"name": "Correlazione", "object": "correlazione", "form": "numero"},
+    {"name": "Modello di regressione", "object": "modello", "form": "modello"},
+    {"name": "Statistica t della pendenza", "object": "t_pendenza", "form": "numero"},
+    {"name": "Significatività della pendenza", "object": "p_pendenza", "form": "numero"},
+    {"name": "Bontà del modello", "object": "r2", "form": "numero", "accept": ["100 * r2"]},
+    {"name": "Residui", "object": "residui", "form": "vettore"}
+  ],
+  "plots": 4
+}

@@ -1,0 +1,83 @@
+{
+  "chapter": 5,
+  "title": "ANOVA con R",
+  "note": "Statistica/ANOVA con R.md",
+  "questions": [
+    {
+      "id": "c05-q520",
+      "type": "mcq",
+      "sezione": "5.9",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-02-05-e3",
+      "stem": "Con `glu ~ type * npreg_cat` l’effetto di `npreg_cat` ha p = 0,738; con `glu ~ npreg_cat * type` ha p = 0,011. Da che cosa dipende?",
+      "options": [
+        "Da un errore di calcolo: la tabella ANOVA non può dipendere dall’ordine in cui si scrivono i fattori",
+        "Dall’interazione significativa, che rende impossibile valutare separatamente i due effetti principali",
+        "Dal fatto che nel secondo modello `glu` non è più la variabile risposta ma una esplicativa",
+        "Dalle celle di numerosità diversa: ogni fattore è valutato al netto solo di quelli scritti prima"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "`aov()` usa somme dei quadrati sequenziali. Con celle bilanciate l’ordine non conta; qui le donne con molte gravidanze hanno più spesso il diabete, e i due fattori si dividono una parte della variabilità, che va al primo scritto. Non è un errore. L’interazione non è significativa (p = 0,141) ed è uguale nei due ordini. La risposta è sempre quella a sinistra di `~`."
+    },
+    {
+      "id": "c05-q521",
+      "type": "mcq",
+      "sezione": "5.8",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-02-05-e3",
+      "stem": "Tenendo conto del diabete, il numero di gravidanze non è significativo (p = 0,738); scritto per primo, cioè senza tenere conto del diabete, lo è (p = 0,011). Come si commenta?",
+      "options": [
+        "Il numero di gravidanze fa aumentare il glucosio, ma solo nelle donne che non hanno il diabete",
+        "Vale il p-value più piccolo dei due, quindi l’effetto delle gravidanze è dimostrato",
+        "La differenza fra le classi riflette soprattutto la diversa quota di donne con diabete",
+        "I due risultati si annullano, quindi dal dataset non si può trarre alcuna conclusione"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Le diabetiche sono il 55% nella classe alta, il 29% nella bassa e il 20% nella media: il glucosio medio più alto con molte gravidanze (132,8) riflette questa composizione. Tenuto conto del diabete non ci sono più prove di una differenza. Un effetto presente solo nelle non diabetiche sarebbe un’interazione, che qui non è significativa. Scegliere il p-value più comodo non è lecito. Una conclusione c’è: il glucosio è associato soprattutto al diabete."
+    },
+    {
+      "id": "c05-q522",
+      "type": "mcq",
+      "sezione": "5.4",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-02-05-e3",
+      "stem": "L’interazione fra `type` e `npreg_cat` ha p = 0,141. Nel campione la differenza di glucosio fra Yes e No è 42,0, 21,4 e 26,7 nelle tre classi. Quale frase è corretta?",
+      "options": [
+        "L’effetto del diabete è identico nelle tre classi: un p-value maggiore di 0,05 lo dimostra",
+        "Le differenze osservate variano, ma non abbastanza da escludere che sia solo variabilità campionaria",
+        "L’effetto del diabete cambia da una classe all’altra, perché 42,0 è il doppio di 21,4",
+        "L’effetto del diabete non è significativo, perché non lo è la sua interazione con le gravidanze"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L’interazione chiede se le tre differenze sono diverse fra loro nella popolazione. Con celle piccole (13 donne in una) oscillazioni di questa entità possono capitare per caso. Non rifiutare non dimostra che siano identiche, e guardare solo i valori del campione ignora l’incertezza. L’effetto principale del diabete è un’altra ipotesi, ed è molto significativo (p = 7·10⁻¹³)."
+    },
+    {
+      "id": "c05-q523",
+      "type": "mcq",
+      "sezione": "5.6",
+      "origine": "esame",
+      "topic": "anova",
+      "exercise": "2026-02-05-e3",
+      "stem": "Nell’ANOVA su `glu` il test di Shapiro-Wilk sui residui dà p = 0,057 e quello di Bartlett p = 0,78. Che cosa si scrive nel commento?",
+      "options": [
+        "Non ci sono prove contro normalità e varianze uguali, anche se la normalità è al limite",
+        "Le due ipotesi sono violate, perché i due p-value sono entrambi maggiori di 0,05",
+        "Le due ipotesi sono dimostrate, perché nei due test non si rifiuta l’ipotesi nulla",
+        "I gruppi hanno medie uguali, perché il p-value del test di Bartlett è molto alto"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "In questi test l’ipotesi nulla è quella che fa comodo all’ANOVA (residui normali, varianze uguali): un p-value alto non la contraddice. È quindi il contrario di una violazione, ma non è nemmeno una dimostrazione, perché non rifiutare non prova H₀. Bartlett riguarda le varianze dei gruppi; delle medie si occupa l’ANOVA."
+    }
+  ]
+}

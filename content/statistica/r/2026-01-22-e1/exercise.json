@@ -1,0 +1,50 @@
+{
+  "id": "2026-01-22-e1",
+  "title": "Qualità dell’aria a New York (`airquality`): descrittiva, ozono alto e regressione",
+  "chapter": 1,
+  "family": "descrittiva-regressione",
+  "exam": "Appello del 22 gennaio 2026",
+  "slot": "E1",
+  "source": {
+    "note": "Statistica/Esami Svolti/Esame 22 Gennaio 2026 - Svolto.md",
+    "section": "Esercizio 1"
+  },
+  "originalTrace": "Il dataset `airquality` di R contiene misurazioni giornaliere della qualità dell'aria a New York tra maggio e settembre 1973. Le variabili di interesse sono: concentrazione di ozono (`Ozone`, in ppb), radiazione solare (`Solar.R`, in Langleys), velocità del vento (`Wind`, in mph) e temperatura (`Temp`, in gradi Fahrenheit).\n\n1. Rimuovere le osservazioni mancanti utilizzando la funzione `na.omit()`.\n2. Rappresentare graficamente le distribuzioni delle quattro variabili (`Ozone`, `Solar.R`, `Wind`, `Temp`) e commentare le principali caratteristiche osservate. Indicare quale variabile presenta la maggiore variabilità utilizzando un indice appropriato.\n3. Studiare come varia la temperatura media nei diversi mesi (`Month`). Rappresentare graficamente le medie mensili e commentare eventuali tendenze stagionali osservate.\n4. Ottenere la distribuzione di frequenza doppia della variabile `Month` (mese) e una nuova variabile binaria **ozono alto** definita come segue: valore 1 se `Ozone` è superiore alla mediana, 0 altrimenti. Calcolare le distribuzioni di frequenze relative di questa nuova variabile **condizionatamente a `Month`** e commentare se esiste una relazione tra il mese e i livelli elevati di ozono.\n5. Studiare la relazione tra concentrazione di ozono (`Ozone`) e velocità del vento (`Wind`):\n   - Rappresentare la relazione mediante un diagramma di dispersione.\n   - Calcolare il coefficiente di correlazione di Pearson e commentarne segno e intensità.\n   - Adattare un modello di regressione lineare semplice e interpretare i coefficienti ottenuti.\n   - Valutare la significatività statistica dei parametri e la bontà globale del modello.\n   - Condurre un'analisi grafica dei residui.\n   - Prevedere la concentrazione di ozono per una giornata con velocità del vento pari a 12 mph.",
+  "notes": [
+    "`na.omit(airquality)` toglie le righe con almeno un valore mancante, in qualunque colonna.",
+    "`prop.table(tab, 1)` divide per il totale di riga: con i mesi sulle righe dà le frequenze condizionate al mese.",
+    "`predict(modello, data.frame(Wind = 12))` dà la stima puntuale; con `interval = \"prediction\"` aggiunge l’intervallo per una singola giornata, con `interval = \"confidence\"` quello per la media di tutte le giornate con quel vento."
+  ],
+  "errata": [
+    "La nota chiama `Solar.R` «circa simmetrica»: ha invece una coda a sinistra (media 184,8, mediana 207, indice di asimmetria −0,49).",
+    "La nota accompagna la previsione con l’intervallo [24,54; 36,05]: è quello per l’ozono **medio** delle giornate con vento a 12 mph. Per una singola giornata l’intervallo di previsione è [−22,4; 83,0], molto più largo.",
+    "Nei residui la nota vede solo eteroschedasticità: il difetto più evidente è la curvatura."
+  ],
+  "hints": [
+    "Dopo aver tolto i valori mancanti lavora sempre sullo stesso dataset ridotto. Poi segui la traccia: un indice per volta sulle quattro variabili insieme, le medie per mese, la tabella con l’ozono, infine il modello.",
+    "Le quattro variabili hanno unità diverse, quindi per confrontarle serve un indice senza unità. Per la temperatura si applica la media ai valori divisi per mese. Nella tabella condizionata al mese ogni mese deve sommare a 1.",
+    "Costrutti utili: `sapply(d[nomi], funzione)`, `tapply(valori, mese, mean)`, `ifelse(condizione, 1, 0)`, `table()` e `prop.table()`, `lm(risposta ~ esplicativa)`, `summary()` e `predict(modello, data.frame(Wind = ...))`."
+  ],
+  "study": [
+    "1.13",
+    "1.16",
+    "1.17",
+    "4.8"
+  ],
+  "checks": [
+    {"name": "Giorni senza valori mancanti", "object": "n_oss", "form": "numero"},
+    {"name": "Confronto della variabilità", "object": "variabilita", "form": "vettore", "accept": ["100 * variabilita", "sapply(v, function(x) sqrt(mean((x - mean(x))^2)) / mean(x))", "100 * sapply(v, function(x) sqrt(mean((x - mean(x))^2)) / mean(x))", "sapply(v, IQR) / sapply(v, median)", "100 * sapply(v, IQR) / sapply(v, median)"]},
+    {"name": "Variabile più variabile", "object": "piu_variabile", "form": "testo"},
+    {"name": "Temperatura media per mese", "object": "temp_media", "form": "vettore"},
+    {"name": "Variabile ozono alto", "object": "ozono_alto", "form": "testo", "accept": ["ozono_alto == 1"]},
+    {"name": "Tabella doppia mese e ozono alto", "object": "tab_doppia", "form": "tabella"},
+    {"name": "Frequenze condizionate al mese", "object": "tab_cond", "form": "tabella", "accept": ["100 * tab_cond"]},
+    {"name": "Correlazione", "object": "correlazione", "form": "numero"},
+    {"name": "Modello di regressione", "object": "modello", "form": "modello"},
+    {"name": "Statistica t della pendenza", "object": "t_pendenza", "form": "numero"},
+    {"name": "Significatività della pendenza", "object": "p_pendenza", "form": "numero"},
+    {"name": "Bontà del modello", "object": "r2", "form": "numero", "accept": ["100 * r2"]},
+    {"name": "Previsione con vento a 12 mph", "object": "previsione", "form": "numero"}
+  ],
+  "plots": 4
+}

@@ -1,0 +1,20 @@
+# aggregate, entropia normalizzata in percentuale, summary per gruppo
+d <- MASS::Pima.tr
+par(mfrow = c(1, 2)); plot(density(d$bmi)); plot(density(d$glu)); par(mfrow = c(1, 1))
+estremi_classi <- fivenum(d$glu)
+freq_classi <- summary(cut(d$glu, estremi_classi, include.lowest = TRUE, labels = c("bassa", "medio-bassa", "medio-alta", "alta")))
+freq_ass <- summary(d$type)
+freq_rel <- proportions(freq_ass)
+eterogeneita <- -100 * sum(freq_rel * log(freq_rel)) / log(length(freq_rel))
+glu_media <- aggregate(glu ~ type, d, mean)
+glu_mediana <- aggregate(glu ~ type, d, median)
+glu_sd <- aggregate(glu ~ type, d, sd)
+boxplot(d$glu ~ d$type)
+plot(d$bmi, d$glu)
+modello <- lm(d$glu ~ d$bmi)
+correlazione <- sqrt(summary(modello)$r.squared)
+r2 <- summary(modello)$r.squared
+t_pendenza <- sqrt(summary(modello)$fstatistic[1])
+p_pendenza <- pf(summary(modello)$fstatistic[1], 1, 198, lower.tail = FALSE)
+residui <- resid(modello)
+plot(modello, which = 1:2)
