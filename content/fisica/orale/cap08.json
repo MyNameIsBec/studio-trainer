@@ -1,0 +1,625 @@
+{
+ "chapter": 8,
+ "questions": [
+  {
+   "id": "o08-autoinduzione",
+   "question": "Che cos'è l'induttanza? La calcoli per un solenoide.",
+   "study": [
+    "8.1",
+    "7.3"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Definisce l'induttanza come rapporto fra il flusso concatenato con il circuito e la corrente che lo produce: $L = \\Phi_B/i$.",
+     "key": true
+    },
+    {
+     "text": "Dice che se la corrente varia nasce una fem autoindotta, $\\mathcal{E}_L = -L\\,di/dt$, che si oppone alla variazione.",
+     "key": true
+    },
+    {
+     "text": "Per il solenoide parte da $B = \\mu_0ni$ e moltiplica il flusso di una spira per $N$."
+    },
+    {
+     "text": "Arriva a $L = \\mu_0N^2A/l$."
+    },
+    {
+     "text": "Dice che dipende solo dalla geometria e dal materiale, non dalla corrente."
+    },
+    {
+     "text": "Dà l'unità, l'henry."
+    }
+   ],
+   "answer": [
+    "Un circuito percorso da corrente crea un campo magnetico, e il flusso di questo campo attraversa il circuito stesso. In assenza di materiali ferromagnetici il flusso è proporzionale alla corrente, e la costante si chiama induttanza, o coefficiente di autoinduzione:",
+    "$$\\Phi_B = L\\,i$$",
+    "Si misura in henry, cioè weber su ampere. Se la corrente cambia, cambia anche il flusso, e per la legge di Faraday nel circuito nasce una fem, detta autoindotta:",
+    "$$\\mathcal{E}_L = -L\\,\\frac{di}{dt}$$",
+    "Il segno meno è la legge di Lenz: la fem si oppone alla variazione della corrente. Se la corrente cresce la ostacola, se diminuisce la sostiene. L'induttanza è quindi una specie di inerzia del circuito. Se la corrente è costante la fem è nulla, e un induttore ideale si comporta come un semplice filo.",
+    "Calcolo l'induttanza di un solenoide lungo $l$, con $N$ spire di area $A$, in aria. Il campo interno è $\\mu_0$ per le spire al metro per la corrente. Il flusso attraverso una spira è $BA$, e le spire sono $N$:",
+    "$$\\Phi_B = N\\,B\\,A = N\\cdot\\mu_0\\frac{N}{l}\\,i\\cdot A \\quad\\Rightarrow\\quad L = \\mu_0\\,\\frac{N^2}{l}\\,A$$",
+    "La corrente si semplifica: l'induttanza dipende solo dalla forma e dal materiale. Va come il quadrato del numero di spire, per due motivi che si moltiplicano: più spire creano un campo maggiore, e il flusso di quel campo attraversa più spire.",
+    "Per esempio, 300 spire su 25 centimetri, con una sezione di 4 centimetri quadrati, danno circa 0,18 millihenry. Con un nucleo di ferro il valore aumenta anche di centinaia o migliaia di volte."
+   ],
+   "followUps": [
+    {
+     "question": "Come si scrive la tensione ai capi di un induttore in un circuito?",
+     "answer": "Con la convenzione degli utilizzatori, $\\Delta V_L = +L\\,di/dt$: è l'opposto della fem autoindotta. Nell'equazione della maglia va $\\mathcal{E} = Ri + L\\,di/dt$."
+    },
+    {
+     "question": "Se raddoppio le spire tenendo fissa la lunghezza?",
+     "answer": "L'induttanza diventa quattro volte tanto. Se invece raddoppiano insieme spire e lunghezza, raddoppia."
+    }
+   ],
+   "mistake": "Dire che l'induttore si oppone alla corrente: si oppone alle sue variazioni. A corrente costante non fa niente.",
+   "noteError": "La nota (§ 1) scrive prima $\\mathcal{E}_L = -L\\,di/dt$ e poi $\\mathcal{E}_L = L\\,di/dt$. La fem autoindotta ha il segno meno; quella con il più è la tensione ai capi dell'induttore, $\\Delta V_L$."
+  },
+  {
+   "id": "o08-circuito-rl",
+   "question": "Che cosa succede quando si chiude un circuito con una resistenza e un induttore?",
+   "study": [
+    "8.2",
+    "8.1"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Scrive l'equazione della maglia: $\\mathcal{E} = Ri + L\\,di/dt$.",
+     "key": true
+    },
+    {
+     "text": "Dice che la corrente non salta: parte da zero e cresce in modo esponenziale verso $\\mathcal{E}/R$.",
+     "key": true
+    },
+    {
+     "text": "Scrive $i(t) = \\frac{\\mathcal{E}}{R}(1 - e^{-t/\\tau})$, con $\\tau = L/R$."
+    },
+    {
+     "text": "Descrive gli estremi: all'inizio l'induttore è come un circuito aperto, a regime come un filo."
+    },
+    {
+     "text": "Dice che, tolto il generatore, la corrente decresce con la stessa costante di tempo."
+    },
+    {
+     "text": "Spiega la scintilla all'apertura: una variazione rapida dà una tensione molto alta."
+    }
+   ],
+   "answer": [
+    "Collego in serie una batteria di fem $\\mathcal{E}$, una resistenza $R$ e un induttore $L$, e chiudo l'interruttore al tempo zero. L'equazione della maglia è",
+    "$$\\mathcal{E} = R\\,i + L\\,\\frac{di}{dt}$$",
+    "dove $L\\,di/dt$ è la tensione ai capi dell'induttore.",
+    "La corrente non può passare di colpo da zero a un valore finito, perché la sua derivata sarebbe infinita e servirebbe una tensione infinita. Quindi all'inizio la corrente è ancora zero: sulla resistenza non cade tensione, e tutta la fem sta sull'induttore, che si comporta come un circuito aperto. Poi la corrente cresce, la caduta sulla resistenza aumenta, e la crescita rallenta. A regime la corrente è costante, la tensione sull'induttore è zero e resta $i = \\mathcal{E}/R$: l'induttore è come un filo.",
+    "La soluzione, con corrente iniziale nulla, è",
+    "$$i(t) = \\frac{\\mathcal{E}}{R}\\left(1 - e^{-t/\\tau}\\right), \\qquad \\tau = \\frac{L}{R}$$",
+    "Dopo un tempo $\\tau$ la corrente è al 63% del valore finale. La costante di tempo è grande se l'induttanza è grande o se la resistenza è piccola.",
+    "Se poi escludo la batteria e lascio il circuito chiuso sulla resistenza, la corrente non si ferma subito: l'induttore la sostiene, e decresce come $\\frac{\\mathcal{E}}{R}\\,e^{-t/\\tau}$. L'energia che era nel campo magnetico si dissipa nella resistenza.",
+    "Se invece apro di colpo l'interruttore, la corrente deve annullarsi in un tempo brevissimo. La derivata è enorme, e ai capi dell'interruttore compare una tensione molto maggiore di quella della batteria: può scoccare una scintilla. Così funziona la bobina di accensione delle automobili."
+   ],
+   "followUps": [
+    {
+     "question": "Che confronto c'è con il circuito RC?",
+     "answer": "L'equazione ha la stessa forma. Nel condensatore non può saltare la tensione, nell'induttore la corrente; $\\tau$ è $RC$ in un caso e $L/R$ nell'altro, quindi la resistenza agisce al contrario."
+    },
+    {
+     "question": "Come si protegge un interruttore da quella scintilla?",
+     "answer": "Con un diodo in parallelo all'induttore: quando si apre, la corrente continua a circolare nel diodo e si spegne lentamente."
+    }
+   ],
+   "mistake": "Scrivere $\\tau = RL$: non è un tempo. Con una resistenza maggiore la corrente finale è più piccola e il transitorio è più breve.",
+   "noteError": "La nota (§ 2) dice che la fem dell'induttore «tende a ridurre la corrente che lo alimenta». Vale solo mentre la corrente cresce: se diminuisce, la fem tende a sostenerla."
+  },
+  {
+   "id": "o08-energia-magnetica",
+   "question": "Quanta energia c'è in un induttore percorso da corrente?",
+   "study": [
+    "8.3",
+    "8.1",
+    "6.3"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dà il risultato $U = \\frac{1}{2}Li^2$.",
+     "key": true
+    },
+    {
+     "text": "Lo ricava dalla potenza che serve per far crescere la corrente, $P = L\\,i\\,di/dt$.",
+     "key": true
+    },
+    {
+     "text": "Dice che l'energia è nel campo magnetico e torna al circuito quando la corrente cala."
+    },
+    {
+     "text": "Ricava dal solenoide la densità di energia, $u_B = B^2/(2\\mu_0)$."
+    },
+    {
+     "text": "La confronta con quella elettrica, $\\frac{1}{2}\\varepsilon_0E^2$, o con l'energia del condensatore."
+    }
+   ],
+   "answer": [
+    "Quando faccio crescere la corrente in un induttore devo vincere la fem autoindotta, che si oppone. Questo richiede lavoro, che resta immagazzinato.",
+    "Lo vedo dall'equazione del circuito RL. Moltiplico tutti i termini per la corrente:",
+    "$$\\mathcal{E}\\,i = R\\,i^2 + L\\,i\\,\\frac{di}{dt}$$",
+    "A sinistra c'è la potenza fornita dalla batteria. Il primo termine a destra è quella dissipata nella resistenza. L'ultimo è la potenza che va nell'induttore. Integro mentre la corrente cresce da zero a $i$:",
+    "$$U_B = \\int_0^i L\\,i'\\,di' = \\frac{1}{2}\\,L\\,i^2$$",
+    "Non è energia persa, come il calore: quando la corrente diminuisce l'induttore la restituisce al circuito. Finché la corrente è costante l'energia resta lì, senza bisogno di fornirne altra all'induttore ideale.",
+    "Dove si trova? Nel campo magnetico. Lo mostro con un solenoide, che ha induttanza $\\mu_0n^2Al$ e campo $B = \\mu_0ni$. Ricavo la corrente dal campo, $i = B/(\\mu_0n)$, e sostituisco:",
+    "$$U_B = \\frac{1}{2}\\,\\mu_0n^2Al\\cdot\\frac{B^2}{\\mu_0^2n^2} = \\frac{B^2}{2\\mu_0}\\cdot Al$$",
+    "$Al$ è il volume interno del solenoide, quindi l'energia per unità di volume è",
+    "$$u_B = \\frac{B^2}{2\\mu_0}$$",
+    "Il risultato vale per qualunque campo magnetico nel vuoto. È l'analogo della densità di energia elettrica, $\\frac{1}{2}\\varepsilon_0E^2$, e l'energia dell'induttore è l'analogo di quella del condensatore, $\\frac{1}{2}C\\,\\Delta V^2$.",
+    "Un confronto: un campo di un tesla contiene circa 400 mila joule per metro cubo. Il campo elettrico più intenso che l'aria sopporta, tre milioni di volt su metro, ne contiene circa 40."
+   ],
+   "followUps": [
+    {
+     "question": "Che cosa succede a questa energia se apro il circuito?",
+     "answer": "Deve andare da qualche parte in pochissimo tempo: la tensione sale finché scocca una scintilla, e l'energia diventa calore e luce."
+    },
+    {
+     "question": "Se raddoppio la corrente?",
+     "answer": "L'energia diventa quattro volte tanto; il campo e il flusso raddoppiano."
+    }
+   ],
+   "mistake": "Dire che l'energia dipende dalla tensione sull'induttore: a regime la tensione è zero, ma l'energia c'è, perché dipende dalla corrente."
+  },
+  {
+   "id": "o08-mutua-induzione",
+   "question": "Che cos'è la mutua induzione?",
+   "study": [
+    "8.4",
+    "7.5",
+    "8.1"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che una corrente variabile in un circuito induce una fem in un altro circuito vicino, attraverso il flusso magnetico.",
+     "key": true
+    },
+    {
+     "text": "Scrive $\\mathcal{E}_2 = -M\\,di_1/dt$.",
+     "key": true
+    },
+    {
+     "text": "Definisce $M$ come rapporto fra il flusso concatenato con il secondo circuito e la corrente nel primo."
+    },
+    {
+     "text": "Dice che $M$ è uguale nei due versi: $M_{12} = M_{21}$."
+    },
+    {
+     "text": "Dice da che cosa dipende: forma, distanza, orientamento dei circuiti, non dalla corrente."
+    },
+    {
+     "text": "Fa un esempio: il trasformatore, o la ricarica senza fili."
+    }
+   ],
+   "answer": [
+    "Prendo due bobine vicine. Se nella prima scorre una corrente $i_1$, il suo campo magnetico attraversa anche la seconda. Il flusso concatenato con la seconda bobina è proporzionale a $i_1$, e la costante è il coefficiente di mutua induzione:",
+    "$$\\Phi_2 = M\\,i_1$$",
+    "Si misura in henry, come l'induttanza. Se la corrente nella prima bobina varia, varia il flusso nella seconda, e per la legge di Faraday nella seconda nasce una fem:",
+    "$$\\mathcal{E}_2 = -M\\,\\frac{di_1}{dt}$$",
+    "Fra le due bobine non c'è nessun contatto elettrico: l'energia passa attraverso il campo magnetico. Se la corrente $i_1$ è costante, invece, non succede niente.",
+    "Si dimostra che il coefficiente è lo stesso nei due versi: se faccio variare la corrente nella seconda bobina, la fem nella prima è $-M\\,di_2/dt$, con la stessa $M$, anche se le bobine sono molto diverse.",
+    "$M$ non è una proprietà di una bobina sola, ma della coppia. Dipende dal numero di spire, dalla forma, dalla distanza e dall'orientamento. È grande se le bobine sono vicine e coassiali, quasi nulla se gli assi sono perpendicolari. Un nucleo di ferro in comune la aumenta molto, perché convoglia il flusso.",
+    "Faccio un caso semplice: un solenoide lungo, con $n_1$ spire al metro e sezione $A$, e attorno una bobina di $N_2$ spire. Il campo del solenoide è $\\mu_0n_1i_1$ e il flusso nella bobina è $N_2$ volte $B_1A$. Quindi $M = \\mu_0n_1N_2A$.",
+    "L'applicazione più importante è il trasformatore: due avvolgimenti sullo stesso nucleo di ferro, che permettono di alzare o abbassare una tensione alternata. Lo stesso principio c'è nella ricarica senza fili dei telefoni."
+   ],
+   "followUps": [
+    {
+     "question": "Come sono legate le tensioni in un trasformatore ideale?",
+     "answer": "Ogni spira è attraversata dallo stesso flusso, quindi le tensioni stanno come i numeri di spire: $V_2/V_1 = N_2/N_1$. La potenza si conserva, quindi le correnti stanno al contrario."
+    },
+    {
+     "question": "Perché un trasformatore non funziona in corrente continua?",
+     "answer": "Perché il flusso è costante: nel secondario non si induce nessuna fem."
+    }
+   ],
+   "mistake": "Dire che la fem nel secondo circuito è proporzionale alla corrente nel primo: è proporzionale alla rapidità con cui quella corrente varia."
+  },
+  {
+   "id": "o08-circuito-lc",
+   "question": "Che cosa succede se collego un condensatore carico a un induttore?",
+   "study": [
+    "8.5",
+    "8.3",
+    "1.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che carica e corrente oscillano in modo sinusoidale.",
+     "key": true
+    },
+    {
+     "text": "Descrive lo scambio di energia: dal campo elettrico del condensatore al campo magnetico dell'induttore e ritorno.",
+     "key": true
+    },
+    {
+     "text": "Ricava l'equazione del moto armonico, $d^2q/dt^2 = -q/(LC)$."
+    },
+    {
+     "text": "Dà la pulsazione $\\omega = 1/\\sqrt{LC}$."
+    },
+    {
+     "text": "Dice che la corrente è massima quando la carica è nulla: sono sfasate di 90°."
+    },
+    {
+     "text": "Fa l'analogia con massa e molla: $L$ come la massa, $1/C$ come la costante elastica."
+    }
+   ],
+   "answer": [
+    "Prendo un condensatore con carica iniziale $Q$ e lo collego a un induttore, in un circuito senza resistenza. Il condensatore comincia a scaricarsi, ma l'induttore impedisce alla corrente di crescere di colpo. Quando il condensatore è scarico la corrente è al massimo, e l'induttore la sostiene: la carica continua a scorrere e il condensatore si ricarica con polarità opposta. Poi tutto si ripete all'indietro. È un'oscillazione.",
+    "La descrivo con l'equazione della maglia. La somma delle tensioni è zero:",
+    "$$L\\,\\frac{di}{dt} + \\frac{q}{C} = 0 \\quad\\Rightarrow\\quad \\frac{d^2q}{dt^2} = -\\frac{1}{LC}\\,q$$",
+    "È l'equazione del moto armonico: la derivata seconda della carica è proporzionale alla carica, con segno opposto. Quindi",
+    "$$q(t) = Q\\cos\\omega t, \\qquad \\omega = \\frac{1}{\\sqrt{LC}}$$",
+    "La corrente è la derivata della carica, e va come il seno: è sfasata di novanta gradi. È nulla quando il condensatore è carico, massima quando è scarico.",
+    "L'energia totale è costante, perché non c'è resistenza:",
+    "$$\\frac{1}{2}\\,\\frac{q^2}{C} + \\frac{1}{2}\\,L\\,i^2 = \\frac{1}{2}\\,\\frac{Q^2}{C}$$",
+    "Passa dal campo elettrico del condensatore a quello magnetico dell'induttore, e torna indietro due volte per ogni periodo.",
+    "È lo stesso problema della massa attaccata a una molla. La carica corrisponde allo spostamento, la corrente alla velocità, $L$ alla massa, che dà l'inerzia, e $1/C$ alla costante della molla.",
+    "Con 10 millihenry e un microfarad la pulsazione è di diecimila radianti al secondo, cioè circa 1600 hertz. Cambiando $C$ si cambia la frequenza: così si sintonizza una radio. In un circuito reale una resistenza c'è sempre, e le oscillazioni si smorzano."
+   ],
+   "followUps": [
+    {
+     "question": "Quanto vale la corrente massima?",
+     "answer": "Dalla conservazione dell'energia, $\\frac{1}{2}LI^2 = \\frac{1}{2}Q^2/C$, quindi $I = Q/\\sqrt{LC} = \\omega Q$."
+    },
+    {
+     "question": "Dopo quanto tempo l'energia è per la prima volta tutta nell'induttore?",
+     "answer": "Dopo un quarto di periodo, $t = \\frac{\\pi}{2}\\sqrt{LC}$, quando la carica è nulla."
+    }
+   ],
+   "mistake": "Dire che quando il condensatore è scarico tutto si ferma: in quell'istante la corrente è massima, come la velocità di una massa che passa per l'equilibrio."
+  },
+  {
+   "id": "o08-rlc",
+   "question": "Come cambia l'oscillazione se nel circuito LC c'è anche una resistenza?",
+   "study": [
+    "8.6",
+    "8.5"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che l'oscillazione si smorza: l'ampiezza diminuisce nel tempo in modo esponenziale.",
+     "key": true
+    },
+    {
+     "text": "Dice perché: la resistenza dissipa energia per effetto Joule.",
+     "key": true
+    },
+    {
+     "text": "Scrive l'equazione della maglia: $L\\,\\dfrac{d^2q}{dt^2} + R\\,\\dfrac{dq}{dt} + \\dfrac{q}{C} = 0$."
+    },
+    {
+     "text": "Dà l'andamento dell'ampiezza, $e^{-Rt/2L}$."
+    },
+    {
+     "text": "Dà la condizione perché oscilli: $R < 2\\sqrt{L/C}$."
+    },
+    {
+     "text": "Fa l'analogia con l'oscillatore meccanico con attrito viscoso."
+    }
+   ],
+   "answer": [
+    "Prendo un condensatore carico, un induttore e una resistenza in serie, senza generatore. Rispetto al circuito LC c'è un elemento che dissipa: ogni volta che passa corrente, la resistenza trasforma energia in calore, con potenza $Ri^2$. L'energia totale non è più costante, può solo diminuire.",
+    "Scrivo l'equazione della maglia, con $i = dq/dt$:",
+    "$$L\\,\\frac{d^2q}{dt^2} + R\\,\\frac{dq}{dt} + \\frac{q}{C} = 0$$",
+    "È identica a quella di una massa attaccata a una molla con attrito viscoso, $m\\,x'' + b\\,x' + k\\,x = 0$: $L$ corrisponde alla massa, $R$ al coefficiente di attrito, $1/C$ alla costante della molla.",
+    "Il comportamento dipende da quanto è grande la resistenza. Il valore che separa i casi è",
+    "$$R_c = 2\\sqrt{\\frac{L}{C}}$$",
+    "Se $R$ è minore di $R_c$ il circuito oscilla ancora, ma con ampiezza decrescente:",
+    "$$q(t) = Q_0\\,e^{-Rt/2L}\\cos(\\omega' t + \\varphi), \\qquad \\omega' = \\sqrt{\\frac{1}{LC} - \\frac{R^2}{4L^2}}$$",
+    "Le costanti $Q_0$ e $\\varphi$ dipendono dalle condizioni iniziali. L'esponenziale è l'inviluppo: il tempo in cui l'ampiezza si riduce a circa il 37% è $2L/R$. La pulsazione è un po' minore di quella del circuito LC; se la resistenza è piccola la differenza è trascurabile.",
+    "L'energia va come il quadrato dell'ampiezza, quindi si riduce circa come $e^{-Rt/L}$, più in fretta della carica.",
+    "Se $R$ è uguale a $R_c$ si ha lo smorzamento critico: la carica va a zero senza oscillare, e nel modo più rapido. Se $R$ è maggiore il circuito è sovrasmorzato: la carica scende senza oscillare, ma più lentamente.",
+    "Metto dei numeri: con 10 millihenry e un microfarad la resistenza critica è di 200 ohm. Con 10 ohm il circuito oscilla molte volte prima di spegnersi; con 500 ohm non oscilla affatto."
+   ],
+   "followUps": [
+    {
+     "question": "Come si può mantenere l'oscillazione?",
+     "answer": "Con un generatore alternato che restituisca l'energia dissipata. L'ampiezza della corrente è massima quando la frequenza del generatore è quella propria, $\\omega = 1/\\sqrt{LC}$: è la risonanza."
+    },
+    {
+     "question": "Come si ricava la condizione sull'oscillazione?",
+     "answer": "Cerco soluzioni $e^{\\lambda t}$: $L\\lambda^2 + R\\lambda + 1/C = 0$. Si oscilla se il discriminante è negativo, $R^2 < 4L/C$."
+    }
+   ],
+   "mistake": "Scambiare i due esponenziali: l'ampiezza della carica va come $e^{-Rt/2L}$, l'energia circa come $e^{-Rt/L}$.",
+   "outside": true
+  },
+  {
+   "id": "o08-campo-fra-armature",
+   "question": "Fra le armature di un condensatore che si carica c'è un campo magnetico? Lo calcoli.",
+   "study": [
+    "8.7",
+    "7.6",
+    "6.3"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Risponde di sì, e lo attribuisce al campo elettrico che varia, cioè alla corrente di spostamento.",
+     "key": true
+    },
+    {
+     "text": "Applica Ampère-Maxwell a una circonferenza coassiale alle armature, di raggio $r$.",
+     "key": true
+    },
+    {
+     "text": "Osserva che entro il raggio $r$ passa solo la frazione $r^2/R^2$ della corrente di spostamento."
+    },
+    {
+     "text": "Dentro le armature trova $B = \\mu_0ir/(2\\pi R^2)$, che cresce con $r$."
+    },
+    {
+     "text": "Fuori ritrova il campo del filo, $\\mu_0i/(2\\pi r)$."
+    },
+    {
+     "text": "Descrive le linee di $\\vec B$: circonferenze attorno all'asse."
+    }
+   ],
+   "answer": [
+    "Sì, il campo magnetico c'è, anche se fra le armature non passa nessuna carica. Lo genera il campo elettrico, che mentre il condensatore si carica sta crescendo.",
+    "Prendo armature circolari di raggio $R$, con una corrente $i$ nel filo, e trascuro gli effetti ai bordi. Il campo elettrico è uniforme e vale $q/(\\varepsilon_0\\pi R^2)$, quindi varia con rapidità",
+    "$$\\frac{dE}{dt} = \\frac{i}{\\varepsilon_0\\,\\pi R^2}$$",
+    "Per la simmetria attorno all'asse le linee del campo magnetico sono circonferenze coassiali. Ne scelgo una di raggio $r$, minore di $R$, e applico la legge di Ampère-Maxwell. La corrente di conduzione è zero; resta la corrente di spostamento attraverso il cerchio di raggio $r$:",
+    "$$B\\cdot 2\\pi r = \\mu_0\\,\\varepsilon_0\\,\\pi r^2\\,\\frac{dE}{dt} = \\mu_0\\,i\\,\\frac{r^2}{R^2}$$",
+    "Conta solo la parte di flusso elettrico dentro il cerchio, cioè la frazione $r^2/R^2$. Quindi",
+    "$$B = \\frac{\\mu_0\\,i\\,r}{2\\pi R^2} \\qquad (r \\le R)$$",
+    "Il campo è nullo sull'asse e cresce in modo lineare fino al bordo. È lo stesso andamento che c'è dentro un filo di raggio $R$ con corrente uniforme.",
+    "Fuori dalle armature, con $r$ maggiore di $R$, il cerchio comprende tutta la corrente di spostamento, che è uguale a $i$. Trovo $B = \\mu_0i/(2\\pi r)$: lo stesso campo che c'è attorno al filo. Il campo magnetico non si accorge che il filo è interrotto.",
+    "Con armature di 10 centimetri di raggio e una corrente di 0,2 ampere, a 5 centimetri dall'asse il campo è $2\\times 10^{-7}\\,\\mathrm{T}$: molto piccolo, più di duecento volte meno di quello terrestre. La distanza fra le armature non serve."
+   ],
+   "followUps": [
+    {
+     "question": "Quando il condensatore è carico, quanto vale questo campo magnetico?",
+     "answer": "Zero: il campo elettrico c'è, ma non varia più, e la corrente è nulla."
+    },
+    {
+     "question": "Che verso ha il campo magnetico?",
+     "answer": "Quello che avrebbe se la corrente del filo continuasse fra le armature: pollice della mano destra lungo la corrente, dita lungo $\\vec B$. Se il condensatore si scarica il verso si inverte."
+    }
+   ],
+   "mistake": "Usare tutta la corrente $i$ anche per un cerchio più piccolo delle armature: dentro conta solo la frazione $r^2/R^2$."
+  },
+  {
+   "id": "o08-onde-da-maxwell",
+   "question": "Come si arriva dalle equazioni di Maxwell alle onde elettromagnetiche?",
+   "study": [
+    "8.8",
+    "7.7"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che un campo magnetico variabile genera un campo elettrico e viceversa, quindi i due si sostengono e si propagano anche nel vuoto.",
+     "key": true
+    },
+    {
+     "text": "Dà la velocità, $c = 1/\\sqrt{\\mu_0\\varepsilon_0}$, circa $3\\times 10^8\\,\\mathrm{m/s}$.",
+     "key": true
+    },
+    {
+     "text": "Dice che la coincidenza con la velocità della luce portò Maxwell a concludere che la luce è un'onda elettromagnetica."
+    },
+    {
+     "text": "Dice che le onde sono prodotte da cariche accelerate, non da cariche ferme o in moto uniforme."
+    },
+    {
+     "text": "Descrive l'esperimento di Hertz: un circuito oscillante emette onde che un secondo circuito rivela."
+    },
+    {
+     "text": "Descrive lo spettro: stessa natura e stessa velocità nel vuoto, frequenze diverse."
+    }
+   ],
+   "answer": [
+    "Parto dalle equazioni di Maxwell in una regione senza cariche e senza correnti. Restano le due leggi con le derivate nel tempo:",
+    "$$\\oint \\vec E\\cdot d\\vec l = -\\frac{d\\Phi_B}{dt}, \\qquad \\oint \\vec B\\cdot d\\vec l = \\mu_0\\,\\varepsilon_0\\,\\frac{d\\Phi_E}{dt}$$",
+    "La prima, di Faraday, dice che un campo magnetico che varia genera un campo elettrico. La seconda, di Ampère con il termine di Maxwell, dice che un campo elettrico che varia genera un campo magnetico. Quindi una perturbazione dei campi può sostenersi da sola e propagarsi, senza bisogno di un mezzo materiale.",
+    "Combinando le due equazioni si ottiene, sia per il campo elettrico sia per quello magnetico, l'equazione delle onde. La velocità di propagazione è",
+    "$$c = \\frac{1}{\\sqrt{\\mu_0\\,\\varepsilon_0}} \\approx 3{,}00\\times 10^8\\,\\mathrm{m/s}$$",
+    "Qui sta la sorpresa: $\\mu_0$ ed $\\varepsilon_0$ si misurano in laboratorio con correnti e condensatori, e insieme danno la velocità della luce. Maxwell ne concluse che la luce è un'onda elettromagnetica.",
+    "A produrre le onde sono le cariche accelerate, per esempio quelle che oscillano in un'antenna. Una carica ferma dà solo un campo elettrico; una corrente costante dà un campo magnetico costante; nessuna delle due irraggia.",
+    "La conferma arrivò con Hertz, alla fine dell'Ottocento. Usò un circuito equivalente a un LC, con due sfere vicine fra cui scoccava una scintilla che oscillava ad alta frequenza. A distanza, una spira aperta mostrava a sua volta piccole scintille: le onde erano arrivate. Ne misurò la velocità, e trovò quella della luce.",
+    "Oggi conosciamo tutto lo spettro: onde radio, microonde, infrarosso, luce visibile, ultravioletto, raggi X e gamma. Hanno la stessa natura e nel vuoto la stessa velocità. Cambiano la frequenza e la lunghezza d'onda, legate da $c = \\lambda f$."
+   ],
+   "followUps": [
+    {
+     "question": "Senza la corrente di spostamento ci sarebbero le onde?",
+     "answer": "No: un campo elettrico variabile non genererebbe un campo magnetico, e la perturbazione non potrebbe propagarsi."
+    },
+    {
+     "question": "Che lunghezza d'onda ha una radio a 100 MHz?",
+     "answer": "$\\lambda = c/f = 3\\times 10^8/10^8 = 3$ metri."
+    },
+    {
+     "question": "E in un mezzo trasparente, come il vetro?",
+     "answer": "La velocità è minore, $c/n$, con $n$ l'indice di rifrazione. La frequenza resta la stessa e la lunghezza d'onda si accorcia."
+    }
+   ],
+   "mistake": "Dire che le onde elettromagnetiche hanno bisogno di un mezzo, come il suono: si propagano nel vuoto."
+  },
+  {
+   "id": "o08-onda-piana",
+   "question": "Come sono fatti i campi in un'onda elettromagnetica piana?",
+   "study": [
+    "8.8",
+    "7.7"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che $\\vec E$ e $\\vec B$ sono perpendicolari fra loro e alla direzione di propagazione: l'onda è trasversale.",
+     "key": true
+    },
+    {
+     "text": "Dà il legame fra i moduli, $E = cB$, in ogni punto e in ogni istante.",
+     "key": true
+    },
+    {
+     "text": "Dice che i due campi sono in fase: massimi e nulli insieme."
+    },
+    {
+     "text": "Dice che la direzione di propagazione è quella di $\\vec E\\times\\vec B$."
+    },
+    {
+     "text": "Ricava $E = cB$ dalla legge di Faraday applicata a un'onda sinusoidale."
+    },
+    {
+     "text": "Dice che la polarizzazione è la direzione in cui oscilla $\\vec E$."
+    }
+   ],
+   "answer": [
+    "In un'onda piana, a un dato istante, i campi hanno lo stesso valore in tutti i punti di un piano perpendicolare alla direzione di propagazione. È una buona descrizione di un'onda lontana dalla sorgente. La faccio viaggiare lungo $x$.",
+    "Le equazioni di Maxwell nel vuoto impongono alcune proprietà. La prima: l'onda è trasversale. Il campo elettrico e quello magnetico sono tutti e due perpendicolari alla direzione di propagazione. La seconda: sono perpendicolari fra loro. Se $\\vec E$ oscilla lungo $y$, $\\vec B$ oscilla lungo $z$. Il verso di propagazione è quello del prodotto vettoriale $\\vec E\\times\\vec B$.",
+    "La terza: i due campi sono in fase. Li scrivo così, con $k = 2\\pi/\\lambda$ e $\\omega = 2\\pi f$:",
+    "$$E_y = E_{max}\\cos(kx - \\omega t), \\qquad B_z = B_{max}\\cos(kx - \\omega t)$$",
+    "Quando uno è massimo lo è anche l'altro, e si annullano negli stessi punti.",
+    "La quarta è il legame fra i moduli. La legge di Faraday, applicata a un rettangolo sottile nel piano $xy$, diventa",
+    "$$\\frac{\\partial E_y}{\\partial x} = -\\frac{\\partial B_z}{\\partial t}$$",
+    "Sostituisco le due espressioni e derivo: ottengo $k\\,E_{max} = \\omega\\,B_{max}$. Il rapporto $\\omega/k$ è la velocità dell'onda, cioè $c$. Quindi",
+    "$$E = c\\,B$$",
+    "non solo per i valori massimi, ma in ogni punto e in ogni istante. In unità del Sistema Internazionale il numero che esprime $B$ è molto piccolo: a un campo elettrico di 100 volt su metro corrisponde un campo magnetico di circa 0,33 microtesla. Questo non vuol dire che il campo magnetico conti meno: le densità di energia dei due campi sono uguali.",
+    "La direzione lungo cui oscilla il campo elettrico si chiama polarizzazione. Se resta fissa, l'onda è polarizzata linearmente. La luce del Sole è una mescolanza di tutte le direzioni, e non è polarizzata."
+   ],
+   "followUps": [
+    {
+     "question": "Verifichi che le due densità di energia sono uguali.",
+     "answer": "$\\dfrac{B^2}{2\\mu_0} = \\dfrac{E^2}{2\\mu_0c^2} = \\dfrac{1}{2}\\varepsilon_0E^2$, perché $1/(\\mu_0c^2) = \\varepsilon_0$."
+    },
+    {
+     "question": "Un'onda viaggia verso est e in un certo istante $\\vec E$ punta in alto: dove punta $\\vec B$?",
+     "answer": "A sud: est è il verso di $\\vec E\\times\\vec B$, e alto × sud = est."
+    }
+   ],
+   "mistake": "Dire che i due campi sono sfasati di 90°, come carica e corrente nel circuito LC: in un'onda che viaggia nel vuoto sono in fase.",
+   "outside": true,
+   "worked": {
+    "note": "Esercizi - Induttanza e Onde Elettromagnetiche",
+    "section": "Esercizio 7"
+   }
+  },
+  {
+   "id": "o08-poynting",
+   "question": "Un'onda elettromagnetica trasporta energia: come si calcola quanta?",
+   "study": [
+    "8.8",
+    "8.3",
+    "3.5"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Introduce il vettore di Poynting, $\\vec S = \\vec E\\times\\vec B/\\mu_0$: potenza per unità di area, nella direzione di propagazione.",
+     "key": true
+    },
+    {
+     "text": "Definisce l'intensità come valore medio nel tempo, in $\\mathrm{W/m^2}$.",
+     "key": true
+    },
+    {
+     "text": "Scrive $I = E_{max}^2/(2\\mu_0c)$, o la forma equivalente con $E_{max}B_{max}$."
+    },
+    {
+     "text": "Spiega il fattore ½: la media del coseno al quadrato."
+    },
+    {
+     "text": "Dice che l'energia è divisa in parti uguali fra i due campi."
+    },
+    {
+     "text": "Dice che per una sorgente che emette in tutte le direzioni l'intensità va come $1/r^2$."
+    }
+   ],
+   "answer": [
+    "Dove ci sono campi c'è energia: per unità di volume, $\\frac{1}{2}\\varepsilon_0E^2$ per quello elettrico e $B^2/2\\mu_0$ per quello magnetico. In un'onda $E = cB$, e i due contributi sono uguali in ogni istante. In totale la densità di energia è $\\varepsilon_0E^2$. L'onda viaggia alla velocità $c$ e porta con sé questa energia.",
+    "Per descrivere il trasporto si usa il vettore di Poynting:",
+    "$$\\vec S = \\frac{1}{\\mu_0}\\,\\vec E\\times\\vec B$$",
+    "La sua direzione è quella di propagazione. Il modulo è l'energia che attraversa, nell'unità di tempo, un'area unitaria perpendicolare: si misura in watt su metro quadro. I campi sono perpendicolari, quindi il modulo è $EB/\\mu_0$, cioè $E^2/(\\mu_0c)$.",
+    "Torna con quello che ho detto prima: è la densità di energia per la velocità, $\\varepsilon_0E^2\\,c$, perché $c^2 = 1/(\\mu_0\\varepsilon_0)$.",
+    "Il campo oscilla molto rapidamente: per la luce circa $10^{14}$ o $10^{15}$ volte al secondo. Quello che si misura è la media nel tempo, l'intensità. Il quadrato del coseno in media vale un mezzo, quindi",
+    "$$I = \\frac{E_{max}\\,B_{max}}{2\\mu_0} = \\frac{E_{max}^2}{2\\mu_0\\,c}$$",
+    "L'intensità va come il quadrato dell'ampiezza. Se il fascio è uniforme, la potenza è l'intensità per l'area della sezione.",
+    "Faccio un esempio. Un laser per il taglio con campo massimo di 0,7 megavolt su metro ha un'intensità di circa $6{,}5\\times 10^8\\,\\mathrm{W/m^2}$; su un fascio di un millimetro di diametro sono circa 510 watt. La luce del Sole al suolo, circa mille watt su metro quadro, corrisponde invece a un campo massimo di quasi 900 volt su metro.",
+    "Se una sorgente emette in modo uguale in tutte le direzioni, a distanza $r$ la potenza $P$ si distribuisce su una sfera: $I = P/(4\\pi r^2)$. L'intensità cala con il quadrato della distanza, e l'ampiezza del campo come uno su $r$."
+   ],
+   "followUps": [
+    {
+     "question": "Se raddoppio la distanza da una lampada, come cambia l'ampiezza del campo elettrico?",
+     "answer": "L'intensità diventa un quarto, quindi l'ampiezza si dimezza."
+    },
+    {
+     "question": "E usando il valore efficace del campo?",
+     "answer": "$E_{eff} = E_{max}/\\sqrt 2$, quindi $I = E_{eff}^2/(\\mu_0c)$, senza il fattore ½."
+    }
+   ],
+   "mistake": "Dimenticare il fattore ½ quando si usa l'ampiezza $E_{max}$: senza, si ottiene il valore di picco del vettore di Poynting, il doppio dell'intensità.",
+   "outside": true,
+   "worked": {
+    "note": "Esercizi - Induttanza e Onde Elettromagnetiche",
+    "section": "Esercizio 7"
+   }
+  },
+  {
+   "id": "o08-pressione",
+   "question": "La luce può spingere un oggetto?",
+   "study": [
+    "8.8"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice di sì: l'onda trasporta quantità di moto, e la cede alla superficie che colpisce.",
+     "key": true
+    },
+    {
+     "text": "Dà la pressione nei due casi, a incidenza perpendicolare: $I/c$ se la luce è tutta assorbita, $2I/c$ se è tutta riflessa.",
+     "key": true
+    },
+    {
+     "text": "Scrive il legame fra energia e quantità di moto: $p = U/c$."
+    },
+    {
+     "text": "Spiega il fattore 2: nella riflessione la quantità di moto si inverte."
+    },
+    {
+     "text": "Dà un ordine di grandezza: la luce del Sole esercita pochi milionesimi di pascal."
+    },
+    {
+     "text": "Fa un esempio: la vela solare, o la coda delle comete."
+    }
+   ],
+   "answer": [
+    "Sì. Un'onda elettromagnetica trasporta energia, ma anche quantità di moto. Quando colpisce una superficie gliela cede, e quindi la spinge: è la pressione di radiazione.",
+    "Il legame fra le due grandezze viene dalle equazioni di Maxwell: un'onda che porta l'energia $U$ porta una quantità di moto di modulo",
+    "$$p = \\frac{U}{c}$$",
+    "nella direzione di propagazione. Dato che $c$ è molto grande, la quantità di moto è molto piccola.",
+    "Calcolo la pressione su una superficie di area $A$, colpita perpendicolarmente da un'onda di intensità $I$. In un tempo $\\Delta t$ arriva l'energia $IA\\,\\Delta t$, quindi la quantità di moto $IA\\,\\Delta t/c$. Se la superficie assorbe tutto, questa è la quantità di moto ceduta. La forza è la quantità di moto ceduta divisa per il tempo, e la pressione è la forza divisa per l'area:",
+    "$$P_{ass} = \\frac{I}{c}$$",
+    "Se invece la superficie è uno specchio perfetto, l'onda torna indietro. La sua quantità di moto non si annulla soltanto: si inverte. La variazione è doppia, e lo è anche la pressione:",
+    "$$P_{rifl} = \\frac{2I}{c}$$",
+    "È come una palla: se rimbalza spinge più che se si ferma. Una superficie reale, che riflette solo in parte, sta fra i due casi.",
+    "Quanto vale? La luce del Sole al suolo, circa mille watt su metro quadro, esercita su una superficie nera circa tre milionesimi di pascal: la pressione atmosferica è trenta miliardi di volte più grande. Per questo non ce ne accorgiamo. Un laser da 25 milliwatt con un fascio di due millimetri, su uno specchio, dà circa $5\\times 10^{-5}\\,\\mathrm{Pa}$.",
+    "Nello spazio, dove non c'è attrito e l'effetto dura a lungo, conta: contribuisce a spingere le polveri nelle code delle comete, e si può usare per muovere una sonda con una grande vela riflettente."
+   ],
+   "followUps": [
+    {
+     "question": "Per una vela solare conviene una superficie nera o riflettente?",
+     "answer": "Riflettente: a parità di luce la spinta è doppia."
+    },
+    {
+     "question": "Che forza esercita un fascio di potenza $W$ che viene assorbito?",
+     "answer": "$F = W/c$, qualunque sia l'area del fascio. Un watt dà circa 3,3 miliardesimi di newton."
+    }
+   ],
+   "mistake": "Scambiare i due casi: la pressione doppia è sullo specchio, non sulla superficie nera, anche se è quella nera a scaldarsi.",
+   "outside": true,
+   "worked": {
+    "note": "Esercizi - Induttanza e Onde Elettromagnetiche",
+    "section": "Esercizio 8"
+   }
+  }
+ ]
+}

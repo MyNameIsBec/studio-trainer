@@ -1,0 +1,414 @@
+{
+ "chapter": 2,
+ "questions": [
+  {
+   "id": "o02-induzione-elettrostatica",
+   "question": "Come si carica un conduttore per induzione, senza toccarlo con il corpo carico?",
+   "study": [
+    "2.1"
+   ],
+   "minutes": 2,
+   "points": [
+    {
+     "text": "Dice che nel conduttore ci sono elettroni liberi, che si spostano quando si avvicina il corpo carico.",
+     "key": true
+    },
+    {
+     "text": "Dice che la carica finale ha segno opposto a quella del corpo avvicinato.",
+     "key": true
+    },
+    {
+     "text": "Mette i passaggi nell'ordine giusto: avvicino, collego a terra, stacco la terra, allontano il corpo."
+    },
+    {
+     "text": "Dice che la carica totale si conserva: gli elettroni vengono dalla terra o ci vanno."
+    },
+    {
+     "text": "Distingue l'induzione nei conduttori dalla polarizzazione degli isolanti."
+    }
+   ],
+   "answer": [
+    "In un conduttore, per esempio un metallo, ci sono elettroni liberi di muoversi in tutto il volume. In un isolante gli elettroni restano legati alle loro molecole.",
+    "Prendo una sfera metallica neutra, su un supporto isolante, e le avvicino una bacchetta carica negativamente, senza toccarla. Gli elettroni della sfera sono respinti e vanno sul lato lontano. Il lato vicino resta con un difetto di elettroni, cioè positivo. La sfera è ancora neutra nel complesso: le cariche si sono solo separate. Se adesso allontano la bacchetta, tutto torna come prima.",
+    "Per lasciare una carica devo usare la terra, che si comporta come un serbatoio enorme di carica. Tenendo ferma la bacchetta, collego la sfera a terra: gli elettroni respinti se ne vanno attraverso il filo. Poi stacco il filo, sempre con la bacchetta vicina, e solo alla fine allontano la bacchetta. La sfera ha perso elettroni e resta carica positivamente, cioè con segno opposto a quello della bacchetta.",
+    "Nessuna carica è stata creata: la carica si conserva, è passata alla terra. E la bacchetta non ha perso nulla, perché non c'è stato contatto. Con il contatto, invece, la sfera avrebbe preso una carica dello stesso segno.",
+    "In un isolante la separazione non avviene così. Le molecole si deformano o si orientano di poco e compare soltanto un sottile strato di carica sulle superfici: è la polarizzazione."
+   ],
+   "followUps": [
+    {
+     "question": "Perché la bacchetta attira la sfera anche quando questa è neutra?",
+     "answer": "Le cariche di segno opposto stanno sul lato vicino, quelle dello stesso segno sul lato lontano. La forza diminuisce con la distanza, quindi l'attrazione vince."
+    },
+    {
+     "question": "Se stacco la terra dopo aver allontanato la bacchetta?",
+     "answer": "La sfera torna neutra: senza la bacchetta gli elettroni rientrano dalla terra."
+    }
+   ],
+   "mistake": "Dire che per induzione il conduttore prende la stessa carica del corpo avvicinato: succede con il contatto. Con l'induzione il segno è opposto."
+  },
+  {
+   "id": "o02-coulomb",
+   "question": "Mi enunci la legge di Coulomb.",
+   "study": [
+    "2.2",
+    "2.1"
+   ],
+   "minutes": 2,
+   "points": [
+    {
+     "text": "Dice che la forza è proporzionale al prodotto delle cariche e inversamente proporzionale al quadrato della distanza.",
+     "key": true
+    },
+    {
+     "text": "Dice che è diretta lungo la retta che unisce le cariche, repulsiva fra segni uguali e attrattiva fra segni opposti.",
+     "key": true
+    },
+    {
+     "text": "Dice che vale per cariche puntiformi e ferme."
+    },
+    {
+     "text": "Dice che le due forze sono uguali e opposte, anche se le cariche sono diverse."
+    },
+    {
+     "text": "Scrive la costante $1/(4\\pi\\varepsilon_0)$ e ne sa il valore: circa $9\\times 10^9\\,\\mathrm{N\\cdot m^2/C^2}$."
+    },
+    {
+     "text": "Con più cariche somma le forze come vettori."
+    }
+   ],
+   "answer": [
+    "La legge di Coulomb dà la forza fra due cariche puntiformi ferme nel vuoto. Il modulo è proporzionale al prodotto delle cariche e inversamente proporzionale al quadrato della distanza:",
+    "$$F = \\frac{1}{4\\pi\\varepsilon_0}\\,\\frac{|q_1|\\,|q_2|}{r^2}$$",
+    "La costante davanti vale circa $9\\times 10^9\\,\\mathrm{N\\cdot m^2/C^2}$, ed $\\varepsilon_0$ è la permittività del vuoto. La carica si misura in coulomb, ed è sempre un multiplo della carica elementare, $1{,}6\\times 10^{-19}\\,\\mathrm{C}$.",
+    "La forza è diretta lungo la retta che unisce le due cariche. Se i segni sono uguali è repulsiva, se sono opposti è attrattiva. Per il terzo principio la forza sulla prima carica è uguale e opposta a quella sulla seconda, anche se una è molto più grande dell'altra.",
+    "La dipendenza dal quadrato vuol dire che se raddoppio la distanza la forza diventa un quarto.",
+    "Se le cariche sono più di due vale la sovrapposizione: calcolo la forza di ciascuna come se le altre non ci fossero e poi sommo i vettori, con le loro direzioni. Non posso sommare soltanto i moduli.",
+    "La legge somiglia a quella di gravitazione, con le cariche al posto delle masse. Le differenze sono due. La gravità è solo attrattiva. E fra particelle è molto più debole: nell'atomo di idrogeno la forza elettrica fra elettrone e protone è circa $2\\times 10^{39}$ volte quella gravitazionale."
+   ],
+   "followUps": [
+    {
+     "question": "Vale anche fra due sfere cariche?",
+     "answer": "Sì, se la carica è distribuita con simmetria sferica: fuori ciascuna agisce come se la carica fosse nel centro. Fra sfere conduttrici vicine no, perché le cariche si spostano."
+    },
+    {
+     "question": "Che cosa cambia in un isolante, per esempio nell'acqua?",
+     "answer": "In un dielettrico omogeneo la forza si riduce di un fattore $\\kappa$, la costante dielettrica relativa: nell'acqua circa 80."
+    }
+   ],
+   "mistake": "Mettere i segni delle cariche nel modulo e poi correggere anche il verso a mano: o si usano i valori assoluti e il verso si ragiona, o si usano i segni nella forma vettoriale."
+  },
+  {
+   "id": "o02-campo-elettrico",
+   "question": "Che cos'è il campo elettrico?",
+   "study": [
+    "2.3",
+    "2.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Lo definisce come forza per unità di carica di prova, $\\vec E = \\vec F/q_0$.",
+     "key": true
+    },
+    {
+     "text": "Dice che è un vettore definito in ogni punto dello spazio e non dipende dalla carica di prova.",
+     "key": true
+    },
+    {
+     "text": "Scrive il campo di una carica puntiforme e ne dà il verso: uscente se è positiva, entrante se è negativa."
+    },
+    {
+     "text": "Dice che i campi di più cariche si sommano come vettori."
+    },
+    {
+     "text": "Dà l'unità di misura, $\\mathrm{N/C}$ oppure $\\mathrm{V/m}$."
+    },
+    {
+     "text": "Descrive le linee di campo: dalle cariche positive alle negative, più fitte dove il campo è intenso."
+    }
+   ],
+   "answer": [
+    "Il campo elettrico serve a descrivere ciò che una carica produce nello spazio attorno, senza dover sapere quale altra carica lo sentirà.",
+    "Metto in un punto una piccola carica di prova positiva $q_0$, abbastanza piccola da non spostare le cariche che creano il campo, e misuro la forza su di essa. Il campo in quel punto è",
+    "$$\\vec E = \\frac{\\vec F}{q_0}$$",
+    "Si misura in newton su coulomb, che è lo stesso di volt su metro. È un vettore, e non dipende dalla carica di prova: se la raddoppio raddoppia anche la forza, e il rapporto resta uguale.",
+    "Una volta noto il campo, la forza su una carica $q$ qualsiasi è $\\vec F = q\\vec E$: ha il verso del campo se $q$ è positiva, il verso opposto se è negativa.",
+    "Per una carica puntiforme, dalla legge di Coulomb, il modulo è",
+    "$$E = \\frac{1}{4\\pi\\varepsilon_0}\\,\\frac{|q|}{r^2}$$",
+    "con direzione radiale: il campo esce dalle cariche positive ed entra nelle negative. Se le cariche sono molte vale la sovrapposizione: il campo totale è la somma vettoriale dei singoli campi. Se la carica è distribuita con continuità la divido in elementi $dq$ e la somma diventa un integrale.",
+    "Per disegnarlo uso le linee di campo. In ogni punto il campo è tangente alla linea. Partono dalle cariche positive e finiscono sulle negative, sono più fitte dove il campo è più intenso e non si incrociano mai, perché in un punto il campo ha una sola direzione."
+   ],
+   "followUps": [
+    {
+     "question": "Perché la carica di prova dev'essere piccola?",
+     "answer": "Perché non deve spostare le cariche che generano il campo, per esempio quelle di un conduttore vicino: altrimenti misurerei un campo diverso."
+    },
+    {
+     "question": "Una carica lasciata ferma segue la linea di campo?",
+     "answer": "In generale no. La forza è tangente alla linea, ma la traiettoria dipende anche dalla velocità acquistata. La segue se la linea è dritta."
+    }
+   ],
+   "mistake": "Dire che nel punto dove non c'è nessuna carica di prova non c'è campo: il campo c'è comunque, la carica di prova serve a misurarlo."
+  },
+  {
+   "id": "o02-anello-carico",
+   "question": "Ricavi il campo elettrico sull'asse di un anello carico.",
+   "study": [
+    "2.3"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Divide l'anello in elementi $dq$ che stanno tutti alla stessa distanza dal punto, $\\sqrt{R^2 + z^2}$.",
+     "key": true
+    },
+    {
+     "text": "Dice che per simmetria le componenti perpendicolari all'asse si annullano e resta quella lungo l'asse.",
+     "key": true
+    },
+    {
+     "text": "Proietta con il coseno, $z/\\sqrt{R^2+z^2}$."
+    },
+    {
+     "text": "Arriva a $E_z = \\dfrac{1}{4\\pi\\varepsilon_0}\\dfrac{qz}{(R^2+z^2)^{3/2}}$."
+    },
+    {
+     "text": "Controlla i limiti: nullo nel centro, come una carica puntiforme da molto lontano."
+    }
+   ],
+   "answer": [
+    "Ho un anello di raggio $R$ con una carica $q$ distribuita in modo uniforme. Voglio il campo in un punto dell'asse, a distanza $z$ dal centro.",
+    "Divido l'anello in tanti elementi di carica $dq$, ciascuno così piccolo da trattarlo come puntiforme. Tutti distano dal punto la stessa quantità, la radice di $R^2 + z^2$. Quindi ogni elemento dà un campo di modulo",
+    "$$dE = \\frac{1}{4\\pi\\varepsilon_0}\\,\\frac{dq}{R^2+z^2}$$",
+    "Adesso uso la simmetria. Per ogni elemento ce n'è uno opposto sul diametro. Le componenti perpendicolari all'asse dei due campi si annullano, mentre quelle lungo l'asse si sommano. Mi basta quindi la componente assiale, che si ottiene moltiplicando per il coseno dell'angolo con l'asse, cioè $z/\\sqrt{R^2+z^2}$.",
+    "Distanza e coseno sono uguali per tutti gli elementi, quindi escono dall'integrale e la somma dei $dq$ è la carica totale:",
+    "$$E_z = \\frac{1}{4\\pi\\varepsilon_0}\\,\\frac{q\\,z}{(R^2+z^2)^{3/2}}$$",
+    "Controllo i casi limite. Nel centro, con $z$ uguale a zero, il campo è nullo: è giusto, perché ogni elemento è bilanciato da quello opposto. Molto lontano, con $z$ molto più grande di $R$, il raggio si trascura e ritrovo $q/(4\\pi\\varepsilon_0 z^2)$, il campo di una carica puntiforme. In mezzo il campo ha un massimo.",
+    "Se la carica è positiva il campo punta lontano dall'anello, da tutte e due le parti."
+   ],
+   "followUps": [
+    {
+     "question": "Dove il campo è massimo?",
+     "answer": "Annullando la derivata rispetto a $z$ si trova $z = R/\\sqrt 2$, da una parte e dall'altra del centro."
+    },
+    {
+     "question": "Come passerebbe da qui al campo di un disco carico?",
+     "answer": "Divido il disco in anelli sottili di raggio $r$ e carica $dq = \\sigma\\,2\\pi r\\,dr$ e sommo i loro campi da $0$ a $R$. Per un disco molto grande viene $\\sigma/2\\varepsilon_0$, come per il piano."
+    },
+    {
+     "question": "E il potenziale nel centro è nullo?",
+     "answer": "No: il potenziale è uno scalare e i contributi si sommano, $V = q/(4\\pi\\varepsilon_0 R)$. È nullo il campo, non il potenziale."
+    }
+   ],
+   "mistake": "Sommare i moduli dei campi senza proiettarli sull'asse: si otterrebbe un campo diverso da zero anche nel centro."
+  },
+  {
+   "id": "o02-potenziale",
+   "question": "Che cos'è il potenziale elettrico, e perché si può definire?",
+   "study": [
+    "2.4",
+    "2.3"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che il campo elettrostatico è conservativo: il lavoro non dipende dal percorso, ma solo dagli estremi.",
+     "key": true
+    },
+    {
+     "text": "Definisce la differenza di potenziale come $V_B - V_A = -\\int_A^B \\vec E\\cdot d\\vec l$, oppure come lavoro per unità di carica con il segno giusto.",
+     "key": true
+    },
+    {
+     "text": "Dà il potenziale di una carica puntiforme, $V = q/(4\\pi\\varepsilon_0 r)$, e dice che lo zero è all'infinito."
+    },
+    {
+     "text": "Dice che è uno scalare: con più cariche si somma con i segni, senza componenti."
+    },
+    {
+     "text": "Distingue il potenziale $V$, in volt, dall'energia potenziale $U = qV$, in joule."
+    },
+    {
+     "text": "Dice che la circuitazione del campo elettrostatico è nulla."
+    }
+   ],
+   "answer": [
+    "Il punto di partenza è che la forza elettrostatica è conservativa. Se sposto una carica da un punto $A$ a un punto $B$, il lavoro del campo non dipende dalla strada, ma solo dagli estremi. Questo si vede per una carica puntiforme, dove la forza è radiale e dipende solo dalla distanza, e poi vale per tutte le altre distribuzioni per sovrapposizione. In altre parole, su un percorso chiuso il lavoro è nullo: la circuitazione di $\\vec E$ è zero.",
+    "Allora posso associare a ogni punto un numero, il potenziale, in modo che la differenza fra due punti sia",
+    "$$V_B - V_A = -\\int_A^B \\vec E\\cdot d\\vec l$$",
+    "È il lavoro del campo per unità di carica, cambiato di segno. Quindi se una carica $q$ va da $A$ a $B$ il campo compie un lavoro $W = q(V_A - V_B)$. L'unità è il volt, cioè un joule su coulomb.",
+    "Fisicamente contano solo le differenze: lo zero lo scelgo io. Per una carica puntiforme conviene metterlo all'infinito, e si ottiene",
+    "$$V(r) = \\frac{1}{4\\pi\\varepsilon_0}\\,\\frac{q}{r}$$",
+    "che va come uno su $r$, non come uno su $r$ quadro, e ha il segno della carica.",
+    "Il vantaggio è che il potenziale è uno scalare. Con molte cariche sommo dei numeri con il loro segno, senza scomporre vettori. Poi, se mi serve, ricavo il campo dalle derivate del potenziale.",
+    "Non va confuso con l'energia potenziale: il potenziale descrive il punto, l'energia $U = qV$ è della carica che ci metto, e si misura in joule."
+   ],
+   "followUps": [
+    {
+     "question": "Dove si muove da ferma una carica positiva? E una negativa?",
+     "answer": "La positiva verso i potenziali più bassi, la negativa verso i più alti. In tutti e due i casi l'energia potenziale diminuisce."
+    },
+    {
+     "question": "Il campo elettrico è sempre conservativo?",
+     "answer": "No, solo quello elettrostatico. Il campo indotto da un flusso magnetico variabile ha circuitazione diversa da zero, e per lui il potenziale non si può definire."
+    }
+   ],
+   "mistake": "Dire che dove il potenziale è nullo è nullo anche il campo: fra due cariche opposte, a metà strada, $V = 0$ ma il campo c'è. Il campo dipende da come il potenziale varia, non dal suo valore."
+  },
+  {
+   "id": "o02-energia-idrogeno",
+   "question": "Perché l'energia di un atomo di idrogeno è negativa?",
+   "study": [
+    "2.6",
+    "2.4",
+    "2.8"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Scrive l'energia potenziale di due cariche opposte, negativa se lo zero è a distanza infinita: $U = -e^2/(4\\pi\\varepsilon_0 r)$.",
+     "key": true
+    },
+    {
+     "text": "Dice che energia totale negativa vuol dire sistema legato: per separare le cariche bisogna fornire energia.",
+     "key": true
+    },
+    {
+     "text": "Uguaglia la forza di Coulomb alla forza centripeta, $m_ev^2/r$."
+    },
+    {
+     "text": "Ricava che l'energia cinetica è metà del modulo di quella potenziale, $K = -U/2$."
+    },
+    {
+     "text": "Conclude che l'energia totale è $E = U/2$, non $U$."
+    },
+    {
+     "text": "Conosce il valore, $-13{,}6\\,\\mathrm{eV}$, oppure sa che cos'è un elettronvolt."
+    }
+   ],
+   "answer": [
+    "Uso il modello classico: l'elettrone, di carica $-e$, gira su una circonferenza attorno al protone, di carica $+e$.",
+    "Comincio dall'energia potenziale. Per due cariche a distanza $r$, con lo zero a distanza infinita, è il prodotto delle cariche diviso $4\\pi\\varepsilon_0 r$. Qui le cariche hanno segno opposto, quindi",
+    "$$U = -\\frac{1}{4\\pi\\varepsilon_0}\\,\\frac{e^2}{r}$$",
+    "È negativa perché le cariche si attraggono: avvicinandole il campo compie un lavoro positivo e l'energia potenziale scende sotto lo zero.",
+    "C'è però anche l'energia cinetica. La forza di Coulomb fa da forza centripeta:",
+    "$$\\frac{1}{4\\pi\\varepsilon_0}\\,\\frac{e^2}{r^2} = \\frac{m_e v^2}{r}$$",
+    "Moltiplicando per $r$ e dividendo per due trovo che l'energia cinetica è la metà del modulo di quella potenziale, $K = -U/2$. Sommando,",
+    "$$E = K + U = \\frac{U}{2} = -\\frac{1}{8\\pi\\varepsilon_0}\\,\\frac{e^2}{r}$$",
+    "L'energia totale è ancora negativa. Significa che il sistema è legato: l'elettrone non ha abbastanza energia per allontanarsi all'infinito. Per ionizzare l'atomo devo fornire almeno il modulo di $E$.",
+    "Con il raggio dell'atomo, circa $5{,}3\\times 10^{-11}\\,\\mathrm{m}$, si ottengono $-27{,}2\\,\\mathrm{eV}$ di energia potenziale e $-13{,}6\\,\\mathrm{eV}$ di energia totale. L'elettronvolt è l'energia che una carica elementare acquista attraversando la differenza di potenziale di un volt: vale $1{,}6\\times 10^{-19}\\,\\mathrm{J}$."
+   ],
+   "followUps": [
+    {
+     "question": "E l'energia di tre cariche?",
+     "answer": "Si somma su tutte le coppie, ciascuna contata una volta: $U_{12} + U_{13} + U_{23}$, con i segni delle cariche. È il lavoro che serve per portarle lì dall'infinito."
+    },
+    {
+     "question": "Che cosa vuol dire un'energia potenziale positiva?",
+     "answer": "Che il sistema tende a disgregarsi: se libero le cariche si allontanano e l'energia diventa cinetica."
+    }
+   ],
+   "mistake": "Fermarsi all'energia potenziale e chiamarla energia totale: manca quella cinetica, e il risultato verrebbe il doppio.",
+   "noteError": "La nota (§ 6) chiama «energia totale» l'espressione $-e^2/(4\\pi\\varepsilon_0 r)$: quella è la sola energia potenziale. L'energia totale è la metà."
+  },
+  {
+   "id": "o02-dipolo",
+   "question": "Che cos'è un dipolo elettrico, e che cosa gli succede in un campo uniforme?",
+   "study": [
+    "2.7",
+    "2.4"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Definisce il dipolo: due cariche uguali e opposte a distanza $d$, con momento $p = qd$ diretto dalla negativa alla positiva.",
+     "key": true
+    },
+    {
+     "text": "Dice che in un campo uniforme la forza totale è nulla, ma c'è un momento che tende ad allineare $\\vec p$ al campo.",
+     "key": true
+    },
+    {
+     "text": "Scrive il modulo del momento, $\\tau = pE\\sin\\theta$."
+    },
+    {
+     "text": "Scrive l'energia $U = -\\vec p\\cdot\\vec E$ e dice che l'equilibrio stabile è con $\\vec p$ parallelo a $\\vec E$."
+    },
+    {
+     "text": "Dice che il campo del dipolo, da lontano, va come $1/r^3$."
+    }
+   ],
+   "answer": [
+    "Un dipolo elettrico è formato da due cariche uguali e opposte, $+q$ e $-q$, a distanza $d$. Lo descrivo con il momento di dipolo, un vettore di modulo $qd$ diretto dalla carica negativa alla positiva. L'unità è il coulomb per metro. Un esempio è la molecola d'acqua.",
+    "Lo metto in un campo elettrico uniforme $\\vec E$, e chiamo $\\theta$ l'angolo fra $\\vec p$ e $\\vec E$. Sulla carica positiva la forza è $qE$ nel verso del campo, su quella negativa è $qE$ nel verso opposto. La somma è nulla: il centro del dipolo non accelera.",
+    "Le due forze però non stanno sulla stessa retta, quindi formano una coppia. Il braccio è $d\\sin\\theta$, e il momento meccanico vale",
+    "$$\\tau = qE\\,d\\sin\\theta = pE\\sin\\theta, \\qquad \\vec\\tau = \\vec p\\times\\vec E$$",
+    "Il suo effetto è ruotare il dipolo per allineare $\\vec p$ al campo.",
+    "A questa rotazione corrisponde un'energia potenziale:",
+    "$$U = -\\vec p\\cdot\\vec E = -pE\\cos\\theta$$",
+    "È minima quando il dipolo è parallelo al campo: equilibrio stabile. È massima quando è antiparallelo: anche lì il momento è nullo, ma l'equilibrio è instabile.",
+    "Il dipolo produce a sua volta un campo. Da lontano le due cariche quasi si compensano, quindi il campo diminuisce più in fretta di quello di una carica singola: va come uno su $r$ cubo, e il potenziale come uno su $r$ quadro. Alla stessa distanza, sull'asse il campo è il doppio che sulla perpendicolare."
+   ],
+   "followUps": [
+    {
+     "question": "E se il campo non è uniforme?",
+     "answer": "Le due forze non sono più uguali e resta una forza totale. Se il dipolo è allineato al campo, è tirato verso dove il campo è più intenso."
+    },
+    {
+     "question": "Qual è l'analogo magnetico?",
+     "answer": "La spira percorsa da corrente, con momento $\\mu = iS$: valgono $\\vec\\tau = \\vec\\mu\\times\\vec B$ e $U = -\\vec\\mu\\cdot\\vec B$."
+    }
+   ],
+   "mistake": "Disegnare $\\vec p$ dalla carica positiva alla negativa: va dalla negativa alla positiva, al contrario del campo fra le due cariche."
+  },
+  {
+   "id": "o02-gradiente",
+   "question": "Se conosco il potenziale in ogni punto, come trovo il campo elettrico?",
+   "study": [
+    "2.9",
+    "2.4"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che il campo è meno il gradiente del potenziale: $E_x = -\\partial V/\\partial x$ e così per le altre componenti.",
+     "key": true
+    },
+    {
+     "text": "Dice che il campo punta verso i potenziali decrescenti.",
+     "key": true
+    },
+    {
+     "text": "Dice che le superfici equipotenziali sono perpendicolari alle linee di campo."
+    },
+    {
+     "text": "Spiega perché: lungo un'equipotenziale il lavoro è nullo."
+    },
+    {
+     "text": "Fa il caso del campo uniforme: $E = \\Delta V/d$, da cui l'unità $\\mathrm{V/m}$."
+    }
+   ],
+   "answer": [
+    "Parto dalla definizione della differenza di potenziale. Per uno spostamento piccolo $d\\vec l$ il potenziale cambia di",
+    "$$dV = -\\vec E\\cdot d\\vec l$$",
+    "Se mi sposto solo lungo $x$, questo vuol dire $dV = -E_x\\,dx$. Quindi la componente del campo lungo $x$ è la derivata del potenziale rispetto a $x$, cambiata di segno. Lo stesso vale per $y$ e $z$. In forma compatta",
+    "$$\\vec E = -\\nabla V$$",
+    "Il gradiente è il vettore che indica dove il potenziale cresce più in fretta. Il segno meno dice che il campo punta dalla parte opposta: verso i potenziali più bassi, nella direzione in cui la diminuzione è più rapida.",
+    "Il caso più semplice è il campo uniforme, come fra le armature di un condensatore piano. La differenza di potenziale fra due punti a distanza $d$ lungo il campo è $Ed$, quindi $E = \\Delta V/d$. Per esempio 12 volt su 3 millimetri danno 4000 volt su metro.",
+    "Una superficie equipotenziale è l'insieme dei punti con lo stesso potenziale. Se mi muovo su di essa $dV$ è nullo, quindi il campo non compie lavoro. Dato che il campo in generale non è zero, dev'essere perpendicolare allo spostamento: le linee di campo tagliano le equipotenziali ad angolo retto. Dove le equipotenziali, disegnate a intervalli uguali, sono più vicine, il campo è più intenso.",
+    "Per una carica puntiforme sono sfere concentriche. Per un campo uniforme sono piani. E in un conduttore in equilibrio tutto il conduttore è equipotenziale."
+   ],
+   "followUps": [
+    {
+     "question": "Mi basta conoscere il potenziale in un solo punto?",
+     "answer": "No. Il campo dipende da come il potenziale varia attorno a quel punto, non dal suo valore."
+    },
+    {
+     "question": "Lo verifichi per una carica puntiforme.",
+     "answer": "$V = q/(4\\pi\\varepsilon_0 r)$; derivando rispetto a $r$ e cambiando segno si ottiene $E_r = q/(4\\pi\\varepsilon_0 r^2)$, che è il campo di Coulomb."
+    }
+   ],
+   "mistake": "Dimenticare il segno meno, cioè dire che il campo punta dove il potenziale cresce."
+  }
+ ]
+}
