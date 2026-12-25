@@ -356,8 +356,9 @@ test('correzione interrotta: riaprendo riprende da dov’era; se il server non r
   await screen.findByRole('heading', { level: 1, name: /resoconto/ });
   expect(server.calls.filter((c) => c.endsWith('/grade'))).toHaveLength(5);
   delete server.results.E4;
+  server.calls = [];
   open(`/statistica/prove/${ID}`);
-  await waitFor(() => expect(server.calls.at(-1)).toMatch(/exams\/prova-1$/));
+  await waitFor(() => expect(server.calls).toContain(`GET ${API}/${ID}`));
   server.down = true;
   expect(await screen.findByText(/Correzione interrotta/)).toBeTruthy();
   server.down = false;
