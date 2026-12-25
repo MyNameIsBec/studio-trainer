@@ -29,7 +29,7 @@
   "checks": [
     {"name": "Superare al primo appello", "object": "p_supera", "form": "numero", "accept": ["100 * p_supera"]},
     {"name": "Non segue dato che non ha superato", "object": "p_nonsegue_dato_nonsupera", "form": "numero", "accept": ["100 * p_nonsegue_dato_nonsupera"]},
-    {"name": "Distribuzione degli arrivi", "object": "distribuzione", "form": "testo", "accept": ["\"di poisson\"", "\"distribuzione di poisson\"", "\"poisson(3)\"", "\"pois\""]},
+    {"name": "Distribuzione degli arrivi", "object": "distribuzione", "form": "testo", "accept": ["\"di poisson\"", "\"distribuzione di poisson\"", "\"distribuzione poisson\"", "\"poissoniana\"", "\"distribuzione poissoniana\"", "\"pois\"", "\"poisson(3)\"", "\"poisson (3)\"", "\"pois(3)\"", "\"poisson(lambda=3)\"", "\"poisson(lambda = 3)\"", "\"poisson(λ=3)\"", "\"poisson(λ = 3)\"", "\"poisson con lambda=3\"", "\"poisson con lambda = 3\"", "\"poisson con λ=3\"", "\"poisson con λ = 3\"", "\"poisson di parametro 3\"", "\"poisson con media 3\""]},
     {"name": "Almeno 4 studenti in un’ora", "object": "p_almeno4", "form": "numero", "accept": ["100 * p_almeno4"]}
   ]
 }

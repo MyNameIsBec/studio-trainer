@@ -34,7 +34,7 @@
         "Sì: una pendenza così vicina a zero indica sempre che l’esplicativa non ha alcun effetto",
         "Sì: la pendenza misura l’intensità del legame lineare, proprio come la correlazione",
         "No: è piccola perché è una percentuale, e va moltiplicata per 100 per poterla leggere",
-        "No: dipende dalle unità; per 1000 unità di `dpi` in più `sr` sale di 1 punto"
+        "No: a 1000 unità di `dpi` in più corrisponde in media circa 1 punto in più di `sr`"
       ],
       "correct": [
         3

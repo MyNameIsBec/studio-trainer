@@ -29,7 +29,7 @@
       "origine": "esame",
       "topic": "anova",
       "exercise": "2026-02-05-e3",
-      "stem": "Tenendo conto del diabete, il numero di gravidanze non è significativo (p = 0,738); da solo lo è (p = 0,011). Come si commenta?",
+      "stem": "Tenendo conto del diabete, il numero di gravidanze non è significativo (p = 0,738); scritto per primo, cioè senza tenere conto del diabete, lo è (p = 0,011). Come si commenta?",
       "options": [
         "Il numero di gravidanze fa aumentare il glucosio, ma solo nelle donne che non hanno il diabete",
         "Vale il p-value più piccolo dei due, quindi l’effetto delle gravidanze è dimostrato",

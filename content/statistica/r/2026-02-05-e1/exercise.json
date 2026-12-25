@@ -16,7 +16,8 @@
   ],
   "errata": [
     "La nota scrive che le distribuzioni di `glu` con e senza diabete «si sovrappongono poco»: le medie sono molto diverse, ma la sovrapposizione è ampia (da 56 a 193 senza diabete, da 80 a 199 con diabete).",
-    "Per `bmi` la nota parla di leggera asimmetria negativa: l’indice di asimmetria è 0,03, la distribuzione è simmetrica."
+    "Per `bmi` la nota parla di leggera asimmetria negativa: l’indice di asimmetria è 0,03, la distribuzione è simmetrica.",
+    "La nota delimita due classi di `glu` con 120: il quartile è 120,5. `cut()` arrotonda gli estremi nelle etichette, le numerosità sono giuste."
   ],
   "hints": [
     "Procedi per blocchi: grafici, classi di `glu`, frequenze di `type`, confronto fra i due gruppi, regressione. Quali richieste riguardano una sola variabile e quali due?",

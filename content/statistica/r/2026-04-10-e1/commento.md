@@ -6,7 +6,7 @@ Le due variabili hanno unità e ordini di grandezza diversi, quindi si usa il co
 
 **3. Frequenze ed eterogeneità.** Le classi contengono 20, 7 e 23 paesi (40%, 14%, 46%). L'indice di Gini è 0,609; con tre classi il massimo è 0,667, quindi l'indice normalizzato è 0,913: **l'eterogeneità è alta**, anche se la classe centrale è poco popolata. I paesi si dividono soprattutto fra popolazioni con pochi e con molti giovani.
 
-**4. Reddito e risparmio.** La correlazione è 0,220: positiva e debole. La retta stimata è sr = 8,57 + 0,000996 · dpi: a 1000 unità di reddito in più corrisponde in media un punto percentuale di risparmio in più. L'intercetta (8,57%) è il risparmio stimato con reddito zero, un valore fuori dai dati.
+**4. Reddito e risparmio.** La correlazione è 0,220: positiva e debole. La retta stimata è sr = 8,57 + 0,000996 · dpi: a 1000 unità di reddito in più corrisponde in media circa un punto percentuale di risparmio in più. L'intercetta (8,57%) è il risparmio stimato con reddito zero, un valore fuori dai dati.
 
 La pendenza **non è significativa** al 5%: t = 1,57, p-value = 0,124. L'intercetta lo è, ma dice solo che il risparmio medio non è zero. R² = 0,049: il reddito spiega meno del 5% della variabilità del risparmio. Con questi dati non si può affermare che esista una relazione lineare fra reddito e risparmio.
 
