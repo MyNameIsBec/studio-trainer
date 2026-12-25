@@ -4,7 +4,7 @@ import { lessonPath, oralVerdict, sectionName, type OralPoint, type OralView, ty
 import { ApiError } from '../../api.ts';
 import { NoteText } from '../../components/NoteText.tsx';
 import { subjectKey, useSubject } from '../../subject.ts';
-import { clock, isOld, newOralDraft, oralApi, today, useElapsed, useStored, type OralDraft } from './client.ts';
+import { clock, isOld, newOralDraft, oralApi, today, useElapsed, useStored, type Change, type OralDraft } from './client.ts';
 
 export const Text = ({ text, naming }: { text: string; naming?: boolean }) => <NoteText text={text} cover={false} naming={naming} />;
 
@@ -39,20 +39,27 @@ export interface OralWorkProps {
   level: 1 | 2;
   /** Una bozza finita un altro giorno non serve più; nella prova invece l'esito resta. */
   keepOutcome?: boolean;
-  /** Chiamata quando la risposta è scoperta, anche al ricaricamento. */
-  onCompared?(): void;
-  /** Chiamata quando l'esito c'è, anche al ricaricamento. */
-  onDone?(): void;
+  /** Se la risposta è scoperta: all'apertura e a ogni cambio, anche se si ricomincia da un'altra scheda. */
+  onCompared?(seen: boolean): void;
+  /** Lo stesso, se l'esito c'è. */
+  onDone?(done: boolean): void;
 }
 
 export function OralWork({ view, storageKey, level, keepOutcome = false, onCompared, onDone }: OralWorkProps) {
-  const { id: subject, prefix } = useSubject();
+  const { id: subject } = useSubject();
   const { value: draft, update, saved } = useStored<OralDraft>(subjectKey(subject, storageKey), newOralDraft, (d) => isOld(d) && !(keepOutcome && d.outcome));
+  const { run } = draft;
+  const [seen, done] = [draft.card !== undefined, draft.outcome !== undefined];
+  useEffect(() => { onCompared?.(seen); }, [seen]);
+  useEffect(() => { onDone?.(done); }, [done]);
+  // Un giro nuovo, anche da un'altra scheda, riparte da capo; ciò che resta di quello prima (tempo, invii) non lo tocca.
+  return <Round key={run} view={view} level={level} draft={draft} saved={saved} update={(change) => update((now) => (now.run !== run ? {} : typeof change === 'function' ? change(now) : change))} />;
+}
+
+function Round({ view, level, draft, saved, update }: Pick<OralWorkProps, 'view' | 'level'> & { draft: OralDraft; saved: boolean; update(change: Change<OralDraft>): void }) {
+  const { prefix } = useSubject();
   const { card, outcome } = draft;
   const locked = outcome !== undefined || draft.sent === true;
-  const seen = card !== undefined;
-  useEffect(() => { if (seen) onCompared?.(); }, [seen]);
-  useEffect(() => { if (outcome) onDone?.(); }, [outcome]);
 
   const time = useElapsed(draft.elapsedMs, !card, (elapsedMs) => update({ elapsedMs }));
   const [busy, setBusy] = useState(false);
@@ -83,14 +90,13 @@ export function OralWork({ view, storageKey, level, keepOutcome = false, onCompa
     let last = draft;
     update((now) => { last = now; return { sent: true }; });
     const { run, said, elapsedMs } = last;
-    const same = (change: Partial<OralDraft>) => update((now) => (now.run === run ? change : {}));
     try {
       const done = await oralApi.outcome(prefix, view.id, { run, said, durationMs: Math.round(elapsedMs) });
       // Anche se intanto si è cambiata pagina: l'esito è registrato e la bozza deve saperlo.
-      same({ outcome: done, day: today() });
+      update({ outcome: done, day: today() });
     } catch (e) {
       // Il server ha rifiutato il primo invio: non c'è niente di registrato e si può cambiare. Senza risposta non si sa.
-      if (e instanceof ApiError && !last.sent) same({ sent: false });
+      if (e instanceof ApiError && !last.sent) update({ sent: false });
       throw e;
     }
     setTimeout(() => { result.current?.scrollIntoView({ block: 'nearest' }); result.current?.focus({ preventScroll: true }); });

@@ -49,7 +49,7 @@ export function OralExamPage() {
   };
   const initial = useRef<ExamState | null>(null);
   const failure = error && <p class="error" role="alert">Prova non preparata: {error}</p>;
-  if (started) return <article class="oral"><Running key={round} storageKey={key} initial={() => initial.current!} onNew={() => void start()} busy={busy} />{failure}</article>;
+  if (started) return <article class="oral"><Running key={round} started={round > 0} storageKey={key} initial={() => initial.current!} onNew={() => void start()} busy={busy} />{failure}</article>;
   return (
     <article class="oral">
       <p class="progress"><a href={oralIndexPath(prefix)}>Orale</a></p>
@@ -62,25 +62,25 @@ export function OralExamPage() {
   );
 }
 
-function Running({ storageKey, initial, onNew, busy }: { storageKey: string; initial(): ExamState; onNew(): void; busy: boolean }) {
+function Running({ started, storageKey, initial, onNew, busy }: { started: boolean; storageKey: string; initial(): ExamState; onNew(): void; busy: boolean }) {
   const { value: state, update, replace } = useStored<ExamState>(storageKey, initial);
   // Si salva subito: una ricarica non deve cambiare esercizio e domande.
   useEffect(() => { replace(state); }, []);
   // Un'altra scheda può averne cominciata un'altra: esercizio, domande e ciò che è fatto ripartono con quella.
   const { run } = state;
-  return <Steps key={run} state={state} update={(change) => update((now) => (now.run === run ? change : {}))} onNew={onNew} busy={busy} />;
+  return <Steps key={run} fresh={started && initial().run === run} state={state} update={(change) => update((now) => (now.run === run ? change : {}))} onNew={onNew} busy={busy} />;
 }
 
-function Steps({ state, update, onNew, busy }: { state: ExamState; update(change: Partial<ExamState>): void; onNew(): void; busy: boolean }) {
+function Steps({ fresh, state, update, onNew, busy }: { fresh: boolean; state: ExamState; update(change: Partial<ExamState>): void; onNew(): void; busy: boolean }) {
   const { id: subject, prefix } = useSubject();
   const { exam, at, run, finished } = state;
   const [asking, setAsking] = useState(false);
   const steps = stepsOf(exam);
   const step = steps[Math.min(at, steps.length - 1)];
   const [done, setDone] = useState<ReadonlySet<number>>(new Set());
-  const markDone = (i: number) => setDone((d) => new Set([...d, i]));
+  const markDone = (i: number, yes = true) => setDone((d) => new Set(yes ? [...d, i] : [...d].filter((x) => x !== i)));
   const root = useRef<HTMLDivElement>(null);
-  const moved = useRef(false);
+  const moved = useRef(fresh); // cominciata adesso: il pulsante premuto non c'è più
   useEffect(() => {
     if (!moved.current) return;
     document.documentElement.scrollIntoView?.();
@@ -101,7 +101,7 @@ function Steps({ state, update, onNew, busy }: { state: ExamState; update(change
       </ol>
       {step.kind === 'esercizio'
         ? <Exercise key="esercizio" exercise={exam.exercise!} elapsedMs={state.exerciseMs} save={(exerciseMs) => update({ exerciseMs })} onDone={() => markDone(at)} />
-        : <OralWork key={step.view.id} view={step.view} storageKey={examDraftKey(run, step.view.id)} level={2} keepOutcome onDone={() => markDone(at)} />}
+        : <OralWork key={step.view.id} view={step.view} storageKey={examDraftKey(run, step.view.id)} level={2} keepOutcome onDone={(yes) => markDone(at, yes)} />}
       <div class="actions oral-next">
         <button type="button" class={done.has(at) ? 'primary' : undefined} onClick={() => go(next ? { at: at + 1 } : { finished: true })}>
           {done.has(at) ? (next ? `Avanti: ${nameOf(next)}` : 'Concludi la prova') : (next ? `Salta: ${nameOf(next)}` : 'Salta e concludi')}

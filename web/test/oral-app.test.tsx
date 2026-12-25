@@ -522,3 +522,75 @@ test('prova ripresa giorni dopo: la risposta già scoperta e non registrata non 
   await screen.findByRole('heading', { level: 2, name: 'Domanda o03-gauss?' });
   expect(screen.queryByText(/Risposta modello di/)).toBeNull();
 });
+
+/** L'inizio della prova: in cima, con il focus sul titolo dell'esercizio. */
+const atStart = async (scroll: ReturnType<typeof vi.fn>, name: string) => {
+  const title = await screen.findByRole('heading', { level: 2, name });
+  await waitFor(() => expect(document.activeElement).toBe(title));
+  expect(title.hasAttribute('data-inizio')).toBe(true);
+  expect(scroll.mock.contexts).toContain(document.documentElement);
+};
+
+test('prova nuova, dopo aver abbandonato o dal riepilogo: si riparte dall’alto, sul titolo', async () => {
+  const scroll = vi.fn();
+  await beginExam();
+  Element.prototype.scrollIntoView = scroll;
+  exam = OTHER;
+  click('Abbandona e comincia una nuova prova');
+  click('Sì, comincia una nuova prova');
+  await atStart(scroll, 'Esercizio: Un lavoro');
+
+  localStorage.setItem('fisica:orale:prova', JSON.stringify({ run: 'finita', exam: OTHER, at: 0, exerciseMs: 0, finished: true }));
+  open('/fisica/orale/prova');
+  await screen.findByRole('heading', { level: 1, name: 'Com’è andata la prova' });
+  scroll.mockClear();
+  exam = EXAM;
+  click('Nuova prova');
+  await atStart(scroll, 'Esercizio: Una forza');
+});
+
+test('stessa domanda ricominciata in un’altra scheda: ripartono cronometro e pulsanti', async () => {
+  const key = 'fisica:orale:o02-coulomb';
+  localStorage.setItem(key, JSON.stringify({ run: 'primo-giro', text: '', elapsedMs: 200_000, said: [0], open: [], card: card('o02-coulomb'), day: new Date().toDateString(), outcome: { passed: false, nextInDays: 1 } }));
+  open('/fisica/orale/o02-coulomb');
+  await result();
+  expect(await screen.findByRole('button', { name: 'Un’altra domanda' })).toBeTruthy();
+  await act(() => {
+    const newValue = JSON.stringify({ run: 'altra-scheda', text: 'di là', elapsedMs: 0, said: [], open: [] });
+    localStorage.setItem(key, newValue);
+    window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
+  });
+  await waitFor(() => expect(notes().value).toBe('di là'));
+  expect(screen.getByRole('timer').textContent).toMatch(/^0:0\d$/);
+  expect(screen.queryByRole('button', { name: 'Rispondi di nuovo' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Un’altra domanda' })).toBeNull();
+  await toCompare();
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ run: 'altra-scheda' });
+  expect(JSON.parse(localStorage.getItem(key)!).elapsedMs).toBeLessThan(10_000);
+});
+
+test('ricominciata mentre l’altra scheda conta: il suo tempo non passa al giro nuovo', async () => {
+  const key = 'fisica:orale:o02-coulomb';
+  localStorage.setItem(key, JSON.stringify({ run: 'primo-giro', text: 'a metà', elapsedMs: 200_000, said: [], open: [] }));
+  open('/fisica/orale/o02-coulomb');
+  await waitFor(() => expect(screen.getByRole('timer').textContent).toMatch(/^3:2[1-9]/)); // conta, quindi ascolta già l'altra scheda
+  await act(() => {
+    const newValue = JSON.stringify({ run: 'altra-scheda', text: '', elapsedMs: 0, said: [], open: [] });
+    localStorage.setItem(key, newValue);
+    window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
+  });
+  await waitFor(() => expect(screen.getByRole('timer').textContent).toMatch(/^0:0\d$/));
+  expect(JSON.parse(localStorage.getItem(key)!).elapsedMs).toBeLessThan(10_000);
+});
+
+test('«Rispondi di nuovo» si salva subito: l’altra scheda lo viene a sapere', async () => {
+  open('/fisica/orale/o02-coulomb');
+  await screen.findByRole('heading', { level: 1 });
+  await toCompare();
+  const { run } = JSON.parse(localStorage.getItem('fisica:orale:o02-coulomb')!);
+  click('Rispondi di nuovo');
+  const now = JSON.parse(localStorage.getItem('fisica:orale:o02-coulomb') ?? 'null');
+  expect(now?.run).toMatch(/.{8,}/);
+  expect(now.run).not.toBe(run);
+  expect(now.card).toBeUndefined();
+});

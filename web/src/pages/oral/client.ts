@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { OralCard, OralExam, OralOutcome, OralOutcomeRequest, OralSummary, OralView } from '@so/shared';
 import { getJson, postJson } from '../../api.ts';
-import { readText, removeKey, writeText } from '../../storedDraft.ts';
+import { readText, writeText } from '../../storedDraft.ts';
 
 const url = (prefix: string, rest = ''): string => `/api${prefix}/oral${rest}`;
 const query = (values: Record<string, string | number | undefined>): string => {
@@ -62,9 +62,12 @@ export const examDraftKey = (run: string, id: string): string => `orale:prova:${
 /** La risposta è stata scoperta un altro giorno: riaprendo si risponde da capo, senza trovarla in vista. */
 export const isOld = (d: OralDraft): boolean => d.card !== undefined && d.day !== today();
 
+/** Un giro nuovo al posto della bozza. Si scrive, e non si cancella, perché un'altra scheda con la stessa domanda lo sappia. */
+export const restart = (key: string): void => { writeText(key, JSON.stringify(newOralDraft())); };
+
 /** Chi riceve una domanda a caso, o la successiva, vuole rispondere: una bozza con la risposta già scoperta si toglie. */
 export function dropSeen(key: string): void {
-  if (readJson<OralDraft>(key)?.card) removeKey(key);
+  if (readJson<OralDraft>(key)?.card) restart(key);
 }
 
 /** Vero se nell'allenamento la domanda è rimasta a metà. */
@@ -120,7 +123,7 @@ export function useStored<T extends { run: string }>(key: string, initial: () =>
   return { value, saved, replace, update };
 }
 
-type Change<T> = Partial<T> | ((now: T) => Partial<T>);
+export type Change<T> = Partial<T> | ((now: T) => Partial<T>);
 
 /** Col computer sospeso il tempo non passa. */
 const MAX_STEP_MS = 90_000;

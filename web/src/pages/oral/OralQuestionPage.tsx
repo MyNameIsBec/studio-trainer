@@ -3,9 +3,8 @@ import { useEffect, useState } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import type { OralView } from '@so/shared';
 import { subjectKey, useSubject } from '../../subject.ts';
-import { removeKey } from '../../storedDraft.ts';
 import { BackToStep } from '../calc/CalcPage.tsx';
-import { draftKey, oralApi, oralIndexPath, oralPath, dropSeen, isOld } from './client.ts';
+import { draftKey, oralApi, oralIndexPath, oralPath, dropSeen, restart } from './client.ts';
 import { OralWork } from './OralWork.tsx';
 
 export interface OralQuestionPageProps {
@@ -36,7 +35,7 @@ function Question({ id, chapter, step }: OralQuestionPageProps) {
   }, []);
 
   const only = /^\d+$/.test(chapter ?? '') ? Number(chapter) : undefined;
-  const again = () => { removeKey(subjectKey(subject, draftKey(id))); setSeen(false); setDone(false); setRound(round + 1); document.documentElement.scrollIntoView?.(); };
+  const again = () => { restart(subjectKey(subject, draftKey(id))); setRound(round + 1); document.documentElement.scrollIntoView?.(); };
   const next = () => {
     setError(null);
     oralApi.next(prefix, only, id).then((q) => {
@@ -52,7 +51,7 @@ function Question({ id, chapter, step }: OralQuestionPageProps) {
     <article class="oral">
       <p class="progress"><a href={oralIndexPath(prefix)}>Orale</a>{view && ` · capitolo ${view.chapter}`}</p>
       {!view && !error && <p>Caricamento…</p>}
-      {view && <OralWork key={round} view={view} storageKey={draftKey(id)} level={1} onCompared={() => setSeen(true)} onDone={() => setDone(true)} />}
+      {view && <OralWork key={round} view={view} storageKey={draftKey(id)} level={1} onCompared={setSeen} onDone={setDone} />}
       {error && <p class="error" role="alert">{error}</p>}
       {seen && (
         <div class="actions">
