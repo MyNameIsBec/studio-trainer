@@ -343,3 +343,4 @@ body:has(.simulation > div:not([hidden]) .exam-bar) header :is(nav, .subject) { 
 .exam-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
 .r-exam .graded-code { overflow-wrap: anywhere; }
 .r-exam thead th { font-weight: 600; }
+.exam-leftovers pre { max-height: 20rem; overflow: auto; }

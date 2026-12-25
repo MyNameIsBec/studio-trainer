@@ -11,7 +11,8 @@ export const examApi = {
   start: (prefix: string, body: StartExam) => postJson<RExamView>(url(prefix), body),
   view: (prefix: string, id: string) => getJson<RExamView>(url(prefix, id)),
   submit: (prefix: string, id: string, work: RExamWork) => postJson<RExamView>(`${url(prefix, id)}/submit`, { work }),
-  grade: (prefix: string, id: string, slot: RSlot) => postJson<RExamView>(`${url(prefix, id)}/grade`, { slot }),
+  /** `again`: rifà una correzione interrotta per tempo o memoria. */
+  grade: (prefix: string, id: string, slot: RSlot, again = false) => postJson<RExamView>(`${url(prefix, id)}/grade`, { slot, ...(again && { again: true }) }),
   abandon: async (prefix: string, id: string): Promise<void> => {
     const r = await fetch(url(prefix, id), { method: 'DELETE' }).catch(() => { throw new Error('il server non risponde'); });
     if (r.ok || r.status === 404) return; // già abbandonata da un'altra scheda
@@ -33,7 +34,7 @@ export function duration(minutes: number): string {
   return [...(h > 0 ? [`${h} h`] : []), ...(m > 0 || h === 0 ? [`${m} min`] : [])].join(' ');
 }
 
-const HISTORY: Record<RHistory, string> = { nuovo: 'nuovo', 'soluzione-vista': 'soluzione letta', 'non-superato': 'non superato', superato: 'superato' };
+const HISTORY: Record<RHistory, string> = { nuovo: 'nuovo', 'visto-in-prova': 'visto in una prova', 'soluzione-vista': 'soluzione letta', 'non-superato': 'non superato', superato: 'superato' };
 
 /** Che cosa si è già fatto di questi esercizi: più ne sono noti, meno la prova dice come andrà l'esame. */
 export function knownText(exercises: { slot: RSlot; history: RHistory }[]): string {

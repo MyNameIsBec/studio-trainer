@@ -45,6 +45,8 @@ let server: {
   submittedAt: string;
   /** Esito della prossima correzione per posto; senza, non superato. */
   outcome: (slot: RSlot) => Partial<GradeReport>;
+  help: Partial<Record<RSlot, ('hint' | 'solution')[]>>;
+  grades: unknown[];
   calls: string[];
   down: boolean;
   loseSubmit: boolean;
@@ -61,14 +63,14 @@ function graded(slot: RSlot): RGradedExercise {
   const code = server.work?.[slot]?.code ?? starter(slot);
   return {
     slot, id: exId(slot), title: `Titolo ${slot}`, exam: 'Appello del 6 luglio 2026', trace: `Traccia ${slot}`, code, comment: server.work?.[slot]?.comment ?? '',
-    blank: code === starter(slot), report: server.results[slot]!, source: { note: 'Esame', section: 'Esercizio', link: 'obsidian://svolto' },
+    blank: code === starter(slot), report: server.results[slot]!, ...(server.help[slot] && { help: server.help[slot] }), source: { note: 'Esame', section: 'Esercizio', link: 'obsidian://svolto' },
   };
 }
 function view(): RExamView {
   const spec = server.spec!;
   if (!server.work) return { state: 'aperta', spec, exercises: R_SLOTS.map((slot) => ({ slot, id: exId(slot), trace: `Traccia ${slot} con $\\alpha$`, starter: starter(slot) })) };
   const left = R_SLOTS.filter((s) => !server.results[s]);
-  if (left.length > 0) return { state: 'in-correzione', spec, submittedAt: server.submittedAt, total: 4, left };
+  if (left.length > 0) return { state: 'in-correzione', spec, submittedAt: server.submittedAt, total: 4, left, work: server.work };
   const exercises = R_SLOTS.map(graded);
   return {
     state: 'consegnata', spec, submittedAt: server.submittedAt, exercises,
@@ -105,6 +107,7 @@ async function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
       if (server.loseSubmit) throw new TypeError('Failed to fetch');
     }
     if (url.endsWith('/grade')) {
+      server.grades.push(body);
       await server.gate;
       const slot = body.slot as RSlot;
       server.results[slot] = {
@@ -140,7 +143,7 @@ beforeEach(() => {
       ],
       mixed: { history: ['nuovo', 'nuovo', 'nuovo', 'nuovo'] }, open: null, history: [], redo: [],
     },
-    spec: null, work: null, results: {}, submittedAt: '', outcome: () => ({}), calls: [], down: false, loseSubmit: false, gate: null, run: { stdout: '[1] 42\n', plots: [], durationMs: 3 }, runs: [], runGate: null,
+    spec: null, work: null, results: {}, submittedAt: '', outcome: () => ({}), help: {}, grades: [], calls: [], down: false, loseSubmit: false, gate: null, run: { stdout: '[1] 42\n', plots: [], durationMs: 3 }, runs: [], runGate: null,
   };
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); window.history.pushState(null, '', '/'); });
@@ -479,4 +482,121 @@ test('elenco degli esercizi e Dashboard dicono che cosa viene da una prova', asy
   open('/statistica/dashboard');
   expect((await screen.findByRole('link', { name: 'Titolo E1' })).closest('tr')!.textContent).toContain('2 su 3 (1 in prova)');
   expect(screen.getByRole('link', { name: 'Titolo E2' }).closest('tr')!.textContent).not.toContain('in prova');
+});
+
+test('dati del sito cancellati a prova aperta: si consegna ciò che è a schermo, anche degli esercizi non in vista', async () => {
+  await begin();
+  write(code('E1'), 'uno <- 1'); write(comment('E2'), 'commento due'); write(code('E3'), 'tre <- 3');
+  localStorage.clear();
+  expect(code('E3').value).toBe('tre <- 3');
+  await handIn();
+  await screen.findByRole('heading', { level: 1, name: /resoconto/ });
+  expect(server.work).toEqual({ E1: { code: 'uno <- 1', comment: '' }, E2: { code: starter('E2'), comment: 'commento due' }, E3: { code: 'tre <- 3', comment: '' }, E4: { code: starter('E4'), comment: '' } });
+});
+
+test('dati del sito cancellati: scrivendo si salva di nuovo tutto, senza parlare di un’altra scheda; tornando sulla pagina il testo c’è', async () => {
+  await begin();
+  write(code('E1'), 'uno <- 1'); write(comment('E2'), 'commento due');
+  localStorage.clear();
+  write(code('E1'), 'uno <- 11');
+  expect(screen.queryByText(/cambiato in un’altra scheda/)).toBeNull();
+  expect(localStorage.getItem(key('E1', 'codice'))).toBe('uno <- 11');
+  expect(localStorage.getItem(key('E2', 'commento'))).toBe('commento due');
+  localStorage.clear();
+  open(`/statistica/prove/${ID}`);
+  await screen.findByRole('timer');
+  expect(code('E1').value).toBe('uno <- 11');
+  expect(comment('E2').value).toBe('commento due');
+  expect(screen.queryByText(/non c’è lavoro salvato/)).toBeNull();
+});
+
+test('già consegnata altrove con un altro testo: il proprio resta, si dice, si copia, e si toglie solo a mano', async () => {
+  const copied: string[] = [];
+  vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { clipboard: { writeText: async (t: string) => { copied.push(t); } } }));
+  await begin();
+  write(code('E1'), 'mio <- 1'); write(comment('E1'), 'uguale'); write(code('E2'), 'uguale <- 2');
+  server.work = { E1: { code: 'altrove <- 1', comment: 'uguale' }, E2: { code: 'uguale <- 2', comment: '' } };
+  server.submittedAt = new Date(Date.now()).toISOString();
+  let release!: () => void;
+  server.gate = new Promise((r) => { release = r; });
+  await handIn();
+  expect(await screen.findByText(/consegnata altrove.*testo diverso/)).toBeTruthy();
+  release();
+  await screen.findByRole('heading', { level: 1, name: /resoconto/ });
+  const section = () => screen.getByRole('heading', { name: 'Testo non consegnato' }).closest('section')!;
+  expect(within(section()).getByText('mio <- 1')).toBeTruthy();
+  expect(within(section()).getAllByRole('button', { name: /^Copia/ })).toHaveLength(1);
+  expect(localStorage.getItem(key('E1', 'codice'))).toBe('mio <- 1');
+  expect([localStorage.getItem(key('E1', 'commento')), localStorage.getItem(key('E2', 'codice'))]).toEqual([null, null]);
+  fireEvent.click(within(section()).getByRole('button', { name: 'Copia E1, codice' }));
+  expect(await screen.findByText('Copiato')).toBeTruthy();
+  expect(copied).toEqual(['mio <- 1']);
+
+  open(`/statistica/prove/${ID}`);
+  await screen.findByRole('heading', { name: 'Testo non consegnato' });
+  fireEvent.click(within(section()).getByRole('button', { name: 'Elimina E1, codice' }));
+  expect(localStorage.getItem(key('E1', 'codice'))).toBe('mio <- 1');
+  fireEvent.click(within(section()).getByRole('button', { name: 'Sì, elimina' }));
+  expect(screen.queryByRole('heading', { name: 'Testo non consegnato' })).toBeNull();
+  expect(localStorage.getItem(key('E1', 'codice'))).toBeNull();
+});
+
+test('consegnata normalmente: nessun testo in sospeso', async () => {
+  await begin();
+  write(code('E1'), 'x <- 1');
+  await handIn();
+  await screen.findByRole('heading', { level: 1, name: /resoconto/ });
+  expect(screen.queryByText(/Testo non consegnato|consegnata altrove/)).toBeNull();
+  expect(Object.keys(localStorage).filter((k) => k.includes('prova:'))).toEqual([]);
+});
+
+test('abbandonata altrove: il testo scritto qui si può ancora leggere', async () => {
+  await begin();
+  write(code('E2'), 'mio <- 2');
+  server.spec = null;
+  open(`/statistica/prove/${ID}`);
+  expect(await screen.findByText(/forse è stata abbandonata/)).toBeTruthy();
+  expect(screen.getByText('mio <- 2')).toBeTruthy();
+});
+
+test('R fermato per tempo o memoria: si dice e si ricorregge; un esito vero no', async () => {
+  await begin();
+  write(code('E1'), 'x <- 1'); write(code('E2'), 'y <- 1');
+  server.outcome = (slot) => (slot === 'E2' ? { interrupted: true } : {});
+  await handIn();
+  await screen.findByRole('heading', { level: 1, name: /resoconto/ });
+  expect(within(screen.getByRole('table')).getAllByRole('row')[2]!.textContent).toMatch(/Interrotto/);
+  expect(screen.getByText(/R si è fermato per tempo o memoria: può essere un ciclo infinito o il computer carico/)).toBeTruthy();
+  expect(screen.getAllByRole('button', { name: /^Ricorreggi/ })).toHaveLength(1);
+  fireEvent.click(button('Ricorreggi E2'));
+  expect(await screen.findByText(/E2: R si è fermato di nuovo/)).toBeTruthy();
+  server.outcome = () => ({ outcome: 'pass' });
+  fireEvent.click(button('Ricorreggi E2'));
+  expect(await screen.findByText('Esercizi superati: 1 su 4')).toBeTruthy();
+  expect(server.grades.at(-1)).toEqual({ slot: 'E2', again: true });
+  expect(screen.queryByRole('button', { name: /^Ricorreggi/ })).toBeNull();
+});
+
+test('resoconto: aiuti letti durante la prova, tempo a pagina chiusa, e nessun «0 su 0»', async () => {
+  await begin();
+  server.help = { E1: ['solution'], E3: ['hint', 'solution'] };
+  server.outcome = () => ({ outcome: 'error', infrastructure: true, checks: [] });
+  await handIn();
+  await screen.findByRole('heading', { level: 1, name: /resoconto/ });
+  expect(screen.getByText('Nessun esercizio corretto finora')).toBeTruthy();
+  expect(screen.queryByText(/0 su 0/)).toBeNull();
+  expect(screen.getByText(/anche a pagina chiusa/)).toBeTruthy();
+  expect(screen.getByText(/Durante la prova hai letto: la soluzione di E1, un suggerimento e la soluzione di E3/)).toBeTruthy();
+});
+
+test('a prova aperta «Da rifare» non si vede; un esercizio solo visto in prova si dice', async () => {
+  const redo = [{ id: exId('E3'), slot: 'E3' as const, title: 'Titolo E3', exam: 'Appello' }];
+  server.overview = { ...server.overview, redo, mixed: { history: ['visto-in-prova', 'nuovo', 'nuovo', 'nuovo'] } };
+  open('/statistica/prove');
+  expect(await screen.findByRole('heading', { name: 'Da rifare' })).toBeTruthy();
+  expect(screen.getByText(/1 esercizio su 4 \(E1 visto in una prova\)/)).toBeTruthy();
+  server.overview = { ...server.overview, open: { id: ID, label: 'Prova mista', startedAt: new Date(NOW).toISOString(), durationMin: 180 } };
+  open('/statistica/prove');
+  await screen.findByRole('link', { name: 'Riprendi la prova' });
+  expect(screen.queryByRole('heading', { name: 'Da rifare' })).toBeNull();
 });

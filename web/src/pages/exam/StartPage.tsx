@@ -81,7 +81,8 @@ export function StartPage() {
           </section>
         </>
       )}
-      {data && data.redo.length > 0 && <RedoList redo={data.redo} />}
+      {/* A prova aperta no: porterebbe a suggerimenti e soluzioni. */}
+      {data && !data.open && data.redo.length > 0 && <RedoList redo={data.redo} />}
       {data && data.history.length > 0 && (
         <section class="history">
           <h2>Prove consegnate</h2>

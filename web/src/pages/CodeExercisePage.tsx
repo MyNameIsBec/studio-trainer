@@ -231,6 +231,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       {/* Di solito la traccia si apre con il suo titolo, a volte più preciso. */}
       {!/^\s*# /.test(view.trace) && <h1>{view.title}</h1>}
       {r && view.exam && <p class="hint">{view.exam}{slotOf(view.id) && `, esercizio ${slotOf(view.id)}`}</p>}
+      {view.inOpenExam && <p class="warnings" role="note">Questo esercizio è nella prova in corso. Se leggi un suggerimento o la soluzione, il resoconto lo dirà.</p>}
       <Markdown text={view.trace} />
       <details>
         <summary>Traccia originale</summary>

@@ -16,24 +16,76 @@ const fieldKey = (subject: SubjectId, id: string, slot: RSlot, field: FieldName)
 /** Il testo di questa scheda finché non si è scelto fra i due. */
 const mineKey = (key: string): string => `${key}:conflitto`;
 
-export const markStarted = (subject: SubjectId, id: string): void => { writeText(examKey(subject, id), 'avviata'); };
-export const isStarted = (subject: SubjectId, id: string): boolean => readText(examKey(subject, id)).text !== null;
+/**
+ * Copia di ciò che questa pagina ha mostrato o scritto, con le stesse chiavi del browser: se i dati del sito vengono
+ * cancellati a prova aperta, vale questa. Resta anche passando a un'altra pagina dell'app.
+ */
+const memory = new Map<string, string>();
 
+const put = (key: string, text: string): boolean => { memory.set(key, text); return writeText(key, text); };
+const drop = (key: string): void => { memory.delete(key); removeKey(key); };
+const read = (key: string): string | null => readText(key).text ?? memory.get(key) ?? null;
+/** Legge e ricorda. */
+const take = (key: string): string | null => {
+  const text = read(key);
+  if (text !== null) memory.set(key, text);
+  return text;
+};
+const draftKeys = (subject: SubjectId, id: string): { slot: RSlot; field: FieldName; key: string }[] =>
+  R_SLOTS.flatMap((slot) => FIELDS.flatMap((field) => {
+    const key = fieldKey(subject, id, slot, field);
+    return [{ slot, field, key }, { slot, field, key: mineKey(key) }];
+  }));
+
+export function markStarted(subject: SubjectId, id: string): void {
+  for (const { key } of draftKeys(subject, id)) memory.delete(key);
+  writeText(examKey(subject, id), 'avviata');
+}
+export const isStarted = (subject: SubjectId, id: string): boolean =>
+  readText(examKey(subject, id)).text !== null || draftKeys(subject, id).some(({ key }) => memory.has(key));
+
+/** A prova aperta: rimette nel browser ciò che è sparito e che questa pagina ha ancora. */
+function restore(subject: SubjectId, id: string): void {
+  const lost = draftKeys(subject, id).filter(({ key }) => memory.has(key) && !isUnsaved(key) && readSaved(key) === null);
+  if (lost.length === 0) return;
+  for (const { key } of lost) writeText(key, memory.get(key)!);
+  writeText(examKey(subject, id), 'avviata');
+}
+
+/** Solo se lo studente abbandona la prova: a consegna fatta si usa `settleDrafts`. */
 export function removeDrafts(subject: SubjectId, id: string): void {
-  for (const slot of R_SLOTS) {
-    for (const field of FIELDS) {
-      const key = fieldKey(subject, id, slot, field);
-      removeKey(key); removeKey(mineKey(key));
-    }
-  }
+  for (const { key } of draftKeys(subject, id)) drop(key);
   removeKey(examKey(subject, id)); // per ultima: le altre schede reagiscono a questa
 }
 
+/** Un testo di qui che non è fra ciò che il server ha ricevuto. */
+export interface Leftover { key: string; slot: RSlot; field: FieldName; text: string }
+
+/**
+ * A prova consegnata: toglie le bozze uguali a ciò che è arrivato e restituisce le altre, che restano nel browser. La prova
+ * può essere stata consegnata altrove: un altro browser, o 127.0.0.1 al posto di localhost, che ha una memoria a parte.
+ * `received` è null se la prova non c'è più.
+ */
+export function settleDrafts(subject: SubjectId, id: string, received: RExamWork | null): Leftover[] {
+  const left = draftKeys(subject, id).flatMap(({ slot, field, key }): Leftover[] => {
+    const text = read(key);
+    if (text === null) return [];
+    const sent = received?.[slot];
+    if (text.trim() !== '' && text !== (field === 'codice' ? sent?.code : sent?.comment)) return [{ key, slot, field, text }];
+    drop(key);
+    return [];
+  });
+  removeKey(examKey(subject, id));
+  return left;
+}
+export const discardLeftover = ({ key }: Leftover): void => drop(key);
+
 /** Ciò che si consegna, riletto dal browser: comprende quello che si è scritto in un'altra scheda. */
 export function readWork(subject: SubjectId, { spec, exercises }: ROpenExam): RExamWork {
+  restore(subject, spec.id);
   return Object.fromEntries(exercises.map(({ slot, starter }) => [slot, {
-    code: readText(fieldKey(subject, spec.id, slot, 'codice')).text ?? starter,
-    comment: readText(fieldKey(subject, spec.id, slot, 'commento')).text ?? '',
+    code: read(fieldKey(subject, spec.id, slot, 'codice')) ?? starter,
+    comment: read(fieldKey(subject, spec.id, slot, 'commento')) ?? '',
   }]));
 }
 
@@ -55,9 +107,10 @@ export function useField(examId: string, slot: RSlot, field: FieldName, initial:
   const { id: subject } = useSubject();
   const key = fieldKey(subject, examId, slot, field);
   const [start] = useState(() => {
-    const mine = readSaved(mineKey(key));
-    const { text, ok } = readText(key);
-    return { text: mine ?? text ?? initial, ok, conflict: mine !== null };
+    const { ok } = readText(key);
+    const saved = take(key);
+    const mine = take(mineKey(key));
+    return { text: mine ?? saved ?? initial, ok, conflict: mine !== null };
   });
   const [text, setText] = useState(start.text);
   const [saved, setSaved] = useState(start.ok);
@@ -65,23 +118,20 @@ export function useField(examId: string, slot: RSlot, field: FieldName, initial:
   // Letti da eventi che non aspettano il disegno.
   const shown = useRef(start.text);
   const clash = useRef(start.conflict);
-  /** Ciò che questa scheda sa esserci nel browser. */
-  const known = useRef(readSaved(key));
 
   const show = (t: string) => { shown.current = t; setText(t); };
   const mark = (on: boolean) => { clash.current = on; setConflict(on); };
-  const save = (t: string) => {
-    setSaved(writeText(key, t));
-    known.current = readSaved(key);
-  };
 
   // useLayoutEffect: in ascolto subito, senza finestra dopo la prima lettura.
   useLayoutEffect(() => {
     const onStorage = (e: StorageEvent) => {
+      if (e.key === null) { restore(subject, examId); return; } // cancellato tutto
       if (e.key !== key || clash.current || isUnsaved(key)) return;
-      known.current = readSaved(key);
+      const now = readSaved(key);
       // Chiave tolta: la prova è finita altrove. Se ne occupa la pagina.
-      if (known.current !== null) show(known.current);
+      if (now === null) return;
+      memory.set(key, now);
+      show(now);
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -92,15 +142,15 @@ export function useField(examId: string, slot: RSlot, field: FieldName, initial:
     set(t) {
       if (t === shown.current) return; // l'editor ripete il testo appena ricevuto: non è lo studente che scrive
       show(t);
-      if (!clash.current && !isUnsaved(key) && readSaved(key) !== known.current) mark(true);
-      if (clash.current) setSaved(writeText(mineKey(key), t));
-      else save(t);
+      restore(subject, examId);
+      const now = readSaved(key);
+      if (!clash.current && !isUnsaved(key) && now !== null && now !== memory.get(key)) { memory.set(key, now); mark(true); }
+      setSaved(put(clash.current ? mineKey(key) : key, t));
     },
     resolve(keep) {
-      const other = readSaved(key) ?? initial;
       mark(false);
-      if (keep === 'altra') { show(other); known.current = readSaved(key); setSaved(true); } else save(shown.current);
-      removeKey(mineKey(key));
+      if (keep === 'altra') { show(take(key) ?? initial); setSaved(true); } else setSaved(put(key, shown.current));
+      drop(mineKey(key));
     },
   };
 }
