@@ -181,7 +181,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "Fra parentesi quadre va la condizione che sceglie gli elementi di `mpg`: si ottiene 26,66. `mean(mtcars$mpg == 4)` dà la proporzione di auto con `mpg` uguale a 4, cioè 0. `cyl = 4` non è un argomento di `mean()`: R lo ignora senza avvisare e restituisce la media di tutte le auto, 20,09. Nell’ultimo caso manca la virgola fra righe e colonne, e R si ferma con un errore."
+      "spiegazione": "Fra parentesi quadre va la condizione che sceglie gli elementi di `mpg`: si ottiene 26,66. `mean(mtcars$mpg == 4)` dà la proporzione di auto con `mpg` uguale a 4, cioè 0. `cyl = 4` non è un argomento di `mean()`: R lo ignora senza avvisare e restituisce la media di tutte le auto, 20,09. In `mtcars[mtcars$cyl == 4]` manca la virgola fra righe e colonne, e R si ferma con un errore."
     },
     {
       "id": "c01-q011",
@@ -441,7 +441,7 @@
       "sezione": "1.11",
       "origine": "sezione",
       "topic": "descrittiva",
-      "stem": "La traccia chiede di dividere `x` in tre classi di uguale numerosità. Quale istruzione è adatta?",
+      "stem": "La traccia chiede di dividere `x`, che non ha valori ripetuti ai terzili, in tre classi di uguale numerosità. Quale istruzione è adatta?",
       "options": [
         "`cut(x, seq(min(x), max(x), length.out = 4), include.lowest = TRUE)`",
         "`cut(x, quantile(x, 1:3/3), include.lowest = TRUE)`",
@@ -451,7 +451,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "Per avere gruppi con lo stesso numero di osservazioni gli estremi devono essere quantili: minimo, primo e secondo terzile, massimo, cioè `0:3/3`. Con `1:3/3` manca il minimo: si formano due classi e il terzo più basso dei dati diventa `NA`. `cut(x, 3)` e gli estremi presi con `seq()` danno tre classi di uguale ampiezza, dove le numerosità possono essere molto diverse."
+      "spiegazione": "Per avere gruppi con lo stesso numero di osservazioni gli estremi devono essere quantili (con molti valori ripetuti le classi possono non venire uguali): minimo, primo e secondo terzile, massimo, cioè `0:3/3`. Con `1:3/3` manca il minimo: si formano due classi e il terzo più basso dei dati diventa `NA`. `cut(x, 3)` e gli estremi presi con `seq()` danno tre classi di uguale ampiezza, dove le numerosità possono essere molto diverse."
     },
     {
       "id": "c01-q026",
@@ -616,6 +616,24 @@
       "spiegazione": "Lo scarto interquartile usa solo il primo e il terzo quartile, 12,5 e 17: il massimo non entra nel calcolo e l’IQR resta 4,5. La deviazione standard passa da 3,5 a 70,4, il campo di variazione da 10 a 190. Il CV passa da 0,23 a 1,73: cresce anche la media, ma molto meno della deviazione standard."
     },
     {
+      "id": "c01-q054",
+      "type": "mcq",
+      "sezione": "1.13",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Nei 31 ciliegi di `trees` il diametro ha media 13,2 pollici e deviazione standard 3,1; il volume ha media 30,2 piedi cubi e deviazione standard 16,4. La traccia chiede quale misura è più variabile. Che cosa si scrive?",
+      "options": [
+        "Il volume: il coefficiente di variazione è 54%, contro 24% del diametro",
+        "Non si può dire: le unità di misura sono diverse, e gli indici non si confrontano",
+        "Il volume: la deviazione standard è 16,4, contro 3,1 del diametro",
+        "Il diametro: la media è più piccola, quindi ogni scarto pesa di più"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Le unità sono diverse, quindi le due deviazioni standard non si confrontano direttamente, anche se qui indicherebbero la stessa variabile. Il coefficiente di variazione è senza unità: 16,4/30,2 = 54% e 3,1/13,2 = 24%. Una media più piccola non basta a rendere più grande il rapporto: conta anche lo scarto."
+    },
+    {
       "id": "c01-q035",
       "type": "mcq",
       "sezione": "1.14",
@@ -722,6 +740,24 @@
         0
       ],
       "spiegazione": "Sull’asse verticale ci sono i dati, sull’orizzontale i quantili della normale. Punti in alto a destra vogliono dire osservazioni più grandi del previsto: la coda destra è più lunga. Se i valori grandi fossero più vicini alla media, i punti starebbero sotto la retta; per i valori piccoli si guarda a sinistra. Le code sono proprio la parte in cui il grafico rivela gli scostamenti."
+    },
+    {
+      "id": "c01-q053",
+      "type": "mcq",
+      "sezione": "1.15",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "La traccia chiede: «Confronta con un grafico la distribuzione del numero di insetti (`count`) fra i 6 insetticidi (`spray`) di `InsectSprays`». Quale istruzione è adatta?",
+      "options": [
+        "`plot(InsectSprays$count, type = \"l\")`",
+        "`boxplot(count ~ spray, data = InsectSprays)`",
+        "`barplot(table(InsectSprays$spray))`",
+        "`hist(InsectSprays$count, freq = FALSE)`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Una variabile numerica confrontata fra gruppi si legge bene con un boxplot per gruppo: mediana, dispersione e valori isolati uno accanto all’altro. `barplot(table(...))` mostra quante parcelle ha ogni insetticida, 12 per tutti. `hist()` mette insieme i sei gruppi e nasconde le differenze. La linea unisce i valori nell’ordine delle righe, come se fossero una serie nel tempo."
     },
     {
       "id": "c01-q041",
@@ -859,13 +895,13 @@
       "options": [
         "`cut(quakes$mag, 2, labels = c(\"standard\", \"high\"))`",
         "`ifelse(quakes$mag >= 0.75, \"high\", \"standard\")`",
-        "`ifelse(quakes$mag >= 0.75 * max(quakes$mag), \"high\", \"standard\")`",
+        "`ifelse(quakes$mag >= median(quakes$mag), \"high\", \"standard\")`",
         "`ifelse(quakes$mag >= quantile(quakes$mag, 0.75), \"high\", \"standard\")`"
       ],
       "correct": [
         3
       ],
-      "spiegazione": "La soglia è il terzo quartile dei dati, 4,9, che si calcola con `quantile()`. Confrontando con 0,75 tutti i terremoti sarebbero `\"high\"`, perché la magnitudo minima è 4. `cut()` con 2 divide l’intervallo dei valori in due parti di uguale ampiezza. Il 75% del massimo, 4,8, è un’altra soglia: non lascia sotto di sé il 75% dei dati. Attenzione: la nota scrive che `mag` è il magnesio e che va aggiunto con `attach()` o `cbind()`; è la magnitudo, ed è già una colonna di `quakes`."
+      "spiegazione": "La soglia è il terzo quartile dei dati, 4,9, che si calcola con `quantile()`. Confrontando con 0,75 tutti i terremoti sarebbero `\"high\"`, perché la magnitudo minima è 4. `cut()` con 2 divide l’intervallo dei valori in due parti di uguale ampiezza. Con la mediana, 4,6, sarebbe `\"high\"` circa metà dei terremoti (51,6%), non il quarto più forte (25,2%). Attenzione: la nota scrive che `mag` è il magnesio e che va aggiunto con `attach()` o `cbind()`; è la magnitudo, ed è già una colonna di `quakes`."
     },
     {
       "id": "c01-q049",
