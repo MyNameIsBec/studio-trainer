@@ -1,7 +1,7 @@
 /** Quali domande d'orale proporre: funzioni pure, il caso arriva da fuori. */
-import { shuffle, type CalcSummary, type OralExam, type OralQuestion, type OralView } from '@so/shared';
+import { parseStudyRef, shuffle, type CalcSummary, type ChapterPath, type OralExam, type OralQuestion, type OralView } from '@so/shared';
 import { romeDay } from '../rome.ts';
-import { selectQuiz, type LeitnerState } from '../theory/leitner.ts';
+import { dueQuestions, selectQuiz, type LeitnerState } from '../theory/leitner.ts';
 import { oralRecordId, type OralItem } from './bank.ts';
 
 type Rng = () => number;
@@ -13,6 +13,23 @@ export const QUESTIONS = 3;
 
 export const oralBrief = ({ id, question, minutes, outside }: OralQuestion) => ({ id, question, minutes, ...(outside && { outside }) });
 export const oralView = (q: OralItem): OralView => ({ ...oralBrief(q), chapter: q.chapter });
+
+/** Le domande d'orale da ripetere oggi, nell'ordine del ripasso. */
+export function dueOral<T extends { id: string }>(items: readonly T[], boxes: Boxes, now: string): T[] {
+  const byRecord = new Map(items.map((q) => [oralRecordId(q.id), q]));
+  return dueQuestions([...byRecord.keys()], boxes, now).map((record) => byRecord.get(record)!);
+}
+
+/** Ciò di cui si sono fatte le tappe; tutto, se così i capitoli non bastano per una prova. */
+export function studied<T extends { chapter: number; study: string[] }>(items: readonly T[], paths: ChapterPath[], chapters: number): readonly T[] {
+  const open = new Set(paths.flatMap((p) => p.steps.filter((s) => s.status !== 'fatta').flatMap((s) => s.sezioni.map((x) => `${p.chapter}/${x}`))));
+  const known = new Set(paths.filter((p) => p.steps.length > 0).map((p) => p.chapter));
+  const ready = items.filter((q) => q.study.every((ref) => {
+    const r = parseStudyRef(ref);
+    return r !== null && known.has(r.chapter) && !open.has(`${r.chapter}/${r.sezione}`);
+  }));
+  return new Set(ready.map((q) => q.chapter)).size >= chapters ? ready : items;
+}
 
 /**
  * Prima quelle andate male nei giorni scorsi, poi le mai provate, poi quelle non fatte da più tempo; a caso fra pari.

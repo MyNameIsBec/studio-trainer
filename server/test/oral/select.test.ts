@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { mulberry32 } from '@so/shared';
+import { mulberry32, type ChapterPath } from '@so/shared';
 import { oralRecordId, type OralItem } from '../../src/oral/bank.ts';
-import { pickExam, pickNext } from '../../src/oral/select.ts';
+import { pickExam, pickNext, studied } from '../../src/oral/select.ts';
 import type { LeitnerState } from '../../src/theory/leitner.ts';
 
 const NOW = '2026-12-20T10:00:00.000Z';
@@ -76,4 +76,15 @@ test('con pochi capitoli la prova si accorcia; senza esercizi resta orale', () =
   expect(few.questions.map((q) => q.chapter).sort()).toEqual([1, 2]);
   expect(few.exercise).toMatchObject({ chapter: 1 });
   expect(exam(1, { exercises: [] }).exercise).toBeNull();
+});
+
+test('prova d’orale: solo domande di tappe fatte, se i capitoli bastano', () => {
+  const chapter = (n: number, status: 'fatta' | 'da-fare'): ChapterPath => ({
+    chapter: n, title: `${n}`, steps: [{ sezione: `${n}.1`, sezioni: [`${n}.1`], title: 't', minutes: 5, status, optional: false, questions: 0, practice: 0 }],
+  });
+  const chapters = (paths: ChapterPath[], least: number) => [...new Set(studied(items, paths, least).map((q) => q.chapter))];
+  const paths = [chapter(1, 'fatta'), chapter(2, 'fatta'), chapter(3, 'fatta'), chapter(4, 'da-fare')];
+  // Il capitolo 5 non ha tappe leggibili: non si sa se è stato studiato.
+  expect(chapters(paths, 3)).toEqual([1, 2, 3]);
+  expect(chapters(paths, 4)).toEqual([1, 2, 3, 4, 5]);
 });

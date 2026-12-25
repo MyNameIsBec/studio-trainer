@@ -159,6 +159,19 @@ test('la prova senza esercizi di calcolo resta orale', async () => {
   expect(exam.questions.map((q) => q.chapter).sort()).toEqual([1, 3]);
 });
 
+test('la prova chiede solo capitoli di cui si sono fatte le tappe', async () => {
+  await stop();
+  for (const n of [1, 2, 3, 4, 5]) {
+    const note = path.join(config.vaultDir, SUBJECTS.fisica.chapters[n - 1]!.note);
+    fs.mkdirSync(path.dirname(note), { recursive: true });
+    fs.writeFileSync(note, `# Nota\n\n## 1. Sezione\n\n${words(50)}\n`);
+    fs.writeFileSync(path.join(config.contentDir, 'fisica', 'orale', `cap0${n}.json`), JSON.stringify({ chapter: n, questions: [question(`o0${n}-a`, [`${n}.1`])] }));
+  }
+  start();
+  for (const n of [1, 2, 3]) expect((await app.inject({ method: 'POST', url: `/api/fisica/study/${n}/${n}.1/status`, payload: { status: 'fatta' } })).statusCode).toBe(200);
+  for (let i = 0; i < 30; i++) expect((await get<OralExam>('/api/fisica/oral/exam')).questions.map((q) => q.chapter).sort()).toEqual([1, 2, 3]);
+});
+
 test('la tappa propone le domande della sezione; quella che chiede anche una sezione dopo è più avanti', async () => {
   const lesson = await get<LessonView>('/api/fisica/study/3/3.5');
   expect(lesson.oral).toEqual([

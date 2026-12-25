@@ -5,11 +5,12 @@ import type { CalcModule } from '../calc/module.ts';
 import { chapterPriorities, dueByChapter } from '../progress/summary.ts';
 import type { ProgressStore } from '../store/db.ts';
 import type { Lessons } from '../study/lessons.ts';
+import { pathsOf } from '../subjects/context.ts';
 import type { TheoryBank } from '../theory/bank.ts';
-import { daysToDue, dueQuestions, nextState, type LeitnerState } from '../theory/leitner.ts';
+import { daysToDue, nextState, type LeitnerState } from '../theory/leitner.ts';
 import { oralRecordId, type OralBank } from './bank.ts';
 import { examRunId } from './exams.ts';
-import { oralView, pickExam, pickNext } from './select.ts';
+import { dueOral as dueItems, oralView, pickExam, pickNext, QUESTIONS, studied } from './select.ts';
 
 export interface OralRoutesDeps {
   oral: OralBank;
@@ -17,7 +18,7 @@ export interface OralRoutesDeps {
   /** I quiz della materia: contano nel decidere i capitoli deboli. */
   bank?: TheoryBank;
   calc?: Pick<CalcModule, 'list'>;
-  lessons?: Pick<Lessons, 'links'>;
+  lessons?: Lessons;
   subject: SubjectProfile;
 }
 
@@ -34,10 +35,7 @@ const statusOf = (box: LeitnerState | undefined): OralSummary['status'] => (!box
 const randomRng = () => mulberry32(Math.floor(Math.random() * 2 ** 32));
 
 /** Le domande d'orale da ripetere oggi, nell'ordine del ripasso. */
-export function dueOral(oral: OralBank, boxes: Map<string, LeitnerState>, now: string) {
-  const byRecord = new Map(oral.list().map((q) => [oralRecordId(q.id), q]));
-  return dueQuestions([...byRecord.keys()], boxes, now).map((record) => byRecord.get(record)!);
-}
+export const dueOral = (oral: OralBank, boxes: Map<string, LeitnerState>, now: string) => dueItems(oral.list(), boxes, now);
 
 export function registerOralRoutes(app: FastifyInstance, { oral, store, bank, calc, lessons, subject }: OralRoutesDeps): void {
   const base = `${apiPrefix(subject)}/oral`;
@@ -60,8 +58,10 @@ export function registerOralRoutes(app: FastifyInstance, { oral, store, bank, ca
     const [boxes, attempts, at] = [store.allBoxes(), store.listAttempts(), now()];
     const due = bank ? dueByChapter(bank, boxes, at, subject) : new Map<number, number>();
     for (const q of dueOral(oral, boxes, at)) due.set(q.chapter, (due.get(q.chapter) ?? 0) + 1);
+    // Domande ed esercizio dai capitoli già studiati, se bastano.
+    const { paths } = pathsOf(lessons);
     return pickExam({
-      items: oral.list(), boxes, exercises: calc?.list() ?? [], now: at, rng: randomRng(),
+      items: studied(oral.list(), paths, QUESTIONS), boxes, exercises: studied(calc?.list() ?? [], paths, 1), now: at, rng: randomRng(),
       lastTry: new Map(attempts.filter((a) => a.kind === 'numeric').map((a) => [a.exerciseId.replace(/^calc:/, ''), a.at])),
       weights: new Map(chapterPriorities(attempts, due, subject).map((c) => [c.chapter, c.priority])),
     });
