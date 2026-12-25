@@ -81,7 +81,8 @@
      "text": "Scrive la carica interna, $\\lambda L$, e nota che $L$ si semplifica."
     },
     {
-     "text": "Arriva a $E = \\lambda/(2\\pi\\varepsilon_0 r)$: decresce come $1/r$."
+     "text": "Arriva a $E = \\lambda/(2\\pi\\varepsilon_0 r)$: decresce come $1/r$.",
+     "key": true
     },
     {
      "text": "Dice quando vale per un filo vero: vicino al filo e lontano dalle estremità."
@@ -132,7 +133,8 @@
      "text": "Per il conduttore usa il campo nullo all'interno: il flusso esce da una sola base."
     },
     {
-     "text": "Conclude che vicino al conduttore $E = \\sigma/\\varepsilon_0$, con $\\sigma$ la densità in quel punto."
+     "text": "Conclude che vicino al conduttore $E = \\sigma/\\varepsilon_0$, con $\\sigma$ la densità in quel punto.",
+     "key": true
     }
    ],
    "answer": [
@@ -140,7 +142,7 @@
     "Come superficie di Gauss prendo un cilindretto che attraversa il piano, con le basi di area $A$ parallele al piano e alla stessa distanza. Sulla superficie laterale il flusso è nullo, perché il campo le è parallelo. Dalle due basi esce $EA$ ciascuna. La carica dentro è $\\sigma A$. Quindi",
     "$$2EA = \\frac{\\sigma A}{\\varepsilon_0} \\quad\\Rightarrow\\quad E = \\frac{\\sigma}{2\\varepsilon_0}$$",
     "La distanza non compare: il campo è uniforme. Vale per un piano infinito, e in pratica per una lastra grande vista da vicino, lontano dai bordi.",
-    "Adesso prendo la superficie di un conduttore carico in equilibrio. Metto un cilindretto a cavallo della superficie: una base appena fuori, l'altra dentro il metallo. La carica racchiusa è ancora $\\sigma A$. Ma dentro il conduttore il campo è nullo, quindi dalla base interna non esce niente. Tutto il flusso passa dalla base esterna:",
+    "Adesso prendo la superficie di un conduttore carico in equilibrio. Metto un cilindretto a cavallo della superficie: una base appena fuori, l'altra dentro il metallo. La carica racchiusa è ancora $\\sigma A$. Ma dentro il conduttore il campo è nullo, quindi dalla base interna non esce niente. Sulla superficie laterale il flusso è nullo: fuori il campo le è parallelo, dentro è zero. Tutto il flusso passa dalla base esterna:",
     "$$EA = \\frac{\\sigma A}{\\varepsilon_0} \\quad\\Rightarrow\\quad E = \\frac{\\sigma}{\\varepsilon_0}$$",
     "Questo è il teorema di Coulomb, e vale per un conduttore di qualunque forma, con la $\\sigma$ di quel punto. Il fattore due viene quindi dal campo nullo all'interno: la stessa carica manda tutto il flusso da una parte sola, invece di dividerlo in due."
    ],
@@ -176,10 +178,12 @@
      "key": true
     },
     {
-     "text": "Dice che dentro il potenziale è costante, non nullo: $V = Q/(4\\pi\\varepsilon_0 R)$."
+     "text": "Dice che dentro il potenziale è costante, non nullo: $V = Q/(4\\pi\\varepsilon_0 R)$.",
+     "key": true
     },
     {
-     "text": "Dice che fuori il potenziale va come $1/r$."
+     "text": "Dice che fuori il potenziale va come $1/r$.",
+     "key": true
     },
     {
      "text": "Dice che sulla superficie il potenziale è continuo, mentre il campo salta."
@@ -235,7 +239,7 @@
      "text": "Dice che appena fuori il campo è perpendicolare alla superficie e vale $\\sigma/\\varepsilon_0$."
     },
     {
-     "text": "Dice che la carica è più densa dove la superficie è più curva, sulle punte."
+     "text": "Dice che la carica è più densa sulle sporgenze più appuntite, e scarsa nelle rientranze."
     }
    ],
    "answer": [
@@ -246,7 +250,7 @@
     "Quarto: appena fuori il campo è perpendicolare alla superficie. Se avesse una componente tangente, le cariche della superficie si muoverebbero. Il suo modulo, per il teorema di Gauss, è",
     "$$E = \\frac{\\sigma}{\\varepsilon_0}$$",
     "dove $\\sigma$ è la densità di carica in quel punto.",
-    "Infine la carica non è distribuita in modo uniforme, se la forma non è una sfera: si addensa dove la curvatura è maggiore. Sulle punte $\\sigma$ è grande, quindi il campo è intenso, e può arrivare a ionizzare l'aria. È il principio del parafulmine."
+    "Infine la carica non è distribuita in modo uniforme, se la forma non è una sfera: si addensa sulle sporgenze più appuntite, mentre nelle rientranze è scarsa. Sulle punte $\\sigma$ è grande, quindi il campo è intenso, e può arrivare a ionizzare l'aria. È il principio del parafulmine."
    ],
    "followUps": [
     {
@@ -329,7 +333,8 @@
      "text": "Trova il campo fra le armature, $E = \\sigma/\\varepsilon_0$, uniforme se si trascurano i bordi."
     },
     {
-     "text": "Ricava $\\Delta V = Ed$ e quindi $C = \\varepsilon_0 A/d$."
+     "text": "Ricava $\\Delta V = Ed$ e quindi $C = \\varepsilon_0 A/d$.",
+     "key": true
     },
     {
      "text": "Dà l'unità, il farad, e un ordine di grandezza: i valori comuni sono pF, nF, µF."
@@ -378,7 +383,8 @@
      "text": "Spiega il fattore ½: la tensione cresce da zero al valore finale mentre il condensatore si carica."
     },
     {
-     "text": "Dice che l'energia si può pensare distribuita nel campo fra le armature."
+     "text": "Dice che l'energia si può pensare distribuita nel campo fra le armature.",
+     "key": true
     },
     {
      "text": "Dà la densità di energia $u = \\frac{1}{2}\\varepsilon_0E^2$, in joule su metro cubo."

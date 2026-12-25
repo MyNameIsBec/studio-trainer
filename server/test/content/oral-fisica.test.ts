@@ -51,3 +51,35 @@ test('gli argomenti che le lezioni non hanno ci sono e sono segnati', () => {
   expect(questions.filter((q) => q.outside && !q.worked).map((q) => q.id)).toEqual(['o08-rlc']);
   expect(questions.find((q) => q.id === 'o08-rlc')!.outside).toBe('accenno'); // un paragrafo, senza formule
 });
+
+/** Ciò che la domanda chiede dev'essere indispensabile: con gli altri punti indispensabili e metà del resto si passa. */
+const ASKED: Record<string, RegExp[]> = {
+  'o01-massa-molla': [/legge oraria/],
+  'o01-attrito-viscoso': [/v\(t\) = v_L/],
+  'o02-induzione-elettrostatica': [/passaggi nell'ordine giusto/],
+  'o02-anello-carico': [/Arriva a \$E_z/],
+  'o02-energia-idrogeno': [/energia totale è \$E = U\/2/],
+  'o03-filo-carico': [/Arriva a \$E = \\lambda/],
+  'o03-piano-carico': [/vicino al conduttore/],
+  'o03-guscio-sferico': [/dentro il potenziale è costante/, /fuori il potenziale/],
+  'o03-capacita': [/C = \\varepsilon_0 A\/d/],
+  'o03-energia-condensatore': [/distribuita nel campo/],
+  'o04-effetto-joule': [/resistività cresce con la temperatura/],
+  'o04-kirchhoff': [/conservazione della carica/, /conservazione dell'energia/],
+  'o06-biot-savart': [/nel centro\.$/],
+  'o06-ampere': [/simmetria del filo/, /Ricava \$B\\cdot 2\\pi r/],
+  'o06-materiali-magnetici': [/debolmente respinti/],
+  'o07-faraday-lenz': [/legge di Lenz/],
+  'o07-fem-di-moto': [/frena la sbarretta/],
+  'o07-disco-di-faraday': [/\\frac\{1\}\{2\}B\\omega r\^2/],
+  'o07-alternatore': [/Definisce il valore efficace/],
+  'o07-correnti-parassite': [/uso utile/, /come si riducono/],
+  'o07-corrente-di-spostamento': [/Scrive \$i_s/],
+  'o08-autoinduzione': [/Arriva a \$L/],
+  'o08-campo-fra-armature': [/Dentro le armature/],
+  'o08-poynting': [/Scrive \$I = E/],
+};
+test.each(Object.entries(ASKED))('%s: ciò che la domanda chiede è indispensabile', (id, asked) => {
+  const { points } = questions.find((q) => q.id === id)!;
+  for (const text of asked) expect(points.filter((p) => text.test(p.text)).map((p) => p.key), String(text)).toEqual([true]);
+});

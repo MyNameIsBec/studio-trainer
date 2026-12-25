@@ -122,7 +122,8 @@
      "text": "Ricava $P = Vi$: una carica $dq$ che attraversa la tensione $V$ cede l'energia $V\\,dq$."
     },
     {
-     "text": "Dice che nei metalli la resistività cresce con la temperatura, in modo circa lineare: $\\rho = \\rho_0[1 + \\alpha(T - T_0)]$."
+     "text": "Dice che nei metalli la resistività cresce con la temperatura, in modo circa lineare: $\\rho = \\rho_0[1 + \\alpha(T - T_0)]$.",
+     "key": true
     },
     {
      "text": "Dice che nei semiconduttori invece diminuisce, perché aumentano i portatori."
@@ -173,10 +174,12 @@
      "key": true
     },
     {
-     "text": "Collega i nodi alla conservazione della carica."
+     "text": "Collega i nodi alla conservazione della carica.",
+     "key": true
     },
     {
-     "text": "Collega le maglie alla conservazione dell'energia, cioè al campo conservativo."
+     "text": "Collega le maglie alla conservazione dell'energia, cioè al campo conservativo.",
+     "key": true
     },
     {
      "text": "Spiega i segni: si fissa un verso di percorrenza, e in una resistenza percorsa nel verso della corrente il potenziale scende di $Ri$."

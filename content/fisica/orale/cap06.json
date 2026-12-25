@@ -22,7 +22,8 @@
      "text": "Nel centro della spira osserva che tutti i contributi hanno la stessa direzione, lungo l'asse."
     },
     {
-     "text": "Arriva a $B = \\mu_0 i/(2R)$ nel centro."
+     "text": "Arriva a $B = \\mu_0 i/(2R)$ nel centro.",
+     "key": true
     },
     {
      "text": "Trova il verso con la mano destra: dita lungo la corrente, pollice lungo il campo."
@@ -70,10 +71,12 @@
      "key": true
     },
     {
-     "text": "Usa la simmetria del filo: linee di campo circolari, modulo costante a distanza fissata."
+     "text": "Usa la simmetria del filo: linee di campo circolari, modulo costante a distanza fissata.",
+     "key": true
     },
     {
-     "text": "Ricava $B\\cdot 2\\pi r = \\mu_0 i$, quindi $B = \\mu_0 i/(2\\pi r)$."
+     "text": "Ricava $B\\cdot 2\\pi r = \\mu_0 i$, quindi $B = \\mu_0 i/(2\\pi r)$.",
+     "key": true
     },
     {
      "text": "Dice che se la corrente concatenata è nulla non è detto che lo sia il campo."
@@ -145,13 +148,13 @@
     "Adesso la corrente concatenata. Se ci sono $n$ spire per metro, il rettangolo ne racchiude $n\\,l$, e ognuna lo attraversa con la corrente $i$. Quindi",
     "$$B\\,l = \\mu_0\\,n\\,l\\,i \\quad\\Rightarrow\\quad B = \\mu_0\\,n\\,i$$",
     "La lunghezza $l$ si semplifica. Il campo non dipende dal raggio del solenoide, né dal punto interno scelto. Il verso lo dà la mano destra: dita lungo la corrente, pollice lungo il campo.",
-    "Per esempio, con mille spire al metro e 2 ampere ottengo $2{,}5\\times 10^{-3}\\,\\mathrm{T}$. Per avere campi più intensi si inserisce un nucleo di ferro, che moltiplica il campo per la permeabilità relativa.",
+    "Per esempio, con mille spire al metro e 2 ampere ottengo $2{,}5\\times 10^{-3}\\,\\mathrm{T}$. Per avere campi più intensi si inserisce un nucleo di ferro. Se il nucleo è chiuso, come in un toroide, il campo è moltiplicato per la permeabilità relativa; con una barra aperta l'aumento è molto minore.",
     "In un solenoide reale il risultato è buono nella zona centrale. Alle estremità, sull'asse, il campo scende a circa la metà, perché manca il contributo delle spire da un lato. Visto da fuori un solenoide finito somiglia a un magnete, con un polo nord e un polo sud."
    ],
    "followUps": [
     {
      "question": "E il toroide?",
-     "answer": "È un solenoide richiuso ad anello. Con una circonferenza interna di raggio $r$ si ha $B\\cdot 2\\pi r = \\mu_0Ni$: il campo va come $1/r$, quindi non è del tutto uniforme, ed è nullo fuori."
+     "answer": "È un solenoide richiuso ad anello. Con una circonferenza di raggio $r$ dentro l'avvolgimento si ha $B\\cdot 2\\pi r = \\mu_0Ni$: il campo va come $1/r$. È nullo fuori, anche nel foro centrale."
     },
     {
      "question": "Se allungo il solenoide tenendo lo stesso numero di spire?",
@@ -236,7 +239,8 @@
      "key": true
     },
     {
-     "text": "Dice che i diamagnetici sono debolmente respinti, i paramagnetici debolmente attratti, i ferromagnetici fortemente attratti."
+     "text": "Dice che i diamagnetici sono debolmente respinti, i paramagnetici debolmente attratti, i ferromagnetici fortemente attratti.",
+     "key": true
     },
     {
      "text": "Spiega l'origine microscopica: momenti indotti opposti al campo, oppure momenti già presenti che si allineano."
@@ -263,7 +267,7 @@
    "followUps": [
     {
      "question": "Perché si mette un nucleo di ferro in una bobina?",
-     "answer": "Perché si magnetizza nello stesso verso del campo e lo rafforza: a parità di corrente $B$ è maggiore di un fattore $\\mu_r$, anche centinaia o migliaia, finché il ferro non satura."
+     "answer": "Perché si magnetizza nello stesso verso del campo e lo rafforza: se il nucleo è chiuso, come in un toroide, a parità di corrente $B$ è maggiore di un fattore $\\mu_r$, anche centinaia o migliaia, finché il ferro non satura. Con una barra aperta l'aumento è molto minore."
     },
     {
      "question": "Qual è l'analogia con i dielettrici?",

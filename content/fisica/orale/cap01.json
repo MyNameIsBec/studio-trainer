@@ -19,7 +19,8 @@
      "key": true
     },
     {
-     "text": "Scrive la legge oraria $x(t) = A\\cos(\\omega t + \\varphi)$ e dice che cosa sono $A$ e $\\varphi$."
+     "text": "Scrive la legge oraria $x(t) = A\\cos(\\omega t + \\varphi)$ e dice che cosa sono $A$ e $\\varphi$.",
+     "key": true
     },
     {
      "text": "Dà il periodo $T = 2\\pi\\sqrt{m/k}$ e dice che non dipende dall'ampiezza."
@@ -120,7 +121,8 @@
      "key": true
     },
     {
-     "text": "Partendo da fermo, scrive $v(t) = v_L(1 - e^{-t/\\tau})$."
+     "text": "Partendo da fermo, scrive $v(t) = v_L(1 - e^{-t/\\tau})$.",
+     "key": true
     },
     {
      "text": "Dà il tempo caratteristico $\\tau = m/b$ e dice che dopo $\\tau$ si è al 63% del valore limite."

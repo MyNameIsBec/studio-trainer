@@ -22,7 +22,8 @@
      "text": "Per il solenoide parte da $B = \\mu_0ni$ e moltiplica il flusso di una spira per $N$."
     },
     {
-     "text": "Arriva a $L = \\mu_0N^2A/l$."
+     "text": "Arriva a $L = \\mu_0N^2A/l$.",
+     "key": true
     },
     {
      "text": "Dice che dipende solo dalla geometria e dal materiale, non dalla corrente."
@@ -40,7 +41,7 @@
     "Calcolo l'induttanza di un solenoide lungo $l$, con $N$ spire di area $A$, in aria. Il campo interno è $\\mu_0$ per le spire al metro per la corrente. Il flusso attraverso una spira è $BA$, e le spire sono $N$:",
     "$$\\Phi_B = N\\,B\\,A = N\\cdot\\mu_0\\frac{N}{l}\\,i\\cdot A \\quad\\Rightarrow\\quad L = \\mu_0\\,\\frac{N^2}{l}\\,A$$",
     "La corrente si semplifica: l'induttanza dipende solo dalla forma e dal materiale. Va come il quadrato del numero di spire, per due motivi che si moltiplicano: più spire creano un campo maggiore, e il flusso di quel campo attraversa più spire.",
-    "Per esempio, 300 spire su 25 centimetri, con una sezione di 4 centimetri quadrati, danno circa 0,18 millihenry. Con un nucleo di ferro il valore aumenta anche di centinaia o migliaia di volte."
+    "Per esempio, 300 spire su 25 centimetri, con una sezione di 4 centimetri quadrati, danno circa 0,18 millihenry. Con un nucleo di ferro chiuso, come in un toroide, il valore aumenta anche di centinaia o migliaia di volte; con una barra aperta molto meno."
    ],
    "followUps": [
     {
@@ -107,7 +108,7 @@
     }
    ],
    "mistake": "Scrivere $\\tau = RL$: non è un tempo. Con una resistenza maggiore la corrente finale è più piccola e il transitorio è più breve.",
-   "noteError": "La nota (§ 2) dice che la fem dell'induttore «tende a ridurre la corrente che lo alimenta». Vale solo mentre la corrente cresce: se diminuisce, la fem tende a sostenerla."
+   "noteError": "La nota (§ 2) dice che la fem dell'induttore «tende a ridurre la corrente che lo alimenta». Vale solo mentre la corrente cresce: se diminuisce, la fem tende a sostenerla. Nella decrescita la nota scrive anche che in $t = 0^+$, esclusa la batteria, la fem autoindotta vale $-\\mathcal{E}$: vale $+\\mathcal{E}$, mentre $-\\mathcal{E}$ è la tensione $\\Delta V_L$ ai capi dell'induttore."
   },
   {
    "id": "o08-energia-magnetica",
@@ -259,7 +260,7 @@
     "$$\\frac{1}{2}\\,\\frac{q^2}{C} + \\frac{1}{2}\\,L\\,i^2 = \\frac{1}{2}\\,\\frac{Q^2}{C}$$",
     "Passa dal campo elettrico del condensatore a quello magnetico dell'induttore, e torna indietro due volte per ogni periodo.",
     "È lo stesso problema della massa attaccata a una molla. La carica corrisponde allo spostamento, la corrente alla velocità, $L$ alla massa, che dà l'inerzia, e $1/C$ alla costante della molla.",
-    "Con 10 millihenry e un microfarad la pulsazione è di diecimila radianti al secondo, cioè circa 1600 hertz. Cambiando $C$ si cambia la frequenza: così si sintonizza una radio. In un circuito reale una resistenza c'è sempre, e le oscillazioni si smorzano."
+    "Con 10 millihenry e un microfarad la pulsazione è di diecimila radianti al secondo, che corrisponde a una frequenza $f = \\omega/2\\pi$ di circa 1600 hertz. Cambiando $C$ si cambia la frequenza: così si sintonizza una radio. In un circuito reale una resistenza c'è sempre, e le oscillazioni si smorzano."
    ],
    "followUps": [
     {
@@ -352,7 +353,8 @@
      "text": "Osserva che entro il raggio $r$ passa solo la frazione $r^2/R^2$ della corrente di spostamento."
     },
     {
-     "text": "Dentro le armature trova $B = \\mu_0ir/(2\\pi R^2)$, che cresce con $r$."
+     "text": "Dentro le armature trova $B = \\mu_0ir/(2\\pi R^2)$, che cresce con $r$.",
+     "key": true
     },
     {
      "text": "Fuori ritrova il campo del filo, $\\mu_0i/(2\\pi r)$."
@@ -521,7 +523,8 @@
      "key": true
     },
     {
-     "text": "Scrive $I = E_{max}^2/(2\\mu_0c)$, o la forma equivalente con $E_{max}B_{max}$."
+     "text": "Scrive $I = E_{max}^2/(2\\mu_0c)$, o la forma equivalente con $E_{max}B_{max}$.",
+     "key": true
     },
     {
      "text": "Spiega il fattore ½: la media del coseno al quadrato."
@@ -601,7 +604,7 @@
     "Se invece la superficie è uno specchio perfetto, l'onda torna indietro. La sua quantità di moto non si annulla soltanto: si inverte. La variazione è doppia, e lo è anche la pressione:",
     "$$P_{rifl} = \\frac{2I}{c}$$",
     "È come una palla: se rimbalza spinge più che se si ferma. Una superficie reale, che riflette solo in parte, sta fra i due casi.",
-    "Quanto vale? La luce del Sole al suolo, circa mille watt su metro quadro, esercita su una superficie nera circa tre milionesimi di pascal: la pressione atmosferica è trenta miliardi di volte più grande. Per questo non ce ne accorgiamo. Un laser da 25 milliwatt con un fascio di due millimetri, su uno specchio, dà circa $5\\times 10^{-5}\\,\\mathrm{Pa}$.",
+    "Quanto vale? La luce del Sole al suolo, circa mille watt su metro quadro, esercita su una superficie nera circa tre milionesimi di pascal: la pressione atmosferica è trenta miliardi di volte più grande. Per questo non ce ne accorgiamo. Un laser da 25 milliwatt con un fascio di due millimetri di diametro, su uno specchio, dà circa $5\\times 10^{-5}\\,\\mathrm{Pa}$.",
     "Nello spazio, dove non c'è attrito e l'effetto dura a lungo, conta: contribuisce a spingere le polveri nelle code delle comete, e si può usare per muovere una sonda con una grande vela riflettente."
    ],
    "followUps": [

@@ -23,7 +23,8 @@
      "text": "Definisce il flusso, $\\Phi_B = BA\\cos\\theta$, e dice i tre modi di farlo variare: campo, area, angolo."
     },
     {
-     "text": "Spiega il segno meno con la legge di Lenz: la corrente indotta si oppone alla variazione di flusso."
+     "text": "Spiega il segno meno con la legge di Lenz: la corrente indotta si oppone alla variazione di flusso.",
+     "key": true
     },
     {
      "text": "Fa un esempio con il verso: un magnete che si avvicina a una spira viene respinto."
@@ -132,7 +133,8 @@
      "text": "Trova la corrente se il circuito è chiuso su una resistenza: $i = Blv/R$."
     },
     {
-     "text": "Dice che la corrente dà una forza che frena la sbarretta, come vuole Lenz."
+     "text": "Dice che la corrente dà una forza che frena la sbarretta, come vuole Lenz.",
+     "key": true
     },
     {
      "text": "Chiude con l'energia: il lavoro di chi tira è uguale al calore dissipato, a velocità costante."
@@ -190,7 +192,8 @@
      "text": "Somma i contributi $B\\,\\omega x\\,dx$ da zero a $r$."
     },
     {
-     "text": "Arriva a $\\mathcal{E} = \\frac{1}{2}B\\omega r^2$."
+     "text": "Arriva a $\\mathcal{E} = \\frac{1}{2}B\\omega r^2$.",
+     "key": true
     },
     {
      "text": "Dice che la fem è continua, non alternata."
@@ -248,7 +251,8 @@
      "text": "Dice che la fem è massima quando il flusso è nullo, e nulla quando il flusso è massimo."
     },
     {
-     "text": "Definisce il valore efficace: la tensione continua che dissipa la stessa potenza media."
+     "text": "Definisce il valore efficace: la tensione continua che dissipa la stessa potenza media.",
+     "key": true
     },
     {
      "text": "Dà il fattore $\\sqrt 2$ e lo spiega: la media di $\\sin^2$ è ½."
@@ -297,10 +301,15 @@
      "text": "Dice che per la legge di Lenz frenano un conduttore che si muove nel campo."
     },
     {
-     "text": "Dà un uso utile: freni magnetici, forni o piani cottura a induzione."
+     "text": "Dà un uso utile: freni magnetici, forni o piani cottura a induzione.",
+     "key": true
     },
     {
-     "text": "Spiega come si riducono: nucleo di lamierini isolati fra loro, disposti parallelamente al campo."
+     "text": "Spiega come si riducono: nucleo di lamierini isolati fra loro, disposti parallelamente al campo.",
+     "key": true
+    },
+    {
+     "text": "Dice perché i lamierini funzionano: gli strati isolanti interrompono i percorsi delle correnti."
     }
    ],
    "answer": [
@@ -344,7 +353,8 @@
      "text": "Spiega la contraddizione con due superfici che hanno lo stesso contorno: una tagliata dal filo, l'altra passa fra le armature."
     },
     {
-     "text": "Scrive $i_s = \\varepsilon_0\\,d\\Phi_E/dt$."
+     "text": "Scrive $i_s = \\varepsilon_0\\,d\\Phi_E/dt$.",
+     "key": true
     },
     {
      "text": "Mostra che fra le armature $i_s$ è uguale alla corrente nel filo."

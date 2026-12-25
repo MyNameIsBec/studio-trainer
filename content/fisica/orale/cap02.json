@@ -18,7 +18,8 @@
      "key": true
     },
     {
-     "text": "Mette i passaggi nell'ordine giusto: avvicino, collego a terra, stacco la terra, allontano il corpo."
+     "text": "Mette i passaggi nell'ordine giusto: avvicino, collego a terra, stacco la terra, allontano il corpo.",
+     "key": true
     },
     {
      "text": "Dice che la carica totale si conserva: gli elettroni vengono dalla terra o ci vanno."
@@ -124,7 +125,7 @@
      "text": "Dà l'unità di misura, $\\mathrm{N/C}$ oppure $\\mathrm{V/m}$."
     },
     {
-     "text": "Descrive le linee di campo: dalle cariche positive alle negative, più fitte dove il campo è intenso."
+     "text": "Descrive le linee di campo: partono dalle cariche positive e finiscono sulle negative, oppure hanno un estremo all'infinito; sono più fitte dove il campo è intenso."
     }
    ],
    "answer": [
@@ -136,7 +137,7 @@
     "Per una carica puntiforme, dalla legge di Coulomb, il modulo è",
     "$$E = \\frac{1}{4\\pi\\varepsilon_0}\\,\\frac{|q|}{r^2}$$",
     "con direzione radiale: il campo esce dalle cariche positive ed entra nelle negative. Se le cariche sono molte vale la sovrapposizione: il campo totale è la somma vettoriale dei singoli campi. Se la carica è distribuita con continuità la divido in elementi $dq$ e la somma diventa un integrale.",
-    "Per disegnarlo uso le linee di campo. In ogni punto il campo è tangente alla linea. Partono dalle cariche positive e finiscono sulle negative, sono più fitte dove il campo è più intenso e non si incrociano mai, perché in un punto il campo ha una sola direzione."
+    "Per disegnarlo uso le linee di campo. In ogni punto il campo è tangente alla linea. Partono dalle cariche positive e finiscono sulle negative, oppure vanno all'infinito o vengono dall'infinito. Sono più fitte dove il campo è più intenso e non si incrociano mai, perché in un punto il campo ha una sola direzione."
    ],
    "followUps": [
     {
@@ -170,7 +171,8 @@
      "text": "Proietta con il coseno, $z/\\sqrt{R^2+z^2}$."
     },
     {
-     "text": "Arriva a $E_z = \\dfrac{1}{4\\pi\\varepsilon_0}\\dfrac{qz}{(R^2+z^2)^{3/2}}$."
+     "text": "Arriva a $E_z = \\dfrac{1}{4\\pi\\varepsilon_0}\\dfrac{qz}{(R^2+z^2)^{3/2}}$.",
+     "key": true
     },
     {
      "text": "Controlla i limiti: nullo nel centro, come una carica puntiforme da molto lontano."
@@ -280,7 +282,8 @@
      "text": "Ricava che l'energia cinetica è metà del modulo di quella potenziale, $K = -U/2$."
     },
     {
-     "text": "Conclude che l'energia totale è $E = U/2$, non $U$."
+     "text": "Conclude che l'energia totale è $E = U/2$, non $U$.",
+     "key": true
     },
     {
      "text": "Conosce il valore, $-13{,}6\\,\\mathrm{eV}$, oppure sa che cos'è un elettronvolt."

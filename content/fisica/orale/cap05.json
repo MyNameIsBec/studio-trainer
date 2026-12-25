@@ -50,7 +50,7 @@
     },
     {
      "question": "Se la forza magnetica non compie lavoro, chi solleva un pezzo di ferro con un elettromagnete?",
-     "answer": "L'energia viene dal campo e dal generatore che mantiene la corrente. La forza di Lorentz sulle cariche in moto cambia solo la direzione delle velocità: a compiere il lavoro sono altre forze, che le tengono nel materiale."
+     "answer": "L'energia viene dal campo magnetico e dal generatore che mantiene la corrente. La forza $q\\,\\vec v\\times\\vec B$ su una carica in moto non compie lavoro; il ferro però è attratto perché i suoi momenti magnetici stanno in un campo non uniforme, e l'energia del sistema diminuisce quando si avvicina."
     }
    ],
    "mistake": "Dire che la forza magnetica è diretta lungo le linee di campo, come quella elettrica: è perpendicolare."
