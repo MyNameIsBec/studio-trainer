@@ -50,6 +50,10 @@ Valori, affermazioni o istruzioni sbagliate.
 | Intervalli di Confidenza e Test di Ipotesi | §22, varianze non uguali | «Il test manuale condf della pastebin non si applica» | la frase non ha senso (resto di un copia e incolla). Senza varianze uguali `t.test(x1, x2)` usa Welch, che si può fare anche a mano |
 | Intervalli di Confidenza e Test di Ipotesi | §30.2, confronto fra i due test | il test con σ nota è molto conservativo «perché sottostima la dispersione reale» | σ = 1,414 è più grande di s = 0,349: l’errore standard è maggiore, non minore. E con σ corretta il test non è conservativo: rifiuta H₀ vera con probabilità α |
 | Intervalli di Confidenza e Test di Ipotesi | §30.2, regola pratica | «Se s < σ […] il test rigetta troppo spesso; se s > σ il test è troppo conservativo» | s cambia da un campione all’altro e la t ne tiene conto: con dati normali il test t rifiuta H₀ vera con probabilità α. Rifiuta troppo spesso chi usa s con i quantili della normale |
+| Regressione Lineare con R | §14.4, righe con valori mancanti | senza `na.omit()` `lm()` «butta via 42 righe: n passa da 153 a 111» | `lm(Ozone ~ Wind)` scarta solo le 37 righe senza `Ozone`: n = 116, coefficienti 96,87 e −5,55. Con `na.omit(airquality)` n = 111, coefficienti 99,04 e −5,73 |
+| Regressione Lineare con R | §10, `prezzo` nel modello multiplo | «non aggiunge informazione una volta controllate le altre variabili» | p = 0,184 è un mancato rifiuto. I dati sono simulati con un effetto del prezzo pari a −2: c’è e il test non lo rileva |
+| Regressione Lineare con R | §14.3, residui del 6 luglio | «i residui sono sostanzialmente regolari» | i residui di `mag ~ stations` hanno una curvatura: aggiungendo `stations^2` il termine ha p = 4 · 10⁻⁹. Non è un effetto della numerosità sul test di Shapiro-Wilk |
+| Regressione Lineare con R | §14.3, modello del 10 aprile | «Con n = 50 e Shapiro p = 0.630 il modello è ben specificato» | la normalità dei residui non dice se la forma è giusta: aggiungendo `dpi^2` il termine ha p = 0,03 |
 
 ## Precisazioni
 
@@ -88,3 +92,7 @@ Il valore scritto è giusto; manca un'avvertenza o un pezzo che serve nel commen
 | Intervalli di Confidenza e Test di Ipotesi | §17, decisione con l’intervallo | l’intervallo si usa «solo per test bilaterale» | vale per l’intervallo a due lati. Un test unilaterale al 5% corrisponde all’intervallo a un lato al 95%, che `t.test()` stampa con `alternative` |
 | Intervalli di Confidenza e Test di Ipotesi | §27, p-value | P(dati dato H₀) | è la probabilità, sotto H₀, di una statistica almeno così estrema, non di quei dati esatti |
 | Intervalli di Confidenza e Test di Ipotesi | §27, regione critica | «Regione critica del chi-quadrato solo a destra» | vale per indipendenza e adattamento. Nel test sulla varianza (§24) si rifiuta a sinistra, a destra o da entrambe le parti, secondo H₁ |
+| Regressione Lineare con R | §2, commento al codice | «versione campionaria → moltiplico per (n-1)/n» | di solito si chiama campionaria la covarianza con n − 1, quella di `cov()` (991,26). Quella calcolata, 971,44, ha divisore n, come la formula della nota |
+| Regressione Lineare con R | §8, intervalli di previsione | solo `interval = "confidence"` | è l’intervallo per la media di Y. Per una nuova osservazione serve `interval = "prediction"`, molto più largo |
+| Regressione Lineare con R | §13, valutazione del modello | «R² alto (> 0.7 buono)» | non è una soglia generale: dipende dal campo e dall’uso. R² alto non esclude residui con una curva |
+| Regressione Lineare con R | §14.4, quarto pannello | i punti con leverage alta «influenzano la retta» | leverage alta vuol dire x lontana dalla media. L’influenza dipende anche dal residuo: si guarda la distanza di Cook |
