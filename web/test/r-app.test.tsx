@@ -466,8 +466,36 @@ test('l’esercizio della prova in corso lo dice, senza bloccare; gli altri no',
   cleanup();
   Object.assign(view, { inOpenExam: true });
   try {
-    await openExercise();
-    expect(screen.getByText(/Questo esercizio è nella prova in corso/)).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Correggi' }) as HTMLButtonElement).disabled).toBe(false);
+    // Il server registra gli aiuti anche a chi l'ha già superato: le due frasi non si devono contraddire.
+    for (passed of [false, true]) {
+      await openExercise();
+      const top = screen.getByText(/Questo esercizio è nella prova in corso/).textContent!;
+      expect(top).toMatch(/suggerimento, la soluzione o il commento modello, il resoconto lo dirà.*«Correggi».*valori attesi/);
+      expect(screen.getByText(/Il commento modello contiene i risultati.*È nella prova in corso: leggerlo lo segna nel resoconto/)).toBeTruthy();
+      expect(screen.queryByText(/non registra nulla|registra «soluzione vista»/)).toBeNull();
+      expect((screen.getByRole('button', { name: 'Correggi' }) as HTMLButtonElement).disabled).toBe(false);
+      click('Correggi');
+      await screen.findByText('valori diversi');
+      expect(screen.getByText(/La soluzione modello contiene i risultati.*leggerla lo segna nel resoconto/)).toBeTruthy();
+    }
   } finally { delete view.inOpenExam; }
+});
+
+test('tornando sulla pagina durante una correzione, l’avviso sul commento segue l’esito appena arriva', async () => {
+  let finish = () => {};
+  const normal = fetch;
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    if (url.endsWith('/grade')) await new Promise<void>((done) => { finish = done; });
+    return normal(url, init);
+  }));
+  await openExercise();
+  click('Correggi');
+  const ta = await openExercise();
+  expect(screen.getByText(/leggerlo registra «soluzione vista»/)).toBeTruthy();
+  fireEvent.input(ta, { target: { value: 'scritto intanto' } });
+  grade = { ...graded, outcome: 'pass' };
+  passed = true;
+  finish();
+  expect(await screen.findByText(/leggerlo non registra nulla/)).toBeTruthy();
+  expect(ta.value).toBe('scritto intanto');
 });

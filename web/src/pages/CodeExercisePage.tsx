@@ -82,6 +82,9 @@ function ContinuePath({ step, primary }: { step: string; primary: boolean }) {
   );
 }
 
+/** Le correzioni in corso, per `draftKey`: durano anche se si lascia la pagina. */
+const grading = new Map<string, Promise<GradeReport>>();
+
 /** `step`: la tappa ("12/12.5") da cui si è aperto l'esercizio; manca se si arriva dall'elenco. */
 export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: string; step?: string }) {
   const api = useApi();
@@ -128,7 +131,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
     setView(null); setReport(null); setSolution(null); setLoadError(null); setActionError(null); setBusy(null);
     setOutput(null); setSelected(null);
     setSheet(false); setConfirmReset(false); setRefused(null);
-    api.getExercise(kind, id).then(
+    const loading = api.getExercise(kind, id).then(
       (v) => {
         if (cancelled) return;
         const { text, ok } = readText(draftKey);
@@ -136,6 +139,12 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       },
       (e: Error) => { if (!cancelled) setLoadError(e.message); },
     );
+    // Chi torna durante una correzione ha una scheda di prima dell'esito: arrivato quello, si rilegge. Il codice non si tocca.
+    const pending = r ? grading.get(draftKey) : undefined;
+    if (pending) {
+      Promise.allSettled([loading, pending]).then(() => (cancelled ? null : api.getExercise(kind, id)))
+        .then((v) => { if (v && !cancelled) setView(v); }).catch(() => {});
+    }
     return () => { cancelled = true; };
   }, [draftKey]);
 
@@ -195,7 +204,9 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
     working.current = true;
     setBusy('grade'); setActionError(null); setOutput(null); setAnnounce('');
     try {
-      const result = await api.grade(kind, id, code);
+      const pending = api.grade(kind, id, code);
+      grading.set(draftKey, pending);
+      const result = await pending.finally(() => { if (grading.get(draftKey) === pending) grading.delete(draftKey); });
       if (request.current !== n) return;
       setReport(result); setStale(false);
       if (result.outcome === 'pass') setPassedNow(true);
@@ -219,7 +230,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
   };
   const graded = report && !report.infrastructure;
   const passed = view.passed === true || passedNow;
-  const solutionNote = r && !passed && report !== null && !solution;
+  const solutionNote = r && (!passed || view.inOpenExam) && report !== null && !solution;
   const showSolution = async () => {
     const key = draftKey;
     try {
@@ -235,7 +246,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       {/* Di solito la traccia si apre con il suo titolo, a volte più preciso. */}
       {!/^\s*# /.test(view.trace) && <h1>{view.title}</h1>}
       {r && view.exam && <p class="hint">{view.exam}{slotOf(view.id) && `, esercizio ${slotOf(view.id)}`}</p>}
-      {view.inOpenExam && <p class="warnings" role="note">Questo esercizio è nella prova in corso. Se leggi un suggerimento o la soluzione, il resoconto lo dirà.</p>}
+      {view.inOpenExam && <p class="warnings" role="note">Questo esercizio è nella prova in corso. Se leggi un suggerimento, la soluzione o il commento modello, il resoconto lo dirà. Anche «Correggi» è un aiuto: mostra i valori attesi.</p>}
       <Trace text={view.trace} formulas={r} />
       <details>
         <summary>Traccia originale</summary>
@@ -288,7 +299,9 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
         </button>
         {report && !solution && <button type="button" aria-describedby={solutionNote ? 'r-soluzione-nota' : undefined} onClick={showSolution}>Mostra soluzione modello</button>}
       </div>
-      {solutionNote && <p class="hint" id="r-soluzione-nota">La soluzione modello contiene i risultati: leggerla registra «soluzione vista».</p>}
+      {solutionNote && <p class="hint" id="r-soluzione-nota">{view.inOpenExam
+        ? 'La soluzione modello contiene i risultati. È nella prova in corso: leggerla lo segna nel resoconto.'
+        : 'La soluzione modello contiene i risultati: leggerla registra «soluzione vista».'}</p>}
       {r && (
         <p class="hint" id="r-selezione">
           «Esegui» prova il codice senza correggerlo. {RUN_KEY_HINT}
@@ -303,7 +316,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       )}
       {r && report && stale && <p class="hint">Correzione di prima dell’ultimo «Esegui»: se hai cambiato il codice, premi di nuovo «Correggi».</p>}
       {report && <GradeReportView report={report} />}
-      {r && <RComment key={draftKey} id={id} passed={passed} />}
+      {r && <RComment key={draftKey} id={id} passed={passed} inOpenExam={view.inOpenExam === true} />}
       {report && report.outcome !== 'pass' && !(r && report.infrastructure) && <StudyLinks read intro="Prima di riprovare, ripassa:" links={view.studyLinks ?? []} />}
       {r && step && <BackToStep prefix={prefix} step={step} />}
       {step && <ContinuePath step={step} primary={report?.outcome === 'pass'} />}

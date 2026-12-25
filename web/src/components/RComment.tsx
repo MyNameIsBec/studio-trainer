@@ -5,9 +5,9 @@ import { Markdown } from './Markdown.tsx';
 
 /**
  * Il commento ai risultati dello studente, da confrontare con quello modello. Il modello arriva solo quando lo si
- * chiede: contiene anche i valori dei risultati.
+ * chiede: contiene anche i valori dei risultati. `inOpenExam`: allora leggerlo si registra sempre, anche a chi l'ha superato.
  */
-export function RComment({ id, passed }: { id: string; passed: boolean }) {
+export function RComment({ id, passed, inOpenExam }: { id: string; passed: boolean; inOpenExam: boolean }) {
   const api = useApi();
   const { id: subject } = useSubject();
   const key = subjectKey(subject, `draft:r:${id}:commento`);
@@ -46,7 +46,7 @@ export function RComment({ id, passed }: { id: string; passed: boolean }) {
       {model === null && (
         <>
           <p class="hint" id="r-modello-nota">
-            Il commento modello contiene i risultati dell’esercizio. {passed
+            Il commento modello contiene i risultati dell’esercizio. {inOpenExam ? 'È nella prova in corso: leggerlo lo segna nel resoconto.' : passed
               ? 'L’hai già superato: leggerlo non registra nulla.'
               : 'Non l’hai ancora superato: leggerlo registra «soluzione vista».'}
           </p>
