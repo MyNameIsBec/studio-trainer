@@ -98,19 +98,30 @@ const digits = (n: number) => (x: number): number => Number(x.toPrecision(n));
 const decimals = (n: number) => (x: number): number => Number(x.toFixed(n));
 const same = (x: number): number => x;
 /** I quantili come li danno R e le tavole: 1,645 si legge anche 1,64 o 1,65, e 2,576 anche 2,57 o 2,58. */
-const TABLES: ((q: number) => number)[] = [
-  same, decimals(3), decimals(2),
-  (q) => (Math.abs(q - 1.645) < 0.001 ? 1.64 : Math.abs(q - 2.576) < 0.001 ? 2.57 : decimals(2)(q)),
-];
+const table = (low: boolean) => (q: number): number =>
+  (Math.abs(q - 1.645) < 0.001 ? (low ? 1.64 : 1.65) : Math.abs(q - 2.576) < 0.001 ? (low ? 2.57 : 2.58) : decimals(2)(q));
+const TABLES: ((q: number) => number)[] = [same, decimals(3), table(true), table(false)];
 
-/** Ogni combinazione di arrotondamenti ammessa: la media tiene quattro cifre, gli altri passaggi tre o quattro. */
-function styles(): Stile[] {
+/** Ogni combinazione di arrotondamenti a tre o quattro cifre. La media scritta nella traccia non si riduce a tre: è un dato. */
+function styles(means: ((x: number) => number)[]): Stile[] {
   const out: Stile[] = [];
-  for (const r of [same, digits(4), digits(3)]) for (const m of [same, digits(4), digits(5)]) for (const z of TABLES)
-    for (const [t, chi] of [[same, same], [decimals(3), decimals(3)], [decimals(3), decimals(2)]] as const)
-      for (const s of [same, decimals(2), decimals(3)]) out.push({ r, m, z, t, chi, s });
+  for (const r of [same, digits(4), digits(3)]) for (const m of means) for (const z of TABLES)
+    for (const [t, chi] of [[same, same], [decimals(3), decimals(3)], [decimals(3), decimals(2)], [decimals(2), decimals(2)]] as const)
+      for (const s of [same, decimals(2), decimals(3)]) out.push({ r, m, dato: m === THREE ? same : m, z, t, chi, s });
   return out;
 }
+const THREE = digits(3);
+/**
+ * Le sole situazioni originali in cui tre cifre non bastano (la traccia ne chiede quattro). Non si possono scartare, e una
+ * tolleranza più larga accetterebbe errori veri.
+ */
+const TOO_ROUNDED: Record<string, { seeds: number[]; parts: string[] }> = {
+  // 15,7² = 246,49 dà 247 al posto di 246
+  'numerosita-campione': { seeds: [0], parts: ['n'] },
+  // la media 40,44 ridotta a 40,4, e 36,82 a 36,8: l'intervallo si sposta troppo rispetto alla sua ampiezza
+  'intervallo-media-sigma-ignota': { seeds: [0, 1], parts: ['inf', 'sup'] },
+};
+
 const comma = (s: string): string => s.replace('.', ',');
 const PROBABILITY = new Set(['pb', 'bayes', 'ab', 'b', 'a_dato_b', 'nb_dato_na', 'ge', 'fra', 'due', 'esatti', 'coda', 'prima', 'seconda', 'p', 'stima']);
 
@@ -131,36 +142,43 @@ function writings(id: string, p: CalcPart, x: number, dec: number | undefined): 
 }
 
 test('una risposta giusta non è mai bocciata: tutte le varianti, tutti gli arrotondamenti ammessi', { timeout: 300_000 }, () => {
-  const all = styles();
-  const report: Record<string, string> = {};
-  const rejected: string[] = [];
+  const all = styles([same, digits(4), digits(5), THREE]);
+  const report: Record<string, { provate: number; bocciate: number; semi: number[] }> = {};
+  const unexpected: string[] = [];
   for (const e of EXERCISES) {
-    let tried = 0;
-    let refused = 0;
+    const count = (report[e.id] = { provate: 0, bocciate: 0, semi: [] as number[] });
+    const known = TOO_ROUNDED[e.id];
     variants(e.id).forEach((v, seed) => {
       const { parts } = e.instance(seed);
       const answers = new Map(parts.map((p) => [p.id, new Set<string>()]));
+      // le risposte raggiungibili tenendo quattro cifre: queste non hanno eccezioni
+      const careful = new Set<string>();
       for (const st of all) {
         const mine = RISOLTI[e.id]!(v.dati, st);
-        for (const p of parts) for (const w of writings(e.id, p, mine[p.id]!, v.altri?.dec as number | undefined)) answers.get(p.id)!.add(w);
+        for (const p of parts) for (const w of writings(e.id, p, mine[p.id]!, v.altri?.dec as number | undefined)) {
+          answers.get(p.id)!.add(w);
+          if (known && st.m !== THREE && st.r(1.2345) !== 1.23) careful.add(`${p.id} ${w}`);
+        }
       }
       for (const p of parts) for (const w of answers.get(p.id)!) {
-        tried++;
-        if (e.id === 'numerosita-campione' && seed === 0 && p.id === 'n' && Number(w.replace(',', '.')) === 247) {
-          // L'unico caso che resta: con tre cifre 15,7² = 246,49 dà 247. La traccia ne chiede quattro, e il messaggio dice perché.
-          expect(checkPart(p, w).message).toContain('Un arrotondamento nei passaggi');
-          continue;
-        }
-        if (checkPart(p, w).state !== 'giusta') {
-          refused++;
-          rejected.push(`${e.id} ${seed} ${p.id}: ${w} invece di ${p.value} (tolleranza ${(p.tol ?? 0) * Math.abs(p.value)})`);
-        }
+        count.provate++;
+        if (checkPart(p, w).state === 'giusta') continue;
+        count.bocciate++;
+        if (!count.semi.includes(seed)) count.semi.push(seed);
+        if (!known || !known.seeds.includes(seed) || !known.parts.includes(p.id) || careful.has(`${p.id} ${w}`))
+          unexpected.push(`${e.id} ${seed} ${p.id}: ${w} invece di ${p.value} (tolleranza ${(p.tol ?? 0) * Math.abs(p.value)})`);
       }
     });
-    report[e.id] = `${refused} bocciate su ${tried}`;
   }
-  if (process.env.SO_RAPPORTO) fs.writeFileSync(process.env.SO_RAPPORTO, JSON.stringify(report, null, 1));
-  expect(rejected.length, `${JSON.stringify(report, null, 1)}\n${rejected.slice(0, 40).join('\n')}`).toBe(0);
+  if (process.env.SO_RAPPORTO) fs.writeFileSync(process.env.SO_RAPPORTO, JSON.stringify(report));
+  expect(unexpected.length, unexpected.slice(0, 40).join('\n')).toBe(0);
+  // un'eccezione che non serve più va tolta
+  for (const [id, { seeds: s }] of Object.entries(TOO_ROUNDED)) expect(report[id]!.semi, id).toEqual(s);
+});
+
+test('numerosità della nota: chi arriva a 247 legge il motivo', () => {
+  const n = byId('numerosita-campione').instance(0).parts.find((p) => p.id === 'n')!;
+  expect(checkPart(n, '247').message).toContain('Un arrotondamento nei passaggi');
 });
 
 // ---- corrispondenza con lo script R ----

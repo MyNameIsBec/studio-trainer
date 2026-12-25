@@ -34,6 +34,10 @@ ciclo <- function(x, i) x[[(i - 1) %% length(x) + 1]]
 cifre3 <- function(x) signif(x, 3)
 cifre4 <- function(x) signif(x, 4)
 
+# Le situazioni originali non si possono scartare: lì la media campionaria va tenuta con quattro cifre. Per i dati
+# estratti dev'essere accettato anche chi la arrotonda a tre.
+originale <- FALSE
+
 genera <- function(seme, originali, estrai, risolvi) {
   set.seed(seme)
   fatte <- list()
@@ -46,7 +50,9 @@ genera <- function(seme, originali, estrai, risolvi) {
     fatte[[length(fatte) + 1]] <<- c(d, list(attesi = attesi, errori = errori[lengths(errori) > 0]), if (length(r$altri)) list(altri = r$altri))
     TRUE
   }
+  originale <<- TRUE
   for (o in originali) if (!aggiungi(o, 2)) stop("situazione originale non adatta: ", seme, " ", o$origine)
+  originale <<- FALSE
   while (length(fatte) < VARIANTI) {
     i <- length(fatte) + 1
     ok <- FALSE
@@ -286,10 +292,10 @@ tavola_z <- function(q) unique(c(q, round(q, 2), round(q, 3), if (abs(q - 1.6449
 
 # Estremi: gli errori sono quelli del margine, più lo scambio.
 estremi <- function(m, margine, errori, vicini, validi, dec) {
-  tol <- tol_estremo(margine, dec, m)
+  tol <- tol_estremo(margine, dec, m); medie <- c(m, cifre4(m), if (!originale) cifre3(m))
   lato <- function(s) parte(m + s * margine, tol,
     c(lapply(errori, function(e) m + s * e), list(scambiati = m - s * margine)), lapply(vicini, function(e) m + s * e),
-    c(outer(c(m, cifre4(m)), s * validi, "+"), round(outer(c(m, cifre4(m)), s * validi, "+"), dec)))
+    c(outer(medie, s * validi, "+"), round(outer(medie, s * validi, "+"), dec)))
   list(inf = lato(-1), sup = lato(1))
 }
 
@@ -489,10 +495,10 @@ test_proporzione <- function() {
     ph <- d$x / d$n; p0 <- d$p0; n <- d$n
     se <- sqrt(p0 * (1 - p0) / n); se_ph <- sqrt(ph * (1 - ph) / n); diff <- ph - p0; oss <- diff / se
     a <- if (d$coda == "bilaterale") 1 - d$alfa / 2 else 1 - d$alfa
-    parti <- parti_test(oss, c(se, cifre3(se), cifre4(se)), c(diff, cifre4(ph) - p0), .005 + .012 * abs(oss), d$coda, d$alfa, pnorm, qnorm,
+    parti <- parti_test(oss, c(se, cifre3(se), cifre4(se)), c(diff, cifre3(ph) - p0, cifre4(ph) - p0), .005 + .012 * abs(oss), d$coda, d$alfa, pnorm, qnorm,
       list(senza_radice = diff / (p0 * (1 - p0) / n), senza_n = diff / sqrt(p0 * (1 - p0))), tol_crit = TOL_Z, crit_validi = tavola_z(qnorm(a)))
     parti$oss$vicini <- list(se_stimato = diff / se_ph)
-    list(parti = c(list(stima = parte(ph, .0005 + .002 * ph, list(), validi = c(ph, cifre4(ph))),
+    list(parti = c(list(stima = parte(ph, .0005 + .002 * ph, list(), validi = c(ph, cifre3(ph), cifre4(ph))),
       se = parte(se, .01 * se, list(senza_radice = p0 * (1 - p0) / n), list(se_stimato = se_ph), c(se, cifre3(se), cifre4(se)))), parti))
   }
   genera(113, list(list(contesto = "lenti", dati = list(x = 18, n = 100, p0 = .12, alfa = .05, coda = "destra"))), function(i) {

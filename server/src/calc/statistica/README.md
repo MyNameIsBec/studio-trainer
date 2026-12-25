@@ -39,9 +39,14 @@ Il seme 0 è la situazione della nota o dell'appello, scritto in `source`. Un al
 
 **Probabilità e p-value piccoli.** Una tolleranza solo relativa boccerebbe chi scrive 0,002 per 0,0016: ha usato i tre decimali che la traccia chiede. Per questo c'è una parte fissa di 0,0005, mezza unità del terzo decimale. Una parte fissa più grande accetterebbe errori veri: 0,0016 e 0,0003 (P(X > k) al posto di P(X ≥ k)) devono restare diversi. Il p-value accetta anche ciò che si ottiene partendo da una statistica accettata, per esempio con due decimali come sulle tavole. I dati sono scelti con p ≥ 0,004 e lontano da α: nessun arrotondamento ammesso può cambiare la decisione.
 
-**Le risposte valide.** Il generatore scarta i dati per cui un conto lecito esce dal 95% della tolleranza, o per cui un errore tipico cade a meno di 2,5 tolleranze (2 per le situazioni originali). Il test `server/test/calc/statistica.test.ts` rifà tutto da capo con formule e distribuzioni scritte in TypeScript (`statistica-conti.ts`): prima senza arrotondare, e i valori devono coincidere con quelli di R; poi con ogni combinazione di arrotondamenti ammessi, su tutte le varianti, e nessuna risposta dev'essere bocciata. Con `SO_RAPPORTO=/percorso/file.json` scrive quante ne ha provate.
+**Le risposte valide.** Il generatore scarta i dati per cui un conto lecito esce dal 95% della tolleranza, o per cui un errore tipico cade a meno di 2,5 tolleranze (2 per le situazioni originali). Il test `server/test/calc/statistica.test.ts` rifà tutto da capo con formule e distribuzioni scritte in TypeScript (`statistica-conti.ts`): prima senza arrotondare, e i valori devono coincidere con quelli di R; poi con ogni combinazione di arrotondamenti a tre o quattro cifre, su tutte le varianti. Con `SO_RAPPORTO=/percorso/file.json` scrive quante risposte ha provato e quante ne sono state bocciate.
 
-Resta un caso solo: numerosità al seme 0. Con tre cifre 15,68 diventa 15,7 e la formula dà 247 al posto di 246. La traccia chiede quattro cifre e avverte che con meno il risultato può cambiare; chi scrive 247 legge il motivo.
+Con quattro cifre nei passaggi, come chiede la traccia, nessuna risposta è bocciata. Con tre cifre restano tre situazioni originali, che non si possono scartare (71 risposte su 45.310); il test le elenca in `TOO_ROUNDED` e non ne ammette altre:
+
+- `intervallo-media-sigma-ignota`, semi 0 e 1 (25 giugno e 22 gennaio): la media 40,44 ridotta a 40,4, o 36,82 a 36,8, sposta troppo gli estremi. Una tolleranza più larga accetterebbe il quantile z al posto di t;
+- `numerosita-campione`, seme 0: 15,68 ridotto a 15,7 dà 247 al posto di 246. La traccia avverte che con meno cifre n può cambiare; chi scrive 247 legge il motivo.
+
+La media **scritta** nella traccia dei test (per esempio 40,4417) è un dato: ridurla a tre cifre non è un arrotondamento ammesso, e il test non lo prova.
 
 ## Errori tipici
 

@@ -102,10 +102,10 @@ test('un esercizio di calcolo tolto non compare fra i più sbagliati', async () 
 
 /** Con le note vere: ogni esercizio si raggiunge studiando. */
 const real = loadConfig({});
-test.each([
+const realNotes = [SUBJECTS.fisica, SUBJECTS.statistica].every((s) => fs.existsSync(path.join(real.vaultDir, s.chapters[0]!.note)));
+test.skipIf(!realNotes).each([
   ['fisica', FISICA], ['statistica', loadStatistica(real.contentDir)],
 ] as const)('note vere: ogni esercizio di %s è pronto in una tappa e una sola', async (id, exercises) => {
-  if (!fs.existsSync(path.join(real.vaultDir, SUBJECTS[id].chapters[0]!.note))) return;
   const subject = openSubject({ ...config, vaultDir: real.vaultDir, dataDir: path.join(tmp, 'vere') }, SUBJECTS[id], [], createCalcModule([...exercises]));
   const other = buildApp({ config: { ...config, vaultDir: real.vaultDir }, store: soStore, subjects: [subject] });
   const paths = (await other.inject(`/api/${id}/study`)).json() as { chapter: number; steps: { sezione: string; practice: number }[] }[];

@@ -61,8 +61,10 @@ function count(pmf: (k: number) => number, kind: string, k: number): number {
 export interface Stile {
   /** Arrotonda un risultato intermedio. */
   r(x: number): number;
-  /** Arrotonda la media campionaria. */
+  /** Arrotonda la media campionaria (o la proporzione) che calcola lui. */
   m(x: number): number;
+  /** Arrotonda la media campionaria scritta nella traccia. */
+  dato(x: number): number;
   /** Arrotonda il quantile letto sulle tavole. */
   z(q: number): number;
   t(q: number): number;
@@ -71,7 +73,7 @@ export interface Stile {
   s(x: number): number;
 }
 const same = (x: number): number => x;
-export const ESATTO: Stile = { r: same, m: same, z: same, t: same, chi: same, s: same };
+export const ESATTO: Stile = { r: same, m: same, dato: same, z: same, t: same, chi: same, s: same };
 
 const total = (x: number[]): number => x.reduce((a, b) => a + b, 0);
 const mean = (x: number[]): number => total(x) / x.length;
@@ -140,10 +142,10 @@ export const RISOLTI: Record<string, (d: any, st: Stile) => Results> = {
   },
   'test-media-sigma-nota': (d, st) => {
     const sd = d.sd ?? st.r(Math.sqrt(d.var));
-    return test(st.m(d.media) - d.mu0, st.r(sd / Math.sqrt(d.n)), d, zQuantile(st), pnorm, st);
+    return test(st.dato(d.media) - d.mu0, st.r(sd / Math.sqrt(d.n)), d, zQuantile(st), pnorm, st);
   },
   'test-media-sigma-ignota': (d, st) =>
-    test(st.m(d.media) - d.mu0, st.r(st.r(d.sd) / Math.sqrt(d.n)), d, (p) => st.t(qt(p, d.n - 1)), (x) => pt(x, d.n - 1), st),
+    test(st.dato(d.media) - d.mu0, st.r(st.r(d.sd) / Math.sqrt(d.n)), d, (p) => st.t(qt(p, d.n - 1)), (x) => pt(x, d.n - 1), st),
   'intervallo-varianza': (d, st) => {
     const s2 = st.r(d.x ? variance(d.x) : d.s ** 2);
     const [alto, basso] = [st.chi(qchisq((1 + d.conf) / 2, d.n - 1)), st.chi(qchisq((1 - d.conf) / 2, d.n - 1))];
