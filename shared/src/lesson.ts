@@ -33,7 +33,18 @@ export interface PracticeItem extends PracticeExercise {
   after: SectionRef | null;
 }
 
+/** Un punto in cui la nota sbaglia, o è giusta solo a una condizione che non dice (`precisazione`). Testi con formule `$…$`. */
+export interface NoteErratum {
+  tipo: 'errore' | 'precisazione';
+  /** Le sezioni della tappa a cui si riferisce. */
+  sezioni: string[];
+  nota: string;
+  giusto: string;
+}
+
 export interface LessonView extends LessonStep {
+  /** Prima gli errori; assente se non ce ne sono. Da non mostrare prima della domanda iniziale: può contenere la risposta. */
+  errata?: NoteErratum[];
   status: LessonStatus;
   /** Domanda da provare prima di leggere: è anche la prima di `check`. */
   pretest: TheoryQuestionView | null;

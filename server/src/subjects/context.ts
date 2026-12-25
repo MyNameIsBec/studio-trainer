@@ -8,6 +8,7 @@ import type { Config } from '../config.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import { SETTINGS_KEY } from '../routes/plan.ts';
 import { openStore, type ProgressStore } from '../store/db.ts';
+import { loadErrata, type Erratum } from '../study/errata.ts';
 import { createLessons, StudyError, type Lessons } from '../study/lessons.ts';
 import { isEmptyBank, loadTheoryBank, type TheoryBank } from '../theory/bank.ts';
 
@@ -20,6 +21,8 @@ export interface SubjectContext {
   calc?: CalcModule;
   /** Se manca, `buildApp` la ricava dagli altri campi. */
   lessons?: Lessons;
+  /** Errori noti delle note, da dire nelle lezioni. */
+  errata?: Erratum[];
   /** Contenuti che non si sono potuti leggere, in frasi per lo studente. */
   problems?: string[];
 }
@@ -29,13 +32,15 @@ export const subjectContentDir = ({ contentDir }: Pick<Config, 'contentDir'>, id
 export const progressFile = ({ dataDir }: Pick<Config, 'dataDir'>, id: SubjectId): string =>
   path.join(id === 'so' ? dataDir : path.join(dataDir, id), 'progress.sqlite');
 
-/** Le domande della materia; un file guasto le toglie tutte, ma non deve impedire l'avvio delle altre materie. */
-function openBank(dir: string, profile: SubjectProfile): Pick<SubjectContext, 'bank' | 'problems'> {
+const BANK_UNREAD = 'Domande di teoria non caricate';
+
+/** Un contenuto guasto manca tutto, ma non deve impedire l'avvio: né della materia né delle altre. */
+function open<T>(load: () => T, fallback: () => T, dir: string, unread: string): { value: T; problems: string[] } {
   try {
-    return { bank: loadTheoryBank(dir, profile) };
+    return { value: load(), problems: [] };
   } catch (e) {
     const reason = (e as Error).message.replaceAll(dir + path.sep, '').replaceAll(dir, path.basename(dir)).replace(/\s+/g, ' ');
-    return { bank: loadTheoryBank('', profile), problems: [`Domande di teoria non caricate: ${reason}`] };
+    return { value: fallback(), problems: [`${unread}: ${reason}`] };
   }
 }
 
@@ -43,16 +48,21 @@ function openBank(dir: string, profile: SubjectProfile): Pick<SubjectContext, 'b
 export function openSubject(config: Config, profile: SubjectProfile, modules: CodeExerciseModule[] = [], calc?: CalcModule): SubjectContext {
   const file = progressFile(config, profile.id);
   fs.mkdirSync(path.dirname(file), { recursive: true });
+  const dir = subjectContentDir(config, profile.id);
+  const theoryDir = path.join(dir, 'theory');
+  const bank = open(() => loadTheoryBank(theoryDir, profile), () => loadTheoryBank('', profile), theoryDir, BANK_UNREAD);
+  const errata = open(() => loadErrata(path.join(dir, 'errata.json'), profile), () => [], dir, 'Avvisi sugli errori delle note non caricati');
   return {
     profile, modules, calc,
     store: openStore(file),
-    ...openBank(path.join(subjectContentDir(config, profile.id), 'theory'), profile),
+    bank: bank.value, errata: errata.value,
+    problems: [...bank.problems, ...errata.problems],
   };
 }
 
-export const subjectLessons = (config: Config, { profile, store, bank, modules, calc }: SubjectContext): Lessons =>
+export const subjectLessons = (config: Config, { profile, store, bank, modules, calc, errata }: SubjectContext): Lessons =>
   createLessons({
-    vaultDir: config.vaultDir, bank, store, subject: profile,
+    vaultDir: config.vaultDir, bank, store, subject: profile, errata,
     exercises: () => [...modules.flatMap((m) => m.list()), ...(calc?.list() ?? []).map((e) => ({ ...e, kind: 'calc' as const }))],
   });
 
@@ -96,7 +106,7 @@ export function subjectOverview(config: Config, { profile, store, bank, modules,
     missing: [
       ...problems, ...unread,
       ...(!fs.existsSync(dir) ? [`Manca la cartella dei contenuti: ${path.join(path.basename(config.contentDir), profile.id)}.`] : []),
-      ...(!questions && unread.length === 0 ? ['Non ci sono ancora domande di teoria.'] : []),
+      ...(!questions && !unread.some((p) => p.startsWith(BANK_UNREAD)) ? ['Non ci sono ancora domande di teoria.'] : []),
       ...(!exercises ? ['Non ci sono ancora esercizi.'] : []),
     ],
   };

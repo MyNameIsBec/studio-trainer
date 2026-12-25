@@ -9,15 +9,21 @@ interface Q { id: string; stem: string; options: string[]; spiegazione: string }
 const dir = path.join(import.meta.dirname, '../../content/fisica/theory');
 const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json'));
 
+function expectDrawable(id: string, text: string): void {
+  splitFormulas(text).forEach((piece, i) => {
+    if (i % 2 === 0) expect(piece, `${id}: formula non riconosciuta`).not.toMatch(/[$\\^_`]/);
+    else expect(() => katex.renderToString(piece, { throwOnError: true, strict: 'error' }), `${id}: ${piece}`).not.toThrow();
+  });
+}
+
 test.each(files)('%s', (file) => {
   const { questions } = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')) as { questions: Q[] };
   expect(questions.length).toBeGreaterThan(0);
-  for (const q of questions) {
-    for (const text of [q.stem, ...q.options, q.spiegazione]) {
-      splitFormulas(text).forEach((piece, i) => {
-        if (i % 2 === 0) expect(piece, `${q.id}: formula non riconosciuta`).not.toMatch(/[$\\^_`]/);
-        else expect(() => katex.renderToString(piece, { throwOnError: true, strict: 'error' }), `${q.id}: ${piece}`).not.toThrow();
-      });
-    }
-  }
+  for (const q of questions) for (const text of [q.stem, ...q.options, q.spiegazione]) expectDrawable(q.id, text);
+});
+
+test('errata.json: gli avvisi delle lezioni', () => {
+  const { voci } = JSON.parse(fs.readFileSync(path.join(dir, '../errata.json'), 'utf8')) as { voci: { voce: string; nota: string; giusto: string }[] };
+  expect(voci.length).toBeGreaterThan(0);
+  for (const { voce, nota, giusto } of voci) for (const text of [nota, giusto]) expectDrawable(voce, text);
 });

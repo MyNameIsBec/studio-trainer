@@ -2,6 +2,8 @@
 
 Ogni valore è stato ricalcolato con le costanti delle note. Negli **Errori** la nota è sbagliata: l'app usa il valore ricalcolato. Nelle **Precisazioni** ciò che la nota scrive è giusto, ma solo sotto una condizione che non dice, o incompleto.
 
+Le lezioni mostrano una versione breve di queste voci, in `errata.json`: chi ne aggiunge, toglie o rinomina una qui lo fa anche lì (un test confronta i due elenchi, e le citazioni con le note).
+
 # Errori
 
 ## Esercizi - Elettrostatica - Campo e Potenziale § Esercizio 2 (`tre-cariche-allineate`), punto (a)
