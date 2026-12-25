@@ -344,3 +344,26 @@ test('R che manca si dice prima; Sistemi Operativi non ha queste prove', async (
   expect(await get(URL)).toMatchObject({ noR: true });
   expect((await app.inject('/api/exams')).statusCode).toBe(404);
 });
+
+test('gli ultimi due appelli restano da parte: anteprima e prova mista usano gli stessi esercizi', async () => {
+  const seven = [...DATES, '2026-06-08', '2026-06-25', '2026-07-06'];
+  items = seven.flatMap((d) => R_SLOTS.map((slot) => ({ ...items[0]!, id: `${d}-${slot.toLowerCase()}`, exam: `Appello ${d}`, slot })));
+  // Gli altri cinque già superati: senza la riserva, la mista prenderebbe proprio i due mai visti.
+  for (const { id } of items.filter((e) => e.id < '2026-06-20')) store.addAttempt({ kind: 'r', exerciseId: id, chapter: 1, outcome: 'pass', durationMs: 1, at: '2026-12-01T10:00:00.000Z', simulationId: null });
+  const before = await get<RExamOverview>(URL);
+  expect(before.held).toEqual(['2026-06-25', '2026-07-06']);
+  expect(before.mixed).toEqual({ history: R_SLOTS.map(() => 'superato') });
+  const mixed = await start({ kind: 'mista', durationMin: 180 });
+  expect(mixed.spec.exercises.every((e) => e.id < '2026-06-20')).toBe(true);
+  expect(mixed.spec.exercises).toHaveLength(before.mixed!.history.length);
+  await app.inject({ method: 'DELETE', url: `${URL}/${mixed.spec.id}` });
+  // Avviato come appello, anche se poi abbandonato, non è più da parte: l'anteprima lo dice e la prova lo usa.
+  const appello = await start({ kind: 'appello', key: '2026-06-25', durationMin: 180 });
+  await app.inject({ method: 'DELETE', url: `${URL}/${appello.spec.id}` });
+  const after = await get<RExamOverview>(URL);
+  expect(after.held).toEqual(['2026-07-06']);
+  const again = await start({ kind: 'mista', durationMin: 180 });
+  const history = new Map(after.appelli.flatMap((a) => a.exercises.map((e) => [`${a.key}-${e.slot.toLowerCase()}`, e.history])));
+  expect(again.spec.exercises.map((e) => history.get(e.id)).sort()).toEqual([...after.mixed!.history].sort());
+  expect(again.spec.exercises.some((e) => e.id.startsWith('2026-07-06'))).toBe(false);
+});

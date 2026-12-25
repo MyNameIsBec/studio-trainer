@@ -44,6 +44,22 @@ export function historyOf(attempts: Attempt[], help: HelpRecord[], started: Pick
   return seen;
 }
 
+/** Quanti appelli, fra i più recenti, restano da parte come prove finali. */
+const HELD = 2;
+const MIN_POOL = R_SLOTS.length;
+
+/** Gli ultimi appelli, finché non si avviano come appello o non se ne sono già visti tutti gli esercizi. */
+export const heldAppelli = (pool: Appello[], started: Pick<RExamSpec, 'kind' | 'exercises'>[], seen: SeenMap): Appello[] =>
+  pool.slice(-HELD).filter(({ exercises }) => !exercises.every((e) => seen.has(e.id))
+    && !started.some((s) => s.kind === 'appello' && s.exercises.some((x) => exercises.some((e) => e.id === x.id))));
+
+/** Gli appelli da cui pesca la prova mista; se senza quelli da parte non bastano, tutti. */
+export function mixedPool(pool: Appello[], started: Pick<RExamSpec, 'kind' | 'exercises'>[], seen: SeenMap): Appello[] {
+  const held = heldAppelli(pool, started, seen);
+  const rest = pool.filter((a) => !held.includes(a));
+  return rest.length >= MIN_POOL ? rest : pool;
+}
+
 /** Quanto è poco adatta una scelta: esercizi già visti, poi superati, poi visti di recente. Si confronta in quest'ordine. */
 type Cost = readonly [seen: number, passed: number, recent: number];
 const NONE: Cost = [0, 0, 0];

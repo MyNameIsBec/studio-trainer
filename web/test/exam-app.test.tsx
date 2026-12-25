@@ -143,7 +143,7 @@ beforeEach(() => {
         { key: '2026-01-22', label: 'Appello del 22 gennaio 2026', exercises: R_SLOTS.map((slot) => ({ slot, history: 'nuovo' as const })) },
         { key: '2026-07-06', label: 'Appello del 6 luglio 2026', exercises: [{ slot: 'E1', history: 'superato' }, { slot: 'E2', history: 'non-superato' }, { slot: 'E3', history: 'soluzione-vista' }, { slot: 'E4', history: 'nuovo' }] },
       ],
-      mixed: { history: ['nuovo', 'nuovo', 'nuovo', 'nuovo'] }, open: null, history: [], redo: [],
+      mixed: { history: ['nuovo', 'nuovo', 'nuovo', 'nuovo'] }, held: ['2026-06-25', '2026-07-06'], open: null, history: [], redo: [],
     },
     spec: null, work: null, results: {}, submittedAt: '', outcome: () => ({}), help: {}, grades: [], noStart: false, calls: [], down: false, loseSubmit: false, gate: null, run: { stdout: '[1] 42\n', plots: [], durationMs: 3 }, runs: [], runGate: null,
   };
@@ -677,4 +677,16 @@ test.each(['con', 'senza'])('archivio pieno e poi libero, %s avviso dall’altra
   expect(code('E1').value).toBe(notice === 'con' ? 'mio' : 'mio 2');
   fireEvent.click(button('Usa l’altra versione'));
   expect(code('E1').value).toBe('più recente');
+});
+
+test('la pagina dice quali appelli restano da parte, finché ce ne sono', async () => {
+  open('/statistica/prove');
+  await screen.findByText(/25 giugno e 6 luglio restano da parte: usali come prove finali\./);
+  server.overview = { ...server.overview, held: ['2026-07-06'] };
+  open('/statistica/prove');
+  await screen.findByText(/6 luglio resta da parte: usalo come prova finale\./);
+  server.overview = { ...server.overview, held: [] };
+  open('/statistica/prove');
+  await screen.findByRole('button', { name: 'Inizia: Prova mista' });
+  expect(screen.queryByText(/da parte/)).toBeNull();
 });

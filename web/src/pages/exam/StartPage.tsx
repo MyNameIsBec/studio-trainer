@@ -9,6 +9,8 @@ import { RedoList } from './RedoList.tsx';
 
 const dateTime = (iso: string): string => new Date(iso).toLocaleString('it-IT', { dateStyle: 'long', timeStyle: 'short' });
 
+const dayMonth = (key: string): string => new Date(key).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
 export function StartPage() {
   const { id: subject, prefix } = useSubject();
   const { route } = useLocation();
@@ -63,6 +65,7 @@ export function StartPage() {
               <h2>Prova mista</h2>
               <p>Un E1, un E2, un E3 e un E4 da quattro appelli diversi: prima quelli mai visti, poi gli sbagliati e i visti da più tempo.</p>
               <p class="hint">{data.mixed ? knownText(data.mixed.history.map((history, i) => ({ slot: R_SLOTS[i]!, history }))) : 'Non disponibile: servono almeno quattro appelli completi.'}</p>
+              {data.held.length > 0 && <p class="hint">{data.held.map(dayMonth).join(' e ')} {data.held.length === 1 ? 'resta da parte: usalo come prova finale.' : 'restano da parte: usali come prove finali.'}</p>}
               <button type="button" class="primary" aria-label="Inizia: Prova mista" disabled={busy || !valid || !data.mixed} onClick={() => start({ kind: 'mista', durationMin })}>Inizia</button>
             </section>
           </div>

@@ -8,7 +8,7 @@ import {
 import { attemptOutcome, MAX_SOURCE_BYTES } from '../exercises/routes.ts';
 import type { RModule } from '../r/module.ts';
 import type { ProgressStore, SavedRExam } from '../store/db.ts';
-import { appelli, composeMixed, historyOf } from './compose.ts';
+import { appelli, composeMixed, heldAppelli, historyOf, mixedPool } from './compose.ts';
 
 export interface RExamRoutesDeps {
   module: RModule;
@@ -140,9 +140,13 @@ export function registerRExamRoutes(app: FastifyInstance, { module, store, subje
     const submitted = all.filter((e): e is SavedRExam & { submittedAt: string } => e.submittedAt !== null)
       .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
     // Il seme sceglie solo a parità: quanti sono già visti o superati non dipende da lui.
-    const mixed = composeMixed(0, pool, past);
+    const started = store.startedRExams();
+    const usable = mixedPool(pool, started, past);
+    const mixed = composeMixed(0, usable, past);
     return {
       appelli: pool.map(({ key, label, exercises }) => ({ key, label, exercises: exercises.map(({ slot, id }) => ({ slot, history: historyFor(id) })) })),
+      // Se servono anche quelli, da parte non ne resta nessuno.
+      held: usable === pool ? [] : heldAppelli(pool, started, past).map((a) => a.key),
       mixed: mixed && { history: mixed.map((e) => historyFor(e.id)) },
       ...(module.missingTools?.includes('r') && { noR: true as const }),
       open: open ? { id: open.spec.id, label: open.spec.label, startedAt: open.spec.startedAt, durationMin: open.spec.durationMin } : null,
@@ -174,7 +178,8 @@ export function registerRExamRoutes(app: FastifyInstance, { module, store, subje
       if (!appello) return reply.code(404).send({ error: 'appello non trovato' });
       spec = { ...common, kind: 'appello', label: appello.label, exercises: appello.exercises };
     } else {
-      const exercises = composeMixed(seed, pool, seen());
+      const past = seen();
+      const exercises = composeMixed(seed, mixedPool(pool, store.startedRExams(), past), past);
       if (!exercises) return reply.code(422).send({ error: 'la prova mista ha bisogno di almeno quattro appelli completi' });
       spec = { ...common, kind: 'mista', label: 'Prova mista', exercises };
     }

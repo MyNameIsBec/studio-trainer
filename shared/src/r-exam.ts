@@ -33,6 +33,8 @@ export interface RExamRedo { id: string; slot: RSlot; title: string; exam: strin
 /** `GET {prefix}/exams`. */
 export interface RExamOverview {
   appelli: { key: string; label: string; exercises: { slot: RSlot; history: RHistory }[] }[];
+  /** Gli appelli tenuti da parte come prove finali: la prova mista non ne usa gli esercizi. */
+  held: string[];
   /** `null` se gli esercizi non bastano; altrimenti com'è, oggi, la prova mista che si comporrebbe. */
   mixed: { history: RHistory[] } | null;
   /** R non risponde: si può lavorare, non eseguire né correggere. */
