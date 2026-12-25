@@ -22,8 +22,13 @@ test.each(files)('%s', (file) => {
   for (const q of questions) for (const text of [q.stem, ...q.options, q.spiegazione]) expectDrawable(q.id, text);
 });
 
-test('errata.json: gli avvisi delle lezioni', () => {
-  const { voci } = JSON.parse(fs.readFileSync(path.join(dir, '../errata.json'), 'utf8')) as { voci: { voce: string; nota: string; giusto: string }[] };
+test.each(['fisica', 'statistica'])('errata.json di %s: gli avvisi delle lezioni', (subject) => {
+  const { voci } = JSON.parse(fs.readFileSync(path.join(dir, '../..', subject, 'errata.json'), 'utf8')) as { voci: { voce: string; nota: string; giusto: string }[] };
   expect(voci.length).toBeGreaterThan(0);
-  for (const { voce, nota, giusto } of voci) for (const text of [nota, giusto]) expectDrawable(voce, text);
+  // il codice fra apici inversi non è una formula
+  for (const { voce, nota, giusto } of voci) for (const text of [nota, giusto]) {
+    const plain = text.replace(/`[^`]+`/g, '');
+    expectDrawable(voce, plain);
+    expect(plain, `${voce}: il riquadro non disegna il grassetto`).not.toContain('**');
+  }
 });

@@ -1,0 +1,115 @@
+{
+  "voci": [
+    {
+      "voce": "Probabilità e Teorema di Bayes, §3, passi 6 e 8, e §4",
+      "tipo": "errore",
+      "capitolo": 2,
+      "sezioni": [
+        "2.3",
+        "2.4"
+      ],
+      "nota": "Per $P(A \\cap B)$ e $P(B)$ usa 0,3125 e 0,35: nella tabella «`A 0.3125 0.40 0.75`», nell'unione «$0.75 + 0.35 - 0.3125$», in R «`P_A_and_B <- P_A - P_A_and_notB # 0.3125`» e «`P_B <- 1 - P_notB # 0.35`».",
+      "giusto": "$P(A \\cap B) = 0{,}75 - 0{,}40 = 0{,}35$ e $P(B) = 1 - 0{,}6125 = 0{,}3875$. L'unione è giusta: $0{,}75 + 0{,}3875 - 0{,}35 = 0{,}7875$."
+    },
+    {
+      "voce": "Probabilità e Teorema di Bayes, §21.2",
+      "tipo": "errore",
+      "capitolo": 2,
+      "sezioni": [
+        "2.21"
+      ],
+      "nota": "L'esercizio sullo streaming è attribuito all'appello del 5 febbraio: «`5 feb: streaming, Binomiale(n = 20, p = 0.40)`».",
+      "giusto": "È dell'appello del 19 febbraio 2026. Quello del 5 febbraio è su caffè e dolcetti, e non ha la Binomiale."
+    },
+    {
+      "voce": "Probabilità e Teorema di Bayes; Esami 2026 - Dossier e Template, §21.2; §3.3, blocco «5 feb»",
+      "tipo": "errore",
+      "capitolo": 2,
+      "sezioni": [
+        "2.21"
+      ],
+      "nota": "Nell'esercizio sullo streaming: «`(1-.50)*.4 / (1-PB) # 0.8333`».",
+      "giusto": "Quella riga dà 0,5556. Il fattore giusto è $P(A') = 0{,}6$: `(1-.50)*.6 / (1-PB)` dà 0,8333."
+    },
+    {
+      "voce": "Probabilità e Teorema di Bayes, §21.4, Binomiale (12; 0,061)",
+      "tipo": "errore",
+      "capitolo": 2,
+      "sezioni": [
+        "2.21"
+      ],
+      "nota": "«$P(\\ge2) = 0.131$».",
+      "giusto": "$P(X \\ge 2) = 0{,}164$. Il valore 0,131 è $P(X = 2)$."
+    },
+    {
+      "voce": "Intervalli di Confidenza e Test di Ipotesi, §10, intervallo sugli stessi dati",
+      "tipo": "errore",
+      "capitolo": 3,
+      "sezioni": [
+        "3.10"
+      ],
+      "nota": "Per i dati 992, 1003, … l'output è «`992.1096 1000.4904`», e l'intervallo «$[992.11, 1000.49]$».",
+      "giusto": "Con quei dati `t.test` dà $[991{,}55;\\ 1000{,}05]$. Il valore 1000 resta dentro, ma di pochissimo."
+    },
+    {
+      "voce": "Intervalli di Confidenza e Test di Ipotesi, §19, test unilaterale sui dati 992, 1003, …",
+      "tipo": "errore",
+      "capitolo": 3,
+      "sezioni": [
+        "3.19"
+      ],
+      "nota": "«`t = -1.7152, df = 9, p-value = 0.06018`», con «`s <- sd(x) # 7.74`». Conclude: «p-value = 0.060 > 0.05 → non si rifiuta $H_0$».",
+      "giusto": "Con quei dati $s = 5{,}94$, $t = -2{,}236$ e il p-value è 0,026, minore di 0,05: si rifiuta $H_0$. L'intervallo unilatero arriva a 999,24, non a 1000,09."
+    },
+    {
+      "voce": "Intervalli di Confidenza e Test di Ipotesi, §30.2, confronto fra σ nota e ignota",
+      "tipo": "errore",
+      "capitolo": 3,
+      "sezioni": [
+        "3.30"
+      ],
+      "nota": "Sull'errore standard più piccolo e il quantile $t$ più grande: «I due effetti vanno nella stessa direzione».",
+      "giusto": "Sono opposti. L'errore standard, circa 4 volte più piccolo, restringe l'intervallo; il quantile $t$, più grande del 12%, lo allarga. Vince il primo."
+    },
+    {
+      "voce": "Intervalli di Confidenza e Test di Ipotesi, §30.3, intervallo per σ",
+      "tipo": "errore",
+      "capitolo": 3,
+      "sezioni": [
+        "3.30"
+      ],
+      "nota": "Gli estremi per $\\sigma$ si ottengono «elevando al quadrato quelli dell'IC per $\\sigma^2$».",
+      "giusto": "Si fa il contrario: la radice quadrata degli estremi per $\\sigma^2$, come nel codice della nota."
+    },
+    {
+      "voce": "Intervalli di Confidenza e Test di Ipotesi, §30.5, intervallo per σ con s² = 0,05",
+      "tipo": "errore",
+      "capitolo": 3,
+      "sezioni": [
+        "3.30"
+      ],
+      "nota": "Con $s^2 = 0{,}05$ e $n = 12$ l'intervallo per $\\sigma$ sarebbe «$[0.166;\\ 0.398]$».",
+      "giusto": "È $[0{,}158;\\ 0{,}380]$. Il valore 0,3 resta dentro."
+    },
+    {
+      "voce": "Intervalli di Confidenza e Test di Ipotesi, §31, errore 2",
+      "tipo": "errore",
+      "capitolo": 3,
+      "sezioni": [
+        "3.31"
+      ],
+      "nota": "Fra gli errori da non fare negli intervalli per $\\sigma^2$: «mettere $\\chi^2_{1-\\alpha/2}$ al denominatore del limite inferiore».",
+      "giusto": "È la formula giusta, come dice il §3.13: il quantile più grande sta sotto l'estremo inferiore. L'errore è metterci $\\chi^2_{\\alpha/2}$."
+    },
+    {
+      "voce": "Probabilità e Teorema di Bayes, §21.3, 6 luglio",
+      "tipo": "precisazione",
+      "capitolo": 2,
+      "sezioni": [
+        "2.21"
+      ],
+      "nota": "Scambiare la probabilità di errore con quella di successo «sposta la risposta di Bayes da 0.664 a 0.335».",
+      "giusto": "0,335 è $1 - 0{,}664$, cioè la probabilità che la consegna sia da smartphone se non ha errori. Scambiando l'evento si trova $P(\\text{computer} \\mid \\text{errore}) = 0{,}426$."
+    }
+  ]
+}
