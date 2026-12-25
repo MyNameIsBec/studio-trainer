@@ -42,6 +42,20 @@ afterEach(async () => {
   fs.rmSync(tmp, { recursive: true, force: true });
   vi.useRealTimers();
 });
+/** Le note, con quattro sezioni a capitolo, tutte lette. */
+async function studied(): Promise<void> {
+  for (const { profile } of subjects) {
+    for (const { note, n } of profile.chapters) {
+      const file = path.join(tmp, 'niente', note);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, `# Nota ${n}\n\n${[1, 2, 3, 4].map((x) => `## ${x}. Sezione\n\n${'parola '.repeat(40)}\n`).join('\n')}`);
+      for (const x of [1, 2, 3, 4]) {
+        const r = await app.inject({ method: 'POST', url: `/api${profile.prefix}/study/${n}/${n}.${x}/status`, payload: { status: 'fatta' } });
+        expect(r.statusCode, r.body).toBe(200);
+      }
+    }
+  }
+}
 const get = async () => (await app.inject('/api/today')).json() as TodayView;
 const put = (payload: unknown) => app.inject({ method: 'PUT', url: '/api/today/settings', payload: payload as object });
 
@@ -89,6 +103,9 @@ test('impostazioni ed elenco salvati illeggibili: si riparte dai valori iniziali
 });
 
 test('una voce fatta dalla sua pagina è segnata alla richiesta dopo; due richieste danno lo stesso elenco', async () => {
+  vi.setSystemTime(new Date('2027-01-02T09:00:00.000Z'));
+  await studied();
+  vi.setSystemTime(new Date(NOW));
   const before = await get();
   expect(await get()).toEqual(before);
   const item = before.subjects[1]!.items.find((i) => i.type === 'numeric')!;
@@ -108,6 +125,9 @@ test('niente finisce nei progressi di Sistemi Operativi', async () => {
 });
 
 test('Statistica: la prova consegnata segna la voce, quella in corso diventa «riprendila»', async () => {
+  vi.setSystemTime(new Date('2027-01-02T09:00:00.000Z'));
+  await studied();
+  vi.setSystemTime(new Date(NOW));
   const [stat] = subjects;
   for (const e of ['e1', 'e2', 'e3', 'e4']) stat!.store.addAttempt({ kind: 'r', exerciseId: `2026-01-22-${e}`, chapter: 1, outcome: 'pass', durationMs: 0, at: '2026-12-30T10:00:00.000Z', simulationId: null });
   await put({ examDates: { statistica: '2027-01-12' } });

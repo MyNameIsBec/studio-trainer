@@ -3,15 +3,18 @@
  * giorno dopo o se cambiano date o minuti. Funzione pura: chi la chiama salva `save`.
  */
 import { z } from 'zod';
-import { SUBJECTS, type OralTodayItem, type PlanItem, type PlannedSubject, type RehearsalItem, type TodayItem, type TodayView } from '@so/shared';
+import { MAX_MINUTES_PER_DAY, SUBJECTS, type OralTodayItem, type PlanItem, type PlannedSubject, type RehearsalItem, type TodayItem, type TodayView } from '@so/shared';
 import { itemKey, lessonKeys, markDone, progress, reachable, workOf, type DayWork, type Existing } from '../progress/daily.ts';
 import { keyOf } from '../progress/plan-context.ts';
 import { Item } from '../progress/saved-day.ts';
 import { oralRecordId } from '../oral/bank.ts';
 import { daysBetween, romeDay } from '../rome.ts';
-import { openExam, oralExamItem } from './rehearsal.ts';
+import { subjectState } from './context.ts';
+import { isTight, lessonNotice } from './lessons.ts';
+import { openExam, oralExamItem, startedItem } from './rehearsal.ts';
+import { sum } from './review.ts';
 import { isEve, splitMinutes } from './split.ts';
-import { composeSubject, neededMinutes, type Composed, type Options, type SubjectInput, type Turns } from './subject.ts';
+import { composeReview, composeSubject, neededMinutes, type Composed, type Options, type SubjectInput, type Turns } from './subject.ts';
 
 const Turn = z.object({ day: z.string(), again: z.boolean() });
 const Rehearsal = z.object({ type: z.literal('rehearsal'), title: z.string(), path: z.string(), minutes: z.number(), reason: z.string(), done: z.boolean().optional() });
@@ -26,21 +29,31 @@ const Saved = z.object({
     items: z.array(z.union([Rehearsal, Oral, Item])),
     /** Quando è toccato a ogni tipo di esercizio, prima di questo elenco. */
     turns: z.object({ r: Turn.optional(), calc: Turn.optional(), rehearsal: Turn.optional() }),
+    /** Le voci che sono rifacimenti. */
+    retries: z.array(z.string()).default([]),
+    /** Minuti avuti in prestito dall'altra materia e non ancora restituiti: prima di questo elenco e dopo. */
+    owed: z.object({ before: z.number(), after: z.number() }).default({ before: 0, after: 0 }),
     /** Note che non si leggevano quando l'elenco è stato composto. */
     lessonProblems: z.array(z.string()),
     borrowed: z.number().optional(),
   })),
+  alone: z.object({ subject: z.string(), minutes: z.number(), exam: z.boolean(), review: z.boolean() }).optional(),
 });
 
+interface Owed { before: number; after: number }
+/** Una voce che riempie la giornata. `review`: accanto c'è il ripasso in scadenza dell'altra materia. */
+interface Alone { subject: PlannedSubject; minutes: number; exam: boolean; review: boolean }
 interface SavedSubject {
   examDate: string | null;
   items: TodayItem[];
   turns: Turns;
+  retries: string[];
+  owed: Owed;
   lessonProblems: string[];
   /** Minuti della voce per cui oggi la materia ha avuto più della sua parte. */
   borrowed?: number;
 }
-export interface SavedToday { day: string; minutesPerDay: number; subjects: Partial<Record<PlannedSubject, SavedSubject>> }
+export interface SavedToday { day: string; minutesPerDay: number; subjects: Partial<Record<PlannedSubject, SavedSubject>>; alone?: Alone }
 
 /** `null` se non c'è o non è leggibile: l'elenco si rifà. */
 export function parseSavedToday(row: string | null): SavedToday | null {
@@ -64,9 +77,11 @@ function mark(items: TodayItem[], input: SubjectInput, work: DayWork, today: str
   };
   const { exams, oral } = input;
   const spoken = new Set(input.attempts.filter((a) => a.outcome !== 'error' && romeDay(a.at) === today).map((a) => a.exerciseId));
+  // Gli esercizi della prova aperta si fanno lì.
+  const inExam = new Set(exams?.open?.exercises.map((id) => keyOf('r', id)));
   return items.flatMap((item): TodayItem[] => {
     if (isRehearsal(item)) {
-      if ((exams ?? oral?.exams)?.lastDay === today) return [{ ...item, done: true }];
+      if (!exams?.open && (exams ?? oral?.exams)?.lastDay === today) return [{ ...item, done: true }];
       const { prefix } = SUBJECTS[input.id];
       const going = openExam(exams, prefix) ?? (oral?.exams.halfway ? oralExamItem(prefix, true, 'mancano ancora degli esiti') : null);
       if (going) return [going];
@@ -74,8 +89,18 @@ function mark(items: TodayItem[], input: SubjectInput, work: DayWork, today: str
       return (exams && !item.path.includes('/prove/')) || oral ? [item] : [];
     }
     if (item.type === 'oral') return spoken.has(oralRecordId(item.id)) ? [{ ...item, done: true }] : oral?.questions.some((q) => q.id === item.id) ? [item] : [];
-    return progress(reachable(markDone([item as Listed], work), exists), work);
+    const [marked] = progress(reachable(markDone([item as Listed], work), exists), work);
+    return marked && (marked.done || !inExam.has(itemKey(marked) ?? '')) ? [marked] : [];
   });
+}
+
+/** Una prova cominciata, da qualunque pagina, sta in cima all'elenco di oggi. */
+function withStarted(items: TodayItem[], input: SubjectInput): TodayItem[] {
+  const { prefix } = SUBJECTS[input.id];
+  const started = input.exams ? startedItem(input.exams, prefix) : input.oral?.exams.halfway ? oralExamItem(prefix, false, 'già cominciata') : null;
+  const [top] = items;
+  if (!started || (top && isRehearsal(top) && top.title === started.title)) return items;
+  return [started, ...items.filter((i) => !isRehearsal(i))];
 }
 
 /** I turni all'inizio di oggi: quelli di prima, più ciò che l'ultimo elenco proponeva. */
@@ -85,7 +110,12 @@ function turnsFor(saved: SavedSubject | undefined, savedDay: string | undefined,
   const turns = { ...saved.turns };
   for (const i of saved.items) {
     const kind = isRehearsal(i) ? 'rehearsal' : i.type === 'code' ? 'r' : i.type === 'numeric' ? 'calc' : null;
-    if (kind) turns[kind] = { day: savedDay, again: i.reason.startsWith('da rifare') };
+    if (!kind) continue;
+    // Per una prova `again` vuol dire: proposta anche il giorno prima.
+    const again = kind === 'rehearsal'
+      ? saved.turns.rehearsal !== undefined && daysBetween(saved.turns.rehearsal.day, savedDay) === 1 && !saved.turns.rehearsal.again
+      : saved.retries.includes(keyOfItem(i)!);
+    turns[kind] = { day: savedDay, again };
   }
   return turns;
 }
@@ -93,64 +123,148 @@ function turnsFor(saved: SavedSubject | undefined, savedDay: string | undefined,
 /** Sotto questi minuti ciò che avanza a una materia non vale un cambio di quote. */
 const SPILL = 10;
 
-interface Day { composed: Composed[]; borrowed: (number | undefined)[]; rule: string | null }
+interface Day {
+  composed: Composed[];
+  spent: number[];
+  borrowed: (number | undefined)[];
+  owed: Owed[];
+  alone?: Alone;
+  rule: string | null;
+}
 
-function composeDay(inputs: SubjectInput[], total: number, turns: Turns[], now: string): Day {
-  const today = romeDay(now);
-  const days = inputs.map((i) => (i.examDate === null ? null : daysBetween(today, i.examDate)));
-  const { minutes: usual, only, rule } = splitMinutes(total, inputs.map((i, n) => ({ label: SUBJECTS[i.id].label, daysLeft: days[n]! })));
+const daysOf = (inputs: SubjectInput[], today: string): (number | null)[] => inputs.map((i) => (i.examDate === null ? null : daysBetween(today, i.examDate)));
+const sharesOf = (inputs: SubjectInput[], days: (number | null)[], total: number) => splitMinutes(total, inputs.map((i, n) => ({ label: SUBJECTS[i.id].label, daysLeft: days[n]! })));
+
+function composeDay(inputs: SubjectInput[], total: number, turns: Turns[], before: number[], now: string): Day {
+  const days = daysOf(inputs, romeDay(now));
+  const { minutes: usual, only, rule } = sharesOf(inputs, days, total);
   const plays = days.map((d) => (d === null || d >= 0) && (!only || isEve(d)));
   const eve = days.some(isEve);
+  const spent = inputs.map((i) => subjectState(i, now).spent);
+  const borrowed: Day['borrowed'] = inputs.map(() => undefined);
+  const shares = [...usual];
+
+  // Chi ha avuto un prestito lo restituisce prima di chiederne un altro. Vicino a un esame non si fanno più conti.
+  const both = !eve && plays.filter(Boolean).length === 2;
+  const owed = before.map((n): Owed => ({ before: n, after: both ? n : 0 }));
+  if (both) owed.forEach((o, n) => {
+    const back = Math.min(o.before, shares[n]!);
+    if (back === 0) return;
+    o.after -= back;
+    for (const k of shares.keys()) shares[k]! += k === n ? -back : back;
+  });
+
   /** La materia che oggi ha una voce più lunga della sua parte: all'altra resta ciò che avanza. */
   let first: number | undefined;
-  const options = (n: number, minutes: number): Options => ({
-    now, minutes, turns: turns[n]!, usual: usual[n]!, leftover: (eve && !isEve(days[n]!)) || (first !== undefined && first !== n),
+  const options = (n: number, minutes: number, leftover: boolean): Options => ({
+    now, minutes, turns: turns[n]!, usual: usual[n]!, leftover, other: days.find((d, k) => k !== n && d !== null && d >= 0) ?? null,
   });
-  const compose = (n: number, minutes: number): Composed => {
-    const c = composeSubject(inputs[n]!, options(n, minutes));
-    return plays[n] ? c : { ...c, items: [], reread: [], notices: [] };
-  };
+  const compose = (n: number, minutes: number): Composed => (plays[n] ? composeSubject(inputs[n]!, options(n, minutes, n !== first)) : { items: [], reread: [], retries: [] });
 
-  const shares = [...usual];
-  const borrowed: Day['borrowed'] = inputs.map(() => undefined);
-  const needs = inputs.map((i, n) => (plays[n] ? neededMinutes(i, options(n, usual[n]!)) : { minutes: 0, big: undefined }));
-  // Una sola materia al giorno può prendere più della sua parte: prima chi ha un esercizio o una prova.
-  const short = eve ? undefined : needs.map((need, n) => ({ ...need, n })).filter((x) => x.minutes > usual[x.n]!).sort((a, b) => (b.big ?? 0) - (a.big ?? 0))[0];
+  // Una sola materia al giorno può prendere più della sua parte: prima chi ha una prova o un esercizio. Non chi oggi l'ha già usata tutta.
+  const needs = eve ? [] : inputs.flatMap((i, n) => {
+    if (!plays[n] || (spent[n]! >= usual[n]! && !i.exams?.open)) return [];
+    const need = neededMinutes(i, options(n, shares[n]!, false));
+    return need.whole || (need.minutes > shares[n]! && owed[n]!.before === 0) ? [{ ...need, n }] : [];
+  }).sort((a, b) => Number(b.whole ?? false) - Number(a.whole ?? false) || (b.big ?? 0) - (a.big ?? 0));
+  const [short] = needs;
+  first = short?.n;
+
+  if (short?.whole) {
+    const room = Math.max(0, total - short.big!);
+    const composed = inputs.map((i, n) => (n === short.n ? compose(n, short.minutes) : plays[n] ? composeReview(i, now, room) : compose(n, 0)));
+    const review = composed.some((c, n) => n !== short.n && c.items.length > 0);
+    return { composed, spent, borrowed, owed, rule, alone: { subject: inputs[short.n]!.id, minutes: short.big!, exam: true, review } };
+  }
+  let alone: Alone | undefined;
   if (short) {
-    first = short.n;
-    for (const n of shares.keys()) shares[n] = n === short.n ? short.minutes : Math.min(shares[n]!, Math.max(0, total - short.minutes));
-    if (short.big && (plays.filter(Boolean).length > 1 || short.big > total)) borrowed[short.n] = short.big;
+    for (const n of shares.keys()) {
+      if (n === short.n) { shares[n] = short.minutes; continue; }
+      const left = Math.min(shares[n]!, Math.max(0, total - short.minutes));
+      owed[short.n]!.after += both ? shares[n]! - left : 0;
+      shares[n] = left;
+    }
+    if (short.big && short.big >= total) alone = { subject: inputs[short.n]!.id, minutes: short.big, exam: false, review: false };
+    else if (short.big && plays.filter(Boolean).length > 1) borrowed[short.n] = short.big;
   }
 
   const composed = inputs.map((_, n) => compose(n, shares[n]!));
   if (!only) {
-    const used = (n: number): number => composed[n]!.spent + composed[n]!.items.reduce((m, i) => m + i.minutes, 0);
+    const used = (n: number): number => spent[n]! + sum(composed[n]!.items);
     // Due passaggi: ciò che la seconda non usa può servire alla prima.
     for (const n of [...inputs.keys()].reverse()) {
       const free = total - inputs.reduce((m, _, k) => m + used(k), 0);
-      if (free >= SPILL && plays[n]) composed[n] = compose(n, used(n) + free);
+      if (free >= SPILL && plays[n] && !isEve(days[n]!)) composed[n] = compose(n, used(n) + free);
     }
   }
-  return { composed, borrowed, rule };
+  return { composed, spent, borrowed, owed, rule, ...(alone && { alone }) };
 }
 
 /** Una voce che riempie la giornata: la regola con cui si dividono i minuti oggi non dice niente. */
-const aloneRule = (minutes: number, perDay: number): string =>
-  `Oggi c’è una voce da ${minutes} minuti, ${minutes > perDay ? `più dei ${perDay} che hai scelto` : 'tutto il tuo tempo'}: sta da sola, il resto riprende domani.`;
+function aloneRule({ subject, minutes, exam, review }: Alone, perDay: number, inputs: SubjectInput[]): string {
+  const { label } = SUBJECTS[subject];
+  const much = minutes > perDay ? `, più dei ${perDay} che hai scelto` : '';
+  if (!exam) return `Oggi c’è una voce da ${minutes} minuti${much}: sta da sola, il resto riprende domani.`;
+  const other = inputs.find((i) => i.id !== subject);
+  return `Oggi c’è la prova di ${label}, ${minutes} minuti${much}: sta da sola${review && other ? `, con il solo ripasso in scadenza di ${SUBJECTS[other.id].label}` : ''}. Il resto riprende domani.`;
+}
+
+const stepsIn = (items: TodayItem[]): Set<string> => new Set(items.flatMap((i) => (i.type === 'lesson' ? [`${i.chapter}/${i.sezione}`] : [])));
+/** Ogni quanti minuti si prova a comporre la giornata, quando il conto a più giorni non basta. */
+const TRY_EVERY = 30;
+
+/**
+ * Gli avvisi sulle tappe che non ci stanno, e i minuti al giorno con cui ci starebbero: un numero solo, che va bene per
+ * tutte le materie a cui un numero può servire. `compose`: l'elenco di oggi con altri minuti.
+ */
+function lessonNotices(inputs: SubjectInput[], total: number, items: TodayItem[][], compose: (minutes: number) => Day, now: string): (string | null)[] {
+  const days = daysOf(inputs, romeDay(now));
+  const states = inputs.map((i) => subjectState(i, now));
+  const tightAt = (minutes: number): boolean[] => {
+    const shares = sharesOf(inputs, days, minutes).minutes;
+    return states.map((s, n) => (days[n] === null || days[n]! > 1) && shares[n]! > 0 && isTight(s, shares[n]!));
+  };
+  const covers = (n: number, list: TodayItem[]): boolean => {
+    const listed = stepsIn(list);
+    return states[n]!.pending.every((s) => listed.has(`${s.chapter}/${s.sezione}`));
+  };
+  const warn = tightAt(total).map((t, n) => t && !covers(n, items[n]!));
+  if (!warn.includes(true)) return warn.map(() => null);
+  /** Chi avrebbe ancora l'avviso: le tappe non ci stanno nei giorni rimasti, e nemmeno tutte oggi. */
+  const stillAt = (minutes: number): boolean[] => {
+    const tight = tightAt(minutes);
+    if (!tight.includes(true)) return tight;
+    const { composed, alone } = compose(minutes);
+    return tight.map((t, n) => t && (alone !== undefined || !covers(n, composed[n]!.items)));
+  };
+  const never = stillAt(MAX_MINUTES_PER_DAY);
+  const needs = warn.map((w, n) => w && !never[n]);
+  let enough: number | null = null;
+  if (needs.includes(true)) {
+    const fits = (still: boolean[]): boolean => still.every((s, n) => !s || never[n]);
+    for (let m = Math.floor(total / 5) * 5 + 5; m <= MAX_MINUTES_PER_DAY && enough === null; m += 5) if (fits(tightAt(m))) enough = m;
+    for (let m = Math.floor(total / TRY_EVERY + 1) * TRY_EVERY; m <= MAX_MINUTES_PER_DAY && enough === null; m += TRY_EVERY) if (fits(stillAt(m))) enough = m;
+  }
+  return warn.map((w, n) => (w ? lessonNotice(states[n]!, needs[n]! ? enough : null) : null));
+}
 
 export function todayPlan(inputs: SubjectInput[], minutesPerDay: number, saved: SavedToday | null, now: string): { view: TodayView; save: SavedToday } {
   const today = romeDay(now);
   const turns = inputs.map((i) => turnsFor(saved?.subjects[i.id], saved?.day, today));
   const works = inputs.map((i) => workOf(i, today, (a) => a.exerciseId));
-  const day = composeDay(inputs, minutesPerDay, turns, now);
+  const before = inputs.map((i) => {
+    const owed = saved?.subjects[i.id]?.owed;
+    return owed ? (saved!.day === today ? owed.before : owed.after) : 0;
+  });
+  const day = composeDay(inputs, minutesPerDay, turns, before, now);
 
   const same = saved !== null && saved.day === today && saved.minutesPerDay === minutesPerDay && inputs.every((i) => {
     const s = saved.subjects[i.id];
     // Composto senza note che ora si leggono: mancano le loro tappe.
     return s !== undefined && s.examDate === i.examDate && s.lessonProblems.every((p) => i.lessonProblems.includes(p));
   });
-  const save: SavedToday = same ? saved : {
-    day: today, minutesPerDay,
+  const save: SavedToday = same ? { ...saved, subjects: { ...saved.subjects } } : {
+    day: today, minutesPerDay, ...(day.alone && { alone: day.alone }),
     subjects: Object.fromEntries(inputs.map((input, n): [string, SavedSubject] => {
       const before = saved?.day === today ? saved.subjects[input.id]?.items ?? [] : [];
       // Del vecchio elenco di oggi resta ciò che è fatto; i suoi minuti sono già fra quelli usati.
@@ -159,28 +273,39 @@ export function todayPlan(inputs: SubjectInput[], minutesPerDay: number, saved: 
       const fresh = day.composed[n]!.items.filter((i) => keyOfItem(i) === null || !keys.has(keyOfItem(i)));
       const borrowed = day.borrowed[n];
       return [input.id, {
-        examDate: input.examDate, items: [...kept, ...fresh], turns: turns[n]!, lessonProblems: input.lessonProblems, ...(borrowed !== undefined && { borrowed }),
+        examDate: input.examDate, items: [...kept, ...fresh], turns: turns[n]!, retries: day.composed[n]!.retries, owed: day.owed[n]!, lessonProblems: input.lessonProblems, ...(borrowed !== undefined && { borrowed }),
       }];
     })),
   };
 
-  const alone = Object.values(save.subjects).map((s) => s.borrowed).find((n) => n !== undefined && n >= minutesPerDay);
+  for (const i of inputs) {
+    const mine = save.subjects[i.id]!;
+    if (i.examDate === null || i.examDate >= today) save.subjects[i.id] = { ...mine, items: withStarted(mine.items, i) };
+  }
+
+  const { alone } = save;
+  const lists = inputs.map((input, n) => mark(save.subjects[input.id]!.items, input, works[n]!, today));
+  const notices = alone ? [] : lessonNotices(inputs, minutesPerDay, lists, (minutes) => composeDay(inputs, minutes, turns, before, now), now);
+  const subjects = inputs.map((input, n) => {
+    const { borrowed } = save.subjects[input.id]!;
+    const { reread } = day.composed[n]!;
+    return {
+      id: input.id, examDate: input.examDate,
+      daysLeft: input.examDate === null ? null : daysBetween(today, input.examDate),
+      items: lists[n]!, doneMinutes: day.spent[n]!, reread,
+      notices: [
+        ...input.lessonProblems, ...(notices[n] ? [notices[n]!] : []),
+        ...(borrowed === undefined ? [] : [`Oggi c’è una voce da ${borrowed} minuti: a ${SUBJECTS[input.id].label} va più tempo del solito, all’altra materia quello che resta.`]),
+      ],
+    };
+  });
+  // Prima chi ha l'esame oggi, poi chi l'ha domani.
+  const rank = ({ daysLeft }: { daysLeft: number | null }): number => (isEve(daysLeft) ? daysLeft! : 2);
   return {
     save,
     view: {
-      day: today, minutesPerDay, rule: alone === undefined ? day.rule : aloneRule(alone, minutesPerDay),
-      subjects: inputs.map((input, n) => {
-        const { items, borrowed } = save.subjects[input.id]!;
-        const { spent, notices, reread } = day.composed[n]!;
-        const label = SUBJECTS[input.id].label;
-        return {
-          id: input.id, examDate: input.examDate,
-          daysLeft: input.examDate === null ? null : daysBetween(today, input.examDate),
-          items: mark(items, input, works[n]!, today), doneMinutes: spent, reread,
-          notices: [...notices, ...(borrowed === undefined || borrowed >= minutesPerDay ? []
-            : [`Oggi c’è una voce da ${borrowed} minuti: a ${label} va più tempo del solito, all’altra materia quello che resta.`])],
-        };
-      }).sort((a, b) => Number(isEve(b.daysLeft)) - Number(isEve(a.daysLeft))),
+      day: today, minutesPerDay, rule: alone ? aloneRule(alone, minutesPerDay, inputs) : day.rule,
+      subjects: subjects.sort((a, b) => rank(a) - rank(b)),
     },
   };
 }

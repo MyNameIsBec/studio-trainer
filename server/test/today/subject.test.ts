@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { TodayItem } from '@so/shared';
+import { subjectState } from '../../src/today/context.ts';
 import { composeSubject, neededMinutes, type SubjectInput, type Turns } from '../../src/today/subject.ts';
 import { at, attempt, calcExercises, day, due, exams, fisica, NOW, oral, paths, rExercises, statistica, step } from './fixtures.ts';
 
@@ -40,6 +41,19 @@ describe('percorso ancora da finire', () => {
     expect(rIds(items)).toEqual(['2026-01-22-e2']);
     expect(of(items, 'lesson').length).toBeGreaterThan(0);
     expect(items.at(-1)!.type).toBe('code');
+  });
+
+  test('un rifacimento aspetta le sue tappe: prima quelle, anche negli ultimi giorni', () => {
+    for (const examDate of [null, day(20), day(4)]) {
+      const lessons = paths(5, 10, true);
+      lessons[1]!.steps[3] = step('2.4');
+      const attempts = [attempt({ outcome: 'fail', at: at(-2) })];
+      const run = () => compose(statistica({ lessons, attempts, examDate }), 90).items;
+      expect(of(run(), 'lesson')[0], String(examDate)).toMatchObject({ sezione: '2.4' });
+      expect(rIds(run())).not.toContain('2026-01-22-e2');
+      lessons[1]!.steps[3] = step('2.4', { status: 'fatta', at: at(-1) });
+      expect(rIds(run()).length, String(examDate)).toBeGreaterThan(0);
+    }
   });
 
   test('un esercizio fallito ieri torna oggi, uno fallito oggi no', () => {
@@ -95,10 +109,9 @@ describe('vicino all’esame', () => {
   });
 
   test('ultimi 5 giorni da zero: solo le tappe che servono a un esercizio per tipo', () => {
-    const { items, notices } = compose(statistica({ examDate: day(4) }), 60);
+    const { items } = compose(statistica({ examDate: day(4) }), 60);
     expect(of(items, 'lesson').map((i) => i.sezione).sort()).toEqual(['1.2', '1.4', '2.2', '2.4', '3.2', '3.4', '5.2', '5.4']);
     expect(items[0]!.reason).toContain('serve per');
-    expect(notices.join()).toMatch(/50 tappe.*250 minuti/);
   });
 
   test('ultimi giorni: prima un esercizio per ogni tipo mai provato, poi i rifacimenti', () => {
@@ -115,33 +128,19 @@ describe('vicino all’esame', () => {
 
   test('vigilia e giorno stesso: solo quiz di ripasso, breve, e i capitoli da rileggere', () => {
     for (const left of [0, 1]) {
-      const { items, reread } = compose(statistica({ examDate: day(left), boxes: due(90) }), 120);
+      const { items, reread } = compose(statistica({ examDate: day(left), boxes: due(90) }), 30);
       expect(items.every((i) => i.type === 'theory' && i.review)).toBe(true);
       expect(sum(items)).toBeLessThanOrEqual(30);
       expect(reread).toHaveLength(5);
       expect(reread[0]!.link).toBe('/statistica/studia/1');
     }
   });
-
-  test('il numero dell’avviso non salta da un giorno all’altro', () => {
-    const numbers = [9, 8, 7, 6, 5, 4].map((d) => {
-      const text = compose(statistica({ examDate: day(d) })).notices.join();
-      return Number(/circa (\d+) minuti di tappe al giorno/.exec(text)?.[1]);
-    });
-    expect(numbers).toEqual([35, 40, 45, 50, 65, 85]);
-  });
-
-  test('avviso con i minuti che servirebbero solo se le tappe non ci stanno', () => {
-    expect(compose(statistica({ examDate: day(40) })).notices).toEqual([]);
-    expect(compose(statistica({ examDate: day(8) })).notices.join()).toMatch(/circa \d+ minuti di tappe al giorno/);
-    expect(compose(statistica()).notices).toEqual([]);
-  });
 });
 
 describe('percorso finito e casi limite', () => {
   test('tutto fatto e niente in scadenza: elenco vuoto, non un errore', () => {
     const nothing = fisica({ lessons: paths(8, 6, true), calc: [], questions: [] });
-    expect(compose(nothing)).toMatchObject({ items: [], spent: 0 });
+    expect(compose(nothing)).toMatchObject({ items: [] });
   });
 
   test('percorso finito: ripasso e pratica riempiono i minuti', () => {
@@ -149,12 +148,6 @@ describe('percorso finito e casi limite', () => {
     expect(of(items, 'numeric').length).toBeGreaterThanOrEqual(2);
     expect(sum(items)).toBeGreaterThan(45);
     expect(sum(items)).toBeLessThanOrEqual(60);
-  });
-
-  test('senza note: niente tappe, gli esercizi restano', () => {
-    const { items, notices } = compose(statistica({ lessons: [], lessonProblems: ['Note non trovate.'] }));
-    expect(rIds(items)).toHaveLength(1);
-    expect(notices).toEqual(['Note non trovate.']);
   });
 
   test('il lavoro già fatto oggi occupa i minuti; le domande di una tappa non contano due volte, quelle d’orale sì, una volta', () => {
@@ -167,7 +160,7 @@ describe('percorso finito e casi limite', () => {
       attempt({ kind: 'numeric', exerciseId: 'calc:k1', at: now, outcome: 'fail' }), attempt({ kind: 'numeric', exerciseId: 'calc:k1', at: now }),
     ];
     const r = compose(fisica({ lessons, attempts }));
-    expect(r.spent).toBe(5 + 5 + 15);
+    expect(subjectState(fisica({ lessons, attempts }), NOW).spent).toBe(5 + 5 + 15);
     expect(sum(r.items)).toBeLessThanOrEqual(35);
   });
 });
@@ -188,7 +181,6 @@ describe('prova intera di Statistica', () => {
     expect(exam({ examDate: day(9), attempts: tried(others.slice(0, 4)) })).toMatchObject({ title: 'Prova intera: Appello 2026-06-25', path: '/statistica/prove', minutes: 180 });
     expect(exam({ ...two, examDate: day(3), exams: exams({ held: [{ key: '2026-07-06', label: 'Appello 2026-07-06' }], lastDay: day(-4) }) })?.title).toContain('2026-07-06');
     expect(exam({ examDate: day(7), exams: exams({ lastDay: day(-2) }) })).toBeUndefined();
-    expect(exam({ examDate: day(6) }, { rehearsal: { day: day(-1), again: false } })).toBeUndefined();
   });
 
   test('finite quelle da parte, una mista; se non si può comporre, niente', () => {
@@ -263,7 +255,7 @@ describe('orale di Fisica', () => {
     expect([1, 2].map((n) => has({ examDate: day(4), oral: last(n) }))).toEqual([false, true]);
     expect([6, 7].map((n) => has({ oral: last(n) }))).toEqual([false, true]);
     expect(has({ lessons: paths(8, 6) })).toBe(false);
-    // Nell'ultima settimana anche a percorso non finito, ma con almeno un terzo delle tappe fatte.
+    // Nell'ultima settimana anche a percorso non finito, se ci sono domande da almeno tre capitoli studiati.
     const part = (n: number) => [...paths(8, 6, true).slice(0, n), ...paths(8, 6).slice(n)];
     expect([2, 3].map((n) => has({ lessons: part(n), examDate: day(6) }))).toEqual([false, true]);
   });

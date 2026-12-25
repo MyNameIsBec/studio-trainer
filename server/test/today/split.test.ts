@@ -38,10 +38,15 @@ describe('minuti divisi fra le materie', () => {
     }
     expect(split(15, 1, 3)).toMatchObject({ minutes: [15, 0], only: true });
   });
-  test('esami oggi e domani, o lo stesso giorno: ripasso leggero, metà ciascuno', () => {
-    for (const [a, b] of [[0, 1], [1, 0], [0, 0], [1, 1]]) {
-      expect(split(120, a!, b!)).toMatchObject({ minutes: [30, 30], only: true });
-      expect(split(15, a!, b!).minutes.reduce((x, y) => x + y)).toBe(15);
+  test('esami oggi e domani: prima quello di oggi, il resto del tempo a quello di domani', () => {
+    expect(split(120, 0, 1)).toMatchObject({ minutes: [30, 90], only: true, rule: 'L’esame di Statistica è oggi, quello di Fisica II domani: prima un ripasso leggero di Statistica, poi, dopo l’esame, il ripasso di Fisica II.' });
+    expect(split(120, 1, 0)).toMatchObject({ minutes: [90, 30], rule: expect.stringMatching(/^L’esame di Fisica II è oggi, quello di Statistica domani/) });
+    expect(split(15, 0, 1).minutes).toEqual([7, 8]);
+  });
+  test('esami lo stesso giorno, oggi o domani: ripasso leggero per tutti e due', () => {
+    for (const d of [0, 1]) {
+      expect(split(120, d, d)).toMatchObject({ minutes: [30, 30], only: true, rule: expect.stringContaining(`${d === 0 ? 'oggi' : 'domani'}: solo un ripasso leggero, al massimo 30 minuti ciascuno`) });
+      expect(split(15, d, d).minutes).toEqual([7, 7]);
     }
   });
   test('esame passato: la materia esce e tutto va all’altra', () => {

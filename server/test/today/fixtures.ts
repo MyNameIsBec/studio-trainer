@@ -30,7 +30,7 @@ export const questions = (chapters: number) => Array.from({ length: chapters * 2
 export const due = (n: number): SubjectInput['boxes'] => new Map(Array.from({ length: n }, (_, i) => [`q${i}`, { box: 1 as const, lastReview: at(-3) }]));
 
 export const exams = (over: Partial<WrittenExams> = {}): WrittenExams => ({
-  held: ['2026-06-25', '2026-07-06'].map((key) => ({ key, label: `Appello ${key}` })), mixed: true, lastDay: null, open: null, ...over,
+  held: ['2026-06-25', '2026-07-06'].map((key) => ({ key, label: `Appello ${key}` })), mixed: true, lastDay: null, lastStart: over.lastDay ?? null, open: null, ...over,
 });
 /** Due domande d'orale per capitolo. */
 export const oralQuestions = (chapters: number): OralQuestionInfo[] => Array.from({ length: chapters * 2 }, (_, i) => {

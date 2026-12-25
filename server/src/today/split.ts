@@ -26,8 +26,16 @@ export const isEve = (daysLeft: number | null): boolean => daysLeft === 0 || day
 function eveSplit(total: number, subjects: SplitSubject[], active: SplitSubject[], eve: SplitSubject[]): Split {
   const light = Math.min(EVE_MINUTES, total);
   if (eve.length === 2) {
-    const half = Math.min(EVE_MINUTES, Math.round(total / 2));
-    return { minutes: subjects.map((s) => (s === eve[0] ? half : Math.min(EVE_MINUTES, total - half))), only: true, rule: 'Gli esami sono vicinissimi: solo un ripasso leggero, metà del tempo ciascuno.' };
+    const half = Math.min(EVE_MINUTES, Math.floor(total / 2));
+    const [first, then] = [...eve].sort((a, b) => a.daysLeft! - b.daysLeft!) as [SplitSubject, SplitSubject];
+    if (first.daysLeft === then.daysLeft) {
+      return { minutes: subjects.map((s) => (eve.includes(s) ? half : 0)), only: true, rule: `Gli esami sono tutti e due ${first.daysLeft === 0 ? 'oggi' : 'domani'}: solo un ripasso leggero, al massimo ${half} minuti ciascuno.` };
+    }
+    // Chi ha l'esame domani usa il tempo che resta: è ancora ripasso.
+    return {
+      minutes: subjects.map((s) => (s === first ? half : s === then ? total - half : 0)), only: true,
+      rule: `L’esame di ${first.label} è oggi, quello di ${then.label} domani: prima un ripasso leggero di ${first.label}, poi, dopo l’esame, il ripasso di ${then.label}.`,
+    };
   }
   const [s] = eve;
   const today = s!.daysLeft === 0;
