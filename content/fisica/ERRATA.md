@@ -110,3 +110,8 @@ Ogni valore è stato ricalcolato con le costanti delle note. Qui stanno solo i p
 - **Nella nota:** l'induttore produce una fem «che tende a ridurre la corrente che lo alimenta».
 - **Corretto:** vale solo mentre la corrente **cresce**. Se la corrente diminuisce, la fem autoindotta tende a sostenerla, come scrive il § 1 della stessa nota.
 - **Motivo:** per la legge di Lenz la fem si oppone alla variazione della corrente, non alla corrente.
+
+## 01 - Richiami di Meccanica e Oscillazioni § 4, «Velocità limite»
+- **Nella nota:** da $m\,dv/dt = F_0 - bv$ segue $v(t) = v_L(1 - e^{-t/\tau})$, senza condizioni.
+- **Corretto:** vale solo se il corpo parte da **fermo**, $v(0) = 0$. In generale $v(t) = v_L + (v_0 - v_L)e^{-t/\tau}$.
+- **Motivo:** l'equazione è del primo ordine e la soluzione dipende dalla velocità iniziale: con $v_0 > v_L$ il corpo rallenta fino a $v_L$.
