@@ -138,7 +138,11 @@ function lazy<T>(load: () => Promise<T>): () => Promise<T> {
 const loadKatex = lazy(async () => (await Promise.all([import('katex'), import('katex/dist/katex.min.css')]))[0].default);
 const loadMermaid = lazy(async () => (await import('mermaid')).default);
 
-export function Formula({ tex, source, display = false }: { tex: string; source: string; display?: boolean }) {
+/**
+ * Senza `label` lo screen reader legge ed esplora il MathML di KaTeX: va bene nel testo. Quel MathML però non dà un
+ * nome a un comando (un'opzione di sola formula resterebbe muta): lì serve `label`, che lo sostituisce.
+ */
+export function Formula({ tex, source, display = false, label }: { tex: string; source: string; display?: boolean; label?: string }) {
   const [html, setHtml] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -150,8 +154,11 @@ export function Formula({ tex, source, display = false }: { tex: string; source:
     );
     return () => { alive = false; };
   }, [tex, display]);
-  if (html !== null) return <span class="formula" dangerouslySetInnerHTML={{ __html: html }} />;
-  return <code class={failed ? 'formula-source' : 'formula-pending'}>{source}</code>;
+  const hidden = label === undefined ? undefined : true;
+  const drawn = html !== null
+    ? <span class="formula" aria-hidden={hidden} dangerouslySetInnerHTML={{ __html: html }} />
+    : <code class={failed ? 'formula-source' : 'formula-pending'} aria-hidden={hidden}>{source}</code>;
+  return label === undefined ? drawn : <span role="math" aria-label={label}>{drawn}</span>;
 }
 
 const DARK = '(prefers-color-scheme: dark)';
