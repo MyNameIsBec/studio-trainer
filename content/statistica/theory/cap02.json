@@ -865,7 +865,7 @@
       "correct": [
         3
       ],
-      "spiegazione": "Al numeratore va P(B′ | A′) · P(A′) = 0,65 · 0,40, al denominatore P(B′) = 0,41: il risultato è 0,634. Con 0,6 si pesa per P(A) invece che per P(A′). `0.35 * 0.4 / 0.59` è P(A′ | B): non si è passati al complemento di B. `1 - 0.35` è P(B′ | A′), con evento e condizione scambiati."
+      "spiegazione": "Al numeratore va P(B′ | A′) · P(A′) = 0,65 · 0,40, al denominatore P(B′) = 0,41: il risultato è 0,634. Con 0,6 si pesa per P(A) invece che per P(A′). `0.35 * 0.4 / 0.59` è P(A′ | B): non si è passati al complemento di B. `1 - 0.35` è P(B′ | A′), con evento e condizione scambiati. Attenzione: la nota scrive P(A) davanti alla formula della probabilità totale; quella formula dà P(B), qui 0,59."
     },
     {
       "id": "c02-q049",

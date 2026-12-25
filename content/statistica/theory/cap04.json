@@ -379,7 +379,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "La leverage dice solo quanto la x del punto è lontana dalle altre, cioè quanto potrebbe pesare. Diventa influente se ha anche un residuo grande: la distanza di Cook combina le due cose. Con residuo quasi nullo è piccola. Un valore estremo di x può essere del tutto corretto. Si controlla ristimando il modello senza quel punto."
+      "spiegazione": "La leverage dice solo quanto la x del punto è lontana dalle altre, cioè quanto potrebbe pesare. Diventa influente se ha anche un residuo grande: la distanza di Cook combina le due cose. Con residuo quasi nullo è piccola. Un valore estremo di x può essere del tutto corretto. Si controlla ristimando il modello senza quel punto. Attenzione: la nota scrive, nel template d’esame, che i punti con leverage alta influenzano la retta; possono farlo, ma conta anche il residuo."
     },
     {
       "id": "c04-q022",
@@ -721,7 +721,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "Non rifiutare β = 0 non dimostra che il legame manchi, e un legame curvo potrebbe sfuggire a questo test. Il valore 0,001 dipende dalle unità: se x è in dollari, può corrispondere a molto per 1000 dollari. L’adeguatezza si giudica dai residui, non dal p-value della pendenza."
+      "spiegazione": "Non rifiutare β = 0 non dimostra che il legame manchi, e un legame curvo potrebbe sfuggire a questo test. Il valore 0,001 dipende dalle unità: se x è in dollari, può corrispondere a molto per 1000 dollari. L’adeguatezza si giudica dai residui, non dal p-value della pendenza. Attenzione: la nota scrive che questo modello, quello del 10 aprile, è «ben specificato» perché i residui sembrano normali; un termine quadratico risulta però significativo (p = 0,03), segno di una possibile curva."
     },
     {
       "id": "c04-q041",

@@ -54,6 +54,13 @@ Valori, affermazioni o istruzioni sbagliate.
 | Regressione Lineare con R | §10, `prezzo` nel modello multiplo | «non aggiunge informazione una volta controllate le altre variabili» | p = 0,184 è un mancato rifiuto. I dati sono simulati con un effetto del prezzo pari a −2: c’è e il test non lo rileva |
 | Regressione Lineare con R | §14.3, residui del 6 luglio | «i residui sono sostanzialmente regolari» | i residui di `mag ~ stations` hanno una curvatura: aggiungendo `stations^2` il termine ha p = 4 · 10⁻⁹. Non è un effetto della numerosità sul test di Shapiro-Wilk |
 | Regressione Lineare con R | §14.3, modello del 10 aprile | «Con n = 50 e Shapiro p = 0.630 il modello è ben specificato» | la normalità dei residui non dice se la forma è giusta: aggiungendo `dpi^2` il termine ha p = 0,03 |
+| ANOVA con R | §5, interpretazione dell’interazione | p = 0,178: «L'effetto del metodo non dipende dalla temperatura; gli effetti sono additivi» | è un mancato rifiuto: non ci sono prove di interazione. Con 3 osservazioni per cella un’interazione reale può sfuggire |
+| ANOVA con R | §6, §7 e §8, Brown-Forsythe | `oneway.test(abs(res - median(res)) ~ gruppo)` | serve la mediana di ogni gruppo, non una sola, e `var.equal = TRUE`: `oneway.test(abs(y - ave(y, g, FUN = median)) ~ g, var.equal = TRUE)`. Sui tre fertilizzanti F = 1,421 e p = 0,291; l’istruzione della nota dà 1,009 e 0,420 |
+| ANOVA con R | §6, codice | `res <- residuals(modello)`, poi `res ~ gruppo, data = dati` | `modello` è quello a due vie (18 residui), `dati` quello a una via (12 righe): le lunghezze non coincidono e R si ferma. Servono i residui di `modello_anova` |
+| ANOVA con R | §8, tabella degli appelli | `Boston` (504) | 506 righe, come nella nota sulla regressione e come la somma delle celle (149, 20, 60, 108, 44, 125) |
+| ANOVA con R | §8, casi A, B e D | 10 aprile nel caso «un solo fattore significativo», 19 febbraio in «interazione no», 5 febbraio in «nessun effetto significativo» | 10 aprile ha due fattori significativi (p = 0,038 e 0,011): caso B. 19 febbraio ha l’interazione significativa (p = 1,4 · 10⁻⁶): solo caso C. 5 febbraio ha `type` significativo: caso A |
+| ANOVA con R | §8, gradi di libertà del 5 febbraio | disegno 4×2 o con una cella vuota | è 2×3 e completo: (2 − 1)(3 − 1) = 2 gradi di libertà, senza celle vuote |
+| ANOVA con R | §8, 3×2 con due celle vuote «su fattori diversi» | 1 grado di libertà per l’interazione | 0: con 4 celle restano 3 gradi di libertà, tutti usati dai due fattori (2 e 1). Verificato su `ToothGrowth` |
 
 ## Precisazioni
 
@@ -96,3 +103,7 @@ Il valore scritto è giusto; manca un'avvertenza o un pezzo che serve nel commen
 | Regressione Lineare con R | §8, intervalli di previsione | solo `interval = "confidence"` | è l’intervallo per la media di Y. Per una nuova osservazione serve `interval = "prediction"`, molto più largo |
 | Regressione Lineare con R | §13, valutazione del modello | «R² alto (> 0.7 buono)» | non è una soglia generale: dipende dal campo e dall’uso. R² alto non esclude residui con una curva |
 | Regressione Lineare con R | §14.4, quarto pannello | i punti con leverage alta «influenzano la retta» | leverage alta vuol dire x lontana dalla media. L’influenza dipende anche dal residuo: si guarda la distanza di Cook |
+| ANOVA con R | §2, controllo della scomposizione | `SST == (SSB + SSW)` dà TRUE | con questi dati sì, con altri no per l’arrotondamento (con `PlantGrowth` dà FALSE): conviene `all.equal()` |
+| ANOVA con R | §3, commento a Tukey | «A e C non differiscono» | p = 0,975: non ci sono prove di una differenza |
+| ANOVA con R | §4, interazione nel grafico | «linee che si incrociano» | basta che non siano parallele: possono divergere senza incrociarsi |
+| ANOVA con R | §4, scomposizione con due fattori | somma di quattro parti con formule sulle medie | è esatta con celle di uguale numerosità. Con disegni sbilanciati `aov()` usa somme sequenziali, che dipendono dall’ordine dei fattori |
