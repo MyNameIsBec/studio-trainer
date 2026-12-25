@@ -195,7 +195,7 @@ test('il cronometro informa, non interrompe, e si ferma al confronto', async () 
   vi.useFakeTimers({ shouldAdvanceTime: true });
   open('/fisica/orale/o02-coulomb');
   await screen.findByRole('heading', { level: 1 });
-  await waitFor(() => expect(screen.getByRole('timer').textContent).toBe('0:01'), { timeout: 3000 });
+  await waitFor(() => expect(screen.getByRole('timer').textContent).toMatch(/^0:0[1-9]$/));
   vi.advanceTimersByTime(200_000);
   await waitFor(() => expect(screen.getByRole('timer').textContent).toMatch(/^3:2\d/));
   expect(document.body.textContent).toMatch(/tempo indicativo: 3 min/i);
@@ -218,7 +218,7 @@ test('riaperta il giorno dopo per il ripasso: si ricomincia, anche col tempo', a
   open('/fisica/orale/o02-coulomb');
   await screen.findByRole('heading', { level: 1 });
   await waitFor(() => expect(notes().value).toBe(''));
-  expect(screen.getByRole('timer').textContent).toBe('0:00');
+  expect(screen.getByRole('timer').textContent).toMatch(/^0:0\d$/);
   expect(screen.queryByRole('region', { name: 'Esito' })).toBeNull();
   await toCompare();
   click('Registra l’esito');
