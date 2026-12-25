@@ -9,7 +9,8 @@ import { heldExercises } from '../exams/state.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import { loadOralBank, type OralBank } from '../oral/bank.ts';
 import { SETTINGS_KEY } from '../routes/plan.ts';
-import { openStore, type ProgressStore } from '../store/db.ts';
+import type { ProgressStore } from '../store/db.ts';
+import { openProgress, StoreError } from '../store/file.ts';
 import { createRModule } from '../r/module.ts';
 import type { Executor } from '../runner/executor.ts';
 import type { RInstall } from '../r/run.ts';
@@ -35,6 +36,10 @@ export interface SubjectContext {
   /** Lo stesso per gli esercizi. */
   exerciseProblems?: string[];
 }
+
+/** Una materia i cui progressi non si aprono: le altre funzionano, questa spiega perché. */
+export interface UnavailableSubject { profile: SubjectProfile; unavailable: string }
+export const isUnavailable = (s: SubjectContext | UnavailableSubject): s is UnavailableSubject => 'unavailable' in s;
 
 /** Sistemi Operativi resta dov'era, le altre materie hanno una cartella propria. */
 export const subjectContentDir = ({ contentDir }: Pick<Config, 'contentDir'>, id: SubjectId): string => (id === 'so' ? contentDir : path.join(contentDir, id));
@@ -67,12 +72,21 @@ function open<T>(load: () => T, fallback: () => T, dir: string, unread: string):
   }
 }
 
+/** Come `openSubject`, ma un archivio guasto toglie solo la sua materia. */
+export function openSubjectIfSound(...args: Parameters<typeof openSubject>): SubjectContext | UnavailableSubject {
+  try {
+    return openSubject(...args);
+  } catch (e) {
+    if (e instanceof StoreError) return { profile: args[1], unavailable: e.message };
+    throw e;
+  }
+}
+
 /** Apre progressi e domande della materia; creano ciò che manca solo i progressi. */
 export function openSubject(
   config: Config, profile: SubjectProfile, modules: CodeExerciseModule[] = [], calc?: CalcModule, exerciseProblems: string[] = [],
 ): SubjectContext {
-  const file = progressFile(config, profile.id);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const store = openProgress(progressFile(config, profile.id), profile.label);
   const dir = subjectContentDir(config, profile.id);
   const theoryDir = path.join(dir, 'theory');
   const bank = open(() => loadTheoryBank(theoryDir, profile), () => loadTheoryBank('', profile), theoryDir, BANK_UNREAD);
@@ -80,8 +94,7 @@ export function openSubject(
   const oral = open(() => loadOralBank(oralDir, profile), () => null, oralDir, 'Domande d’orale non caricate');
   const errata = open(() => loadErrata(path.join(dir, 'errata.json'), profile), () => [], dir, 'Avvisi sugli errori delle note non caricati');
   return {
-    profile, modules, calc, exerciseProblems,
-    store: openStore(file),
+    profile, modules, calc, exerciseProblems, store,
     bank: bank.value, errata: errata.value,
     ...(oral.value && oral.value.list().length > 0 && { oral: oral.value }),
     problems: [...bank.problems, ...errata.problems, ...oral.problems],
@@ -121,6 +134,9 @@ export function pathsOf(lessons: Lessons | undefined): { paths: ChapterPath[]; p
     throw e;
   }
 }
+
+export const unavailableOverview = ({ profile, unavailable }: UnavailableSubject): SubjectOverview =>
+  ({ id: profile.id, unavailable, examDate: null, steps: { done: 0, total: 0 }, resume: null, started: false, questions: false, exercises: false, missing: [] });
 
 /** Data d'esame, avanzamento e contenuti mancanti, per la pagina iniziale. */
 export function subjectOverview(config: Config, { profile, store, bank, modules, calc, oral, lessons, problems: unread = [], exerciseProblems = [] }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): SubjectOverview {

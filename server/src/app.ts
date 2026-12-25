@@ -20,7 +20,7 @@ import { registerExerciseRoutes } from './exercises/routes.ts';
 import type { CodeExerciseModule } from './exercises/types.ts';
 import type { Executor } from './runner/executor.ts';
 import type { ProgressStore } from './store/db.ts';
-import { subjectLessons, subjectOverview, type SubjectContext } from './subjects/context.ts';
+import { isUnavailable, subjectLessons, subjectOverview, unavailableOverview, type SubjectContext, type UnavailableSubject } from './subjects/context.ts';
 import type { TheoryBank } from './theory/bank.ts';
 
 /** `store`, `modules` e `bank` sono di Sistemi Operativi; `subjects` sono le altre materie. */
@@ -30,7 +30,7 @@ export interface AppDeps {
   executor?: Executor;
   modules?: CodeExerciseModule[];
   bank?: TheoryBank;
-  subjects?: SubjectContext[];
+  subjects?: (SubjectContext | UnavailableSubject)[];
 }
 
 /** Le rotte che ogni materia ha, sotto il suo prefisso. */
@@ -48,6 +48,11 @@ function mountSubject(app: FastifyInstance, { profile, store, bank, modules, cal
     registerRRunRoute(app, { module: r, prefix: base });
     registerRExamRoutes(app, { module: r, store, subject: profile, links: lessons?.links });
   }
+}
+
+/** Ogni indirizzo sotto `base` risponde con `error`, che le pagine mostrano. */
+function mountUnavailable(app: FastifyInstance, base: string, error: string): void {
+  for (const url of [base, `${base}/*`]) app.all(url, async (_req, reply) => reply.code(503).send({ error }));
 }
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
@@ -72,11 +77,19 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   if (bank) registerSimulationRoutes(app, { modules, bank, store });
   if (bank) registerPlanRoutes(app, { modules, bank, store, lessons });
 
-  const others = (deps.subjects ?? []).map((s): SubjectContext => ({ ...s, lessons: s.lessons ?? subjectLessons(config, s) }));
-  for (const s of others) mountSubject(app, s);
-  registerTodayRoutes(app, others);
-  const all = [{ profile: SUBJECTS.so, store, bank, modules, lessons }, ...others];
-  app.get('/api/subjects', async () => all.map((s) => subjectOverview(config, s)));
+  const others = (deps.subjects ?? []).map((s): SubjectContext | UnavailableSubject => (isUnavailable(s) ? s : { ...s, lessons: s.lessons ?? subjectLessons(config, s) }));
+  for (const s of others) {
+    if (isUnavailable(s)) mountUnavailable(app, apiPrefix(s.profile), s.unavailable);
+    else mountSubject(app, s);
+  }
+  // Minuti ed elenco di «Oggi» stanno nell'archivio della prima materia: se è guasto non vanno scritti in quello di un'altra.
+  const [first] = others;
+  if (first && isUnavailable(first)) mountUnavailable(app, '/api/today', `«Oggi» non è disponibile: i minuti e l’elenco del giorno stanno fra i progressi di ${first.profile.label}, che non si leggono.`);
+  else registerTodayRoutes(app, others.filter((s): s is SubjectContext => !isUnavailable(s)));
+  app.get('/api/subjects', async () => [
+    subjectOverview(config, { profile: SUBJECTS.so, store, bank, modules, lessons }),
+    ...others.map((s) => (isUnavailable(s) ? unavailableOverview(s) : subjectOverview(config, s))),
+  ]);
 
   const indexHtml = path.join(config.webDist, 'index.html');
   if (fs.existsSync(indexHtml)) {

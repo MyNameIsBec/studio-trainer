@@ -51,6 +51,8 @@ export function subjectOfPath(path: string): SubjectProfile {
 /** Una materia nella pagina iniziale (`GET /api/subjects`). */
 export interface SubjectOverview {
   id: SubjectId;
+  /** I progressi non si aprono: perché, e che cosa fare. Allora tutto il resto è vuoto. */
+  unavailable?: string;
   /** Vero se la materia ha esercizi di calcolo (`<materia>/calcolo`). */
   calc?: boolean;
   /** Presente se la materia ha le domande d'orale (`<materia>/orale`). */

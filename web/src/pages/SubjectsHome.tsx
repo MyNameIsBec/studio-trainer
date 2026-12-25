@@ -27,8 +27,12 @@ function useOverviews() {
 
 const DATE = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+/** I progressi della materia non si aprono: il server dice quale file e che cosa farne. */
+export const Unavailable = ({ reason }: { reason: string }) => <p class="error unavailable" role="alert"><strong>Non disponibile.</strong> {reason}</p>;
+
 function Progress({ subject, overview }: { subject: SubjectProfile; overview: SubjectOverview }) {
-  const { steps, resume, started, examDate, missing } = overview;
+  const { steps, resume, started, examDate, missing, unavailable } = overview;
+  if (unavailable !== undefined) return <Unavailable reason={unavailable} />;
   return (
     <>
       {examDate && <p>Esame: {DATE.format(new Date(examDate))}</p>}

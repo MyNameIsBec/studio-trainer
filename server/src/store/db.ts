@@ -171,7 +171,12 @@ const toRExam = (r: RExamRow): SavedRExam => ({
 
 export function openStore(file: string): ProgressStore {
   const db = new Database(file);
-  db.exec(SCHEMA);
+  try {
+    db.exec(SCHEMA);
+  } catch (e) {
+    db.close();
+    throw e;
+  }
   const insert = db.prepare(
     'INSERT INTO attempts (kind, exercise_id, chapter, outcome, duration_ms, at, simulation_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
   );

@@ -5,20 +5,34 @@ import { buildApp } from './app.ts';
 import { FISICA } from './calc/fisica/index.ts';
 import { createCalcModule } from './calc/module.ts';
 import { loadStatistica } from './calc/statistica/index.ts';
-import { loadConfig } from './config.ts';
+import { ConfigError, loadConfig } from './config.ts';
 import { createMonitorModule } from './monitor/module.ts';
 import { createProgramModule } from './program/module.ts';
 import { ensureNativeHelpers } from './program/native.ts';
 import { createExecutor } from './runner/executor.ts';
 import { JAVA_BIN, describeSandbox, detectSandbox } from './runner/sandbox.ts';
 import { createScriptModule } from './script/module.ts';
-import { openStore } from './store/db.ts';
-import { openRModules, openSubject, progressFile, subjectContentDir } from './subjects/context.ts';
+import { openProgress, StoreError } from './store/file.ts';
+import { isUnavailable, openRModules, openSubjectIfSound, progressFile, subjectContentDir } from './subjects/context.ts';
 import { loadTheoryBank } from './theory/bank.ts';
 
-const config = loadConfig(process.env);
-fs.mkdirSync(config.dataDir, { recursive: true });
-const store = openStore(progressFile(config, 'so'));
+/** Ciò che lo studente può sistemare si dice in una frase, senza stack trace. */
+function orStop<T>(run: () => T, known: abstract new (...args: never[]) => Error, explain = (e: Error): string => e.message): T {
+  try {
+    return run();
+  } catch (e) {
+    if (!(e instanceof known)) throw e;
+    console.error(explain(e));
+    process.exit(1);
+  }
+}
+
+const config = orStop(() => loadConfig(process.env), ConfigError);
+orStop(() => {
+  fs.mkdirSync(config.dataDir, { recursive: true });
+  fs.accessSync(config.dataDir, fs.constants.W_OK | fs.constants.X_OK);
+}, Error, (e) => `Non posso scrivere nella cartella dei dati ${config.dataDir} (${(e as NodeJS.ErrnoException).code}). Controlla i suoi permessi, oppure scegline un’altra con SO_DATA_DIR=/percorso npm start.`);
+const store = orStop(() => openProgress(progressFile(config, 'so'), SUBJECTS.so.label), StoreError);
 const caps = await detectSandbox();
 console.log(describeSandbox(caps));
 const executor = createExecutor(caps);
@@ -43,9 +57,10 @@ const statisticaNote = (chapter: number): string | null => {
   }
 };
 const subjects = [
-  openSubject(config, SUBJECTS.statistica, r.modules, createCalcModule(loadStatistica(config.contentDir), statisticaNote), r.problems),
-  openSubject(config, SUBJECTS.fisica, [], createCalcModule(FISICA)),
+  openSubjectIfSound(config, SUBJECTS.statistica, r.modules, createCalcModule(loadStatistica(config.contentDir), statisticaNote), r.problems),
+  openSubjectIfSound(config, SUBJECTS.fisica, [], createCalcModule(FISICA)),
 ];
+for (const s of subjects) if (isUnavailable(s)) console.error(s.unavailable);
 const app = buildApp({ config, store, executor, modules, bank, subjects });
 try {
   await app.listen({ host: config.host, port: config.port });

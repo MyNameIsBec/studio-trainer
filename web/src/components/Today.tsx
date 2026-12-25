@@ -5,7 +5,7 @@ import {
   lessonPath, MAX_MINUTES_PER_DAY, MIN_MINUTES_PER_DAY, sectionName, SUBJECTS,
   type PlannedSubject, type SubjectProfile, type TodayItem, type TodaySettingsChange, type TodaySubject, type TodayView,
 } from '@so/shared';
-import { chooseExam, getToday, saveToday } from '../api.ts';
+import { ApiError, chooseExam, getToday, saveToday } from '../api.ts';
 import { calcPath } from '../pages/calc/client.ts';
 import { oralPath } from '../pages/oral/client.ts';
 import { KIND_PATH } from '../pages/ExerciseList.tsx';
@@ -206,12 +206,16 @@ function ExamDay({ view: { exam, day }, reload }: { view: TodayView; reload: () 
 
 function useToday() {
   const [view, setView] = useState<TodayView | null>(null);
+  const [unavailable, setUnavailable] = useState<string | null>(null);
   const asked = useRef(0);
   const reload = useCallback(async () => {
     const mine = ++asked.current;
     // Senza risposta resta ciò che c'era; una risposta superata da un'altra non conta.
-    const next = await getToday().catch(() => null);
-    if (next && mine === asked.current) setView(next);
+    const next = await getToday().catch((e: unknown) => {
+      if (mine === asked.current && e instanceof ApiError && e.status === 503) setUnavailable(e.detail);
+      return null;
+    });
+    if (next && mine === asked.current) { setView(next); setUnavailable(null); }
   }, []);
   useEffect(() => {
     void reload();
@@ -230,13 +234,13 @@ function useToday() {
       window.removeEventListener('pageshow', shown);
     };
   }, [reload]);
-  return { view, reload };
+  return { view, unavailable, reload };
 }
 
-/** `only`: la sola parte di una materia, nella sua pagina. Se il piano non arriva non si mostra niente. */
+/** `only`: la sola parte di una materia, nella sua pagina. Se il piano non arriva non si mostra niente, a meno che il server dica perché. */
 export function Today({ only, onSaved }: { only?: PlannedSubject; onSaved: () => void }) {
-  const { view, reload } = useToday();
-  if (!view) return null;
+  const { view, unavailable, reload } = useToday();
+  if (!view) return unavailable === null ? null : <section class="plan"><p class="hint">{unavailable}</p></section>;
   const parts = view.subjects.filter((s) => only === undefined || s.id === only);
   if (parts.length === 0) return null;
   const todo = parts.flatMap((p) => p.items.filter((i) => !i.done).map((item) => ({ item, subject: SUBJECTS[p.id] })));
@@ -251,7 +255,7 @@ export function Today({ only, onSaved }: { only?: PlannedSubject; onSaved: () =>
     <section class="plan" aria-labelledby="today-title">
       <h2 id="today-title">Oggi</h2>
       <p class="hint">
-        {view.minutesPerDay} minuti al giorno per {view.subjects.map((s) => SUBJECTS[s.id].label).join(' e ')} insieme.{' '}
+        {view.minutesPerDay} minuti al giorno per {view.subjects.map((s) => SUBJECTS[s.id].label).join(' e ')}{view.subjects.length > 1 && ' insieme'}.{' '}
         Sistemi Operativi non è compreso: i suoi progressi stanno nell’altra app.
       </p>
       {view.rule && <p class="hint">{view.rule}</p>}

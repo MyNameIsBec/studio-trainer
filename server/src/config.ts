@@ -11,11 +11,16 @@ export interface Config {
   vaultDir: string;
 }
 
+/** Un'impostazione sbagliata; il messaggio dice come correggerla. */
+export class ConfigError extends Error {}
+
 const ROOT = path.resolve(import.meta.dirname, '../..');
 
 export function loadConfig(env: Record<string, string | undefined>): Config {
   const port = env.SO_PORT ? Number(env.SO_PORT) : 5180;
-  if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error(`SO_PORT non valida: ${env.SO_PORT}`);
+  if (env.SO_PORT && (!/^\d+$/.test(env.SO_PORT) || port > 65535)) {
+    throw new ConfigError(`SO_PORT non valida: «${env.SO_PORT}». Serve un numero da 0 a 65535, per esempio SO_PORT=5280 npm start.`);
+  }
   return {
     host: '127.0.0.1',
     port,

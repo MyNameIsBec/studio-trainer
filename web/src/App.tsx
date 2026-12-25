@@ -20,7 +20,7 @@ import { isModule } from './pages/numeric/instance.ts';
 import { NumericIndex, NumericPage } from './pages/numeric/NumericPage.tsx';
 import { ReviewPage } from './pages/ReviewPage.tsx';
 import { SimulationPage } from './pages/SimulationPage.tsx';
-import { SubjectHome, SubjectsHome } from './pages/SubjectsHome.tsx';
+import { SubjectHome, SubjectsHome, Unavailable } from './pages/SubjectsHome.tsx';
 import { TheoryPage } from './pages/TheoryPage.tsx';
 import { SubjectProvider, useSubject } from './subject.ts';
 
@@ -136,22 +136,21 @@ const inSubject = (subject: SubjectProfile, { component: Content }: Page): Funct
 const ROUTES = Object.values(SUBJECTS).flatMap((subject) =>
   PAGES[subject.id].map((page) => ({ path: `${subject.prefix}${page.path}`, component: inSubject(subject, page) })));
 
-/** Che cosa ha la materia oltre alle pagine comuni. Si chiede al primo passaggio in una materia che può averne. */
-function useExtras(current: SubjectId | undefined, path: string): readonly (typeof EXTRA)[number][] {
+/** Che cosa dice il server della materia. Si chiede al primo passaggio in una materia che può avere pagine in più, o essere guasta. */
+function useOverview(current: SubjectId | undefined, path: string): SubjectOverview | undefined {
   const [found, setFound] = useState<SubjectOverview[] | null>(null);
+  const mine = found?.find((s) => s.id === current);
   useEffect(() => {
-    if (found || current === undefined || current === 'so') return;
+    // Se era guasta si richiede: l'app può essere stata riavviata con l'archivio a posto.
+    if ((found && mine?.unavailable === undefined) || current === undefined || current === 'so') return;
     // Se non arriva, il menu resta senza la voce e si riprova al cambio di pagina.
     listSubjects().then(setFound).catch(() => {});
   }, [path]);
-  const mine = found?.find((s) => s.id === current);
-  return EXTRA.filter((e) => mine?.[e.has]);
+  return mine;
 }
 
-function Header() {
-  const { path } = useLocation();
-  const subject = path === '/' ? null : subjectOfPath(path);
-  const extras = useExtras(subject?.id, path);
+function Header({ subject, overview }: { subject: SubjectProfile | null; overview: SubjectOverview | undefined }) {
+  const extras = EXTRA.filter((e) => overview?.[e.has]);
   const menu = subject && MENU[subject.id].flatMap((s) => (s === COMMON.dashboard ? [...extras, s] : [s]));
   return (
     <header>
@@ -166,17 +165,27 @@ function Header() {
   );
 }
 
-export function App() {
+function Shell() {
+  const { path } = useLocation();
+  const subject = path === '/' ? null : subjectOfPath(path);
+  const overview = useOverview(subject?.id, path);
   return (
-    <LocationProvider>
-      <Header />
+    <>
+      <Header subject={subject} overview={overview} />
       <main>
-        <Router>
-          {ROUTES.map((r) => <Route key={r.path} path={r.path} component={r.component} />)}
-          <Route path="/" component={SubjectsHome} />
-          <Route default component={() => <h1>Pagina non trovata</h1>} />
-        </Router>
+        {/* Con i progressi illeggibili nessuna pagina della materia può funzionare: una frase sola al posto di tutte. */}
+        {subject && overview?.unavailable !== undefined ? <><h1>{subject.label}</h1><Unavailable reason={overview.unavailable} /></> : (
+          <Router>
+            {ROUTES.map((r) => <Route key={r.path} path={r.path} component={r.component} />)}
+            <Route path="/" component={SubjectsHome} />
+            <Route default component={() => <h1>Pagina non trovata</h1>} />
+          </Router>
+        )}
       </main>
-    </LocationProvider>
+    </>
   );
+}
+
+export function App() {
+  return <LocationProvider><Shell /></LocationProvider>;
 }
