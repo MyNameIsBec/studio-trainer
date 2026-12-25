@@ -6,7 +6,7 @@ import { QuestionCard, RichText } from '../components/QuestionCard.tsx';
 import { nextPresentation } from '../presentation.ts';
 import { subjectKey, useApi, useSubject } from '../subject.ts';
 import { calcPath } from './calc/client.ts';
-import { KIND_PATH } from './ExerciseList.tsx';
+import { HELD, KIND_PATH } from './ExerciseList.tsx';
 import { oralPath } from './oral/client.ts';
 
 export interface LessonPageProps {
@@ -169,7 +169,7 @@ function Lesson({ view, requested, passo, onRestart }: { view: LessonView; reque
 
   const toCheck = () => { markOpened(); if (!check) saveCheck(newCheck(view.check, subject)); goTo('verifica'); };
   const finishReading = () => { markDone(); goTo('pratica'); };
-  const ready = [...view.practice, ...(view.oral ?? [])].filter((p) => !p.after);
+  const ready = [...view.practice.filter((p) => !p.held), ...(view.oral ?? [])].filter((p) => !p.after);
   const phases = PHASES.filter(({ id }) => (id === 'prova' ? view.pretest && !read : id === 'verifica' ? view.check.length > 0 : true));
 
   return (
@@ -350,8 +350,9 @@ function Check({ state, onChange, active, onBack, onReread, onComplete, onEnd }:
 /** Esercizi della tappa; `step` ("12/12.5") serve alla pagina dell'esercizio per continuare il percorso. */
 function Practice({ items, step }: { items: PracticeItem[]; step: string }) {
   const { prefix } = useSubject();
-  const [first, ...others] = items.filter((it) => !it.after);
-  const later = items.filter((it) => it.after);
+  const held = items.filter((it) => it.held);
+  const [first, ...others] = items.filter((it) => !it.after && !it.held);
+  const later = items.filter((it) => it.after && !it.held);
   const href = (it: PracticeItem): string =>
     (it.kind === 'calc' ? calcPath(prefix, it.id, undefined, step) : `${prefix}${KIND_PATH[it.kind]}/${it.id}?tappa=${encodeURIComponent(step)}`);
   const badges = (it: PracticeItem) => (
@@ -379,6 +380,13 @@ function Practice({ items, step }: { items: PracticeItem[]; step: string }) {
         <details>
           <summary>{later.length === 1 ? 'Un esercizio userà' : `${later.length} esercizi useranno`} questa tappa più avanti</summary>
           <ul>{later.map((it) => <li key={`${it.kind}/${it.id}`}>Dopo {sectionName(it.after!)}: <a href={href(it)}>{it.title}</a>{badges(it)}</li>)}</ul>
+        </details>
+      )}
+      {held.length > 0 && (
+        <details>
+          <summary>{held.length === 1 ? `Un esercizio ${HELD}` : `${held.length} esercizi tenuti da parte per la prova finale`}</summary>
+          <p class="hint">Fanno parte di un appello da provare tutto intero. Li puoi aprire lo stesso, ma poi alla prova non saranno più nuovi.</p>
+          <ul>{held.map((it) => <li key={it.id}>{it.after && `Dopo ${sectionName(it.after)}: `}<a href={href(it)}>{it.title}</a>{badges(it)}</li>)}</ul>
         </details>
       )}
     </div>

@@ -60,7 +60,10 @@ export interface LessonView extends LessonStep {
   pretest: TheoryQuestionView | null;
   /** Domande della verifica, nell'ordine in cui vanno poste. */
   check: TheoryQuestionView[];
-  /** Esercizi (di codice o di calcolo) che usano la tappa: prima quelli che si possono già fare, dal più semplice. */
+  /**
+   * Esercizi (di codice o di calcolo) che usano la tappa: prima quelli che si possono già fare, dal più semplice.
+   * Quelli tenuti da parte (`held`) ci sono solo se la tappa non ha altro.
+   */
   practice: PracticeItem[];
   /** Domande d'orale su questa tappa, nello stesso ordine degli esercizi; assente se non ce ne sono. */
   oral?: OralPractice[];
@@ -82,7 +85,7 @@ export interface PathStep {
   /** Non conta nell'avanzamento: approfondimenti che nessun esercizio richiede. */
   optional: boolean;
   questions: number;
-  /** Esercizi che si possono fare arrivati a questa tappa. */
+  /** Esercizi che si possono fare arrivati a questa tappa, senza quelli tenuti da parte. */
   practice: number;
 }
 

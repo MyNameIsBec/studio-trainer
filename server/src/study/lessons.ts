@@ -311,8 +311,11 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [], sub
         || a.others - b.others || a.rank - b.rank)
       .map((x) => x.item);
   };
-  const practiceOf = (step: Step, all: PracticeExercise[], passed: Set<string>, order: Map<string, number>): PracticeItem[] =>
-    usesOf(step, all, (ex) => passed.has(`${ex.kind}/${ex.id}`), order, simplicity).map(({ use, ...state }) => ({ ...use, ...state }));
+  /** Gli esercizi tenuti da parte per una prova finale solo se la tappa non ha altra pratica. */
+  const practiceOf = (step: Step, all: PracticeExercise[], passed: Set<string>, order: Map<string, number>): PracticeItem[] => {
+    const items = usesOf(step, all, (ex) => passed.has(`${ex.kind}/${ex.id}`), order, simplicity).map(({ use, ...state }) => ({ ...use, ...state }));
+    return items.every((p) => p.held) ? items : items.filter((p) => !p.held);
+  };
   /** Superata qui vuol dire che l'ultima volta è andata bene: una risposta a voce si dimentica. */
   const oralOf = (step: Step, order: Map<string, number>): OralPractice[] => {
     const boxes = store.allBoxes();
@@ -350,7 +353,7 @@ export function createLessons({ vaultDir, bank, store, exercises = () => [], sub
               return {
                 sezione: s.sezione, sezioni: s.sezioni, title: titleOf(s, optional), minutes: s.minutes, optional,
                 status: r?.status ?? 'da-fare', ...(r && r.status !== 'da-fare' && { at: r.at }),
-                questions: questionsOf(n, s.sezioni).length, practice: practiceOf(s, all, passed, order).filter((p) => p.after === null).length,
+                questions: questionsOf(n, s.sezioni).length, practice: practiceOf(s, all, passed, order).filter((p) => p.after === null && !p.held).length,
               };
             }),
           };

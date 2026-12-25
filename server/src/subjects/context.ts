@@ -2,9 +2,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
-import { resumeStep, type ChapterPath, type SubjectId, type SubjectOverview, type SubjectProfile } from '@so/shared';
+import { resumeStep, type ChapterPath, type ExerciseSummary, type SubjectId, type SubjectOverview, type SubjectProfile } from '@so/shared';
 import type { CalcModule } from '../calc/module.ts';
 import type { Config } from '../config.ts';
+import { heldExercises } from '../exams/state.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
 import { loadOralBank, type OralBank } from '../oral/bank.ts';
 import { SETTINGS_KEY } from '../routes/plan.ts';
@@ -87,11 +88,18 @@ export function openSubject(
   };
 }
 
-export const subjectLessons = (config: Config, { profile, store, bank, modules, calc, errata, oral }: SubjectContext): Lessons =>
-  createLessons({
-    vaultDir: config.vaultDir, bank, store, subject: profile, errata, oral,
-    exercises: () => [...modules.flatMap((m) => m.list()), ...(calc?.list() ?? []).map((e) => ({ ...e, kind: 'calc' as const }))],
+export function subjectLessons(config: Config, { profile, store, bank, modules, calc, errata, oral }: SubjectContext): Lessons {
+  const code = (): ExerciseSummary[] => modules.flatMap((m) => {
+    const list = m.list();
+    if (m.kind !== 'r') return list;
+    const held = heldExercises(store, list);
+    return list.map((e) => (held.has(e.id) ? { ...e, held: true as const } : e));
   });
+  return createLessons({
+    vaultDir: config.vaultDir, bank, store, subject: profile, errata, oral,
+    exercises: () => [...code(), ...(calc?.list() ?? []).map((e) => ({ ...e, kind: 'calc' as const }))],
+  });
+}
 
 const ExamDate = z.looseObject({ examDate: z.iso.date().nullable() });
 

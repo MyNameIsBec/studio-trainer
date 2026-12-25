@@ -218,6 +218,17 @@ test('nessun esercizio pronto: si va avanti nel percorso, e Invio non apre un es
   expect(document.querySelector('.phases [aria-current]')!.textContent).toBe('Completata');
 });
 
+test('un esercizio da parte per la prova finale sta in fondo, lo dice e non è il passo da fare', async () => {
+  view = { ...view, check: [], pretest: null, practice: [{ ...exercise('a'), held: true }] };
+  open();
+  fireEvent.click(await button('Letto, continua'));
+  expect(screen.queryByRole('link', { name: 'Fai ora' })).toBeNull();
+  expect(screen.getByText('Un esercizio tenuto da parte per la prova finale').tagName).toBe('SUMMARY');
+  expect(screen.getByRole('link', { name: 'Esercizio a', hidden: true }).getAttribute('href')).toContain('/script/a');
+  expect(screen.getByRole('link', { name: 'Vai alla prossima tappa (§7.6)' }).className).toBe('primary');
+  expect(document.querySelector('.phases [aria-current]')!.textContent).toBe('Completata');
+});
+
 test('la fase sta nell’indirizzo: tornando da un esercizio si ritrova "Metti in pratica"', async () => {
   await toCheck();
   expect(location.search).toBe('?passo=verifica');

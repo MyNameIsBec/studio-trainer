@@ -10,6 +10,8 @@ const FAMILY: Record<string, string> = {
   'fork-pipe': 'Processi: fork e pipe', pthread: 'Thread in C (pthread)', 'java-thread': 'Thread in Java',
   monitor: 'Monitor in Java',
 };
+/** Degli esercizi di un appello che conviene fare intero: si possono aprire lo stesso. */
+export const HELD = 'tenuto da parte per la prova finale';
 export const familyName = (family: string): string => FAMILY[family] ?? family;
 
 export function ExerciseList({ kind }: { kind: CodeKind }) {
@@ -65,6 +67,7 @@ function ExamList({ items, href, examHref }: { items: ExerciseSummary[]; href(id
                 {slotOf(it.id) && <strong>{slotOf(it.id)} · </strong>}
                 <a href={href(it.id)}>{it.title}</a>
                 {it.passed && <span class="badge">✓ superato</span>}
+                {it.held && <span class="badge">{HELD}</span>}
                 {it.inExam && <a class="badge" href={examHref(it.inExam.id)}>in prova: {it.inExam.passed ? 'superato' : 'non superato'}</a>}
               </li>
             ))}

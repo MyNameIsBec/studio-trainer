@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { CodeExerciseView, GradeReport, Hint, Outcome, StudyLink } from '@so/shared';
+import { heldExercises } from '../exams/state.ts';
 import type { ProgressStore } from '../store/db.ts';
 import type { CodeExerciseModule } from './types.ts';
 
@@ -46,9 +47,10 @@ export function registerExerciseRoutes(
     // Il segno dei superati nell'elenco di R; gli elenchi di Sistemi Operativi non cambiano.
     if (mod?.kind !== 'r') return list;
     const passed = passedR();
+    const held = heldExercises(store, list);
     const inExam = new Map(store.listAttempts({ kind: 'r' }).flatMap((a) =>
       (a.simulationId === null ? [] : [[a.exerciseId, { id: a.simulationId, passed: a.outcome === 'pass' }]])));
-    return list.map((e) => ({ ...e, passed: passed.has(e.id), ...(inExam.has(e.id) && { inExam: inExam.get(e.id) }) }));
+    return list.map((e) => ({ ...e, passed: passed.has(e.id), ...(inExam.has(e.id) && { inExam: inExam.get(e.id) }), ...(held.has(e.id) && { held: true as const }) }));
   });
 
   app.get(`${base}/exercises/:kind/:id`, async (req, reply) => {

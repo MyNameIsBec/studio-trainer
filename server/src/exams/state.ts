@@ -17,6 +17,10 @@ export interface ExamState {
   abandoned: RExamSpec[];
 }
 
+/** Gli esercizi degli appelli da parte: tappe ed elenco li segnano finché l'appello non si avvia. */
+export const heldExercises = (store: ProgressStore, list: Pick<ExerciseSummary, 'id' | 'exam'>[]): Set<string> =>
+  new Set(examState(store, list).held.flatMap((a) => a.exercises.map((e) => e.id)));
+
 const hash = (text: string): number => [...text].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 0) >>> 0;
 
 export function examState(store: ProgressStore, list: Pick<ExerciseSummary, 'id' | 'exam'>[]): ExamState {

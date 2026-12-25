@@ -128,6 +128,18 @@ test('elenco per appello, con il segno dei superati', async () => {
   expect(outside()).toEqual([]);
 });
 
+test('elenco: gli appelli da parte per la prova finale sono segnati, e si aprono lo stesso', async () => {
+  const last = list.at(-1)!;
+  last.held = true;
+  try {
+    open('/statistica/r');
+    const link = await screen.findByRole('link', { name: 'Terremoti' });
+    expect(link.closest('li')!.textContent).toContain('tenuto da parte per la prova finale');
+    expect(link.getAttribute('href')).toBe(`/statistica/r/${ID}`);
+    expect(screen.getByRole('link', { name: 'Gennaio uno' }).closest('li')!.textContent).not.toContain('da parte');
+  } finally { delete last.held; }
+});
+
 test('Esegui mostra uscita e grafici, senza correggere; la bozza è di Statistica', async () => {
   const ta = await openExercise();
   fireEvent.input(ta, { target: { value: 'mean(d$depth)' } });

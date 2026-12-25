@@ -88,6 +88,8 @@ export interface ExerciseSummary {
   passed?: boolean;
   /** Solo nell'elenco degli esercizi in R: l'ultima volta che è capitato in una prova. */
   inExam?: { id: string; passed: boolean };
+  /** Solo esercizi in R: il suo appello è tenuto da parte come prova finale. */
+  held?: true;
 }
 
 export interface SourceRef {
