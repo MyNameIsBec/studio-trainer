@@ -44,7 +44,9 @@ export function registerExerciseRoutes(
     // Il segno dei superati nell'elenco di R; gli elenchi di Sistemi Operativi non cambiano.
     if (mod?.kind !== 'r') return list;
     const passed = passedR();
-    return list.map((e) => ({ ...e, passed: passed.has(e.id) }));
+    const inExam = new Map(store.listAttempts({ kind: 'r' }).flatMap((a) =>
+      (a.simulationId === null ? [] : [[a.exerciseId, { id: a.simulationId, passed: a.outcome === 'pass' }]])));
+    return list.map((e) => ({ ...e, passed: passed.has(e.id), ...(inExam.has(e.id) && { inExam: inExam.get(e.id) }) }));
   });
 
   app.get(`${base}/exercises/:kind/:id`, async (req, reply) => {

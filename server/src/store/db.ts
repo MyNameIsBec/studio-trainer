@@ -1,5 +1,5 @@
 import Database from 'better-sqlite3';
-import type { Attempt, CodeKind, ExerciseKind, LessonStatus, SimulationReport, SimulationSpec, SimulationSubmission } from '@so/shared';
+import type { Attempt, CodeKind, ExerciseKind, GradeReport, LessonStatus, RExamSpec, RExamWork, RSlot, SimulationReport, SimulationSpec, SimulationSubmission } from '@so/shared';
 import type { LeitnerState } from '../theory/leitner.ts';
 
 export interface AttemptFilter {
@@ -31,6 +31,14 @@ export interface SavedSimulation {
   submittedAt: string | null;
 }
 
+/** Una prova di Statistica. La consegna salva il lavoro; gli esiti arrivano dopo, un esercizio alla volta. */
+export interface SavedRExam {
+  spec: RExamSpec;
+  submittedAt: string | null;
+  work: RExamWork | null;
+  results: Partial<Record<RSlot, GradeReport>>;
+}
+
 export interface ProgressStore {
   addAttempt(a: Attempt): void;
   listAttempts(filter?: AttemptFilter): Attempt[]; // ordinati per `at` crescente
@@ -49,6 +57,16 @@ export interface ProgressStore {
   submitSimulation(id: string, report: SimulationReport, at: string, submission?: SimulationSubmission): boolean;
   /** Solo se non ancora consegnata. */
   deleteSimulation(id: string): boolean;
+  saveRExam(spec: RExamSpec): void;
+  getRExam(id: string): SavedRExam | null;
+  /** In ordine di avvio. */
+  listRExams(): SavedRExam[];
+  /** `false` se la prova non esiste o è già consegnata: in quel caso non cambia nulla. */
+  submitRExam(id: string, work: RExamWork, at: string): boolean;
+  /** L'esito di un esercizio; sostituisce quello di prima. */
+  setRExamResult(id: string, slot: RSlot, report: GradeReport): void;
+  /** Solo se non ancora consegnata. */
+  deleteRExam(id: string): boolean;
   getSetting(key: string): string | null;
   setSetting(key: string, value: string): void;
   /** Esegue `fn` in una transazione: se lancia, non resta nulla di scritto. */
@@ -96,6 +114,13 @@ CREATE TABLE IF NOT EXISTS simulations (
   report_json TEXT,
   submission_json TEXT
 );
+CREATE TABLE IF NOT EXISTS r_exams (
+  id TEXT PRIMARY KEY,
+  spec_json TEXT NOT NULL,
+  submitted_at TEXT,
+  work_json TEXT,
+  results_json TEXT NOT NULL DEFAULT '{}'
+);
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -124,6 +149,17 @@ interface SimulationRow {
   report_json: string | null;
   submission_json: string | null;
 }
+
+interface RExamRow {
+  spec_json: string;
+  submitted_at: string | null;
+  work_json: string | null;
+  results_json: string;
+}
+
+const toRExam = (r: RExamRow): SavedRExam => ({
+  spec: JSON.parse(r.spec_json), submittedAt: r.submitted_at, work: r.work_json === null ? null : JSON.parse(r.work_json), results: JSON.parse(r.results_json),
+});
 
 export function openStore(file: string): ProgressStore {
   const db = new Database(file);
@@ -179,6 +215,26 @@ export function openStore(file: string): ProgressStore {
     },
     deleteSimulation(id) {
       return db.prepare('DELETE FROM simulations WHERE id = ? AND submitted_at IS NULL').run(id).changes === 1;
+    },
+    saveRExam(spec) {
+      db.prepare('INSERT INTO r_exams (id, spec_json) VALUES (?, ?)').run(spec.id, JSON.stringify(spec));
+    },
+    getRExam(id) {
+      const r = db.prepare('SELECT * FROM r_exams WHERE id = ?').get(id) as RExamRow | undefined;
+      return r ? toRExam(r) : null;
+    },
+    listRExams() {
+      return (db.prepare('SELECT * FROM r_exams ORDER BY rowid').all() as RExamRow[]).map(toRExam);
+    },
+    submitRExam(id, work, at) {
+      return db.prepare('UPDATE r_exams SET submitted_at = ?, work_json = ? WHERE id = ? AND submitted_at IS NULL')
+        .run(at, JSON.stringify(work), id).changes === 1;
+    },
+    setRExamResult(id, slot, report) {
+      db.prepare('UPDATE r_exams SET results_json = json_set(results_json, ?, json(?)) WHERE id = ?').run(`$.${slot}`, JSON.stringify(report), id);
+    },
+    deleteRExam(id) {
+      return db.prepare('DELETE FROM r_exams WHERE id = ? AND submitted_at IS NULL').run(id).changes === 1;
     },
     getSetting(key) {
       return (db.prepare('SELECT value FROM settings WHERE key = ?').pluck().get(key) as string | undefined) ?? null;
