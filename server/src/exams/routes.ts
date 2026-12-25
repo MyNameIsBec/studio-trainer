@@ -8,7 +8,8 @@ import {
 import { attemptOutcome, MAX_SOURCE_BYTES } from '../exercises/routes.ts';
 import type { RModule } from '../r/module.ts';
 import type { ProgressStore, SavedRExam } from '../store/db.ts';
-import { appelli, composeMixed, heldAppelli, historyOf, mixedPool } from './compose.ts';
+import { composeMixed } from './compose.ts';
+import { examState } from './state.ts';
 
 export interface RExamRoutesDeps {
   module: RModule;
@@ -41,11 +42,11 @@ export function registerRExamRoutes(app: FastifyInstance, { module, store, subje
   const base = `${apiPrefix(subject)}/exams`;
   /** Ciò che nel frattempo non c'è più nei contenuti si salta: il resto si deve poter consegnare. */
   const itemsOf = ({ exercises }: RExamSpec): RExamItem[] => exercises.filter((e) => module.chapterOf(e.id) !== null);
-  const seen = () => historyOf(store.listAttempts({ kind: 'r' }).filter((a) => a.outcome !== 'error'), store.listHelp(), store.startedRExams());
+  const state = () => examState(store, module.list());
 
   /** Gli esercizi andati male in queste prove (dalla più recente) che nell'ultimo tentativo non sono superati. */
   const redoOf = (exams: SavedRExam[]): RExamRedo[] => {
-    const history = seen();
+    const history = state().seen;
     const found = new Map<string, RExamRedo>();
     for (const { spec, results } of exams) {
       for (const { id, slot } of itemsOf(spec)) {
@@ -132,21 +133,17 @@ export function registerRExamRoutes(app: FastifyInstance, { module, store, subje
   });
 
   app.get(base, async (): Promise<RExamOverview> => {
-    const pool = appelli(module.list());
-    const past = seen();
+    const { pool, seen: past, held, usable, seed } = state();
     const historyFor = (id: string) => past.get(id)?.history ?? 'nuovo';
     const all = store.listRExams();
     const open = all.find((e) => e.submittedAt === null);
     const submitted = all.filter((e): e is SavedRExam & { submittedAt: string } => e.submittedAt !== null)
       .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
-    // Il seme sceglie solo a parità: quanti sono già visti o superati non dipende da lui.
-    const started = store.startedRExams();
-    const usable = mixedPool(pool, started, past);
-    const mixed = composeMixed(0, usable, past);
+    const mixed = composeMixed(seed, usable, past);
     return {
       appelli: pool.map(({ key, label, exercises }) => ({ key, label, exercises: exercises.map(({ slot, id }) => ({ slot, history: historyFor(id) })) })),
       // Se servono anche quelli, da parte non ne resta nessuno.
-      held: usable === pool ? [] : heldAppelli(pool, started, past).map((a) => a.key),
+      held: usable === pool ? [] : held.map((a) => a.key),
       mixed: mixed && { history: mixed.map((e) => historyFor(e.id)) },
       ...(module.missingTools?.includes('r') && { noR: true as const }),
       open: open ? { id: open.spec.id, label: open.spec.label, startedAt: open.spec.startedAt, durationMin: open.spec.durationMin } : null,
@@ -167,10 +164,9 @@ export function registerRExamRoutes(app: FastifyInstance, { module, store, subje
     if (store.listRExams().some((e) => e.submittedAt === null)) {
       return reply.code(409).send({ error: 'c’è già una prova in corso: riprendila, consegnala o abbandonala' });
     }
-    const seed = Math.floor(Math.random() * 2 ** 31);
-    const pool = appelli(module.list());
+    const { pool, seen, usable, seed } = state();
     const startedAt = new Date().toISOString();
-    const common = { id: `prova-${startedAt.replace(/\D/g, '')}-${seed}`, startedAt, durationMin: body.data.durationMin };
+    const common = { id: `prova-${startedAt.replace(/\D/g, '')}-${Math.floor(Math.random() * 2 ** 31)}`, startedAt, durationMin: body.data.durationMin };
     let spec: RExamSpec;
     if (body.data.kind === 'appello') {
       const { key } = body.data;
@@ -178,8 +174,7 @@ export function registerRExamRoutes(app: FastifyInstance, { module, store, subje
       if (!appello) return reply.code(404).send({ error: 'appello non trovato' });
       spec = { ...common, kind: 'appello', label: appello.label, exercises: appello.exercises };
     } else {
-      const past = seen();
-      const exercises = composeMixed(seed, mixedPool(pool, store.startedRExams(), past), past);
+      const exercises = composeMixed(seed, usable, seen);
       if (!exercises) return reply.code(422).send({ error: 'la prova mista ha bisogno di almeno quattro appelli completi' });
       spec = { ...common, kind: 'mista', label: 'Prova mista', exercises };
     }

@@ -48,7 +48,7 @@ export function historyOf(attempts: Attempt[], help: HelpRecord[], started: Pick
 const HELD = 2;
 const MIN_POOL = R_SLOTS.length;
 
-/** Gli ultimi appelli, finché non si avviano come appello o non se ne sono già visti tutti gli esercizi. */
+/** Gli ultimi appelli, finché non si fanno come appello o non se ne sono già visti tutti gli esercizi. `started` e `seen`: senza le prove abbandonate. */
 export const heldAppelli = (pool: Appello[], started: Pick<RExamSpec, 'kind' | 'exercises'>[], seen: SeenMap): Appello[] =>
   pool.slice(-HELD).filter(({ exercises }) => !exercises.every((e) => seen.has(e.id))
     && !started.some((s) => s.kind === 'appello' && s.exercises.some((x) => exercises.some((e) => e.id === x.id))));

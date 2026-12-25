@@ -357,13 +357,34 @@ test('gli ultimi due appelli restano da parte: anteprima e prova mista usano gli
   expect(mixed.spec.exercises.every((e) => e.id < '2026-06-20')).toBe(true);
   expect(mixed.spec.exercises).toHaveLength(before.mixed!.history.length);
   await app.inject({ method: 'DELETE', url: `${URL}/${mixed.spec.id}` });
-  // Avviato come appello, anche se poi abbandonato, non è più da parte: l'anteprima lo dice e la prova lo usa.
+  // Avviato e abbandonato resta da parte: è ancora la prova finale. Consegnato no.
   const appello = await start({ kind: 'appello', key: '2026-06-25', durationMin: 180 });
   await app.inject({ method: 'DELETE', url: `${URL}/${appello.spec.id}` });
+  expect((await get<RExamOverview>(URL)).held).toEqual(['2026-06-25', '2026-07-06']);
+  await submit(await start({ kind: 'appello', key: '2026-06-25', durationMin: 180 }), {});
   const after = await get<RExamOverview>(URL);
   expect(after.held).toEqual(['2026-07-06']);
   const again = await start({ kind: 'mista', durationMin: 180 });
   const history = new Map(after.appelli.flatMap((a) => a.exercises.map((e) => [`${a.key}-${e.slot.toLowerCase()}`, e.history])));
   expect(again.spec.exercises.map((e) => history.get(e.id)).sort()).toEqual([...after.mixed!.history].sort());
   expect(again.spec.exercises.some((e) => e.id.startsWith('2026-07-06'))).toBe(false);
+});
+
+test('mista: l’anteprima è proprio la prova che parte, posto per posto', async () => {
+  const seven = [...DATES, '2026-06-08', '2026-06-25', '2026-07-06'];
+  items = seven.flatMap((d) => R_SLOTS.map((slot) => ({ ...items[0]!, id: `${d}-${slot.toLowerCase()}`, exam: `Appello ${d}`, slot })));
+  // Di gennaio sono sbagliati E1 ed E2, il resto è superato: se ne può prendere uno solo, e a parità decide il seme.
+  for (let i = 0; i < 10; i++) {
+    for (const { id } of items.filter((e) => e.id < '2026-06-20')) {
+      store.addAttempt({ kind: 'r', exerciseId: id, chapter: 1, outcome: ['2026-01-22-e1', '2026-01-22-e2'].includes(id) ? 'fail' : 'pass', durationMs: 1, at: '2026-12-01T10:00:00.000Z', simulationId: null });
+    }
+    const { mixed, appelli } = await get<RExamOverview>(URL);
+    const { spec } = await start({ kind: 'mista', durationMin: 180 });
+    expect(spec.exercises.map((e) => appelli.find((a) => e.id.startsWith(a.key))!.exercises.find((x) => x.slot === e.slot)!.history)).toEqual(mixed!.history);
+    // Ogni volta da capo: una prova cominciata cambia ciò che si è visto.
+    await app.close();
+    store.close();
+    store = openStore(':memory:');
+    app = build();
+  }
 });
