@@ -333,7 +333,6 @@ local({
       state$done <- TRUE
       setTimeLimit()
       while (sink.number() > 0) sink()
-      if (quit && !state$before) cat("[quit() alla riga ", state$line, ": R si chiude, il resto del codice non viene eseguito]\n", sep = "")
       grDevices::graphics.off()
       save_objects()
       write_json(c(if (!is.null(state$error)) list(error = state$error), if (quit) list(quit = state$line), if (state$late) list(late = TRUE), list(plots = state$plots),

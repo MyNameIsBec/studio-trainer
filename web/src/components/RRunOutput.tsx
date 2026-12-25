@@ -38,7 +38,7 @@ export function RRunOutput({ output, selectionLine, cursor = false }: { output: 
       {nothing && <p class="hint">Dalla riga del cursore in poi non c’è nessuna istruzione.</p>}
       {/* Una riga tagliata a metà dalla selezione è normale; se l'istruzione parte più in alto, forse è aperta per sbaglio. */}
       {unclosed && selectionLine !== null && skippedFrom !== undefined && skippedFrom < selectionLine && (
-        <p class="warnings" role="note">Da riga {skippedFrom} c’è un’istruzione non chiusa: forse manca una parentesi. Da lì alla selezione non è stato eseguito nulla.</p>
+        <p class="warnings" role="note">Da riga {skippedFrom} c’è un’istruzione non chiusa: forse manca una parentesi, o la selezione comincia a metà di un’istruzione. Da lì alla selezione non è stato eseguito nulla.</p>
       )}
       {stdout !== '' && <pre tabIndex={0} aria-label="Testo stampato da R">{stdout}</pre>}
       {error && (infrastructure

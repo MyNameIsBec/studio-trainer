@@ -7,7 +7,7 @@ DEFAULT_TOL <- 1e-4
 ZERO <- 1e-12
 TOTALS <- c("sum", "somma", "totale", "total", "tot")
 MEANS <- c("mean", "media")
-TOO_ROUNDED <- "arrotondato troppo: tieni almeno 3 cifre significative"
+TOO_ROUNDED <- "troppo arrotondato per dire se è giusto: tieni almeno 3 cifre"
 UNKNOWN_LABELS <- "etichette non riconosciute: attese"
 
 # --- Numeri ---
