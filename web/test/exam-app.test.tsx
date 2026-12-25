@@ -1,0 +1,416 @@
+/** Le prove di Statistica: avvio, prova senza aiuti, tempo che non interrompe, due schede, consegna, correzione, resoconto. */
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import {
+  R_SLOTS, type GradeReport, type RExamOverview, type RExamReport, type RExamSpec, type RExamView, type RExamWork, type RGradedExercise, type RRunView, type RSlot, type SubjectOverview,
+} from '@so/shared';
+
+vi.mock('../src/components/CodeEditor', () => ({
+  CodeEditor: (p: {
+    value: string; label?: string; onChange(v: string): void;
+    onSelection?(s: { text: string; before: string; linesAbove: number } | null): void; onRun?(s: { text: string; before: string; linesAbove: number }): void;
+  }) => (
+    <textarea
+      aria-label={p.label} value={p.value} onInput={(e) => p.onChange((e.target as HTMLTextAreaElement).value)}
+      onKeyDown={(e) => { if (e.ctrlKey && e.key === 'Enter') p.onRun?.({ text: 'b', before: 'a\n', linesAbove: 1 }); }}
+      onSelect={() => p.onSelection?.({ text: 'b', before: 'a\n', linesAbove: 1 })}
+    />
+  ),
+}));
+
+import { App } from '../src/App.tsx';
+import { memoryStorage } from './storage.ts';
+
+const NOW = Date.parse('2026-12-27T09:00:00.000Z');
+const MIN = 60_000;
+const API = '/api/statistica/exams';
+const ID = 'prova-1';
+const exId = (slot: RSlot) => `2026-07-06-${slot.toLowerCase()}`;
+const starter = (slot: RSlot) => `# scheletro ${slot}\n`;
+const key = (slot: RSlot, field: 'codice' | 'commento') => `statistica:prova:${ID}:${slot}:${field}`;
+
+let server: {
+  overview: RExamOverview;
+  spec: RExamSpec | null;
+  work: RExamWork | null;
+  results: Partial<Record<RSlot, GradeReport>>;
+  submittedAt: string;
+  /** Esito della prossima correzione per posto; senza, non superato. */
+  outcome: (slot: RSlot) => Partial<GradeReport>;
+  calls: string[];
+  down: boolean;
+  loseSubmit: boolean;
+  /** Se c'è, le correzioni aspettano. */
+  gate: Promise<void> | null;
+  run: RRunView;
+  runs: unknown[];
+};
+const json = (b: unknown, status = 200) => new Response(status === 204 ? null : JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } });
+const overviewOf = (): SubjectOverview => ({ id: 'statistica', r: true, examDate: null, steps: { done: 0, total: 0 }, resume: null, started: false, questions: true, exercises: true, missing: [] });
+
+function graded(slot: RSlot): RGradedExercise {
+  const code = server.work?.[slot]?.code ?? starter(slot);
+  return {
+    slot, id: exId(slot), title: `Titolo ${slot}`, exam: 'Appello del 6 luglio 2026', trace: `Traccia ${slot}`, code, comment: server.work?.[slot]?.comment ?? '',
+    blank: code === starter(slot), report: server.results[slot]!, source: { note: 'Esame', section: 'Esercizio', link: 'obsidian://svolto' },
+  };
+}
+function view(): RExamView {
+  const spec = server.spec!;
+  if (!server.work) return { state: 'aperta', spec, exercises: R_SLOTS.map((slot) => ({ slot, id: exId(slot), trace: `Traccia ${slot} con $\\alpha$`, starter: starter(slot) })) };
+  const left = R_SLOTS.filter((s) => !server.results[s]);
+  if (left.length > 0) return { state: 'in-correzione', spec, submittedAt: server.submittedAt, total: 4, left };
+  const exercises = R_SLOTS.map(graded);
+  return {
+    state: 'consegnata', spec, submittedAt: server.submittedAt, exercises,
+    review: [{ chapter: 4, title: 'Regressione Lineare con R', sections: [{ chapter: 4, sezione: '4.2', title: 'La retta' }] }],
+    redo: exercises.filter((e) => e.report.outcome === 'fail').map(({ id, slot, title, exam }) => ({ id, slot, title, exam })),
+  } satisfies RExamReport;
+}
+async function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
+  const method = init?.method ?? 'GET';
+  server.calls.push(`${method} ${url}`);
+  if (server.down) throw new TypeError('Failed to fetch');
+  const body = init?.body ? JSON.parse(init.body as string) : null;
+  if (url === '/api/subjects') return json([overviewOf()]);
+  if (url === '/api/statistica/exercises?kind=r') {
+    const item = (slot: RSlot, extra: object) => ({ id: exId(slot), kind: 'r', title: `Titolo ${slot}`, chapter: 1, family: 'x', exam: 'Appello', passed: false, ...extra });
+    return json([item('E1', { passed: true, inExam: { id: ID, passed: false } }), item('E2', {})]);
+  }
+  if (url === '/api/statistica/progress/summary') {
+    const failed = (slot: RSlot, extra: object) => ({ kind: 'r', exerciseId: exId(slot), title: `Titolo ${slot}`, fails: 2, attempts: 3, recovered: false, ...extra });
+    return json({ byChapter: [], byKind: [{ kind: 'r', attempts: 6, passed: 2 }], mostFailed: [failed('E1', { inExam: 1 }), failed('E2', {})], today: [], extraDue: [] });
+  }
+  if (url === API && method === 'GET') return json(server.overview);
+  if (url === API) {
+    if (server.spec) return json({ error: 'c’è già una prova in corso: riprendila, consegnala o abbandonala' }, 409);
+    server.spec = { id: ID, kind: body.kind, label: body.kind === 'mista' ? 'Prova mista' : 'Appello del 6 luglio 2026', startedAt: new Date(Date.now()).toISOString(), durationMin: body.durationMin, exercises: R_SLOTS.map((slot) => ({ slot, id: exId(slot) })) };
+    return json(view());
+  }
+  if (url.startsWith(`${API}/`)) {
+    if (!server.spec) return json({ error: 'prova non trovata' }, 404);
+    if (method === 'DELETE') { server.spec = null; server.overview = { ...server.overview, open: null }; return json(null, 204); }
+    if (url.endsWith('/submit')) {
+      if (server.work) return json({ error: 'prova già consegnata' }, 409);
+      server.work = body.work; server.submittedAt = new Date(Date.now()).toISOString();
+      if (server.loseSubmit) throw new TypeError('Failed to fetch');
+    }
+    if (url.endsWith('/grade')) {
+      await server.gate;
+      const slot = body.slot as RSlot;
+      server.results[slot] = {
+        exerciseId: exId(slot), kind: 'r', outcome: 'fail', warnings: [], notices: [], durationMs: 5,
+        checks: [{ name: 'esecuzione', passed: true, severity: 'error', message: 'ok' }, { name: `Medie ${slot}`, passed: false, severity: 'error', message: 'manca', missing: 'medie' }],
+        ...server.outcome(slot),
+      };
+    }
+    return json(view());
+  }
+  if (url.endsWith('/run')) { server.runs.push(body); return json(server.run); }
+  if (url.endsWith('/solution')) return json({ code: 'SOLUZIONE', notes: [], errata: [], commento: 'La media è **alta**.' });
+  if (url.startsWith('/api/statistica/theory/quiz?exercise=')) {
+    const id = url.split('=')[1]!;
+    return json(id === exId('E1') ? [{ id: 'c01-q900', chapter: 1, type: 'tf', sezione: '1.1', stem: 'Pendenza positiva?', options: ['Vero', 'Falso'], multiple: false, extra: false, exercise: id }] : []);
+  }
+  throw new Error(`indirizzo inatteso: ${method} ${url}`);
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, now: NOW });
+  vi.stubGlobal('localStorage', memoryStorage());
+  vi.stubGlobal('sessionStorage', memoryStorage());
+  vi.stubGlobal('fetch', vi.fn(fakeFetch));
+  window.scrollTo = () => {};
+  Element.prototype.scrollIntoView = vi.fn();
+  server = {
+    overview: {
+      appelli: [
+        { key: '2026-01-22', label: 'Appello del 22 gennaio 2026', exercises: R_SLOTS.map((slot) => ({ slot, history: 'nuovo' as const })) },
+        { key: '2026-07-06', label: 'Appello del 6 luglio 2026', exercises: [{ slot: 'E1', history: 'superato' }, { slot: 'E2', history: 'non-superato' }, { slot: 'E3', history: 'soluzione-vista' }, { slot: 'E4', history: 'nuovo' }] },
+      ],
+      mixed: { history: ['nuovo', 'nuovo', 'nuovo', 'nuovo'] }, open: null, history: [], redo: [],
+    },
+    spec: null, work: null, results: {}, submittedAt: '', outcome: () => ({}), calls: [], down: false, loseSubmit: false, gate: null, run: { stdout: '[1] 42\n', plots: [], durationMs: 3 }, runs: [],
+  };
+});
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); window.history.pushState(null, '', '/'); });
+
+const open = (url: string) => { cleanup(); window.history.pushState(null, '', url); render(<App />); };
+const button = (name: string | RegExp) => screen.getByRole('button', { name }) as HTMLButtonElement;
+const begin = async (name = 'Inizia: Prova mista') => { open('/statistica/prove'); fireEvent.click(await screen.findByRole('button', { name })); await screen.findByRole('timer'); };
+const code = (slot: RSlot) => screen.getByRole('textbox', { name: `Codice R, ${slot}`, hidden: true }) as HTMLTextAreaElement;
+const comment = (slot: RSlot) => screen.getByRole('textbox', { name: `Commento, ${slot}`, hidden: true }) as HTMLTextAreaElement;
+const write = (el: HTMLElement, value: string) => fireEvent.input(el, { target: { value } });
+const tab = (slot: RSlot) => screen.getByRole('tab', { name: new RegExp(`^${slot}`) });
+const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+const handIn = async () => { fireEvent.click(button('Consegna')); fireEvent.click(await screen.findByRole('button', { name: 'Consegna definitivamente' })); };
+const otherTab = async (k: string, value: string | null) => {
+  if (value === null) localStorage.removeItem(k); else localStorage.setItem(k, value);
+  await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: value })); });
+};
+
+test('avvio: menu, durata con la sua provenienza, che cosa si è già fatto, un avvio con la durata scelta', async () => {
+  open('/statistica/prove');
+  expect(await screen.findByRole('heading', { level: 1, name: 'Prove' })).toBeTruthy();
+  expect(within(screen.getByRole('navigation')).getByRole('link', { name: 'Prove' }).getAttribute('href')).toBe('/statistica/prove');
+  const duration = (await screen.findByRole('spinbutton', { name: /Durata/ })) as HTMLInputElement;
+  expect(duration.value).toBe('180');
+  expect(screen.getByText(/dalle note.*testo d’esame non/)).toBeTruthy();
+  const card = (name: string) => screen.getByRole('heading', { name }).closest('section')!.textContent!;
+  expect(card('Appello del 6 luglio 2026')).toMatch(/Hai già visto 3 esercizi su 4 \(E1 superato, E2 non superato, E3 soluzione letta\): la prova misura meno/);
+  expect(card('Appello del 22 gennaio 2026')).toMatch(/tutti nuovi/);
+  write(duration, '5');
+  expect(screen.getByText(/durata va da 10 a 240/)).toBeTruthy();
+  expect(button('Inizia: Appello del 6 luglio 2026').disabled).toBe(true);
+  write(duration, '120');
+  fireEvent.click(button('Inizia: Appello del 6 luglio 2026'));
+  await screen.findByRole('timer');
+  expect(server.spec).toMatchObject({ kind: 'appello', durationMin: 120 });
+  expect(window.location.pathname).toBe(`/statistica/prove/${ID}`);
+});
+
+test('durante la prova: testo, editor, esecuzione e commento; nessun aiuto né esito', async () => {
+  localStorage.setItem(`statistica:draft:r:${exId('E1')}`, 'bozza dell’esercizio singolo');
+  await begin();
+  expect(screen.getAllByRole('tab').map((t) => t.getAttribute('aria-label'))).toEqual(R_SLOTS.map((s) => `${s}, senza codice`));
+  expect(code('E1').value).toBe(starter('E1'));
+  expect(screen.getByText(/Traccia E1/)).toBeTruthy();
+  write(code('E1'), 'a\nb');
+  expect(tab('E1').getAttribute('aria-label')).toBe('E1, codice scritto');
+  fireEvent.click(button('Esegui'));
+  expect(await screen.findByText('[1] 42')).toBeTruthy();
+  fireEvent.select(code('E1'));
+  fireEvent.click(button('Esegui la selezione'));
+  await waitFor(() => expect(server.runs).toEqual([{ source: 'a\nb' }, { before: 'a\n', code: 'b' }]));
+  await waitFor(() => expect(button('Esegui').disabled).toBe(false));
+  fireEvent.keyDown(code('E1'), { key: 'Enter', ctrlKey: true });
+  await waitFor(() => expect(server.runs).toHaveLength(3));
+  for (const no of [/Correggi/, /uggeriment/, /soluzione/i, /modello/i]) expect(screen.queryByRole('button', { name: no })).toBeNull();
+  const links = [...document.querySelectorAll('.simulation a')];
+  expect(links).toEqual([]);
+  expect(server.calls.filter((c) => /solution|hints|grade|quiz/.test(c))).toEqual([]);
+  expect(screen.queryByText(/Titolo E1|superato/i)).toBeNull();
+});
+
+test('schede da tastiera: frecce, Home e Fine', async () => {
+  await begin();
+  tab('E1').focus();
+  fireEvent.keyDown(tab('E1'), { key: 'ArrowRight' });
+  expect(tab('E2').getAttribute('aria-selected')).toBe('true');
+  expect(document.activeElement).toBe(tab('E2'));
+  fireEvent.keyDown(tab('E2'), { key: 'End' });
+  expect(document.activeElement).toBe(tab('E4'));
+  fireEvent.keyDown(tab('E4'), { key: 'ArrowRight' });
+  expect(document.activeElement).toBe(tab('E1'));
+  expect(R_SLOTS.map((s) => (tab(s) as HTMLElement).tabIndex)).toEqual([0, -1, -1, -1]);
+});
+
+test('ricarica e ritorno: bozze e tempo restano; la pagina iniziale propone di riprendere', async () => {
+  await begin();
+  write(code('E2'), 'due <- 2');
+  write(comment('E2'), 'Il commento');
+  await advance(30 * MIN);
+  open(`/statistica/prove/${ID}`);
+  expect((await screen.findByRole('timer')).textContent).toBe('2:30:00');
+  expect(code('E2').value).toBe('due <- 2');
+  expect(comment('E2').value).toBe('Il commento');
+  server.overview = { ...server.overview, open: { id: ID, label: 'Prova mista', startedAt: server.spec!.startedAt, durationMin: 180 } };
+  open('/statistica/prove');
+  expect((await screen.findByRole('link', { name: 'Riprendi la prova' })).getAttribute('href')).toBe(`/statistica/prove/${ID}`);
+  expect(screen.queryByRole('button', { name: /^Inizia/ })).toBeNull();
+  fireEvent.click(button('Abbandona'));
+  fireEvent.click(button('Sì, abbandona'));
+  await screen.findByRole('button', { name: 'Inizia: Prova mista' });
+  expect(localStorage.getItem(key('E2', 'codice'))).toBeNull();
+});
+
+test('il tempo informa e non interrompe; il resoconto dice quanto si è andati oltre', async () => {
+  await begin();
+  write(code('E1'), 'x <- 1');
+  await advance(166 * MIN);
+  expect(screen.getByText(/meno di 15 minuti/)).toBeTruthy();
+  await advance(26 * MIN);
+  expect(screen.getByRole('timer').textContent).toBe('+0:12:00');
+  expect(screen.getByText(/tempo è finito.*puoi continuare/i)).toBeTruthy();
+  expect(server.work).toBeNull();
+  write(code('E1'), 'x <- 2');
+  expect(localStorage.getItem(key('E1', 'codice'))).toBe('x <- 2');
+  await handIn();
+  await screen.findByRole('heading', { level: 1, name: /resoconto/ });
+  expect(screen.getByText(/3 h 12 min.*12 min oltre/)).toBeTruthy();
+});
+
+test('consegna: dice che cosa manca, corregge un esercizio alla volta con l’avanzamento, poi il resoconto', async () => {
+  await begin();
+  write(code('E1'), 'x <- 1'); write(comment('E1'), 'Media alta');
+  write(code('E2'), 'y <- 1');
+  fireEvent.click(button('Consegna'));
+  const dialog = await screen.findByRole('alertdialog');
+  expect(dialog.textContent).toMatch(/Senza codice: E3, E4/);
+  expect(dialog.textContent).toMatch(/Senza commento: E2, E3, E4/);
+  fireEvent.click(button('Continua la prova'));
+  expect(server.work).toBeNull();
+  let release!: () => void;
+  server.gate = new Promise((r) => { release = r; });
+  server.outcome = (slot) => (slot === 'E1' ? { outcome: 'pass', checks: [{ name: 'Medie', passed: true, severity: 'error', message: 'ok' }] } : {});
+  await handIn();
+  expect(await screen.findByText(/Correzione dell’esercizio 1 di 4/)).toBeTruthy();
+  expect(localStorage.getItem(key('E1', 'codice'))).toBeNull();
+  release();
+  await screen.findByRole('heading', { level: 1, name: 'Prova mista: resoconto' });
+  expect(server.calls.filter((c) => c.endsWith('/grade'))).toHaveLength(4);
+  expect(server.work).toEqual({ E1: { code: 'x <- 1', comment: 'Media alta' }, E2: { code: 'y <- 1', comment: '' }, E3: { code: starter('E3'), comment: '' }, E4: { code: starter('E4'), comment: '' } });
+
+  const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1).map((r) => r.textContent);
+  expect(rows[0]).toMatch(/E1.*Superato.*1 su 1/);
+  expect(rows[1]).toMatch(/E2.*Non superato.*1 su 2/);
+  expect(rows[2]).toMatch(/E3.*Non svolto.*0 su 2/);
+  expect(screen.getByText('Esercizi superati: 1 su 4')).toBeTruthy();
+  expect(screen.getByText(/voto in trentesimi/)).toBeTruthy();
+  const redo = screen.getByRole('heading', { name: 'Da rifare' }).closest('section')!;
+  expect(within(redo).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['E2', 'E3', 'E4'].map((s) => `/statistica/r/${exId(s as RSlot)}`));
+  const review = screen.getByRole('heading', { name: 'Capitoli da ripassare' }).closest('section')!;
+  expect(within(review).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/statistica/studia/4', '/statistica/studia/4/4.2?passo=leggi']);
+  const outside = [...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href')!).filter((h) => h !== '/' && !h.startsWith('/statistica'));
+  expect(outside).toEqual([]);
+});
+
+test('resoconto: il proprio commento accanto al modello, che si chiede; domande di interpretazione', async () => {
+  await begin();
+  write(code('E1'), 'x <- 1'); write(comment('E1'), 'Secondo me è alta');
+  server.outcome = (slot) => (slot === 'E1' ? { outcome: 'pass' } : {});
+  await handIn();
+  await screen.findByRole('heading', { level: 1, name: /resoconto/ });
+  expect(await screen.findByText('Pendenza positiva?')).toBeTruthy();
+  const first = screen.getByRole('heading', { level: 2, name: /^E1/ }).closest('section')!;
+  expect(within(first).getByText('Secondo me è alta')).toBeTruthy();
+  expect(server.calls.filter((c) => c.endsWith('/solution'))).toEqual([]);
+  fireEvent.click(within(first).getByRole('button', { name: 'Confronta con il commento modello' }));
+  expect(await within(first).findByText('alta')).toBeTruthy();
+  expect(within(first).getByText('Secondo me è alta')).toBeTruthy();
+});
+
+test('guasto di R: non è un errore dello studente e si riprova senza rifare la prova', async () => {
+  await begin();
+  write(code('E2'), 'y <- 1');
+  server.outcome = (slot) => (slot === 'E2' ? { outcome: 'error', infrastructure: true, checks: [] } : {});
+  await handIn();
+  await screen.findByRole('heading', { level: 1, name: /resoconto/ });
+  expect(screen.getByText('Esercizi superati: 0 su 3')).toBeTruthy();
+  expect(screen.getAllByText(/problema del computer/).length).toBeGreaterThan(0);
+  expect(within(screen.getByRole('table')).getAllByRole('row')[2]!.textContent).toMatch(/Non corretto/);
+  server.outcome = () => ({ outcome: 'pass' });
+  fireEvent.click(button('Riprova la correzione di E2'));
+  expect(await screen.findByText('Esercizi superati: 1 su 4')).toBeTruthy();
+  expect(server.work!.E2!.code).toBe('y <- 1');
+});
+
+test('correzione interrotta: riaprendo riprende da dov’era; se il server non risponde si riprova', async () => {
+  await begin();
+  await handIn();
+  await screen.findByRole('heading', { level: 1, name: /resoconto/ });
+  delete server.results.E4;
+  open(`/statistica/prove/${ID}`);
+  await screen.findByRole('heading', { level: 1, name: /resoconto/ });
+  expect(server.calls.filter((c) => c.endsWith('/grade'))).toHaveLength(5);
+  delete server.results.E4;
+  open(`/statistica/prove/${ID}`);
+  await waitFor(() => expect(server.calls.at(-1)).toMatch(/exams\/prova-1$/));
+  server.down = true;
+  expect(await screen.findByText(/Correzione interrotta/)).toBeTruthy();
+  server.down = false;
+  fireEvent.click(button('Riprendi la correzione'));
+  await screen.findByRole('heading', { level: 1, name: /resoconto/ });
+});
+
+test('consegna fallita: il lavoro resta; se era arrivata si va al resoconto', async () => {
+  await begin();
+  write(code('E1'), 'x <- 1');
+  server.down = true;
+  await handIn();
+  expect(await screen.findByText(/server non risponde.*lavoro è conservato/i)).toBeTruthy();
+  expect(code('E1').value).toBe('x <- 1');
+  expect(localStorage.getItem(key('E1', 'codice'))).toBe('x <- 1');
+  server.down = false;
+  server.loseSubmit = true;
+  await handIn();
+  await screen.findByRole('heading', { level: 1, name: /resoconto/ });
+  expect(server.work!.E1!.code).toBe('x <- 1');
+  expect(localStorage.getItem(key('E1', 'codice'))).toBeNull();
+});
+
+test('due schede: si segue l’altra; se il testo salvato è cambiato senza saperlo, si sceglie', async () => {
+  await begin();
+  await otherTab(key('E1', 'codice'), 'dall’altra');
+  expect(code('E1').value).toBe('dall’altra');
+  // L'altra scheda scrive, ma qui l'avviso non è arrivato (pagina sospesa).
+  localStorage.setItem(key('E1', 'codice'), 'scritto di là');
+  write(code('E1'), 'scritto di qua');
+  expect(localStorage.getItem(key('E1', 'codice'))).toBe('scritto di là');
+  expect(code('E1').value).toBe('scritto di qua');
+  expect(await screen.findByText(/cambiato in un’altra scheda/)).toBeTruthy();
+  fireEvent.click(button('Consegna'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Consegna definitivamente' }));
+  expect(await screen.findByText(/Prima di consegnare scegli/)).toBeTruthy();
+  expect(server.work).toBeNull();
+  // Anche ricaricando, il testo di qui non si perde.
+  open(`/statistica/prove/${ID}`);
+  expect(((await screen.findByRole('textbox', { name: 'Codice R, E1' })) as HTMLTextAreaElement).value).toBe('scritto di qua');
+  fireEvent.click(button('Usa quello dell’altra scheda'));
+  expect(code('E1').value).toBe('scritto di là');
+  localStorage.setItem(key('E1', 'codice'), 'ancora di là');
+  write(code('E1'), 'ancora di qua');
+  fireEvent.click(await screen.findByRole('button', { name: 'Tieni quello di questa scheda' }));
+  expect(localStorage.getItem(key('E1', 'codice'))).toBe('ancora di qua');
+  expect(screen.queryByText(/cambiato in un’altra scheda/)).toBeNull();
+});
+
+test('consegnata o abbandonata dall’altra scheda: questa lo scopre', async () => {
+  await begin();
+  server.work = {}; server.submittedAt = new Date(Date.now()).toISOString();
+  await otherTab(`statistica:prova:${ID}`, null);
+  expect(await screen.findByRole('heading', { level: 1, name: /resoconto/ })).toBeTruthy();
+});
+
+test('il browser che non salva si dice subito', async () => {
+  await begin();
+  localStorage.setItem = () => { throw new Error('pieno'); };
+  write(code('E1'), 'x <- 1');
+  expect(await screen.findByText(/browser non riesce a salvare/)).toBeTruthy();
+  await handIn();
+  await screen.findByRole('heading', { level: 1, name: /resoconto/ });
+  expect(server.work!.E1!.code).toBe('x <- 1');
+});
+
+test('avvio rifiutato perché ce n’è già una: si mostra quella', async () => {
+  open('/statistica/prove');
+  await screen.findByRole('button', { name: 'Inizia: Prova mista' });
+  server.spec = { id: ID, kind: 'mista', label: 'Prova mista', startedAt: new Date(NOW).toISOString(), durationMin: 180, exercises: [] };
+  server.overview = { ...server.overview, open: { id: ID, label: 'Prova mista', startedAt: server.spec.startedAt, durationMin: 180 } };
+  fireEvent.click(button('Inizia: Prova mista'));
+  expect(await screen.findByRole('link', { name: 'Riprendi la prova' })).toBeTruthy();
+  expect(screen.getByText(/già una prova in corso/)).toBeTruthy();
+});
+
+test('prove consegnate e «Da rifare» nella pagina iniziale', async () => {
+  server.overview = {
+    ...server.overview, noR: true,
+    history: [{ id: 'p9', label: 'Prova mista', submittedAt: '2026-12-26T10:00:00.000Z', passed: 2, total: 4, pending: 1 }],
+    redo: [{ id: exId('E3'), slot: 'E3', title: 'Titolo E3', exam: 'Appello del 6 luglio 2026' }],
+  };
+  open('/statistica/prove');
+  expect((await screen.findByRole('link', { name: /Prova mista, 26/ })).getAttribute('href')).toBe('/statistica/prove/p9');
+  expect(screen.getByText(/2 su 4 superati, 1 da correggere/)).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Titolo E3' }).getAttribute('href')).toBe(`/statistica/r/${exId('E3')}`);
+  expect(screen.getByText(/R non risponde/)).toBeTruthy();
+});
+
+test('elenco degli esercizi e Dashboard dicono che cosa viene da una prova', async () => {
+  open('/statistica/r');
+  const link = await screen.findByRole('link', { name: 'in prova: non superato' });
+  expect(link.getAttribute('href')).toBe(`/statistica/prove/${ID}`);
+  expect(screen.getAllByText(/in prova/)).toHaveLength(1);
+  open('/statistica/dashboard');
+  expect((await screen.findByRole('link', { name: 'Titolo E1' })).closest('tr')!.textContent).toContain('2 su 3 (1 in prova)');
+  expect(screen.getByRole('link', { name: 'Titolo E2' }).closest('tr')!.textContent).not.toContain('in prova');
+});

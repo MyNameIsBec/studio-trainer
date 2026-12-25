@@ -159,7 +159,7 @@ function MostFailed({ rows }: { rows: ProgressSummary['mostFailed'] }) {
                     <FailedLink row={r} />
                     {r.recovered && <small class="recovered">poi superato</small>}
                   </td>
-                  <td>{r.fails} su {r.attempts}</td>
+                  <td>{r.fails} su {r.attempts}{r.inExam !== undefined && ` (${r.inExam} in prova)`}</td>
                 </tr>
               ))}
             </tbody>

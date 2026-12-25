@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { CodeKind, ExerciseSummary } from '@so/shared';
 import { useApi, useSubject } from '../subject.ts';
+import { examPath } from './exam/client.ts';
 
 export const KIND_PATH: Record<CodeKind, string> = { script: '/script', program: '/c', monitor: '/monitor', r: '/r' };
 
@@ -24,7 +25,7 @@ export function ExerciseList({ kind }: { kind: CodeKind }) {
   // Per R il server dice già tutto («Esercizi in R non caricati: …»).
   if (error) return <p class="error">{kind !== 'r' && 'Impossibile caricare gli esercizi: '}{error}</p>;
   if (!items) return <p>Caricamento…</p>;
-  if (kind === 'r') return <ExamList items={items} href={(id) => `${prefix}${KIND_PATH.r}/${id}`} />;
+  if (kind === 'r') return <ExamList items={items} href={(id) => `${prefix}${KIND_PATH.r}/${id}`} examHref={(id) => examPath(prefix, id)} />;
   const families = new Map<string, ExerciseSummary[]>();
   for (const it of items) families.set(it.family, [...(families.get(it.family) ?? []), it]);
   return (
@@ -48,7 +49,7 @@ export function ExerciseList({ kind }: { kind: CodeKind }) {
 }
 
 /** Gli esercizi in R raccolti per appello, dal più vecchio: l'id comincia con la data ("2026-07-06-e1"). */
-function ExamList({ items, href }: { items: ExerciseSummary[]; href: (id: string) => string }) {
+function ExamList({ items, href, examHref }: { items: ExerciseSummary[]; href(id: string): string; examHref(id: string): string }) {
   if (items.length === 0) return <p>Non ci sono ancora esercizi in R.</p>;
   const exams = new Map<string, ExerciseSummary[]>();
   for (const it of [...items].sort((a, b) => a.id.localeCompare(b.id))) exams.set(it.exam ?? '', [...(exams.get(it.exam ?? '') ?? []), it]);
@@ -64,6 +65,7 @@ function ExamList({ items, href }: { items: ExerciseSummary[]; href: (id: string
                 {slotOf(it.id) && <strong>{slotOf(it.id)} · </strong>}
                 <a href={href(it.id)}>{it.title}</a>
                 {it.passed && <span class="badge">✓ superato</span>}
+                {it.inExam && <a class="badge" href={examHref(it.inExam.id)}>in prova: {it.inExam.passed ? 'superato' : 'non superato'}</a>}
               </li>
             ))}
           </ul>

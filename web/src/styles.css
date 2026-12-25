@@ -326,3 +326,20 @@ body:has(.simulation > div:not([hidden]) .exam-bar) header :is(nav, .subject) { 
 .todo { border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.5rem 0; overflow-wrap: anywhere; }
 .todo code { font-size: 0.9rem; }
 .r-before { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.25rem 0; }
+
+/* Prove di Statistica */
+.exam-duration { margin: 1rem 0; }
+.exam-duration input { font: inherit; width: 5rem; margin-left: 0.5rem; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.2rem 0.4rem; }
+.simulation-start .exam-redo { border: 0; padding: 0; margin-top: 1.5rem; }
+.exam-redo li { overflow-wrap: anywhere; }
+.exam-tabs small { display: block; color: var(--muted); font-weight: 400; }
+.exam-tabs button { line-height: 1.2; }
+.exam-time:empty { margin: 0; }
+.exam-slot { font-size: 1.4rem; margin: 0.75rem 0; }
+.simulation progress { accent-color: var(--accent); max-width: 100%; }
+/* un riquadro chiesto dalla barra fissa non deve coprire tutta la pagina */
+.exam-top .confirm { background: var(--bg); max-height: 60vh; overflow: auto; }
+.exam-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1rem; }
+.exam-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
+.simulation-report .graded-code { overflow-wrap: anywhere; }
+.simulation-report thead th { font-weight: 600; }

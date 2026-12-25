@@ -11,6 +11,8 @@ import { DashboardPage } from './pages/DashboardPage.tsx';
 import { ExerciseList } from './pages/ExerciseList.tsx';
 import { LessonPage } from './pages/LessonPage.tsx';
 import { StudyIndexPage } from './pages/StudyIndexPage.tsx';
+import { ExamPage } from './pages/exam/ExamPage.tsx';
+import { StartPage as ExamStartPage } from './pages/exam/StartPage.tsx';
 import { isModule } from './pages/numeric/instance.ts';
 import { NumericIndex, NumericPage } from './pages/numeric/NumericPage.tsx';
 import { ReviewPage } from './pages/ReviewPage.tsx';
@@ -31,7 +33,7 @@ const MENU: Record<SubjectId, { path: string; label: string }[]> = {
     { path: '/numerici', label: 'Numerici' },
     COMMON.dashboard,
   ],
-  statistica: [COMMON.studia, COMMON.teoria, { path: '/r', label: 'R' }, COMMON.dashboard],
+  statistica: [COMMON.studia, COMMON.teoria, { path: '/r', label: 'R' }, { path: '/prove', label: 'Prove' }, COMMON.dashboard],
   fisica: [COMMON.studia, COMMON.teoria, COMMON.dashboard],
 };
 /** Voce in più, prima della Dashboard, per le materie che hanno esercizi di calcolo: lo dice il server. */
@@ -92,6 +94,11 @@ const CALC_PAGES: Page[] = [
   { path: '/calcolo/:id', component: (p) => <CalcRoute id={p.id!} step={p.query.tappa} /> },
 ];
 
+const EXAM_PAGES: Page[] = [
+  { path: '/prove', component: () => <ExamStartPage /> },
+  { path: '/prove/:id', component: (p) => <ExamPage key={p.id} id={p.id!} /> },
+];
+
 const PAGES: Record<SubjectId, Page[]> = {
   so: [
     { path: '/so', component: () => <SoHome /> },
@@ -108,7 +115,7 @@ const PAGES: Record<SubjectId, Page[]> = {
     { path: '/simulazione/:id', component: (p) => <SimulationPage id={p.id} /> },
     { path: '/ripasso/:id', component: (p) => <ReviewPage key={p.id} id={p.id!} /> },
   ],
-  statistica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES, ...codePages('/r', 'r'), ...CALC_PAGES],
+  statistica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES, ...codePages('/r', 'r'), ...EXAM_PAGES, ...CALC_PAGES],
   fisica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES, ...CALC_PAGES],
 };
 
