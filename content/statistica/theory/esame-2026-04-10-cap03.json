@@ -10,7 +10,7 @@
       "origine": "esame",
       "topic": "intervalli-test",
       "exercise": "2026-04-10-e4",
-      "stem": "Si vuole verificare se la capacità media delle schede è **inferiore** ai 64 GB dichiarati. Perché H₁ è μ < 64 e non μ > 64?",
+      "stem": "Si vuole verificare se la capacità media delle schede è inferiore ai 64 GB dichiarati. Perché H₁ è μ < 64 e non μ > 64?",
       "options": [
         "Perché la media campionaria è 63,7: H₁ si sceglie guardando da che parte cadono i dati",
         "Perché in H₁ si mette sempre ciò che dichiara l’azienda, e in H₀ ciò che si sospetta",
@@ -39,7 +39,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "Si rifiuta quando il p-value è minore di α: 0,043 è minore di 0,05 ma maggiore di 0,01. Il p-value in effetti non dipende da α, ma la decisione sì. Un livello più basso è più severo proprio perché rifiuta **meno** facilmente. E non rifiutare non dimostra H₀. Riportare il p-value, e non solo la decisione, permette a chi legge di giudicare la forza del risultato."
+      "spiegazione": "Si rifiuta quando il p-value è minore di α: 0,043 è minore di 0,05 ma maggiore di 0,01. Il p-value in effetti non dipende da α, ma la decisione sì. Un livello più basso è più severo proprio perché rifiuta meno facilmente. E non rifiutare non dimostra H₀. Riportare il p-value, e non solo la decisione, permette a chi legge di giudicare la forza del risultato."
     },
     {
       "id": "c03-q562",

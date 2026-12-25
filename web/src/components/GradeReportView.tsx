@@ -76,6 +76,7 @@ export function GradeReportView({ report, collapsePassed = false }: { report: Gr
         <>
           {list(wrong)}
           <p class="todo"><strong>Ancora da fare:</strong> {todo.map((name, i) => <span key={name}>{i > 0 && ', '}<code>{name}</code></span>)}</p>
+          <p class="hint">Se li hai già calcolati, controlla che abbiano esattamente questi nomi e che non siano creati dentro una funzione.</p>
           {!collapsePassed && list(passed)}
         </>
       )}

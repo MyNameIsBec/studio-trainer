@@ -1,0 +1,979 @@
+{
+  "chapter": 1,
+  "title": "Statistica Descrittiva con R",
+  "note": "Statistica/Statistica Descrittiva con R.md",
+  "questions": [
+    {
+      "id": "c01-q001",
+      "type": "mcq",
+      "sezione": "1.1",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "All’esame hai creato `x` nell’esercizio 1. Nell’esercizio 4 i dati sono altri, ma ti dimentichi di scriverli e lanci subito `mean(x)`. Che cosa succede?",
+      "options": [
+        "R calcola senza alcun avviso la media dei dati dell’esercizio 1",
+        "R calcola la media, ma segnala con un warning che `x` è un oggetto vecchio",
+        "R si ferma con un errore, perché i dati nuovi non sono ancora stati scritti",
+        "R restituisce `NA`, perché `x` è stato già usato in un altro esercizio"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Gli oggetti restano nell’ambiente di lavoro finché non si sovrascrivono o si cancellano: R non sa a quale esercizio appartengono e non può accorgersi dell’errore, né con un errore né con un warning. Conviene usare nomi diversi (`x1`, `x4`) o ripartire con `rm(list = ls())`, sapendo che cancella tutto."
+    },
+    {
+      "id": "c01-q002",
+      "type": "mcq",
+      "sezione": "1.1",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Ti serve il test di Shapiro-Wilk, ma ricordi solo la parola «shapiro» e non il nome esatto della funzione. Quale comando la trova nella guida di R?",
+      "options": [
+        "`ls(\"shapiro\")`",
+        "`getwd(\"shapiro\")`",
+        "`help.search(\"shapiro\")`",
+        "`?shapiro`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "`help.search()` cerca una parola nei titoli e nei nomi delle pagine di aiuto, e trova `shapiro.test`. `?` richiede il nome esatto: `?shapiro` risponde che non c’è documentazione. `ls()` elenca gli oggetti creati nella sessione e `getwd()` dà la cartella di lavoro: non c’entrano con la guida."
+    },
+    {
+      "id": "c01-q003",
+      "type": "mcq",
+      "sezione": "1.2",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Se `x` contiene 40 misure, che cosa calcola `sum(x > 10) / length(x)`?",
+      "options": [
+        "Il numero di misure maggiori di 10",
+        "La media delle sole misure maggiori di 10",
+        "La somma delle misure maggiori di 10, divisa per 40",
+        "La proporzione di misure maggiori di 10"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "`x > 10` è un vettore di `TRUE` e `FALSE`; sommandolo, ogni `TRUE` vale 1, quindi `sum(x > 10)` conta quante misure superano 10. Dividendo per `length(x)` si ha la proporzione. Per sommare i valori servirebbe `sum(x[x > 10])`, per la loro media `mean(x[x > 10])`."
+    },
+    {
+      "id": "c01-q004",
+      "type": "mcq",
+      "sezione": "1.2",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Con `x <- c(4, 9, 2, 7)`, che cosa restituisce `which.max(x)`?",
+      "options": [
+        "7",
+        "2",
+        "9",
+        "4"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "`which.max()` dà la posizione del massimo, non il valore: il 9 è il secondo elemento. Il valore si ottiene con `max(x)`. Il 4 è il primo elemento (e anche il numero di elementi), il 7 è l’ultimo."
+    },
+    {
+      "id": "c01-q005",
+      "type": "mcq",
+      "sezione": "1.2",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "I vettori `nomi` e `voti` hanno gli studenti nello stesso ordine. Che cosa restituisce `nomi[order(voti, decreasing = TRUE)][1:3]`?",
+      "options": [
+        "I nomi dei primi tre studenti in ordine alfabetico inverso",
+        "I tre voti più alti, dal più grande al più piccolo",
+        "Le posizioni dei tre voti più alti nel vettore `voti`",
+        "I nomi dei tre studenti con i voti più alti"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "`order(voti, decreasing = TRUE)` dà le posizioni dei voti dal più alto al più basso; usate come indici di `nomi`, mettono i nomi in quell’ordine, e `[1:3]` prende i primi tre. L’ordine alfabetico verrebbe da `sort(nomi)`, i voti da `sort(voti, decreasing = TRUE)`, le sole posizioni da `order()` senza `nomi[...]`."
+    },
+    {
+      "id": "c01-q006",
+      "type": "mcq",
+      "sezione": "1.3",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Per un test chi-quadrato scrivi `tab <- matrix(c(12, 8, 5, 15), nrow = 2)`. Qual è la prima riga della tabella?",
+      "options": [
+        "5 e 15",
+        "12 e 8",
+        "12 e 5",
+        "8 e 15"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "`matrix()` riempie per colonne: la prima colonna è 12, 8 e la seconda 5, 15, quindi la prima riga è 12, 5. Avresti 12, 8 solo aggiungendo `byrow = TRUE`. 8 e 15 è la seconda riga, 5 e 15 la seconda colonna. Conviene sempre stampare la tabella prima di fare il test."
+    },
+    {
+      "id": "c01-q007",
+      "type": "mcq",
+      "sezione": "1.3",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Dopo `X <- matrix(1:10, ncol = 5)`, che cosa dà `X[3, 2]`?",
+      "options": [
+        "Un errore: la matrice ha solo 2 righe",
+        "8, l’elemento nella terza riga e seconda colonna",
+        "6, l’elemento nella seconda riga e terza colonna",
+        "`NA`, perché quella posizione è vuota"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con 10 numeri in 5 colonne le righe sono 2, quindi la terza riga non esiste e R si ferma con «subscript out of bounds». Il primo indice è sempre la riga: 6 è `X[2, 3]`. `NA` si ottiene andando oltre la fine di un vettore, per esempio `x[20]`, non di una matrice. Attenzione: la nota scrive proprio `X[3, 2]` per questa matrice, come se funzionasse."
+    },
+    {
+      "id": "c01-q008",
+      "type": "mcq",
+      "sezione": "1.4",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Hai salvato il risultato di un test con `r <- t.test(x, mu = 50)`. Quale istruzione restituisce il p-value come semplice numero?",
+      "options": [
+        "`r(\"p.value\")`",
+        "`r[[\"p.value\"]]`",
+        "`r[\"p.value\"]`",
+        "`p.value(r)`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il risultato di `t.test()` è una lista: le doppie quadre, come `r$p.value`, estraggono la componente. Con le quadre semplici si ottiene ancora una lista, di un solo elemento. `p.value()` non esiste, e le parentesi tonde servono a chiamare una funzione, ma `r` non lo è."
+    },
+    {
+      "id": "c01-q009",
+      "type": "mcq",
+      "sezione": "1.4",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Con `L <- list(matrix(1:9, nrow = 3), c(\"buono\", \"cattivo\"))`, che cosa restituisce `L[[1]][1, 2]`?",
+      "options": [
+        "2",
+        "4",
+        "`\"cattivo\"`",
+        "Un errore, perché gli indici sono troppi"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "`L[[1]]` estrae la prima componente, la matrice; `[1, 2]` ne prende la prima riga e la seconda colonna. La matrice si riempie per colonne (1, 2, 3 nella prima), quindi lì c’è 4; si avrebbe 2 riempiendola per righe. `\"cattivo\"` è `L[[2]][2]`. Le due coppie di parentesi si possono scrivere di seguito."
+    },
+    {
+      "id": "c01-q010",
+      "type": "mcq",
+      "sezione": "1.5",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "In `mtcars` vuoi la media di `mpg` delle sole auto con 4 cilindri. Quale istruzione lo calcola?",
+      "options": [
+        "`mean(mtcars[mtcars$cyl == 4])`",
+        "`mean(mtcars$mpg, cyl = 4)`",
+        "`mean(mtcars$mpg[mtcars$cyl == 4])`",
+        "`mean(mtcars$mpg == 4)`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Fra parentesi quadre va la condizione che sceglie gli elementi di `mpg`: si ottiene 26,66. `mean(mtcars$mpg == 4)` dà la proporzione di auto con `mpg` uguale a 4, cioè 0. `cyl = 4` non è un argomento di `mean()`: R lo ignora senza avvisare e restituisce la media di tutte le auto, 20,09. In `mtcars[mtcars$cyl == 4]` manca la virgola fra righe e colonne, e R si ferma con un errore."
+    },
+    {
+      "id": "c01-q011",
+      "type": "mcq",
+      "sezione": "1.5",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Il vettore `temp` contiene 50 temperature. Quale condizione sceglie quelle fuori norma, cioè sotto 36 oppure sopra 38 gradi?",
+      "options": [
+        "`temp < 36 && temp > 38`",
+        "`36 < temp < 38`",
+        "`temp < 36 & temp > 38`",
+        "`temp < 36 | temp > 38`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "«Oppure» è `|`: basta che una delle due condizioni sia vera. Con `&` servirebbero entrambe insieme, e nessuna temperatura è sia sotto 36 sia sopra 38. `&&` confronta due valori singoli, non due vettori: con 50 elementi dà errore. La doppia disuguaglianza non è scritta in un modo che R capisce, e comunque descriverebbe i valori nella norma. Attenzione: la nota scrive che `&&` «valuta solo il primo elemento»; era così nelle versioni di R prima della 4.3, ora con vettori più lunghi di 1 R si ferma con un errore."
+    },
+    {
+      "id": "c01-q012",
+      "type": "mcq",
+      "sezione": "1.5",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "`eta` è numerico e `sesso` è un vettore di `\"M\"` e `\"F\"`. Dopo `M <- cbind(eta, sesso)`, `mean(M[, \"eta\"])` dà `NA` con un warning. Perché?",
+      "options": [
+        "Una matrice ha un solo tipo di dati: `cbind()` ha trasformato le età in testo",
+        "`cbind()` mette i vettori per riga: la colonna `eta` nella matrice non esiste",
+        "`mean()` lavora sui data frame e sui vettori, non sulle colonne di una matrice",
+        "Le colonne di una matrice si scelgono solo per numero: serve `M[, 1]`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Unendo numeri e stringhe, `cbind()` converte tutto in stringhe: `M[, \"eta\"]` contiene testo e `mean()` non può farne la media. Con `data.frame(eta, sesso)` ogni colonna conserva il suo tipo. `cbind()` affianca per colonne (per riga è `rbind()`), le colonne con un nome si scelgono anche per nome, e la colonna di una matrice numerica è un vettore di cui `mean()` fa la media."
+    },
+    {
+      "id": "c01-q013",
+      "type": "mcq",
+      "sezione": "1.6",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Il file `dati.csv`, salvato con Excel in italiano, contiene righe come `Rossi;1,75;68,2`. La prima riga ha i nomi delle variabili. Quale istruzione lo legge bene?",
+      "options": [
+        "`read.csv(\"dati.csv\", dec = \",\")`",
+        "`read.table(\"dati.csv\", header = TRUE)`",
+        "`read.csv2(\"dati.csv\")`",
+        "`read.csv(\"dati.csv\")`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "`read.csv2()` si aspetta il punto e virgola fra i campi e la virgola nei decimali, e legge la prima riga come intestazione. `read.csv()` separa alla virgola, quindi spezza 1,75 in due campi; cambiare solo `dec` non cambia il separatore. `read.table()` separa agli spazi e usa il punto per i decimali."
+    },
+    {
+      "id": "c01-q014",
+      "type": "mcq",
+      "sezione": "1.6",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Dopo aver letto un file, `str(d)` mostra:\n```\n'data.frame':   3 obs. of  3 variables:\n $ nome   : chr  \"Rossi\" \"Bianchi\" \"Verdi\"\n $ peso   : chr  \"68,2\" \"71,0\" \"59,5\"\n $ altezza: chr  \"1,75\" \"1,80\" \"1,62\"\n```\nPerché `mean(d$peso)` non funziona?",
+      "options": [
+        "I decimali hanno la virgola: R li ha letti come testo, serve `dec = \",\"`",
+        "La variabile ha dei valori mancanti: serve l’argomento `na.rm = TRUE`",
+        "Le osservazioni sono soltanto 3, troppo poche per calcolare una media",
+        "Il separatore è sbagliato: R ha messo tutte le variabili in una colonna sola"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "`chr` indica testo: con `dec = \".\"`, il valore normale, «68,2» non è un numero e tutta la colonna diventa testo. Il separatore è giusto, perché le tre variabili sono in tre colonne. Non ci sono `NA`, e la media si può calcolare anche su 3 valori."
+    },
+    {
+      "id": "c01-q015",
+      "type": "mcq",
+      "sezione": "1.7",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Hai già salvato una tabella con `write.table(tab1, \"ris.txt\")`. Poi esegui `write.table(tab2, \"ris.txt\")`. Che cosa contiene il file?",
+      "options": [
+        "`tab1` seguita da `tab2`: le righe nuove si aggiungono in fondo",
+        "Soltanto `tab1`: R rifiuta di scrivere su un file che esiste",
+        "`tab2`, e la vecchia tabella resta in una copia di riserva",
+        "Soltanto `tab2`: il file è stato sostituito senza avvisi"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "`write.table()` sovrascrive un file esistente senza chiedere conferma e senza farne una copia. Per aggiungere in fondo bisogna chiederlo, con `append = TRUE`. Per non perdere nulla si usa un nome diverso per ogni tabella."
+    },
+    {
+      "id": "c01-q016",
+      "type": "mcq",
+      "sezione": "1.7",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Esegui `write.table(ris, \"risultati.txt\")` ma non trovi il file sul desktop. Come scopri dove R lo ha scritto?",
+      "options": [
+        "Con `search()`, che cerca il file nel computer",
+        "Con `getwd()`, che dà la cartella di lavoro",
+        "Con `ls()`, che elenca quello che R ha creato",
+        "Con `setwd()`, che apre la cartella dei risultati"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Un nome di file senza percorso si riferisce alla cartella di lavoro, che si legge con `getwd()`. `ls()` elenca gli oggetti in memoria, non i file su disco. `search()` elenca i pacchetti caricati. `setwd(\"percorso\")` cambia la cartella di lavoro: vale per i salvataggi successivi, non dice dove è finito quello già fatto."
+    },
+    {
+      "id": "c01-q017",
+      "type": "mcq",
+      "sezione": "1.8",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Il pacchetto `moments` è installato, ma `skewness(x)` risponde che la funzione non è stata trovata. Che cosa manca?",
+      "options": [
+        "`library(moments)`: installato non vuol dire caricato",
+        "`install.packages(\"moments\")`: va ripetuto a ogni sessione",
+        "`na.rm = TRUE`: con valori mancanti la funzione non c’è",
+        "`?skewness`: la guida va aperta prima di usare la funzione"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Un pacchetto si installa una volta sola, ma va caricato con `library()` in ogni nuova sessione. Reinstallarlo non lo carica. Valori mancanti in `x` darebbero `NA`, non una funzione «non trovata», e leggere la guida non cambia che cosa è disponibile."
+    },
+    {
+      "id": "c01-q018",
+      "type": "mcq",
+      "sezione": "1.8",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "`moments` è installato ma non caricato. Quale istruzione calcola lo stesso l’indice di asimmetria, senza `library(moments)`?",
+      "options": [
+        "`skewness(x, moments)`",
+        "`moments$skewness(x)`",
+        "`moments::skewness(x)`",
+        "`skewness(moments, x)`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Con `pacchetto::funzione` si usa una funzione di un pacchetto installato senza caricarlo. `$` serve per le componenti di liste e data frame, e `moments` non è un oggetto. Nelle altre due forme R cercherebbe comunque `skewness` fra le funzioni già caricate, senza trovarla."
+    },
+    {
+      "id": "c01-q019",
+      "type": "mcq",
+      "sezione": "1.9",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "`str(ToothGrowth)` mostra:\n```\n'data.frame':   60 obs. of  3 variables:\n $ len : num  4.2 11.5 7.3 5.8 6.4 10 11.2 11.2 5.2 7 ...\n $ supp: Factor w/ 2 levels \"OJ\",\"VC\": 2 2 2 2 2 2 2 2 2 2 ...\n $ dose: num  0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 ...\n```\nVuoi un’ANOVA che confronti i tre livelli di dose. Che cosa va fatto prima?",
+      "options": [
+        "Trasformare `len` in fattore: una risposta numerica non va bene",
+        "Trasformare `dose` in fattore: ora è una variabile numerica",
+        "Trasformare `supp` in numeri: ora è un fattore con due livelli",
+        "Niente: `aov()` tratta da sola come gruppi le variabili con pochi valori"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "`num` dice che R vede `dose` come quantità: `aov(len ~ dose)` stimerebbe una retta, con 1 grado di libertà, invece di confrontare 3 gruppi, che ne usano 2. Serve `factor(dose)`. `supp` è già un fattore, come deve essere. La risposta di un’ANOVA deve essere numerica, e R non indovina i gruppi dal numero di valori distinti."
+    },
+    {
+      "id": "c01-q020",
+      "type": "mcq",
+      "sezione": "1.9",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "In un file la colonna `cap` contiene il codice postale di residenza, e R la legge come numerica. Quale sintesi ha senso?",
+      "options": [
+        "La media, perché R ha riconosciuto la variabile come numerica",
+        "La mediana, perché i codici si possono mettere in ordine",
+        "Il coefficiente di variazione, perché i codici non hanno unità di misura",
+        "La tabella delle frequenze, perché i codici sono solo etichette"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Conta che cosa significa la variabile, non come R la memorizza: il codice postale è una variabile qualitativa sconnessa scritta con cifre. Media, mediana e coefficiente di variazione si calcolerebbero senza errori, ma non vorrebbero dire nulla. Conviene convertirla con `factor()`."
+    },
+    {
+      "id": "c01-q021",
+      "type": "mcq",
+      "sezione": "1.10",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "`f <- factor(c(\"medio\", \"basso\", \"alto\", \"medio\"))`. Nei grafici i gruppi compaiono nell’ordine alto, basso, medio. Come si ottiene basso, medio, alto?",
+      "options": [
+        "`levels(f) <- c(\"basso\", \"medio\", \"alto\")`",
+        "`factor(f, labels = c(\"basso\", \"medio\", \"alto\"))`",
+        "`factor(f, levels = c(\"basso\", \"medio\", \"alto\"))`",
+        "`factor(sort(f))`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "`levels =` dentro `factor()` fissa l’ordine e lascia i dati come sono. `labels =` e `levels(f) <-` invece cambiano i nomi: i livelli attuali alto, basso, medio diventerebbero basso, medio, alto, e ogni «alto» risulterebbe «basso», senza alcun avviso. `sort()` riordina le osservazioni, non i livelli."
+    },
+    {
+      "id": "c01-q022",
+      "type": "mcq",
+      "sezione": "1.10",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Con `dose <- factor(c(10, 20, 20, 50))`, che cosa restituisce `as.numeric(dose)`?",
+      "options": [
+        "1, 2, 2, 3",
+        "`NA` per tutti e quattro i valori",
+        "10, 20, 20, 50",
+        "1, 2, 3, 4"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Un fattore conserva per ogni osservazione il numero del suo livello: `as.numeric()` restituisce quello, senza avvisi. Per riavere le dosi serve `as.numeric(as.character(dose))`. I due 20 hanno lo stesso livello, quindi lo stesso numero. `NA` si avrebbe convertendo in numero un testo come `\"alto\"`."
+    },
+    {
+      "id": "c01-q023",
+      "type": "mcq",
+      "sezione": "1.11",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Per dividere tre misure in classi scrivi:\n```r\ncut(c(10, 20, 30), breaks = c(10, 20, 30))\n```\ne ottieni\n```\n[1] <NA>    (10,20] (20,30]\nLevels: (10,20] (20,30]\n```\nPerché il primo valore è `NA`?",
+      "options": [
+        "Il vettore ha pochi valori: con almeno 30 osservazioni `cut()` includerebbe anche il 10",
+        "Le classi sono aperte a sinistra: 10 non sta in (10,20] e manca `include.lowest = TRUE`",
+        "10 è il minimo dei dati, e `cut()` scarta sempre il valore più piccolo come anomalo",
+        "Con tre estremi servono tre classi: una classe è rimasta senza nome ed è diventata `NA`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Di norma `cut()` esclude l’estremo sinistro e include quello destro. Il minimo cade proprio sull’estremo sinistro della prima classe e resta fuori; `include.lowest = TRUE` chiude quella classe, che diventa [10,20]. Tre estremi danno due classi, com’è giusto. `cut()` non cerca valori anomali e non guarda quante sono le osservazioni."
+    },
+    {
+      "id": "c01-q024",
+      "type": "mcq",
+      "sezione": "1.11",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "La tabella riguarda le miglia per gallone (`mpg`) delle 32 auto di `mtcars`:\n```\n        ni     fi Ni     Fi\n(10,15]  6 0.1875  6 0.1875\n(15,20] 12 0.3750 18 0.5625\n(20,25]  8 0.2500 26 0.8125\n(25,35]  6 0.1875 32 1.0000\n```\nCome si legge il valore di `Fi` nella riga (15,20]?",
+      "options": [
+        "Il 56,25% delle auto ha `mpg` maggiore di 15",
+        "Il 56,25% delle auto ha `mpg` fra 15 e 20",
+        "Il 56,25% delle auto con `mpg` fino a 20 sta fra 15 e 20",
+        "Il 56,25% delle auto ha `mpg` al massimo pari a 20"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "`Fi` è la frequenza relativa cumulata: somma tutte le classi fino a quella riga compresa, (6 + 12)/32 = 0,5625. Fra 15 e 20 ci sono 12 auto su 32, il 37,5% (`fi`). Sopra 15 ce ne sono 26, l’81,25%. Fra le 18 auto con `mpg` fino a 20, quelle fra 15 e 20 sono 12, il 66,7%."
+    },
+    {
+      "id": "c01-q025",
+      "type": "mcq",
+      "sezione": "1.11",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "La traccia chiede di dividere `x`, che non ha valori ripetuti ai terzili, in tre classi di uguale numerosità. Quale istruzione è adatta?",
+      "options": [
+        "`cut(x, seq(min(x), max(x), length.out = 4), include.lowest = TRUE)`",
+        "`cut(x, quantile(x, 1:3/3), include.lowest = TRUE)`",
+        "`cut(x, quantile(x, 0:3/3), include.lowest = TRUE)`",
+        "`cut(x, 3, include.lowest = TRUE)`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Per avere gruppi con lo stesso numero di osservazioni gli estremi devono essere quantili (con molti valori ripetuti le classi possono non venire uguali): minimo, primo e secondo terzile, massimo, cioè `0:3/3`. Con `1:3/3` manca il minimo: si formano due classi e il terzo più basso dei dati diventa `NA`. `cut(x, 3)` e gli estremi presi con `seq()` danno tre classi di uguale ampiezza, dove le numerosità possono essere molto diverse."
+    },
+    {
+      "id": "c01-q026",
+      "type": "mcq",
+      "sezione": "1.11",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Per quale variabile la frequenza cumulata NON ha un significato?",
+      "options": [
+        "Il numero di figli",
+        "Il gruppo sanguigno",
+        "Il titolo di studio",
+        "La classe di età"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "«Fino a questa modalità» ha senso solo se le modalità hanno un ordine. I gruppi 0, A, B e AB non ne hanno: cumularli darebbe un numero che dipende da come li si elenca. Il titolo di studio è qualitativo ma ordinabile, il numero di figli è quantitativo, e le classi di età sono categorie ordinate."
+    },
+    {
+      "id": "c01-q027",
+      "type": "mcq",
+      "sezione": "1.12",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Un esame ha avuto questi voti: 18 per 10 studenti, 24 per 5 studenti, 30 per 1 studente. Quale istruzione dà il voto medio?\n```r\nv <- c(18, 24, 30)\nf <- c(10, 5, 1)\n```",
+      "options": [
+        "`sum(v * f) / sum(f)`",
+        "`sum(v * f) / length(f)`",
+        "`mean(v * f)`",
+        "`mean(v)`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Ogni voto va contato tante volte quanti sono gli studenti: (18 · 10 + 24 · 5 + 30 · 1)/16 = 20,625. `mean(v)` dà 24, come se i tre voti fossero ugualmente frequenti. Le altre due istruzioni coincidono fra loro: dividono 330 per 3, il numero di voti diversi, invece che per 16, e danno 110."
+    },
+    {
+      "id": "c01-q028",
+      "type": "mcq",
+      "sezione": "1.12",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Per la lunghezza (in miglia) di 141 fiumi del Nord America R dà:\n```\n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.\n  135.0   310.0   425.0   591.2   680.0  3710.0\n```\nQuale commento è corretto?",
+      "options": [
+        "Il fiume tipico è lungo 680 miglia, perché tre quarti dei fiumi arrivano a quella lunghezza",
+        "La metà dei fiumi è lunga meno di 591 miglia e l’altra metà di più, come dice la media",
+        "La media supera la mediana, quindi più di metà dei fiumi è più lunga della media",
+        "Più di metà dei fiumi è più corta della media, alzata da pochi fiumi molto lunghi"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "A dividere i dati a metà è la mediana, 425. La media, 591,2, è più alta perché pochi valori enormi (il massimo è 3710) pesano molto nella somma: i fiumi sotto la media sono 94 su 141, il 67%. 680 è il terzo quartile: il 75% dei fiumi è lungo al massimo 680 miglia, quindi solo un quarto arriva oltre."
+    },
+    {
+      "id": "c01-q029",
+      "type": "mcq",
+      "sezione": "1.12",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "`table(mtcars$gear)` conta le auto secondo il numero di marce:\n```\n 3  4  5\n15 12  5\n```\nQual è la moda?",
+      "options": [
+        "5",
+        "4",
+        "3",
+        "15"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La moda è la modalità più frequente, quindi un numero di marce: 3, che compare 15 volte. 15 è la sua frequenza, non un valore della variabile. 4 è la mediana, 5 è la modalità più grande e anche la meno frequente."
+    },
+    {
+      "id": "c01-q030",
+      "type": "mcq",
+      "sezione": "1.12",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Per il primo quartile di `mtcars$wt` (32 auto) la regola a mano del corso, cioè la media fra ottavo e nono valore, dà 2,5425. `quantile(mtcars$wt, 0.25)` dà 2,58125. Come si spiega?",
+      "options": [
+        "Il conto a mano è sbagliato: il primo quartile dei dati può essere uno solo",
+        "`quantile()` stima il quartile della popolazione, la regola quello del campione",
+        "`quantile()` lavora sui dati non ordinati, quindi prima bisogna usare `sort()`",
+        "Sono due convenzioni diverse, entrambe valide: basta dire quale si usa"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Quando il quartile cade fra due osservazioni ci sono più modi di interpolare; R ne offre nove. Quello predefinito è `type = 7`; la regola a mano corrisponde a `type = 2`, che dà proprio 2,5425. Nessuno dei due è una stima «della popolazione» più dell’altro, e `quantile()` ordina da sé. Attenzione: la nota scrive la regola a mano e poi `quantile()` come se dessero lo stesso risultato: qui non è così."
+    },
+    {
+      "id": "c01-q031",
+      "type": "mcq",
+      "sezione": "1.13",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Per `x <- c(2, 4, 6)` uno studente calcola a mano una varianza di 2,67, mentre `var(x)` dà 4. Da che cosa viene la differenza?",
+      "options": [
+        "Lo studente ha diviso per n, `var()` divide per n − 1",
+        "Lo studente ha calcolato la deviazione standard, non la varianza",
+        "`var()` restituisce la somma degli scarti, senza dividere",
+        "Lo studente ha diviso per n − 1, `var()` divide per n"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La somma dei quadrati degli scarti è 8: 8/3 = 2,67 è la varianza con divisore n, 8/2 = 4 quella campionaria di R. Con campioni piccoli la differenza è grande, con campioni grandi quasi sparisce. `var()` divide, altrimenti darebbe 8, e la deviazione standard qui sarebbe 2 (con n − 1) o 1,63 (con n)."
+    },
+    {
+      "id": "c01-q032",
+      "type": "mcq",
+      "sezione": "1.13",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Le stesse temperature di `airquality$Temp` hanno coefficiente di variazione 12,2% in gradi Fahrenheit e 20,6% in Celsius. Che cosa se ne ricava?",
+      "options": [
+        "Che il CV va usato soltanto con variabili che hanno la stessa unità di misura",
+        "Che per le temperature il CV non è adatto: lo zero di queste scale è convenzionale",
+        "Che una delle due conversioni è sbagliata: il CV non dipende dall’unità di misura",
+        "Che in Celsius le temperature sono davvero più variabili che in Fahrenheit"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il CV divide per la media, quindi ha senso solo se lo zero significa «assenza» del fenomeno, come per pesi e lunghezze. Per i Celsius lo zero è spostato: cambia la media in un modo che non dipende dalla variabilità, e cambia il CV. I dati sono gli stessi, quindi nessuna delle due serie è «più variabile». Il CV non cambia passando da metri a centimetri, dove si moltiplica soltanto. E serve proprio a confrontare variabili con unità diverse."
+    },
+    {
+      "id": "c01-q033",
+      "type": "mcq",
+      "sezione": "1.13",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Un docente aggiunge 3 punti a tutti i voti di un compito. Che cosa succede a deviazione standard e coefficiente di variazione?",
+      "options": [
+        "La deviazione standard resta uguale, il CV diminuisce",
+        "La deviazione standard aumenta di 3, il CV resta uguale",
+        "Aumentano tutti e due, perché i voti sono più alti",
+        "Restano uguali tutti e due, perché le distanze non cambiano"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Se tutti i voti si spostano insieme, le distanze dalla media non cambiano, e quindi nemmeno la deviazione standard. La media però sale di 3, e il CV, che è deviazione standard diviso media, scende. La deviazione standard cambierebbe moltiplicando i voti per un numero."
+    },
+    {
+      "id": "c01-q034",
+      "type": "mcq",
+      "sezione": "1.13",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "In `c(10, 12, 13, 15, 16, 18, 20)` l’ultimo valore viene digitato per errore 200 invece di 20. Quale indice resta esattamente uguale?",
+      "options": [
+        "`sd(x)`",
+        "`diff(range(x))`",
+        "`IQR(x)`",
+        "`sd(x) / mean(x)`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Lo scarto interquartile usa solo il primo e il terzo quartile, 12,5 e 17: il massimo non entra nel calcolo e l’IQR resta 4,5. La deviazione standard passa da 3,5 a 70,4, il campo di variazione da 10 a 190. Il CV passa da 0,23 a 1,73: cresce anche la media, ma molto meno della deviazione standard."
+    },
+    {
+      "id": "c01-q054",
+      "type": "mcq",
+      "sezione": "1.13",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Nei 31 ciliegi di `trees` il diametro ha media 13,2 pollici e deviazione standard 3,1; il volume ha media 30,2 piedi cubi e deviazione standard 16,4. La traccia chiede quale misura è più variabile. Che cosa si scrive?",
+      "options": [
+        "Il volume: il coefficiente di variazione è 54%, contro 24% del diametro",
+        "Non si può dire: le unità di misura sono diverse, e gli indici non si confrontano",
+        "Il volume: la deviazione standard è 16,4, contro 3,1 del diametro",
+        "Il diametro: la media è più piccola, quindi ogni scarto pesa di più"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Le unità sono diverse, quindi le due deviazioni standard non si confrontano direttamente, anche se qui indicherebbero la stessa variabile. Il coefficiente di variazione è senza unità: 16,4/30,2 = 54% e 3,1/13,2 = 24%. Una media più piccola non basta a rendere più grande il rapporto: conta anche lo scarto."
+    },
+    {
+      "id": "c01-q035",
+      "type": "mcq",
+      "sezione": "1.14",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Per `mtcars$mpg` il pacchetto `moments` dà `kurtosis(x)` = 2,80. Come si commenta?",
+      "options": [
+        "Code molto più pesanti di quelle della normale: l’indice è ben sopra zero",
+        "Code simili a quelle della normale: l’eccesso è 2,80 − 3 = −0,20",
+        "Distribuzione molto appuntita: per la normale l’indice vale 0",
+        "Forte asimmetria a destra: l’indice è positivo e lontano da zero"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "`moments::kurtosis()` non sottrae 3: per la normale vale 3, quindi 2,80 è appena sotto. Si leggerebbero «code pesanti» confrontando 2,80 con 0, il riferimento dell’eccesso di curtosi. L’asimmetria è un altro indice (`skewness()`, qui 0,64): la curtosi non dice da che parte sta la coda."
+    },
+    {
+      "id": "c01-q036",
+      "type": "mcq",
+      "sezione": "1.14",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Per `mtcars$mpg` si trova 0,640 con `moments::skewness(x)` e 0,611 con `mean(((x - mean(x)) / sd(x))^3)`. Perché non coincidono?",
+      "options": [
+        "Perché la formula calcola la curtosi: per l’asimmetria l’esponente deve essere 2",
+        "Perché `moments` corregge i valori anomali prima di calcolare l’indice, la formula no",
+        "Perché `moments` toglie 3 al risultato, e la formula scritta a mano invece non lo fa",
+        "Perché `sd()` divide per n − 1, mentre `moments` usa la deviazione standard con divisore n"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "I due conti differiscono solo per il divisore della deviazione standard: con n si ottiene 0,640 in entrambi i modi. Il commento è lo stesso, leggera asimmetria positiva. L’esponente 3 è quello giusto per l’asimmetria, il 4 dà la curtosi; il 3 da sottrarre riguarda la curtosi; e nessuna delle due versioni tocca i valori anomali. Attenzione: la nota scrive la formula con s, che è la deviazione standard con n − 1, e accanto il valore 0,64, che viene invece dal divisore n."
+    },
+    {
+      "id": "c01-q037",
+      "type": "mcq",
+      "sezione": "1.14",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "In aula il pacchetto `moments` non c’è. Con `m <- mean(x)`, quale istruzione dà lo stesso valore di `skewness(x)`?",
+      "options": [
+        "`(mean(x) - median(x)) / sd(x)`",
+        "`mean((x - m)^4) / mean((x - m)^2)^2`",
+        "`mean((x - m)^3) / sd(x)`",
+        "`mean((x - m)^3) / mean((x - m)^2)^1.5`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "L’indice è il momento terzo diviso per la deviazione standard (con divisore n) elevata al cubo, cioè per la varianza elevata a 1,5. Dividere per `sd(x)` senza cubo lascia un numero che dipende dall’unità di misura. La differenza fra media e mediana dà un altro indicatore di asimmetria, con un altro valore. Con la quarta potenza si ottiene la curtosi."
+    },
+    {
+      "id": "c01-q038",
+      "type": "mcq",
+      "sezione": "1.15",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Il primo quartile di una variabile è 20, il terzo è 30. Con la regola usuale del boxplot, quale valore viene disegnato come punto isolato?",
+      "options": [
+        "8",
+        "48",
+        "44",
+        "36"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "I baffi arrivano al massimo a 1,5 volte lo scarto interquartile dalla scatola: IQR = 10, quindi i limiti sono 20 − 15 = 5 e 30 + 15 = 45. Solo 48 è fuori. 8 e 44 sono lontani dalla mediana ma dentro i limiti, e per 36 basta notare che sta appena sopra la scatola."
+    },
+    {
+      "id": "c01-q039",
+      "type": "mcq",
+      "sezione": "1.15",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Dopo `hist(x)` aggiungi `lines(density(x))`, ma la curva appare schiacciata sull’asse orizzontale. Qual è il rimedio?",
+      "options": [
+        "Aumentare il numero di classi con `hist(x, breaks = 50)`",
+        "Standardizzare prima i dati con `x <- (x - mean(x)) / sd(x)`",
+        "Disegnare l’istogramma con `hist(x, freq = FALSE)`",
+        "Aumentare lo spessore della curva con `lwd = 5`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "`hist()` mette sull’asse verticale i conteggi, che possono valere decine, mentre la densità ha area totale 1 e di solito valori molto più piccoli. Con `freq = FALSE` anche l’istogramma è in scala di densità e le due figure si confrontano. Il numero di classi e lo spessore non cambiano la scala, e standardizzare cambia i dati ma lascia i conteggi sull’asse."
+    },
+    {
+      "id": "c01-q040",
+      "type": "mcq",
+      "sezione": "1.15",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Nel grafico di `qqnorm(x)` con `qqline(x)` i punti seguono la retta, tranne gli ultimi a destra, che stanno molto più in alto. Che cosa indica?",
+      "options": [
+        "I valori più grandi sono più estremi di quanto prevede la normale",
+        "I valori più grandi sono più vicini alla media di quanto prevede la normale",
+        "I valori più piccoli sono più estremi di quanto prevede la normale",
+        "La distribuzione è normale: contano i punti centrali, non gli ultimi"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Sull’asse verticale ci sono i dati, sull’orizzontale i quantili della normale. Punti in alto a destra vogliono dire osservazioni più grandi del previsto: la coda destra è più lunga. Se i valori grandi fossero più vicini alla media, i punti starebbero sotto la retta; per i valori piccoli si guarda a sinistra. Le code sono proprio la parte in cui il grafico rivela gli scostamenti."
+    },
+    {
+      "id": "c01-q053",
+      "type": "mcq",
+      "sezione": "1.15",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "La traccia chiede: «Confronta con un grafico la distribuzione del numero di insetti (`count`) fra i 6 insetticidi (`spray`) di `InsectSprays`». Quale istruzione è adatta?",
+      "options": [
+        "`plot(InsectSprays$count, type = \"l\")`",
+        "`boxplot(count ~ spray, data = InsectSprays)`",
+        "`barplot(table(InsectSprays$spray))`",
+        "`hist(InsectSprays$count, freq = FALSE)`"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Una variabile numerica confrontata fra gruppi si legge bene con un boxplot per gruppo: mediana, dispersione e valori isolati uno accanto all’altro. `barplot(table(...))` mostra quante parcelle ha ogni insetticida, 12 per tutti. `hist()` mette insieme i sei gruppi e nasconde le differenze. La linea unisce i valori nell’ordine delle righe, come se fossero una serie nel tempo."
+    },
+    {
+      "id": "c01-q041",
+      "type": "mcq",
+      "sezione": "1.16",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "In `mtcars` (`am`: 0 automatico, 1 manuale) `tapply(mtcars$mpg, mtcars$am, mean)` dà:\n```\n       0        1\n17.14737 24.39231\n```\nLe auto manuali sono anche più leggere (in media 2,41 contro 3,77 migliaia di libbre). Quale frase va nel commento?",
+      "options": [
+        "Ogni auto manuale percorre più miglia per gallone di ogni auto con cambio automatico",
+        "Il confronto non si può fare, perché i due gruppi di auto hanno pesi medi diversi",
+        "Le manuali percorrono in media più miglia per gallone, ma il peso può spiegarne una parte",
+        "Il cambio manuale fa guadagnare circa 7 miglia per gallone a qualunque auto lo monti"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Le due medie descrivono una differenza osservata, non l’effetto del cambio: i gruppi differiscono anche per altro, come il peso. Una differenza fra medie non riguarda le singole auto: la manuale peggiore fa 15 miglia, l’automatica migliore 24,4. Il confronto descrittivo si può fare, purché non si legga come causa."
+    },
+    {
+      "id": "c01-q042",
+      "type": "mcq",
+      "sezione": "1.16",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Per le miglia per gallone (`mpg`) le auto automatiche hanno media 17,1 e deviazione standard 3,83, le manuali 24,4 e 6,17. Come si confronta la variabilità dei due gruppi?",
+      "options": [
+        "Non si può confrontare, perché le medie dei due gruppi sono diverse fra loro",
+        "È maggiore nelle manuali, sia in valore assoluto sia rispetto alla media (25% contro 22%)",
+        "È maggiore nelle automatiche, perché la loro media è più bassa e il CV è più alto",
+        "È maggiore nelle manuali in valore assoluto, ma uguale se la si rapporta alla media"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La deviazione standard si può confrontare direttamente, perché l’unità è la stessa: 6,17 contro 3,83. Se le medie sono diverse conviene guardare anche il CV: 6,17/24,4 = 25% per le manuali e 3,83/17,1 = 22% per le automatiche. Qui i due confronti vanno nella stessa direzione, anche se in termini relativi la differenza è piccola."
+    },
+    {
+      "id": "c01-q043",
+      "type": "mcq",
+      "sezione": "1.16",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "`tapply(airquality$Ozone, airquality$Month, mean)` restituisce `NA` per tutti e cinque i mesi. Come si ottengono le medie?",
+      "options": [
+        "`tapply(airquality$Ozone, factor(airquality$Month), mean)`",
+        "`tapply(airquality$Ozone, airquality$Month, median)`",
+        "`tapply(airquality$Month, airquality$Ozone, mean)`",
+        "`tapply(airquality$Ozone, airquality$Month, mean, na.rm = TRUE)`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "In ogni mese c’è almeno un valore mancante, e la media di un vettore con `NA` è `NA`. Gli argomenti scritti dopo la funzione le vengono passati: `na.rm = TRUE` fa ignorare i mancanti. Scambiando le due variabili si raggruppa per ozono. Il mese viene già trattato come gruppo, quindi `factor()` non cambia nulla, e anche `median()` con dei mancanti dà `NA`."
+    },
+    {
+      "id": "c01-q044",
+      "type": "mcq",
+      "sezione": "1.17",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "`tab` ha per righe il numero di cilindri e per colonne il cambio (0 automatico, 1 manuale). `prop.table(tab, 1)` dà:\n```\n        cambio\ncilindri     0     1\n       4 0.273 0.727\n       6 0.571 0.429\n       8 0.857 0.143\n```\nChe cosa significa 0,727?",
+      "options": [
+        "Il 72,7% delle auto a 4 cilindri è manuale",
+        "Il 72,7% di tutte le auto ha 4 cilindri",
+        "Il 72,7% delle auto manuali ha 4 cilindri",
+        "Il 72,7% di tutte le auto è manuale e ha 4 cilindri"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con margine 1 ogni riga somma a 1: il totale è quello della riga, cioè le 11 auto a 4 cilindri, di cui 8 manuali. La quota di auto a 4 cilindri fra le 13 manuali si legge con margine 2: 8/13 = 61,5%. Rispetto a tutte le 32 auto (`prop.table(tab)`) 8 è il 25%. Le auto a 4 cilindri sono 11 su 32, il 34,4%."
+    },
+    {
+      "id": "c01-q045",
+      "type": "mcq",
+      "sezione": "1.17",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Su `tab`, che incrocia cilindri e cambio di 32 auto, R risponde:\n```\n        Pearson's Chi-squared test\n\ndata:  tab\nX-squared = 8.7407, df = 2, p-value = 0.01265\n```\ne avvisa: «Chi-squared approximation may be incorrect». Che cosa conviene fare?",
+      "options": [
+        "Ignorare l’avviso: con un p-value minore di 0,05 l’approssimazione è per forza buona",
+        "Guardare le frequenze attese: alcune sono minori di 5, quindi confermare con `fisher.test(tab)`",
+        "Ripetere il test su `prop.table(tab)`, che elimina il problema delle frequenze piccole",
+        "Concludere che le due variabili sono indipendenti, perché il test non si può usare"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L’avviso compare quando qualche frequenza attesa è minore di 5: qui tre celle su sei. Il p-value è approssimato proprio per questo, e non può garantire da solo la propria bontà. Il test esatto di Fisher non usa l’approssimazione e qui dà p = 0,009: la conclusione regge. Un avviso non è una prova di indipendenza. Le proporzioni al posto dei conteggi cambiano il valore del chi-quadrato e rendono il test sbagliato."
+    },
+    {
+      "id": "c01-q046",
+      "type": "mcq",
+      "sezione": "1.17",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "L’indice di Gini normalizzato della variabile `esito`, con due modalità, vale 0,05. Che cosa dice?",
+      "options": [
+        "Il 5% delle unità ha la modalità meno frequente",
+        "L’associazione fra `esito` e le altre variabili è molto debole",
+        "Quasi tutte le unità hanno la stessa modalità",
+        "Le unità sono divise in parti quasi uguali fra le due modalità"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "L’indice misura l’eterogeneità di una sola variabile: vicino a 0 le unità sono concentrate in una modalità, vicino a 1 sono distribuite in parti uguali. Non è una percentuale di unità: con due modalità e quote 95% e 5% l’indice normalizzato sarebbe 0,19. Per l’associazione fra due variabili qualitative si usa la V di Cramér."
+    },
+    {
+      "id": "c01-q047",
+      "type": "mcq",
+      "sezione": "1.17",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Fra numero di cilindri e tipo di cambio in `mtcars` la V di Cramér vale 0,52. Quale lettura è corretta?",
+      "options": [
+        "Nel campione le variabili sono associate; in che modo si legge dalle percentuali di riga",
+        "Nel 52% delle auto il tipo di cambio corrisponde al numero di cilindri",
+        "Il numero di cilindri spiega il 52% della variabilità del tipo di cambio",
+        "Al crescere dei cilindri cresce anche la quota di manuali, perché la V è positiva"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La V va da 0 (nessuna associazione) a 1 (massima) e non ha segno: dice quanto, non in che direzione. Le percentuali di riga mostrano che la quota di manuali scende dal 72,7% con 4 cilindri al 14,3% con 8. Una V non è una quota di variabilità spiegata, come R² nella regressione, né una percentuale di unità."
+    },
+    {
+      "id": "c01-q048",
+      "type": "mcq",
+      "sezione": "1.17",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "`quakes` è un data frame; `mag` è la magnitudo. Quale istruzione crea una variabile che vale `\"high\"` se la magnitudo è almeno pari al terzo quartile, `\"standard\"` altrimenti?",
+      "options": [
+        "`cut(quakes$mag, 2, labels = c(\"standard\", \"high\"))`",
+        "`ifelse(quakes$mag >= 0.75, \"high\", \"standard\")`",
+        "`ifelse(quakes$mag >= median(quakes$mag), \"high\", \"standard\")`",
+        "`ifelse(quakes$mag >= quantile(quakes$mag, 0.75), \"high\", \"standard\")`"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La soglia è il terzo quartile dei dati, 4,9, che si calcola con `quantile()`. Confrontando con 0,75 tutti i terremoti sarebbero `\"high\"`, perché la magnitudo minima è 4. `cut()` con 2 divide l’intervallo dei valori in due parti di uguale ampiezza. Con la mediana, 4,6, sarebbe `\"high\"` circa metà dei terremoti (51,6%), non il quarto più forte (25,2%). Attenzione: la nota scrive che `mag` è il magnesio e che va aggiunto con `attach()` o `cbind()`; è la magnitudo, ed è già una colonna di `quakes`."
+    },
+    {
+      "id": "c01-q049",
+      "type": "mcq",
+      "sezione": "1.18",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "La lunghezza media di 141 fiumi, calcolata sui dati, è 591 miglia. Dividendoli nelle classi (0,500], (500,1000], (1000,4000] e usando i punti medi si ottiene 651. Perché?",
+      "options": [
+        "Le classi hanno ampiezza diversa, e con classi così la media non si può calcolare",
+        "I punti medi non sono i valori veri: nella classe larga i fiumi sono più corti di 2500",
+        "La media dalle classi è quella corretta: raggruppare elimina l’effetto dei valori estremi",
+        "C’è un errore di calcolo: le due medie coincidono se le frequenze sono giuste"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Usare il punto medio equivale a supporre che ogni fiume di una classe sia lungo quanto il centro. Nella classe (1000,4000] la media vera è 1679, molto meno di 2500, e questo gonfia il risultato. La media sui dati originali è quella esatta: raggruppando si perde informazione. Le ampiezze diverse non impediscono il calcolo, ma una classe molto larga lo rende impreciso."
+    },
+    {
+      "id": "c01-q050",
+      "type": "mcq",
+      "sezione": "1.18",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "Dividi un prezzo in classi con `cut(x, quantile(x, c(0.1, 0.22, 0.4, 0.75, 0.99)))`. Perché alcune osservazioni diventano `NA`?",
+      "options": [
+        "Perché i percentili non sono equidistanti, e `cut()` richiede classi della stessa ampiezza",
+        "Perché `quantile()` accetta soltanto i quartili, e per gli altri ordini restituisce `NA`",
+        "Perché con cinque percentili servono cinque classi, e `cut()` ne ha potute creare solo quattro",
+        "Perché mancano gli estremi: chi sta sotto il 10° o sopra il 99° percentile è fuori da ogni classe"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Cinque estremi definiscono quattro classi che vanno dal 10° al 99° percentile: tutto ciò che sta fuori non ha una classe. Per coprire tutti i dati si aggiungono 0 e 1 ai percentili, con `include.lowest = TRUE` per il minimo. `cut()` accetta classi di ampiezza diversa e `quantile()` accetta qualunque ordine fra 0 e 1."
+    },
+    {
+      "id": "c01-q051",
+      "type": "mcq",
+      "sezione": "1.19",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "La traccia chiede la media di `y` per ciascun livello del fattore `g`. Quale istruzione la dà?",
+      "options": [
+        "`tapply(y, g, mean)`",
+        "`mean(y ~ g)`",
+        "`table(y, g)`",
+        "`tapply(g, y, mean)`"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "In `tapply()` si scrivono, nell’ordine, la variabile numerica, il gruppo e la funzione. Scambiando `y` e `g` si raggruppa per i valori di `y`. `mean()` non accetta una formula (`boxplot()` e `aggregate()` sì). `table()` conta quante volte compare ogni coppia di valori, non fa medie."
+    },
+    {
+      "id": "c01-q052",
+      "type": "mcq",
+      "sezione": "1.19",
+      "origine": "sezione",
+      "topic": "descrittiva",
+      "stem": "`classi` è il fattore ordinato ottenuto con `cut()`. Quale istruzione dà le frequenze relative cumulate?",
+      "options": [
+        "`cumsum(table(classi))`",
+        "`prop.table(table(classi))`",
+        "`cumsum(prop.table(table(classi)))`",
+        "`prop.table(cumsum(table(classi)))`"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Prima si contano le unità, poi si passa alle proporzioni, infine si cumula: l’ultimo valore deve essere 1. Invertendo i due passi si dividono le frequenze cumulate per la loro somma, che non è n, e l’ultimo valore non è 1. Le altre due danno le frequenze assolute cumulate e quelle relative non cumulate."
+    }
+  ]
+}

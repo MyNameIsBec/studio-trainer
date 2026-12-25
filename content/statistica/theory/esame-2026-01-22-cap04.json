@@ -48,7 +48,7 @@
       "origine": "esame",
       "topic": "regressione",
       "exercise": "2026-01-22-e1",
-      "stem": "Con vento a 12 mph si ottiene una stima di 30,3 ppb. R dà due intervalli al 95%: [24,5; 36,0] e [−22,4; 83,0]. Quale vale per l’ozono di **una** giornata con quel vento?",
+      "stem": "Con vento a 12 mph si ottiene una stima di 30,3 ppb. R dà due intervalli al 95%: [24,5; 36,0] e [−22,4; 83,0]. Quale vale per l’ozono di una giornata con quel vento?",
       "options": [
         "[24,5; 36,0]: è il più stretto, quindi è quello che stima il valore con maggiore precisione",
         "[24,5; 36,0]: l’altro contiene valori negativi, quindi deriva da un errore di calcolo",

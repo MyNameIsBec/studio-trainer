@@ -58,6 +58,11 @@ export interface RRunView {
   beforeError?: { message: string; line?: number; more?: number; stopped?: true };
   /** Riga da cui parte l'istruzione che la selezione taglia: la parte prima della selezione non è stata eseguita. */
   skippedFrom?: number;
+  /** Quell'istruzione non si chiude nemmeno con il testo che segue la selezione. */
+  unclosed?: true;
+  /** Con la riga del cursore: le righe eseguite, e la prima dell'istruzione successiva. */
+  ran?: { from: number; to: number };
+  next?: number;
   /** Grafici, come indirizzi `data:`. */
   plots: string[];
   durationMs: number;

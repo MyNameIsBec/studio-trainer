@@ -29,19 +29,25 @@ function measureOnScreen(host: HTMLElement, v: EditorView): void {
   host.style.cssText = '';
 }
 
-/** Il testo scelto, tutto ciò che lo precede e quante righe sono. */
-export interface CodeSelection { text: string; before: string; linesAbove: number }
+/** Il testo scelto, ciò che lo precede e lo segue, e quante righe ci sono sopra. */
+export interface CodeSelection { text: string; before: string; after: string; linesAbove: number }
+/** Ctrl+Invio senza selezione: tutto il testo e la riga del cursore; quale istruzione sia lo decide R. */
+export interface CursorLine { source: string; line: number }
+export type CodeRun = CodeSelection | CursorLine;
 
 const selectionOf = (state: EditorState, from: number, to: number): CodeSelection =>
-  ({ text: state.sliceDoc(from, to), before: state.sliceDoc(0, from), linesAbove: state.doc.lineAt(from).number - 1 });
+  ({ text: state.sliceDoc(from, to), before: state.sliceDoc(0, from), after: state.sliceDoc(to), linesAbove: state.doc.lineAt(from).number - 1 });
 
-/** Come in RStudio: si esegue la selezione; senza, la riga del cursore, e si passa alla successiva. */
-function runFrom(v: EditorView, onRun: (s: CodeSelection) => void): void {
-  const { from, to, empty, head } = v.state.selection.main;
-  if (!empty) return onRun(selectionOf(v.state, from, to));
-  const line = v.state.doc.lineAt(head);
-  if (line.text.trim()) onRun(selectionOf(v.state, line.from, line.to));
-  if (line.number < v.state.doc.lines) v.dispatch({ selection: { anchor: line.to + 1 }, scrollIntoView: true });
+/** Come in RStudio: esegue la selezione, o l'istruzione del cursore e poi porta il cursore alla successiva. */
+function runFrom(v: EditorView, onRun: (run: CodeRun) => Promise<number | undefined> | undefined): void {
+  const { doc, selection } = v.state;
+  const { from, to, empty, head } = selection.main;
+  if (!empty) { void onRun(selectionOf(v.state, from, to)); return; }
+  void onRun({ source: doc.toString(), line: doc.lineAt(head).number })?.then((next) => {
+    // solo se nel frattempo lo studente non ha scritto né spostato il cursore (e l'editor c'è ancora)
+    if (next === undefined || !v.dom.isConnected || !v.state.doc.eq(doc) || !v.state.selection.eq(selection) || next > doc.lines) return;
+    v.dispatch({ selection: { anchor: doc.line(next).from }, scrollIntoView: true });
+  });
 }
 
 export function CodeEditor(p: {
@@ -49,8 +55,11 @@ export function CodeEditor(p: {
   /** Nome dell'editor per i lettori di schermo. */
   label?: string;
   onSelection?(s: CodeSelection | null): void;
-  /** Se c'è, Ctrl+Invio (Cmd su Mac) esegue la selezione o la riga del cursore. */
-  onRun?(s: CodeSelection): void;
+  /**
+   * Se c'è, Ctrl+Invio (Cmd su Mac) esegue la selezione o l'istruzione del cursore. Risponde con la riga a cui portare il
+   * cursore; `undefined` se non esegue (un'esecuzione è già in corso).
+   */
+  onRun?(run: CodeRun): Promise<number | undefined> | undefined;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
