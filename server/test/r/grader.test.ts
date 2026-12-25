@@ -85,6 +85,14 @@ describe.runIf(install !== null)('correzione', () => {
     expect(r.plots).toHaveLength(1);
   });
 
+  test('`missing` segna solo ciò di cui non c’è traccia', async () => {
+    const missing = async (source: string) => (await grade(source)).checks.flatMap((c) => c.missing ?? []);
+    expect(await missing('media <- 7 / 3')).toEqual(['quote']);
+    // valore sbagliato, nome sbagliato, cancellato: restano errori, con il loro messaggio
+    expect(await missing('media <- 1\nquote <- 2')).toEqual([]);
+    expect(await missing('Media <- 7 / 3\nquote <- 2\nrm(quote)')).toEqual([]);
+  });
+
   test('errore a metà: ciò che precede è corretto', async () => {
     const r = await grade('media <- 7 / 3\nstop("ahi")\nquote <- c(1, 2, 4) / 7');
     expect(r.outcome).toBe('fail');
@@ -251,4 +259,19 @@ describe.runIf(install !== null)('correzione', () => {
     expect(r.stdout).toContain('sbagliate/mediana.R: dovevano fallire: quote; sono falliti: media');
     expect(r.stdout).toContain('starter.R: doveva fallire');
   }, 60_000);
+});
+
+test('nessun oggetto salvato dopo un errore: sono tutti ancora da fare', async () => {
+  // R finto: si ferma con un errore e non lascia oggetti.
+  const fake = {
+    ...executor,
+    exec: async (_cmd: string, args: string[]) => {
+      const [mode, root] = [args[2]!, args[3]!];
+      writeFileSync(join(root, mode === 'esegui' ? 'run.json' : 'check.json'), JSON.stringify(mode === 'esegui'
+        ? { error: { message: 'boh', line: 1 }, plots: 0 } : { answers: [{ results: null, forbidden: [] }] }));
+      return { status: 'ok', exitCode: 0, signal: null, stdout: '', stderr: '', stdoutTruncated: false, stderrTruncated: false, durationMs: 1 };
+    },
+  } as unknown as typeof executor;
+  const r = await (await createRModule(FIXTURES, fake, { libs: [] })).grade('t-media', 'x');
+  expect(r.checks.flatMap((c) => c.missing ?? [])).toEqual(['media', 'quote']);
 });

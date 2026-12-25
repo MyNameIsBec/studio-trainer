@@ -111,13 +111,14 @@ function reportOf(ex: RExercise, run: RExecution, compared: Answer | { broken: s
   }
   if (compared.results === null) {
     const why = run.error ? 'R è stato interrotto prima di poterlo salvare' : 'gli oggetti creati sono troppo grandi per essere corretti';
-    for (const c of ex.checks) checks.push(check(c.name, false, `\`${c.object}\` non è disponibile: ${why}`));
+    for (const c of ex.checks) checks.push(check(c.name, false, `\`${c.object}\` non è disponibile: ${why}`, run.error && { missing: c.object }));
   } else {
     const stopped = `il codice si è fermato prima${line === undefined ? '' : `, alla riga ${line}`}`;
     compared.results.forEach(({ missing, message, ...c }, i) =>
       checks.push({
         name: ex.checks[i]!.name, severity: 'error', ...c, message: missing && run.error ? `${message} (${stopped})` : message,
-        ...(missing && { missing: ex.checks[i]!.object }),
+        // Con un motivo più preciso (nome quasi giusto, cancellato, troppo grande) resta un errore da leggere.
+        ...(missing && message === `manca l'oggetto \`${ex.checks[i]!.object}\`` && { missing: ex.checks[i]!.object }),
       }));
   }
   if (ex.plots !== undefined) {
