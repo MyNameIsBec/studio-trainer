@@ -412,6 +412,66 @@
     }
    ],
    "mistake": "Dimenticare il segno meno, cioè dire che il campo punta dove il potenziale cresce."
+  },
+  {
+   "id": "o02-carica-in-campo-uniforme",
+   "question": "Come si muove una carica in un campo elettrico uniforme? Faccia l'esempio del tubo a raggi catodici.",
+   "study": [
+    "2.5",
+    "2.3"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che l'accelerazione è costante, $\\vec a = q\\vec E/m$, e opposta al campo se la carica è negativa.",
+     "key": true
+    },
+    {
+     "text": "Dice che, se la carica entra perpendicolare al campo, la traiettoria è una parabola: moto uniforme in avanti, accelerato lungo il campo.",
+     "key": true
+    },
+    {
+     "text": "Arriva alla deflessione all'uscita dalle piastre, $y = \\dfrac{1}{2}\\dfrac{eE}{m_e}\\dfrac{L^2}{v_x^2}$.",
+     "key": true
+    },
+    {
+     "text": "Trova il tempo passato fra le piastre, $t = L/v_x$."
+    },
+    {
+     "text": "Dice che dopo le piastre l'elettrone prosegue in linea retta fino allo schermo."
+    },
+    {
+     "text": "Fa il caso della velocità parallela al campo: moto rettilineo, accelerato o frenato."
+    },
+    {
+     "text": "Dice che il peso è trascurabile."
+    }
+   ],
+   "answer": [
+    "In un campo uniforme la forza su una carica, $q\\vec E$, è la stessa in ogni punto. Se è l'unica forza, dal secondo principio",
+    "$$\\vec a = \\frac{q\\vec E}{m}$$",
+    "L'accelerazione è costante. È lo stesso problema di un corpo lanciato vicino alla Terra, con due differenze: l'accelerazione dipende dal rapporto fra carica e massa, e per una carica negativa è opposta al campo.",
+    "Se la velocità iniziale è parallela al campo, il moto è rettilineo, uniformemente accelerato o frenato. Se è perpendicolare, separo le due direzioni. In avanti non c'è forza, quindi la velocità resta costante. Lungo il campo la carica parte da ferma e accelera. La traiettoria è una parabola.",
+    "Nel tubo a raggi catodici un filamento caldo emette elettroni, e una differenza di potenziale li accelera. Poi passano fra due piastre lunghe $L$, con un campo $E$ perpendicolare alla loro velocità $v_x$. Restano fra le piastre per un tempo $L/v_x$, e in questo tempo si spostano verso la piastra positiva di",
+    "$$y = \\frac{1}{2}\\,a\\,t^2 = \\frac{1}{2}\\,\\frac{eE}{m_e}\\,\\frac{L^2}{v_x^2}$$",
+    "Fuori dalle piastre il campo non c'è più, se trascuro i bordi. L'elettrone prosegue in linea retta, con l'inclinazione che ha all'uscita, fino allo schermo fluorescente. La deflessione è proporzionale al campo, cioè alla tensione fra le piastre: per questo un oscilloscopio può disegnare una tensione che varia.",
+    "Per esempio, con 200 newton su coulomb, piastre di 20 centimetri e una velocità di tre milioni di metri al secondo, la deflessione è di circa 7,8 centimetri. Il peso non conta: l'accelerazione elettrica è circa $3{,}5\\times 10^{13}\\,\\mathrm{m/s^2}$."
+   ],
+   "followUps": [
+    {
+     "question": "Come trovo la velocità con cui gli elettroni arrivano alle piastre?",
+     "answer": "Dalla conservazione dell'energia: $e\\,\\Delta V = \\frac{1}{2}m_ev^2$, quindi $v = \\sqrt{2e\\,\\Delta V/m_e}$. Vale finché $v$ è molto minore della velocità della luce."
+    },
+    {
+     "question": "E se al posto dell'elettrone entra un protone con la stessa velocità?",
+     "answer": "Devia verso la piastra negativa, e circa 1800 volte meno: la forza ha lo stesso modulo, ma la massa è molto più grande."
+    },
+    {
+     "question": "Che cosa cambia se fra le piastre c'è un campo magnetico invece di uno elettrico?",
+     "answer": "La forza resta sempre perpendicolare alla velocità e non compie lavoro: con la velocità perpendicolare al campo la traiettoria è un arco di circonferenza, e il modulo della velocità non cambia. Nel campo elettrico invece l'elettrone deviato guadagna energia cinetica."
+    }
+   ],
+   "mistake": "Dire che la carica si mette a seguire la linea di campo: il campo le dà un'accelerazione, ma la velocità che aveva entrando le resta."
   }
  ]
 }

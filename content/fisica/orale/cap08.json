@@ -623,6 +623,65 @@
     "note": "Esercizi - Induttanza e Onde Elettromagnetiche",
     "section": "Esercizio 8"
    }
+  },
+  {
+   "id": "o08-trasformatore",
+   "question": "Come funziona un trasformatore?",
+   "study": [
+    "8.4",
+    "7.3",
+    "7.5"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Descrive il principio: la corrente alternata nel primario crea nel nucleo un flusso variabile, che attraversa il secondario e vi induce una fem.",
+     "key": true
+    },
+    {
+     "text": "Arriva a $V_2/V_1 = N_2/N_1$, perché ogni spira dei due avvolgimenti è attraversata dallo stesso flusso.",
+     "key": true
+    },
+    {
+     "text": "Dice che non funziona con una tensione continua, perché il flusso non varia."
+    },
+    {
+     "text": "Dice che nel caso ideale la potenza si conserva, $V_1i_1 = V_2i_2$: se la tensione sale la corrente scende."
+    },
+    {
+     "text": "Spiega a che cosa serve: trasportare energia ad alta tensione, con poca corrente e poche perdite."
+    },
+    {
+     "text": "Dice quali sono le perdite in un trasformatore vero: resistenza dei fili, correnti parassite, isteresi."
+    }
+   ],
+   "answer": [
+    "Un trasformatore alza o abbassa una tensione alternata. È fatto di due avvolgimenti, il primario e il secondario, sullo stesso nucleo di ferro chiuso. Fra i due non c'è contatto elettrico.",
+    "Al primario applico una tensione alternata. Nel nucleo si crea un flusso magnetico che varia nel tempo. Il ferro lo guida, e quasi tutto il flusso attraversa anche il secondario. Per la legge di Faraday, nel secondario nasce una fem indotta: è un caso di mutua induzione.",
+    "Se tutte le spire sono attraversate dallo stesso flusso $\\Phi$, in ognuna c'è la stessa fem, di modulo $d\\Phi/dt$. Trascuro la resistenza dei fili. La tensione su ciascun avvolgimento è allora proporzionale al suo numero di spire:",
+    "$$V_1 = N_1\\,\\frac{d\\Phi}{dt}, \\qquad V_2 = N_2\\,\\frac{d\\Phi}{dt} \\quad\\Rightarrow\\quad \\frac{V_2}{V_1} = \\frac{N_2}{N_1}$$",
+    "Con più spire al secondario la tensione sale, con meno spire scende. Per esempio, per passare da 230 a circa 12 volt bastano 52 spire al secondario ogni mille al primario. Con una batteria invece non funziona: a regime la corrente è costante, il flusso anche, e nel secondario non si induce niente.",
+    "Un trasformatore non crea energia. In quello ideale la potenza che entra è uguale a quella che esce:",
+    "$$V_1\\,i_1 = V_2\\,i_2$$",
+    "Quindi, se alza la tensione, abbassa la corrente nello stesso rapporto. È il motivo per cui l'energia si trasporta ad alta tensione. A parità di potenza, con una tensione dieci volte più alta la corrente è dieci volte più piccola, e le perdite nei cavi, che vanno come $Ri^2$, sono cento volte minori. Vicino alle case altri trasformatori riportano la tensione a valori sicuri.",
+    "In un trasformatore vero qualche perdita c'è: l'effetto Joule nei fili, le correnti parassite e l'isteresi nel ferro. Per ridurle si usa un nucleo a lamierini, di ferro dolce. I trasformatori grandi superano comunque il 95% di rendimento."
+   ],
+   "followUps": [
+    {
+     "question": "Se collego un carico al secondario, che cosa succede al primario?",
+     "answer": "La corrente del secondario, per la legge di Lenz, si oppone alla variazione del flusso. Ma il flusso è fissato dalla tensione applicata al primario: allora il primario assorbe più corrente e lo ripristina. Così la potenza passa dal generatore al carico."
+    },
+    {
+     "question": "Che resistenza vede il generatore, se al secondario c'è una resistenza $R$?",
+     "answer": "$R\\,(N_1/N_2)^2$: la tensione al primario è $N_1/N_2$ volte quella al secondario, e la corrente è $N_2/N_1$ volte."
+    },
+    {
+     "question": "Se il secondario è aperto, il primario assorbe corrente?",
+     "answer": "Solo una piccola corrente, che serve a magnetizzare il nucleo. È sfasata di quasi 90° rispetto alla tensione, quindi la potenza media è quasi nulla."
+    }
+   ],
+   "mistake": "Dire che il trasformatore aumenta la potenza perché alza la tensione: la corrente scende nello stesso rapporto.",
+   "outside": "manca"
   }
  ]
 }

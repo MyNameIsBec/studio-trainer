@@ -324,6 +324,64 @@
    ],
    "mistake": "Dire che dopo un tempo $\\tau$ il condensatore è carico, o carico a metà: è al 63%. La metà si raggiunge prima, a $\\tau\\ln 2$.",
    "noteError": "La nota (§ 7) dice che in $t = 0^+$ il condensatore si comporta come un cortocircuito: vale solo se è scarico. Se ha già una tensione $V_0$ si comporta come un generatore di tensione $V_0$."
+  },
+  {
+   "id": "o04-resistenze-serie-parallelo",
+   "question": "Ricavi la resistenza equivalente in serie e in parallelo, e mi spieghi che cos'è un partitore di tensione.",
+   "study": [
+    "4.4",
+    "4.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "In serie: dice che la corrente è la stessa e le tensioni si sommano, quindi $R_{eq} = R_1 + R_2$.",
+     "key": true
+    },
+    {
+     "text": "In parallelo: dice che la tensione è la stessa e le correnti si sommano, quindi $1/R_{eq} = 1/R_1 + 1/R_2$.",
+     "key": true
+    },
+    {
+     "text": "Spiega il partitore: due resistenze in serie si dividono la tensione, $V_1 = V_{in}R_1/(R_1 + R_2)$.",
+     "key": true
+    },
+    {
+     "text": "Collega le due regole alle leggi di Kirchhoff, delle maglie e dei nodi."
+    },
+    {
+     "text": "Dice che in serie la resistenza è maggiore della più grande, in parallelo minore della più piccola."
+    },
+    {
+     "text": "Dice quando vale la formula del partitore: se dal punto di mezzo non si preleva corrente, o se ne preleva pochissima."
+    },
+    {
+     "text": "Fa un esempio d'uso: il potenziometro."
+    }
+   ],
+   "answer": [
+    "La resistenza equivalente è quella che, con la stessa tensione, lascia passare la stessa corrente.",
+    "In serie c'è un solo percorso, quindi la corrente è la stessa in tutte e due le resistenze: la carica non si accumula da nessuna parte. Le tensioni si sommano, per la legge delle maglie:",
+    "$$V = R_1i + R_2i \\quad\\Rightarrow\\quad R_{eq} = R_1 + R_2$$",
+    "In parallelo i due estremi sono in comune, quindi la tensione è la stessa. La corrente si divide nei due rami, e per la legge dei nodi la totale è la somma:",
+    "$$i = \\frac{V}{R_1} + \\frac{V}{R_2} \\quad\\Rightarrow\\quad \\frac{1}{R_{eq}} = \\frac{1}{R_1} + \\frac{1}{R_2}$$",
+    "Per due resistenze è il prodotto diviso la somma. Viene un valore minore della più piccola, perché ogni ramo in più è un'altra strada per la corrente. In serie invece il valore è maggiore della più grande.",
+    "Il partitore di tensione è un'applicazione della serie. Collego due resistenze in serie a una tensione $V_{in}$. La corrente è $V_{in}/(R_1 + R_2)$, e su $R_1$ trovo",
+    "$$V_1 = V_{in}\\,\\frac{R_1}{R_1 + R_2}$$",
+    "Ogni resistenza prende una parte della tensione proporzionale al suo valore. Così da una tensione fissa ne ottengo una più bassa. Se il punto di contatto fra le due è mobile ho un potenziometro, che dà una tensione variabile da zero a $V_{in}$: è la manopola del volume.",
+    "La formula però vale se dal punto di mezzo non prelevo corrente. Se ai capi di $R_1$ collego un carico, questo va in parallelo a $R_1$, la resistenza di quel tratto diminuisce e la tensione scende. L'effetto è piccolo solo se il carico è molto maggiore di $R_1$. Per esempio, con 12 volt e due resistenze da mille ohm ho 6 volt; se aggiungo un carico anch'esso da mille ohm scendo a 4."
+   ],
+   "followUps": [
+    {
+     "question": "Come si divide la corrente fra due rami in parallelo?",
+     "answer": "Al contrario delle resistenze: $i_1 = i\\,R_2/(R_1 + R_2)$. Passa più corrente dove la resistenza è minore."
+    },
+    {
+     "question": "Perché in casa gli apparecchi sono collegati in parallelo?",
+     "answer": "Così hanno tutti la stessa tensione, e ognuno si accende e si spegne senza toccare gli altri. Le correnti però si sommano: se sono troppi scatta l'interruttore di sicurezza."
+    }
+   ],
+   "mistake": "In parallelo, sommare i reciproci e dimenticare di rovesciare il risultato: la somma dà $1/R_{eq}$, non $R_{eq}$."
   }
  ]
 }

@@ -451,6 +451,62 @@
     }
    ],
    "mistake": "Scrivere le equazioni senza dire se l'integrale è su una superficie chiusa o su una linea chiusa: è ciò che distingue il flusso dalla circuitazione."
+  },
+  {
+   "id": "o07-flusso-di-b",
+   "question": "Quanto vale il flusso del campo magnetico attraverso una superficie chiusa, e che cosa significa?",
+   "study": [
+    "7.1",
+    "5.1",
+    "3.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che è sempre nullo, per qualunque superficie chiusa: $\\oint\\vec B\\cdot d\\vec A = 0$.",
+     "key": true
+    },
+    {
+     "text": "Dà il significato: non esistono monopoli magnetici, cioè poli nord o sud isolati.",
+     "key": true
+    },
+    {
+     "text": "Lo confronta con il teorema di Gauss per il campo elettrico, dove il flusso dipende dalla carica interna."
+    },
+    {
+     "text": "Dice che le linee di $\\vec B$ non hanno né inizio né fine: tante ne entrano nella superficie, tante ne escono."
+    },
+    {
+     "text": "Fa l'esempio del magnete spezzato: si ottengono due magneti completi."
+    },
+    {
+     "text": "Dice che attraverso una superficie aperta il flusso in genere non è nullo, e si misura in weber."
+    }
+   ],
+   "answer": [
+    "Il flusso del campo magnetico attraverso una superficie è l'integrale della componente di $\\vec B$ perpendicolare alla superficie. Per una superficie piana in un campo uniforme è $BA\\cos\\theta$, con $\\theta$ fra il campo e la normale. Si misura in weber, cioè tesla per metro quadro.",
+    "Se la superficie è chiusa, il risultato è sempre lo stesso:",
+    "$$\\oint \\vec B\\cdot d\\vec A = 0$$",
+    "È una delle quattro equazioni di Maxwell, il teorema di Gauss per il campo magnetico. Per il campo elettrico il flusso è la carica interna divisa per $\\varepsilon_0$. Qui al secondo membro c'è zero: non esiste una carica magnetica. Un polo nord o un polo sud isolato, un monopolo, non è mai stato osservato.",
+    "Si vede con un magnete. Se lo spezzo in due non ottengo un polo nord da una parte e un polo sud dall'altra: ottengo due magneti più piccoli, ciascuno con i suoi due poli. Il motivo è che il campo magnetico nasce da correnti e da momenti magnetici, e la sorgente più semplice è già un dipolo.",
+    "In termini di linee di campo: quelle elettriche partono dalle cariche positive e arrivano sulle negative. Quelle magnetiche non cominciano e non finiscono in nessun punto; nei casi più semplici sono curve chiuse, come attorno a un filo. Quindi ogni linea che entra in una superficie chiusa deve anche uscirne, e il flusso totale è zero. Questo non vuol dire che il campo sia zero.",
+    "C'è una conseguenza utile. Tutte le superfici che hanno lo stesso contorno sono attraversate dallo stesso flusso. Per questo ha senso parlare del flusso concatenato con una spira, senza dire quale superficie uso: è quello che serve nella legge di Faraday."
+   ],
+   "followUps": [
+    {
+     "question": "Metto un magnete dentro una sfera: quanto vale il flusso attraverso la sfera?",
+     "answer": "Zero, comunque lo metta, anche se nei singoli punti della sfera il campo non è nullo: dove esce e dove entra si compensano. Anche se la sfera tagliasse il magnete a metà il flusso sarebbe zero, perché ci sono anche le linee dentro il magnete."
+    },
+    {
+     "question": "Dentro un magnete che verso hanno le linee di $\\vec B$?",
+     "answer": "Dal polo sud al polo nord. Fuori vanno dal nord al sud, e così si richiudono."
+    },
+    {
+     "question": "Che cosa cambierebbe se si scoprisse un monopolo?",
+     "answer": "Al secondo membro comparirebbe la carica magnetica interna, come nel teorema di Gauss per il campo elettrico. Anche la legge di Faraday avrebbe un termine in più, dovuto alla corrente di monopoli."
+    }
+   ],
+   "mistake": "Confondere le due superfici: è sempre nullo il flusso attraverso una superficie chiusa. Quello attraverso una spira, che è il bordo di una superficie aperta, può essere diverso da zero e variare."
   }
  ]
 }
