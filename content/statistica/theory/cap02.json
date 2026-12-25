@@ -99,17 +99,17 @@
       "sezione": "2.2",
       "origine": "sezione",
       "topic": "probabilita",
-      "stem": "Per un evento raro A (P(A) = 0,01) si ha P(B | A) = 0,90 e P(B | A′) = 0,10. Si osserva B. Quale affermazione è corretta?",
+      "stem": "Si osserva l’evento B, e si aggiorna la probabilità di A con il teorema di Bayes. In quale caso P(A | B) resta uguale a P(A)?",
       "options": [
-        "A è diventato molto probabile: la sua probabilità è ora vicina a 0,90",
-        "A e A′ sono diventati ugualmente probabili, perché 0,90 + 0,10 = 1",
-        "A è diventato molto più probabile di prima, ma resta meno probabile di A′",
-        "La probabilità di A è rimasta 0,01, perché A è avvenuto prima di B"
+        "Quando P(B | A) è molto alta, per esempio 0,95, e A è raro",
+        "Quando P(B | A) + P(B | A′) = 1, perché si compensano",
+        "Quando P(B | A) = P(B | A′), anche se sono tutte e due alte",
+        "Quando P(A) = 0,5, perché A e A′ partono alla pari"
       ],
       "correct": [
         2
       ],
-      "spiegazione": "P(A | B) = 0,9 · 0,01/(0,9 · 0,01 + 0,1 · 0,99) = 0,083: otto volte la probabilità iniziale, ma ancora sotto 0,5, perché A è raro in partenza. 0,90 è la probabilità di B sapendo A, cioè l’inversa. Un’informazione cambia la probabilità di un evento anche se l’evento è già avvenuto. 0,90 e 0,10 sono condizionate a eventi diversi, e la loro somma non dice nulla."
+      "spiegazione": "B informa su A solo se è più frequente in un caso che nell’altro. Se ha la stessa probabilità con A e con A′, vederlo non aggiunge nulla: con 0,95 e 0,95 la probabilità di A non cambia. Con P(B | A) = 0,95 e P(B | A′) = 0,10 un A raro, 0,01, sale a 0,088. Partire da 0,5 non blocca l’aggiornamento, e la somma di due probabilità con condizioni diverse non ha un significato: con 0,9 e 0,1, da 0,5 si sale a 0,9."
     },
     {
       "id": "c02-q007",
@@ -325,7 +325,7 @@
       "correct": [
         3
       ],
-      "spiegazione": "Servono 18, 19 e 20: (18 + 19 + 20)/210 = 0,271. Con `>=` si aggiunge il 17 e si trova 0,352. `1 - p[x == 17]` è la probabilità che X sia diverso da 17: per il complemento servirebbe la somma di tutte le probabilità fino a 17. L’ultima istruzione dà 3/21, come se i 21 valori fossero ugualmente probabili."
+      "spiegazione": "Servono 18, 19 e 20: (18 + 19 + 20)/210 = 0,271. Con `>=` si aggiunge il 17 e si trova 0,352. `1 - p[x == 17]` è la probabilità che X sia diverso da 17: per il complemento servirebbe la somma di tutte le probabilità fino a 17. `sum(x > 17) / length(x)` dà 3/21, come se i 21 valori fossero ugualmente probabili."
     },
     {
       "id": "c02-q019",
@@ -379,7 +379,7 @@
       "correct": [
         0
       ],
-      "spiegazione": "Per una variabile discreta la funzione `d` dà la probabilità di un singolo valore: qui 0,134. «Al massimo 4» è `ppois(4, 6)`, «almeno 4» è `1 - ppois(3, 6)`. L’ultima domanda cerca un quantile, quindi una funzione `q`."
+      "spiegazione": "Per una variabile discreta la funzione `d` dà la probabilità di un singolo valore: qui 0,134. «Al massimo 4» è `ppois(4, 6)`, «almeno 4» è `1 - ppois(3, 6)`. «Quante telefonate si superano solo nel 4% delle ore» chiede un quantile, quindi una funzione `q`."
     },
     {
       "id": "c02-q022",
@@ -433,7 +433,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "`pnorm()` dà l’area a sinistra: da quella fino a 130 si toglie quella fino a 110, e resta 0,495. La somma vale 1, perché i due estremi sono simmetrici rispetto alla media. La differenza delle densità è 0 per la stessa simmetria, e comunque non è una probabilità. L’ultima fa la differenza fra la coda sopra 130 e quella sotto 110, che sono uguali: dà 0."
+      "spiegazione": "`pnorm()` dà l’area a sinistra: da quella fino a 130 si toglie quella fino a 110, e resta 0,495. La somma vale 1, perché i due estremi sono simmetrici rispetto alla media. La differenza delle densità è 0 per la stessa simmetria, e comunque non è una probabilità. `1 - pnorm(130, 120, 15) - pnorm(110, 120, 15)` fa la differenza fra la coda sopra 130 e quella sotto 110, che sono uguali: dà 0."
     },
     {
       "id": "c02-q025",
@@ -469,7 +469,7 @@
       "correct": [
         3
       ],
-      "spiegazione": "Da P(X ≤ 7) si toglie tutto ciò che sta sotto 3, cioè P(X ≤ 2): 0,616. Togliendo `pbinom(3, ...)` si perde il valore 3 e si trova 0,349. La terza istruzione dà P(4 ≤ X ≤ 8). La differenza fra due probabilità di singoli valori qui è addirittura negativa."
+      "spiegazione": "Da P(X ≤ 7) si toglie tutto ciò che sta sotto 3, cioè P(X ≤ 2): 0,616. Togliendo `pbinom(3, ...)` si perde il valore 3 e si trova 0,349. `pbinom(8, 10, 0.3) - pbinom(3, 10, 0.3)` dà P(4 ≤ X ≤ 8). La differenza fra due probabilità di singoli valori qui è addirittura negativa."
     },
     {
       "id": "c02-q027",
@@ -577,7 +577,25 @@
       "correct": [
         2
       ],
-      "spiegazione": "L’approssimazione funziona con n grande e p piccolo, quando np(1 − p) è vicino a np. Qui 4,8 e 8 sono lontani: la Poisson è più dispersa e dà troppa probabilità ai valori estremi. λ = np è la scelta giusta, perché conserva la media. Con n = 200 e p = 0,02 l’accordo è ottimo anche nelle code. In questo caso si usa direttamente `pbinom()`."
+      "spiegazione": "L’approssimazione funziona con n grande e p piccolo, quando np(1 − p) è vicino a np. Qui 4,8 e 8 sono lontani: la Poisson è più dispersa e dà troppa probabilità ai valori estremi. λ = np è la scelta giusta, perché conserva la media. Con n = 200 e p = 0,02 l’accordo è buono: P(X ≥ 8) vale 0,049 contro 0,051. In questo caso si usa direttamente `pbinom()`."
+    },
+    {
+      "id": "c02-q056",
+      "type": "mcq",
+      "sezione": "2.13",
+      "origine": "sezione",
+      "topic": "probabilita",
+      "stem": "Si contano: (1) i pezzi difettosi in una scatola da 12, ciascuno difettoso con probabilità 0,05; (2) i graffi su una lastra, in media 0,6 per lastra. Quali modelli si usano?",
+      "options": [
+        "Poisson in entrambi i casi, perché la media è 0,6 e la distribuzione è la stessa",
+        "(1) Poisson, perché i difetti sono rari; (2) binomiale, perché 0,6 è una probabilità",
+        "Binomiale in entrambi i casi, perché si contano sempre eventi che accadono o no",
+        "(1) binomiale, perché le prove sono 12; (2) Poisson, perché non c’è un numero di prove"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Nella scatola ci sono 12 pezzi indipendenti con la stessa probabilità: X va da 0 a 12. I graffi si contano su una superficie, senza un massimo fissato, e si conosce solo la media, 0,6, che non è una probabilità. Anche nella scatola la media è 12 · 0,05 = 0,6, ma le distribuzioni non coincidono: P(X = 0) è 0,540 per la binomiale e 0,549 per la Poisson. La Poisson lì sarebbe un’approssimazione."
     },
     {
       "id": "c02-q033",
@@ -855,17 +873,17 @@
       "sezione": "2.21",
       "origine": "sezione",
       "topic": "probabilita",
-      "stem": "Sono dati P(A) = 0,6, P(B | A) = 0,75 e P(B | A′) = 0,35, da cui P(B) = 0,59. Quale calcolo dà P(A′ | B′)?",
+      "stem": "Sono dati P(A) = 0,3, P(B | A) = 0,9 e P(B | A′) = 0,1, da cui P(B) = 0,34. Quale calcolo dà P(A′ | B′)?",
       "options": [
-        "`0.35 * 0.4 / 0.59`",
-        "`1 - 0.35`",
-        "`(1 - 0.35) * 0.6 / (1 - 0.59)`",
-        "`(1 - 0.35) * 0.4 / (1 - 0.59)`"
+        "`0.1 * 0.7 / 0.34`",
+        "`1 - 0.1`",
+        "`(1 - 0.1) * 0.3 / (1 - 0.34)`",
+        "`(1 - 0.1) * 0.7 / (1 - 0.34)`"
       ],
       "correct": [
         3
       ],
-      "spiegazione": "Al numeratore va P(B′ | A′) · P(A′) = 0,65 · 0,40, al denominatore P(B′) = 0,41: il risultato è 0,634. Con 0,6 si pesa per P(A) invece che per P(A′). `0.35 * 0.4 / 0.59` è P(A′ | B): non si è passati al complemento di B. `1 - 0.35` è P(B′ | A′), con evento e condizione scambiati. Attenzione: la nota scrive P(A) davanti alla formula della probabilità totale; quella formula dà P(B), qui 0,59."
+      "spiegazione": "Al numeratore va P(B′ | A′) · P(A′) = 0,9 · 0,7, al denominatore P(B′) = 0,66: il risultato è 0,955. Con 0,3 si pesa per P(A) invece che per P(A′). `0.1 * 0.7 / 0.34` è P(A′ | B): non si è passati al complemento di B. `1 - 0.1` è P(B′ | A′), con evento e condizione scambiati. Attenzione: la nota scrive P(A) davanti alla formula della probabilità totale; quella formula dà P(B), qui 0,34."
     },
     {
       "id": "c02-q049",
