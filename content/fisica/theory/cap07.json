@@ -1,0 +1,398 @@
+{
+  "chapter": 7,
+  "title": "Induzione e Equazioni di Maxwell",
+  "note": "Fisica II/07 - Induzione e Equazioni di Maxwell.md",
+  "questions": [
+    {
+      "id": "c07-q001",
+      "type": "mcq",
+      "sezione": "7.1",
+      "origine": "sezione",
+      "stem": "Una superficie chiusa immaginaria racchiude soltanto il polo nord di una calamita, tagliando la calamita a metà. Il flusso totale di $\\vec B$ attraverso la superficie è:",
+      "options": [
+        "nullo, perché le linee uscenti sono entrate passando dentro la calamita",
+        "positivo, perché dal polo nord le linee di campo escono soltanto",
+        "negativo, perché le linee di campo si chiudono sul polo racchiuso",
+        "nullo, perché dentro la calamita il campo magnetico si annulla"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Le linee di $\\vec B$ sono chiuse: quelle che escono dal polo nord nell'aria sono arrivate da dentro la calamita, dove vanno da sud a nord, e hanno attraversato la superficie entrando. Il flusso è nullo per qualunque superficie chiusa: non ci sono monopoli magnetici. Dentro la calamita il campo c'è, ed è proprio lui a compensare il flusso uscente."
+    },
+    {
+      "id": "c07-q002",
+      "type": "mcq",
+      "sezione": "7.1",
+      "origine": "sezione",
+      "stem": "Una spira piana di area $A$ è perpendicolare a un campo uniforme $B$, con la normale concorde al campo. La si ruota di $180^\\circ$, e la normale ruota insieme alla spira. Il flusso attraverso la spira varia di:",
+      "options": [
+        "$0$",
+        "$-BA$",
+        "$+2BA$",
+        "$-2BA$"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il flusso $BA\\cos\\theta$ passa da $+BA$ a $-BA$: la variazione è $-BA - BA = -2BA$. Sarebbe nulla guardando solo il modulo del flusso, che è lo stesso prima e dopo. $-BA$ è la variazione nei primi $90^\\circ$. Il segno positivo si ha ruotando dalla posizione rovesciata a quella iniziale."
+    },
+    {
+      "id": "c07-q003",
+      "type": "mcq",
+      "sezione": "7.1",
+      "origine": "sezione",
+      "stem": "Due superfici aperte di forma diversa hanno lo stesso contorno e le normali orientate in modo concorde. I flussi di uno stesso campo $\\vec B$ attraverso le due superfici sono:",
+      "options": [
+        "diversi, perché è maggiore quello attraverso l'area più grande",
+        "diversi, a meno che il campo magnetico sia uniforme",
+        "uguali, perché il flusso attraverso una superficie chiusa è nullo",
+        "uguali soltanto se fra le due superfici non ci sono correnti"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Le due superfici insieme formano una superficie chiusa, attraverso cui il flusso di $\\vec B$ è zero: quanto entra dall'una esce dall'altra. Vale per qualunque campo magnetico, uniforme o no, con o senza correnti. Per questo si può parlare del flusso concatenato con un circuito senza dire quale superficie si usa."
+    },
+    {
+      "id": "c07-q004",
+      "type": "mcq",
+      "sezione": "7.2",
+      "origine": "sezione",
+      "stem": "Una bobina è collegata a uno strumento sensibile alla corrente. In quale caso lo strumento segna una corrente?",
+      "options": [
+        "Mentre una calamita molto intensa resta ferma dentro la bobina",
+        "Mentre si apre l'interruttore di un circuito vicino percorso da corrente",
+        "Mentre un circuito vicino è percorso da una corrente continua intensa",
+        "Mentre bobina e calamita si spostano insieme alla stessa velocità"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Aprendo l'interruttore la corrente vicina si annulla in breve tempo, e con essa il suo flusso attraverso la bobina: è la variazione a indurre la fem. Una calamita ferma, una corrente costante o un moto comune danno un flusso anche grande, ma che non cambia, e quindi nessuna fem."
+    },
+    {
+      "id": "c07-q005",
+      "type": "mcq",
+      "sezione": "7.2",
+      "origine": "sezione",
+      "stem": "Si avvicina una calamita a una spira ferma, oppure si avvicina la spira alla calamita ferma, con la stessa velocità relativa. Nella spira la fem indotta è:",
+      "options": [
+        "presente solo quando si muove la calamita",
+        "presente solo quando si muove la spira",
+        "la stessa, perché conta il moto relativo",
+        "presente in entrambi, ma con segno opposto"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Conta la variazione del flusso attraverso la spira, che dipende solo dal moto relativo: in entrambi i casi il flusso cresce allo stesso modo. Cambia la descrizione, forza magnetica sulle cariche se si muove la spira, campo elettrico indotto se si muove la calamita, ma non la fem. Il segno si invertirebbe allontanandole."
+    },
+    {
+      "id": "c07-q006",
+      "type": "mcq",
+      "sezione": "7.2",
+      "origine": "sezione",
+      "stem": "Una calamita viene inserita in una bobina, da una stessa posizione iniziale a una stessa posizione finale, prima lentamente e poi in metà tempo. Nel secondo caso:",
+      "options": [
+        "la variazione di flusso è la stessa, la fem media raddoppia",
+        "la variazione di flusso raddoppia, la fem media raddoppia",
+        "la variazione di flusso è la stessa, la fem media è la stessa",
+        "la variazione di flusso raddoppia, la fem media è la stessa"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La variazione $\\Delta\\Phi_B$ dipende solo dalle posizioni iniziale e finale. La fem media è $\\Delta\\Phi_B/\\Delta t$ in modulo: con metà tempo raddoppia. È la rapidità della variazione che conta, non solo quanto flusso cambia."
+    },
+    {
+      "id": "c07-q007",
+      "type": "mcq",
+      "sezione": "7.3",
+      "origine": "sezione",
+      "stem": "Una spira è nel piano del foglio, in un campo magnetico uscente dal foglio che aumenta nel tempo. Per chi guarda il foglio, la corrente indotta è:",
+      "options": [
+        "antioraria, e produce dentro la spira un campo uscente",
+        "oraria, e produce dentro la spira un campo entrante",
+        "oraria, e produce dentro la spira un campo uscente",
+        "antioraria, e produce dentro la spira un campo entrante"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il flusso uscente cresce e la corrente indotta si oppone all'aumento con un campo entrante: per la regola della mano destra la corrente è oraria. Una corrente antioraria produce dentro la spira un campo uscente e si avrebbe con il campo in diminuzione. Le altre due risposte sbagliano il legame fra verso della corrente e verso del suo campo."
+    },
+    {
+      "id": "c07-q008",
+      "type": "mcq",
+      "sezione": "7.3",
+      "origine": "sezione",
+      "stem": "Se la corrente indotta favorisse la variazione di flusso che l'ha prodotta, invece di opporsi, quale principio sarebbe violato?",
+      "options": [
+        "La conservazione della carica: la corrente ne creerebbe di nuova",
+        "L'assenza di monopoli magnetici: le linee non sarebbero chiuse",
+        "Il principio di sovrapposizione: i flussi non si sommerebbero più",
+        "La conservazione dell'energia: la corrente crescerebbe da sola"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Una piccola variazione di flusso produrrebbe una corrente che la aumenta, e questa una corrente ancora maggiore: si otterrebbe energia dal nulla. Il segno meno di $\\mathcal{E} = -d\\Phi_B/dt$ lo impedisce: per mantenere la corrente indotta bisogna compiere lavoro. Carica, linee chiuse e sovrapposizione non dipendono da quel segno."
+    },
+    {
+      "id": "c07-q009",
+      "type": "mcq",
+      "sezione": "7.3",
+      "origine": "sezione",
+      "stem": "In che cosa il campo elettrico indotto da un flusso magnetico variabile è diverso da quello prodotto da cariche ferme?",
+      "options": [
+        "Non esercita forza sulle cariche ferme, ma solo su quelle in moto",
+        "La sua circuitazione su un percorso chiuso può non essere nulla",
+        "Esiste soltanto dentro i conduttori, dove può scorrere corrente",
+        "Le sue linee partono dalle cariche positive e finiscono sulle negative"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il campo indotto non è conservativo: $\\oint\\vec E\\cdot d\\vec l = -d\\Phi_B/dt$, ed è proprio questa la fem. Agisce sulle cariche come ogni campo elettrico, anche se sono ferme, e c'è anche nel vuoto: la spira serve solo a far scorrere la corrente. Le linee che partono e finiscono sulle cariche sono quelle elettrostatiche; quelle indotte si possono chiudere su sé stesse."
+    },
+    {
+      "id": "c07-q010",
+      "type": "mcq",
+      "sezione": "7.3",
+      "origine": "sezione",
+      "stem": "Una spira rigida trasla a velocità costante in un campo magnetico uniforme, perpendicolare al suo piano, restando sempre tutta dentro il campo. La fem totale nella spira è:",
+      "options": [
+        "nulla, perché il flusso attraverso la spira non cambia",
+        "$Blv$, perché ogni lato della spira taglia linee di campo",
+        "nulla, perché sulle cariche della spira non agisce forza",
+        "$2Blv$, perché i lati perpendicolari al moto sono due"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Campo, area e orientamento restano gli stessi: $d\\Phi_B/dt = 0$. Sulle cariche la forza magnetica c'è, e in ciascuno dei due lati perpendicolari alla velocità nasce una fem $Blv$, ma nel giro della spira le due si oppongono e si annullano. $Blv$ è la fem di una sola barretta, o di una spira che sta entrando nel campo o ne sta uscendo."
+    },
+    {
+      "id": "c07-q011",
+      "type": "mcq",
+      "sezione": "7.3",
+      "origine": "sezione",
+      "stem": "Una barretta scorre a velocità $v$ su due binari paralleli chiusi da un resistore $R$, in un campo uniforme $B$ perpendicolare al piano dei binari. Trascurando le altre resistenze, se la velocità raddoppia la potenza dissipata in $R$:",
+      "options": [
+        "raddoppia",
+        "resta uguale",
+        "quadruplica",
+        "si dimezza"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La fem è $Blv$ e raddoppia; la potenza $\\mathcal{E}^2/R$ va con il quadrato. In altro modo: raddoppiano sia la corrente sia la forza frenante, e la potenza che serve per tirare la barretta, forza per velocità, diventa quattro volte più grande. A raddoppiare è la corrente, non la potenza."
+    },
+    {
+      "id": "c07-q012",
+      "type": "mcq",
+      "sezione": "7.4",
+      "origine": "sezione",
+      "stem": "Una spira ruota a velocità costante in un campo magnetico uniforme, attorno a un asse perpendicolare al campo. Nell'istante in cui il flusso attraverso la spira è nullo, la fem è:",
+      "options": [
+        "nulla",
+        "metà del massimo",
+        "uguale al valore efficace",
+        "massima in modulo"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Con $\\Phi_B = BS\\cos\\omega t$ la fem è $BS\\omega\\sin\\omega t$: quando il coseno è zero, il seno vale $\\pm1$. Il flusso passa per zero cambiando nel modo più rapido possibile, e la fem dipende dalla rapidità, non dal valore. È nulla quando il flusso è massimo."
+    },
+    {
+      "id": "c07-q013",
+      "type": "mcq",
+      "sezione": "7.4",
+      "origine": "sezione",
+      "stem": "In un alternatore si raddoppia la velocità angolare della spira, lasciando uguali campo, area e numero di spire. Come cambia la fem?",
+      "options": [
+        "Raddoppia la frequenza, l'ampiezza resta uguale",
+        "Raddoppia l'ampiezza, la frequenza resta uguale",
+        "Raddoppia la frequenza, l'ampiezza si dimezza",
+        "Raddoppiano sia l'ampiezza sia la frequenza"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "$\\mathcal{E}(t) = NBS\\omega\\sin\\omega t$: $\\omega$ compare due volte. La frequenza è $\\omega/2\\pi$; l'ampiezza $NBS\\omega$ cresce perché lo stesso flusso varia in un tempo più breve. L'ampiezza che non cambia è quella del flusso, $BS$, non quella della fem."
+    },
+    {
+      "id": "c07-q014",
+      "type": "mcq",
+      "sezione": "7.4",
+      "origine": "sezione",
+      "stem": "Una fem alternata sinusoidale di ampiezza $\\mathcal{E}_0$ alimenta un resistore $R$. La potenza media dissipata è:",
+      "options": [
+        "$\\mathcal{E}_0^2/2R$",
+        "$\\mathcal{E}_0^2/R$",
+        "$\\mathcal{E}_0^2/\\sqrt{2}R$",
+        "zero"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La potenza media è $\\mathcal{E}_{eff}^2/R$ con $\\mathcal{E}_{eff} = \\mathcal{E}_0/\\sqrt{2}$: elevando al quadrato resta il fattore $1/2$. $\\mathcal{E}_0^2/R$ è la potenza di picco. $\\sqrt{2}$ divide la tensione, non la potenza. Nulla è la media della fem; la potenza va con il quadrato ed è sempre positiva o nulla."
+    },
+    {
+      "id": "c07-q015",
+      "type": "mcq",
+      "sezione": "7.5",
+      "origine": "sezione",
+      "stem": "Perché il nucleo di un trasformatore è fatto di lamierini sottili isolati fra loro, e non di un blocco di ferro massiccio?",
+      "options": [
+        "Per annullare la variazione di flusso nel nucleo ed evitare fem indotte",
+        "Per interrompere i percorsi delle correnti parassite e ridurre il calore dissipato",
+        "Per aumentare le correnti parassite e trasferire così più energia al secondario",
+        "Per impedire la magnetizzazione del ferro, che si opporrebbe al flusso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il flusso variabile induce correnti nel volume di un conduttore massiccio, con dissipazione per effetto Joule. Gli strati isolanti impediscono i percorsi ampi e le correnti si riducono molto. Il flusso deve continuare a variare, altrimenti il trasformatore non funziona, e la magnetizzazione del ferro serve a rinforzarlo."
+    },
+    {
+      "id": "c07-q016",
+      "type": "mcq",
+      "sezione": "7.5",
+      "origine": "sezione",
+      "stem": "Una calamita cade dentro un tubo verticale di rame, metallo che non viene attratto dalle calamite, senza toccarlo. Rispetto alla caduta libera, la calamita:",
+      "options": [
+        "scende allo stesso modo, perché il rame non è magnetico",
+        "scende più velocemente, attirata dalle correnti indotte nel tubo",
+        "scende più lentamente, frenata dalle correnti indotte nel tubo",
+        "si ferma a metà del tubo, sostenuta dalle correnti indotte"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Cadendo, la calamita fa variare il flusso nelle sezioni del tubo e vi induce correnti parassite che, per la legge di Lenz, si oppongono al moto. Basta che il tubo sia un conduttore, non serve che sia magnetico. Non può fermarsi del tutto: da ferma non ci sarebbero più variazione di flusso né correnti, e il peso la rimetterebbe in moto."
+    },
+    {
+      "id": "c07-q017",
+      "type": "mcq",
+      "sezione": "7.5",
+      "origine": "sezione",
+      "stem": "Due bobine hanno mutua induttanza $M = 2\\,\\mathrm{H}$. Nella prima scorre una corrente costante di $5\\,\\mathrm{A}$. Il modulo della fem indotta nella seconda è:",
+      "options": [
+        "$10\\,\\mathrm{V}$",
+        "$2{,}5\\,\\mathrm{V}$",
+        "$0{,}4\\,\\mathrm{V}$",
+        "$0\\,\\mathrm{V}$"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "$\\mathcal{E}_2 = -M\\,di_1/dt$: con corrente costante la derivata è nulla. Il prodotto $Mi_1 = 10$ è il flusso concatenato con la seconda bobina, in weber, non una tensione. Per avere una fem il flusso deve variare: $10\\,\\mathrm{V}$ si avrebbero se la corrente variasse di $5\\,\\mathrm{A}$ al secondo."
+    },
+    {
+      "id": "c07-q018",
+      "type": "mcq",
+      "sezione": "7.6",
+      "origine": "sezione",
+      "stem": "Durante la carica di un condensatore, nello spazio vuoto fra le armature si misura un campo magnetico?",
+      "options": [
+        "Sì, perché il campo elettrico che varia nel tempo produce campo magnetico",
+        "No, perché fra le armature non passano cariche in moto",
+        "Sì, perché fra le armature passano gli elettroni del filo",
+        "No, perché il campo magnetico è prodotto solo da calamite e correnti"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Fra le armature $d\\Phi_E/dt$ non è nullo e, nella legge di Ampère-Maxwell, vale come una corrente $\\varepsilon_0\\,d\\Phi_E/dt$. È vero che lì non passano cariche, ed è per questo che la legge di Ampère originale prevedeva, sbagliando, circuitazione nulla. A generare campo magnetico sono le correnti e anche i campi elettrici variabili."
+    },
+    {
+      "id": "c07-q019",
+      "type": "mcq",
+      "sezione": "7.6",
+      "origine": "sezione",
+      "stem": "Un condensatore è completamente carico e isolato. Il campo elettrico fra le armature è intenso e costante. La corrente di spostamento è:",
+      "options": [
+        "massima, perché il flusso di $\\vec E$ ha il valore più grande",
+        "nulla, perché il flusso di $\\vec E$ non varia nel tempo",
+        "uguale alla corrente che scorreva durante la carica",
+        "nulla, perché fra le armature non c'è campo elettrico"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "$i_s = \\varepsilon_0\\,d\\Phi_E/dt$ dipende da quanto rapidamente varia il flusso, non dal suo valore. Durante la carica era uguale alla corrente nel filo; finita la carica entrambe sono zero. Il campo fra le armature c'è, ed è al suo valore massimo: è la sua derivata a essere nulla."
+    },
+    {
+      "id": "c07-q020",
+      "type": "mcq",
+      "sezione": "7.6",
+      "origine": "sezione",
+      "stem": "Perché la legge di Ampère senza il termine di Maxwell porta a una contraddizione nel caso di un condensatore che si carica?",
+      "options": [
+        "La corrente che entra in un'armatura è diversa da quella che esce dall'altra",
+        "Il campo magnetico attorno al filo risulterebbe nullo anche vicino al filo",
+        "Superfici diverse con lo stesso contorno darebbero correnti concatenate diverse",
+        "La circuitazione di $\\vec B$ non dipenderebbe dalla corrente che scorre nel filo"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Una superficie tagliata dal filo dà $\\mu_0i$, una che passa fra le armature dà zero: ma la circuitazione lungo il contorno comune è una sola. Aggiungendo $\\varepsilon_0\\,d\\Phi_E/dt$ le due superfici danno lo stesso risultato. Le correnti nei due fili sono uguali, e vicino al filo la legge originale dà il risultato corretto."
+    },
+    {
+      "id": "c07-q021",
+      "type": "mcq",
+      "sezione": "7.7",
+      "origine": "sezione",
+      "stem": "Supponiamo di misurare un flusso di $\\vec B$ diverso da zero attraverso una superficie chiusa. Che cosa vorrebbe dire?",
+      "options": [
+        "Che all'interno c'è un filo percorso da corrente",
+        "Che all'interno c'è una carica elettrica totale non nulla",
+        "Che il campo magnetico sta variando nel tempo",
+        "Che all'interno c'è un polo magnetico isolato"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "$\\oint\\vec B\\cdot d\\vec A = 0$ dice che non ci sono sorgenti isolate di campo magnetico; un flusso non nullo sarebbe il segno di un monopolo, mai osservato. Le correnti producono linee chiuse, che danno flusso totale nullo. Una carica dà flusso di $\\vec E$, non di $\\vec B$. L'equazione vale anche per campi variabili."
+    },
+    {
+      "id": "c07-q022",
+      "type": "mcq",
+      "sezione": "7.7",
+      "origine": "sezione",
+      "stem": "In una regione vuota, senza cariche né correnti, il campo magnetico varia nel tempo. Che cosa prevedono le equazioni di Maxwell?",
+      "options": [
+        "Che nella regione ci sia un campo elettrico con linee chiuse",
+        "Che non ci sia campo elettrico, perché mancano le cariche",
+        "Che nella regione si formino cariche elettriche dei due segni",
+        "Che ci sia un campo elettrico soltanto se vi si pone una spira"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Per la legge di Faraday $\\oint\\vec E\\cdot d\\vec l = -d\\Phi_B/dt \\neq 0$: un campo elettrico c'è, senza cariche. Poiché il suo flusso attraverso ogni superficie chiusa è nullo, le sue linee non hanno inizio né fine. La spira permette di rivelarlo con una corrente, ma il campo esiste anche senza."
+    },
+    {
+      "id": "c07-q023",
+      "type": "mcq",
+      "sezione": "7.7",
+      "origine": "sezione",
+      "stem": "Quale ruolo ha il termine $\\varepsilon_0\\,d\\Phi_E/dt$ nell'esistenza delle onde elettromagnetiche nel vuoto?",
+      "options": [
+        "Senza di esso, nel vuoto un campo magnetico variabile non genererebbe campo elettrico",
+        "Senza di esso le onde esisterebbero, ma avrebbero una velocità diversa nel vuoto",
+        "Senza di esso, nel vuoto un campo elettrico variabile non genererebbe campo magnetico",
+        "Senza di esso le onde esisterebbero, ma avrebbero bisogno di cariche nel vuoto"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Nel vuoto non ci sono correnti: tolto quel termine, $\\oint\\vec B\\cdot d\\vec l$ sarebbe nulla e il campo elettrico variabile non avrebbe effetti magnetici. I due campi non potrebbero più sostenersi a vicenda e non ci sarebbero soluzioni ondulatorie. Che un campo magnetico variabile generi campo elettrico è la legge di Faraday, che non contiene quel termine."
+    }
+  ]
+}
