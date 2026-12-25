@@ -1,16 +1,21 @@
 import type { FunctionComponent } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { LocationProvider, Route, Router, useLocation } from 'preact-iso';
-import { SUBJECTS, subjectOfPath, type CodeKind, type SubjectId, type SubjectProfile } from '@so/shared';
+import { SUBJECTS, subjectOfPath, type CodeKind, type SubjectId, type SubjectOverview, type SubjectProfile } from '@so/shared';
 import { listSubjects } from './api.ts';
 import { CalcIndex } from './pages/calc/CalcIndex.tsx';
 import { CalcPage } from './pages/calc/CalcPage.tsx';
 import { CodeExercisePage } from './pages/CodeExercisePage.tsx';
+import { OralExamPage } from './pages/oral/OralExam.tsx';
+import { OralIndex } from './pages/oral/OralIndex.tsx';
+import { OralQuestionPage } from './pages/oral/OralQuestionPage.tsx';
 import { TodayPlan } from './components/TodayPlan.tsx';
 import { DashboardPage } from './pages/DashboardPage.tsx';
 import { ExerciseList } from './pages/ExerciseList.tsx';
 import { LessonPage } from './pages/LessonPage.tsx';
 import { StudyIndexPage } from './pages/StudyIndexPage.tsx';
+import { ExamPage } from './pages/exam/ExamPage.tsx';
+import { StartPage as ExamStartPage } from './pages/exam/StartPage.tsx';
 import { isModule } from './pages/numeric/instance.ts';
 import { NumericIndex, NumericPage } from './pages/numeric/NumericPage.tsx';
 import { ReviewPage } from './pages/ReviewPage.tsx';
@@ -31,11 +36,11 @@ const MENU: Record<SubjectId, { path: string; label: string }[]> = {
     { path: '/numerici', label: 'Numerici' },
     COMMON.dashboard,
   ],
-  statistica: [COMMON.studia, COMMON.teoria, { path: '/r', label: 'R' }, COMMON.dashboard],
+  statistica: [COMMON.studia, COMMON.teoria, { path: '/r', label: 'R' }, { path: '/prove', label: 'Prove' }, COMMON.dashboard],
   fisica: [COMMON.studia, COMMON.teoria, COMMON.dashboard],
 };
-/** Voce in più, prima della Dashboard, per le materie che hanno esercizi di calcolo: lo dice il server. */
-const CALC = { path: '/calcolo', label: 'Esercizi' };
+/** Voci in più, prima della Dashboard, per le materie che hanno esercizi di calcolo o domande d'orale: lo dice il server. */
+const EXTRA = [{ has: 'calc', path: '/calcolo', label: 'Esercizi' }, { has: 'oral', path: '/orale', label: 'Orale' }] as const;
 
 function SoHome() {
   return (
@@ -92,6 +97,17 @@ const CALC_PAGES: Page[] = [
   { path: '/calcolo/:id', component: (p) => <CalcRoute id={p.id!} step={p.query.tappa} /> },
 ];
 
+const ORAL_PAGES: Page[] = [
+  { path: '/orale', component: () => <OralIndex /> },
+  { path: '/orale/prova', component: () => <OralExamPage /> }, // prima di `:id`, che la prenderebbe
+  { path: '/orale/:id', component: (p) => <OralQuestionPage id={p.id!} chapter={p.query.capitolo} step={p.query.tappa} /> },
+];
+
+const EXAM_PAGES: Page[] = [
+  { path: '/prove', component: () => <ExamStartPage /> },
+  { path: '/prove/:id', component: (p) => <ExamPage key={p.id} id={p.id!} /> },
+];
+
 const PAGES: Record<SubjectId, Page[]> = {
   so: [
     { path: '/so', component: () => <SoHome /> },
@@ -108,8 +124,8 @@ const PAGES: Record<SubjectId, Page[]> = {
     { path: '/simulazione/:id', component: (p) => <SimulationPage id={p.id} /> },
     { path: '/ripasso/:id', component: (p) => <ReviewPage key={p.id} id={p.id!} /> },
   ],
-  statistica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES, ...codePages('/r', 'r'), ...CALC_PAGES],
-  fisica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES, ...CALC_PAGES],
+  statistica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES, ...codePages('/r', 'r'), ...EXAM_PAGES, ...CALC_PAGES],
+  fisica: [{ path: '', component: () => <SubjectHome /> }, ...COMMON_PAGES, ...CALC_PAGES, ...ORAL_PAGES],
 };
 
 /** La pagina dentro la sua materia. Ogni materia ha un componente proprio: passando dall'una all'altra la pagina riparte da capo. */
@@ -120,22 +136,23 @@ const inSubject = (subject: SubjectProfile, { component: Content }: Page): Funct
 const ROUTES = Object.values(SUBJECTS).flatMap((subject) =>
   PAGES[subject.id].map((page) => ({ path: `${subject.prefix}${page.path}`, component: inSubject(subject, page) })));
 
-/** Le materie con esercizi di calcolo. Si chiede al primo passaggio in una materia che può averne. */
-function useCalcSubjects(current: SubjectId | undefined, path: string): SubjectId[] {
-  const [found, setFound] = useState<SubjectId[] | null>(null);
+/** Che cosa ha la materia oltre alle pagine comuni. Si chiede al primo passaggio in una materia che può averne. */
+function useExtras(current: SubjectId | undefined, path: string): readonly (typeof EXTRA)[number][] {
+  const [found, setFound] = useState<SubjectOverview[] | null>(null);
   useEffect(() => {
     if (found || current === undefined || current === 'so') return;
     // Se non arriva, il menu resta senza la voce e si riprova al cambio di pagina.
-    listSubjects().then((all) => setFound(all.filter((s) => s.calc).map((s) => s.id))).catch(() => {});
+    listSubjects().then(setFound).catch(() => {});
   }, [path]);
-  return found ?? [];
+  const mine = found?.find((s) => s.id === current);
+  return EXTRA.filter((e) => mine?.[e.has]);
 }
 
 function Header() {
   const { path } = useLocation();
   const subject = path === '/' ? null : subjectOfPath(path);
-  const withCalc = useCalcSubjects(subject?.id, path);
-  const menu = subject && (withCalc.includes(subject.id) ? MENU[subject.id].flatMap((s) => (s === COMMON.dashboard ? [CALC, s] : [s])) : MENU[subject.id]);
+  const extras = useExtras(subject?.id, path);
+  const menu = subject && MENU[subject.id].flatMap((s) => (s === COMMON.dashboard ? [...extras, s] : [s]));
   return (
     <header>
       <a class="brand" href="/">Studio Trainer</a>

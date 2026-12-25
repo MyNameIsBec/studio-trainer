@@ -44,6 +44,8 @@ export interface GradeReport {
   durationMs: number;
   /** L'esito `error` dipende dal computer (sandbox, Java), non dallo studente: non è un tentativo. */
   infrastructure?: boolean;
+  /** Solo R: fermato dal tempo o ucciso (memoria?). È un esito, ma può dipendere dal computer carico: in prova si può ricorreggere. */
+  interrupted?: true;
 }
 
 /** «Esegui» di un esercizio R: ciò che si vedrebbe in console. Non è un tentativo. */
@@ -84,6 +86,8 @@ export interface ExerciseSummary {
   study?: string[];
   /** Solo nell'elenco degli esercizi in R: almeno un tentativo superato. */
   passed?: boolean;
+  /** Solo nell'elenco degli esercizi in R: l'ultima volta che è capitato in una prova. */
+  inExam?: { id: string; passed: boolean };
 }
 
 export interface SourceRef {
@@ -113,6 +117,8 @@ export interface CodeExerciseView {
   hintCount: number;
   /** Solo esercizi in R: almeno un tentativo superato. */
   passed?: boolean;
+  /** Solo esercizi in R: fa parte della prova in corso, e un aiuto letto ora finisce nel resoconto. */
+  inOpenExam?: true;
 }
 
 export interface Hint { n: number; text: string }
@@ -165,7 +171,11 @@ export interface ProgressSummary {
   byChapter: { chapter: number; title: string; attempts: number; passed: number; passRate: number | null; due: number }[];
   byKind: { kind: ExerciseKind; attempts: number; passed: number }[];
   /** `recovered`: l'ultimo tentativo è superato. */
-  mostFailed: { kind: CodeKind | 'numeric'; exerciseId: string; title: string; fails: number; attempts: number; recovered: boolean }[];
+  mostFailed: {
+    kind: CodeKind | 'numeric'; exerciseId: string; title: string; fails: number; attempts: number; recovered: boolean;
+    /** Quanti dei non superati sono in una prova; solo per gli esercizi in R, e solo se ce ne sono. */
+    inExam?: number;
+  }[];
   /**
    * `link` è la pagina di studio nell'app, `noteLink` la nota in Obsidian, `due` le domande da ripassare,
    * `recentAttempts` e `recentPassed` i conteggi dietro la percentuale di `reason`.
@@ -178,6 +188,8 @@ export interface ProgressSummary {
   extraDue: { key: string; title: string; due: number }[];
   /** Presente se la materia non ha ancora domande: un quiz non si può proporre. */
   noQuiz?: true;
+  /** Domande d'orale da ripetere oggi; presente solo se la materia ha l'orale. */
+  oral?: { id: string; question: string; chapter: number }[];
 }
 
 /** Blocco di teoria della simulazione: THEORY_BLOCK_SIZE id di domande sullo stesso argomento. */

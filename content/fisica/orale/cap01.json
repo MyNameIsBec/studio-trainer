@@ -1,0 +1,157 @@
+{
+ "chapter": 1,
+ "questions": [
+  {
+   "id": "o01-massa-molla",
+   "question": "Mi parli del moto armonico: prenda una massa attaccata a una molla.",
+   "study": [
+    "1.2",
+    "1.1"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Parte dalla forza di richiamo $F = -kx$ e dal secondo principio.",
+     "key": true
+    },
+    {
+     "text": "Arriva a $a = -\\omega^2 x$, con $\\omega = \\sqrt{k/m}$: accelerazione proporzionale allo spostamento e opposta.",
+     "key": true
+    },
+    {
+     "text": "Scrive la legge oraria $x(t) = A\\cos(\\omega t + \\varphi)$ e dice che cosa sono $A$ e $\\varphi$.",
+     "key": true
+    },
+    {
+     "text": "Dà il periodo $T = 2\\pi\\sqrt{m/k}$ e dice che non dipende dall'ampiezza."
+    },
+    {
+     "text": "Dice che senza attrito l'energia totale resta costante e vale $\\frac{1}{2}kA^2$."
+    },
+    {
+     "text": "Dice dove la velocità è massima (nell'equilibrio) e dove è nulla (agli estremi)."
+    }
+   ],
+   "answer": [
+    "Prendo una massa $m$ su un piano senza attrito, attaccata a una molla di costante elastica $k$. Misuro lo spostamento $x$ dalla posizione di equilibrio. Se la sposto, la molla la richiama con una forza proporzionale allo spostamento e di verso opposto: è la legge di Hooke, $F = -kx$.",
+    "Metto questa forza nel secondo principio, forza uguale massa per accelerazione, e divido per la massa:",
+    "$$\\frac{d^2x}{dt^2} = -\\frac{k}{m}\\,x = -\\omega^2 x, \\qquad \\omega = \\sqrt{\\frac{k}{m}}$$",
+    "Questa è la definizione di moto armonico: l'accelerazione è proporzionale allo spostamento, con il segno opposto. La costante $\\omega$ si chiama pulsazione e si misura in radianti al secondo.",
+    "La soluzione è $x(t) = A\\cos(\\omega t + \\varphi)$. L'ampiezza $A$ è lo spostamento massimo e $\\varphi$ è la fase iniziale: le fissano la posizione e la velocità di partenza. Invece $\\omega$ dipende solo dal sistema. Il periodo è $T = 2\\pi/\\omega = 2\\pi\\sqrt{m/k}$: non dipende dall'ampiezza.",
+    "Derivando trovo la velocità, che ha valore massimo $A\\omega$ quando la massa passa per l'equilibrio ed è nulla agli estremi. L'accelerazione è massima agli estremi e vale $A\\omega^2$.",
+    "Passo all'energia. La somma di quella cinetica e di quella elastica è",
+    "$$E = \\frac{1}{2}mv^2 + \\frac{1}{2}kx^2 = \\frac{1}{2}kA^2$$",
+    "ed è costante, perché non c'è attrito. All'equilibrio è tutta cinetica, agli estremi è tutta potenziale. La stessa equazione torna nel circuito LC, con la carica al posto dello spostamento."
+   ],
+   "followUps": [
+    {
+     "question": "Se raddoppio l'ampiezza, che cosa succede al periodo e all'energia?",
+     "answer": "Il periodo non cambia. L'energia va come $A^2$, quindi diventa quattro volte tanto; la velocità massima raddoppia."
+    },
+    {
+     "question": "E se la molla è verticale?",
+     "answer": "Il peso sposta soltanto la posizione di equilibrio, di $mg/k$. Attorno alla nuova posizione il moto è lo stesso, con lo stesso periodo."
+    }
+   ],
+   "mistake": "Dire che il moto armonico ha velocità costante o accelerazione costante: cambiano tutte e due in ogni istante. Costanti sono ampiezza, periodo ed energia totale."
+  },
+  {
+   "id": "o01-pendolo",
+   "question": "Da che cosa dipende il periodo di un pendolo?",
+   "study": [
+    "1.3",
+    "1.1"
+   ],
+   "minutes": 2,
+   "points": [
+    {
+     "text": "Dice che il periodo è $T = 2\\pi\\sqrt{l/g}$: dipende da lunghezza e gravità.",
+     "key": true
+    },
+    {
+     "text": "Dice che la formula vale per piccole oscillazioni, perché usa $\\sin\\theta \\approx \\theta$.",
+     "key": true
+    },
+    {
+     "text": "Dice che la forza di richiamo è la componente del peso tangente alla traiettoria, $-mg\\sin\\theta$."
+    },
+    {
+     "text": "Spiega perché la massa non conta: si semplifica nell'equazione."
+    },
+    {
+     "text": "Riconosce nell'equazione ottenuta quella del moto armonico, con $\\omega = \\sqrt{g/l}$."
+    }
+   ],
+   "answer": [
+    "Il pendolo semplice è un punto materiale di massa $m$ appeso a un filo leggero e inestensibile di lunghezza $l$. Chiamo $\\theta$ l'angolo con la verticale.",
+    "Sulla massa agiscono il peso e la tensione del filo. La tensione è diretta lungo il filo e non ha componente nella direzione del moto. Il peso invece ha una componente tangente alla traiettoria, che vale $-mg\\sin\\theta$: il segno meno dice che riporta sempre verso la verticale.",
+    "L'accelerazione tangenziale è $l$ per la derivata seconda dell'angolo. Il secondo principio diventa",
+    "$$m\\,l\\,\\frac{d^2\\theta}{dt^2} = -mg\\sin\\theta$$",
+    "La massa si semplifica: è la stessa a sinistra e a destra. Per questo il periodo non dipende dalla massa.",
+    "Così com'è, l'equazione non è quella di un moto armonico, perché c'è il seno. Se però l'angolo è piccolo, sotto i quindici gradi circa, il seno è quasi uguale all'angolo in radianti. Allora",
+    "$$\\frac{d^2\\theta}{dt^2} = -\\frac{g}{l}\\,\\theta, \\qquad \\omega = \\sqrt{\\frac{g}{l}}, \\qquad T = 2\\pi\\sqrt{\\frac{l}{g}}$$",
+    "Questo è un moto armonico. Il periodo cresce con la radice della lunghezza, diminuisce se la gravità è più forte e, per piccole oscillazioni, non dipende dall'ampiezza. Un pendolo lungo un metro ha un periodo di circa due secondi."
+   ],
+   "followUps": [
+    {
+     "question": "Come userebbe un pendolo per misurare $g$?",
+     "answer": "Misuro la lunghezza e il tempo di molte oscillazioni piccole, da cui ricavo $T$. Poi inverto la formula: $g = 4\\pi^2 l/T^2$."
+    },
+    {
+     "question": "Se le oscillazioni sono ampie, il periodo cresce o diminuisce?",
+     "answer": "Cresce: $\\sin\\theta$ è minore di $\\theta$, quindi il richiamo è più debole di quello armonico. A 15° l'aumento è solo di circa lo 0,4%."
+    }
+   ],
+   "mistake": "Dire che un pendolo più pesante oscilla più in fretta: il peso è maggiore, ma lo è anche l'inerzia, nello stesso rapporto."
+  },
+  {
+   "id": "o01-attrito-viscoso",
+   "question": "Un corpo cade in un fluido viscoso: come varia la sua velocità?",
+   "study": [
+    "1.4"
+   ],
+   "minutes": 2,
+   "points": [
+    {
+     "text": "Scrive l'equazione del moto con le due forze opposte: $m\\,dv/dt = F_0 - bv$.",
+     "key": true
+    },
+    {
+     "text": "Dice che la velocità tende a un valore limite $v_L = F_0/b$, quando le due forze si equilibrano.",
+     "key": true
+    },
+    {
+     "text": "Partendo da fermo, scrive $v(t) = v_L(1 - e^{-t/\\tau})$.",
+     "key": true
+    },
+    {
+     "text": "Dà il tempo caratteristico $\\tau = m/b$ e dice che dopo $\\tau$ si è al 63% del valore limite."
+    },
+    {
+     "text": "Collega l'equazione a quella della carica di un condensatore in un circuito RC."
+    }
+   ],
+   "answer": [
+    "Sul corpo agiscono due forze. Una è costante, $F_0$: per esempio il peso, a cui tolgo la spinta del fluido. L'altra è la resistenza viscosa, proporzionale alla velocità e opposta al moto: la scrivo $-bv$, dove $b$ dipende dal fluido e dalla forma del corpo. L'equazione del moto è",
+    "$$m\\frac{dv}{dt} = F_0 - bv$$",
+    "Prima di risolverla la leggo. Se il corpo parte da fermo, all'inizio la resistenza è nulla e l'accelerazione è massima, $F_0/m$. Man mano che la velocità cresce, cresce anche la resistenza e l'accelerazione diminuisce. Quando le due forze sono uguali la velocità non cambia più: è la velocità limite, $v_L = F_0/b$.",
+    "Se il corpo parte da fermo, la soluzione è",
+    "$$v(t) = v_L\\left(1 - e^{-t/\\tau}\\right), \\qquad \\tau = \\frac{m}{b}$$",
+    "Il tempo $\\tau$ dice quanto è rapido l'avvicinamento: dopo un tempo $\\tau$ la velocità è il 63% di quella limite, dopo cinque volte $\\tau$ è oltre il 99%. In teoria il valore limite non si raggiunge mai, ci si avvicina soltanto.",
+    "La stessa equazione descrive un condensatore che si carica attraverso una resistenza: la carica prende il posto della velocità e $RC$ quello di $m/b$. Per questo le due curve hanno la stessa forma."
+   ],
+   "followUps": [
+    {
+     "question": "E se il corpo entra nel fluido più veloce della velocità limite?",
+     "answer": "Rallenta fino a $v_L$. In generale $v(t) = v_L + (v_0 - v_L)e^{-t/\\tau}$."
+    },
+    {
+     "question": "E se la forza costante non c'è?",
+     "answer": "Resta solo la resistenza e la velocità si smorza: $v(t) = v_0e^{-t/\\tau}$."
+    }
+   ],
+   "mistake": "Dire che alla velocità limite non agiscono forze: agiscono tutte e due, ma la loro somma è nulla.",
+   "noteError": "La nota (§ 4) dà $v(t) = v_L(1 - e^{-t/\\tau})$ senza condizioni: vale solo se il corpo parte da fermo."
+  }
+ ]
+}

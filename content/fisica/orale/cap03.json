@@ -1,0 +1,656 @@
+{
+ "chapter": 3,
+ "questions": [
+  {
+   "id": "o03-gauss",
+   "question": "Mi parli del teorema di Gauss.",
+   "study": [
+    "3.2",
+    "3.1"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Enuncia: il flusso del campo elettrico attraverso una superficie chiusa è la carica interna divisa per $\\varepsilon_0$.",
+     "key": true
+    },
+    {
+     "text": "Dice che la superficie è chiusa e che al flusso contribuiscono solo le cariche interne.",
+     "key": true
+    },
+    {
+     "text": "Definisce il flusso, $\\int \\vec E\\cdot d\\vec A$, con la normale verso l'esterno."
+    },
+    {
+     "text": "Lo verifica con una carica al centro di una sfera: $E\\cdot 4\\pi r^2 = q/\\varepsilon_0$."
+    },
+    {
+     "text": "Dice che le cariche esterne danno flusso totale nullo, ma contribuiscono al campo."
+    },
+    {
+     "text": "Dice che vale sempre, ma serve a calcolare il campo solo quando c'è abbastanza simmetria."
+    }
+   ],
+   "answer": [
+    "Il teorema di Gauss lega il campo elettrico alle cariche che lo producono. Prima mi serve il flusso. Prendo una superficie, la divido in pezzetti di area $dA$ e su ciascuno moltiplico l'area per la componente del campo perpendicolare al pezzetto. Il flusso è la somma, cioè l'integrale di $\\vec E\\cdot d\\vec A$. Se la superficie è chiusa la normale è diretta verso l'esterno: le linee che escono contano positive, quelle che entrano negative.",
+    "Il teorema dice che il flusso attraverso una superficie chiusa qualsiasi è uguale alla carica totale contenuta all'interno, divisa per $\\varepsilon_0$:",
+    "$$\\oint_S \\vec E\\cdot d\\vec A = \\frac{q_{int}}{\\varepsilon_0}$$",
+    "Lo verifico nel caso più semplice, una carica puntiforme al centro di una sfera di raggio $r$. Il campo è radiale e ha lo stesso modulo su tutta la sfera, quindi il flusso è il campo per l'area:",
+    "$$\\Phi = \\frac{1}{4\\pi\\varepsilon_0}\\,\\frac{q}{r^2}\\cdot 4\\pi r^2 = \\frac{q}{\\varepsilon_0}$$",
+    "Il raggio si semplifica, perché il campo diminuisce come uno su $r$ quadro mentre l'area cresce come $r$ quadro. Per questo il risultato non cambia se deformo la superficie: conta l'angolo solido, che attorno alla carica è sempre $4\\pi$. Con più cariche sommo i flussi.",
+    "Una carica esterna dà flusso totale nullo, perché le sue linee entrano da una parte ed escono dall'altra. Attenzione però: il campo sulla superficie è quello di tutte le cariche, interne ed esterne. È solo il flusso totale a dipendere dalle interne.",
+    "Il teorema vale sempre, ma per ricavare il campo mi serve simmetria: sferica, cilindrica o piana. Allora scelgo una superficie su cui il campo è costante e perpendicolare, oppure tangente, e lo porto fuori dall'integrale."
+   ],
+   "followUps": [
+    {
+     "question": "Se il flusso è nullo, il campo sulla superficie è nullo?",
+     "answer": "No. Significa solo che la carica interna totale è nulla. Per esempio una superficie attorno a un dipolo ha flusso nullo ma il campo c'è."
+    },
+    {
+     "question": "Che legame c'è con la legge di Coulomb?",
+     "answer": "In elettrostatica sono equivalenti: il teorema funziona proprio perché il campo va come $1/r^2$. Gauss però vale anche per cariche in moto, ed è una delle equazioni di Maxwell."
+    },
+    {
+     "question": "Il flusso attraverso una faccia di un cubo con una carica $q$ nel centro?",
+     "answer": "Le sei facce sono equivalenti: un sesto del totale, $q/(6\\varepsilon_0)$."
+    }
+   ],
+   "mistake": "Dire che il campo su un punto della superficie dipende solo dalle cariche interne: dalle interne dipende il flusso totale, non il campo."
+  },
+  {
+   "id": "o03-filo-carico",
+   "question": "Calcoli il campo di un filo rettilineo infinito carico.",
+   "study": [
+    "3.3",
+    "3.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Usa la simmetria: il campo è radiale, perpendicolare al filo, e dipende solo dalla distanza.",
+     "key": true
+    },
+    {
+     "text": "Sceglie come superficie di Gauss un cilindro coassiale al filo e dice che le basi non danno flusso.",
+     "key": true
+    },
+    {
+     "text": "Scrive il flusso laterale, $E\\cdot 2\\pi rL$."
+    },
+    {
+     "text": "Scrive la carica interna, $\\lambda L$, e nota che $L$ si semplifica."
+    },
+    {
+     "text": "Arriva a $E = \\lambda/(2\\pi\\varepsilon_0 r)$: decresce come $1/r$.",
+     "key": true
+    },
+    {
+     "text": "Dice quando vale per un filo vero: vicino al filo e lontano dalle estremità."
+    }
+   ],
+   "answer": [
+    "Il filo ha densità lineare di carica $\\lambda$, in coulomb su metro, uniforme. Voglio il campo a distanza $r$.",
+    "Comincio dalla simmetria. Il filo è infinito, quindi non cambia nulla se scorro lungo il filo o se ci giro attorno. Il modulo del campo può dipendere solo da $r$. E la direzione è radiale: per ogni tratto di filo ce n'è uno simmetrico dall'altra parte, e le componenti lungo il filo si annullano.",
+    "Scelgo allora come superficie di Gauss un cilindro coassiale al filo, di raggio $r$ e lunghezza $L$, chiuso dalle due basi. Sulle basi il campo è parallelo alla superficie, quindi il flusso è zero. Sulla superficie laterale il campo è perpendicolare e ha sempre lo stesso modulo: il flusso è il campo per l'area laterale, $2\\pi rL$.",
+    "La carica interna è quella del tratto di filo dentro il cilindro, $\\lambda L$. Il teorema di Gauss dà",
+    "$$E\\cdot 2\\pi r L = \\frac{\\lambda L}{\\varepsilon_0} \\quad\\Rightarrow\\quad E = \\frac{\\lambda}{2\\pi\\varepsilon_0 r}$$",
+    "La lunghezza $L$ si semplifica, come doveva: l'avevo scelta io. Il campo decresce come uno su $r$, più lentamente di quello di una carica puntiforme, perché allontanandomi vedo un tratto sempre più lungo di filo. Se $\\lambda$ è positiva il campo esce dal filo, se è negativa entra.",
+    "Un filo infinito non esiste, ma la formula è una buona approssimazione per un filo lungo, se il punto è vicino al filo e lontano dalle estremità."
+   ],
+   "followUps": [
+    {
+     "question": "E la differenza di potenziale fra due distanze?",
+     "answer": "Integrando: $V_a - V_b = \\dfrac{\\lambda}{2\\pi\\varepsilon_0}\\ln\\dfrac{r_b}{r_a}$. Qui lo zero non si può mettere all'infinito, perché il logaritmo diverge."
+    },
+    {
+     "question": "Se il filo è un cilindro conduttore di raggio $R$?",
+     "answer": "Fuori è lo stesso campo, con $r$ misurato dall'asse. Dentro il campo è nullo, perché la carica sta sulla superficie."
+    }
+   ],
+   "mistake": "Aggiungere il flusso delle basi, o usare una sfera come superficie: sulla sfera il campo del filo non è costante e non si può portare fuori dall'integrale."
+  },
+  {
+   "id": "o03-piano-carico",
+   "question": "Quanto vale il campo di un piano infinito carico, e perché vicino a un conduttore è il doppio?",
+   "study": [
+    "3.3",
+    "3.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che per simmetria il campo è perpendicolare al piano e uguale, con verso opposto, dalle due parti.",
+     "key": true
+    },
+    {
+     "text": "Ricava $E = \\sigma/2\\varepsilon_0$ con un cilindretto che attraversa il piano: il flusso esce da due basi.",
+     "key": true
+    },
+    {
+     "text": "Dice che non dipende dalla distanza dal piano."
+    },
+    {
+     "text": "Per il conduttore usa il campo nullo all'interno: il flusso esce da una sola base."
+    },
+    {
+     "text": "Conclude che vicino al conduttore $E = \\sigma/\\varepsilon_0$, con $\\sigma$ la densità in quel punto.",
+     "key": true
+    }
+   ],
+   "answer": [
+    "Comincio dal piano, con densità superficiale $\\sigma$, uniforme, in coulomb su metro quadro. Per simmetria il campo è perpendicolare al piano. Ha lo stesso modulo dalle due parti e verso opposto: se $\\sigma$ è positiva si allontana dal piano.",
+    "Come superficie di Gauss prendo un cilindretto che attraversa il piano, con le basi di area $A$ parallele al piano e alla stessa distanza. Sulla superficie laterale il flusso è nullo, perché il campo le è parallelo. Dalle due basi esce $EA$ ciascuna. La carica dentro è $\\sigma A$. Quindi",
+    "$$2EA = \\frac{\\sigma A}{\\varepsilon_0} \\quad\\Rightarrow\\quad E = \\frac{\\sigma}{2\\varepsilon_0}$$",
+    "La distanza non compare: il campo è uniforme. Vale per un piano infinito, e in pratica per una lastra grande vista da vicino, lontano dai bordi.",
+    "Adesso prendo la superficie di un conduttore carico in equilibrio. Metto un cilindretto a cavallo della superficie: una base appena fuori, l'altra dentro il metallo. La carica racchiusa è ancora $\\sigma A$. Ma dentro il conduttore il campo è nullo, quindi dalla base interna non esce niente. Sulla superficie laterale il flusso è nullo: fuori il campo le è parallelo, dentro è zero. Tutto il flusso passa dalla base esterna:",
+    "$$EA = \\frac{\\sigma A}{\\varepsilon_0} \\quad\\Rightarrow\\quad E = \\frac{\\sigma}{\\varepsilon_0}$$",
+    "Questo è il teorema di Coulomb, e vale per un conduttore di qualunque forma, con la $\\sigma$ di quel punto. Il fattore due viene quindi dal campo nullo all'interno: la stessa carica manda tutto il flusso da una parte sola, invece di dividerlo in due."
+   ],
+   "followUps": [
+    {
+     "question": "E fra due piani paralleli con cariche opposte?",
+     "answer": "Fra i piani i due campi hanno lo stesso verso e si sommano: $E = \\sigma/\\varepsilon_0$. Fuori sono opposti e si annullano. È il condensatore piano."
+    },
+    {
+     "question": "Perché il campo del piano non diminuisce allontanandosi?",
+     "answer": "Perché il piano è infinito: allontanandosi ogni pezzetto conta meno, ma ne contribuiscono di più. Per un disco finito, a grande distanza, torna l'andamento $1/r^2$."
+    }
+   ],
+   "mistake": "Usare $\\sigma/\\varepsilon_0$ per un piano isolante, o $\\sigma/2\\varepsilon_0$ alla superficie di un conduttore: prima si guarda da quante basi esce il flusso.",
+   "noteError": "La nota (§ 3) dice che il fattore 2 c'è perché «le due facce contribuiscono». Per un conduttore qualsiasi il motivo è un altro: il campo all'interno è nullo e tutto il flusso esce da una base sola."
+  },
+  {
+   "id": "o03-guscio-sferico",
+   "question": "Come sono il campo e il potenziale di un guscio sferico carico, dentro e fuori?",
+   "study": [
+    "3.3",
+    "3.2",
+    "2.4"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che fuori il campo è quello di una carica puntiforme $Q$ posta nel centro.",
+     "key": true
+    },
+    {
+     "text": "Dice che dentro il campo è nullo, perché una sfera interna non racchiude carica e c'è simmetria.",
+     "key": true
+    },
+    {
+     "text": "Dice che dentro il potenziale è costante, non nullo: $V = Q/(4\\pi\\varepsilon_0 R)$.",
+     "key": true
+    },
+    {
+     "text": "Dice che fuori il potenziale va come $1/r$.",
+     "key": true
+    },
+    {
+     "text": "Dice che sulla superficie il potenziale è continuo, mentre il campo salta."
+    },
+    {
+     "text": "Precisa che la carica dev'essere distribuita in modo uniforme."
+    }
+   ],
+   "answer": [
+    "Ho un guscio sferico sottile di raggio $R$, con una carica $Q$ distribuita in modo uniforme. Per simmetria il campo è radiale e dipende solo dalla distanza dal centro. Uso quindi come superfici di Gauss delle sfere concentriche.",
+    "Fuori, con $r$ maggiore di $R$, la sfera racchiude tutta la carica. Il flusso è $E\\cdot 4\\pi r^2$, e ottengo",
+    "$$E = \\frac{1}{4\\pi\\varepsilon_0}\\,\\frac{Q}{r^2} \\qquad (r > R)$$",
+    "È lo stesso campo di una carica puntiforme $Q$ nel centro: da fuori non posso distinguere le due situazioni.",
+    "Dentro, la sfera di Gauss non racchiude carica, quindi il flusso è zero. Da solo questo non basterebbe a dire che il campo è zero; ma per simmetria il campo ha lo stesso valore su tutta la sfera, quindi dev'essere nullo in ogni punto interno.",
+    "Passo al potenziale, con lo zero all'infinito. Fuori è quello della carica puntiforme, $Q/(4\\pi\\varepsilon_0 r)$. Dentro il campo è nullo, quindi il potenziale non varia: resta uguale al valore che ha sulla superficie,",
+    "$$V = \\frac{1}{4\\pi\\varepsilon_0}\\,\\frac{Q}{R} \\qquad (r \\le R)$$",
+    "È costante, ma non è zero. Il grafico del potenziale è quindi un tratto orizzontale che poi scende come uno su $r$, senza salti. Il campo invece sulla superficie salta da zero a $\\sigma/\\varepsilon_0$, perché lì c'è la carica.",
+    "Per una sfera conduttrice piena il risultato è identico, perché anche lì la carica sta tutta sulla superficie."
+   ],
+   "followUps": [
+    {
+     "question": "E se la sfera è piena e isolante, con carica uniforme nel volume?",
+     "answer": "Fuori non cambia niente. Dentro conta solo la carica entro il raggio $r$, e il campo cresce in modo lineare: $E = Qr/(4\\pi\\varepsilon_0 R^3)$."
+    },
+    {
+     "question": "Due sfere conduttrici lontane, di raggi diversi, collegate da un filo: come si divide la carica?",
+     "answer": "Hanno lo stesso potenziale, quindi $Q_1/R_1 = Q_2/R_2$: la più grande ha più carica. Ma la densità va come $1/R$, e il campo è più intenso vicino alla più piccola: è l'effetto delle punte."
+    }
+   ],
+   "mistake": "Dire che dentro il guscio il potenziale è zero perché il campo è zero: campo nullo vuol dire potenziale costante."
+  },
+  {
+   "id": "o03-conduttori",
+   "question": "Quali sono le proprietà di un conduttore in equilibrio elettrostatico?",
+   "study": [
+    "3.4",
+    "3.3"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che all'interno il campo è nullo, e perché: altrimenti le cariche libere si muoverebbero.",
+     "key": true
+    },
+    {
+     "text": "Dice che la carica in eccesso sta sulla superficie, usando il teorema di Gauss.",
+     "key": true
+    },
+    {
+     "text": "Dice che tutto il conduttore è allo stesso potenziale.",
+     "key": true
+    },
+    {
+     "text": "Dice che appena fuori il campo è perpendicolare alla superficie e vale $\\sigma/\\varepsilon_0$."
+    },
+    {
+     "text": "Dice che la carica è più densa sulle sporgenze più appuntite, e scarsa nelle rientranze."
+    }
+   ],
+   "answer": [
+    "Un conduttore ha cariche libere di muoversi. In equilibrio vuol dire che nessuna carica si sposta più: da qui segue tutto il resto.",
+    "Primo: dentro il materiale il campo è nullo. Se non lo fosse, gli elettroni liberi sentirebbero una forza e si muoverebbero, e non sarebbe equilibrio. Se metto il conduttore in un campo esterno, le cariche si spostano in un tempo brevissimo, finché il loro campo annulla quello esterno all'interno.",
+    "Secondo: la carica in eccesso sta sulla superficie. Prendo una superficie di Gauss tutta dentro il materiale. Il campo è zero in ogni suo punto, quindi il flusso è zero, e la carica netta racchiusa è zero. Posso farla vicina quanto voglio alla superficie: la carica può stare soltanto lì. Se nel conduttore c'è una cavità senza cariche, sulla parete interna non ce n'è: sta tutta sulla superficie esterna.",
+    "Terzo: il conduttore è equipotenziale. Fra due suoi punti la differenza di potenziale è l'integrale del campo, che è zero.",
+    "Quarto: appena fuori il campo è perpendicolare alla superficie. Se avesse una componente tangente, le cariche della superficie si muoverebbero. Il suo modulo, per il teorema di Gauss, è",
+    "$$E = \\frac{\\sigma}{\\varepsilon_0}$$",
+    "dove $\\sigma$ è la densità di carica in quel punto.",
+    "Infine la carica non è distribuita in modo uniforme, se la forma non è una sfera: si addensa sulle sporgenze più appuntite, mentre nelle rientranze è scarsa. Sulle punte $\\sigma$ è grande, quindi il campo è intenso, e può arrivare a ionizzare l'aria. È il principio del parafulmine."
+   ],
+   "followUps": [
+    {
+     "question": "Che cosa cambia se nella cavità metto una carica $Q$?",
+     "answer": "Sulla parete interna compare $-Q$, perché il flusso nel metallo dev'essere nullo. Se il conduttore è neutro e isolato, all'esterno resta $+Q$."
+    },
+    {
+     "question": "Il potenziale dentro il conduttore è zero?",
+     "answer": "È costante, e uguale a quello della superficie. È zero solo se si sceglie così, per esempio quando il conduttore è a terra."
+    }
+   ],
+   "mistake": "Confondere «campo nullo» con «potenziale nullo», o estendere il campo nullo alla cavità anche quando contiene una carica.",
+   "noteError": "La nota (§ 4, punto 2) dice che la carica in eccesso sta sempre sulla superficie esterna. Vale se nelle cavità non ci sono cariche: con una carica $Q$ nella cavità, sulla parete interna c'è $-Q$."
+  },
+  {
+   "id": "o03-gabbia-di-faraday",
+   "question": "Come funziona una gabbia di Faraday?",
+   "study": [
+    "3.4",
+    "3.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che in una cavità vuota dentro un conduttore il campo è nullo, qualunque sia il campo esterno.",
+     "key": true
+    },
+    {
+     "text": "Dice che le cariche libere si dispongono sulla superficie esterna e il loro campo compensa quello di fuori.",
+     "key": true
+    },
+    {
+     "text": "Con Gauss trova che sulla parete interna la carica totale è zero."
+    },
+    {
+     "text": "Usa la circuitazione nulla per escludere cariche opposte affacciate sulla parete interna."
+    },
+    {
+     "text": "Distingue il caso contrario: una carica dentro la cavità produce campo fuori, a meno che il conduttore sia a terra."
+    }
+   ],
+   "answer": [
+    "Una gabbia di Faraday è un involucro conduttore chiuso: protegge ciò che sta dentro dai campi elettrici esterni.",
+    "Prendo un conduttore con una cavità vuota e lo metto in un campo esterno. Gli elettroni liberi si spostano e sulla superficie esterna compaiono cariche negative da un lato e positive dall'altro. Si fermano quando il loro campo, sommato a quello esterno, dà zero in tutto il metallo.",
+    "Devo far vedere che è nullo anche nella cavità. Prendo una superficie di Gauss dentro il metallo, che circonda la cavità. Lì il campo è zero, quindi la carica totale sulla parete interna è zero.",
+    "Potrebbero però esserci cariche positive su un tratto della parete e negative su un altro. In quel caso una linea di campo attraverserebbe la cavità dalle positive alle negative. Se la percorro, e poi torno indietro passando dentro il metallo, dove il campo è nullo, ottengo una circuitazione diversa da zero. Ma il campo elettrostatico è conservativo, e la circuitazione dev'essere nulla. Quindi quelle cariche non ci sono, e nella cavità il campo è zero.",
+    "Il ragionamento non dipende né dalla forma né dall'intensità del campo esterno. Funziona bene anche una rete, se le maglie sono piccole rispetto alla distanza dagli oggetti da proteggere. Per questo in un'automobile si è protetti dai fulmini, e gli strumenti delicati si chiudono in scatole metalliche.",
+    "Il contrario non è automatico. Se metto una carica $Q$ dentro la cavità, sulla parete interna si induce $-Q$ e, se l'involucro era neutro e isolato, su quella esterna compare $+Q$: fuori il campo c'è. Per schermare l'esterno devo collegare l'involucro a terra, così la carica esterna se ne va."
+   ],
+   "followUps": [
+    {
+     "question": "Se sposto la carica dentro la cavità, fuori cambia qualcosa?",
+     "answer": "No. Si ridistribuisce solo la carica sulla parete interna; quella esterna dipende dalla forma esterna e dalla carica totale."
+    },
+    {
+     "question": "La forza di gravità si può schermare allo stesso modo?",
+     "answer": "No: non esistono masse negative che possano spostarsi e compensare il campo."
+    }
+   ],
+   "mistake": "Dire che nella cavità il campo è nullo perché lì non ci sono cariche: senza cariche il campo può esserci benissimo. È il conduttore attorno ad annullarlo."
+  },
+  {
+   "id": "o03-capacita",
+   "question": "Che cos'è la capacità di un condensatore? La ricavi per quello a facce piane.",
+   "study": [
+    "3.5",
+    "3.3"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Definisce la capacità come rapporto fra la carica su un'armatura e la differenza di potenziale, $C = Q/\\Delta V$.",
+     "key": true
+    },
+    {
+     "text": "Dice che dipende solo dalla geometria e dall'isolante, non da carica e tensione.",
+     "key": true
+    },
+    {
+     "text": "Trova il campo fra le armature, $E = \\sigma/\\varepsilon_0$, uniforme se si trascurano i bordi."
+    },
+    {
+     "text": "Ricava $\\Delta V = Ed$ e quindi $C = \\varepsilon_0 A/d$.",
+     "key": true
+    },
+    {
+     "text": "Dà l'unità, il farad, e un ordine di grandezza: i valori comuni sono pF, nF, µF."
+    }
+   ],
+   "answer": [
+    "Un condensatore è formato da due conduttori vicini e isolati fra loro, le armature, con cariche uguali e opposte, $+Q$ e $-Q$. Se raddoppio la carica raddoppia il campo, e quindi anche la differenza di potenziale. Il loro rapporto è costante, e lo chiamo capacità:",
+    "$$C = \\frac{Q}{\\Delta V}$$",
+    "Si misura in farad, cioè coulomb su volt. Dice quanta carica il condensatore accumula per ogni volt. Dipende dalla forma e dalla distanza delle armature e da che cosa c'è in mezzo, non dalla carica che ci metto.",
+    "La ricavo per due armature piane e parallele di area $A$ a distanza $d$, piccola rispetto alle loro dimensioni. Così posso trascurare gli effetti ai bordi e trattarle come piani infiniti. La densità di carica è $\\sigma = Q/A$. Ogni armatura dà un campo $\\sigma/2\\varepsilon_0$: fra le armature i due campi si sommano, fuori si annullano. Quindi in mezzo",
+    "$$E = \\frac{\\sigma}{\\varepsilon_0} = \\frac{Q}{\\varepsilon_0 A}$$",
+    "Il campo è uniforme, perciò la differenza di potenziale è il campo per la distanza, $\\Delta V = Ed$. Sostituisco:",
+    "$$\\Delta V = \\frac{Q\\,d}{\\varepsilon_0 A} \\quad\\Rightarrow\\quad C = \\varepsilon_0\\,\\frac{A}{d}$$",
+    "La carica si è semplificata, come doveva. La capacità cresce con l'area e cala con la distanza.",
+    "Per avere un'idea dei valori: con armature di cento centimetri quadrati a un millimetro ottengo circa 90 picofarad. Un farad è una capacità enorme. Per aumentarla si riduce la distanza o si inserisce un dielettrico, che la moltiplica per $\\kappa$."
+   ],
+   "followUps": [
+    {
+     "question": "Come si combinano due condensatori in parallelo e in serie?",
+     "answer": "In parallelo hanno la stessa tensione e le cariche si sommano: $C = C_1 + C_2$. In serie hanno la stessa carica e si sommano le tensioni: $1/C = 1/C_1 + 1/C_2$, e il totale è minore del più piccolo."
+    },
+    {
+     "question": "E la capacità di una sfera isolata?",
+     "answer": "La seconda armatura è all'infinito. $V = Q/(4\\pi\\varepsilon_0 R)$, quindi $C = 4\\pi\\varepsilon_0 R$: dipende solo dal raggio."
+    }
+   ],
+   "mistake": "Leggere $C = Q/\\Delta V$ come «più carica, più capacità»: se aumenta la carica aumenta anche la tensione, e $C$ resta uguale."
+  },
+  {
+   "id": "o03-energia-condensatore",
+   "question": "Quanta energia c'è in un condensatore carico, e dove sta?",
+   "study": [
+    "3.5"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Ricava l'energia come lavoro per caricarlo un po' alla volta, $dW = (q/C)\\,dq$.",
+     "key": true
+    },
+    {
+     "text": "Scrive $U = \\frac{1}{2}Q^2/C = \\frac{1}{2}C\\,\\Delta V^2 = \\frac{1}{2}Q\\,\\Delta V$.",
+     "key": true
+    },
+    {
+     "text": "Spiega il fattore ½: la tensione cresce da zero al valore finale mentre il condensatore si carica."
+    },
+    {
+     "text": "Dice che l'energia si può pensare distribuita nel campo fra le armature.",
+     "key": true
+    },
+    {
+     "text": "Dà la densità di energia $u = \\frac{1}{2}\\varepsilon_0E^2$, in joule su metro cubo."
+    }
+   ],
+   "answer": [
+    "L'energia di un condensatore è il lavoro che serve per caricarlo. Immagino di trasportare la carica un po' alla volta da un'armatura all'altra. Quando ho già spostato una carica $q$, la differenza di potenziale è $q/C$. Per spostare ancora $dq$ devo fare un lavoro $dW = (q/C)\\,dq$. Sommo da zero alla carica finale $Q$:",
+    "$$U = \\int_0^Q \\frac{q}{C}\\,dq = \\frac{1}{2}\\,\\frac{Q^2}{C} = \\frac{1}{2}\\,C\\,\\Delta V^2$$",
+    "Il fattore un mezzo c'è perché la tensione non è sempre quella finale: parte da zero e cresce in proporzione alla carica. In media vale la metà.",
+    "Dove sta questa energia? Posso attribuirla al campo elettrico fra le armature. Lo vedo nel condensatore piano: metto $C = \\varepsilon_0 A/d$ e $\\Delta V = Ed$ nella formula, e ottengo",
+    "$$U = \\frac{1}{2}\\,\\varepsilon_0E^2\\cdot Ad$$",
+    "Il prodotto $Ad$ è il volume fra le armature. Quindi per unità di volume c'è l'energia",
+    "$$u = \\frac{1}{2}\\,\\varepsilon_0E^2$$",
+    "in joule su metro cubo. L'ho ricavata per il condensatore piano, ma vale per qualunque campo elettrico nel vuoto: dove c'è campo c'è energia. È ciò che permette a un'onda elettromagnetica di trasportarla.",
+    "Un esempio è il flash di una macchina fotografica: il condensatore si carica lentamente e cede tutta l'energia in un tempo brevissimo, quindi con una potenza grande."
+   ],
+   "followUps": [
+    {
+     "question": "Se stacco la batteria e allontano le armature, l'energia aumenta o diminuisce?",
+     "answer": "La carica resta uguale e $C$ diminuisce, quindi $Q^2/2C$ aumenta. L'energia in più viene dal lavoro che faccio io, perché le armature si attraggono."
+    },
+    {
+     "question": "E se la batteria resta collegata?",
+     "answer": "È fissa la tensione: $C$ diminuisce e $\\frac{1}{2}C\\,\\Delta V^2$ diminuisce. Una parte della carica torna nella batteria."
+    },
+    {
+     "question": "Quanta energia ha fornito la batteria per caricarlo?",
+     "answer": "Ha spostato $Q$ a tensione costante: $Q\\,\\Delta V$, il doppio di quella immagazzinata. L'altra metà si dissipa nella resistenza del circuito, qualunque essa sia."
+    }
+   ],
+   "mistake": "Scrivere $U = Q\\,\\Delta V$: sarebbe il lavoro se la tensione fosse quella finale fin dall'inizio."
+  },
+  {
+   "id": "o03-dielettrico",
+   "question": "Che cosa succede se inserisco un dielettrico fra le armature di un condensatore?",
+   "study": [
+    "3.6",
+    "3.5"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che la capacità aumenta di un fattore $\\kappa$, maggiore di uno: $C = \\kappa C_0$.",
+     "key": true
+    },
+    {
+     "text": "Spiega perché: il dielettrico si polarizza e le cariche sulle sue facce producono un campo opposto a quello delle armature.",
+     "key": true
+    },
+    {
+     "text": "Distingue i due casi: batteria staccata, carica costante; batteria collegata, tensione costante."
+    },
+    {
+     "text": "A carica costante: campo, tensione ed energia si riducono di $\\kappa$."
+    },
+    {
+     "text": "A tensione costante: carica ed energia aumentano di $\\kappa$, e il campo non cambia."
+    },
+    {
+     "text": "Dice che in tutti e due i casi il dielettrico è attirato dentro il condensatore."
+    }
+   ],
+   "answer": [
+    "Un dielettrico è un isolante: le sue cariche non sono libere, ma sono legate alle molecole. In un campo elettrico le molecole si deformano o si orientano, e diventano piccoli dipoli allineati. È la polarizzazione. All'interno le cariche dei dipoli vicini si compensano, ma sulle due facce resta una carica: negativa di fronte all'armatura positiva, positiva di fronte alla negativa. Questa carica produce un campo opposto a quello delle armature.",
+    "Prendo prima il condensatore carico e staccato dalla batteria. La carica sulle armature non può cambiare. Il campo si riduce di un fattore $\\kappa$, la costante dielettrica relativa, e con lui la tensione:",
+    "$$E = \\frac{E_0}{\\kappa}, \\qquad \\Delta V = \\frac{\\Delta V_0}{\\kappa} \\quad\\Rightarrow\\quad C = \\kappa\\,C_0$$",
+    "La capacità aumenta: stessa carica con meno volt. Per il condensatore piano pieno di dielettrico è $\\kappa\\varepsilon_0A/d$. L'energia, $Q^2/2C$, diminuisce di $\\kappa$.",
+    "Se invece la batteria resta collegata, è la tensione a non cambiare. Allora anche il campo resta uguale, perché è la tensione divisa per la distanza. La capacità cresce ancora di $\\kappa$, quindi la batteria manda altra carica: la carica diventa $\\kappa$ volte tanto, e così l'energia.",
+    "In tutti e due i casi il dielettrico è risucchiato fra le armature. Le cariche indotte sulle sue facce sono attirate da quelle opposte sulle armature, dove il campo vicino ai bordi non è uniforme. A carica costante lo dice anche l'energia: diminuisce mentre il dielettrico entra.",
+    "Il dielettrico serve anche a tenere separate le armature e, di solito, a sopportare un campo più alto dell'aria prima della scarica: è la rigidità dielettrica."
+   ],
+   "followUps": [
+    {
+     "question": "Con la batteria collegata l'energia aumenta: come fa la forza a essere ancora attrattiva?",
+     "answer": "Perché il sistema non è isolato: la batteria fornisce $\\Delta V\\,\\Delta Q$, il doppio dell'aumento di energia del condensatore. L'altra metà è il lavoro della forza che tira dentro il dielettrico."
+    },
+    {
+     "question": "Che cosa succede se al posto del dielettrico metto una lastra di metallo di spessore $a$?",
+     "answer": "Nel metallo il campo è nullo e la distanza utile si riduce: $C = \\varepsilon_0A/(d-a)$."
+    }
+   ],
+   "mistake": "Dire che il campo si riduce sempre di $\\kappa$: succede a carica costante. Con la batteria collegata il campo resta lo stesso e cresce la carica.",
+   "noteError": "La nota (§ 6) dice che a carica costante il dielettrico è respinto verso l'esterno. Non è così: è risucchiato anche in quel caso. Di opposto fra i due casi c'è solo la variazione dell'energia del condensatore."
+  },
+  {
+   "id": "o03-condensatori-serie-parallelo",
+   "question": "Ricavi la capacità equivalente di due condensatori in parallelo e in serie.",
+   "study": [
+    "3.5"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "In parallelo: dice che la differenza di potenziale è la stessa e le cariche si sommano, quindi $C_{eq} = C_1 + C_2$.",
+     "key": true
+    },
+    {
+     "text": "Dice che in serie la carica è la stessa, e perché: il tratto fra i due condensatori è isolato e resta neutro.",
+     "key": true
+    },
+    {
+     "text": "Somma le tensioni e conclude che in serie $1/C_{eq} = 1/C_1 + 1/C_2$.",
+     "key": true
+    },
+    {
+     "text": "Dice che in serie la capacità è minore della più piccola, in parallelo maggiore della più grande."
+    },
+    {
+     "text": "Dice che in serie la tensione si divide al contrario delle capacità: sul condensatore più piccolo cade la tensione più grande."
+    },
+    {
+     "text": "Osserva che le regole sono opposte a quelle delle resistenze."
+    }
+   ],
+   "answer": [
+    "La capacità equivalente è quella di un solo condensatore che, collegato allo stesso generatore, prende la stessa carica.",
+    "Comincio dal parallelo. Le armature sono collegate due a due da un filo, quindi i due condensatori hanno la stessa differenza di potenziale. Le cariche sono $C_1\\Delta V$ e $C_2\\Delta V$, e il generatore ha fornito la somma:",
+    "$$Q = (C_1 + C_2)\\,\\Delta V \\quad\\Rightarrow\\quad C_{eq} = C_1 + C_2$$",
+    "È come avere armature più grandi: le aree si sommano.",
+    "Adesso la serie. Guardo il tratto che sta in mezzo: un'armatura del primo, il filo, un'armatura del secondo. È isolato da tutto il resto. All'inizio era neutro, e resta neutro: se sulla prima armatura c'è $-Q$, sull'altra c'è $+Q$. Quindi i due condensatori hanno la stessa carica $Q$, che è anche quella fornita dal generatore, non il doppio. A sommarsi sono le tensioni:",
+    "$$\\Delta V = \\frac{Q}{C_1} + \\frac{Q}{C_2} \\quad\\Rightarrow\\quad \\frac{1}{C_{eq}} = \\frac{1}{C_1} + \\frac{1}{C_2}$$",
+    "Per due condensatori viene il prodotto diviso la somma, che è minore della capacità più piccola. Se sono uguali è la metà. È come allontanare le armature. Le regole sono l'opposto di quelle delle resistenze, perché nella capacità la tensione sta al denominatore.",
+    "In serie la tensione non si divide in parti uguali. A parità di carica, è più grande dove la capacità è più piccola:",
+    "$$\\Delta V_1 = \\Delta V\\,\\frac{C_2}{C_1 + C_2}$$",
+    "Per esempio, 18 e 36 microfarad in serie su 12 volt equivalgono a 12 microfarad, e sui due cadono 8 e 4 volt."
+   ],
+   "followUps": [
+    {
+     "question": "La regola della serie vale sempre?",
+     "answer": "Vale se il tratto fra i due condensatori era scarico quando li ho collegati. Se erano già carichi, le due cariche possono essere diverse, e bisogna scrivere la conservazione della carica per quel tratto."
+    },
+    {
+     "question": "Collego in parallelo un condensatore carico e uno uguale ma scarico. L'energia si conserva?",
+     "answer": "No. La carica si conserva e si divide a metà, ma l'energia finale è metà di quella iniziale. Il resto si dissipa nei fili, o in una scintilla."
+    },
+    {
+     "question": "A che cosa serve mettere dei condensatori in serie?",
+     "answer": "A sopportare una tensione più alta: ognuno ne prende solo una parte. Il prezzo è una capacità più piccola."
+    }
+   ],
+   "mistake": "Sommare le cariche anche in serie, e dire che la carica totale è $2Q$: il generatore ha spostato solo $Q$."
+  },
+  {
+   "id": "o03-polarizzazione",
+   "question": "Che cos'è il vettore polarizzazione, e che legame ha con la costante dielettrica?",
+   "study": [
+    "3.6",
+    "2.7"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Definisce $\\vec P$ come momento di dipolo per unità di volume.",
+     "key": true
+    },
+    {
+     "text": "Scrive $\\vec P = \\varepsilon_0\\chi_e\\vec E$ per un dielettrico lineare e isotropo, dove $\\vec E$ è il campo totale nel dielettrico.",
+     "key": true
+    },
+    {
+     "text": "Arriva a $\\kappa = 1 + \\chi_e$.",
+     "key": true
+    },
+    {
+     "text": "Spiega l'origine: le molecole si deformano o si orientano nel campo."
+    },
+    {
+     "text": "Dice che sulla superficie compare una carica di densità $\\sigma_p = \\vec P\\cdot\\hat n$."
+    },
+    {
+     "text": "Ricava il legame dal campo fra le armature: $E = (\\sigma - \\sigma_p)/\\varepsilon_0$."
+    },
+    {
+     "text": "Dice che $\\chi_e$ è positiva, quindi $\\kappa$ è maggiore di uno; nel vuoto $\\chi_e = 0$."
+    }
+   ],
+   "answer": [
+    "In un isolante le cariche non sono libere, ma un campo elettrico può spostarle di poco. Nelle molecole non polari la nube elettronica si sposta rispetto ai nuclei; quelle polari, come l'acqua, hanno già un momento di dipolo e tendono a orientarsi. In tutti e due i casi il materiale si riempie di piccoli dipoli allineati al campo.",
+    "Per descriverlo in media uso il vettore polarizzazione: è il momento di dipolo per unità di volume, e si misura in coulomb su metro quadro.",
+    "Se $\\vec P$ è uniforme, all'interno le cariche dei dipoli vicini si compensano. Sulle facce no. Prendo una lastra di area $A$ e spessore $d$, polarizzata lungo lo spessore. Il suo momento di dipolo totale è $P\\,A\\,d$, ma è anche la carica di una faccia per la distanza, $\\sigma_pA\\,d$. Quindi la densità di carica sulla faccia è $P$. In generale è",
+    "$$\\sigma_p = \\vec P\\cdot\\hat n$$",
+    "Se il materiale è lineare e isotropo, $\\vec P$ è proporzionale al campo, e la costante si chiama suscettività elettrica:",
+    "$$\\vec P = \\varepsilon_0\\,\\chi_e\\,\\vec E$$",
+    "Qui $\\vec E$ è il campo totale dentro il dielettrico, non quello delle sole armature.",
+    "Adesso trovo la costante dielettrica. Fra le armature di un condensatore piano il campo è dato dalla carica delle armature, $\\sigma$, meno quella di polarizzazione, che ha segno opposto:",
+    "$$E = \\frac{\\sigma - \\sigma_p}{\\varepsilon_0} = \\frac{\\sigma}{\\varepsilon_0} - \\chi_e E \\quad\\Rightarrow\\quad E = \\frac{\\sigma/\\varepsilon_0}{1 + \\chi_e}$$",
+    "Il campo è quello nel vuoto diviso per $1 + \\chi_e$. Ma il fattore di riduzione è proprio la costante dielettrica relativa, quindi",
+    "$$\\kappa = 1 + \\chi_e$$",
+    "Dato che $\\chi_e$ è positiva, $\\kappa$ è maggiore di uno. Nel vuoto vale uno, nell'aria poco di più, nell'acqua circa 80."
+   ],
+   "followUps": [
+    {
+     "question": "Quanta carica di polarizzazione compare, rispetto a quella delle armature?",
+     "answer": "$\\sigma_p = \\sigma(1 - 1/\\kappa)$: sempre meno di $\\sigma$. Con l'acqua è quasi il 99%, ma il campo non si annulla mai del tutto, come succede invece in un conduttore."
+    },
+    {
+     "question": "Come dipende dalla temperatura la suscettività di un dielettrico polare?",
+     "answer": "Diminuisce quando la temperatura aumenta: l'agitazione termica disturba l'allineamento dei dipoli."
+    },
+    {
+     "question": "Che cos'è il vettore $\\vec D$?",
+     "answer": "$\\vec D = \\varepsilon_0\\vec E + \\vec P$. Il suo flusso attraverso una superficie chiusa dipende solo dalle cariche libere interne. In un dielettrico lineare $\\vec D = \\kappa\\varepsilon_0\\vec E$."
+    }
+   ],
+   "mistake": "Mettere in $\\vec P = \\varepsilon_0\\chi_e\\vec E$ il campo delle sole armature: il campo è quello totale, già ridotto dalla polarizzazione."
+  },
+  {
+   "id": "o03-sfera-isolante",
+   "question": "Una sfera isolante è carica in modo uniforme in tutto il volume: quanto vale il campo, dentro e fuori?",
+   "study": [
+    "3.3",
+    "3.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Usa la simmetria: il campo è radiale e dipende solo da $r$, quindi prende come superficie di Gauss una sfera concentrica.",
+     "key": true
+    },
+    {
+     "text": "Dice che fuori il campo è quello di una carica puntiforme nel centro, $E = Q/(4\\pi\\varepsilon_0r^2)$.",
+     "key": true
+    },
+    {
+     "text": "Arriva al campo interno, $E = \\rho r/(3\\varepsilon_0)$, che cresce in proporzione a $r$.",
+     "key": true
+    },
+    {
+     "text": "Scrive la carica racchiusa da una sfera interna: $\\rho$ per il volume $\\frac{4}{3}\\pi r^3$, cioè la frazione $r^3/R^3$ di $Q$."
+    },
+    {
+     "text": "Dice che il campo è nullo nel centro e massimo sulla superficie, dove le due formule danno lo stesso valore."
+    },
+    {
+     "text": "La confronta con una sfera conduttrice: lì la carica sta in superficie e dentro il campo è nullo."
+    }
+   ],
+   "answer": [
+    "La sfera ha raggio $R$ e carica totale $Q$, distribuita con densità uniforme $\\rho$, in coulomb su metro cubo. In un isolante è possibile, perché le cariche non si spostano. Trascuro la polarizzazione del materiale.",
+    "La distribuzione non cambia se la ruoto attorno al centro. Quindi il campo è radiale, e il modulo dipende solo dalla distanza $r$. Come superficie di Gauss prendo una sfera concentrica di raggio $r$: il campo le è perpendicolare in ogni punto e ha sempre lo stesso modulo, quindi il flusso è $E\\cdot 4\\pi r^2$.",
+    "Fuori, cioè per $r$ maggiore di $R$, la carica racchiusa è tutta $Q$. Quindi",
+    "$$E = \\frac{1}{4\\pi\\varepsilon_0}\\,\\frac{Q}{r^2}$$",
+    "È lo stesso campo di una carica puntiforme posta nel centro.",
+    "Dentro, la sfera di raggio $r$ racchiude solo una parte della carica: la densità per il suo volume. Allora",
+    "$$E\\cdot 4\\pi r^2 = \\frac{\\rho}{\\varepsilon_0}\\,\\frac{4}{3}\\pi r^3 \\quad\\Rightarrow\\quad E = \\frac{\\rho\\,r}{3\\,\\varepsilon_0}$$",
+    "Il campo cresce in proporzione alla distanza. Con la carica totale si scrive anche $Qr/(4\\pi\\varepsilon_0R^3)$. La carica esterna a $r$ non è sparita: i suoi contributi si annullano fra loro, come in un guscio.",
+    "Il grafico quindi parte da zero nel centro, sale in linea retta fino alla superficie, e poi scende come $1/r^2$. Sulla superficie le due formule danno lo stesso valore: il campo è continuo, perché non c'è una carica concentrata in uno strato sottile.",
+    "È diverso da una sfera conduttrice con la stessa carica. Fuori il campo è uguale, ma lì la carica sta tutta sulla superficie: dentro il campo è zero, e sulla superficie salta."
+   ],
+   "followUps": [
+    {
+     "question": "Quanto vale il potenziale nel centro?",
+     "answer": "Al valore sulla superficie, $Q/(4\\pi\\varepsilon_0R)$, si aggiunge l'integrale del campo interno, che è la metà. In tutto $V = 3Q/(8\\pi\\varepsilon_0R)$: nel centro il campo è nullo, ma il potenziale è massimo, se $Q$ è positiva."
+    },
+    {
+     "question": "Come si muoverebbe un elettrone lungo un canale sottile che attraversa la sfera, se è positiva?",
+     "answer": "La forza è diretta verso il centro e proporzionale alla distanza: è un moto armonico, con $\\omega^2 = e\\rho/(3\\varepsilon_0m_e)$."
+    }
+   ],
+   "mistake": "Usare tutta la carica $Q$ anche per un punto interno: conta solo quella racchiusa dalla superficie di Gauss.",
+   "outside": "manca",
+   "worked": {
+    "note": "Esercizi - Gauss, Condensatori e Dielettrici",
+    "section": "Esercizio 6"
+   }
+  }
+ ]
+}

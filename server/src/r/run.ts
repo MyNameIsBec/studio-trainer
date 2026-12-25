@@ -72,6 +72,8 @@ export interface RExecution {
   ran?: RRunView['ran'];
   next?: number;
   infrastructure?: true;
+  /** Fermato dal tempo o ucciso (memoria?): può dipendere dal computer carico, non solo dal codice. */
+  interrupted?: true;
   plots: string[];
   /** Grafici disegnati: più delle immagini se una ne contiene diversi (`par(mfrow = ...)`). */
   plotCount: number;
@@ -84,7 +86,7 @@ export interface RExecution {
 }
 
 interface Located { message: string; line: number }
-interface RunMeta { error?: Located; quit?: number; plots: number; before?: boolean; before_errors?: Located[]; skipped?: number; unclosed?: true }
+interface RunMeta { error?: Located; late?: true; quit?: number; plots: number; before?: boolean; before_errors?: Located[]; skipped?: number; unclosed?: true }
 interface Span { from: number; to: number; next?: number }
 interface Progress { line: number; plots: number; before: boolean }
 
@@ -174,7 +176,7 @@ export async function executeR(source: string, wanted: string[], deps: RDeps, pa
         : 'R si è interrotto all’improvviso (memoria esaurita?)';
       const error = { message, ...(progress && { line: progress.line }) };
       if (early) return { ...out, stdout: '', plotCount: 0, notes: [], beforeError: beforeErrorOf([], error)! };
-      return { ...out, plotCount: Math.max(progress?.plots ?? 0, out.plots.length), notes, error };
+      return { ...out, plotCount: Math.max(progress?.plots ?? 0, out.plots.length), notes, error, interrupted: true };
     }
     const errors = meta.before_errors ?? [];
     if (early) {
@@ -183,7 +185,7 @@ export async function executeR(source: string, wanted: string[], deps: RDeps, pa
     }
     const beforeError = beforeErrorOf(errors);
     if (meta.quit !== undefined) notes.push(`\`quit()\` alla riga ${meta.quit} chiude R: ciò che segue non è stato eseguito`);
-    return { ...out, plotCount: meta.plots, notes, ...(meta.error && { error: meta.error }), ...(beforeError && { beforeError }) };
+    return { ...out, plotCount: meta.plots, notes, ...(meta.error && { error: meta.error }), ...(meta.late && { interrupted: true as const }), ...(beforeError && { beforeError }) };
   });
 }
 

@@ -3,6 +3,7 @@ import { MIN_EVIDENCE, passPercent, type ProgressSummary } from '@so/shared';
 import { useApi, useSubject } from '../subject.ts';
 import { calcPath } from './calc/client.ts';
 import { KIND_PATH } from './ExerciseList.tsx';
+import { oralIndexPath, oralPath } from './oral/client.ts';
 import { attemptTitle } from './numeric/instance.ts';
 
 function useSummary() {
@@ -53,6 +54,21 @@ function ExtraDue({ sets }: { sets: ProgressSummary['extraDue'] }) {
   );
 }
 
+const ORAL_ROWS = 5;
+
+/** Le domande d'orale da ripetere oggi: poche, le altre stanno nella pagina Orale. */
+function OralDue({ due }: { due: NonNullable<ProgressSummary['oral']> }) {
+  const { prefix } = useSubject();
+  if (due.length === 0) return null;
+  return (
+    <section>
+      <h3>Orale: {due.length === 1 ? 'una domanda' : `${due.length} domande`} da ripetere</h3>
+      <ul>{due.slice(0, ORAL_ROWS).map((q) => <li key={q.id}><a href={oralPath(prefix, q.id)}>{q.question}</a> <small>capitolo {q.chapter}</small></li>)}</ul>
+      {due.length > ORAL_ROWS && <p><a href={oralIndexPath(prefix)}>Vedi tutte</a></p>}
+    </section>
+  );
+}
+
 /** Sulla home: solo «cosa faccio adesso». Se il riepilogo non arriva, la home resta com'è. */
 export function TodayBrief() {
   const { summary } = useSummary();
@@ -87,10 +103,11 @@ export function DashboardPage() {
       {!started && <p>Non hai ancora fatto tentativi. Comincia da qui sotto: bastano i primi per vedere dove vai bene e dove no.</p>}
       <h2>Cosa ripassare oggi</h2>
       {summary.today.length > 0 && <TodayList today={summary.today} />}
-      {summary.today.length === 0 && summary.extraDue.length === 0 && (
+      {summary.today.length === 0 && summary.extraDue.length === 0 && !summary.oral?.length && (
         <p>Niente in sospeso: in ogni capitolo hai almeno {MIN_EVIDENCE} tentativi, gli ultimi tutti superati, e nessuna domanda da ripassare. {id === 'so' ? 'Prova una simulazione o un esercizio nuovo.' : summary.noQuiz ? 'Prova una tappa nuova.' : 'Prova un quiz o una tappa nuova.'}</p>
       )}
       <ExtraDue sets={summary.extraDue} />
+      <OralDue due={summary.oral ?? []} />
       {started && unproven > 0 && (
         <p class="hint">
           Per essere a posto servono almeno {MIN_EVIDENCE} tentativi per capitolo, superati: ne mancano in {unproven} {unproven === 1 ? 'capitolo' : 'capitoli'}.
@@ -159,7 +176,7 @@ function MostFailed({ rows }: { rows: ProgressSummary['mostFailed'] }) {
                     <FailedLink row={r} />
                     {r.recovered && <small class="recovered">poi superato</small>}
                   </td>
-                  <td>{r.fails} su {r.attempts}</td>
+                  <td>{r.fails} su {r.attempts}{r.inExam !== undefined && ` (${r.inExam} in prova)`}</td>
                 </tr>
               ))}
             </tbody>

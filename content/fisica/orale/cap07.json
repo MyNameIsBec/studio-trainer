@@ -1,0 +1,512 @@
+{
+ "chapter": 7,
+ "questions": [
+  {
+   "id": "o07-faraday-lenz",
+   "question": "Mi parli dell'induzione elettromagnetica.",
+   "study": [
+    "7.3",
+    "7.1",
+    "7.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Enuncia la legge: la fem indotta è uguale a meno la derivata del flusso magnetico, $\\mathcal{E} = -d\\Phi_B/dt$.",
+     "key": true
+    },
+    {
+     "text": "Dice che conta la variazione del flusso, non il suo valore.",
+     "key": true
+    },
+    {
+     "text": "Definisce il flusso, $\\Phi_B = BA\\cos\\theta$, e dice i tre modi di farlo variare: campo, area, angolo."
+    },
+    {
+     "text": "Spiega il segno meno con la legge di Lenz: la corrente indotta si oppone alla variazione di flusso.",
+     "key": true
+    },
+    {
+     "text": "Fa un esempio con il verso: un magnete che si avvicina a una spira viene respinto."
+    },
+    {
+     "text": "Collega Lenz alla conservazione dell'energia."
+    }
+   ],
+   "answer": [
+    "Faraday scoprì che in un circuito senza generatore può nascere una corrente, se cambia il flusso magnetico che lo attraversa. Succede se avvicino un magnete a una spira, se muovo la spira, se cambio la corrente in un circuito vicino. Se tutto resta fermo e costante non succede niente, anche con un campo molto intenso.",
+    "Il flusso attraverso una superficie piana di area $A$, in campo uniforme, è $\\Phi_B = BA\\cos\\theta$, con $\\theta$ l'angolo fra il campo e la normale. Si misura in weber. Posso farlo variare cambiando il campo, l'area o l'orientamento.",
+    "La legge di Faraday dice che la forza elettromotrice indotta è la rapidità con cui varia il flusso, cambiata di segno:",
+    "$$\\mathcal{E} = -\\frac{d\\Phi_B}{dt}$$",
+    "Se la bobina ha $N$ spire, attraversate dallo stesso flusso, moltiplico per $N$. La corrente è poi la fem divisa per la resistenza del circuito.",
+    "Il segno meno è la legge di Lenz: la corrente indotta ha il verso che si oppone alla variazione di flusso che l'ha prodotta. Faccio un esempio. Avvicino a una spira il polo nord di un magnete: il flusso aumenta. La corrente indotta crea un campo opposto a quello del magnete, cioè la spira presenta al magnete un polo nord e lo respinge. Se allontano il magnete il flusso diminuisce, la corrente si inverte e la spira lo attira.",
+    "Si oppone quindi alla variazione, non al campo: quando il flusso diminuisce, il campo indotto ha lo stesso verso di quello esterno.",
+    "Dietro c'è la conservazione dell'energia. Per avvicinare il magnete devo vincere la repulsione, e il mio lavoro diventa energia elettrica e poi calore. Se la corrente avesse il verso opposto il magnete sarebbe attirato e accelererebbe da solo, creando energia dal nulla."
+   ],
+   "followUps": [
+    {
+     "question": "Se la spira è aperta, che cosa succede?",
+     "answer": "La fem c'è lo stesso, ma non circola corrente. Senza corrente non c'è forza che si oppone al moto del magnete."
+    },
+    {
+     "question": "Una spira rigida che trasla in un campo uniforme ha una fem indotta?",
+     "answer": "No: il flusso non cambia. Nei due lati opposti nascono fem uguali che nel giro si annullano."
+    }
+   ],
+   "mistake": "Dire che la corrente indotta si oppone al campo magnetico: si oppone alla variazione del flusso, e se il flusso cala lo sostiene."
+  },
+  {
+   "id": "o07-campo-elettrico-indotto",
+   "question": "Che differenza c'è fra il campo elettrico indotto e quello delle cariche ferme?",
+   "study": [
+    "7.3",
+    "2.4"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che il campo indotto è generato da un campo magnetico che varia nel tempo, non da cariche.",
+     "key": true
+    },
+    {
+     "text": "Dice che non è conservativo: la sua circuitazione non è nulla.",
+     "key": true
+    },
+    {
+     "text": "Scrive $\\oint \\vec E\\cdot d\\vec l = -d\\Phi_B/dt$."
+    },
+    {
+     "text": "Dice che le sue linee, nel caso tipico, sono chiuse, mentre quelle elettrostatiche vanno da carica a carica."
+    },
+    {
+     "text": "Dice che per il campo indotto non si può definire un potenziale."
+    },
+    {
+     "text": "Dice che esiste anche nel vuoto, senza nessun filo."
+    }
+   ],
+   "answer": [
+    "I due campi hanno lo stesso effetto su una carica: la forza è sempre $q\\vec E$, anche se la carica è ferma. Quello che cambia è l'origine, e con essa la struttura del campo.",
+    "Il campo elettrostatico è prodotto dalle cariche. Le sue linee partono dalle positive e arrivano alle negative. È conservativo: il lavoro su un percorso chiuso è nullo, e per questo posso definire un potenziale.",
+    "Il campo indotto è prodotto da un campo magnetico che varia nel tempo. Se prendo una spira ferma e faccio variare il campo che la attraversa, nella spira circola corrente. A mettere in moto le cariche non può essere la forza magnetica, perché all'inizio sono ferme: dev'esserci un campo elettrico. La fem è proprio il lavoro di questo campo, per unità di carica, lungo tutta la spira:",
+    "$$\\mathcal{E} = \\oint \\vec E\\cdot d\\vec l = -\\frac{d\\Phi_B}{dt}$$",
+    "Questo è il significato profondo della legge di Faraday. La circuitazione non è nulla, quindi il campo non è conservativo: una carica che fa un giro completo può guadagnare o perdere energia, e un potenziale non si può definire.",
+    "Il caso tipico è un solenoide lungo in cui la corrente cambia. Le linee del campo elettrico indotto sono circonferenze attorno all'asse: linee chiuse, senza inizio né fine. All'interno, a distanza $r$ dall'asse, applico la legge a una circonferenza:",
+    "$$E\\cdot 2\\pi r = \\pi r^2\\left|\\frac{dB}{dt}\\right| \\quad\\Rightarrow\\quad E = \\frac{r}{2}\\left|\\frac{dB}{dt}\\right|$$",
+    "La spira non è necessaria: serve solo a rivelare il campo con una corrente. Il campo indotto c'è anche nel vuoto. È metà del meccanismo delle onde elettromagnetiche: un campo magnetico variabile genera un campo elettrico, e uno elettrico variabile genera un campo magnetico."
+   ],
+   "followUps": [
+    {
+     "question": "Fuori dal solenoide, dove il campo magnetico è nullo, c'è campo elettrico indotto?",
+     "answer": "Sì: una circonferenza esterna racchiude comunque tutto il flusso variabile. Il campo elettrico va come $1/r$."
+    },
+    {
+     "question": "E nella barretta che si muove in un campo costante, chi sposta le cariche?",
+     "answer": "La forza magnetica $q\\,\\vec v\\times\\vec B$, non un campo elettrico indotto: lì il campo magnetico non varia. La formula $-d\\Phi_B/dt$ dà la fem in tutti e due i casi."
+    }
+   ],
+   "mistake": "Dire che la tensione fra due punti, con un campo indotto, non dipende dal percorso: dipende dal percorso, perché il campo non è conservativo.",
+   "noteError": "La nota (§ 3, «Risultato chiave») dice che è un campo elettrico che varia a spostare le cariche. È un campo magnetico variabile a generare il campo elettrico indotto, e questo sposta le cariche."
+  },
+  {
+   "id": "o07-fem-di-moto",
+   "question": "Una sbarretta metallica scorre su due binari in un campo magnetico: che cosa succede?",
+   "study": [
+    "7.3",
+    "5.2",
+    "5.3"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Spiega l'origine: la forza di Lorentz spinge le cariche della sbarretta verso un'estremità.",
+     "key": true
+    },
+    {
+     "text": "Dà la fem $\\mathcal{E} = Blv$, con campo, sbarretta e velocità perpendicolari fra loro.",
+     "key": true
+    },
+    {
+     "text": "Ritrova lo stesso risultato dalla variazione dell'area: $d\\Phi_B/dt = Bl\\,dx/dt$."
+    },
+    {
+     "text": "Trova la corrente se il circuito è chiuso su una resistenza: $i = Blv/R$."
+    },
+    {
+     "text": "Dice che la corrente dà una forza che frena la sbarretta, come vuole Lenz.",
+     "key": true
+    },
+    {
+     "text": "Chiude con l'energia: il lavoro di chi tira è uguale al calore dissipato, a velocità costante."
+    }
+   ],
+   "answer": [
+    "Ho due binari paralleli a distanza $l$, collegati a un'estremità da una resistenza $R$. Sopra scorre una sbarretta conduttrice, con velocità $v$. Un campo magnetico uniforme è perpendicolare al piano dei binari.",
+    "Le cariche della sbarretta si muovono insieme a lei nel campo, quindi sentono la forza di Lorentz $q\\,\\vec v\\times\\vec B$, diretta lungo la sbarretta. Le positive sono spinte verso un'estremità, le negative verso l'altra. Il lavoro di questa forza per unità di carica, lungo tutta la sbarretta, è la fem:",
+    "$$\\mathcal{E} = B\\,l\\,v$$",
+    "La sbarretta si comporta come una batteria.",
+    "Ottengo lo stesso con la legge di Faraday. L'area del circuito è $l\\,x$, e cresce mentre la sbarretta avanza; la derivata del flusso è $B\\,l$ per la derivata di $x$, cioè $Blv$.",
+    "Il circuito è chiuso, quindi circola una corrente $i = Blv/R$. Ma adesso la sbarretta è un filo percorso da corrente in un campo magnetico, e sente una forza $ilB$. Per la legge di Lenz questa forza si oppone al moto:",
+    "$$F = i\\,l\\,B = \\frac{B^2\\,l^2\\,v}{R}$$",
+    "È un freno proporzionale alla velocità, come un attrito viscoso. Per mantenere la velocità costante devo tirare con una forza uguale e opposta.",
+    "Faccio il bilancio dell'energia. La potenza che fornisco è $Fv$, cioè $B^2l^2v^2/R$. Quella dissipata nella resistenza è $Ri^2$, e sostituendo la corrente viene la stessa espressione. Tutto il lavoro meccanico diventa energia elettrica e poi calore: è il principio dei generatori."
+   ],
+   "followUps": [
+    {
+     "question": "E se smetto di tirare?",
+     "answer": "La sbarretta rallenta in modo esponenziale, $v = v_0e^{-t/\\tau}$, con $\\tau = mR/(B^2l^2)$: la sua energia cinetica diventa calore nella resistenza."
+    },
+    {
+     "question": "E se i binari non sono collegati?",
+     "answer": "La fem c'è, le cariche si accumulano alle estremità finché il loro campo equilibra la forza magnetica, e poi non passa corrente. Non c'è forza frenante."
+    },
+    {
+     "question": "La forza di Lorentz non compie lavoro: da dove viene l'energia?",
+     "answer": "Da chi tira la sbarretta. La forza magnetica totale su ogni carica ha lavoro nullo: la parte lungo la sbarretta spinge la corrente, quella contro il moto frena, e le due potenze si compensano."
+    }
+   ],
+   "mistake": "Applicare $Blv$ a una spira rigida che si muove tutta dentro un campo uniforme: lì il flusso non cambia e la fem totale è nulla.",
+   "noteError": "La nota (§ 3) intitola l'esempio di $\\mathcal{E} = Blv$ a una «spira che si muove in campo uniforme». La formula vale per una barretta, o per un circuito con un solo lato mobile."
+  },
+  {
+   "id": "o07-disco-di-faraday",
+   "question": "Che cos'è il disco di Faraday, e quanto vale la fem fra il centro e il bordo?",
+   "study": [
+    "7.3",
+    "5.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Descrive il dispositivo: un disco conduttore che ruota in un campo parallelo all'asse, con contatti sull'asse e sul bordo.",
+     "key": true
+    },
+    {
+     "text": "Dice che la fem nasce dalla forza di Lorentz sulle cariche, diretta lungo il raggio.",
+     "key": true
+    },
+    {
+     "text": "Osserva che la velocità non è la stessa lungo il raggio: $v = \\omega x$."
+    },
+    {
+     "text": "Somma i contributi $B\\,\\omega x\\,dx$ da zero a $r$."
+    },
+    {
+     "text": "Arriva a $\\mathcal{E} = \\frac{1}{2}B\\omega r^2$.",
+     "key": true
+    },
+    {
+     "text": "Dice che la fem è continua, non alternata."
+    }
+   ],
+   "answer": [
+    "Il disco di Faraday, o generatore omopolare, è un disco conduttore che ruota attorno al proprio asse in un campo magnetico uniforme, parallelo all'asse. Due contatti striscianti, uno sull'asse e uno sul bordo, permettono di prelevare la tensione.",
+    "Per capire da dove viene la fem guardo le cariche del metallo. Girano insieme al disco, quindi hanno una velocità tangente alla circonferenza. Il campo è perpendicolare al disco. La forza di Lorentz $q\\,\\vec v\\times\\vec B$ è allora diretta lungo il raggio: spinge le cariche positive verso il bordo o verso il centro, secondo i versi di rotazione e campo. Ogni raggio è come una sbarretta che si muove nel campo.",
+    "C'è però una differenza rispetto alla sbarretta che trasla: i punti del raggio non hanno tutti la stessa velocità. A distanza $x$ dall'asse la velocità è $\\omega x$, nulla al centro e massima al bordo. Non posso usare $Blv$ in un colpo solo. Divido il raggio in trattini lunghi $dx$: ciascuno dà la fem",
+    "$$d\\mathcal{E} = B\\,v\\,dx = B\\,\\omega\\,x\\,dx$$",
+    "Sommo dal centro al bordo, dove $r$ è il raggio del disco:",
+    "$$\\mathcal{E} = B\\,\\omega\\int_0^r x\\,dx = \\frac{1}{2}\\,B\\,\\omega\\,r^2$$",
+    "È come una sbarretta lunga $r$ che si muove con la velocità media, $\\omega r/2$.",
+    "Ci arrivo anche con l'area spazzata: in un secondo un raggio spazza l'area $\\frac{1}{2}\\omega r^2$, che moltiplicata per $B$ dà il flusso tagliato nell'unità di tempo.",
+    "La fem è costante, se la rotazione è uniforme: è un generatore di corrente continua. Il limite è che la tensione è piccola. Con un campo di 0,9 tesla e un raggio di 40 centimetri, per avere 25 volt servono circa 350 radianti al secondo, più di tremila giri al minuto. In compenso la resistenza interna è bassissima, e può dare correnti molto grandi."
+   ],
+   "followUps": [
+    {
+     "question": "Se collego un carico, il disco continua a girare da solo?",
+     "answer": "No: la corrente radiale nel campo dà una forza che frena il disco, per la legge di Lenz. Per mantenerlo in rotazione serve un motore, che fornisce l'energia."
+    },
+    {
+     "question": "E la fem fra due punti opposti del bordo?",
+     "answer": "È nulla: il centro ha la stessa differenza di potenziale con ogni punto del bordo."
+    }
+   ],
+   "mistake": "Usare per tutto il raggio la velocità del bordo: verrebbe $B\\omega r^2$, il doppio del valore giusto.",
+   "outside": "manca",
+   "worked": {
+    "note": "Esercizi - Induzione e Equazioni di Maxwell",
+    "section": "Esercizio 5"
+   }
+  },
+  {
+   "id": "o07-alternatore",
+   "question": "Come funziona un alternatore, e che cos'è il valore efficace?",
+   "study": [
+    "7.4",
+    "7.3"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che una spira ruota in un campo uniforme e il flusso varia come $BS\\cos\\omega t$.",
+     "key": true
+    },
+    {
+     "text": "Deriva e trova una fem sinusoidale, $\\mathcal{E} = NBS\\omega\\sin\\omega t$.",
+     "key": true
+    },
+    {
+     "text": "Dice da che cosa dipende l'ampiezza: $N$, $B$, $S$ e la velocità angolare."
+    },
+    {
+     "text": "Dice che la fem è massima quando il flusso è nullo, e nulla quando il flusso è massimo."
+    },
+    {
+     "text": "Definisce il valore efficace: la tensione continua che dissipa la stessa potenza media.",
+     "key": true
+    },
+    {
+     "text": "Dà il fattore $\\sqrt 2$ e lo spiega: la media di $\\sin^2$ è ½."
+    }
+   ],
+   "answer": [
+    "Un alternatore trasforma energia meccanica in energia elettrica usando l'induzione. Una bobina di $N$ spire, ciascuna di area $S$, ruota con velocità angolare costante $\\omega$ in un campo magnetico uniforme, attorno a un asse perpendicolare al campo.",
+    "L'angolo fra la normale alla bobina e il campo cresce nel tempo come $\\omega t$, quindi il flusso attraverso ogni spira è $BS\\cos\\omega t$. Applico la legge di Faraday e derivo:",
+    "$$\\mathcal{E}(t) = -N\\frac{d\\Phi_B}{dt} = N\\,B\\,S\\,\\omega\\,\\sin\\omega t$$",
+    "Ottengo una fem alternata, con ampiezza $\\mathcal{E}_0 = NBS\\omega$. Per aumentarla posso usare più spire, un campo più intenso, spire più grandi, o farla girare più in fretta. La frequenza è $\\omega/2\\pi$: in Europa è di 50 hertz.",
+    "Flusso e fem non sono massimi insieme. Quando la spira è perpendicolare al campo il flusso è massimo, ma in quell'istante non sta variando, e la fem è nulla. Un quarto di giro dopo il flusso è zero ma varia più in fretta, e la fem è massima.",
+    "Se collego una resistenza circola una corrente alternata. Il valore medio è zero, ma la potenza dissipata no, perché dipende dal quadrato della corrente. Per questo si definisce il valore efficace: è il valore di una tensione continua che, sulla stessa resistenza, dissipa la stessa potenza media. Dato che il quadrato del seno in media vale un mezzo,",
+    "$$\\mathcal{E}_{eff} = \\frac{\\mathcal{E}_0}{\\sqrt 2}$$",
+    "e lo stesso vale per la corrente. La potenza media su una resistenza è il prodotto dei due valori efficaci. I 230 volt della rete sono un valore efficace: il picco è di circa 325 volt."
+   ],
+   "followUps": [
+    {
+     "question": "Da dove viene l'energia?",
+     "answer": "Da chi fa girare la bobina: una turbina, per esempio. Quando circola corrente il campo esercita sulla bobina un momento che la frena, e per tenerla in rotazione serve lavoro."
+    },
+    {
+     "question": "Se raddoppio la velocità di rotazione, che cosa cambia?",
+     "answer": "Raddoppiano sia la frequenza sia l'ampiezza della fem."
+    }
+   ],
+   "mistake": "Usare il valore di picco per calcolare la potenza media: verrebbe il doppio. Si usano i valori efficaci."
+  },
+  {
+   "id": "o07-correnti-parassite",
+   "question": "Che cosa sono le correnti parassite? Si vogliono o si evitano?",
+   "study": [
+    "7.5",
+    "7.3"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che sono correnti indotte nel volume di un conduttore massiccio quando il flusso magnetico varia.",
+     "key": true
+    },
+    {
+     "text": "Dice che dissipano energia per effetto Joule e scaldano il conduttore.",
+     "key": true
+    },
+    {
+     "text": "Dice che per la legge di Lenz frenano un conduttore che si muove nel campo."
+    },
+    {
+     "text": "Dà un uso utile: freni magnetici, forni o piani cottura a induzione.",
+     "key": true
+    },
+    {
+     "text": "Spiega come si riducono: nucleo di lamierini isolati fra loro, disposti parallelamente al campo.",
+     "key": true
+    },
+    {
+     "text": "Dice perché i lamierini funzionano: gli strati isolanti interrompono i percorsi delle correnti."
+    }
+   ],
+   "answer": [
+    "La legge di Faraday non vale solo per i fili. Se il flusso magnetico varia attraverso un blocco di metallo, il campo elettrico indotto mette in moto gli elettroni all'interno, e nascono correnti che si chiudono in vortici nel volume del conduttore. Si chiamano correnti parassite, o di Foucault.",
+    "Hanno due effetti. Il primo è termico: il metallo ha resistenza bassa, quindi le correnti possono essere intense, e dissipano energia per effetto Joule. Il blocco si scalda.",
+    "Il secondo è meccanico. Se il conduttore si muove in un campo non uniforme, per la legge di Lenz le correnti indotte danno una forza che si oppone al moto. L'esperimento classico è una lastra di rame che oscilla come un pendolo fra i poli di un magnete: si ferma quasi subito, anche se il rame non è attratto dai magneti.",
+    "A volte questi effetti sono utili. Nei freni magnetici, usati su treni e autocarri, il frenamento avviene senza contatto e senza usura. A velocità non troppo alte è tanto più intenso quanto più si va veloci, e si annulla da fermo: per questo serve anche un freno meccanico. Nei piani cottura a induzione una bobina con corrente ad alta frequenza induce correnti nel fondo della pentola, e lo scalda direttamente.",
+    "In altri casi sono una perdita. Nel nucleo di ferro di un trasformatore il campo compie cinquanta cicli al secondo, e un nucleo massiccio si scalderebbe molto. Allora lo si costruisce con lamierini sottili, isolati fra loro e paralleli al campo. Le correnti girano in piani perpendicolari al campo: gli strati isolanti le interrompono, e i vortici restano confinati in ogni lamierino. La resistenza di ogni percorso è alta rispetto alla fem, e la dissipazione cala molto. Si può anche usare un materiale con resistività elevata, come il ferro con silicio o le ferriti."
+   ],
+   "followUps": [
+    {
+     "question": "Che cosa succede se nella lastra che oscilla faccio dei tagli?",
+     "answer": "Il frenamento quasi scompare: i tagli interrompono i percorsi delle correnti."
+    },
+    {
+     "question": "Un magnete che cade in un tubo di rame: che cosa fa?",
+     "answer": "Cade molto più lentamente e raggiunge una velocità limite. Il tubo, sotto e sopra il magnete, è percorso da correnti indotte che lo frenano; l'energia potenziale diventa calore nel tubo."
+    }
+   ],
+   "mistake": "Confondere le perdite per correnti parassite con quelle per isteresi: ci sono tutte e due in un nucleo di ferro, ma le prime dipendono dalla conducibilità, le seconde dal ciclo $B$–$H$."
+  },
+  {
+   "id": "o07-corrente-di-spostamento",
+   "question": "Perché Maxwell ha introdotto la corrente di spostamento?",
+   "study": [
+    "7.6",
+    "6.3",
+    "4.6"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che la legge di Ampère, così com'è, dà una contraddizione durante la carica di un condensatore.",
+     "key": true
+    },
+    {
+     "text": "Dice che un campo elettrico che varia nel tempo genera un campo magnetico, come una corrente.",
+     "key": true
+    },
+    {
+     "text": "Spiega la contraddizione con due superfici che hanno lo stesso contorno: una tagliata dal filo, l'altra passa fra le armature."
+    },
+    {
+     "text": "Scrive $i_s = \\varepsilon_0\\,d\\Phi_E/dt$.",
+     "key": true
+    },
+    {
+     "text": "Mostra che fra le armature $i_s$ è uguale alla corrente nel filo."
+    },
+    {
+     "text": "Scrive la legge completa, $\\oint\\vec B\\cdot d\\vec l = \\mu_0(i + \\varepsilon_0\\,d\\Phi_E/dt)$."
+    },
+    {
+     "text": "Dice che non è un moto di cariche."
+    }
+   ],
+   "answer": [
+    "Il problema nasce dalla legge di Ampère: la circuitazione del campo magnetico è $\\mu_0$ per la corrente concatenata, cioè quella che attraversa una superficie con quel contorno. Se le correnti sono stazionarie va bene qualunque superficie.",
+    "Prendo però un condensatore che si carica. Scelgo una linea chiusa attorno al filo. Se come superficie uso un disco, il filo lo attraversa e la corrente concatenata è $i$. Se uso una superficie a sacco, con lo stesso contorno, che passa fra le armature, non la attraversa nessuna carica, e la corrente concatenata è zero. Ma la circuitazione è una sola: la legge si contraddice.",
+    "Maxwell osservò che fra le armature non ci sono cariche in moto, però c'è un campo elettrico che cresce. Aggiunse allora un termine legato alla variazione del flusso elettrico, che chiamò corrente di spostamento:",
+    "$$i_s = \\varepsilon_0\\,\\frac{d\\Phi_E}{dt}$$",
+    "Controllo che risolva il problema. Fra le armature il campo è $q/(\\varepsilon_0A)$, quindi il flusso è $q/\\varepsilon_0$. La corrente di spostamento è la derivata di $q$, cioè proprio la corrente nel filo. Le due superfici danno lo stesso risultato.",
+    "La legge completa, detta di Ampère-Maxwell, è",
+    "$$\\oint \\vec B\\cdot d\\vec l = \\mu_0\\left(i + \\varepsilon_0\\,\\frac{d\\Phi_E}{dt}\\right)$$",
+    "Il nome può ingannare: non è una corrente di cariche. È il fatto che un campo elettrico variabile produce un campo magnetico, esattamente come farebbe una corrente.",
+    "Le conseguenze sono grandi. La legge di Faraday dice che un campo magnetico variabile genera un campo elettrico; adesso vale anche il contrario. I due campi possono sostenersi a vicenda e propagarsi anche dove non ci sono né cariche né correnti: sono le onde elettromagnetiche."
+   ],
+   "followUps": [
+    {
+     "question": "A condensatore carico, quanto vale la corrente di spostamento?",
+     "answer": "Zero: il campo c'è ma non varia. Anche la corrente nel filo è zero."
+    },
+    {
+     "question": "Perché nei circuiti comuni questo termine di solito si trascura?",
+     "answer": "Perché $\\varepsilon_0$ è piccolissimo: fuori dai condensatori, a frequenze basse, il suo contributo al campo magnetico è trascurabile rispetto a quello delle correnti nei fili."
+    }
+   ],
+   "mistake": "Dire che fra le armature gli elettroni saltano da una parte all'altra: non passa nessuna carica, varia solo il campo elettrico."
+  },
+  {
+   "id": "o07-equazioni-di-maxwell",
+   "question": "Mi scriva le equazioni di Maxwell e mi dica che cosa significa ciascuna.",
+   "study": [
+    "7.7",
+    "7.6",
+    "7.3",
+    "3.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Le elenca tutte e quattro: Gauss per $\\vec E$, Gauss per $\\vec B$, Faraday, Ampère-Maxwell.",
+     "key": true
+    },
+    {
+     "text": "Dà il significato di ciascuna, non solo la formula.",
+     "key": true
+    },
+    {
+     "text": "Dice che il flusso di $\\vec B$ su una superficie chiusa è nullo perché non esistono monopoli magnetici."
+    },
+    {
+     "text": "Osserva la simmetria: ciascun campo, variando, genera l'altro."
+    },
+    {
+     "text": "Dice che senza cariche né correnti ammettono onde che viaggiano a $c = 1/\\sqrt{\\mu_0\\varepsilon_0}$."
+    },
+    {
+     "text": "Completa il quadro con la forza di Lorentz, che dice come i campi agiscono sulle cariche."
+    }
+   ],
+   "answer": [
+    "Le equazioni di Maxwell sono quattro e riassumono tutto l'elettromagnetismo. Le scrivo in forma integrale. Due riguardano flussi attraverso superfici chiuse, due riguardano circuitazioni lungo linee chiuse.",
+    "La prima è il teorema di Gauss per il campo elettrico:",
+    "$$\\oint \\vec E\\cdot d\\vec A = \\frac{q_{int}}{\\varepsilon_0}$$",
+    "Dice che le cariche sono le sorgenti del campo elettrico: le linee escono dalle positive ed entrano nelle negative.",
+    "La seconda è il teorema di Gauss per il campo magnetico:",
+    "$$\\oint \\vec B\\cdot d\\vec A = 0$$",
+    "Dice che non esistono cariche magnetiche isolate. Le linee di $\\vec B$ sono chiuse: tante entrano in una superficie, tante ne escono. Se spezzo un magnete ottengo due magneti, non un polo nord e un polo sud separati.",
+    "La terza è la legge di Faraday:",
+    "$$\\oint \\vec E\\cdot d\\vec l = -\\frac{d\\Phi_B}{dt}$$",
+    "Dice che un campo magnetico che varia genera un campo elettrico, e che questo campo non è conservativo.",
+    "La quarta è la legge di Ampère-Maxwell:",
+    "$$\\oint \\vec B\\cdot d\\vec l = \\mu_0\\left(i + \\varepsilon_0\\,\\frac{d\\Phi_E}{dt}\\right)$$",
+    "Dice che il campo magnetico è generato dalle correnti e dai campi elettrici che variano. Il secondo termine è l'aggiunta di Maxwell, la corrente di spostamento.",
+    "Se tolgo cariche e correnti, terza e quarta diventano quasi simmetriche: ciascun campo, variando, genera l'altro. Combinandole si ottiene l'equazione di un'onda che si propaga con velocità",
+    "$$c = \\frac{1}{\\sqrt{\\mu_0\\,\\varepsilon_0}} \\approx 3\\times 10^8\\,\\mathrm{m/s}$$",
+    "È la velocità della luce, e Maxwell ne concluse che la luce è un'onda elettromagnetica.",
+    "Le quattro equazioni dicono come nascono i campi. Per sapere che cosa fanno alle cariche si aggiunge la forza di Lorentz, $\\vec F = q(\\vec E + \\vec v\\times\\vec B)$."
+   ],
+   "followUps": [
+    {
+     "question": "Come cambierebbero se esistessero i monopoli magnetici?",
+     "answer": "Nella seconda comparirebbe la carica magnetica interna, e nella terza un termine di corrente magnetica: diventerebbero simmetriche alle altre due."
+    },
+    {
+     "question": "Che cosa diventano nel caso statico?",
+     "answer": "Le derivate rispetto al tempo sono nulle e i due campi si separano: $\\oint\\vec E\\cdot d\\vec l = 0$, campo conservativo, e $\\oint\\vec B\\cdot d\\vec l = \\mu_0i$, Ampère."
+    }
+   ],
+   "mistake": "Scrivere le equazioni senza dire se l'integrale è su una superficie chiusa o su una linea chiusa: è ciò che distingue il flusso dalla circuitazione."
+  },
+  {
+   "id": "o07-flusso-di-b",
+   "question": "Quanto vale il flusso del campo magnetico attraverso una superficie chiusa, e che cosa significa?",
+   "study": [
+    "7.1",
+    "5.1",
+    "3.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che è sempre nullo, per qualunque superficie chiusa: $\\oint\\vec B\\cdot d\\vec A = 0$.",
+     "key": true
+    },
+    {
+     "text": "Dà il significato: non esistono monopoli magnetici, cioè poli nord o sud isolati.",
+     "key": true
+    },
+    {
+     "text": "Lo confronta con il teorema di Gauss per il campo elettrico, dove il flusso dipende dalla carica interna."
+    },
+    {
+     "text": "Dice che le linee di $\\vec B$ non hanno né inizio né fine: tante ne entrano nella superficie, tante ne escono."
+    },
+    {
+     "text": "Fa l'esempio del magnete spezzato: si ottengono due magneti completi."
+    },
+    {
+     "text": "Dice che attraverso una superficie aperta il flusso in genere non è nullo, e si misura in weber."
+    }
+   ],
+   "answer": [
+    "Il flusso del campo magnetico attraverso una superficie è l'integrale della componente di $\\vec B$ perpendicolare alla superficie. Per una superficie piana in un campo uniforme è $BA\\cos\\theta$, con $\\theta$ fra il campo e la normale. Si misura in weber, cioè tesla per metro quadro.",
+    "Se la superficie è chiusa, il risultato è sempre lo stesso:",
+    "$$\\oint \\vec B\\cdot d\\vec A = 0$$",
+    "È una delle quattro equazioni di Maxwell, il teorema di Gauss per il campo magnetico. Per il campo elettrico il flusso è la carica interna divisa per $\\varepsilon_0$. Qui al secondo membro c'è zero: non esiste una carica magnetica. Un polo nord o un polo sud isolato, un monopolo, non è mai stato osservato.",
+    "Si vede con un magnete. Se lo spezzo in due non ottengo un polo nord da una parte e un polo sud dall'altra: ottengo due magneti più piccoli, ciascuno con i suoi due poli. Il motivo è che il campo magnetico nasce da correnti e da momenti magnetici, e la sorgente più semplice è già un dipolo.",
+    "In termini di linee di campo: quelle elettriche partono dalle cariche positive e arrivano sulle negative. Quelle magnetiche non cominciano e non finiscono in nessun punto; nei casi più semplici sono curve chiuse, come attorno a un filo. Quindi ogni linea che entra in una superficie chiusa deve anche uscirne, e il flusso totale è zero. Questo non vuol dire che il campo sia zero.",
+    "C'è una conseguenza utile. Tutte le superfici che hanno lo stesso contorno sono attraversate dallo stesso flusso. Per questo ha senso parlare del flusso concatenato con una spira, senza dire quale superficie uso: è quello che serve nella legge di Faraday."
+   ],
+   "followUps": [
+    {
+     "question": "Metto un magnete dentro una sfera: quanto vale il flusso attraverso la sfera?",
+     "answer": "Zero, comunque lo metta, anche se nei singoli punti della sfera il campo non è nullo: dove esce e dove entra si compensano. Anche se la sfera tagliasse il magnete a metà il flusso sarebbe zero, perché ci sono anche le linee dentro il magnete."
+    },
+    {
+     "question": "Dentro un magnete che verso hanno le linee di $\\vec B$?",
+     "answer": "Dal polo sud al polo nord. Fuori vanno dal nord al sud, e così si richiudono."
+    },
+    {
+     "question": "Che cosa cambierebbe se si scoprisse un monopolo?",
+     "answer": "Al secondo membro comparirebbe la carica magnetica interna, come nel teorema di Gauss per il campo elettrico. Anche la legge di Faraday avrebbe un termine in più, dovuto alla corrente di monopoli."
+    }
+   ],
+   "mistake": "Confondere le due superfici: è sempre nullo il flusso attraverso una superficie chiusa. Quello attraverso una spira, che è il bordo di una superficie aperta, può essere diverso da zero e variare."
+  }
+ ]
+}

@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import Database from 'better-sqlite3';
 import { expect, test } from 'vitest';
-import type { SimulationReport, SimulationSpec } from '@so/shared';
+import type { RExamSpec, SimulationReport, SimulationSpec } from '@so/shared';
 import { openStore } from '../src/store/db.ts';
 
 test('addAttempt/listAttempts con filtri', () => {
@@ -67,4 +68,29 @@ test('simulazioni: salvate, consegnate una volta sola, cancellabili solo se aper
   expect([s.deleteSimulation('sim-1'), s.deleteSimulation('sim-2')]).toEqual([false, true]);
   expect(s.listSimulations()).toHaveLength(1);
   s.close();
+});
+
+test('prove di Statistica: un database già in uso si apre, e l’abbandono conserva quali esercizi e quando', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'so-store-'));
+  try {
+    const file = path.join(dir, 'progress.sqlite');
+    const spec = (id: string, startedAt: string): RExamSpec => ({ id, kind: 'mista', label: 'Prova mista', startedAt, durationMin: 180, exercises: [{ slot: 'E1', id: `${id}-e1` }] });
+    // com'era prima: la tabella delle prove c'è già, con una prova aperta e una consegnata
+    const old = new Database(file);
+    old.exec("CREATE TABLE r_exams (id TEXT PRIMARY KEY, spec_json TEXT NOT NULL, submitted_at TEXT, work_json TEXT, results_json TEXT NOT NULL DEFAULT '{}')");
+    const add = old.prepare('INSERT INTO r_exams (id, spec_json, submitted_at) VALUES (?, ?, ?)');
+    add.run('a', JSON.stringify(spec('a', '2026-12-20T10:00:00Z')), '2026-12-20T11:00:00Z');
+    add.run('b', JSON.stringify(spec('b', '2026-12-21T10:00:00Z')), null);
+    old.close();
+    let s = openStore(file);
+    expect(s.listRExams().map((e) => e.spec.id)).toEqual(['a', 'b']);
+    expect([s.deleteRExam('a'), s.deleteRExam('b'), s.deleteRExam('b')]).toEqual([false, true, false]);
+    s.close();
+    s = openStore(file);
+    expect(s.listRExams().map((e) => e.spec.id)).toEqual(['a']);
+    expect(s.startedRExams().map((e) => [e.id, e.startedAt, e.exercises[0]!.id])).toEqual([['a', '2026-12-20T10:00:00Z', 'a-e1'], ['b', '2026-12-21T10:00:00Z', 'b-e1']]);
+    s.close();
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

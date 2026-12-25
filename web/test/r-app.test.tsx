@@ -447,3 +447,15 @@ test('Ctrl+Invio con R fermato prima di sapere quale istruzione: non si dice che
   expect(await screen.findByRole('heading', { name: 'Istruzione non eseguita' })).toBeTruthy();
   expect(screen.queryByText(/nessuna istruzione/)).toBeNull();
 });
+
+test('l’esercizio della prova in corso lo dice, senza bloccare; gli altri no', async () => {
+  await openExercise();
+  expect(screen.queryByText(/nella prova in corso/)).toBeNull();
+  cleanup();
+  Object.assign(view, { inOpenExam: true });
+  try {
+    await openExercise();
+    expect(screen.getByText(/Questo esercizio è nella prova in corso/)).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Correggi' }) as HTMLButtonElement).disabled).toBe(false);
+  } finally { delete view.inOpenExam; }
+});

@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { apiPrefix, parseStudyRef, SUBJECTS, type ProgressSummary, type SubjectProfile } from '@so/shared';
 import type { CalcModule } from '../calc/module.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
+import type { OralBank } from '../oral/bank.ts';
+import { dueOral } from '../oral/routes.ts';
 import { computeSummary, dueByChapter, type ChaptersOf } from '../progress/summary.ts';
 import type { ProgressStore } from '../store/db.ts';
 import { StudyError, type Lessons } from '../study/lessons.ts';
@@ -17,6 +19,7 @@ export interface ProgressRoutesDeps {
   calc?: Pick<CalcModule, 'list'>;
   lessons?: Pick<Lessons, 'paths'>;
   subject?: SubjectProfile;
+  oral?: OralBank;
 }
 
 const attemptBody = ({ id, chapters }: SubjectProfile) => z.object({
@@ -81,6 +84,10 @@ export function registerProgressRoutes(app: FastifyInstance, deps: ProgressRoute
       store.listAttempts(), deps.bank ? dueByChapter(deps.bank, boxes, now, subject) : new Map(), title,
       unstudiedChapters(deps.lessons), extraDue(deps, boxes, now), subject, touchedChapters(deps.modules),
     );
-    return subject.id !== 'so' && isEmptyBank(deps.bank) ? { ...summary, noQuiz: true } : summary;
+    return {
+      ...summary,
+      ...(subject.id !== 'so' && isEmptyBank(deps.bank) && { noQuiz: true as const }),
+      ...(deps.oral && { oral: dueOral(deps.oral, boxes, now).map(({ id, question, chapter }) => ({ id, question, chapter })) }),
+    };
   });
 }

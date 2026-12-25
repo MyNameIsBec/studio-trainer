@@ -1,0 +1,329 @@
+{
+ "chapter": 5,
+ "questions": [
+  {
+   "id": "o05-forza-di-lorentz",
+   "question": "Che forza sente una carica che si muove in un campo magnetico?",
+   "study": [
+    "5.2",
+    "5.1"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Scrive $\\vec F = q\\,\\vec v\\times\\vec B$, con modulo $|q|vB\\sin\\theta$.",
+     "key": true
+    },
+    {
+     "text": "Dice che la forza è perpendicolare sia alla velocità sia al campo.",
+     "key": true
+    },
+    {
+     "text": "Dice che non compie lavoro: cambia la direzione della velocità, non il modulo."
+    },
+    {
+     "text": "Dice quando è nulla: carica ferma, o velocità parallela al campo."
+    },
+    {
+     "text": "Trova il verso con la mano destra, e lo inverte se la carica è negativa."
+    },
+    {
+     "text": "Definisce il tesla: $1\\,\\mathrm{T} = 1\\,\\mathrm{N/(A\\cdot m)}$."
+    }
+   ],
+   "answer": [
+    "Su una carica $q$ che si muove con velocità $\\vec v$ in un campo magnetico $\\vec B$ agisce la forza di Lorentz:",
+    "$$\\vec F = q\\,\\vec v\\times\\vec B, \\qquad F = |q|\\,v\\,B\\sin\\theta$$",
+    "dove $\\theta$ è l'angolo fra velocità e campo. È molto diversa dalla forza elettrica, per tre motivi.",
+    "Primo, agisce solo se la carica si muove, e dipende dalla direzione del moto. È massima quando la velocità è perpendicolare al campo; è nulla se la carica è ferma o si muove lungo le linee di campo.",
+    "Secondo, non è diretta come il campo, ma è perpendicolare sia a $\\vec B$ sia a $\\vec v$. Il verso lo trovo con la mano destra: le dita ruotano da $\\vec v$ verso $\\vec B$, per l'angolo più piccolo, e il pollice indica la forza su una carica positiva. Per un elettrone il verso è l'opposto.",
+    "Terzo, non compie lavoro. Dato che è sempre perpendicolare alla velocità, è perpendicolare a ogni spostamento. Quindi l'energia cinetica non cambia: la forza magnetica può curvare la traiettoria, ma non può cambiare il modulo della velocità.",
+    "Dalla formula ricavo anche l'unità del campo, il tesla: è un newton su ampere per metro. Un tesla è un campo intenso; quello terrestre è di circa mezzo gauss, cioè $5\\times 10^{-5}\\,\\mathrm{T}$.",
+    "Se oltre al campo magnetico c'è un campo elettrico, le due forze si sommano:",
+    "$$\\vec F = q\\left(\\vec E + \\vec v\\times\\vec B\\right)$$",
+    "A cambiare l'energia della particella è solo la parte elettrica."
+   ],
+   "followUps": [
+    {
+     "question": "Come si usa per selezionare particelle di una data velocità?",
+     "answer": "Con $\\vec E$ e $\\vec B$ perpendicolari fra loro e al fascio, in modo che le due forze siano opposte. Passano dritte solo quelle con $qE = qvB$, cioè $v = E/B$, qualunque sia la carica."
+    },
+    {
+     "question": "Se la forza magnetica non compie lavoro, chi solleva un pezzo di ferro con un elettromagnete?",
+     "answer": "L'energia viene dal campo magnetico e dal generatore che mantiene la corrente. La forza $q\\,\\vec v\\times\\vec B$ su una carica in moto non compie lavoro; il ferro però è attratto perché i suoi momenti magnetici stanno in un campo non uniforme, e l'energia del sistema diminuisce quando si avvicina."
+    }
+   ],
+   "mistake": "Dire che la forza magnetica è diretta lungo le linee di campo, come quella elettrica: è perpendicolare."
+  },
+  {
+   "id": "o05-moto-in-campo-magnetico",
+   "question": "Che traiettoria segue una particella carica in un campo magnetico uniforme?",
+   "study": [
+    "5.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Se la velocità è perpendicolare al campo, dice che il moto è circolare uniforme e spiega perché: la forza è sempre perpendicolare alla velocità.",
+     "key": true
+    },
+    {
+     "text": "Ricava il raggio da $|q|vB = mv^2/r$: $r = mv/(|q|B)$.",
+     "key": true
+    },
+    {
+     "text": "Dice che il periodo $T = 2\\pi m/(|q|B)$ non dipende dalla velocità."
+    },
+    {
+     "text": "Con una velocità obliqua descrive l'elica: giro attorno al campo più avanzamento uniforme.",
+     "key": true
+    },
+    {
+     "text": "Dice che cariche opposte girano in versi opposti."
+    }
+   ],
+   "answer": [
+    "Comincio dal caso in cui la velocità è perpendicolare al campo. La forza di Lorentz vale $|q|vB$, è perpendicolare alla velocità e resta nel piano del moto. Il modulo della velocità non cambia, quindi neanche quello della forza. Una forza di modulo costante, sempre perpendicolare alla velocità, è una forza centripeta: il moto è circolare uniforme.",
+    "Uguaglio la forza alla massa per l'accelerazione centripeta:",
+    "$$|q|\\,v\\,B = \\frac{m\\,v^2}{r} \\quad\\Rightarrow\\quad r = \\frac{m\\,v}{|q|\\,B}$$",
+    "Il raggio cresce con la quantità di moto e diminuisce se il campo è più intenso.",
+    "Il periodo è la circonferenza divisa per la velocità. La velocità si semplifica:",
+    "$$T = \\frac{2\\pi r}{v} = \\frac{2\\pi m}{|q|\\,B}$$",
+    "È un risultato notevole: una particella più veloce fa un giro più grande nello stesso tempo. Su questo si basa il ciclotrone. Vale finché la velocità è piccola rispetto a quella della luce.",
+    "Il verso di rotazione dipende dal segno: con il campo che esce dal foglio, una carica positiva gira in senso orario e un elettrone in senso antiorario.",
+    "Se la velocità è obliqua la scompongo. La componente parallela al campo non dà forza, quindi resta costante. Quella perpendicolare produce il moto circolare, e nel raggio entra solo lei. La somma dei due moti è un'elica con l'asse lungo il campo. Il passo dell'elica, cioè quanto avanza in un giro, è la velocità parallela per il periodo.",
+    "Se il campo non è uniforme, dove le linee si stringono l'elica si chiude e la particella può essere respinta indietro, verso il campo più debole. È lo specchio magnetico: intrappola le particelle nelle fasce di Van Allen, attorno alla Terra."
+   ],
+   "followUps": [
+    {
+     "question": "Se la velocità è parallela al campo?",
+     "answer": "La forza è nulla e la particella prosegue dritta, a velocità costante."
+    },
+    {
+     "question": "Protone ed elettrone con la stessa velocità: chi ha il raggio maggiore?",
+     "answer": "Il protone, di circa 1836 volte, perché il raggio è proporzionale alla massa. Girano in versi opposti."
+    },
+    {
+     "question": "Nel ciclotrone chi fa aumentare l'energia?",
+     "answer": "Il campo elettrico alternato fra i due elettrodi, che accelera la particella a ogni mezzo giro. Il campo magnetico la fa solo curvare."
+    }
+   ],
+   "mistake": "Usare nel raggio la velocità totale quando è obliqua: conta solo la componente perpendicolare al campo.",
+   "noteError": "La nota (§ 2, «Bottiglia magnetica») dice che le particelle sono riflesse verso le regioni a campo più intenso. È il contrario: sono riflesse dalle regioni a campo più intenso verso quelle a campo più debole."
+  },
+  {
+   "id": "o05-spettrometro-di-massa",
+   "question": "Come funziona uno spettrometro di massa?",
+   "study": [
+    "5.2",
+    "2.4",
+    "2.8"
+   ],
+   "minutes": 2,
+   "points": [
+    {
+     "text": "Descrive i due stadi: lo ione è accelerato da una differenza di potenziale, poi curva in un campo magnetico.",
+     "key": true
+    },
+    {
+     "text": "Dice che dal raggio della traiettoria si ricava la massa, o il rapporto massa su carica.",
+     "key": true
+    },
+    {
+     "text": "Scrive la conservazione dell'energia: $q\\,\\Delta V = \\frac{1}{2}mv^2$."
+    },
+    {
+     "text": "Scrive il raggio nel campo: $r = mv/(qB)$."
+    },
+    {
+     "text": "Elimina la velocità e arriva a $m = qB^2r^2/(2\\,\\Delta V)$."
+    },
+    {
+     "text": "Fa un uso: separare gli isotopi, che hanno stessa carica e massa diversa."
+    }
+   ],
+   "answer": [
+    "Lo spettrometro di massa misura la massa di uno ione, o meglio il rapporto fra massa e carica. Descrivo quello di Dempster.",
+    "Nel primo stadio gli atomi vengono ionizzati, così hanno una carica $q$, e partono quasi da fermi. Una differenza di potenziale $\\Delta V$ li accelera. L'energia elettrica diventa cinetica:",
+    "$$q\\,\\Delta V = \\frac{1}{2}\\,m\\,v^2 \\quad\\Rightarrow\\quad v = \\sqrt{\\frac{2q\\,\\Delta V}{m}}$$",
+    "Quindi la velocità non è uguale per tutti: a parità di carica gli ioni più pesanti sono più lenti.",
+    "Nel secondo stadio entrano in un campo magnetico uniforme, perpendicolare alla velocità. Lì percorrono mezza circonferenza e colpiscono un rivelatore, a distanza di un diametro dal punto di ingresso. Il raggio è",
+    "$$r = \\frac{m\\,v}{q\\,B} = \\frac{1}{B}\\sqrt{\\frac{2m\\,\\Delta V}{q}}$$",
+    "Ho sostituito la velocità, perché dipende anche lei dalla massa. A parità di tensione e campo, il raggio va come la radice della massa: gli ioni più pesanti curvano di meno e finiscono più lontano. Elevando al quadrato ricavo la massa:",
+    "$$m = \\frac{q\\,B^2\\,r^2}{2\\,\\Delta V}$$",
+    "A destra ci sono solo grandezze che posso misurare. Così si separano gli isotopi di uno stesso elemento: hanno la stessa carica, ma masse un po' diverse, e arrivano in punti diversi. Serve anche in chimica, per riconoscere le molecole di un campione."
+   ],
+   "followUps": [
+    {
+     "question": "Che cosa succede se uno ione ha carica doppia?",
+     "answer": "A parità di massa il raggio si divide per $\\sqrt 2$. Lo strumento vede solo $m/q$: uno ione di massa $m$ e carica $q$ non si distingue da uno di massa $2m$ e carica $2q$."
+    },
+    {
+     "question": "E se prima del campo metto un selettore di velocità?",
+     "answer": "Allora $v$ è la stessa per tutti, $v = E/B'$, e il raggio $r = mv/(qB)$ è proporzionale a $m/q$, non più alla radice."
+    }
+   ],
+   "mistake": "Fermarsi a $m = qBr/v$ come se la velocità fosse nota: dipende dalla massa, e va eliminata con la conservazione dell'energia.",
+   "noteError": "La nota (§ 2) si ferma a $m = qBr/v$ e dice che il raggio dipende da $m/q$. La formula è giusta ma $v$ non è nota: a parità di $\\Delta V$ il raggio va come $\\sqrt{m/q}$."
+  },
+  {
+   "id": "o05-forza-su-filo",
+   "question": "Perché un filo percorso da corrente sente una forza in un campo magnetico?",
+   "study": [
+    "5.3",
+    "5.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che è la somma delle forze di Lorentz sulle cariche che scorrono nel filo.",
+     "key": true
+    },
+    {
+     "text": "Scrive $\\vec F = i\\,\\vec l\\times\\vec B$, con modulo $ilB\\sin\\theta$, e dice che $\\vec l$ ha il verso della corrente.",
+     "key": true
+    },
+    {
+     "text": "Ricava la formula dal numero di portatori, $nSl$, e da $i = nqv_dS$."
+    },
+    {
+     "text": "Dice che la forza è perpendicolare al filo e al campo, e nulla se il filo è parallelo al campo."
+    },
+    {
+     "text": "Dice che il verso non dipende dal segno dei portatori."
+    },
+    {
+     "text": "Dice che su un circuito chiuso in campo uniforme la forza totale è nulla."
+    }
+   ],
+   "answer": [
+    "La corrente è fatta di cariche in moto, e su ogni carica in moto in un campo magnetico agisce la forza di Lorentz. Gli elettroni non possono uscire dal filo: trasmettono la spinta al reticolo, e il filo intero sente la forza.",
+    "Faccio il conto per un tratto rettilineo lungo $l$, di sezione $S$, in un campo uniforme. Se ci sono $n$ portatori per unità di volume, nel tratto ce ne sono $nSl$. Ciascuno ha velocità di deriva $v_d$ e sente la forza $q\\,\\vec v_d\\times\\vec B$. La somma è",
+    "$$\\vec F = (n\\,S\\,l)\\,q\\,\\vec v_d\\times\\vec B$$",
+    "Ma $n\\,q\\,v_d\\,S$ è proprio la corrente. Quindi",
+    "$$\\vec F = i\\,\\vec l\\times\\vec B, \\qquad F = i\\,l\\,B\\sin\\theta$$",
+    "Il vettore $\\vec l$ ha la lunghezza del tratto e il verso della corrente, e $\\theta$ è l'angolo fra filo e campo. La forza è massima se il filo è perpendicolare al campo, nulla se gli è parallelo.",
+    "Per il verso uso la mano destra: le dita ruotano dalla corrente verso il campo, e il pollice indica la forza. Oppure: dita lungo la corrente, campo che esce dal palmo, e il pollice dà la forza. Per esempio, corrente in avanti e campo verso l'alto: la forza è verso destra.",
+    "Il segno dei portatori non conta: se sono negativi si muovono al contrario, e i due segni meno si compensano.",
+    "Se il filo non è dritto lo divido in pezzetti e sommo. In un campo uniforme conta solo il vettore che unisce gli estremi. Quindi su un circuito chiuso la forza totale è zero: può restare però un momento che lo fa ruotare, ed è così che funziona un motore elettrico."
+   ],
+   "followUps": [
+    {
+     "question": "Una sbarra di 10 g, lunga 20 cm, è orizzontale in un campo di 0,50 T orizzontale e perpendicolare a essa. Quale corrente la tiene sospesa?",
+     "answer": "Serve $ilB = mg$: $i = 0{,}010\\cdot 9{,}81/(0{,}20\\cdot 0{,}50) \\approx 0{,}98\\,\\mathrm{A}$, con il verso che dà una forza verso l'alto."
+    },
+    {
+     "question": "Il filo sente la forza del campo che produce lui stesso?",
+     "answer": "Un filo rettilineo no: la forza totale è nulla. Fra parti diverse di un circuito invece le forze ci sono, e tendono ad allargare una spira."
+    }
+   ],
+   "mistake": "Usare la regola della mano destra con il campo che entra nel palmo: dà il verso opposto.",
+   "noteError": "La nota (§ 3) dice di usare la mano destra con $\\vec B$ entrante nel palmo: così viene il verso opposto. Con la destra il campo deve uscire dal palmo; se entra nel palmo la regola vale per la mano sinistra."
+  },
+  {
+   "id": "o05-spira-in-campo",
+   "question": "Che cosa succede a una spira percorsa da corrente in un campo magnetico uniforme?",
+   "study": [
+    "5.4",
+    "5.3"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che la forza totale è nulla, ma un momento meccanico la fa ruotare.",
+     "key": true
+    },
+    {
+     "text": "Definisce il momento magnetico, $\\mu = iS$, perpendicolare alla spira secondo la mano destra.",
+     "key": true
+    },
+    {
+     "text": "Scrive $\\vec\\tau = \\vec\\mu\\times\\vec B$, con modulo $\\mu B\\sin\\theta$, e precisa che $\\theta$ è fra la normale e il campo."
+    },
+    {
+     "text": "Ricava il momento da una spira rettangolare, con le forze su due lati opposti."
+    },
+    {
+     "text": "Dice che l'equilibrio stabile è con $\\vec\\mu$ parallelo a $\\vec B$, usando $U = -\\vec\\mu\\cdot\\vec B$."
+    },
+    {
+     "text": "Cita un'applicazione: motore elettrico o galvanometro."
+    }
+   ],
+   "answer": [
+    "Prendo una spira rettangolare di lati $a$ e $b$, percorsa da una corrente $i$, in un campo uniforme. Suppongo che possa ruotare attorno a un asse parallelo ai lati $a$, e che questi siano perpendicolari al campo.",
+    "Sui due lati $a$ agiscono forze di modulo $iaB$, uguali e opposte, perché la corrente li percorre in versi opposti. Anche le forze sui lati $b$ sono uguali e opposte, e stanno sulla stessa retta: non hanno effetto. La forza totale è quindi nulla.",
+    "Le forze sui lati $a$ però hanno rette d'azione diverse e formano una coppia. Se $\\theta$ è l'angolo fra la normale alla spira e il campo, il braccio è $b\\sin\\theta$, e il momento meccanico è",
+    "$$\\tau = i\\,a\\,B\\cdot b\\sin\\theta = i\\,S\\,B\\sin\\theta$$",
+    "dove $S = ab$ è l'area. Conviene definire il momento magnetico della spira:",
+    "$$\\vec\\mu = i\\,S\\,\\hat n, \\qquad \\vec\\tau = \\vec\\mu\\times\\vec B$$",
+    "La direzione è quella della normale, e il verso lo dà la mano destra: le dita seguono la corrente e il pollice indica $\\vec\\mu$. Con $N$ spire si moltiplica per $N$. La formula vale per una spira piana di forma qualsiasi.",
+    "Il momento tende ad allineare $\\vec\\mu$ al campo. È massimo quando il campo sta nel piano della spira, e nullo quando le è perpendicolare. L'energia potenziale è",
+    "$$U = -\\vec\\mu\\cdot\\vec B$$",
+    "minima con $\\vec\\mu$ parallelo a $\\vec B$, equilibrio stabile, e massima con $\\vec\\mu$ antiparallelo, equilibrio instabile. È la stessa struttura del dipolo elettrico.",
+    "Su questo si basano il motore elettrico e il galvanometro, dove una molla equilibra il momento e l'angolo misura la corrente."
+   ],
+   "followUps": [
+    {
+     "question": "In un motore in corrente continua, perché la spira non si ferma nella posizione di equilibrio?",
+     "answer": "Il collettore inverte la corrente a ogni mezzo giro: il momento magnetico si ribalta proprio quando la spira arriva all'equilibrio, che da stabile diventa instabile, e l'inerzia la fa proseguire."
+    },
+    {
+     "question": "E se il campo non è uniforme?",
+     "answer": "La forza totale non è più nulla: se $\\vec\\mu$ è allineato al campo, la spira è attirata dove il campo è più intenso. Così un magnete attira un altro magnete."
+    }
+   ],
+   "mistake": "Misurare l'angolo fra il campo e il piano della spira: nella formula c'è l'angolo con la normale. Con il campo nel piano della spira il momento è massimo, non nullo."
+  },
+  {
+   "id": "o05-effetto-hall",
+   "question": "Che cos'è l'effetto Hall, e che cosa permette di scoprire?",
+   "study": [
+    "5.5",
+    "5.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Descrive che cosa succede: in un conduttore con corrente, un campo perpendicolare devia i portatori su un lato e nasce una tensione trasversale.",
+     "key": true
+    },
+    {
+     "text": "Dice che il segno della tensione rivela il segno dei portatori di carica.",
+     "key": true
+    },
+    {
+     "text": "Scrive l'equilibrio fra forza elettrica e magnetica: $E_H = v_dB$."
+    },
+    {
+     "text": "Arriva a $V_H = iB/(n\\,e\\,d)$, con $d$ lo spessore lungo il campo."
+    },
+    {
+     "text": "Dice che dalla misura si ricava la densità $n$ dei portatori, oppure il campo $B$ (sonda Hall)."
+    }
+   ],
+   "answer": [
+    "Prendo una striscia conduttrice percorsa da una corrente $i$ e la metto in un campo magnetico perpendicolare alla striscia. Sui portatori, che si muovono con velocità di deriva $v_d$, agisce la forza di Lorentz, diretta di traverso rispetto alla corrente. I portatori si accumulano su un bordo, e l'altro resta con carica opposta.",
+    "Questa separazione crea un campo elettrico trasversale, che si oppone all'arrivo di altre cariche. Si raggiunge in fretta l'equilibrio, quando la forza elettrica compensa quella magnetica:",
+    "$$e\\,E_H = e\\,v_d\\,B$$",
+    "Se la striscia è larga $w$, fra i due bordi c'è la tensione di Hall, $V_H = E_H\\,w = v_d\\,B\\,w$. La velocità di deriva la ricavo dalla corrente: la sezione è larghezza per spessore, $w\\,d$, quindi $v_d = i/(n\\,e\\,w\\,d)$. Sostituendo la larghezza si semplifica:",
+    "$$V_H = \\frac{i\\,B}{n\\,e\\,d}$$",
+    "dove $d$ è lo spessore nella direzione del campo e $n$ la densità dei portatori.",
+    "A che cosa serve? Prima di tutto dà il segno dei portatori. A parità di verso della corrente, cariche positive e negative vengono spinte sullo stesso bordo: le negative si muovono al contrario, e i due segni si compensano nella forza. Quindi il bordo diventa positivo o negativo a seconda di chi trasporta la corrente. Nei metalli comuni si trova che sono elettroni; in alcuni semiconduttori prevalgono le lacune, positive.",
+    "Secondo, dalla misura di $V_H$ ricavo la densità $n$. Terzo, se conosco $n$ posso misurare il campo: è la sonda Hall.",
+    "La tensione è inversamente proporzionale a $n$. Per questo nei metalli, che hanno moltissimi elettroni, è di pochi microvolt, mentre nei semiconduttori è molto più grande."
+   ],
+   "followUps": [
+    {
+     "question": "Perché le sonde sono sottili?",
+     "answer": "Perché $V_H$ è inversamente proporzionale allo spessore $d$: più la striscia è sottile, più il segnale è grande."
+    },
+    {
+     "question": "Perché per misurare il segno dei portatori non basta misurare la corrente?",
+     "answer": "Perché cariche positive in un verso e negative in quello opposto danno la stessa corrente. Solo il campo magnetico le distingue."
+    }
+   ],
+   "mistake": "Dire che portatori positivi e negativi vanno su bordi opposti: a parità di corrente vanno sullo stesso bordo, ed è per questo che la tensione cambia segno."
+  }
+ ]
+}

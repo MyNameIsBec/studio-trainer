@@ -51,6 +51,10 @@ test.each([
   ['v_{x+1}y', 'v pedice x più 1, fine pedice y'],
   ['V_{max}', 'V pedice max'],
   ['\\mathcal{E}/R', 'f.e.m. E fratto R'],
+  ['\\dfrac{a}{b}', 'frazione a fratto b, fine frazione'],
+  ['3\\,\\mathrm{N\\cdot m}', '3 N per m'],
+  ['1\\,\\mathrm{N/(A\\cdot m)}', '1 N/(A per m)'],
+  ['9\\,\\mathrm{N\\cdot m^2/C^2}', '9 N per m al quadrato/C al quadrato'],
   ['\\comandoignoto{x}', '\\comandoignoto{x}'],
 ])('%s si legge «%s»', (tex, spoken) => expect(spokenFormula(tex)).toBe(spoken));
 
@@ -62,6 +66,16 @@ test('in tutta la banca di Fisica: nessun comando LaTeX da leggere, e le opzioni
       const read = (text: string) => splitFormulas(text).map((p, i) => (i % 2 === 1 ? spokenFormula(p) : p)).join('');
       for (const text of [q.stem, ...q.options]) expect(read(text), q.id).not.toMatch(/[\\{}^_$]|undefined/);
       expect(new Set(q.options.map((o) => read(o).toLowerCase())).size, q.id).toBe(q.options.length);
+    }
+  }
+});
+
+test('nei punti da spuntare dell’orale non resta nessun comando LaTeX da leggere', () => {
+  const dir = path.join(import.meta.dirname, '../../content/fisica/orale');
+  for (const file of fs.readdirSync(dir)) {
+    const { questions } = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')) as { questions: { id: string; points: { text: string }[] }[] };
+    for (const q of questions) for (const { text } of q.points) {
+      for (const [, tex] of text.matchAll(/\$([^$]+)\$/g)) expect(spokenFormula(tex!), `${q.id}: ${tex}`).not.toMatch(/[\\{}^_$]|undefined/);
     }
   }
 });

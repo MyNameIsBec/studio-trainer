@@ -6,6 +6,7 @@ import { resumeStep, type ChapterPath, type SubjectId, type SubjectOverview, typ
 import type { CalcModule } from '../calc/module.ts';
 import type { Config } from '../config.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
+import { loadOralBank, type OralBank } from '../oral/bank.ts';
 import { SETTINGS_KEY } from '../routes/plan.ts';
 import { openStore, type ProgressStore } from '../store/db.ts';
 import { createRModule } from '../r/module.ts';
@@ -22,6 +23,8 @@ export interface SubjectContext {
   modules: CodeExerciseModule[];
   /** Esercizi a risposta numerica; Sistemi Operativi non ne ha. */
   calc?: CalcModule;
+  /** Domande d'orale; manca se la materia non ne ha. */
+  oral?: OralBank;
   /** Se manca, `buildApp` la ricava dagli altri campi. */
   lessons?: Lessons;
   /** Errori noti delle note, da dire nelle lezioni. */
@@ -72,18 +75,21 @@ export function openSubject(
   const dir = subjectContentDir(config, profile.id);
   const theoryDir = path.join(dir, 'theory');
   const bank = open(() => loadTheoryBank(theoryDir, profile), () => loadTheoryBank('', profile), theoryDir, BANK_UNREAD);
+  const oralDir = path.join(dir, 'orale');
+  const oral = open(() => loadOralBank(oralDir, profile), () => null, oralDir, 'Domande d’orale non caricate');
   const errata = open(() => loadErrata(path.join(dir, 'errata.json'), profile), () => [], dir, 'Avvisi sugli errori delle note non caricati');
   return {
     profile, modules, calc, exerciseProblems,
     store: openStore(file),
     bank: bank.value, errata: errata.value,
-    problems: [...bank.problems, ...errata.problems],
+    ...(oral.value && oral.value.list().length > 0 && { oral: oral.value }),
+    problems: [...bank.problems, ...errata.problems, ...oral.problems],
   };
 }
 
-export const subjectLessons = (config: Config, { profile, store, bank, modules, calc, errata }: SubjectContext): Lessons =>
+export const subjectLessons = (config: Config, { profile, store, bank, modules, calc, errata, oral }: SubjectContext): Lessons =>
   createLessons({
-    vaultDir: config.vaultDir, bank, store, subject: profile, errata,
+    vaultDir: config.vaultDir, bank, store, subject: profile, errata, oral,
     exercises: () => [...modules.flatMap((m) => m.list()), ...(calc?.list() ?? []).map((e) => ({ ...e, kind: 'calc' as const }))],
   });
 
@@ -109,7 +115,7 @@ export function pathsOf(lessons: Lessons | undefined): { paths: ChapterPath[]; p
 }
 
 /** Data d'esame, avanzamento e contenuti mancanti, per la pagina iniziale. */
-export function subjectOverview(config: Config, { profile, store, bank, modules, calc, lessons, problems: unread = [], exerciseProblems = [] }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): SubjectOverview {
+export function subjectOverview(config: Config, { profile, store, bank, modules, calc, oral, lessons, problems: unread = [], exerciseProblems = [] }: Omit<SubjectContext, 'bank'> & { bank?: TheoryBank }): SubjectOverview {
   const { paths, problems } = pathsOf(lessons);
   const required = paths.flatMap((p) => p.steps).filter((s) => !s.optional);
   const next = resumeStep(paths);
@@ -124,6 +130,7 @@ export function subjectOverview(config: Config, { profile, store, bank, modules,
     resume: next && { chapter: next.chapter, sezione: next.step.sezione, title: next.step.title },
     started: paths.some((p) => p.steps.some((s) => s.status !== 'da-fare')),
     questions, exercises, calc: hasCalc,
+    ...(oral && { oral: true as const }),
     // Il campo c'è solo dove è vero: quello di Sistemi Operativi resta com'era.
     ...(modules.some((m) => m.kind === 'r' && m.list().length > 0) && { r: true }),
     missing: [

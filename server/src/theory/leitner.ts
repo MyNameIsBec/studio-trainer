@@ -19,7 +19,7 @@ export function nextState(prev: LeitnerState | null, correct: boolean, now: stri
 }
 
 /** Quanti giorni mancano alla scadenza (≤ 0: scaduta). La scatola 1 scade subito. */
-const daysToDue = (s: LeitnerState, now: string): number => INTERVAL_DAYS[s.box - 1]! - daysBetween(romeDay(s.lastReview), romeDay(now));
+export const daysToDue = (s: LeitnerState, now: string): number => INTERVAL_DAYS[s.box - 1]! - daysBetween(romeDay(s.lastReview), romeDay(now));
 
 export function isDue(s: LeitnerState, now: string): boolean {
   return daysToDue(s, now) <= 0;

@@ -1,7 +1,8 @@
-import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { createContext, type ComponentChildren, type JSX } from 'preact';
+import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Tokens } from 'marked';
 import { isSafeHref, keyTerms, parseNote, wikilinkHref, type NoteToken } from '../note-markdown.ts';
+import { spokenFormula } from '../spoken-formula.ts';
 import { subjectKey, useSubject } from '../subject.ts';
 
 const COVER_KEY = 'studia:copri-termini';
@@ -10,10 +11,14 @@ export interface NoteTextProps {
   text: string;
   /** false: testo in chiaro e senza comandi, per rileggere dopo un errore. */
   cover?: boolean;
+  /** Il testo dà il nome a un comando (il punto accanto a una casella): le formule si dicono a parole, come in `RichText`. */
+  naming?: boolean;
 }
 
+const Naming = createContext(false);
+
 /** Testo di una nota con i termini chiave coperti, da ricordare prima di scoprirli. */
-export function NoteText({ text, cover = true }: NoteTextProps) {
+export function NoteText({ text, cover = true, naming = false }: NoteTextProps) {
   const coverKey = subjectKey(useSubject().id, COVER_KEY);
   const { tokens, terms, numbers } = useMemo(() => {
     const parsed = parseNote(text);
@@ -58,7 +63,7 @@ export function NoteText({ text, cover = true }: NoteTextProps) {
         </div>
         </>
       )}
-      <div class="markdown">{renderAll(tokens, strong)}</div>
+      <div class="markdown"><Naming.Provider value={naming}>{renderAll(tokens, strong)}</Naming.Provider></div>
     </div>
   );
 }
@@ -120,10 +125,14 @@ function Node({ token, strong }: { token: NoteToken; strong: Strong }): JSX.Elem
       const { target, label } = token as Tokens.Generic;
       return <WikiLink target={target} label={label} />;
     }
-    case 'formula': return <Formula tex={(token as Tokens.Generic).tex} source={token.raw} />;
-    case 'formulaBlock': return <Formula tex={(token as Tokens.Generic).tex} source={token.raw.trim()} display />;
+    case 'formula': return <NoteFormula tex={(token as Tokens.Generic).tex} source={token.raw} />;
+    case 'formulaBlock': return <NoteFormula tex={(token as Tokens.Generic).tex} source={token.raw.trim()} display />;
     default: return <span data-unknown={token.type}>{token.raw}</span>;
   }
+}
+
+function NoteFormula(props: { tex: string; source: string; display?: boolean }) {
+  return <Formula {...props} label={useContext(Naming) ? spokenFormula(props.tex) : undefined} />;
 }
 
 function WikiLink({ target, label }: { target: string; label: string }) {

@@ -1,0 +1,387 @@
+{
+ "chapter": 4,
+ "questions": [
+  {
+   "id": "o04-corrente-deriva",
+   "question": "Che cos'è la corrente elettrica, e quanto vanno veloci gli elettroni in un filo?",
+   "study": [
+    "4.1"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Definisce la corrente come carica che attraversa una sezione nell'unità di tempo, $i = dq/dt$.",
+     "key": true
+    },
+    {
+     "text": "Dice che la velocità di deriva degli elettroni è piccolissima, frazioni di millimetro al secondo.",
+     "key": true
+    },
+    {
+     "text": "Dice che il verso convenzionale è quello delle cariche positive, opposto al moto degli elettroni."
+    },
+    {
+     "text": "Scrive $i = n\\,e\\,v_d\\,S$ e dice che cosa sono $n$ e $S$."
+    },
+    {
+     "text": "Spiega perché la lampada si accende subito: a propagarsi in fretta è il campo, non gli elettroni."
+    }
+   ],
+   "answer": [
+    "La corrente elettrica è la carica che attraversa una sezione del conduttore, divisa per il tempo:",
+    "$$i = \\frac{dq}{dt}$$",
+    "Si misura in ampere: un ampere è un coulomb al secondo. Per convenzione il verso è quello in cui si muoverebbero cariche positive. Nei metalli si muovono gli elettroni, che sono negativi, quindi vanno nel verso opposto alla corrente.",
+    "Per capire quanto vanno veloci devo distinguere due moti. Gli elettroni hanno un moto disordinato molto rapido, che però in media non trasporta carica: tanti vanno a destra quanti a sinistra. Se c'è un campo elettrico nel filo si aggiunge un piccolo spostamento medio, sempre dalla stessa parte: è la velocità di deriva, $v_d$.",
+    "La lego alla corrente così. In un tempo $dt$ attraversano la sezione $S$ gli elettroni contenuti in un cilindro lungo $v_d\\,dt$. Se per unità di volume ce ne sono $n$, la carica passata è $n\\,e\\,S\\,v_d\\,dt$, e quindi",
+    "$$i = n\\,e\\,S\\,v_d \\quad\\Rightarrow\\quad v_d = \\frac{i}{n\\,e\\,S}$$",
+    "Metto dei numeri. Nel rame ci sono circa $8{,}5\\times 10^{28}$ elettroni liberi per metro cubo. Con un ampere in un filo di un millimetro quadrato la deriva è di circa sette centesimi di millimetro al secondo: per fare un metro un elettrone impiega quasi quattro ore.",
+    "Eppure la lampada si accende subito. Il motivo è che gli elettroni riempiono già tutto il filo. Quando chiudo l'interruttore, è il campo elettrico a propagarsi lungo il circuito a una velocità vicina a quella della luce, e tutti gli elettroni cominciano a muoversi quasi insieme."
+   ],
+   "followUps": [
+    {
+     "question": "Se a parità di corrente il filo si restringe, che cosa cambia?",
+     "answer": "La corrente è la stessa in ogni sezione, perché la carica si conserva. Dove $S$ è minore, $v_d$ e la densità di corrente $j = i/S$ sono maggiori."
+    },
+    {
+     "question": "La corrente è un vettore?",
+     "answer": "No, è uno scalare con un verso convenzionale: nei nodi si somma come un numero. Il vettore è la densità di corrente $\\vec j$, e la corrente è il suo flusso attraverso la sezione."
+    }
+   ],
+   "mistake": "Dire che la corrente si consuma attraversando una lampada: in un circuito in serie è la stessa prima e dopo. A essere ceduta è l'energia."
+  },
+  {
+   "id": "o04-legge-di-ohm",
+   "question": "Mi parli della legge di Ohm e di come si spiega con gli elettroni nel metallo.",
+   "study": [
+    "4.2",
+    "4.1"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che per i conduttori ohmici tensione e corrente sono proporzionali, $V = Ri$, con $R$ costante a temperatura fissata.",
+     "key": true
+    },
+    {
+     "text": "Spiega il modello: gli elettroni accelerano nel campo, urtano il reticolo e in media hanno una velocità proporzionale al campo.",
+     "key": true
+    },
+    {
+     "text": "Scrive la forma locale, $\\vec j = \\sigma\\vec E$, con $\\sigma = ne^2\\tau/m$."
+    },
+    {
+     "text": "Scrive $R = \\rho\\,l/S$ e dice da che cosa dipende."
+    },
+    {
+     "text": "Fa un esempio non ohmico: un diodo, o una lampadina a incandescenza."
+    }
+   ],
+   "answer": [
+    "La legge di Ohm dice che in molti conduttori, per esempio nei metalli a temperatura costante, la corrente è proporzionale alla tensione applicata: $V = Ri$. La costante $R$ è la resistenza, in ohm. Il contenuto della legge non è la formula, che si può sempre usare per definire $R$, ma il fatto che $R$ non cambia al variare della tensione.",
+    "Per spiegarla uso il modello di Drude e Lorentz. Gli elettroni liberi si muovono fra gli ioni del reticolo. Un campo elettrico li accelera, con accelerazione $eE/m$. Ogni tanto però urtano il reticolo e perdono la velocità acquistata. Se $\\tau$ è il tempo medio fra gli urti, la velocità media che acquistano è",
+    "$$v_d = \\frac{e\\,\\tau}{m}\\,E$$",
+    "in verso opposto al campo, perché sono negativi. Non accelerano senza fine: gli urti agiscono come un attrito.",
+    "La densità di corrente è $j = n\\,e\\,v_d$, quindi",
+    "$$\\vec j = \\sigma\\,\\vec E, \\qquad \\sigma = \\frac{n\\,e^2\\,\\tau}{m}$$",
+    "Questa è la forma locale della legge di Ohm: corrente e campo sono proporzionali in ogni punto. La costante $\\sigma$ è la conducibilità, e il suo inverso $\\rho$ è la resistività.",
+    "Torno alla forma con la tensione. In un filo di lunghezza $l$ e sezione $S$ il campo è $V/l$ e la corrente è $jS$. Sostituendo trovo",
+    "$$V = \\rho\\,\\frac{l}{S}\\,i \\quad\\Rightarrow\\quad R = \\rho\\,\\frac{l}{S}$$",
+    "La resistenza cresce con la lunghezza e diminuisce con la sezione; $\\rho$ dipende dal materiale e dalla temperatura.",
+    "Non tutti i dispositivi seguono la legge di Ohm: in un diodo la corrente dipende dal verso della tensione e non le è proporzionale."
+   ],
+   "followUps": [
+    {
+     "question": "Perché per una lampadina a incandescenza $V$ e $i$ non sono proporzionali?",
+     "answer": "Perché al crescere della corrente il filamento si scalda, e la resistività aumenta: a caldo la resistenza può essere dieci volte quella a freddo."
+    },
+    {
+     "question": "Se tiro un filo fino a raddoppiarne la lunghezza, a volume costante?",
+     "answer": "La sezione si dimezza e la lunghezza raddoppia: la resistenza diventa quattro volte tanto."
+    }
+   ],
+   "mistake": "Presentare $V = Ri$ come una legge che vale per tutto: come definizione di $R$ vale sempre, ma la legge di Ohm è l'affermazione che $R$ è costante."
+  },
+  {
+   "id": "o04-effetto-joule",
+   "question": "Che cos'è l'effetto Joule, e come cambia la resistenza con la temperatura?",
+   "study": [
+    "4.3",
+    "4.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che in una resistenza l'energia elettrica diventa calore, per gli urti degli elettroni con il reticolo.",
+     "key": true
+    },
+    {
+     "text": "Scrive la potenza $P = Vi$, e per una resistenza $P = Ri^2 = V^2/R$.",
+     "key": true
+    },
+    {
+     "text": "Ricava $P = Vi$: una carica $dq$ che attraversa la tensione $V$ cede l'energia $V\\,dq$."
+    },
+    {
+     "text": "Dice che nei metalli la resistività cresce con la temperatura, in modo circa lineare: $\\rho = \\rho_0[1 + \\alpha(T - T_0)]$.",
+     "key": true
+    },
+    {
+     "text": "Dice che nei semiconduttori invece diminuisce, perché aumentano i portatori."
+    },
+    {
+     "text": "Accenna ai superconduttori: resistività nulla sotto una temperatura critica."
+    }
+   ],
+   "answer": [
+    "L'effetto Joule è la trasformazione di energia elettrica in calore in un conduttore percorso da corrente. Gli elettroni ricevono energia dal campo e la cedono al reticolo con gli urti: il reticolo vibra di più, cioè il materiale si scalda.",
+    "Quanto vale la potenza? In un tempo $dt$ passa una carica $dq = i\\,dt$, che attraversa la differenza di potenziale $V$ e perde l'energia $V\\,dq$. Divido per $dt$:",
+    "$$P = V\\,i$$",
+    "Questa vale per qualunque componente. Se il componente è una resistenza uso la legge di Ohm e ottengo altre due forme:",
+    "$$P = R\\,i^2 = \\frac{V^2}{R}$$",
+    "L'unità è il watt. Quale forma conviene dipende da che cosa è fissato: se due resistenze sono in serie hanno la stessa corrente, e scalda di più la maggiore; se sono in parallelo hanno la stessa tensione, e scalda di più la minore.",
+    "A volte l'effetto è voluto, come in una stufa o in un fusibile. Altre volte è una perdita, come nelle linee elettriche.",
+    "Passo alla temperatura. In un metallo, se la temperatura cresce, gli ioni vibrano di più e gli urti sono più frequenti: la resistività aumenta. In un intervallo non troppo grande l'aumento è lineare:",
+    "$$\\rho(T) = \\rho_0\\left[1 + \\alpha\\,(T - T_0)\\right]$$",
+    "dove $\\alpha$ è il coefficiente di temperatura. In un semiconduttore succede il contrario: scaldandolo si liberano più portatori di carica, e questo conta più degli urti. La resistività diminuisce, e $\\alpha$ è negativo. I superconduttori, infine, sotto una temperatura critica hanno resistività nulla: la corrente circola senza dissipare."
+   ],
+   "followUps": [
+    {
+     "question": "Perché l'energia elettrica si trasporta ad alta tensione?",
+     "answer": "A parità di potenza trasportata $P = Vi$, con una tensione più alta la corrente è minore, e le perdite nella linea vanno come $Ri^2$."
+    },
+    {
+     "question": "Quando una lampadina a incandescenza assorbe più potenza: appena accesa o a regime?",
+     "answer": "Appena accesa: il filamento è freddo, $R$ è piccola e la tensione è la stessa, quindi $V^2/R$ è maggiore. Per questo spesso si brucia all'accensione."
+    }
+   ],
+   "mistake": "Concludere da $P = Ri^2$ che la potenza cresce sempre con $R$: a tensione fissata vale $V^2/R$, e cala. Bisogna dire che cosa resta costante."
+  },
+  {
+   "id": "o04-kirchhoff",
+   "question": "Enunci le leggi di Kirchhoff e dica da quali principi vengono.",
+   "study": [
+    "4.4",
+    "4.5"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Legge dei nodi: la somma delle correnti entranti è uguale alla somma delle uscenti.",
+     "key": true
+    },
+    {
+     "text": "Legge delle maglie: lungo una maglia chiusa la somma algebrica delle differenze di potenziale è nulla.",
+     "key": true
+    },
+    {
+     "text": "Collega i nodi alla conservazione della carica.",
+     "key": true
+    },
+    {
+     "text": "Collega le maglie alla conservazione dell'energia, cioè al campo conservativo.",
+     "key": true
+    },
+    {
+     "text": "Spiega i segni: si fissa un verso di percorrenza, e in una resistenza percorsa nel verso della corrente il potenziale scende di $Ri$."
+    },
+    {
+     "text": "Dice che se una corrente viene negativa il verso reale è opposto a quello scelto."
+    }
+   ],
+   "answer": [
+    "Le leggi di Kirchhoff servono a trovare le correnti in una rete, anche quando non si riduce a serie e paralleli. Un nodo è un punto dove si incontrano almeno tre rami. Una maglia è un percorso chiuso nella rete.",
+    "La prima legge riguarda i nodi: la somma delle correnti che entrano in un nodo è uguale alla somma di quelle che escono.",
+    "$$\\sum i_{entranti} = \\sum i_{uscenti}$$",
+    "Viene dalla conservazione della carica. In regime stazionario in un nodo la carica non si accumula, quindi tanta ne arriva e tanta ne parte.",
+    "La seconda legge riguarda le maglie: se faccio il giro di una maglia e sommo tutte le differenze di potenziale con il loro segno, ottengo zero.",
+    "$$\\sum_k \\Delta V_k = 0$$",
+    "Viene dalla conservazione dell'energia: il potenziale ha un solo valore in ogni punto, quindi tornando al punto di partenza una carica non ha né guadagnato né perso energia.",
+    "In pratica procedo così. Assegno a ogni ramo una corrente, con un verso scelto a piacere. Scelgo il verso in cui percorrere ogni maglia. Se attraverso una resistenza nel verso della corrente, il potenziale scende di $Ri$; se la attraverso al contrario, sale. Se attraverso un generatore dal polo negativo al positivo, il potenziale sale della fem.",
+    "Se la rete ha $n$ nodi e $b$ rami scrivo $n-1$ equazioni ai nodi, perché l'ultima dipende dalle altre, e $b-n+1$ equazioni alle maglie indipendenti: in tutto $b$, quante sono le correnti. Se alla fine una corrente risulta negativa non ho sbagliato: il verso vero è opposto a quello che avevo scelto, e il modulo è giusto."
+   ],
+   "followUps": [
+    {
+     "question": "Ricavi da qui la resistenza equivalente di due resistenze in serie e in parallelo.",
+     "answer": "In serie la corrente è la stessa e le tensioni si sommano: $R = R_1 + R_2$. In parallelo la tensione è la stessa e le correnti si sommano: $1/R = 1/R_1 + 1/R_2$."
+    },
+    {
+     "question": "Come si collegano amperometro e voltmetro?",
+     "answer": "L'amperometro in serie, con resistenza interna piccolissima; il voltmetro in parallelo, con resistenza grandissima. L'amperometro in parallelo rischia di bruciarsi; il voltmetro in serie non si danneggia, ma quasi blocca la corrente."
+    },
+    {
+     "question": "La legge delle maglie vale sempre?",
+     "answer": "Va usata con attenzione se un flusso magnetico variabile attraversa la maglia: il campo indotto non è conservativo, e la sua fem va messa nel conto."
+    }
+   ],
+   "mistake": "Cambiare convenzione a metà maglia: una volta scelti i versi delle correnti e del giro, i segni si mettono di conseguenza fino in fondo.",
+   "noteError": "La nota (§ 4, «Strumenti di misura») dice che si brucia anche un voltmetro in serie. Rischia solo l'amperometro in parallelo: il voltmetro in serie altera il circuito ma non si danneggia."
+  },
+  {
+   "id": "o04-generatore-reale",
+   "question": "Che cos'è la forza elettromotrice, e perché la tensione ai capi di una batteria cala quando eroga corrente?",
+   "study": [
+    "4.5",
+    "4.4"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che la fem è l'energia fornita dal generatore per unità di carica: si misura in volt e non è una forza.",
+     "key": true
+    },
+    {
+     "text": "Dice che un generatore reale ha una resistenza interna $r$, e scrive $V = \\mathcal{E} - ri$.",
+     "key": true
+    },
+    {
+     "text": "Dice che la tensione è uguale alla fem solo a circuito aperto, quando la corrente è nulla."
+    },
+    {
+     "text": "Trova la corrente su un carico $R$: $i = \\mathcal{E}/(R + r)$."
+    },
+    {
+     "text": "Fa il bilancio delle potenze: $\\mathcal{E}i = Ri^2 + ri^2$."
+    }
+   ],
+   "answer": [
+    "In un circuito le cariche perdono energia nelle resistenze. Perché la corrente continui serve qualcosa che gliela restituisca: è il generatore. Dentro una batteria sono le reazioni chimiche a portare le cariche positive dal polo negativo al positivo, contro il campo elettrostatico.",
+    "La forza elettromotrice, o fem, è il lavoro che il generatore compie per ogni unità di carica che lo attraversa. Il nome è storico e può ingannare: non è una forza, è un'energia divisa per una carica, e si misura in volt.",
+    "Un generatore reale però ha una sua resistenza interna, che indico con $r$. Quando eroga una corrente $i$, una parte della fem serve a far passare la corrente attraverso il generatore stesso. Ai morsetti resta",
+    "$$V = \\mathcal{E} - r\\,i$$",
+    "Quindi più corrente chiedo, più la tensione cala. Le due grandezze coincidono solo se la corrente è zero, cioè a circuito aperto. È anche il modo di misurare la fem: un voltmetro assorbe pochissima corrente.",
+    "Se collego un carico $R$, le due resistenze sono in serie e la corrente è",
+    "$$i = \\frac{\\mathcal{E}}{R + r}$$",
+    "Per esempio, una fem di 12 volt con resistenza interna di mezzo ohm, su un carico di 5,5 ohm, dà 2 ampere: ai morsetti misuro 11 volt.",
+    "Lo stesso vale per la potenza. Il generatore produce $\\mathcal{E}i$; una parte, $Ri^2$, arriva al carico, e il resto, $ri^2$, scalda la batteria. In cortocircuito la corrente è limitata solo da $r$: può essere molto grande, ed è pericolosa.",
+    "Si vede nelle automobili: quando il motorino di avviamento chiede molta corrente, i fari si abbassano."
+   ],
+   "followUps": [
+    {
+     "question": "La tensione ai morsetti può essere maggiore della fem?",
+     "answer": "Sì, quando la batteria viene caricata: la corrente entra dal polo positivo e $V = \\mathcal{E} + ri$."
+    },
+    {
+     "question": "Per quale carico la potenza trasferita è massima?",
+     "answer": "Per $R = r$. Lì però il rendimento è solo del 50%: metà della potenza scalda il generatore."
+    }
+   ],
+   "mistake": "Trattare la batteria come un generatore di corrente costante: è la fem a essere (quasi) fissa, mentre la corrente dipende da che cosa ci si collega."
+  },
+  {
+   "id": "o04-circuito-rc",
+   "question": "Come si carica un condensatore attraverso una resistenza?",
+   "study": [
+    "4.7",
+    "4.6"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Scrive l'equazione della maglia: $\\mathcal{E} = Ri + q/C$, con $i = dq/dt$.",
+     "key": true
+    },
+    {
+     "text": "Dice che la carica cresce in modo esponenziale verso $C\\mathcal{E}$, con costante di tempo $\\tau = RC$.",
+     "key": true
+    },
+    {
+     "text": "Scrive $q(t) = C\\mathcal{E}(1 - e^{-t/\\tau})$, con il condensatore scarico all'inizio."
+    },
+    {
+     "text": "Dice che la corrente è massima all'inizio, $\\mathcal{E}/R$, e si spegne con la stessa $\\tau$."
+    },
+    {
+     "text": "Dà il significato di $\\tau$: dopo $\\tau$ la carica è al 63%, dopo $5\\tau$ è in pratica completa."
+    },
+    {
+     "text": "Dice che la tensione sul condensatore non può saltare, la corrente sì."
+    }
+   ],
+   "answer": [
+    "Collego in serie un generatore di fem $\\mathcal{E}$, una resistenza $R$ e un condensatore $C$ scarico, e chiudo l'interruttore al tempo zero.",
+    "In ogni istante la fem si divide fra la resistenza e il condensatore:",
+    "$$\\mathcal{E} = R\\,i + \\frac{q}{C}, \\qquad i = \\frac{dq}{dt}$$",
+    "Prima ragiono, poi risolvo. All'inizio il condensatore è scarico e la sua tensione è zero: tutta la fem sta sulla resistenza, e la corrente è massima, $\\mathcal{E}/R$. Man mano che la carica si accumula, la tensione del condensatore cresce, ne resta meno per la resistenza e la corrente diminuisce. Alla fine il condensatore ha la tensione del generatore e la corrente è nulla: a regime è come un circuito aperto.",
+    "Sostituendo la corrente ottengo un'equazione del primo ordine per la carica. Con $q(0) = 0$ la soluzione è",
+    "$$q(t) = C\\mathcal{E}\\left(1 - e^{-t/\\tau}\\right), \\qquad i(t) = \\frac{\\mathcal{E}}{R}\\,e^{-t/\\tau}, \\qquad \\tau = RC$$",
+    "Il prodotto $RC$ è un tempo, la costante di tempo. Dopo un tempo $\\tau$ la carica è al 63% del valore finale e la corrente è scesa al 37%. Dopo cinque $\\tau$ manca meno dell'uno per cento. Con 10 chiloohm e 100 microfarad, $\\tau$ è un secondo.",
+    "Un punto importante: la tensione sul condensatore non può saltare, perché per cambiare la carica di colpo servirebbe una corrente infinita. La corrente invece salta, da zero a $\\mathcal{E}/R$, quando chiudo.",
+    "Se poi tolgo il generatore e chiudo il circuito sulla resistenza, il condensatore si scarica con la stessa costante di tempo: $q = Q_0\\,e^{-t/\\tau}$, e la corrente ha verso opposto a quello della carica."
+   ],
+   "followUps": [
+    {
+     "question": "E se il condensatore ha già una tensione $V_0$ quando chiudo?",
+     "answer": "Parte da $V_0$: $V_C(t) = \\mathcal{E} + (V_0 - \\mathcal{E})e^{-t/\\tau}$. La corrente iniziale è $(\\mathcal{E} - V_0)/R$."
+    },
+    {
+     "question": "Quanta energia si dissipa nella resistenza durante la carica?",
+     "answer": "$\\frac{1}{2}C\\mathcal{E}^2$, quanta ne resta nel condensatore. Non dipende da $R$: una resistenza maggiore dissipa meno potenza ma per più tempo."
+    },
+    {
+     "question": "Attraverso il condensatore passa davvero corrente?",
+     "answer": "Fra le armature non passano cariche. La corrente nei fili c'è perché su un'armatura la carica si accumula e sull'altra si sottrae: $i = C\\,dV/dt$."
+    }
+   ],
+   "mistake": "Dire che dopo un tempo $\\tau$ il condensatore è carico, o carico a metà: è al 63%. La metà si raggiunge prima, a $\\tau\\ln 2$.",
+   "noteError": "La nota (§ 7) dice che in $t = 0^+$ il condensatore si comporta come un cortocircuito: vale solo se è scarico. Se ha già una tensione $V_0$ si comporta come un generatore di tensione $V_0$."
+  },
+  {
+   "id": "o04-resistenze-serie-parallelo",
+   "question": "Ricavi la resistenza equivalente in serie e in parallelo, e mi spieghi che cos'è un partitore di tensione.",
+   "study": [
+    "4.4",
+    "4.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "In serie: dice che la corrente è la stessa e le tensioni si sommano, quindi $R_{eq} = R_1 + R_2$.",
+     "key": true
+    },
+    {
+     "text": "In parallelo: dice che la tensione è la stessa e le correnti si sommano, quindi $1/R_{eq} = 1/R_1 + 1/R_2$.",
+     "key": true
+    },
+    {
+     "text": "Spiega il partitore: due resistenze in serie si dividono la tensione, $V_1 = V_{in}R_1/(R_1 + R_2)$.",
+     "key": true
+    },
+    {
+     "text": "Collega le due regole alle leggi di Kirchhoff, delle maglie e dei nodi."
+    },
+    {
+     "text": "Dice che in serie la resistenza è maggiore della più grande, in parallelo minore della più piccola."
+    },
+    {
+     "text": "Dice quando vale la formula del partitore: se dal punto di mezzo non si preleva corrente, o se ne preleva pochissima."
+    },
+    {
+     "text": "Fa un esempio d'uso: il potenziometro."
+    }
+   ],
+   "answer": [
+    "La resistenza equivalente è quella che, con la stessa tensione, lascia passare la stessa corrente.",
+    "In serie c'è un solo percorso, quindi la corrente è la stessa in tutte e due le resistenze: la carica non si accumula da nessuna parte. Le tensioni si sommano, per la legge delle maglie:",
+    "$$V = R_1i + R_2i \\quad\\Rightarrow\\quad R_{eq} = R_1 + R_2$$",
+    "In parallelo i due estremi sono in comune, quindi la tensione è la stessa. La corrente si divide nei due rami, e per la legge dei nodi la totale è la somma:",
+    "$$i = \\frac{V}{R_1} + \\frac{V}{R_2} \\quad\\Rightarrow\\quad \\frac{1}{R_{eq}} = \\frac{1}{R_1} + \\frac{1}{R_2}$$",
+    "Per due resistenze è il prodotto diviso la somma. Viene un valore minore della più piccola, perché ogni ramo in più è un'altra strada per la corrente. In serie invece il valore è maggiore della più grande.",
+    "Il partitore di tensione è un'applicazione della serie. Collego due resistenze in serie a una tensione $V_{in}$. La corrente è $V_{in}/(R_1 + R_2)$, e su $R_1$ trovo",
+    "$$V_1 = V_{in}\\,\\frac{R_1}{R_1 + R_2}$$",
+    "Ogni resistenza prende una parte della tensione proporzionale al suo valore. Così da una tensione fissa ne ottengo una più bassa. Se il punto di contatto fra le due è mobile ho un potenziometro, che dà una tensione variabile da zero a $V_{in}$: è la manopola del volume.",
+    "La formula però vale se dal punto di mezzo non prelevo corrente. Se ai capi di $R_1$ collego un carico, questo va in parallelo a $R_1$, la resistenza di quel tratto diminuisce e la tensione scende. L'effetto è piccolo se il carico è molto maggiore di $R_1$. Per esempio, con 12 volt e due resistenze da mille ohm ho 6 volt; se aggiungo un carico anch'esso da mille ohm scendo a 4."
+   ],
+   "followUps": [
+    {
+     "question": "Come si divide la corrente fra due rami in parallelo?",
+     "answer": "Al contrario delle resistenze: $i_1 = i\\,R_2/(R_1 + R_2)$. Passa più corrente dove la resistenza è minore."
+    },
+    {
+     "question": "Perché in casa gli apparecchi sono collegati in parallelo?",
+     "answer": "Così hanno tutti la stessa tensione, e ognuno si accende e si spegne senza toccare gli altri. Le correnti però si sommano: se sono troppi scatta l'interruttore di sicurezza."
+    }
+   ],
+   "mistake": "In parallelo, sommare i reciproci e dimenticare di rovesciare il risultato: la somma dà $1/R_{eq}$, non $R_{eq}$."
+  }
+ ]
+}

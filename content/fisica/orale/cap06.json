@@ -1,0 +1,330 @@
+{
+ "chapter": 6,
+ "questions": [
+  {
+   "id": "o06-biot-savart",
+   "question": "Come si calcola il campo magnetico di una corrente? Faccia l'esempio della spira circolare.",
+   "study": [
+    "6.1",
+    "6.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Scrive la legge per un elemento di corrente: $d\\vec B = \\dfrac{\\mu_0}{4\\pi}\\dfrac{i\\,d\\vec l\\times\\hat r}{r^2}$.",
+     "key": true
+    },
+    {
+     "text": "Dice che il campo di un elemento è perpendicolare sia all'elemento sia alla congiungente, e che il campo totale è la somma vettoriale.",
+     "key": true
+    },
+    {
+     "text": "Nel centro della spira osserva che tutti i contributi hanno la stessa direzione, lungo l'asse."
+    },
+    {
+     "text": "Arriva a $B = \\mu_0 i/(2R)$ nel centro.",
+     "key": true
+    },
+    {
+     "text": "Trova il verso con la mano destra: dita lungo la corrente, pollice lungo il campo."
+    }
+   ],
+   "answer": [
+    "Il campo magnetico è prodotto dalle correnti. Per calcolarlo divido il circuito in elementi $d\\vec l$, orientati come la corrente. La prima legge di Laplace dice quanto campo dà ciascuno, in un punto a distanza $r$:",
+    "$$d\\vec B = \\frac{\\mu_0}{4\\pi}\\,\\frac{i\\,d\\vec l\\times\\hat r}{r^2}$$",
+    "Il versore $\\hat r$ va dall'elemento al punto, e $\\mu_0$ è la permeabilità del vuoto, $4\\pi\\times 10^{-7}\\,\\mathrm{T\\cdot m/A}$. Come per una carica puntiforme il campo diminuisce con il quadrato della distanza. Ma la direzione è diversa: per il prodotto vettoriale il campo è perpendicolare sia all'elemento sia alla congiungente. Un elemento non produce campo lungo la propria direzione.",
+    "Il campo totale è la somma vettoriale di tutti i contributi, cioè l'integrale sul circuito: è la legge di Biot e Savart.",
+    "Prendo una spira circolare di raggio $R$ e cerco il campo nel centro. Ogni elemento dista $R$ dal centro ed è perpendicolare al raggio, quindi il seno vale uno. Tutti i contributi sono diretti lungo l'asse, con lo stesso verso: posso sommare i moduli. La somma dei $dl$ è la circonferenza:",
+    "$$B = \\frac{\\mu_0}{4\\pi}\\,\\frac{i}{R^2}\\cdot 2\\pi R = \\frac{\\mu_0\\,i}{2R}$$",
+    "Il verso lo dà la mano destra: se le dita seguono la corrente, il pollice indica il campo.",
+    "Lungo l'asse, a distanza $z$, resta solo la componente assiale, e si ottiene",
+    "$$B(z) = \\frac{\\mu_0\\,i\\,R^2}{2\\,(R^2 + z^2)^{3/2}}$$",
+    "Per $z = 0$ ritrovo il valore nel centro. Da molto lontano il campo va come uno su $z$ cubo: la spira si comporta come un dipolo magnetico, l'analogo di quello elettrico."
+   ],
+   "followUps": [
+    {
+     "question": "E se le spire sono $N$, tutte vicine?",
+     "answer": "I campi si sommano: $B = N\\mu_0 i/(2R)$ nel centro."
+    },
+    {
+     "question": "Un tratto di filo dritto che punta verso il centro della spira, quanto campo dà nel centro?",
+     "answer": "Zero: $d\\vec l$ è parallelo a $\\hat r$ e il prodotto vettoriale è nullo."
+    }
+   ],
+   "mistake": "Confondere le formule della spira e del filo: nel centro della spira è $\\mu_0 i/(2R)$, a distanza $r$ da un filo è $\\mu_0 i/(2\\pi r)$."
+  },
+  {
+   "id": "o06-ampere",
+   "question": "Mi enunci il teorema di Ampère e lo usi per trovare il campo di un filo.",
+   "study": [
+    "6.3",
+    "6.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Enuncia: la circuitazione di $\\vec B$ lungo una linea chiusa è $\\mu_0$ per la corrente concatenata.",
+     "key": true
+    },
+    {
+     "text": "Spiega «concatenata»: la corrente netta che attraversa una superficie che ha la linea come bordo, con il segno.",
+     "key": true
+    },
+    {
+     "text": "Usa la simmetria del filo: linee di campo circolari, modulo costante a distanza fissata.",
+     "key": true
+    },
+    {
+     "text": "Ricava $B\\cdot 2\\pi r = \\mu_0 i$, quindi $B = \\mu_0 i/(2\\pi r)$.",
+     "key": true
+    },
+    {
+     "text": "Dice che se la corrente concatenata è nulla non è detto che lo sia il campo."
+    },
+    {
+     "text": "Dice che in questa forma vale per correnti stazionarie; altrimenti serve la corrente di spostamento."
+    }
+   ],
+   "answer": [
+    "Il teorema di Ampère lega il campo magnetico alle correnti che lo producono. Prendo una linea chiusa qualsiasi e calcolo la circuitazione del campo, cioè sommo lungo la linea il prodotto scalare fra $\\vec B$ e lo spostamento. Il teorema dice che il risultato è",
+    "$$\\oint \\vec B\\cdot d\\vec l = \\mu_0\\,i_{conc}$$",
+    "La corrente concatenata è quella netta che attraversa una superficie che ha la linea come contorno. Il segno lo dà la mano destra: se le dita seguono il verso di percorrenza, sono positive le correnti dirette come il pollice.",
+    "Lo applico a un filo rettilineo molto lungo. Per simmetria il campo ha lo stesso modulo in tutti i punti a distanza $r$ dal filo, e le linee di campo sono circonferenze centrate sul filo. Scelgo proprio una di queste come linea chiusa. Il campo è tangente ovunque e costante in modulo, quindi la circuitazione è il campo per la lunghezza della circonferenza:",
+    "$$B\\cdot 2\\pi r = \\mu_0\\,i \\quad\\Rightarrow\\quad B = \\frac{\\mu_0\\,i}{2\\pi r}$$",
+    "Il campo diminuisce come uno su $r$. Il verso è quello delle dita della mano destra, se il pollice è lungo la corrente. Per dare un'idea: a un centimetro da un filo con 10 ampere il campo è $2\\times 10^{-4}\\,\\mathrm{T}$, circa quattro volte quello terrestre.",
+    "Una corrente che passa fuori dalla linea non contribuisce alla circuitazione, ma contribuisce al campo in ogni punto. È la stessa situazione di Gauss con le cariche esterne. E come per Gauss, il teorema permette di ricavare il campo solo se c'è abbastanza simmetria: filo, solenoide, toroide.",
+    "Un'ultima precisazione: così scritto il teorema vale per correnti stazionarie. Se il campo elettrico varia nel tempo bisogna aggiungere la corrente di spostamento, come ha fatto Maxwell."
+   ],
+   "followUps": [
+    {
+     "question": "Com'è il campo dentro un filo di raggio $R$ con corrente uniforme?",
+     "answer": "Conta solo la corrente entro il raggio $r$, cioè $i\\,r^2/R^2$: il campo cresce in modo lineare, $B = \\mu_0 i r/(2\\pi R^2)$, ed è massimo sulla superficie."
+    },
+    {
+     "question": "E il campo fuori da un cavo coassiale con correnti opposte?",
+     "answer": "È nullo: la corrente concatenata totale è zero e, per la simmetria, lo è anche il campo."
+    },
+    {
+     "question": "Il campo magnetico è conservativo?",
+     "answer": "In generale no: la sua circuitazione non è nulla se la linea concatena correnti."
+    }
+   ],
+   "mistake": "Concludere che dove la circuitazione è nulla il campo è nullo: serve anche la simmetria. Vicino a un filo, una linea che non lo circonda ha circuitazione nulla e campo diverso da zero."
+  },
+  {
+   "id": "o06-solenoide",
+   "question": "Quanto vale il campo magnetico dentro un solenoide?",
+   "study": [
+    "6.3",
+    "6.2"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Descrive il campo del solenoide ideale: uniforme e parallelo all'asse dentro, quasi nullo fuori.",
+     "key": true
+    },
+    {
+     "text": "Dà il risultato $B = \\mu_0 ni$, con $n$ spire per unità di lunghezza.",
+     "key": true
+    },
+    {
+     "text": "Sceglie una linea rettangolare con un lato dentro, parallelo all'asse, e uno fuori."
+    },
+    {
+     "text": "Dice perché contribuisce un solo lato: fuori il campo è nullo e sui lati trasversali è perpendicolare o nullo."
+    },
+    {
+     "text": "Conta la corrente concatenata: $nl\\cdot i$."
+    },
+    {
+     "text": "Dice che non dipende dal raggio né dalla posizione, se il solenoide è lungo rispetto al diametro."
+    }
+   ],
+   "answer": [
+    "Un solenoide è un filo avvolto a elica, con tante spire vicine. Dentro, i campi delle singole spire hanno lo stesso verso e si sommano; fuori si compensano quasi del tutto. Per un solenoide ideale, molto lungo rispetto al diametro e con le spire fitte, il campo interno è uniforme e parallelo all'asse, e quello esterno è trascurabile.",
+    "Per trovarne il valore uso il teorema di Ampère. Scelgo come linea chiusa un rettangolo. Un lato, lungo $l$, sta dentro ed è parallelo all'asse. Il lato opposto sta fuori. Gli altri due attraversano l'avvolgimento.",
+    "Calcolo la circuitazione lato per lato. Quello interno dà $B\\,l$, perché il campo gli è parallelo. Quello esterno dà zero, perché lì il campo è nullo. I due lati trasversali danno zero, perché il campo è perpendicolare a loro oppure nullo.",
+    "Adesso la corrente concatenata. Se ci sono $n$ spire per metro, il rettangolo ne racchiude $n\\,l$, e ognuna lo attraversa con la corrente $i$. Quindi",
+    "$$B\\,l = \\mu_0\\,n\\,l\\,i \\quad\\Rightarrow\\quad B = \\mu_0\\,n\\,i$$",
+    "La lunghezza $l$ si semplifica. Il campo non dipende dal raggio del solenoide, né dal punto interno scelto. Il verso lo dà la mano destra: dita lungo la corrente, pollice lungo il campo.",
+    "Per esempio, con mille spire al metro e 2 ampere ottengo $2{,}5\\times 10^{-3}\\,\\mathrm{T}$. Per avere campi più intensi si inserisce un nucleo di ferro. Se il nucleo è chiuso, come in un toroide, il campo è moltiplicato per la permeabilità relativa; con una barra aperta l'aumento è molto minore.",
+    "In un solenoide reale il risultato è buono nella zona centrale. Alle estremità, sull'asse, il campo scende a circa la metà, perché manca il contributo delle spire da un lato. Visto da fuori un solenoide finito somiglia a un magnete, con un polo nord e un polo sud."
+   ],
+   "followUps": [
+    {
+     "question": "E il toroide?",
+     "answer": "È un solenoide richiuso ad anello. Con una circonferenza di raggio $r$ dentro l'avvolgimento si ha $B\\cdot 2\\pi r = \\mu_0Ni$: il campo va come $1/r$. È nullo fuori, anche nel foro centrale."
+    },
+    {
+     "question": "Se allungo il solenoide tenendo lo stesso numero di spire?",
+     "answer": "Diminuisce $n = N/l$, e quindi il campo diminuisce."
+    }
+   ],
+   "mistake": "Usare il numero totale di spire $N$ al posto di $n$: nella formula conta la densità, spire al metro."
+  },
+  {
+   "id": "o06-fili-paralleli",
+   "question": "Due fili paralleli percorsi da corrente si attraggono o si respingono?",
+   "study": [
+    "6.2",
+    "5.3"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che correnti con lo stesso verso si attraggono e correnti opposte si respingono.",
+     "key": true
+    },
+    {
+     "text": "Spiega il meccanismo in due passi: un filo crea il campo, l'altro in quel campo sente la forza.",
+     "key": true
+    },
+    {
+     "text": "Scrive il campo del primo filo sul secondo, $B_1 = \\mu_0i_1/(2\\pi d)$."
+    },
+    {
+     "text": "Arriva alla forza per unità di lunghezza, $F/l = \\mu_0i_1i_2/(2\\pi d)$."
+    },
+    {
+     "text": "Dice che le forze sui due fili sono uguali e opposte, anche se le correnti sono diverse."
+    },
+    {
+     "text": "Verifica il verso con la mano destra."
+    }
+   ],
+   "answer": [
+    "Dipende dal verso delle correnti: se è lo stesso i fili si attraggono, se è opposto si respingono. Lo ricavo in due passi: un filo crea un campo magnetico, e l'altro, che porta corrente, in quel campo sente una forza.",
+    "Prendo due fili paralleli molto lunghi, a distanza $d$, con correnti $i_1$ e $i_2$. Il primo filo produce, nel punto dove sta il secondo, il campo",
+    "$$B_1 = \\frac{\\mu_0\\,i_1}{2\\pi d}$$",
+    "Le linee di questo campo sono circonferenze attorno al primo filo, quindi sul secondo filo il campo è perpendicolare al filo.",
+    "Su un tratto lungo $l$ del secondo filo la forza è $i_2\\,l\\,B_1$, perché filo e campo sono perpendicolari. Divido per la lunghezza:",
+    "$$\\frac{F}{l} = \\frac{\\mu_0\\,i_1\\,i_2}{2\\pi d}$$",
+    "È una forza per unità di lunghezza, in newton su metro. La formula è simmetrica nelle due correnti: la forza sul primo filo ha lo stesso modulo e verso opposto, come vuole il terzo principio, anche se le correnti sono diverse.",
+    "Controllo il verso. Metto i due fili verticali nel foglio, il primo a sinistra, con le correnti tutte e due verso l'alto. Con la mano destra, a destra del primo filo il suo campo entra nel foglio. Sul secondo filo la forza è $i_2\\,\\vec l\\times\\vec B_1$: corrente in alto, campo entrante, la forza è verso sinistra, cioè verso il primo filo. È un'attrazione. Se inverto una sola corrente si inverte la forza, e i fili si respingono.",
+    "Metto dei numeri: due fili a un centimetro con 10 ampere ciascuno si attirano con due millesimi di newton per metro. È poco, ma con le correnti di un cortocircuito può deformare i conduttori.",
+    "Su questa forza si basava la vecchia definizione dell'ampere: la corrente che, in due fili a un metro di distanza, dà $2\\times 10^{-7}$ newton per metro. Dal 2019 l'ampere si definisce invece fissando il valore della carica elementare."
+   ],
+   "followUps": [
+    {
+     "question": "E fra le spire vicine di una bobina?",
+     "answer": "Le correnti hanno lo stesso verso, quindi le spire si attraggono: la bobina tende ad accorciarsi."
+    },
+    {
+     "question": "Se raddoppio tutte e due le correnti e raddoppio la distanza?",
+     "answer": "Il prodotto delle correnti diventa quattro volte tanto e la distanza due: la forza raddoppia."
+    }
+   ],
+   "mistake": "Ragionare come con le cariche: lì segni uguali si respingono, qui correnti con lo stesso verso si attraggono. E la forza va come $1/d$, non come $1/d^2$.",
+   "outside": "manca",
+   "worked": {
+    "note": "Esercizi - Magnetismo - Sorgenti e Materia",
+    "section": "Esercizio 4"
+   }
+  },
+  {
+   "id": "o06-materiali-magnetici",
+   "question": "Come si comportano i materiali in un campo magnetico?",
+   "study": [
+    "6.4"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Distingue i tre tipi: diamagnetici, paramagnetici e ferromagnetici.",
+     "key": true
+    },
+    {
+     "text": "Dà il segno e l'ordine di grandezza della suscettività: piccola e negativa, piccola e positiva, molto grande.",
+     "key": true
+    },
+    {
+     "text": "Dice che i diamagnetici sono debolmente respinti, i paramagnetici debolmente attratti, i ferromagnetici fortemente attratti.",
+     "key": true
+    },
+    {
+     "text": "Spiega l'origine microscopica: momenti indotti opposti al campo, oppure momenti già presenti che si allineano."
+    },
+    {
+     "text": "Definisce la magnetizzazione $\\vec M$, momento magnetico per unità di volume, e scrive $\\vec B = \\mu_0(\\vec H + \\vec M)$."
+    },
+    {
+     "text": "Dice che per i mezzi lineari $\\vec B = \\mu_0\\mu_r\\vec H$, con $\\mu_r = 1 + \\chi_m$, ma non per i ferromagnetici."
+    }
+   ],
+   "answer": [
+    "Gli atomi contengono elettroni in moto, e possono comportarsi come piccole spire, cioè come dipoli magnetici. In un campo esterno il materiale si magnetizza. Lo descrivo con la magnetizzazione $\\vec M$, il momento magnetico per unità di volume.",
+    "Per separare il contributo delle correnti nei fili da quello del materiale si introduce il campo $\\vec H$, in modo che",
+    "$$\\vec B = \\mu_0\\left(\\vec H + \\vec M\\right)$$",
+    "Nei materiali lineari la magnetizzazione è proporzionale ad $\\vec H$, con una costante $\\chi_m$ detta suscettività magnetica. Allora",
+    "$$\\vec M = \\chi_m\\vec H, \\qquad \\vec B = \\mu_0\\,\\mu_r\\,\\vec H, \\qquad \\mu_r = 1 + \\chi_m$$",
+    "In base alla suscettività distinguo tre comportamenti.",
+    "I diamagnetici, come rame, acqua e bismuto, hanno suscettività negativa e molto piccola. I loro atomi non hanno un momento proprio: il campo ne induce uno, che si oppone al campo. Vengono debolmente respinti da un magnete. Questo effetto c'è in tutti i materiali, ma negli altri è coperto da effetti più forti.",
+    "I paramagnetici, come l'alluminio, hanno suscettività positiva e piccola. Gli atomi hanno un momento magnetico proprio, orientato a caso dall'agitazione termica; il campo li allinea in parte. Sono debolmente attratti, e l'effetto diminuisce se la temperatura aumenta.",
+    "I ferromagnetici, cioè ferro, nichel, cobalto, hanno effetti enormemente più intensi, con $\\mu_r$ anche di centinaia o migliaia. I momenti atomici sono già allineati fra loro in piccole regioni, i domini. Il campo fa crescere i domini orientati come lui. Il legame fra $\\vec B$ e $\\vec H$ qui non è lineare e dipende dalla storia del materiale: è l'isteresi. Parte della magnetizzazione può restare anche senza campo, e per questo esistono i magneti permanenti.",
+    "Sopra una certa temperatura, detta di Curie, un ferromagnetico perde queste proprietà e diventa paramagnetico."
+   ],
+   "followUps": [
+    {
+     "question": "Perché si mette un nucleo di ferro in una bobina?",
+     "answer": "Perché si magnetizza nello stesso verso del campo e lo rafforza: se il nucleo è chiuso, come in un toroide, a parità di corrente $B$ è maggiore di un fattore $\\mu_r$, anche centinaia o migliaia, finché il ferro non satura. Con una barra aperta l'aumento è molto minore."
+    },
+    {
+     "question": "Qual è l'analogia con i dielettrici?",
+     "answer": "$\\vec M$ corrisponde a $\\vec P$: momento di dipolo per unità di volume. Ma a parità di cariche libere la polarizzazione riduce il campo elettrico, mentre la magnetizzazione può rafforzare quello magnetico."
+    }
+   ],
+   "mistake": "Dire che i materiali non ferromagnetici non sentono affatto il campo: lo sentono, ma con effetti molto deboli."
+  },
+  {
+   "id": "o06-isteresi",
+   "question": "Che cos'è il ciclo di isteresi?",
+   "study": [
+    "6.5",
+    "6.4"
+   ],
+   "minutes": 3,
+   "points": [
+    {
+     "text": "Dice che in un ferromagnete $B$ non dipende solo da $H$, ma anche dalla storia del materiale.",
+     "key": true
+    },
+    {
+     "text": "Definisce il campo residuo: quello che resta quando $H$ torna a zero.",
+     "key": true
+    },
+    {
+     "text": "Definisce il campo coercitivo: il campo $H$ opposto che serve per annullare $B$."
+    },
+    {
+     "text": "Descrive la saturazione: tutti i momenti sono allineati."
+    },
+    {
+     "text": "Dice che l'area del ciclo è l'energia dissipata per unità di volume a ogni ciclo."
+    },
+    {
+     "text": "Distingue materiali duri (magneti permanenti) e dolci (nuclei di trasformatori)."
+    }
+   ],
+   "answer": [
+    "L'isteresi è tipica dei ferromagneti: il campo $B$ nel materiale non dipende solo dal valore attuale di $H$, ma anche da quelli precedenti. Lo descrivo seguendo un ciclo, con $H$ sull'asse orizzontale e $B$ su quello verticale.",
+    "Parto dal ferro smagnetizzato: $H$ e $B$ sono nulli. Lo metto in un solenoide e aumento la corrente, quindi $H$. I domini orientati come il campo crescono a spese degli altri, e $B$ aumenta rapidamente. A un certo punto quasi tutti i momenti sono allineati: è la saturazione, e da lì $B$ cresce molto poco.",
+    "Adesso riduco la corrente fino a zero. La curva non torna sui propri passi: con $H$ uguale a zero resta un campo $B_r$, il campo residuo. Il materiale è diventato un magnete permanente.",
+    "Per annullare $B$ devo invertire la corrente e arrivare a un certo valore opposto di $H$: è il campo coercitivo, $H_c$. Se continuo, il materiale satura nell'altro verso. Tornando indietro la curva si chiude, e forma il ciclo di isteresi.",
+    "L'area racchiusa dal ciclo ha un significato preciso: è l'energia dissipata in calore, per unità di volume, a ogni ciclo. Serve a spostare in modo irreversibile i confini dei domini.",
+    "Da qui viene la distinzione fra due tipi di materiali. Quelli duri, come l'acciaio e le leghe per magneti, hanno un ciclo largo, con campo coercitivo grande: è difficile smagnetizzarli, e servono per i magneti permanenti. Quelli dolci, come il ferro puro, hanno un ciclo stretto: dissipano poco e si usano nei nuclei di trasformatori e motori, dove il campo compie cinquanta cicli al secondo o più."
+   ],
+   "followUps": [
+    {
+     "question": "Come si smagnetizza un pezzo di ferro?",
+     "answer": "Facendogli percorrere cicli sempre più piccoli, con una corrente alternata che diminuisce fino a zero. Oppure scaldandolo oltre la temperatura di Curie."
+    },
+    {
+     "question": "Per un ferromagnete ha senso parlare di permeabilità?",
+     "answer": "Solo punto per punto: il rapporto $B/H$ non è costante, dipende da $H$ e dalla storia. Un singolo valore di $\\mu_r$ è solo indicativo."
+    }
+   ],
+   "mistake": "Scambiare campo residuo e campo coercitivo: il primo è il valore di $B$ con $H = 0$, il secondo è il valore di $H$ con $B = 0$."
+  }
+ ]
+}
