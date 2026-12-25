@@ -14,7 +14,7 @@ export function Leftovers({ items, onDiscard }: { items: Leftover[]; onDiscard(l
   return (
     <section class="exam-leftovers warnings">
       <h2>Testo non consegnato</h2>
-      <p>Hai scritto questo in questo browser, ma non fa parte di ciò che è stato consegnato né corretto. Resta qui finché non lo elimini.</p>
+      <p>Hai scritto questo in questo browser, ma non fa parte di ciò che è stato consegnato né corretto. {items.every((l) => l.saved) ? 'Resta qui finché non lo elimini.' : 'Il browser non riesce a salvarlo: copialo prima di chiudere la pagina.'}</p>
       {items.map((l) => {
         const name = `${l.slot}, ${l.field}`;
         return (

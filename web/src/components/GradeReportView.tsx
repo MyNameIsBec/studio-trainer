@@ -48,8 +48,11 @@ export function score({ checks }: GradeReport): string {
   return `${n} ${n === 1 ? 'controllo giusto' : 'controlli giusti'} su ${checks.length}`;
 }
 
-/** `collapsePassed`: i controlli superati stanno in un riquadro chiuso, restano in vista quelli falliti. */
-export function GradeReportView({ report, collapsePassed = false }: { report: GradeReport; collapsePassed?: boolean }) {
+/**
+ * `collapsePassed`: i controlli superati stanno in un riquadro chiuso, restano in vista quelli falliti.
+ * `label`: l'esito a parole, se chi lo mostra ne usa altre.
+ */
+export function GradeReportView({ report, collapsePassed = false, label }: { report: GradeReport; collapsePassed?: boolean; label?: string }) {
   const o = OUTCOME[report.outcome];
   const failed = report.checks.filter((c) => !c.passed);
   const passed = report.checks.filter((c) => c.passed);
@@ -60,7 +63,7 @@ export function GradeReportView({ report, collapsePassed = false }: { report: Gr
   const list = (checks: CheckResult[]) => <ul class="checks">{checks.map((c, i) => <Check key={`${c.name}${i}`} c={c} />)}</ul>;
   return (
     <section class="report">
-      <span class={`badge ${o.cls}`}>{o.label}</span>
+      <span class={`badge ${o.cls}`}>{label ?? o.label}</span>
       <small> {report.durationMs} ms</small>
       {r && !report.infrastructure && <p>{score(report)}</p>}
       {report.notices.length > 0 && <ul class="notices">{report.notices.map((n) => <li key={n}>{n}</li>)}</ul>}

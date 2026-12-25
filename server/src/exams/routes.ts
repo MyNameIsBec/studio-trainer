@@ -111,16 +111,15 @@ export function registerRExamRoutes(app: FastifyInstance, { module, store, subje
 
   /**
    * Corregge ciò che è stato consegnato. Un esito vero non si rifà; uno interrotto (tempo o memoria) solo a richiesta
-   * (`again`). La prova ha un tentativo solo per esercizio: quello nuovo prende il posto del vecchio.
+   * (`again`), e se allora R non parte resta com'è: risponde `false`. La prova ha un tentativo solo per esercizio: quello nuovo prende il posto del vecchio.
    */
-  const gradeSlot = (examId: string, slot: RSlot, again: boolean): Promise<void> => inTurn(async () => {
+  const gradeSlot = (examId: string, slot: RSlot, again: boolean): Promise<boolean> => inTurn(async () => {
     const { spec, work, results, submittedAt } = store.getRExam(examId)!;
     const item = itemsOf(spec).find((e) => e.slot === slot);
     const old = results[slot];
-    if (!item || (old && !old.infrastructure && !(again && old.interrupted))) return;
+    if (!item || (old && !old.infrastructure && !(again && old.interrupted))) return true;
     const report = await gradeSource(item.id, work?.[slot]?.code ?? module.view(item.id)!.starter);
-    // Se ora è il computer a non farcela, resta l'esito di prima.
-    if (report.infrastructure && old?.interrupted) return;
+    if (report.infrastructure && old?.interrupted) return false;
     store.transaction(() => {
       store.setRExamResult(examId, slot, report);
       const outcome = attemptOutcome(report);
@@ -129,6 +128,7 @@ export function registerRExamRoutes(app: FastifyInstance, { module, store, subje
         kind: 'r', exerciseId: item.id, chapter: module.chapterOf(item.id)!, outcome, durationMs: report.durationMs, at: submittedAt!, simulationId: examId,
       });
     });
+    return true;
   });
 
   app.get(base, async (): Promise<RExamOverview> => {
@@ -210,7 +210,9 @@ export function registerRExamRoutes(app: FastifyInstance, { module, store, subje
     const saved = store.getRExam(id);
     if (!saved) return reply.code(404).send(NOT_FOUND);
     if (saved.submittedAt === null) return reply.code(409).send({ error: 'la prova non è ancora consegnata' });
-    await gradeSlot(id, body.data.slot, body.data.again === true);
+    if (!(await gradeSlot(id, body.data.slot, body.data.again === true))) {
+      return reply.code(503).send({ error: 'R non è partito per un problema del computer, l’esito resta quello di prima' });
+    }
     return viewOf(store.getRExam(id)!);
   });
 }

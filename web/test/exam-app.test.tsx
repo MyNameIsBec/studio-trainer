@@ -47,6 +47,7 @@ let server: {
   outcome: (slot: RSlot) => Partial<GradeReport>;
   help: Partial<Record<RSlot, ('hint' | 'solution')[]>>;
   grades: unknown[];
+  noStart: boolean;
   calls: string[];
   down: boolean;
   loseSubmit: boolean;
@@ -110,6 +111,7 @@ async function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
       server.grades.push(body);
       await server.gate;
       const slot = body.slot as RSlot;
+      if (body.again && server.noStart) return json({ error: 'R non è partito per un problema del computer, l’esito resta quello di prima' }, 503);
       server.results[slot] = {
         exerciseId: exId(slot), kind: 'r', outcome: 'fail', warnings: [], notices: [], durationMs: 5,
         checks: [{ name: 'esecuzione', passed: true, severity: 'error', message: 'ok' }, { name: `Medie ${slot}`, passed: false, severity: 'error', message: 'manca', missing: 'medie' }],
@@ -143,7 +145,7 @@ beforeEach(() => {
       ],
       mixed: { history: ['nuovo', 'nuovo', 'nuovo', 'nuovo'] }, open: null, history: [], redo: [],
     },
-    spec: null, work: null, results: {}, submittedAt: '', outcome: () => ({}), help: {}, grades: [], calls: [], down: false, loseSubmit: false, gate: null, run: { stdout: '[1] 42\n', plots: [], durationMs: 3 }, runs: [], runGate: null,
+    spec: null, work: null, results: {}, submittedAt: '', outcome: () => ({}), help: {}, grades: [], noStart: false, calls: [], down: false, loseSubmit: false, gate: null, run: { stdout: '[1] 42\n', plots: [], durationMs: 3 }, runs: [], runGate: null,
   };
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); window.history.pushState(null, '', '/'); });
@@ -158,8 +160,9 @@ const tab = (slot: RSlot) => screen.getByRole('tab', { name: new RegExp(`^${slot
 const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 const handIn = async () => { fireEvent.click(button('Consegna')); fireEvent.click(await screen.findByRole('button', { name: 'Consegna definitivamente' })); };
 const otherTab = async (k: string, value: string | null) => {
+  const oldValue = localStorage.getItem(k);
   if (value === null) localStorage.removeItem(k); else localStorage.setItem(k, value);
-  await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: value })); });
+  await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: k, oldValue, newValue: value })); });
 };
 
 test('avvio: menu, durata con la sua provenienza, che cosa si è già fatto, un avvio con la durata scelta', async () => {
@@ -568,8 +571,16 @@ test('R fermato per tempo o memoria: si dice e si ricorregge; un esito vero no',
   expect(within(screen.getByRole('table')).getAllByRole('row')[2]!.textContent).toMatch(/Interrotto/);
   expect(screen.getByText(/R si è fermato per tempo o memoria: può essere un ciclo infinito o il computer carico/)).toBeTruthy();
   expect(screen.getAllByRole('button', { name: /^Ricorreggi/ })).toHaveLength(1);
+  const box = within(screen.getByRole('heading', { level: 2, name: /^E2/ }).closest('section')!);
+  expect(box.getByText('Interrotto')).toBeTruthy();
+  expect(box.queryByText('Non superato')).toBeNull();
   fireEvent.click(button('Ricorreggi E2'));
   expect(await screen.findByText(/E2: R si è fermato di nuovo/)).toBeTruthy();
+  server.noStart = true;
+  fireEvent.click(button('Ricorreggi E2'));
+  expect(await screen.findByText(/R non è partito per un problema del computer/)).toBeTruthy();
+  expect(screen.queryByText(/fermato di nuovo/)).toBeNull();
+  server.noStart = false;
   server.outcome = () => ({ outcome: 'pass' });
   fireEvent.click(button('Ricorreggi E2'));
   expect(await screen.findByText('Esercizi superati: 1 su 4')).toBeTruthy();
@@ -599,4 +610,71 @@ test('a prova aperta «Da rifare» non si vede; un esercizio solo visto in prova
   open('/statistica/prove');
   await screen.findByRole('link', { name: 'Riprendi la prova' });
   expect(screen.queryByRole('heading', { name: 'Da rifare' })).toBeNull();
+});
+
+test('una bozza sparita che ricompare diversa da quella a schermo apre la scelta', async () => {
+  await begin();
+  await otherTab(key('E1', 'codice'), 'v1');
+  expect(code('E1').value).toBe('v1');
+  write(code('E1'), 'v2');
+  await otherTab(key('E1', 'codice'), null);
+  await otherTab(key('E1', 'codice'), 'v1');
+  expect(code('E1').value).toBe('v2');
+  expect(await screen.findByText(/cambiato in un’altra scheda/)).toBeTruthy();
+  fireEvent.click(button('Tieni questa versione'));
+  expect(localStorage.getItem(key('E1', 'codice'))).toBe('v2');
+  // ricompare uguale: niente da scegliere
+  await otherTab(key('E1', 'codice'), null);
+  await otherTab(key('E1', 'codice'), 'v2');
+  expect(screen.queryByText(/cambiato in un’altra scheda/)).toBeNull();
+});
+
+test('a riquadri smontati si segue l’altra scheda: consegnata da lì, qui non resta una versione superata', async () => {
+  await begin();
+  write(code('E1'), 'v1');
+  open('/statistica/prove');
+  await otherTab(key('E1', 'codice'), 'v2');
+  await otherTab(key('E1', 'codice'), null);
+  server.work = { E1: { code: 'v2', comment: '' } };
+  server.submittedAt = new Date(Date.now()).toISOString();
+  open(`/statistica/prove/${ID}`);
+  await screen.findByRole('heading', { level: 1, name: /resoconto/ });
+  expect(screen.queryByRole('heading', { name: 'Testo non consegnato' })).toBeNull();
+});
+
+test('ciò che si dice conservato è salvato nel browser; se non si può, lo si dice', async () => {
+  await begin();
+  write(code('E1'), 'mio');
+  localStorage.clear();
+  server.work = { E1: { code: 'altro', comment: '' } };
+  server.submittedAt = new Date(Date.now()).toISOString();
+  open(`/statistica/prove/${ID}`);
+  await screen.findByRole('heading', { name: 'Testo non consegnato' });
+  expect(localStorage.getItem(key('E1', 'codice'))).toBe('mio');
+  expect(screen.getByText(/Resta qui finché non lo elimini/)).toBeTruthy();
+  localStorage.clear();
+  const { setItem } = localStorage;
+  localStorage.setItem = () => { throw new Error('pieno'); };
+  open(`/statistica/prove/${ID}`);
+  expect(await screen.findByText(/non riesce a salvarlo: copialo prima di chiudere/)).toBeTruthy();
+  expect(screen.queryByText(/Resta qui finché/)).toBeNull();
+  localStorage.setItem = setItem;
+  fireEvent.click(button('Elimina E1, codice'));
+  fireEvent.click(button('Sì, elimina'));
+});
+
+test.each(['con', 'senza'])('archivio pieno e poi libero, %s avviso dall’altra scheda: la versione più recente di là non si sovrascrive', async (notice) => {
+  await begin();
+  write(code('E1'), 'base');
+  const { setItem } = localStorage;
+  localStorage.setItem = () => { throw new Error('pieno'); };
+  write(code('E1'), 'mio');
+  localStorage.setItem = setItem;
+  if (notice === 'con') await otherTab(key('E1', 'codice'), 'più recente');
+  else { localStorage.setItem(key('E1', 'codice'), 'più recente'); write(code('E1'), 'mio 2'); }
+  expect(await screen.findByText(/cambiato in un’altra scheda/)).toBeTruthy();
+  expect(localStorage.getItem(key('E1', 'codice'))).toBe('più recente');
+  expect(code('E1').value).toBe(notice === 'con' ? 'mio' : 'mio 2');
+  fireEvent.click(button('Usa l’altra versione'));
+  expect(code('E1').value).toBe('più recente');
 });

@@ -265,7 +265,9 @@ test('tempo scaduto: si ricorregge solo a richiesta; l’esito e il tentativo re
   expect(grade).toHaveBeenCalledTimes(calls);
 
   grade.mockImplementation(async (id) => reportOf(id, 'rotto'));
-  expect(((await gradeSlot(e, 'E1', true)).json() as RExamReport).exercises[0]!.report).toMatchObject({ interrupted: true, outcome: 'fail' });
+  const broken = await gradeSlot(e, 'E1', true);
+  expect([broken.statusCode, broken.json().error]).toEqual([503, expect.stringContaining('R non è partito')]);
+  expect((await get<RExamReport>(`${URL}/${e.spec.id}`)).exercises[0]!.report).toMatchObject({ interrupted: true, outcome: 'fail' });
   expect(ofE1()).toEqual(before);
 
   grade.mockImplementation(async (id) => reportOf(id, 'giusto'));

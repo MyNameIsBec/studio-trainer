@@ -46,6 +46,9 @@ export function writeText(key: string, text: string): boolean {
   return ok;
 }
 
+/** Lascia nel browser ciò che c'è: il testo non salvato è stato messo altrove da chi chiama. */
+export const forgetUnsaved = (key: string): void => { unsaved.delete(key); };
+
 export function removeKey(key: string): void {
   unsaved.delete(key);
   try {

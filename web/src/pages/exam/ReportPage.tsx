@@ -148,7 +148,7 @@ function GradedExercise({ exercise, mixed }: { exercise: RGradedExercise; mixed:
               {todo.length > 0 && <p class="todo"><strong>Da creare:</strong> {todo.map((name, i) => <span key={name}>{i > 0 && ', '}<code>{name}</code></span>)}</p>}
             </>
           )
-          : <GradeReportView report={report} collapsePassed />}
+          : <GradeReportView report={report} collapsePassed label={outcomeText(exercise)} />}
       <details><summary>Traccia</summary><NoteText text={trace} cover={false} /></details>
       <details><summary>Codice consegnato</summary><pre tabIndex={0}>{code || '(vuoto)'}</pre></details>
       {/* Prima le domande: il commento modello ne contiene le risposte. */}

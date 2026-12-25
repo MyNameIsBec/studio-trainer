@@ -4,7 +4,7 @@
  */
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { R_SLOTS, type RExamWork, type ROpenExam, type RSlot, type SubjectId } from '@so/shared';
-import { isUnsaved, readSaved, readText, removeKey, writeText } from '../../storedDraft.ts';
+import { forgetUnsaved, isUnsaved, readSaved, readText, removeKey, writeText } from '../../storedDraft.ts';
 import { subjectKey, useSubject } from '../../subject.ts';
 
 type FieldName = 'codice' | 'commento';
@@ -22,15 +22,51 @@ const mineKey = (key: string): string => `${key}:conflitto`;
  */
 const memory = new Map<string, string>();
 
-const put = (key: string, text: string): boolean => { memory.set(key, text); return writeText(key, text); };
-const drop = (key: string): void => { memory.delete(key); removeKey(key); };
+/** L'ultimo testo che questa pagina sa esserci nel browser: se ora ce n'è un altro, l'ha scritto un'altra scheda. */
+const base = new Map<string, string>();
+
+function put(key: string, text: string): boolean {
+  memory.set(key, text);
+  const ok = writeText(key, text);
+  if (ok) base.set(key, text);
+  return ok;
+}
+const drop = (key: string): void => { memory.delete(key); base.delete(key); removeKey(key); };
+/** Due versioni: `theirs` resta al suo posto, `mine` va da parte finché lo studente non sceglie. Falso se non si può salvare. */
+function split(key: string, mine: string, theirs: string): boolean {
+  forgetUnsaved(key);
+  memory.set(key, theirs);
+  base.set(key, theirs);
+  return put(mineKey(key), mine);
+}
+/** Qui c'è testo mai salvato e intanto un'altra scheda ha scritto: si tengono tutti e due. */
+function reconcile(key: string): void {
+  const now = readSaved(key);
+  const mine = memory.get(key);
+  if (isUnsaved(key) && mine !== undefined && now !== null && now !== mine && now !== base.get(key)) split(key, mine, now);
+}
 const read = (key: string): string | null => readText(key).text ?? memory.get(key) ?? null;
 /** Legge e ricorda. */
 const take = (key: string): string | null => {
   const text = read(key);
   if (text !== null) memory.set(key, text);
+  if (text !== null && text === readSaved(key)) base.set(key, text);
   return text;
 };
+
+// Un'altra scheda ha scritto. In ascolto per tutta la vita della pagina, anche a riquadri smontati, e prima di loro.
+window.addEventListener('storage', ({ key, oldValue }) => {
+  const mine = key === null ? undefined : memory.get(key);
+  if (key === null || mine === undefined || key.endsWith(mineKey(''))) return;
+  const now = readSaved(key);
+  if (now === null) return; // tolta: la copia in memoria resta
+  if (isUnsaved(key)) { reconcile(key); return; }
+  // Ricomparsa diversa dopo essere sparita: chi l'ha rimessa può averne una vecchia.
+  if (oldValue === null && now !== mine && !memory.has(mineKey(key))) { split(key, mine, now); return; }
+  memory.set(key, now);
+  base.set(key, now);
+});
+
 const draftKeys = (subject: SubjectId, id: string): { slot: RSlot; field: FieldName; key: string }[] =>
   R_SLOTS.flatMap((slot) => FIELDS.flatMap((field) => {
     const key = fieldKey(subject, id, slot, field);
@@ -38,7 +74,7 @@ const draftKeys = (subject: SubjectId, id: string): { slot: RSlot; field: FieldN
   }));
 
 export function markStarted(subject: SubjectId, id: string): void {
-  for (const { key } of draftKeys(subject, id)) memory.delete(key);
+  for (const { key } of draftKeys(subject, id)) drop(key);
   writeText(examKey(subject, id), 'avviata');
 }
 export const isStarted = (subject: SubjectId, id: string): boolean =>
@@ -48,7 +84,7 @@ export const isStarted = (subject: SubjectId, id: string): boolean =>
 function restore(subject: SubjectId, id: string): void {
   const lost = draftKeys(subject, id).filter(({ key }) => memory.has(key) && !isUnsaved(key) && readSaved(key) === null);
   if (lost.length === 0) return;
-  for (const { key } of lost) writeText(key, memory.get(key)!);
+  for (const { key } of lost) put(key, memory.get(key)!);
   writeText(examKey(subject, id), 'avviata');
 }
 
@@ -59,7 +95,11 @@ export function removeDrafts(subject: SubjectId, id: string): void {
 }
 
 /** Un testo di qui che non è fra ciò che il server ha ricevuto. */
-export interface Leftover { key: string; slot: RSlot; field: FieldName; text: string }
+export interface Leftover {
+  key: string; slot: RSlot; field: FieldName; text: string;
+  /** Falso se il browser non riesce a salvarlo: c'è solo finché la pagina è aperta. */
+  saved: boolean;
+}
 
 /**
  * A prova consegnata: toglie le bozze uguali a ciò che è arrivato e restituisce le altre, che restano nel browser. La prova
@@ -67,11 +107,15 @@ export interface Leftover { key: string; slot: RSlot; field: FieldName; text: st
  * `received` è null se la prova non c'è più.
  */
 export function settleDrafts(subject: SubjectId, id: string, received: RExamWork | null): Leftover[] {
-  const left = draftKeys(subject, id).flatMap(({ slot, field, key }): Leftover[] => {
+  const keys = draftKeys(subject, id);
+  for (const { key } of keys) reconcile(key);
+  const left = keys.flatMap(({ slot, field, key }): Leftover[] => {
     const text = read(key);
     if (text === null) return [];
     const sent = received?.[slot];
-    if (text.trim() !== '' && text !== (field === 'codice' ? sent?.code : sent?.comment)) return [{ key, slot, field, text }];
+    if (text.trim() !== '' && text !== (field === 'codice' ? sent?.code : sent?.comment)) {
+      return [{ key, slot, field, text, saved: readSaved(key) === text || put(key, text) }];
+    }
     drop(key);
     return [];
   });
@@ -91,7 +135,11 @@ export function readWork(subject: SubjectId, { spec, exercises }: ROpenExam): RE
 
 /** Il primo esercizio con due versioni fra cui scegliere, anche se la scelta è rimasta aperta in un'altra scheda. */
 export const pendingChoice = (subject: SubjectId, id: string): RSlot | undefined =>
-  R_SLOTS.find((slot) => FIELDS.some((field) => readSaved(mineKey(fieldKey(subject, id, slot, field))) !== null));
+  R_SLOTS.find((slot) => FIELDS.some((field) => {
+    const key = fieldKey(subject, id, slot, field);
+    reconcile(key);
+    return read(mineKey(key)) !== null;
+  }));
 
 export interface Field {
   text: string;
@@ -107,10 +155,10 @@ export function useField(examId: string, slot: RSlot, field: FieldName, initial:
   const { id: subject } = useSubject();
   const key = fieldKey(subject, examId, slot, field);
   const [start] = useState(() => {
-    const { ok } = readText(key);
+    reconcile(key);
     const saved = take(key);
     const mine = take(mineKey(key));
-    return { text: mine ?? saved ?? initial, ok, conflict: mine !== null };
+    return { text: mine ?? saved ?? initial, ok: readText(mine === null ? key : mineKey(key)).ok, conflict: mine !== null };
   });
   const [text, setText] = useState(start.text);
   const [saved, setSaved] = useState(start.ok);
@@ -126,12 +174,13 @@ export function useField(examId: string, slot: RSlot, field: FieldName, initial:
   useLayoutEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === null) { restore(subject, examId); return; } // cancellato tutto
-      if (e.key !== key || clash.current || isUnsaved(key)) return;
-      const now = readSaved(key);
+      if (e.key !== key || clash.current) return;
+      // Che cosa farne l'ha già deciso l'ascolto di sopra: qui lo si mostra.
+      const mine = memory.get(mineKey(key));
+      if (mine !== undefined) { mark(true); setSaved(!isUnsaved(mineKey(key))); return; }
       // Chiave tolta: la prova è finita altrove. Se ne occupa la pagina.
-      if (now === null) return;
-      memory.set(key, now);
-      show(now);
+      if (isUnsaved(key) || readSaved(key) === null) return;
+      show(take(key)!);
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -144,8 +193,10 @@ export function useField(examId: string, slot: RSlot, field: FieldName, initial:
       show(t);
       restore(subject, examId);
       const now = readSaved(key);
-      if (!clash.current && !isUnsaved(key) && now !== null && now !== memory.get(key)) { memory.set(key, now); mark(true); }
-      setSaved(put(clash.current ? mineKey(key) : key, t));
+      if (!clash.current && now !== null && now !== base.get(key)) {
+        mark(true);
+        setSaved(split(key, t, now));
+      } else setSaved(put(clash.current ? mineKey(key) : key, t));
     },
     resolve(keep) {
       mark(false);
