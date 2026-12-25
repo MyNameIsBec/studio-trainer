@@ -13,11 +13,40 @@ const BESIDE = ['-wal', '-shm', '-journal'];
 
 const codeOf = (e: unknown): string => String((e as { code?: unknown }).code ?? '');
 
+/** Quante volte si riprova la copia se intanto un altro programma scrive nell'archivio, e la pausa in ms. */
+const TRIES = 5;
+const PAUSE = 100;
+
+/** Cambia a ogni scrittura nell'archivio o nei file che SQLite gli tiene accanto. */
+const stampOf = (file: string): string => ['', '-wal', '-journal'].map((s) => {
+  const st = fs.statSync(file + s, { bigint: true, throwIfNoEntry: false });
+  return st ? `${st.ino}:${st.size}:${st.mtimeNs}` : '-';
+}).join(' ');
+
+/**
+ * Una copia presa mentre un altro programma scrive può venire a metà: è guasto solo un archivio che non cambiava. Se
+ * cambia sempre, è occupato.
+ */
+function isSound(file: string): boolean {
+  for (let i = 0; i < TRIES; i++) {
+    if (i > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, PAUSE);
+    const before = stampOf(file);
+    try {
+      if (isCopySound(file)) return true;
+    } catch (e) {
+      // Un -wal o -journal può sparire fra il controllo e la copia: solo allora si riprova.
+      if ((e as NodeJS.ErrnoException).code !== 'ENOENT' || stampOf(file) === before) throw e;
+    }
+    if (stampOf(file) === before) return false;
+  }
+  throw Object.assign(new Error('archivio occupato'), { code: 'SQLITE_BUSY' });
+}
+
 /**
  * Prova l'archivio su una copia. Aprire quello vero basterebbe a cambiarlo: SQLite cancella il -wal di un file vuoto, e
  * chiudendo un file rovinato ci riversa dentro il suo -wal.
  */
-function isSound(file: string): boolean {
+function isCopySound(file: string): boolean {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-trainer-archivio-'));
   try {
     const copy = path.join(dir, 'copia.sqlite');

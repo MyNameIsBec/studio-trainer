@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import Database from 'better-sqlite3';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { openProgress, StoreError } from '../src/store/file.ts';
 
 let dir: string;
@@ -92,3 +92,36 @@ test('bloccato da un altro programma: si dice di chiuderlo, non di spostarlo', (
     expect(failure()).toMatch(/altro programma/);
   } finally { other.exec('ROLLBACK'); other.close(); }
 }, 15_000);
+
+/** Le prime `times` copie dell'archivio vengono a metà, perché intanto un altro programma ci scrive. */
+function writerDuringCopy(times: number): void {
+  const copy = fs.copyFileSync;
+  let n = 0;
+  vi.spyOn(fs, 'copyFileSync').mockImplementation((from, to) => {
+    copy(from, to);
+    if (from !== file || n >= times) return;
+    n += 1;
+    fs.truncateSync(to, 5000);
+    fs.utimesSync(file, n, n);
+  });
+}
+
+test('copia venuta a metà mentre un altro programma scrive: si riprova, e l’archivio sano si apre', () => {
+  filled();
+  writerDuringCopy(2);
+  try {
+    const s = openProgress(file, 'Statistica');
+    expect(s.listAttempts()).toHaveLength(2000);
+    s.close();
+  } finally { vi.restoreAllMocks(); }
+});
+
+test('un altro programma scrive senza sosta: occupato, mai danneggiato', () => {
+  filled();
+  writerDuringCopy(Infinity);
+  try {
+    const message = failure();
+    expect(message).toMatch(/altro programma/);
+    expect(message).not.toMatch(/[Ss]posta|danneggiato/);
+  } finally { vi.restoreAllMocks(); }
+});
