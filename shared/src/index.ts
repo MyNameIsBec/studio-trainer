@@ -20,3 +20,4 @@ export * from './calc/types.ts';
 export * from './calc/units.ts';
 export * from './calc/parse.ts';
 export * from './calc/check.ts';
+export * from './r-exam.ts';
