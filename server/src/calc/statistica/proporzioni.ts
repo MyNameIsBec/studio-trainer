@@ -167,7 +167,7 @@ Quante osservazioni servono, come minimo, perché l'intervallo di confidenza al 
           margine: width ? 'Hai usato tutta l\'ampiezza come margine: E è metà ampiezza.' : 'Hai dimezzato E: il testo dà già il margine, cioè metà ampiezza.' } },
         { id: 'n', label: tex`La numerosità $n$ da usare, un numero intero`, names: [c.of, 'osservazioni', ...(c.people ? ['persone'] : [])], errors: {
           difetto: 'Hai arrotondato per difetto: con quel numero il margine supera di poco il massimo. Si arrotonda sempre per eccesso.',
-          passaggi: 'Un arrotondamento nei passaggi ha spostato il risultato. Con quattro cifre la formula dà un altro intero: riguarda la risposta precedente.' } },
+          passaggi: 'Un arrotondamento nei passaggi ha spostato il risultato. Con quattro cifre la formula dà un altro intero: ricontrolla la risposta precedente.' } },
       ],
       steps: [
         tex`Quantile: $z_{${num(p)}} ${eq(v('q'))}$.${width ? tex` Il margine è metà ampiezza: $E = ${num(massimo)}/2 = ${num(e)}$.` : tex` Il margine è $E = ${num(e)}$.`}`,

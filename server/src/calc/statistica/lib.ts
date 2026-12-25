@@ -46,10 +46,10 @@ export interface StatExercise<D> extends Omit<CalcExercise, 'instance' | 'varian
 function originOf<D>({ source, added, origin }: StatExercise<D>, { origine }: Variant<D>, index: number): string {
   if (origin) return origin(index);
   const [, day, month] = /Esame 0?(\d+) (\p{L}+) 2026/u.exec(source.note) ?? [];
-  const model = `${day} ${month?.toLowerCase()} 2026`;
+  const date = origine ?? `${day} ${month?.toLowerCase()} 2026`;
   if (day === undefined) throw new Error(`«${source.note}» non è un appello: serve origin()`);
   const drawn = index > 0 && origine === undefined;
-  return `${drawn ? 'Esercizio sul modello' : 'Dati'} dell'appello del ${origine ?? model}, ${source.section}${added?.[index] ? `; ${added[index]}` : ''}.`;
+  return `${drawn ? 'Esercizio sul modello' : 'Dati'} dell'appello ${/^(8|11) /.test(date) ? 'dell\'' : 'del '}${date}, ${source.section}${added?.[index] ? `; ${added[index]}` : ''}.`;
 }
 
 /** Un errore più vicino di così non si distingue da una risposta giusta: si accetta, con un avviso. */
@@ -70,7 +70,7 @@ function part(field: Field, { v, tol, intero }: Expected, errors: Record<string,
     // il motore accetta sempre il valore giusto arrotondato a tre cifre: lì si può solo avvisare
     const rounded = Number(v.toPrecision(3)) === value;
     if (intero || (distance > tol! && !rounded)) wrong.push({ value, message, ...(near.length > 0 ? { within: Math.min(tol!, ...near) } : {}) });
-    if (!intero && (rounded || distance <= DISTINCT * tol!)) caution.push({ value, message: `${DOUBT} ${message}` });
+    if (!intero && (rounded || distance <= DISTINCT * tol!)) caution.push({ value, message: name === SPLIT ? message : `${DOUBT} ${message}` });
   }
   return {
     id: field.id, label: field.label, value: v, unit: '', ...(intero ? { integer: true } : { tol: tol! / Math.abs(v) }),

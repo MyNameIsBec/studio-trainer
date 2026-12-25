@@ -196,8 +196,9 @@ test('ogni traccia chiede quattro cifre nei passaggi e dice da dove vengono i da
   for (const e of EXERCISES) for (const s of seeds(e.id)) {
     const { text, origin } = e.instance(s);
     expect(text, `${e.id} ${s}`).toContain('Nei passaggi tieni almeno quattro cifre significative.');
-    expect(origin, `${e.id} ${s}`).toMatch(/^(Dati|Campione) dell'appello del \d+ \w+ 2026|^Numeri della nota «|^Esercizio sul modello /);
-    expect(text).not.toContain('appello del');
+    expect(origin, `${e.id} ${s}`).toMatch(/^(Dati|Campione) dell'appello (del |dell')\d+ \w+ 2026|^Numeri della nota «|^Esercizio sul modello /);
+    expect(text).not.toMatch(/appello del/);
+    expect(origin).not.toMatch(/del (8|11) /);
   }
 });
 
