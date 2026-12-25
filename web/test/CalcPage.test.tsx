@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { CalcCheck, CalcView } from '@so/shared';
+import { variantIndex, type CalcCheck, type CalcView } from '@so/shared';
 import { CalcIndex } from '../src/pages/calc/CalcIndex.tsx';
 import { CalcPage } from '../src/pages/calc/CalcPage.tsx';
-import { nextSeed } from '../src/pages/calc/client.ts';
+import { firstResult, markCorrected, markSeen, nextSeed, wasCorrected } from '../src/pages/calc/client.ts';
 import { memoryStorage } from './storage.ts';
 
 const view = (seed: number): CalcView => ({
@@ -23,7 +23,7 @@ const corrected = (fOk: boolean): CalcCheck => ({
 let answer: (body: { answers: Record<string, string> }) => CalcCheck;
 let withLaw = true;
 let recall: string | undefined;
-const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+const original = async (url: string, init?: RequestInit) => {
   const json = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status });
   if (init?.method === 'POST') {
     const body = JSON.parse(init.body as string);
@@ -35,7 +35,8 @@ const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
   if (!url.startsWith('/api/fisica/calc/forza?')) return json({ error: 'esercizio non trovato' }, 404);
   const v = view(Number(new URL(url, 'http://x').searchParams.get('seed')));
   return json({ ...v, ...(withLaw ? {} : { law: undefined }), richiamo: recall });
-});
+};
+const fetchMock = vi.fn(original);
 
 beforeEach(() => {
   withLaw = true;
@@ -182,18 +183,90 @@ test('«Nuovi dati» cambia seme e svuota tutto', async () => {
   expect(window.location.search).toMatch(/^\?seed=[1-9]\d*$/);
 });
 
-test('dati da un elenco: «Nuovi dati» non ridà subito la stessa voce', () => {
-  // 60 voci: i semi 1 e 60 danno la stessa, il seme 2 un'altra
-  const random = vi.spyOn(Math, 'random');
-  const draw = (...seeds: number[]) => { for (const s of seeds) random.mockReturnValueOnce((s - 1) / 999_999 + 1e-9); };
+test('dati da un elenco: si vedono tutte le voci prima di ripeterne una, e mai due volte di fila', () => {
+  const at = (seed: number, variants?: number) => ({ id: 'medie', seed, variants });
+  for (let giro = 0, seed = 0; giro < 3; giro++) {
+    const seen = new Set<number>();
+    for (let i = 0; i < (giro === 0 ? 59 : 58); i++) {
+      const before = variantIndex(seed, 60);
+      markSeen('/statistica', at(seed, 60));
+      markCorrected('/statistica', 'medie', seed, true);
+      seed = nextSeed('/statistica', at(seed, 60));
+      // dati già rifatti in un giro precedente: il seme è un altro, quindi il tentativo conta
+      expect(wasCorrected('/statistica', 'medie', seed)).toBe(false);
+      expect(variantIndex(seed, 60)).not.toBe(before);
+      seen.add(variantIndex(seed, 60));
+    }
+    expect(seen.size).toBe(giro === 0 ? 59 : 58);
+  }
+  // senza elenco, o con una voce sola, un seme qualunque
+  expect(nextSeed('/fisica', at(1))).toBeGreaterThan(0);
+  expect(nextSeed('/fisica', at(0, 1))).toBeGreaterThan(0);
+});
+
+test('tentativi registrati prima dell\'ordine mescolato: si leggono ancora, e quei dati non tornano subito', () => {
+  // 1 e 60 sono la stessa voce; 118 è la voce 59
+  localStorage.setItem('calc:/statistica:medie:60', 'superato');
+  localStorage.setItem('calc:/statistica:medie:118', 'corretto');
+  localStorage.setItem('calc:/statistica:medie:ultimo', '118');
+  expect(firstResult('/statistica', 'medie', 60)).toBe('superato');
+  expect(firstResult('/statistica', 'medie', 118)).toBe('ignoto');
+  let seed = 0;
+  const seen: number[] = [];
+  for (let i = 0; i < 57; i++) {
+    seed = nextSeed('/statistica', { id: 'medie', seed, variants: 60 });
+    markSeen('/statistica', { id: 'medie', seed, variants: 60 });
+    seen.push(variantIndex(seed, 60));
+  }
+  expect(new Set(seen).size).toBe(57);
+  expect(seen).not.toContain(1);
+  expect(seen).not.toContain(59);
+});
+
+const statistica = (extra: Partial<CalcView> = {}) => {
+  fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+    const json = (x: unknown) => new Response(JSON.stringify(x), { status: 200 });
+    if (init?.method === 'POST') {
+      const body = JSON.parse(init.body as string);
+      const law = lawResult(body.law);
+      return json(body.answers ? { ...corrected(true), passed: law.ok, law } : { status: 'legge', law });
+    }
+    const seed = Number(new URL(url, 'http://x').searchParams.get('seed'));
+    return json({ ...view(seed), parts: [{ id: 'f', label: 'Forza', needsUnit: false }], variants: 60, origin: 'Dati dell\'appello del 6 luglio 2026, Esercizio 4.', law: { question: 'Quale metodo?', options: ['Coulomb', 'Gauss', 'Ohm'] }, ...extra });
+  });
+  window.history.pushState(null, '', '/statistica/calcolo/forza');
+  return render(<CalcPage prefix="/statistica" id="forza" />);
+};
+
+test('Statistica: provenienza vera, «metodo» al posto di «legge», cifre come nella traccia, avviso sulla nota', async () => {
   try {
-    draw(60, 2);
-    expect(nextSeed({ seed: 1, variants: 60 })).toBe(2);
-    draw(60);
-    expect(nextSeed({ seed: 1 })).toBe(60);
-    draw(5);
-    expect(nextSeed({ seed: 0, variants: 1 })).toBe(5);
-  } finally { random.mockRestore(); }
+    const { container } = statistica({ studyWarning: 'Attenzione: in §19 la conclusione è un\'altra.' });
+    await screen.findByText('Dati dell\'appello del 6 luglio 2026, Esercizio 4.');
+    expect(screen.getByRole('heading', { name: '1. Il metodo' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: /Gauss/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Conferma la scelta' }));
+    await screen.findByText('Non è questa la scelta giusta');
+    expect(screen.getByText(/in §19 la conclusione/)).toBeTruthy();
+    expect(screen.getByText(/almeno quattro cifre significative/)).toBeTruthy();
+    expect(screen.queryByText(/Bastano tre cifre/)).toBeNull();
+    write('Forza', '1'); correct();
+    await screen.findByText(/il metodo scelto all'inizio/);
+    fireEvent.click(screen.getByRole('button', { name: 'Mostra i passaggi' }));
+    expect(container.textContent).not.toMatch(/legge|N\/C|originali della nota/i);
+  } finally { fetchMock.mockImplementation(original); }
+});
+
+test('Statistica: riaprendo dopo la correzione non torna la stessa voce', async () => {
+  const random = vi.spyOn(Math, 'random');
+  try {
+    // l'ultimo è corretto, e il seme a caso cade proprio sulla sua voce: 61 è la voce 2, come il seme 2
+    localStorage.setItem('calc:/statistica:forza:2', 'superato');
+    localStorage.setItem('calc:/statistica:forza:ultimo', '2');
+    random.mockReturnValueOnce(60 / 999_999 + 1e-9);
+    statistica();
+    await screen.findByText(/^Dati numero [1-9]/);
+    expect(variantIndex(Number(/seed=(\d+)/.exec(window.location.search)![1]), 60)).not.toBe(2);
+  } finally { random.mockRestore(); fetchMock.mockImplementation(original); }
 });
 
 test('dopo un ricaricamento legge e risposte ci sono ancora', async () => {

@@ -121,4 +121,7 @@ test('esercizio con un elenco di varianti: la vista dice quante sono', () => {
   const listed = createCalcModule([{ ...base, id: 'a', variants: 60 }, { ...base, id: 'b' }]);
   expect(listed.view('a', 3)).toMatchObject({ variants: 60 });
   expect(listed.view('b', 3)).not.toHaveProperty('variants');
+  const told = createCalcModule([{ ...base, id: 'c', studyWarning: 'Attenzione', instance: () => ({ ...base.instance(), origin: 'Da un appello.' }) }]);
+  expect(told.view('c', 3)).toMatchObject({ origin: 'Da un appello.', studyWarning: 'Attenzione' });
+  for (const field of ['origin', 'studyWarning']) expect(listed.view('b', 3)).not.toHaveProperty(field);
 });

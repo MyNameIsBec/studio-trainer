@@ -58,7 +58,7 @@ export function createCalcModule(exercises: CalcExercise[]): CalcModule {
     view(id, seed) {
       const e = byId.get(id);
       if (!e) return null;
-      const { text, parts } = e.instance(seed);
+      const { text, parts, origin } = e.instance(seed);
       // Campo per campo: ciò che si aggiunge all'esercizio non deve finire allo studente da sé.
       return {
         ...summary(e), seed, text,
@@ -66,6 +66,8 @@ export function createCalcModule(exercises: CalcExercise[]): CalcModule {
         ...(e.law ? { law: { question: e.law.question, options: e.law.options } } : {}),
         ...(e.richiamo ? { richiamo: e.richiamo } : {}),
         ...(e.variants ? { variants: e.variants } : {}),
+        ...(origin ? { origin } : {}),
+        ...(e.studyWarning ? { studyWarning: e.studyWarning } : {}),
       };
     },
     check(id, seed, answers, law) {

@@ -53,7 +53,7 @@ interface Reading { raw: number; unit: Unit }
 
 export function checkPart(part: CalcPart, text: string): PartCheck {
   if (text.trim() === '') return { state: 'sbagliata', message: 'Nessuna risposta.' };
-  const quantity = parseQuantity(withoutName(part, text));
+  const quantity = parseQuantity(withoutName(part, text), part.example && `per esempio ${part.example}`);
   if ('error' in quantity) return { state: 'da-riscrivere', message: quantity.error };
 
   const target = unitOf(part);
@@ -80,7 +80,7 @@ export function checkPart(part: CalcPart, text: string): PartCheck {
     if (units.length === 0) {
       return {
         state: 'sbagliata',
-        message: pure
+        message: part.stated ? `Qui l'unità è «${part.stated}», non «${quantity.unit}».` : pure
           ? `Qui il risultato è un numero puro: «${quantity.unit}» non ci va.`
           : `L'unità «${quantity.unit}» misura un'altra grandezza: ricontrolla la formula, o le unità che hai semplificato.`,
       };
@@ -106,14 +106,14 @@ const OPPOSITE = 'Il modulo è giusto, il segno no: ricontrolla il verso.';
 
 function explain(part: CalcPart, values: number[], tolerance: number): string {
   const tol = part.tol ?? DEFAULT_TOL;
-  const listed = [...(part.wrong ?? []), ...(part.caution ?? [])];
+  const listed = [...(part.wrong ?? []), ...(part.caution ?? []).filter((c) => !part.wrong?.some((w) => w.value === c.value))];
   // il segno opposto è un errore tipico di ogni grandezza con segno: vale anche se l'esercizio non lo elenca
   const signListed = part.value === 0 || listed.some((w) => close(w.value, -part.value, tolerance * 1e-3));
   const wrong = signListed ? listed : [...listed, { value: -part.value, message: OPPOSITE }];
   const causes = wrong
     .flatMap((w) => values.map((x) => {
       // zero è solo zero, o il residuo di un conto: un valore piccolo viene da un altro errore
-      const allowed = w.value === 0 ? ZERO_RESIDUE * Math.abs(part.value) : tol * Math.abs(w.value);
+      const allowed = part.integer ? 0 : w.within ?? (w.value === 0 ? ZERO_RESIDUE * Math.abs(part.value) : tol * Math.abs(w.value));
       return { message: w.message, near: close(x, w.value, allowed), distance: allowed === 0 ? 0 : Math.abs(x - w.value) / allowed };
     }))
     .filter((c) => c.near)

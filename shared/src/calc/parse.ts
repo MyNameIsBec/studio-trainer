@@ -37,8 +37,9 @@ function readDigits(raw: string): { value: number; thousands?: number } | null {
 
 const int = (s: string): number => Number(s.replace(/\s/g, ''));
 
-export function parseQuantity(text: string): Quantity | { error: string } {
-  const unreadable = { error: `Non riesco a leggere il numero: scrivilo ${EXAMPLE}.` };
+/** `example`: come scrivere la risposta, nei messaggi. */
+export function parseQuantity(text: string, example = EXAMPLE): Quantity | { error: string } {
+  const unreadable = { error: `Non riesco a leggere il numero: scrivilo ${example}.` };
   let s = plainExponents(text.trim()).replace(/[−–—]/g, '-');
   // «E = 3,6·10^6 N/C»: conta ciò che segue l'uguale; «(-46,7) N»: le parentesi non contano
   s = s.replace(/^.*[=≈≃~∼]/s, '').trim().replace(/^\(\s*([+-]?\s*[\d.,]+)\s*\)/, '$1');
@@ -85,7 +86,7 @@ export function parseQuantity(text: string): Quantity | { error: string } {
   if (/^[·⋅∙•×xX*^\d]/.test(unit) && !/^1\s*\/\s*[\p{L}(]/u.test(unit)) return unreadable;
   if (readUnit(unit).length === 0 && DIRECTION.test(unit))
     return { error: 'Scrivi solo numero e unità: il verso, se è chiesto, si dà con il segno (quello positivo è scritto nella domanda).' };
-  if (readUnit(unit).length === 0) return { error: `Non riconosco l'unità «${unit}»: scrivi il risultato ${EXAMPLE}.` };
+  if (readUnit(unit).length === 0) return { error: `Non riconosco l'unità «${unit}»: scrivi il risultato ${example}.` };
   return {
     value: factor * quantity.value, unit,
     ...(quantity.thousands === undefined ? {} : { thousands: factor * quantity.thousands }),

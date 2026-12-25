@@ -210,3 +210,34 @@ test('nomi ammessi che non sono unità di misura', () => {
   expect(state(gb, 'GB')).toBe('da-riscrivere');
   expect(state(gb, '63,7 TB')).toBe('da-riscrivere');
 });
+
+test('interi: un errore tipico si riconosce solo sul suo numero', () => {
+  const n: CalcPart = { id: 'n', label: 'Numerosità', value: 246, unit: '', integer: true, wrong: [{ value: 245, message: 'Per difetto.' }, { value: 247, message: 'Arrotondamento.' }] };
+  expect(checkPart(n, '245').message).toBe('Per difetto.');
+  expect(checkPart(n, '247').message).toBe('Arrotondamento.');
+  expect(checkPart(n, '248').message).toMatch(/ricontrolla/);
+});
+
+test('`within`: due errori vicini si riconoscono ciascuno nel suo tratto', () => {
+  const p: CalcPart = { id: 'e', label: 'Estremo', value: 37.038, unit: '', tol: 0.0002, wrong: [
+    { value: 37.014, message: 'Normale.', within: 0.003 }, { value: 37.0215, message: 'Media a tre cifre.', within: 0.003 }] };
+  expect(checkPart(p, '37,02').message).toBe('Media a tre cifre.');
+  expect(checkPart(p, '37,014').message).toBe('Normale.');
+});
+
+test('lo stesso errore fra i riconosciuti e fra i dubbi si nomina una volta', () => {
+  const p: CalcPart = { id: 'p', label: 'P(B)', value: 0.73, unit: '', tol: 0.003, wrong: [{ value: 0.7333, message: 'Media.' }], caution: [{ value: 0.7333, message: 'Forse media.' }] };
+  expect(checkPart(p, '0,7333').message).toBe('Media.');
+  expect(checkPart(p, '0,7318')).toEqual({ state: 'giusta', message: 'Accettato. Forse media.' });
+});
+
+test('grandezza con l’unità già detta nella domanda: né «numero puro» né esempi di un’altra materia', () => {
+  const p: CalcPart = { id: 'm', label: 'Media', value: 36.82, unit: '', alsoUnits: ['°C', 'C', 'gradi'], stated: '°C', example: '36,8 °C' };
+  for (const text of ['36,82', '36,82 °C', '36,82 C', '36,82 gradi']) expect(state(p, text), text).toBe('giusta');
+  expect(checkPart(p, '36,82 kg').message).toBe('Qui l\'unità è «°C», non «kg».');
+  for (const text of ['36,82 boh', 'boh']) {
+    expect(checkPart(p, text).message).toContain('per esempio 36,8 °C');
+    expect(checkPart(p, text).message).not.toContain('N/C');
+  }
+  expect(checkPart({ ...p, alsoUnits: undefined, stated: undefined }, '36,82 kg').message).toMatch(/numero puro/);
+});

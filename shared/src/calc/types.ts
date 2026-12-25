@@ -1,7 +1,12 @@
 /** Esercizi a risposta numerica: dati variabili, unità di misura, errori tipici riconosciuti. */
 
 /** Un errore tipico: il valore a cui porta, nell'unità della parte, e che cosa dire a chi ci arriva. */
-export interface WrongValue { value: number; message: string }
+export interface WrongValue {
+  value: number;
+  message: string;
+  /** Distanza assoluta entro cui si riconosce; senza, la tolleranza della parte. Serve se due errori portano a valori vicini. */
+  within?: number;
+}
 
 export interface CalcPart {
   id: string;
@@ -19,6 +24,10 @@ export interface CalcPart {
    * Anche nomi che non sono unità note: «63,7 GB», «246 studenti».
    */
   alsoUnits?: string[];
+  /** L'unità in cui la domanda chiede il valore, se `unit` è '' ma la grandezza non è un numero puro. Serve ai messaggi. */
+  stated?: string;
+  /** Come scrivere la risposta, per chi ne dà una che non si legge; senza, un esempio di Fisica. */
+  example?: string;
   wrong?: WrongValue[];
   /**
    * Errori che possono cadere dentro la tolleranza: una risposta più vicina a loro che al valore giusto è accettata, ma con
@@ -36,6 +45,8 @@ export interface CalcInstance {
   parts: CalcPart[];
   /** Lo svolgimento, un passaggio per voce (markdown). */
   steps: string[];
+  /** Da dove vengono questi dati, in una frase; senza, la pagina dice solo se sono quelli della nota. */
+  origin?: string;
 }
 
 export interface CalcSource { note: string; section: string }
@@ -51,6 +62,8 @@ export interface CalcExercise {
   law?: { question: string; options: string[]; correct: number; why: string[] };
   /** Teoria che ai capitoli manca (markdown): si legge anche prima di rispondere, quindi non contiene il risultato. */
   richiamo?: string;
+  /** Un'avvertenza sulle sezioni di `study` (markdown), per esempio un errore della nota: si legge accanto ai collegamenti. */
+  studyWarning?: string;
   /** Quante istanze diverse ci sono, se vengono da un elenco: il seme sceglie con `variantIndex`. */
   variants?: number;
   /** Stesso seme, stessa istanza. Il seme 0 dà i dati originali della nota. */
@@ -69,6 +82,8 @@ export interface CalcView extends CalcSummary {
   law?: { question: string; options: string[] };
   richiamo?: string;
   variants?: number;
+  origin?: string;
+  studyWarning?: string;
 }
 
 /** Posto nell'elenco: il seme 0 è la prima variante, gli altri si dividono le rimanenti in parti uguali. */
