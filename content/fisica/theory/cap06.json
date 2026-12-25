@@ -205,7 +205,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "$\\mu_r = 1 + \\chi_m = 0{,}99999$, quindi $B = \\mu_r\\mu_0ni$ è appena più piccolo: il materiale è diamagnetico, con momenti indotti opposti al campo. Aumenterebbe di altrettanto in un paramagnetico con $\\chi_m = +10^{-5}$. Le ultime due risposte scambiano $\\chi_m$ con $\\mu_r$: il segno meno riguarda la magnetizzazione, non il campo totale."
+      "spiegazione": "$\\mu_r = 1 + \\chi_m = 0{,}99999$, quindi $B = \\mu_r\\mu_0ni$ è appena più piccolo: il materiale è diamagnetico, con momenti indotti opposti al campo. Aumenterebbe di altrettanto in un paramagnetico con $\\chi_m = +10^{-5}$. Pensare che $B$ si inverta, o che diventi centomila volte più debole, è scambiare $\\chi_m$ con $\\mu_r$: il segno meno riguarda la magnetizzazione, non il campo totale."
     },
     {
       "id": "c06-q013",

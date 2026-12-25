@@ -55,7 +55,7 @@ test('la posizione della risposta giusta non si impara: è bilanciata nei file, 
     expect(new Set(places).size, q.id).toBe(4);
   }
   // Una spiegazione che nomina il posto di un'opzione non varrebbe più dopo il mescolamento.
-  const placed = /\b(?:prim|second|terz|quart|ultim)[aoei]\s+(?:opzion|rispost|alternativ)|\b(?:opzione|risposta|alternativa)\s+\(?[A-D]\b/i;
+  const placed = /\b(?:prim|second|terz|quart|ultim)[aoei]\s+(?:due\s+|tre\s+)?(?:opzion|rispost|alternativ)|\b(?:opzione|risposta|alternativa)\s+\(?[A-D]\b/i;
   expect(questions.filter((q) => placed.test(`${q.stem}\n${q.spiegazione}`)).map((q) => q.id)).toEqual([]);
 });
 
