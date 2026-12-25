@@ -1,7 +1,8 @@
 /** `/`: le materie. `/statistica` e `/fisica`: la pagina iniziale di una materia. */
-import { useEffect, useState } from 'preact/hooks';
+import { useCallback, useEffect, useState } from 'preact/hooks';
 import { lessonPath, SUBJECTS, type SubjectOverview, type SubjectProfile } from '@so/shared';
 import { listSubjects } from '../api.ts';
+import { Today } from '../components/Today.tsx';
 import { useSubject } from '../subject.ts';
 import { calcIndexPath } from './calc/client.ts';
 import { KIND_PATH } from './ExerciseList.tsx';
@@ -9,6 +10,8 @@ import { KIND_PATH } from './ExerciseList.tsx';
 function useOverviews() {
   const [overviews, setOverviews] = useState<SubjectOverview[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [version, setVersion] = useState(0);
+  const reload = useCallback(() => setVersion((v) => v + 1), []);
   useEffect(() => {
     let cancelled = false;
     listSubjects().then(
@@ -16,8 +19,8 @@ function useOverviews() {
       (e: Error) => { if (!cancelled) setError(e.message); },
     );
     return () => { cancelled = true; };
-  }, []);
-  return { overviews, error };
+  }, [version]);
+  return { overviews, error, reload };
 }
 
 const DATE = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -45,10 +48,11 @@ function Progress({ subject, overview }: { subject: SubjectProfile; overview: Su
 }
 
 export function SubjectsHome() {
-  const { overviews, error } = useOverviews();
+  const { overviews, error, reload } = useOverviews();
   return (
     <>
       <h1>Che cosa studi oggi?</h1>
+      <Today onSaved={reload} />
       {error && <p class="error" role="alert">Avanzamento non disponibile: {error}</p>}
       {Object.values(SUBJECTS).map((subject) => {
         const overview = overviews?.find((o) => o.id === subject.id);
@@ -67,13 +71,14 @@ export function SubjectsHome() {
 /** La pagina iniziale di una materia nuova: ciò che c'è già, e che cosa manca. */
 export function SubjectHome() {
   const subject = useSubject();
-  const { overviews, error } = useOverviews();
+  const { overviews, error, reload } = useOverviews();
   const overview = overviews?.find((o) => o.id === subject.id);
   // Solo ciò che c'è già.
   const parts = [...(overview?.questions ? ['domanda', 'testo', 'verifica'] : ['testo']), ...(overview?.exercises ? ['esercizio'] : [])];
   return (
     <>
       <h1>{subject.label}</h1>
+      {subject.id !== 'so' && <Today only={subject.id} onSaved={reload} />}
       {error && <p class="error" role="alert">{error}</p>}
       {overview && <Progress subject={subject} overview={overview} />}
       <h2>Studia</h2>

@@ -6,7 +6,7 @@ import type { ComponentChildren } from 'preact';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import {
   SUBJECTS, type ChapterPath, type CodeExerciseView, type GradeReport, type LessonView, type PathStep, type PracticeItem, type ProgressSummary,
-  type SubjectOverview, type TheoryChaptersView, type TheoryQuestionView,
+  type SubjectOverview, type TheoryChaptersView, type TheoryQuestionView, type TodayView,
 } from '@so/shared';
 
 vi.mock('../src/components/CodeEditor', () => ({
@@ -36,6 +36,10 @@ let chapters: TheoryChaptersView;
 let summary: ProgressSummary;
 let overviews: SubjectOverview[];
 let urls: string[];
+const today: TodayView = {
+  day: '2026-12-25', minutesPerDay: 120, rule: null,
+  subjects: [{ id: 'statistica', examDate: null, daysLeft: null, doneMinutes: 0, notices: [], reread: [], items: [{ type: 'theory', chapter: 3, review: true, count: 2, ids: [], minutes: 2, reason: 'in scadenza' }] }],
+};
 const exercise: CodeExerciseView = {
   id: 'e1', kind: 'script', title: 'Esercizio', chapter: 3, family: 'bash', trace: 'Traccia', originalTrace: 'Originale', starter: 'inizio', language: 'bash',
   fileName: 'x.sh', source: { note: 'Nota', section: '3.5', link: 'obsidian://x' }, hintCount: 1, studyLinks: [{ chapter: 3, sezione: '3.5', title: 'Riepilogo' }],
@@ -45,6 +49,7 @@ const report: GradeReport = { exerciseId: 'e1', kind: 'script', outcome: 'fail',
 /** Risponde a qualunque materia: il test guarda poi a quale si è chiesto. */
 function answer(url: string): unknown {
   if (url === '/api/subjects') return overviews;
+  if (url === '/api/today') return today;
   const route = url.replace(/^\/api(\/statistica|\/fisica)?/, '');
   if (route === '/study') return paths;
   if (route.endsWith('/pretest')) return { correct: false };
@@ -108,7 +113,8 @@ function check(where: string): void {
 test('pagine comuni in Statistica: ogni link interno, chiamata e chiave salvata è di Statistica', async () => {
   seen = new Set();
   open('/statistica');
-  await screen.findByText(/Continua: Stima/); check('pagina iniziale');
+  await screen.findByText(/Continua: Stima/);
+  await screen.findByText(/Ripasso: 2 domande/); check('pagina iniziale');
 
   open('/statistica/studia');
   await screen.findByText(/Riprendi da dove eri/); check('percorso');
@@ -188,7 +194,7 @@ test('pagine comuni in Statistica: ogni link interno, chiamata e chiave salvata 
     '/statistica/script/e1?tappa=3%2F3.5', '/statistica/script/e3?tappa=3%2F3.5', '/statistica/script/e1', '/statistica/teoria/capitolo/3?ripasso=1',
     '/statistica/teoria/extra/extra?ripasso=1', '/statistica/teoria/extra/extra', '/statistica/dashboard',
   ]));
-  expect(urls.filter((u) => u !== '/api/subjects' && !u.startsWith('/api/statistica/'))).toEqual([]);
+  expect(urls.filter((u) => u !== '/api/subjects' && u !== '/api/today' && !u.startsWith('/api/statistica/'))).toEqual([]);
   const keys = [localStorage, sessionStorage].flatMap((s) => Array.from({ length: s.length }, (_, i) => s.key(i)!));
   expect(keys.sort()).toEqual(['statistica:draft:script:e1', 'statistica:draft:script:e1:prima', 'statistica:so:presentazioni', 'statistica:studia:copri-termini', 'statistica:studia:verifica:3/3.5']);
 }, 30_000);
@@ -196,7 +202,7 @@ test('pagine comuni in Statistica: ogni link interno, chiamata e chiave salvata 
 test('nelle pagine comuni nessun indirizzo interno è scritto senza prefisso', () => {
   const src = path.resolve(import.meta.dirname, '../src');
   for (const f of ['components/QuestionCard', 'components/NoteText', 'components/HintPanel', 'pages/CodeExercisePage', 'pages/DashboardPage', 'pages/ExerciseList',
-    'pages/LessonPage', 'pages/StudyIndexPage', 'pages/SubjectsHome', 'pages/TheoryPage']) {
+    'pages/LessonPage', 'pages/StudyIndexPage', 'pages/SubjectsHome', 'pages/TheoryPage', 'components/Today']) {
     const text = fs.readFileSync(path.join(src, `${f}.tsx`), 'utf8');
     const lines = text.split('\n').filter((l) => /href="\/|["'`]\/(studia|teoria|dashboard)|lessonPath\((?![^\n]*prefix)/.test(l));
     // «prova uno script» e i numerici si vedono solo in Sistemi Operativi.

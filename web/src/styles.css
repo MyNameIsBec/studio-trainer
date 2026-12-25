@@ -279,6 +279,9 @@ body:has(.simulation > div:not([hidden]) .exam-bar) header :is(nav, .subject) { 
 .plan-settings :is(input, select) { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.25rem 0.4rem; }
 .plan-settings input[type='number'] { width: 6rem; }
 .plan-settings .error { flex-basis: 100%; margin: 0; }
+.today-part + .today-part { border-top: 1px solid var(--border); margin-top: 1rem; }
+.today-countdown { font-weight: 700; margin: 0.25rem 0; }
+.today-saved { flex-basis: 100%; margin: 0; }
 
 /* suggerimenti e promemoria */
 .editor-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }

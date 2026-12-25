@@ -3,7 +3,7 @@ import type {
   ProgressSummary, SimulationOverview, SimulationReport, SimulationReview, SimulationSubmission, SimulationView, SolutionView, StudyPlan, StudySettings,
   SubmittedSimulation,
   Hint, Promemoria, PromemoriaKey, RRunView, SubjectId, SubjectOverview,
-  TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView,
+  TheoryAnswerResult, TheoryChaptersView, TheoryQuestionView, TodaySettingsChange, TodayView,
 } from '@so/shared';
 import { apiPrefix, SUBJECTS } from '@so/shared';
 
@@ -104,3 +104,7 @@ export const subjectApi = (id: SubjectId): typeof api => APIS[id];
 
 /** Tutte le materie, per la pagina iniziale. */
 export const listSubjects = (): Promise<SubjectOverview[]> => getJson<SubjectOverview[]>('/api/subjects');
+
+/** «Oggi» di Statistica e Fisica II insieme. */
+export const getToday = (): Promise<TodayView> => getJson<TodayView>('/api/today');
+export const saveToday = (change: TodaySettingsChange): Promise<unknown> => sendJson('PUT', '/api/today/settings', change);
