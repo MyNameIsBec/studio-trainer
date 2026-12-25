@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { copyFile, lstat, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { RRunView } from '@so/shared';
+import { installCommand, missingPackages, type RRunView } from '@so/shared';
 import { NO_BWRAP_WARNING } from '../exercises/sandbox-warning.ts';
 import { didNotStart, type Executor } from '../runner/executor.ts';
 import { MAX_OUTPUT_BYTES, R_TIMEOUT_MS } from '../runner/limits.ts';
@@ -17,19 +17,44 @@ const MAX_PLOT_BYTES = 1024 * 1024;
 const MAX_OBJECTS_BYTES = 16 * 1024 * 1024;
 const PNG_START = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 
+/** I pacchetti usati dagli esercizi e dagli appelli. */
+export const NEEDED_PACKAGES = ['MASS', 'dplyr', 'labstatR', 'moments'];
+const MISSING_MARK = 'manca ';
+const DETECT = `writeLines(.libPaths())
+for (p in c(${NEEDED_PACKAGES.map((p) => `"${p}"`).join(', ')})) if (!length(find.package(p, quiet = TRUE))) writeLines(paste0("${MISSING_MARK}", p))`;
+
 export const NO_R = 'Manca R (/usr/bin/Rscript): installalo e riprova';
 
 /** R del computer: le cartelle dei pacchetti, comprese quelle dell'utente (nella sandbox HOME è un'altra). */
-export interface RInstall { libs: string[] }
+export interface RInstall {
+  libs: string[];
+  /** Pacchetti fra quelli di `NEEDED_PACKAGES` che non ci sono. */
+  missing?: string[];
+}
 export interface RDeps { executor: Executor; install: RInstall | null }
 
-/** Chiede a R, fuori dalla sandbox, dove sono i pacchetti; null se R non c'è. */
+/** Chiede a R, fuori dalla sandbox, dove sono i pacchetti e quali mancano; null se R non c'è. */
 export function detectR(): Promise<RInstall | null> {
   return new Promise((resolve) => {
-    execFile(RSCRIPT, ['--vanilla', '-e', 'writeLines(.libPaths())'], { timeout: DETECT_TIMEOUT_MS }, (err, stdout) =>
-      resolve(err ? null : { libs: stdout.split('\n').filter((l) => l.startsWith('/')) }));
+    execFile(RSCRIPT, ['--vanilla', '-e', DETECT], { timeout: DETECT_TIMEOUT_MS }, (err, stdout) => {
+      if (err) return resolve(null);
+      const lines = stdout.split('\n');
+      resolve({
+        libs: lines.filter((l) => l.startsWith('/')),
+        missing: lines.filter((l) => l.startsWith(MISSING_MARK)).map((l) => l.slice(MISSING_MARK.length)),
+      });
+    });
   });
 }
+
+/** Quali di questi pacchetti nomina il codice: `library(p)`, `p::f`, `data(d, package = "p")`. I commenti non contano. */
+export function packagesUsed(source: string, among: string[]): string[] {
+  const code = source.replace(/#.*/g, '');
+  return among.filter((p) => new RegExp(`\\b(?:library|require|requireNamespace|loadNamespace)\\s*\\(\\s*["']?${p}(?![\\w.])|(?<![\\w.])${p}::|\\bpackage\\s*=\\s*["']${p}["']`).test(code));
+}
+
+/** Che cosa installare, se al codice manca un pacchetto. */
+export const packagesAdvice = (names: string[]): string => `${missingPackages(names)}: in R dai ${installCommand(names)} e riprova. Non dipende dal tuo codice.`;
 
 /** Avvia il harness in `root`, dove deve già esserci ciò che `mode` legge. */
 export async function execHarness(mode: 'esegui' | 'correggi', root: string, work: string, deps: { executor: Executor; install: RInstall }): Promise<RunResult> {
@@ -184,7 +209,7 @@ export async function executeR(source: string, wanted: string[], deps: RDeps, pa
       return { ...out, stdout: '', plotCount: 0, notes: [], beforeError: beforeErrorOf(errors, stopped)! };
     }
     const beforeError = beforeErrorOf(errors);
-    if (meta.quit !== undefined) notes.push(`\`quit()\` alla riga ${meta.quit} chiude R: ciò che segue non è stato eseguito`);
+    if (meta.quit !== undefined) notes.push(`quit() alla riga ${meta.quit} chiude R: ciò che segue non è stato eseguito`);
     return { ...out, plotCount: meta.plots, notes, ...(meta.error && { error: meta.error }), ...(meta.late && { interrupted: true as const }), ...(beforeError && { beforeError }) };
   });
 }
@@ -192,7 +217,8 @@ export async function executeR(source: string, wanted: string[], deps: RDeps, pa
 /** «Esegui»: nessuna correzione. Gli avvisi vanno in coda all'uscita, tra parentesi quadre. `part`: quale parte del file. */
 export async function runR(source: string, deps: RDeps, before?: string, part: Omit<RPart, 'before'> = {}): Promise<RRunView> {
   const r = await executeR(source, [], deps, { before, ...part });
-  const tail = [...(deps.executor.caps.bwrap ? [] : [NO_BWRAP_WARNING]), ...r.notes].map((n) => `[${n}]\n`).join('');
+  const lacking = r.error || r.beforeError ? packagesUsed([before, source].join('\n'), deps.install?.missing ?? []) : [];
+  const tail = [...(deps.executor.caps.bwrap ? [] : [NO_BWRAP_WARNING]), ...r.notes, ...(lacking.length > 0 ? [packagesAdvice(lacking)] : [])].map((n) => `[${n}]\n`).join('');
   return {
     stdout: r.stdout + (tail && r.stdout && !r.stdout.endsWith('\n') ? '\n' : '') + tail,
     ...(r.error && { error: r.error }), ...(r.beforeError && { beforeError: r.beforeError }),

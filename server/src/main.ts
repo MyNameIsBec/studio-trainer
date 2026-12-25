@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { SUBJECTS } from '@so/shared';
+import { installCommand, missingPackages, SUBJECTS } from '@so/shared';
 import { buildApp } from './app.ts';
 import { FISICA } from './calc/fisica/index.ts';
 import { createCalcModule } from './calc/module.ts';
@@ -9,6 +9,7 @@ import { ConfigError, loadConfig } from './config.ts';
 import { createMonitorModule } from './monitor/module.ts';
 import { createProgramModule } from './program/module.ts';
 import { ensureNativeHelpers } from './program/native.ts';
+import type { RModule } from './r/module.ts';
 import { createExecutor } from './runner/executor.ts';
 import { JAVA_BIN, describeSandbox, detectSandbox } from './runner/sandbox.ts';
 import { createScriptModule } from './script/module.ts';
@@ -48,6 +49,8 @@ const bank = loadTheoryBank(path.join(config.contentDir, 'theory'));
 const r = await openRModules(subjectContentDir(config, 'statistica'), executor);
 for (const problem of r.problems) console.error(problem);
 if (r.modules.some((m) => m.missingTools?.length)) console.error('Manca R: gli esercizi di Statistica si vedono ma non si eseguono, tutto il resto funziona; installa R e riprova.');
+const missing = r.modules.flatMap((m) => (m as RModule).missingPackages ?? []);
+if (missing.length > 0) console.error(`${missingPackages(missing)}: gli esercizi che ne hanno bisogno non si possono correggere, tutto il resto funziona. In R dai ${installCommand(missing)}.`);
 /** Riletta a ogni richiesta: chi corregge la nota non deve riavviare. */
 const statisticaNote = (chapter: number): string | null => {
   try {

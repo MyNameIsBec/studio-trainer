@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import { join } from 'node:path';
@@ -194,6 +194,24 @@ describe.runIf(install !== null)('correzione', () => {
     expect(r.outcome).toBe('pass');
     expect(r.warnings.join()).toContain('quit()');
   });
+
+  test('manca un pacchetto: guasto del computer solo se il codice lo usa, mai un fallimento', async () => {
+    // R vero, ma senza la libreria in cui sta dplyr.
+    const without = { libs: install!.libs.filter((l) => !existsSync(join(l, 'dplyr'))), missing: ['dplyr'] };
+    const m = await createRModule(FIXTURES, executor, without);
+    const used = await m.grade('t-media', `library(dplyr)\n${solution}`);
+    expect(used).toMatchObject({ outcome: 'error', infrastructure: true, checks: [{ message: expect.stringMatching(/dplyr.*install\.packages\("dplyr"\)/) }] });
+    expect((await m.grade('t-media', solution)).outcome).toBe('pass');
+    expect(await m.grade('t-media', 'x <- 1')).toMatchObject({ outcome: 'fail' });
+    expect((await m.run('t-media', 'library(dplyr)')).stdout).toMatch(/Manca il pacchetto R dplyr/);
+    expect(m.view('t-media')!.missingPackages).toEqual(['dplyr']);
+    expect(mod.view('t-media')).not.toHaveProperty('missingPackages');
+    // Installato nel frattempo: non serve riavviare.
+    let calls = 0;
+    const later = await createRModule(FIXTURES, executor, undefined, async () => (++calls === 1 ? without : install));
+    expect((await later.grade('t-media', `suppressMessages(library(dplyr))\n${solution}`)).outcome).toBe('pass');
+    expect(later.view('t-media')).not.toHaveProperty('missingPackages');
+  }, 60_000);
 
   test('oggetto cancellato, nome quasi giusto, atteso e ottenuto', async () => {
     const r = await grade('media <- 2\nrm(list = ls())\nQuote <- 1; plot(1)');

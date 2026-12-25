@@ -39,6 +39,8 @@ export interface RExamOverview {
   mixed: { history: RHistory[] } | null;
   /** R non risponde: si può lavorare, non eseguire né correggere. */
   noR?: true;
+  /** Pacchetti di R che mancano: chi li usa non si può correggere. */
+  missingPackages?: string[];
   open: { id: string; label: string; startedAt: string; durationMin: number } | null;
   /** Consegnate, dalla più recente. `pending`: esercizi ancora da correggere. */
   history: { id: string; label: string; submittedAt: string; passed: number; total: number; pending: number }[];

@@ -1,5 +1,8 @@
-import { expect, test } from 'vitest';
-import { executeR, detectR, runR, type RDeps } from '../../src/r/run.ts';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { expect, test, vi } from 'vitest';
+import { executeR, detectR, NEEDED_PACKAGES, packagesUsed, runR, type RDeps } from '../../src/r/run.ts';
 import { createExecutor } from '../../src/runner/executor.ts';
 import { detectSandbox } from '../../src/runner/sandbox.ts';
 
@@ -95,7 +98,9 @@ rTest('quit(): si dice dove, il resto non gira', async () => {
     const r = await run(`cat("prima\\n")\n${q}\ncat("dopo\\n")`);
     expect(r.error).toBeUndefined();
     expect(r.stdout).toContain('prima\n');
-    expect(r.stdout).toContain('alla riga 2');
+    // Una nota sola: prima lo dicevano sia R sia l'app.
+    expect(r.stdout.match(/riga 2/g)).toHaveLength(1);
+    expect(r.stdout).toContain('[quit() alla riga 2 chiude R: ciò che segue non è stato eseguito]');
     expect(r.stdout).not.toContain('dopo\n');
   }
 });
@@ -137,4 +142,23 @@ rTest('install.packages: distingue i pacchetti presenti da quelli che mancano, e
   expect(present).not.toContain('disponibil');
   expect(missing).toMatch(/`car`, `tidyverse` non (è|sono) disponibili?/);
   for (const p of ['MASS', 'dplyr', 'labstatR', 'moments']) expect(missing).toContain(p);
+});
+
+rTest('pacchetti che mancano: si trovano all’avvio, guardando solo le librerie di R', async () => {
+  const { missing } = install!;
+  expect(missing ?? []).toEqual([]);
+  // Con la libreria dell'utente vuota mancano quelli che non stanno in quella di sistema.
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'so-r-lib-'));
+  vi.stubEnv('R_LIBS_USER', empty);
+  try {
+    const system = install!.libs.at(-1)!;
+    expect((await detectR())!.missing).toEqual(NEEDED_PACKAGES.filter((p) => !fs.existsSync(path.join(system, p))));
+  } finally { vi.unstubAllEnvs(); fs.rmSync(empty, { recursive: true }); }
+});
+
+test('quali pacchetti usa un codice: chiamate, `::` e `package =`, non i commenti', () => {
+  const all = NEEDED_PACKAGES;
+  expect(packagesUsed('library(MASS)\nrequire("dplyr")', all)).toEqual(['MASS', 'dplyr']);
+  expect(packagesUsed('moments::skewness(x)\ndata(Pima.tr, package = "MASS")', all)).toEqual(['MASS', 'moments']);
+  expect(packagesUsed('# library(dplyr)\nmoments <- 3; MASS_2 <- 1\nlibrary(dplyrExtra)', all)).toEqual([]);
 });

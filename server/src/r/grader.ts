@@ -1,9 +1,9 @@
-import { copyFile, mkdir, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { CheckResult, GradeReport } from '@so/shared';
 import { withWorkDir } from '../runner/workdir.ts';
 import { normalizeSource } from '../script/normalize.ts';
-import { execHarness, executeR, readRegular, type RDeps, type RExecution } from './run.ts';
+import { execHarness, executeR, packagesAdvice, packagesUsed, readRegular, type RDeps, type RExecution } from './run.ts';
 
 /** Un valore da controllare; le regole di confronto sono in content/statistica/r/README.md. */
 export interface RCheck {
@@ -91,8 +91,14 @@ export async function gradeAllR(ex: RExercise, dir: string, sources: string[], d
   const wanted = [...new Set(ex.checks.map((c) => c.object))];
   const runs = await Promise.all(sources.map((s) => executeR(s, wanted, deps)));
   const comparison = await compareObjects(ex, dir, sources, runs, deps);
-  return runs.map((run, i) =>
-    ({ ...reportOf(ex, run, 'broken' in comparison ? comparison : comparison.answers[i]!), durationMs: Date.now() - started }));
+  const missing = deps.install?.missing ?? [];
+  const solution = missing.length > 0 ? await readFile(join(dir, 'solution.R'), 'utf8') : '';
+  return runs.map((run, i) => {
+    const report = { ...reportOf(ex, run, 'broken' in comparison ? comparison : comparison.answers[i]!), durationMs: Date.now() - started };
+    // Senza un pacchetto che la risposta o la soluzione usano non si sa se la risposta è giusta: non è un fallimento.
+    const lacking = report.outcome === 'pass' ? [] : packagesUsed(`${sources[i]}\n${solution}`, missing);
+    return lacking.length === 0 ? report : { ...report, outcome: 'error', infrastructure: true, checks: [check(RUN_CHECK, false, packagesAdvice(lacking))] };
+  });
 }
 
 function reportOf(ex: RExercise, run: RExecution, compared: Answer | { broken: string }): Omit<GradeReport, 'durationMs'> {

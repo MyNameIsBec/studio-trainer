@@ -47,6 +47,8 @@ export function loadRExercises(contentDir: string): { dir: string; data: RExerci
 export interface RModule extends CodeExerciseModule {
   /** «Esegui»: solo uscita, errore e grafici. `before`: ciò che precede una selezione. */
   run(id: string, source: string, before?: string, part?: Omit<RPart, 'before'>): Promise<RRunView>;
+  /** Pacchetti che gli esercizi usano e che su questo computer mancano. */
+  missingPackages?: string[];
 }
 
 /** `install`: R del computer (null: non c'è); se non è dato si cerca con `detect`, e di nuovo a ogni richiesta finché manca. */
@@ -58,7 +60,8 @@ export async function createRModule(
   let searching: Promise<RInstall | null> | null = null;
   const ready = async (): Promise<RDeps> => {
     // all'avvio, con il computer carico, R può non rispondere in tempo
-    if (!found && install === undefined) {
+    // e un pacchetto che mancava può essere stato installato nel frattempo
+    if ((!found || found.missing?.length) && install === undefined) {
       searching ??= detect().finally(() => { searching = null; });
       found = await searching;
     }
@@ -75,6 +78,7 @@ export async function createRModule(
   return {
     kind: 'r',
     get missingTools(): Tool[] { return found === null ? ['r'] : []; },
+    get missingPackages(): string[] { return found?.missing ?? []; },
     list: () => [...items.values()].map(summary),
     view(id): CodeExerciseView | null {
       const it = items.get(id);
@@ -84,6 +88,7 @@ export async function createRModule(
         ...summary(it), trace: read(dir, 'trace.md'), originalTrace: ex.originalTrace, starter: read(dir, 'starter.R'),
         language: 'r', fileName: 'script.R', hintCount: ex.hints.length,
         source: { note: ex.source.note, section: ex.source.section, link: obsidianLink(ex.source.note) },
+        ...(found?.missing?.length && { missingPackages: found.missing }),
       };
     },
     async grade(id, source) {

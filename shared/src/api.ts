@@ -121,6 +121,8 @@ export interface CodeExerciseView {
   passed?: boolean;
   /** Solo esercizi in R: fa parte della prova in corso, e un aiuto letto ora finisce nel resoconto. */
   inOpenExam?: true;
+  /** Solo esercizi in R: pacchetti che servono e su questo computer non ci sono. */
+  missingPackages?: string[];
 }
 
 export interface Hint { n: number; text: string }

@@ -146,6 +146,7 @@ export function registerRExamRoutes(app: FastifyInstance, { module, store, subje
       held: usable === pool ? [] : held.map((a) => a.key),
       mixed: mixed && { history: mixed.map((e) => historyFor(e.id)) },
       ...(module.missingTools?.includes('r') && { noR: true as const }),
+      ...(module.missingPackages?.length && { missingPackages: module.missingPackages }),
       open: open ? { id: open.spec.id, label: open.spec.label, startedAt: open.spec.startedAt, durationMin: open.spec.durationMin } : null,
       history: submitted.map(({ spec, submittedAt, results }) => {
         const reports = itemsOf(spec).map((e) => results[e.slot]);

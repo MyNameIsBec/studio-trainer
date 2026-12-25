@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import { MAX_DURATION_MIN, MIN_DURATION_MIN, R_EXAM_MIN, R_SLOTS, type RExamOverview } from '@so/shared';
+import { MissingPackages } from '../../components/MissingPackages.tsx';
 import { useSubject } from '../../subject.ts';
 import { duration, examApi, examPath, knownText, reason, type StartExam } from './client.ts';
 import { markStarted, removeDrafts } from './draft.ts';
@@ -48,6 +49,7 @@ export function StartPage() {
       {error && <p class="error" role="alert">{error} {!data && <button type="button" onClick={() => { setError(null); void load(); }}>Riprova</button>}</p>}
       {!data && !error && <p>Caricamento…</p>}
       {data?.noR && <p class="warnings">R non risponde su questo computer: puoi scrivere e consegnare, ma il codice si potrà eseguire e correggere solo quando R funziona.</p>}
+      <MissingPackages names={data?.missingPackages} />
       {data?.open && <OpenCard exam={data.open} onGone={() => void load()} />}
       {data && !data.open && (
         <>

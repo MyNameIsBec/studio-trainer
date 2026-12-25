@@ -342,6 +342,9 @@ test('R che manca si dice prima; Sistemi Operativi non ha queste prove', async (
   expect(await get(URL)).not.toHaveProperty('noR');
   module.missingTools = ['r'];
   expect(await get(URL)).toMatchObject({ noR: true });
+  module.missingTools = [];
+  module.missingPackages = ['MASS'];
+  expect(await get(URL)).toMatchObject({ missingPackages: ['MASS'] });
   expect((await app.inject('/api/exams')).statusCode).toBe(404);
 });
 

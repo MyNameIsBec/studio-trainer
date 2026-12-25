@@ -7,6 +7,7 @@ import { HintPanel } from '../components/HintPanel.tsx';
 import { Markdown } from '../components/Markdown.tsx';
 import { NoteText } from '../components/NoteText.tsx';
 import { FollowUp } from '../components/FollowUp.tsx';
+import { MissingPackages } from '../components/MissingPackages.tsx';
 import { RComment } from '../components/RComment.tsx';
 import { RRunOutput } from '../components/RRunOutput.tsx';
 import { RUN_KEY_HINT, runAnnouncement, runCode, type RunOutput } from '../rRun.ts';
@@ -247,6 +248,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       {!/^\s*# /.test(view.trace) && <h1>{view.title}</h1>}
       {r && view.exam && <p class="hint">{view.exam}{slotOf(view.id) && `, esercizio ${slotOf(view.id)}`}</p>}
       {view.inOpenExam && <p class="warnings" role="note">Questo esercizio è nella prova in corso. Se leggi un suggerimento, la soluzione o il commento modello, il resoconto lo dirà. Anche «Correggi» è un aiuto: mostra i valori attesi.</p>}
+      <MissingPackages names={view.missingPackages} />
       <Trace text={view.trace} formulas={r} />
       <details>
         <summary>Traccia originale</summary>

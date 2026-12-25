@@ -230,7 +230,7 @@ test('selezione non eseguita: si dice, senza un risultato vuoto', async () => {
 
 test('istruzione non chiusa più in alto della selezione: si dice da quale riga', async () => {
   await runFourthLine({ stdout: '', plots: [], durationMs: 3, skippedFrom: 2, unclosed: true });
-  expect(await screen.findByText(/Da riga 2 c’è un’istruzione non chiusa: forse manca una parentesi/)).toBeTruthy();
+  expect(await screen.findByText(/Da riga 2 c’è un’istruzione non chiusa: forse manca una parentesi, o la selezione comincia a metà di un’istruzione\./)).toBeTruthy();
   expect(screen.queryByText(/Nessun output/)).toBeNull();
 });
 
@@ -458,6 +458,16 @@ test('Ctrl+Invio con R fermato prima di sapere quale istruzione: non si dice che
   fireEvent.keyDown(ta, { key: 'Enter', ctrlKey: true });
   expect(await screen.findByRole('heading', { name: 'Istruzione non eseguita' })).toBeTruthy();
   expect(screen.queryByText(/nessuna istruzione/)).toBeNull();
+});
+
+test('pacchetti di R che mancano: la pagina dice quali e come installarli', async () => {
+  await openExercise();
+  expect(screen.queryByText(/install\.packages/)).toBeNull();
+  Object.assign(view, { missingPackages: ['dplyr', 'moments'] });
+  try {
+    await openExercise();
+    expect(screen.getByText(/Mancano i pacchetti R dplyr e moments.*install\.packages\(c\("dplyr", "moments"\)\)/)).toBeTruthy();
+  } finally { delete view.missingPackages; }
 });
 
 test('l’esercizio della prova in corso lo dice, senza bloccare; gli altri no', async () => {
