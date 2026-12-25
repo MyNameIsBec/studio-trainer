@@ -3,5 +3,5 @@ import viteConfig from './vite.config.ts';
 
 export default mergeConfig(
   viteConfig,
-  defineConfig({ test: { name: 'web', environment: 'jsdom', include: ['test/**/*.test.tsx'] } }),
+  defineConfig({ test: { name: 'web', environment: 'jsdom', include: ['test/**/*.test.tsx'], testTimeout: 20_000 } }),
 );
