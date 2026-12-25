@@ -44,6 +44,9 @@ Valori, affermazioni o istruzioni sbagliate.
 | Statistica Descrittiva con R | §5, `attach()` | «le variabili del dataframe diventano oggetti del workspace» | non entrano nel workspace (`ls()` non le mostra): il data frame si aggiunge al percorso di ricerca |
 | Statistica Descrittiva con R | §14, tabella di asimmetria e curtosi | `Ozone` 1,231 e 4,129; `Wind` 0,449 e 3,222, come valori di `moments` | sui 111 giorni completi `moments` dà 1,248 e 4,204; 0,456 e 3,281. I valori scritti vengono dalla deviazione standard con n − 1. Quelli di `mpg` sono giusti |
 | Statistica Descrittiva con R | §17, dataset degli appelli | `mag` del 6 luglio è il magnesio, e con `state.region` va aggiunto con `attach()` o `cbind()` | `mag` è la magnitudo dei terremoti, già colonna di `quakes`. `state.region` è un vettore a sé, che si usa direttamente |
+| Probabilità e Teorema di Bayes | §21.1, probabilità totale | P(A) = P(B dato A)P(A) + P(B dato A′)P(A′) | a sinistra va P(B) |
+| Probabilità e Teorema di Bayes | §21.3, k al posto di k − 1 | nel 10 aprile P(X ≥ 4) = 0,3528 diventerebbe P(X ≥ 3) = 0,5768 | con `ppois(4, 3, lower.tail = FALSE)` si ottiene P(X ≥ 5) = 0,1847; P(X ≥ 3) viene da k − 2 |
+| Probabilità e Teorema di Bayes | §21.4, evento raro | la probabilità di almeno 2 errori è «coerente con la disuguaglianza di Bernoulli np ≤ 1» | np ≤ 1 non è una disuguaglianza di Bernoulli e non giustifica il valore: media 0,732 e P(X ≥ 2) = 0,164 si calcolano dalla binomiale |
 
 ## Precisazioni
 
