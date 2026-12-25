@@ -1,5 +1,5 @@
 /** Attrezzi per gli esercizi di Statistica: varianti dal JSON, errori tipici, numeri in LaTeX e righe di R. Vedi README.md. */
-import { variantIndex, type CalcExercise, type CalcInstance, type CalcPart, type WrongValue } from '@so/shared';
+import { variantIndex, type CalcExercise, type CalcInstance, type CalcPart, type Caution, type WrongValue } from '@so/shared';
 import { ownLines } from '../fisica/lib.ts';
 
 /** Un valore atteso calcolato da R; `tol` è assoluta. */
@@ -56,11 +56,11 @@ function originOf<D>({ source, added, origin }: StatExercise<D>, { origine }: Va
 const DISTINCT = 2;
 /** Errori che portano vicino l'uno all'altro: ciascuno si riconosce fino a metà strada. */
 const SPLIT = 'media_corta';
-const DOUBT = 'Con questi dati un errore porta quasi allo stesso numero; se è il tuo caso, correggilo.';
+const doubt = (message: string): string => `Controlla solo di non aver fatto questo errore, che qui dà quasi lo stesso numero: ${message[0]!.toLowerCase()}${message.slice(1)}`;
 
 function part(field: Field, { v, tol, intero }: Expected, errors: Record<string, number>): CalcPart {
   const wrong: WrongValue[] = [];
-  const caution: WrongValue[] = [];
+  const caution: Caution[] = [];
   const short = errors[SPLIT];
   for (const [name, value] of Object.entries(errors)) {
     const message = field.errors?.[name];
@@ -70,7 +70,7 @@ function part(field: Field, { v, tol, intero }: Expected, errors: Record<string,
     // il motore accetta sempre il valore giusto arrotondato a tre cifre: lì si può solo avvisare
     const rounded = Number(v.toPrecision(3)) === value;
     if (intero || (distance > tol! && !rounded)) wrong.push({ value, message, ...(near.length > 0 ? { within: Math.min(tol!, ...near) } : {}) });
-    if (!intero && (rounded || distance <= DISTINCT * tol!)) caution.push({ value, message: name === SPLIT ? message : `${DOUBT} ${message}` });
+    if (!intero && (rounded || distance <= DISTINCT * tol!)) caution.push({ value, message, ...(rounded && name === SPLIT ? { always: true } : { accepted: doubt(message) }) });
   }
   return {
     id: field.id, label: field.label, value: v, unit: '', ...(intero ? { integer: true } : { tol: tol! / Math.abs(v) }),

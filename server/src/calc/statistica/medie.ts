@@ -123,6 +123,7 @@ Costruisci l'intervallo di confidenza al **${level(conf)}** per ${m.mean} $\\mu$
 
 export const mediaIgnota: StatExercise<Interval & { s?: number }> = {
   id: 'intervallo-media-sigma-ignota', title: 'Intervallo per una media: variabilità da stimare', chapter: 3, study: ['3.10', '3.4'], source: exam('25 Giugno', 4),
+  studyWarning: 'Attenzione: in §10 la nota scrive l\'intervallo [992,11; 1000,49]; con quei dati è [991,55; 1000,05].',
   law: {
     question: tex`Popolazione normale, campione piccolo. Vuoi un intervallo di confidenza per $\mu$ e della variabilità conosci solo quella **del campione**. Quale usi? ${quantiles('z', 't')}`,
     options: [MEAN_OPTIONS[1]!, tex`Normale: $\bar x \pm z_{1-\alpha/2}\,\dfrac{s}{\sqrt n}$`, MEAN_OPTIONS[2]!, tex`$t$ di Student con $n$ gradi di libertà: $\bar x \pm t_{1-\alpha/2}\,\dfrac{s}{\sqrt n}$`],

@@ -8,6 +8,13 @@ export interface WrongValue {
   within?: number;
 }
 
+export interface Caution extends WrongValue {
+  /** Il messaggio per una risposta accettata; senza, `message`. */
+  accepted?: string;
+  /** L'avviso vale anche per il valore giusto arrotondato: l'errore è proprio l'arrotondamento. */
+  always?: true;
+}
+
 export interface CalcPart {
   id: string;
   /** Markdown, con formule `$…$`. Dice che cosa si chiede in modo che la risposta sia una sola (modulo, o componente e asse). */
@@ -33,7 +40,7 @@ export interface CalcPart {
    * Errori che possono cadere dentro la tolleranza: una risposta più vicina a loro che al valore giusto è accettata, ma con
    * il messaggio accanto. Che l'errore ci sia non è certo, quindi il messaggio è condizionale («Se questo è …»).
    */
-  caution?: WrongValue[];
+  caution?: Caution[];
 }
 
 export const DEFAULT_TOL = 0.02;

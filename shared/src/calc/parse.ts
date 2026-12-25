@@ -1,8 +1,11 @@
 /** Dal testo dello studente a numero e unità. */
 import { plainExponents, readUnit } from './units.ts';
 
-/** `thousands`: l'altra lettura di «1.200», che in italiano può essere milleduecento. */
-export interface Quantity { value: number; unit: string; thousands?: number }
+/**
+ * `thousands`: l'altra lettura di «1.200», che in italiano può essere milleduecento.
+ * `decimals`: posto dell'ultima cifra scritta: 3 per «0,300», −1 per «1,42·10^3». Manca se il numero non è scritto in cifre (frazioni).
+ */
+export interface Quantity { value: number; unit: string; thousands?: number; decimals?: number }
 
 const EXAMPLE = 'per esempio 6,64·10^6 N/C, oppure 6,64e6 N/C';
 
@@ -37,6 +40,12 @@ function readDigits(raw: string): { value: number; thousands?: number } | null {
 
 const int = (s: string): number => Number(s.replace(/\s/g, ''));
 
+/** Cifre dopo la virgola; un separatore ripetuto divide le migliaia. */
+function decimalsOf(raw: string): number {
+  const last = Math.max(raw.lastIndexOf(','), raw.lastIndexOf('.'));
+  return last < 0 || raw.indexOf(raw[last]!) !== last ? 0 : raw.slice(last + 1).replace(/\D/g, '').length;
+}
+
 /** `example`: come scrivere la risposta, nei messaggi. */
 export function parseQuantity(text: string, example = EXAMPLE): Quantity | { error: string } {
   const unreadable = { error: `Non riesco a leggere il numero: scrivilo ${example}.` };
@@ -51,6 +60,7 @@ export function parseQuantity(text: string, example = EXAMPLE): Quantity | { err
   s = s.replace(DOT_POWER, '$1·10');
 
   let quantity: { value: number; thousands?: number };
+  let decimals: number | undefined;
   const bare = BARE_POWER.exec(s);
   if (bare) {
     quantity = { value: Number(`1e${int(bare[1]!)}`) };
@@ -62,6 +72,7 @@ export function parseQuantity(text: string, example = EXAMPLE): Quantity | { err
     const read = raw === '' ? null : readDigits(raw);
     if (!read) return unreadable;
     quantity = read;
+    decimals = decimalsOf(raw);
     s = s.slice(raw.length).replace(/^[.,](?=\s|$)/, '');
     const ratio = /^\s*\/\s*(\d+(?:[.,]\d+)?)/.exec(s);
     const power = /^\s*[eE]([+-]?\d+)/.exec(s) ?? POWER.exec(s);
@@ -69,12 +80,14 @@ export function parseQuantity(text: string, example = EXAMPLE): Quantity | { err
       const by = Number(ratio[1]!.replace(',', '.'));
       if (by === 0) return unreadable;
       quantity = { value: read.value / by };
+      decimals = undefined;
       s = s.slice(ratio[0].length);
     } else if (power) {
       const e = int((power[1] ?? power[2])!);
       // passando dal testo il risultato è lo stesso numero di «6.64e6»
       const scaled = (x: number): number => Number(`${x}e${e}`);
       quantity = { value: scaled(read.value), ...(read.thousands === undefined ? {} : { thousands: scaled(read.thousands) }) };
+      decimals -= e;
       s = s.slice(power[0].length);
     }
   }
@@ -88,7 +101,7 @@ export function parseQuantity(text: string, example = EXAMPLE): Quantity | { err
     return { error: 'Scrivi solo numero e unità: il verso, se è chiesto, si dà con il segno (quello positivo è scritto nella domanda).' };
   if (readUnit(unit).length === 0) return { error: `Non riconosco l'unità «${unit}»: scrivi il risultato ${example}.` };
   return {
-    value: factor * quantity.value, unit,
+    value: factor * quantity.value, unit, ...(decimals === undefined ? {} : { decimals }),
     ...(quantity.thousands === undefined ? {} : { thousands: factor * quantity.thousands }),
   };
 }

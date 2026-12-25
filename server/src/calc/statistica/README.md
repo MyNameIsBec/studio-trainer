@@ -50,12 +50,17 @@ Ogni traccia chiede almeno quattro cifre nei passaggi: chi lo fa non è mai bocc
 - `numerosita-campione`, seme 0: 15,68 ridotto a 15,7 dà 247 al posto di 246. Nelle altre varianti il valore grezzo dista almeno 0,1 da un intero;
 - `conteggio-prove`: termini della Binomiale ridotti a tre cifre prima di sommarli.
 
+Altri due conti a tre cifre portano fuori, e il test non li prova:
+
+- `numerosita-campione` con z² = 3,84 al posto di 3,8415: 384 per 385 e 864 per 865, in 6 varianti (semi 4, 14, 24, 26, 34, 44). Il messaggio «per difetto» nomina anche le poche cifre;
+- `conteggio-tempo`, semi 12 e 52, seconda domanda: e^(−λ) ridotto a tre cifre e poi moltiplicato per la somma, con il risultato tolto da 1.
+
 La media **scritta** nella traccia dei test (per esempio 40,4417) è un dato: ridurla a tre cifre non è un arrotondamento ammesso, e il test non lo prova.
 
 ## Errori tipici
 
 - `errori` nello script dà il valore a cui porta l'errore; il messaggio sta in `errors` del campo, con lo stesso nome. Se manca, l'esercizio non si carica e il test lo dice.
-- Un errore che per certi dati cade vicino al valore giusto va in `vicini`: entro la tolleranza la risposta è accettata con un avviso, oltre è sbagliata e riconosciuta.
+- Un errore che per certi dati cade vicino al valore giusto va in `vicini`: entro la tolleranza la risposta è accettata con un avviso, oltre è sbagliata e riconosciuta. Niente avviso se la risposta è il valore giusto arrotondato alle cifre scritte (almeno tre, o tre decimali); fa eccezione `media_corta` sulla media, dove l'errore è l'arrotondamento.
 - `media_corta` è speciale: dove c'è, ogni errore si riconosce solo fino a metà strada da quello, così il messaggio è uno solo.
 - Un messaggio dev'essere vero per tutte le varianti.
 

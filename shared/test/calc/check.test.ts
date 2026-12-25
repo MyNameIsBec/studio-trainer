@@ -241,3 +241,25 @@ test('grandezza con l’unità già detta nella domanda: né «numero puro» né
   }
   expect(checkPart({ ...p, alsoUnits: undefined, stated: undefined }, '36,82 kg').message).toMatch(/numero puro/);
 });
+
+describe('avviso di quasi coincidenza: non accusa chi ha arrotondato il valore giusto', () => {
+  const near = { value: 0.29895, message: 'Hai usato 10 gradi.', accepted: 'Controlla: hai usato 10 gradi.' };
+  const p: CalcPart = { id: 'p', label: 'p', value: 0.29935, unit: '', caution: [near] };
+  test('valore atteso arrotondato alle cifre scritte: nessun avviso', () => {
+    for (const text of ['0,299', '0,2994', '29,9%', '2,99e-1', '0.299']) expect(checkPart(p, text), text).toEqual({ state: 'giusta', message: 'Giusto.' });
+    // tre decimali bastano, anche se le cifre significative sono una
+    expect(checkPart({ ...p, value: 0.0016, tol: 0.4, caution: [{ ...near, value: 0.0021 }] }, '0,002').message).toBe('Giusto.');
+    expect(checkPart({ ...p, value: 0.0016, tol: 0.4, caution: [{ ...near, value: 0.0021 }] }, '0,2%').message).toBe('Giusto.');
+  });
+  test('negli altri casi l\'avviso resta, con le parole di chi è accettato', () => {
+    expect(checkPart(p, '0,2990')).toEqual({ state: 'giusta', message: 'Accettato. Controlla: hai usato 10 gradi.' });
+    // due cifre sono poche per dire che è il valore giusto arrotondato
+    expect(checkPart({ ...p, value: 0.304, caution: [{ ...near, value: 0.301 }] }, '0,30').message).toMatch(/^Accettato/);
+  });
+  test('fuori tolleranza vale il messaggio dell\'errore', () => {
+    expect(checkPart({ ...p, tol: 0.001 }, '0,2988')).toEqual({ state: 'sbagliata', message: 'Hai usato 10 gradi.' });
+  });
+  test('`always`: l\'errore è proprio l\'arrotondamento', () => {
+    expect(checkPart({ ...p, value: 36.8167, caution: [{ value: 36.8, message: 'Media corta.', always: true }] }, '36,8').message).toBe('Accettato. Media corta.');
+  });
+});

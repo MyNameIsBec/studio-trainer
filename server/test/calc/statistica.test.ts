@@ -217,7 +217,7 @@ test('numerosità: solo l\'intero giusto, con il messaggio giusto, e mai vicino 
   for (const s of seeds('numerosita-campione')) {
     const [raw, n] = [part('numerosita-campione', s, 'grezzo').value, part('numerosita-campione', s, 'n').value];
     expect(Math.min(raw - Math.floor(raw), Math.ceil(raw) - raw), `seme ${s}: ${raw}`).toBeGreaterThanOrEqual(0.1);
-    expect(answers('numerosita-campione', s, 'n', String(n - 1)).message).toMatch(/per difetto/);
+    expect(answers('numerosita-campione', s, 'n', String(n - 1)).message).toMatch(/per difetto, oppure hai tenuto poche cifre nei passaggi/);
     expect(answers('numerosita-campione', s, 'n', String(n + 1)).state).toBe('sbagliata');
     expect(answers('numerosita-campione', s, 'n', String(n + 1)).message).not.toMatch(/per difetto/);
   }
@@ -284,9 +284,25 @@ test('unità e nomi scritti come viene naturale', () => {
 
 test('avviso sulla nota sbagliata accanto alla teoria del test t; congiunzione corretta', () => {
   expect(byId('test-media-sigma-ignota').studyWarning).toMatch(/§19.*0,060.*5,94.*0,026/);
+  expect(byId('intervallo-media-sigma-ignota').studyWarning).toMatch(/§10.*992,11.*1000,49.*991,55.*1000,05/);
   const all = seeds('tabella-congiunta').flatMap((s) => byId('tabella-congiunta').instance(s).parts.map((p) => p.label));
   expect(all.some((l) => l.includes('è abbonato ad Alfa ed è abbonato a Beta'))).toBe(true);
   expect(all.join()).not.toMatch(/ e è /);
+});
+
+test('una risposta che è il valore atteso arrotondato non riceve avvisi, tranne la media a tre cifre dove non basta', () => {
+  const told: string[] = [];
+  for (const e of EXERCISES) for (const s of seeds(e.id)) for (const p of e.instance(s).parts) {
+    if (p.integer) continue;
+    for (const w of [p.value.toFixed(3), p.value.toFixed(4), p.value.toPrecision(3), p.value.toPrecision(4)]) {
+      const { state, message } = checkPart(p, w);
+      if (state === 'giusta' && message !== 'Giusto.') told.push(`${e.id} ${s} ${p.id} ${w}: ${message}`);
+    }
+  }
+  for (const t of told) expect(t).toMatch(/^intervallo-media-sigma-ignota \d+ media .*ridotto la media a tre cifre/);
+  expect(told.length).toBeGreaterThan(0);
+  expect(answers('test-media-sigma-ignota', 1, 'p', '0,299').message).toBe('Giusto.');
+  expect(answers('test-media-sigma-ignota', 0, 'p', '0,3835').message).toBe('Accettato. Controlla solo di non aver fatto questo errore, che qui dà quasi lo stesso numero: hai usato 12 gradi di libertà: sono n − 1 = 11.');
 });
 
 test('numerosità della nota: chi arriva a 247 legge il motivo', () => {

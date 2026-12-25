@@ -49,7 +49,7 @@ function withoutName(part: CalcPart, text: string): string {
 }
 
 /** Una lettura della risposta: il numero come scritto e la sua unità. */
-interface Reading { raw: number; unit: Unit }
+interface Reading { raw: number; unit: Unit; decimals?: number }
 
 export function checkPart(part: CalcPart, text: string): PartCheck {
   if (text.trim() === '') return { state: 'sbagliata', message: 'Nessuna risposta.' };
@@ -87,19 +87,31 @@ export function checkPart(part: CalcPart, text: string): PartCheck {
     }
   }
 
-  const raws = quantity.thousands === undefined ? [quantity.value] : [quantity.value, quantity.thousands];
-  const readings: Reading[] = units.flatMap((unit) => raws.map((raw) => ({ raw, unit })));
+  const raws = [{ raw: quantity.value, decimals: quantity.decimals }, ...(quantity.thousands === undefined ? [] : [{ raw: quantity.thousands, decimals: 0 }])];
+  const readings: Reading[] = units.flatMap((unit) => raws.map((r) => ({ ...r, unit })));
   const tolerance = toleranceOf(part);
   const right = readings.filter(({ raw, unit }) =>
     close(toUnit(raw, unit, target), part.value, tolerance) || (!part.integer && isRounding(raw, toUnit(part.value, target, unit))));
-  if (right.length > 0) return { state: 'giusta', message: accepted(part, right.map(({ raw, unit }) => toUnit(raw, unit, target))) };
+  if (right.length > 0) return { state: 'giusta', message: accepted(part, right, target) };
   return { state: 'sbagliata', message: explain(part, readings.map(({ raw, unit }) => toUnit(raw, unit, target)), tolerance) };
 }
 
-/** L'avviso compare solo se ogni lettura accettata è più vicina all'errore che al valore giusto. */
-function accepted(part: CalcPart, values: number[]): string {
-  const doubt = part.caution?.find((c) => values.every((x) => Math.abs(x - c.value) < Math.abs(x - part.value)));
-  return doubt ? `Accettato. ${doubt.message}` : 'Giusto.';
+/** Vero se la risposta è il valore giusto arrotondato alle cifre scritte, che sono almeno tre, o arrivano al terzo decimale. */
+function isRounded({ raw, unit, decimals }: Reading, value: number, target: Unit): boolean {
+  if (decimals === undefined) return false;
+  const exact = toUnit(value, target, unit);
+  // posto dell'ultima cifra nell'unità della domanda: «29,9%» arriva al terzo decimale
+  const place = decimals - Math.log10(Math.abs(toUnit(1, unit, target) - toUnit(0, unit, target)));
+  const significant = raw === 0 ? 0 : Math.floor(Math.log10(Math.abs(raw)) + 1e-9) + 1 + decimals;
+  return close(raw, exact, 0.5 * 10 ** -decimals) && (significant >= 3 || place >= 3 - 1e-9);
+}
+
+/** L'avviso compare solo se ogni lettura accettata è più vicina all'errore che al valore giusto, e non è quello giusto arrotondato. */
+function accepted(part: CalcPart, right: Reading[], target: Unit): string {
+  const values = right.map(({ raw, unit }) => toUnit(raw, unit, target));
+  const rounded = right.some((r) => isRounded(r, part.value, target));
+  const doubt = part.caution?.find((c) => (c.always || !rounded) && values.every((x) => Math.abs(x - c.value) < Math.abs(x - part.value)));
+  return doubt ? `Accettato. ${doubt.accepted ?? doubt.message}` : 'Giusto.';
 }
 
 const OPPOSITE = 'Il modulo è giusto, il segno no: ricontrolla il verso.';

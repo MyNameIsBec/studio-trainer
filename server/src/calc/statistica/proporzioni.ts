@@ -166,7 +166,7 @@ Quante osservazioni servono, come minimo, perché l'intervallo di confidenza al 
           senza_quadrato: 'Questa è la radice di n: manca il quadrato.', una_coda: ONE_TAIL, varianza: 'Hai usato la varianza: nella formula va la deviazione standard σ.',
           margine: width ? 'Hai usato tutta l\'ampiezza come margine: E è metà ampiezza.' : 'Hai dimezzato E: il testo dà già il margine, cioè metà ampiezza.' } },
         { id: 'n', label: tex`La numerosità $n$ da usare, un numero intero`, names: [c.of, 'osservazioni', ...(c.people ? ['persone'] : [])], errors: {
-          difetto: 'Hai arrotondato per difetto: con quel numero il margine supera di poco il massimo. Si arrotonda sempre per eccesso.',
+          difetto: 'Hai arrotondato per difetto, oppure hai tenuto poche cifre nei passaggi: con quel numero il margine supera di poco il massimo. Si arrotonda sempre per eccesso.',
           passaggi: 'Un arrotondamento nei passaggi ha spostato il risultato. Con quattro cifre la formula dà un altro intero: ricontrolla la risposta precedente.' } },
       ],
       steps: [
