@@ -439,3 +439,11 @@ test('soluzione modello: chi non ha superato sa che leggerla si registra', async
   await screen.findByText('valori diversi');
   expect(screen.queryByText(note)).toBeNull();
 });
+
+test('Ctrl+Invio con R fermato prima di sapere quale istruzione: non si dice che non ce ne sono', async () => {
+  const ta = await openExercise();
+  run = { stdout: '', plots: [], durationMs: 3, beforeError: { message: 'R si è interrotto', stopped: true } };
+  fireEvent.keyDown(ta, { key: 'Enter', ctrlKey: true });
+  expect(await screen.findByRole('heading', { name: 'Istruzione non eseguita' })).toBeTruthy();
+  expect(screen.queryByText(/nessuna istruzione/)).toBeNull();
+});

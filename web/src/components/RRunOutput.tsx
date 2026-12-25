@@ -23,7 +23,7 @@ const stopped = (error: RRunView['beforeError']) => error?.stopped === true;
  */
 export function RRunOutput({ output, selectionLine, cursor = false }: { output: RRunView; selectionLine: number | null; cursor?: boolean }) {
   const { error, plots, infrastructure, beforeError, skippedFrom, unclosed, ran } = output;
-  const nothing = cursor && !ran && !error;
+  const nothing = cursor && !ran && !error && !beforeError;
   const title = cursor
     ? nothing ? 'Niente da eseguire' : stopped(beforeError) ? 'Istruzione non eseguita'
       : !ran ? 'Risultato dell’esecuzione' : ran.from === ran.to ? `Risultato della riga ${ran.from}` : `Risultato delle righe ${ran.from}-${ran.to}`
