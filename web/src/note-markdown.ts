@@ -23,6 +23,13 @@ function fitRow(row: string, columns: number): string {
   return row;
 }
 
+/** Una formula nel testo. Come in Obsidian: niente spazi accanto ai `$` e nessuna cifra dopo, così "$5 o $6" resta testo. */
+const INLINE_FORMULA = /\$(?![\s$])((?:\\.|[^\\$\n])+?)(?<!\s)\$(?!\d)/;
+const FORMULA_AT_START = new RegExp(`^${INLINE_FORMULA.source}`);
+
+/** Un testo semplice diviso in pezzi: quelli di posto dispari sono formule, senza i `$`. */
+export const splitFormulas = (text: string): string[] => text.split(INLINE_FORMULA);
+
 // Istanza propria: su quella globale `$1` nelle tracce degli esercizi diventerebbe una formula.
 const notes = new Marked({
   gfm: true,
@@ -49,8 +56,7 @@ const notes = new Marked({
       name: 'formula', level: 'inline',
       start: (src) => src.indexOf('$'),
       tokenizer(src) {
-        // Come in Obsidian: niente spazi accanto ai `$` e nessuna cifra dopo, così "$5 o $6" resta testo.
-        const m = /^\$(?![\s$])((?:\\.|[^\\$\n])+?)(?<!\s)\$(?!\d)/.exec(src);
+        const m = FORMULA_AT_START.exec(src);
         return m ? { type: 'formula', raw: m[0], tex: m[1]! } : undefined;
       },
     },

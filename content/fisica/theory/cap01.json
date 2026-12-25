@@ -1,0 +1,228 @@
+{
+  "chapter": 1,
+  "title": "Richiami di Meccanica e Oscillazioni",
+  "note": "Fisica II/01 - Richiami di Meccanica e Oscillazioni.md",
+  "questions": [
+    {
+      "id": "c01-q001",
+      "type": "mcq",
+      "sezione": "1.1",
+      "origine": "sezione",
+      "stem": "In un moto armonico di ampiezza $A$ e pulsazione $\\omega$, dove è massimo il modulo dell'accelerazione?",
+      "options": [
+        "Agli estremi, dove la velocità si annulla",
+        "Al centro, dove la velocità è massima",
+        "Al centro, dove la velocità si annulla",
+        "In nessun punto: è lo stesso ovunque"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Da $a = -\\omega^2 x$ il modulo cresce con la distanza dal centro e vale $A\\omega^2$ agli estremi. Lì il punto è fermo per un istante: velocità nulla non significa accelerazione nulla. Al centro è il contrario: velocità massima $A\\omega$, accelerazione zero. Un'accelerazione uguale ovunque darebbe un moto uniformemente accelerato, non armonico."
+    },
+    {
+      "id": "c01-q002",
+      "type": "mcq",
+      "sezione": "1.1",
+      "origine": "sezione",
+      "stem": "Che cosa dice il segno meno in $a(t) = -\\omega^2 x(t)$?",
+      "options": [
+        "L'accelerazione è sempre diretta in verso opposto alla velocità",
+        "L'accelerazione è negativa in ogni istante del moto",
+        "Il punto rallenta sempre, fino a fermarsi al centro",
+        "L'accelerazione punta sempre verso la posizione di equilibrio"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il segno confronta $a$ con lo spostamento $x$, non con la velocità: se $x>0$ l'accelerazione è negativa, se $x<0$ è positiva, quindi richiama sempre verso il centro. Quando il punto torna verso il centro, $a$ e $v$ sono concordi e il punto accelera; rallenta solo mentre si allontana."
+    },
+    {
+      "id": "c01-q003",
+      "type": "mcq",
+      "sezione": "1.1",
+      "origine": "sezione",
+      "stem": "In un moto armonico si raddoppia la pulsazione $\\omega$ lasciando uguale l'ampiezza $A$. Che cosa succede al periodo e all'accelerazione massima?",
+      "options": [
+        "$T$ si dimezza e $a_{max}$ raddoppia",
+        "$T$ raddoppia e $a_{max}$ quadruplica",
+        "$T$ si dimezza e $a_{max}$ quadruplica",
+        "$T$ raddoppia e $a_{max}$ raddoppia"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "$T = 2\\pi/\\omega$ è inversamente proporzionale a $\\omega$, mentre $a_{max} = A\\omega^2$ cresce con il quadrato. A raddoppiare è la velocità massima, $v_{max} = A\\omega$: ogni derivata rispetto al tempo aggiunge un fattore $\\omega$. Una pulsazione maggiore vuol dire oscillazioni più rapide, quindi un periodo più breve."
+    },
+    {
+      "id": "c01-q004",
+      "type": "mcq",
+      "sezione": "1.2",
+      "origine": "sezione",
+      "stem": "Una massa oscilla su una molla ideale. Si sostituisce la massa con una quattro volte più grande, tenendo la stessa molla. Il periodo:",
+      "options": [
+        "si dimezza",
+        "raddoppia",
+        "quadruplica",
+        "resta uguale"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "$T = 2\\pi\\sqrt{m/k}$ va come la radice della massa: $\\sqrt{4} = 2$. Quadruplicherebbe se la dipendenza fosse lineare. A dimezzarsi è la pulsazione $\\sqrt{k/m}$. Non dipendere dalla massa è una proprietà del pendolo semplice, non del sistema massa-molla."
+    },
+    {
+      "id": "c01-q005",
+      "type": "mcq",
+      "sezione": "1.2",
+      "origine": "sezione",
+      "stem": "Un oscillatore massa-molla senza attrito viene fatto partire con ampiezza doppia. Come cambiano energia totale e periodo?",
+      "options": [
+        "L'energia raddoppia, il periodo resta uguale",
+        "L'energia quadruplica, il periodo resta uguale",
+        "L'energia quadruplica, il periodo raddoppia",
+        "L'energia raddoppia, il periodo raddoppia"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L'energia è $E = \\frac{1}{2}kA^2$: dipende dal quadrato dell'ampiezza. Il periodo $2\\pi\\sqrt{m/k}$ non contiene $A$: la massa percorre un tratto doppio, ma con velocità doppia in ogni fase del moto."
+    },
+    {
+      "id": "c01-q006",
+      "type": "mcq",
+      "sezione": "1.2",
+      "origine": "sezione",
+      "stem": "In un oscillatore massa-molla di ampiezza $A$, senza attrito, a quale distanza dal centro l'energia cinetica è uguale a quella potenziale?",
+      "options": [
+        "$A/2$",
+        "$A/4$",
+        "$A/\\sqrt{2}$",
+        "$A$"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Le due energie sono uguali quando ciascuna è metà del totale: $\\frac{1}{2}kx^2 = \\frac{1}{2}\\cdot\\frac{1}{2}kA^2$, da cui $x = A/\\sqrt{2} \\approx 0{,}71\\,A$. A metà strada, $x = A/2$, la potenziale è solo un quarto del totale, perché dipende da $x^2$. In $x = A$ è tutta potenziale."
+    },
+    {
+      "id": "c01-q007",
+      "type": "mcq",
+      "sezione": "1.3",
+      "origine": "sezione",
+      "stem": "Si raddoppia la massa appesa a un pendolo semplice che compie piccole oscillazioni. Che cosa succede al periodo, e perché?",
+      "options": [
+        "Resta uguale: la massa compare sia nel peso sia nell'inerzia e si semplifica",
+        "Diminuisce: il peso maggiore richiama il pendolo verso il centro con più forza",
+        "Aumenta: una massa maggiore ha più inerzia e risponde più lentamente",
+        "Resta uguale: il peso è equilibrato dal filo e non entra nella forza di richiamo"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La forza di richiamo è la componente del peso lungo l'arco, proporzionale a $m$; anche l'inerzia è proporzionale a $m$, e l'accelerazione non ne dipende: $T = 2\\pi\\sqrt{l/g}$. I due effetti, preso ciascuno da solo, farebbero pensare a un periodo minore o maggiore, ma si compensano. Il peso però conta: è proprio lui a richiamare il pendolo, infatti nel periodo c'è $g$."
+    },
+    {
+      "id": "c01-q008",
+      "type": "mcq",
+      "sezione": "1.3",
+      "origine": "sezione",
+      "stem": "Un pendolo semplice e un sistema massa-molla vengono portati sulla Luna, dove $g$ è circa un sesto di quello terrestre. Come cambiano i periodi delle piccole oscillazioni?",
+      "options": [
+        "Pendolo: aumenta di 6 volte; massa-molla: resta uguale",
+        "Pendolo: aumenta di $\\sqrt{6}$ volte; massa-molla: aumenta di $\\sqrt{6}$ volte",
+        "Pendolo: diminuisce di $\\sqrt{6}$ volte; massa-molla: resta uguale",
+        "Pendolo: aumenta di $\\sqrt{6}$ volte; massa-molla: resta uguale"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Per il pendolo $T = 2\\pi\\sqrt{l/g}$: con $g$ sei volte più piccolo, $T$ cresce di $\\sqrt{6} \\approx 2{,}4$ volte, perché $g$ sta sotto radice e al denominatore. Per la molla $T = 2\\pi\\sqrt{m/k}$ non contiene $g$: la gravità può spostare la posizione di equilibrio, non il periodo."
+    },
+    {
+      "id": "c01-q009",
+      "type": "mcq",
+      "sezione": "1.3",
+      "origine": "sezione",
+      "stem": "Perché la formula $T = 2\\pi\\sqrt{l/g}$ del pendolo semplice vale solo per piccole oscillazioni?",
+      "options": [
+        "Perché solo allora il richiamo è proporzionale allo spostamento",
+        "Perché solo allora la tensione del filo si può trascurare",
+        "Perché solo allora il peso è costante lungo la traiettoria",
+        "Perché solo allora la velocità è la stessa in ogni punto"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il richiamo è proporzionale a $\\sin\\theta$; per angoli piccoli $\\sin\\theta \\approx \\theta$ e l'equazione diventa quella del moto armonico. La tensione del filo non è mai trascurabile, ma non contribuisce al moto lungo l'arco. Il peso è costante per qualunque ampiezza, e la velocità varia sempre: è massima in basso e nulla agli estremi."
+    },
+    {
+      "id": "c01-q010",
+      "type": "mcq",
+      "sezione": "1.4",
+      "origine": "sezione",
+      "stem": "Un corpo cade da fermo sotto l'azione del peso e di una resistenza $-bv$. Quando la sua velocità è ormai praticamente quella limite:",
+      "options": [
+        "la resistenza supera il peso e il corpo comincia a rallentare",
+        "la resistenza si annulla e resta soltanto il peso",
+        "resistenza e peso si equilibrano e la velocità non cambia più",
+        "peso e resistenza sono entrambi nulli e il corpo prosegue per inerzia"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "In $m\\,dv/dt = F_0 - bv$ l'accelerazione si annulla per $v_L = F_0/b$: le due forze sono uguali e opposte, non assenti. La resistenza non può superare il peso, perché cresce solo finché cresce la velocità, e da fermo si arriva a $v_L$ dal basso."
+    },
+    {
+      "id": "c01-q011",
+      "type": "mcq",
+      "sezione": "1.4",
+      "origine": "sezione",
+      "stem": "Un corpo parte da fermo sotto una forza costante $F_0$ e un attrito viscoso $-bv$. Se $b$ raddoppia, a parità di massa e di forza, come cambiano la velocità limite $v_L$ e il tempo caratteristico $\\tau$?",
+      "options": [
+        "$v_L$ si dimezza e $\\tau$ raddoppia",
+        "$v_L$ si dimezza e $\\tau$ resta uguale",
+        "$v_L$ resta uguale e $\\tau$ si dimezza",
+        "Si dimezzano entrambi"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "$v_L = F_0/b$ e $\\tau = m/b$ sono entrambi inversamente proporzionali a $b$. Si può pensare che più attrito renda il transitorio più lento, ma è il contrario: la velocità da raggiungere è più bassa e l'accelerazione iniziale $F_0/m$ è la stessa, quindi ci si arriva prima."
+    },
+    {
+      "id": "c01-q012",
+      "type": "mcq",
+      "sezione": "1.4",
+      "origine": "sezione",
+      "stem": "Un corpo parte da fermo con forza costante e attrito viscoso: $v(t) = v_L(1 - e^{-t/\\tau})$. A quale frazione della velocità limite è arrivato dopo un tempo $2\\tau$?",
+      "options": [
+        "circa il 63%",
+        "circa l'86%",
+        "circa il 95%",
+        "il 100%"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "$1 - e^{-2} \\approx 0{,}86$. Il 63% si ha dopo un solo $\\tau$, e raddoppiando il tempo la frazione non raddoppia: in ogni intervallo $\\tau$ si recupera il 63% di ciò che ancora manca. Il 95% si ha dopo $3\\tau$. Il 100% non si raggiunge mai in un tempo finito. La nota non lo precisa, ma questa formula vale solo se il corpo parte da fermo."
+    },
+    {
+      "id": "c01-q013",
+      "type": "mcq",
+      "sezione": "1.4",
+      "origine": "sezione",
+      "stem": "Un corpo di massa $m$ parte da fermo sotto una forza costante $F_0$ e un attrito viscoso $-bv$. Quanto vale l'accelerazione all'istante iniziale?",
+      "options": [
+        "$F_0/m$, la stessa che avrebbe senza attrito",
+        "meno di $F_0/m$, perché l'attrito agisce subito",
+        "$F_0/b$, perché dipende dall'attrito del mezzo",
+        "zero, perché all'inizio la velocità è nulla"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "All'inizio $v = 0$, quindi l'attrito $-bv$ è nullo e resta $m\\,dv/dt = F_0$. L'attrito viscoso comincia a contare solo quando il corpo si muove. $F_0/b$ è la velocità limite, non un'accelerazione. Velocità nulla non implica accelerazione nulla, altrimenti il corpo non partirebbe mai."
+    }
+  ]
+}

@@ -106,6 +106,14 @@ pre { background: color-mix(in srgb, var(--fg) 7%, transparent); padding: 0.5rem
 .phases li::before { content: counter(passo) '. '; }
 .phases [aria-current] { color: var(--fg); font-weight: 600; }
 .look-for { border-left: 4px solid var(--accent); padding: 0.25rem 0.75rem; margin: 0.75rem 0; }
+.errata { border: 1px solid var(--border); border-left: 4px solid var(--ko); border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; }
+.errata.precisazione { border-left-color: var(--border); }
+.errata h3 { margin: 0; font-size: 1rem; color: var(--ko); }
+.errata.precisazione h3 { color: var(--muted); }
+.errata dl { margin: 0.4rem 0 0; }
+.errata dl + dl { border-top: 1px solid var(--border); padding-top: 0.4rem; }
+.errata dt { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.errata dd { margin: 0 0 0.35rem; overflow-wrap: anywhere; }
 .keys { margin-top: 2rem; font-size: 0.85rem; }
 .note-tools { display: flex; align-items: center; gap: 1rem; min-height: 2.2rem; margin-bottom: 0.5rem; }
 .note li { margin: 0.25rem 0; }

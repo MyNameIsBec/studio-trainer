@@ -1,0 +1,534 @@
+{
+  "chapter": 3,
+  "title": "Gauss, Condensatori e Dielettrici",
+  "note": "Fisica II/03 - Gauss, Condensatori e Dielettrici.md",
+  "questions": [
+    {
+      "id": "c03-q001",
+      "type": "mcq",
+      "sezione": "3.1",
+      "origine": "sezione",
+      "stem": "Una superficie piana di area $A$ è in un campo uniforme $E$. Il piano della superficie forma un angolo di $30^\\circ$ con la direzione del campo. Quanto vale il modulo del flusso?",
+      "options": [
+        "$\\frac{\\sqrt{3}}{2}EA$",
+        "$\\frac{1}{2}EA$",
+        "$EA$",
+        "$\\frac{1}{\\sqrt{3}}EA$"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "In $\\Phi = EA\\cos\\theta$ l'angolo è quello fra il campo e la normale. Se il piano forma $30^\\circ$ con il campo, la normale ne forma $60^\\circ$, e $\\cos 60^\\circ = 1/2$. Usando $30^\\circ$ si ottiene $\\frac{\\sqrt{3}}{2}EA$, l'errore più comune. $EA$ è il valore massimo, con il campo perpendicolare alla superficie."
+    },
+    {
+      "id": "c03-q002",
+      "type": "mcq",
+      "sezione": "3.1",
+      "origine": "sezione",
+      "stem": "Una superficie immaginaria a forma di cubo, di lato $L$, senza cariche all'interno, è in un campo elettrico uniforme $E$. Il flusso totale che la attraversa è:",
+      "options": [
+        "nullo, perché il flusso che entra è uguale a quello che esce",
+        "$6EL^2$, perché il campo attraversa tutte e sei le facce",
+        "$EL^2$, perché conta solo la faccia da cui il campo esce",
+        "nullo, perché all'interno del cubo il campo si annulla"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con la normale sempre uscente, il flusso è negativo dove le linee entrano e positivo dove escono: in un campo uniforme i due contributi si compensano, comunque sia orientato il cubo. Le facce parallele al campo non danno flusso. Il campo dentro il cubo non è nullo: è lo stesso campo uniforme che c'è fuori."
+    },
+    {
+      "id": "c03-q003",
+      "type": "mcq",
+      "sezione": "3.1",
+      "origine": "sezione",
+      "stem": "Una carica puntiforme $q$ sta nel centro di una sfera immaginaria. Si raddoppia il raggio della sfera. Il flusso del campo elettrico attraverso la superficie:",
+      "options": [
+        "quadruplica: l'area della sfera è quattro volte più grande",
+        "diventa un quarto: il campo sulla sfera è quattro volte più debole",
+        "non cambia: l'area quadruplica e il campo diventa un quarto",
+        "si dimezza: l'area raddoppia e il campo diventa un quarto"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il campo va come $1/r^2$ e l'area come $r^2$: il prodotto resta $q/\\varepsilon_0$. In termini di angolo solido, la sfera sottende $4\\pi$ steradianti qualunque sia il raggio. Le altre risposte guardano solo l'area, solo il campo, oppure sbagliano l'area, che va con il quadrato del raggio."
+    },
+    {
+      "id": "c03-q004",
+      "type": "mcq",
+      "sezione": "3.2",
+      "origine": "sezione",
+      "stem": "Il flusso del campo elettrico attraverso una superficie chiusa è nullo. Che cosa si può concludere con certezza?",
+      "options": [
+        "Che all'interno non c'è nessuna carica",
+        "Che il campo è nullo in ogni punto della superficie",
+        "Che non ci sono cariche vicine alla superficie",
+        "Che la carica totale all'interno è zero"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il teorema di Gauss lega il flusso alla somma algebrica delle cariche interne: può essere nulla anche con un dipolo all'interno. Il campo sulla superficie può essere diverso da zero, purché i contributi entranti e uscenti si compensino. Sulle cariche esterne il flusso totale non dice nulla."
+    },
+    {
+      "id": "c03-q005",
+      "type": "mcq",
+      "sezione": "3.2",
+      "origine": "sezione",
+      "stem": "All'interno di una superficie chiusa c'è una carica $q$. Si avvicina dall'esterno una seconda carica, senza farla entrare. Che cosa cambia sulla superficie?",
+      "options": [
+        "Cambiano sia il campo nei vari punti sia il flusso totale",
+        "Il campo cambia punto per punto, il flusso totale resta $q/\\varepsilon_0$",
+        "Non cambia nulla, perché contano solo le cariche interne",
+        "Il flusso totale cambia, il campo nei vari punti resta uguale"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Le linee della carica esterna che entrano nella superficie ne escono anche: il loro contributo al flusso totale è nullo. Ma il campo in ogni punto è la somma dei campi di tutte le cariche, interne ed esterne. Dire che contano solo le cariche interne è giusto per il flusso, sbagliato per il campo."
+    },
+    {
+      "id": "c03-q006",
+      "type": "mcq",
+      "sezione": "3.2",
+      "origine": "sezione",
+      "stem": "Una carica $q$ sta al centro di un cubo. La si sposta in un altro punto, sempre all'interno. Che cosa succede al flusso attraverso le facce?",
+      "options": [
+        "Quello totale resta $q/\\varepsilon_0$ e ogni faccia ne riceve ancora un sesto",
+        "Quello totale aumenta, perché la carica è più vicina a una faccia",
+        "Quello totale diminuisce, perché la carica si allontana da più facce",
+        "Quello totale resta $q/\\varepsilon_0$, ma non è più diviso in parti uguali"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il flusso totale dipende solo dalla carica interna, non da dove si trova. La divisione in sei parti uguali, $q/6\\varepsilon_0$, viene dalla simmetria e vale solo con la carica al centro: più vicino a una faccia, quella sottende un angolo solido maggiore e riceve più flusso, a spese delle altre."
+    },
+    {
+      "id": "c03-q007",
+      "type": "mcq",
+      "sezione": "3.2",
+      "origine": "sezione",
+      "stem": "Se la forza fra cariche andasse come $1/r^3$ invece che come $1/r^2$, che cosa ne sarebbe del teorema di Gauss per una carica al centro di una sfera?",
+      "options": [
+        "Varrebbe ancora: il flusso dipende solo dalla carica interna",
+        "Varrebbe ancora, ma soltanto per superfici di forma sferica",
+        "Non varrebbe più: il flusso dipenderebbe dal raggio della sfera",
+        "Non varrebbe più: il flusso sarebbe nullo per qualunque raggio"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il flusso sulla sfera è campo per area: $1/r^2$ per $r^2$ dà un valore che non dipende dal raggio. Con $1/r^3$ resterebbe un fattore $1/r$, e sfere diverse intorno alla stessa carica darebbero flussi diversi. Il teorema di Gauss è quindi legato proprio all'andamento $1/r^2$ della legge di Coulomb; il flusso comunque non sarebbe zero."
+    },
+    {
+      "id": "c03-q008",
+      "type": "mcq",
+      "sezione": "3.3",
+      "origine": "sezione",
+      "stem": "Il teorema di Gauss permette di ricavare facilmente il campo di un filo carico indefinito, ma non quello di una sbarretta carica corta. Perché?",
+      "options": [
+        "Per la sbarretta il teorema vale, ma manca la simmetria per portare $E$ fuori dall'integrale",
+        "Per la sbarretta il teorema non vale, perché la distribuzione di carica non è infinita",
+        "Per la sbarretta il teorema vale, ma il flusso attraverso una superficie chiusa è nullo",
+        "Per la sbarretta il teorema non vale, perché il campo non è uniforme nello spazio"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il teorema di Gauss vale sempre, per qualunque distribuzione e superficie chiusa. Per ricavarne $E$ serve però una superficie su cui il campo abbia modulo costante e direzione nota: con il filo indefinito è un cilindro coassiale, con la sbarretta corta non c'è. Il flusso è comunque $q_{int}/\\varepsilon_0$, non zero."
+    },
+    {
+      "id": "c03-q009",
+      "type": "mcq",
+      "sezione": "3.3",
+      "origine": "sezione",
+      "stem": "Si raddoppia la distanza da tre sorgenti: una carica puntiforme, un filo indefinito e un piano indefinito, carichi uniformemente. Il campo diventa rispettivamente:",
+      "options": [
+        "$E/4$, $E/2$, $E$",
+        "$E/4$, $E/4$, $E/4$",
+        "$E/4$, $E/2$, $E/2$",
+        "$E/2$, $E/4$, $E$"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con Gauss: per la carica $E \\propto 1/r^2$, perché il flusso si distribuisce su sfere; per il filo $E \\propto 1/r$, su cilindri; per il piano $E = \\sigma/2\\varepsilon_0$ non dipende dalla distanza, perché le linee sono parallele e non si diradano. L'andamento $1/r^2$ vale per la singola carica, non per ogni distribuzione."
+    },
+    {
+      "id": "c03-q010",
+      "type": "mcq",
+      "sezione": "3.3",
+      "origine": "sezione",
+      "stem": "Per un piano indefinito il campo è $\\sigma/2\\varepsilon_0$, appena fuori da un conduttore è $\\sigma/\\varepsilon_0$. Applicando Gauss a un cilindretto che attraversa la superficie, da dove viene il fattore 2?",
+      "options": [
+        "Nel conduttore la carica racchiusa è doppia, perché occupa anche il volume",
+        "Nel piano il flusso esce anche dalla superficie laterale del cilindretto",
+        "Nel conduttore il flusso esce da una sola base, perché dentro il campo è nullo",
+        "Nel piano una metà del flusso si annulla, perché le due facce si oppongono"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La carica racchiusa è $\\sigma A$ in entrambi i casi. Per il piano il flusso esce da due basi, $2EA = \\sigma A/\\varepsilon_0$; per il conduttore da una sola, $EA = \\sigma A/\\varepsilon_0$. La superficie laterale non dà flusso, perché il campo le è parallelo. In equilibrio la carica del conduttore sta in superficie, non nel volume. La nota attribuisce il fattore 2 alle «due facce»: vale solo per una lastra carica su entrambe."
+    },
+    {
+      "id": "c03-q011",
+      "type": "mcq",
+      "sezione": "3.3",
+      "origine": "sezione",
+      "stem": "Un guscio sferico sottile di raggio $R$ ha carica $Q$ distribuita uniformemente. Con $k = 1/4\\pi\\varepsilon_0$, quanto vale il campo a distanza $R/2$ e a distanza $2R$ dal centro?",
+      "options": [
+        "$4kQ/R^2$ e $kQ/4R^2$",
+        "$0$ e $kQ/4R^2$",
+        "$0$ e $kQ/R^2$",
+        "$kQ/2R^2$ e $kQ/4R^2$"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Una sfera di raggio $R/2$ non racchiude carica e, per simmetria, il campo è nullo in ogni suo punto. Fuori il guscio si comporta come una carica $Q$ nel centro: $kQ/(2R)^2 = kQ/4R^2$. $4kQ/R^2$ applica la formula esterna anche dentro; $kQ/2R^2$ suppone una crescita lineare, tipica della sfera carica nel volume. Il raggio da usare fuori è la distanza dal centro, non $R$."
+    },
+    {
+      "id": "c03-q012",
+      "type": "mcq",
+      "sezione": "3.3",
+      "origine": "sezione",
+      "stem": "Due piani indefiniti e paralleli hanno densità di carica $+\\sigma$ e $-\\sigma$. Quanto vale il campo fra i piani e all'esterno?",
+      "options": [
+        "zero fra i piani, $\\sigma/\\varepsilon_0$ all'esterno",
+        "$\\sigma/2\\varepsilon_0$ fra i piani, zero all'esterno",
+        "$\\sigma/\\varepsilon_0$ fra i piani, $\\sigma/2\\varepsilon_0$ all'esterno",
+        "$\\sigma/\\varepsilon_0$ fra i piani, zero all'esterno"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Ogni piano produce $\\sigma/2\\varepsilon_0$, uscente da quello positivo ed entrante in quello negativo. Fra i piani i due campi sono concordi e si sommano; fuori sono opposti e, non dipendendo dalla distanza, si annullano del tutto. Il risultato rovesciato vale per due piani con densità dello stesso segno. $\\sigma/2\\varepsilon_0$ è il campo di un solo piano."
+    },
+    {
+      "id": "c03-q013",
+      "type": "mcq",
+      "sezione": "3.4",
+      "origine": "sezione",
+      "stem": "Un conduttore carico e isolato è in equilibrio elettrostatico. Nel materiale del conduttore:",
+      "options": [
+        "il campo è nullo e il potenziale è zero, qualunque sia la carica",
+        "il campo è uniforme e il potenziale diminuisce verso il centro",
+        "il campo è nullo e il potenziale è uguale a quello della superficie",
+        "il campo è nullo e il potenziale è massimo al centro"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Se il campo non fosse nullo, le cariche libere si muoverebbero e non ci sarebbe equilibrio. Con $\\vec E = 0$ il potenziale non varia: tutto il conduttore è allo stesso valore della superficie, che in genere non è zero (per una sfera di raggio $a$ è $kQ/a$, con lo zero all'infinito)."
+    },
+    {
+      "id": "c03-q014",
+      "type": "mcq",
+      "sezione": "3.4",
+      "origine": "sezione",
+      "stem": "Un conduttore cavo, neutro e isolato contiene nella cavità una carica $+Q$, che non lo tocca. Quale affermazione sul campo è vera?",
+      "options": [
+        "All'esterno è nullo: il conduttore fa da schermo alla carica nella cavità",
+        "Nella cavità è nullo, come in ogni cavità di un conduttore in equilibrio",
+        "All'esterno non è nullo: sulla superficie esterna compare una carica $-Q$",
+        "All'esterno non è nullo: sulla superficie esterna compare una carica $+Q$"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il campo nel materiale è nullo, quindi per Gauss sulla parete interna c'è $-Q$; essendo il conduttore neutro, su quella esterna resta $+Q$, che produce campo fuori. Il conduttore isolato scherma l'interno dalle cariche esterne, non il contrario. Il campo nella cavità è nullo solo se la cavità è vuota. L'elenco della nota mette ogni carica in eccesso sulla superficie esterna: vale solo se nella cavità non ci sono cariche."
+    },
+    {
+      "id": "c03-q015",
+      "type": "mcq",
+      "sezione": "3.4",
+      "origine": "sezione",
+      "stem": "Un conduttore cavo contiene nella cavità una carica $+Q$, che non lo tocca, ed è collegato a terra. Non ci sono altre cariche nei dintorni. All'equilibrio, sulle sue superfici ci sono:",
+      "options": [
+        "$-Q$ su quella interna e $+Q$ su quella esterna",
+        "$-Q$ su quella interna e zero su quella esterna",
+        "zero su quella interna e zero su quella esterna",
+        "zero su quella interna e $-Q$ su quella esterna"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Sulla parete interna ci deve essere $-Q$, altrimenti il campo nel materiale non sarebbe nullo: vale con o senza terra. Il collegamento porta il conduttore al potenziale dell'infinito e lascia andare via la carica $+Q$ esterna, che resterebbe se il conduttore fosse isolato e neutro. Così all'esterno il campo è nullo. La nota mette $+Q$ sulla superficie esterna: sottintende, senza dirlo, un conduttore neutro e isolato."
+    },
+    {
+      "id": "c03-q016",
+      "type": "mcq",
+      "sezione": "3.4",
+      "origine": "sezione",
+      "stem": "Due sfere conduttrici di raggi $R$ e $2R$, molto lontane fra loro, sono collegate da un filo conduttore sottile e caricate. All'equilibrio, dov'è più intenso il campo appena fuori dalla superficie?",
+      "options": [
+        "Vicino alla sfera piccola, il doppio che vicino alla grande",
+        "Vicino alla sfera grande, il doppio che vicino alla piccola",
+        "È uguale, perché le due sfere hanno lo stesso potenziale",
+        "Vicino alla sfera piccola, il quadruplo che vicino alla grande"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il filo porta le sfere allo stesso potenziale: $kQ_1/R = kQ_2/2R$, quindi la grande ha carica doppia. Il campo alla superficie è $kQ/a^2 = V/a$: a parità di potenziale è inversamente proporzionale al raggio. È il motivo per cui la carica si addensa dove la curvatura è maggiore, cioè sulle punte. Il quadruplo si avrebbe a parità di carica."
+    },
+    {
+      "id": "c03-q017",
+      "type": "mcq",
+      "sezione": "3.5",
+      "origine": "sezione",
+      "stem": "Un condensatore è collegato a un generatore. Si raddoppia la tensione del generatore. Che cosa succede alla carica e alla capacità?",
+      "options": [
+        "La carica resta uguale, la capacità si dimezza",
+        "Raddoppiano sia la carica sia la capacità",
+        "La carica quadruplica, la capacità raddoppia",
+        "La carica raddoppia, la capacità resta uguale"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La capacità $C = q/V$ è il rapporto fra due grandezze proporzionali e dipende solo da geometria e materiale: non cambia caricando di più il condensatore. Dire che si dimezza significa leggere la formula come se $q$ fosse fissa. A quadruplicare è l'energia, $\\frac{1}{2}CV^2$."
+    },
+    {
+      "id": "c03-q018",
+      "type": "mcq",
+      "sezione": "3.5",
+      "origine": "sezione",
+      "stem": "Un condensatore piano carico viene staccato dal generatore, poi si raddoppia la distanza fra le armature. Trascurando gli effetti di bordo, che cosa succede al campo $E$ e all'energia $U$?",
+      "options": [
+        "$E$ si dimezza, $U$ si dimezza",
+        "$E$ resta uguale, $U$ si dimezza",
+        "$E$ resta uguale, $U$ raddoppia",
+        "$E$ raddoppia, $U$ quadruplica"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La carica non può andarsene, quindi $E = \\sigma/\\varepsilon_0$ non cambia. La capacità si dimezza e $U = q^2/2C$ raddoppia: l'energia in più è il lavoro fatto per allontanare le armature, che si attraggono. $E$ e $U$ si dimezzano se il condensatore resta collegato al generatore, cioè a tensione costante."
+    },
+    {
+      "id": "c03-q019",
+      "type": "mcq",
+      "sezione": "3.5",
+      "origine": "sezione",
+      "stem": "Un condensatore piano resta collegato a una batteria mentre si raddoppia la distanza fra le armature. Trascurando gli effetti di bordo, carica e campo fra le armature:",
+      "options": [
+        "si dimezzano tutti e due",
+        "restano uguali tutti e due",
+        "la carica si dimezza e il campo resta uguale",
+        "la carica resta uguale e il campo si dimezza"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La batteria tiene fissa la tensione. $C = \\varepsilon_0A/d$ si dimezza, quindi $q = CV$ si dimezza; e $E = V/d$ si dimezza anch'esso, come deve essere, perché $E = \\sigma/\\varepsilon_0$ segue la carica. Restano uguali tutti e due solo se il condensatore è isolato."
+    },
+    {
+      "id": "c03-q020",
+      "type": "mcq",
+      "sezione": "3.5",
+      "origine": "sezione",
+      "stem": "Due condensatori, $C_1 = 1\\,\\mathrm{\\mu F}$ e $C_2 = 3\\,\\mathrm{\\mu F}$, inizialmente scarichi, sono in serie su un generatore. Su quale c'è la tensione maggiore e quale immagazzina più energia?",
+      "options": [
+        "Su $C_1$ c'è più tensione, ma $C_2$ immagazzina più energia",
+        "Su $C_1$ c'è più tensione, e $C_1$ immagazzina più energia",
+        "Su $C_2$ c'è più tensione, e $C_2$ immagazzina più energia",
+        "Le tensioni sono uguali, e $C_2$ immagazzina più energia"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "In serie la carica è la stessa: $V = q/C$ è maggiore sul condensatore più piccolo, e anche $U = q^2/2C$. Che la capacità maggiore immagazzini più energia è vero in parallelo, dove è uguale la tensione e $U = \\frac{1}{2}CV^2$. Il partitore capacitivo è rovesciato rispetto a quello resistivo."
+    },
+    {
+      "id": "c03-q021",
+      "type": "mcq",
+      "sezione": "3.5",
+      "origine": "sezione",
+      "stem": "Due condensatori uguali vengono collegati alla stessa batteria, prima in serie e poi in parallelo. Quanto vale l'energia totale in parallelo rispetto a quella in serie?",
+      "options": [
+        "Il doppio",
+        "Il quadruplo",
+        "Un quarto",
+        "È la stessa"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "A tensione fissata $U = \\frac{1}{2}C_{eq}V^2$: in parallelo $C_{eq} = 2C$, in serie $C/2$, e il rapporto è 4. In serie ogni condensatore ha solo metà tensione, quindi un quarto dell'energia. Un quarto è il rapporto rovesciato, che si ottiene usando per i condensatori le regole dei resistori."
+    },
+    {
+      "id": "c03-q022",
+      "type": "mcq",
+      "sezione": "3.6",
+      "origine": "sezione",
+      "stem": "Un condensatore carico e isolato dal generatore viene riempito con un dielettrico di costante $\\kappa$. Quale grandezza resta uguale e come cambia la tensione?",
+      "options": [
+        "Resta uguale la carica, la tensione aumenta di $\\kappa$ volte",
+        "Resta uguale il campo, la tensione si riduce di $\\kappa$ volte",
+        "Resta uguale la carica, la tensione si riduce di $\\kappa$ volte",
+        "Resta uguale l'energia, la tensione si riduce di $\\kappa$ volte"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Le armature sono isolate: la carica libera non può cambiare. La capacità cresce di $\\kappa$ volte, quindi $V = q/C$ si riduce di $\\kappa$ volte, e con essa il campo, $E = E_0/\\kappa$. Anche l'energia $q^2/2C$ diminuisce di $\\kappa$ volte: è servita a tirare dentro il dielettrico. Attenzione: la nota dice che a condensatore isolato il dielettrico è respinto. È un errore: è risucchiato."
+    },
+    {
+      "id": "c03-q023",
+      "type": "mcq",
+      "sezione": "3.6",
+      "origine": "sezione",
+      "stem": "Un condensatore piano resta collegato alla batteria mentre viene riempito del tutto con un dielettrico di costante $\\kappa$. Il campo elettrico fra le armature:",
+      "options": [
+        "si riduce di $\\kappa$ volte, mentre la carica sulle armature resta uguale",
+        "si riduce di $\\kappa$ volte, mentre la carica aumenta di $\\kappa$ volte",
+        "aumenta di $\\kappa$ volte, insieme alla carica sulle armature",
+        "resta uguale, mentre la carica sulle armature aumenta di $\\kappa$ volte"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La tensione e la distanza non cambiano, quindi $E = V/d$ è lo stesso. Il dielettrico tenderebbe a ridurre il campo, ma la batteria porta altra carica sulle armature, $q = \\kappa C_0V$, e compensa la carica di polarizzazione. $E = E_0/\\kappa$ vale solo a carica costante, cioè con il condensatore isolato."
+    },
+    {
+      "id": "c03-q024",
+      "type": "mcq",
+      "sezione": "3.6",
+      "origine": "sezione",
+      "stem": "Una lastra di dielettrico è inserita solo in parte fra le armature di un condensatore piano carico. Che verso ha la forza elettrica sulla lastra se il condensatore è collegato alla batteria, e se invece è isolato?",
+      "options": [
+        "Verso l'interno in entrambi i casi",
+        "Verso l'interno se è collegato, verso l'esterno se è isolato",
+        "Verso l'esterno se è collegato, verso l'interno se è isolato",
+        "Verso l'esterno in entrambi i casi"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Le cariche di polarizzazione sono attirate da quelle, opposte, delle armature: la lastra è risucchiata sempre. Con il condensatore isolato $U = q^2/2C$ diminuisce entrando, e la forza va in quel verso. A tensione costante l'energia del condensatore cresce, ma la batteria fornisce il doppio dell'aumento. A cambiare fra i due casi è il segno della variazione di energia, non il verso della forza. Attenzione: la nota dice che a condensatore isolato il dielettrico è respinto. È un errore: è risucchiato in entrambi i casi."
+    },
+    {
+      "id": "c03-q025",
+      "type": "mcq",
+      "sezione": "3.6",
+      "origine": "sezione",
+      "stem": "In un condensatore isolato e carico, perché il campo diminuisce quando lo si riempie con un dielettrico?",
+      "options": [
+        "Sulle facce del dielettrico compaiono cariche di polarizzazione, con campo opposto",
+        "Una parte della carica delle armature passa sul dielettrico e lo attraversa",
+        "Gli elettroni liberi del dielettrico annullano la carica delle armature",
+        "Il dielettrico aumenta la distanza effettiva percorsa dalle linee di campo"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Le molecole si polarizzano: vicino all'armatura positiva affiora carica negativa, vicino a quella negativa carica positiva. Il loro campo è opposto a quello delle armature e lo riduce a $E_0/\\kappa$. La carica delle armature resta dov'è, e un isolante non ha elettroni liberi: se li avesse, il campo interno si annullerebbe, come in un conduttore."
+    },
+    {
+      "id": "c03-q026",
+      "type": "mcq",
+      "sezione": "3.6",
+      "origine": "sezione",
+      "stem": "Due condensatori piani hanno la stessa area e lo stesso dielettrico, ma il secondo ha il dielettrico di spessore doppio. Chiamando tensione massima quella oltre la quale il dielettrico comincia a condurre, rispetto al primo il secondo ha:",
+      "options": [
+        "tensione massima doppia e capacità doppia",
+        "tensione massima uguale e capacità dimezzata",
+        "tensione massima dimezzata e capacità doppia",
+        "tensione massima doppia e capacità dimezzata"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La rigidità dielettrica è il campo massimo sopportato dal materiale: la tensione massima è $E_{max}d$ e raddoppia con lo spessore. La capacità $\\kappa\\varepsilon_0A/d$ invece si dimezza. Il limite è uguale per il campo, non per la tensione: reggere più tensione, a parità di area e materiale, costa capacità."
+    },
+    {
+      "id": "c03-q027",
+      "type": "mcq",
+      "sezione": "3.4",
+      "origine": "sezione",
+      "stem": "Un conduttore cavo, carico e isolato, ha la cavità vuota. All'equilibrio, dove sta la carica in eccesso e quanto vale il campo nella cavità?",
+      "options": [
+        "Tutta sulla superficie esterna; il campo nella cavità non è nullo",
+        "Metà su ciascuna superficie; il campo nella cavità è nullo",
+        "Tutta sulla superficie esterna; il campo nella cavità è nullo",
+        "Tutta sulla superficie interna; il campo nella cavità non è nullo"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Una superficie di Gauss dentro il materiale, dove il campo è nullo, dice che la carica totale sulla parete interna è zero. Non ci sono nemmeno zone positive e negative che si compensano: le linee andrebbero dalle une alle altre attraverso la cavità, e lungo un percorso chiuso che passa per la cavità e torna nel metallo la circuitazione non sarebbe nulla. Quindi la parete interna è scarica e il campo nella cavità è zero."
+    },
+    {
+      "id": "c03-q028",
+      "type": "mcq",
+      "sezione": "3.4",
+      "origine": "sezione",
+      "stem": "Una gabbia metallica chiusa, vuota e non collegata a terra, è portata in un forte campo elettrostatico. Perché all'interno il campo resta nullo?",
+      "options": [
+        "La gabbia si porta a potenziale zero, e dove il potenziale è zero il campo è nullo",
+        "Le cariche del metallo si ridistribuiscono, e il loro campo annulla all'interno quello esterno",
+        "Il metallo assorbe le linee di campo, e la gabbia acquista una carica totale non nulla",
+        "Il campo esterno entra nella gabbia, ma agisce soltanto sulle cariche in movimento"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "È la gabbia di Faraday. Sulla superficie esterna si separano cariche positive e negative finché il campo nel metallo, e con esso quello nella cavità, è nullo. La carica totale della gabbia isolata resta zero. Il potenziale è costante, non per forza zero: a contare è che non vari. La terra non serve per schermare l'interno; serve per schermare l'esterno da una carica posta dentro."
+    },
+    {
+      "id": "c03-q029",
+      "type": "mcq",
+      "sezione": "3.5",
+      "origine": "sezione",
+      "stem": "Un condensatore piano in aria è carico e isolato dal generatore. Si raddoppia la distanza fra le armature, trascurando gli effetti di bordo. Che cosa succede alla densità di energia del campo?",
+      "options": [
+        "Resta uguale: raddoppiano sia l'energia sia il volume",
+        "Raddoppia: l'energia raddoppia e l'area è la stessa",
+        "Si dimezza: la stessa energia occupa un volume doppio",
+        "Diventa un quarto: il campo si dimezza"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La densità è $u = \\frac{1}{2}\\varepsilon_0E^2$ e dipende solo dal campo, che a carica costante non cambia: $E = \\sigma/\\varepsilon_0$. L'energia totale, densità per volume, raddoppia, ed è il lavoro fatto per allontanare le armature: riempie di campo un volume doppio. Il campo si dimezzerebbe, e la densità diventerebbe un quarto, con il condensatore collegato alla batteria."
+    },
+    {
+      "id": "c03-q030",
+      "type": "mcq",
+      "sezione": "3.6",
+      "origine": "sezione",
+      "stem": "Una lastra di dielettrico isolata e neutra ha polarizzazione $\\vec P$ uniforme, perpendicolare alle due facce grandi. La densità di carica di polarizzazione è:",
+      "options": [
+        "$-P$ sulla faccia da cui $\\vec P$ esce, $+P$ su quella opposta",
+        "$+P$ su tutte e due le facce, perché conta solo il modulo",
+        "zero sulle due facce grandi, $+P$ sul bordo laterale",
+        "$+P$ sulla faccia da cui $\\vec P$ esce, $-P$ su quella opposta"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "$\\sigma_p = \\vec P\\cdot\\hat n$, con $\\hat n$ sempre uscente dal materiale: è $+P$ dove $\\vec P$ e la normale sono concordi, $-P$ dove sono opposti, zero sul bordo, dove sono perpendicolari. $\\vec P$ è il momento di dipolo per unità di volume e va dalle cariche negative alle positive, quindi punta verso la faccia positiva. La carica totale resta nulla."
+    },
+    {
+      "id": "c03-q031",
+      "type": "mcq",
+      "sezione": "3.6",
+      "origine": "sezione",
+      "stem": "Un condensatore isolato, che nel vuoto ha campo $E_0$, viene riempito con un dielettrico lineare di suscettività $\\chi_e = 3$. Il campo nel dielettrico vale:",
+      "options": [
+        "$E_0/3$",
+        "$3E_0/4$",
+        "$E_0/4$",
+        "$4E_0$"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La costante dielettrica è $\\kappa = 1 + \\chi_e = 4$, e a carica costante $E = E_0/\\kappa$. $E_0/3$ scambia la suscettività con $\\kappa$. $3E_0/4$ è il campo delle cariche di polarizzazione, che si sottrae: $P/\\varepsilon_0 = \\chi_eE = 3E_0/4$, e infatti $E_0 - 3E_0/4 = E_0/4$. Con suscettività nulla si ritrova il vuoto, $\\kappa = 1$."
+    }
+  ]
+}

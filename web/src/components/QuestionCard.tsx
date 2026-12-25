@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { lessonPath, optionOrder, type PretestResult, type TheoryAnswerResult, type TheoryQuestionView } from '@so/shared';
+import { splitFormulas } from '../note-markdown.ts';
 import { nextPresentation } from '../presentation.ts';
+import { spokenFormula } from '../spoken-formula.ts';
 import { useApi, useSubject } from '../subject.ts';
+import { Formula } from './NoteText.tsx';
 
 export interface QuestionCardProps {
   question: TheoryQuestionView;
@@ -33,8 +36,11 @@ export interface QuestionCardProps {
 /**
  * Testo semplice con `codice` e blocchi ```: niente markdown, che mangerebbe `*`, `<` e `$@`.
  * Un backtick spaiato resta com'è; per mostrare dei backtick si racchiudono tra doppi: `` `date` ``.
+ * Le formule `$…$` si disegnano, tranne in Sistemi Operativi: lì `$1` e `$?` sono shell.
+ * `naming`: il testo dà il nome a un comando (la domanda, un’opzione), quindi le formule si dicono a parole.
  */
-export function RichText({ text }: { text: string }) {
+export function RichText({ text, naming = false }: { text: string; naming?: boolean }) {
+  const withFormulas = useSubject().id !== 'so';
   const blocks = text.split(/```(?:\w*\n)?/);
   return (
     <span class={`rich-text${blocks.length > 1 && blocks[0]!.trim() === '' ? ' starts-with-code' : ''}`}>
@@ -44,7 +50,8 @@ export function RichText({ text }: { text: string }) {
           // l'a capo accanto a un blocco di codice lascerebbe una riga vuota
           : block.slice(i > 0 && block.startsWith('\n') ? 1 : 0, i < blocks.length - 1 && block.endsWith('\n') ? -1 : undefined).split(/(``.+?``|`[^`]+`)/).map((part, j) => (j % 2 === 1
               ? <code key={`${i}.${j}`}>{part.startsWith('``') ? part.slice(2, -2).trim() : part.slice(1, -1)}</code>
-              : part)),
+              : !withFormulas ? part
+              : splitFormulas(part).map((piece, k) => (k % 2 === 1 ? <Formula key={`${i}.${j}.${k}`} tex={piece} source={`$${piece}$`} label={naming ? spokenFormula(piece) : undefined} /> : piece)))),
       )}
     </span>
   );
@@ -126,7 +133,7 @@ function Card({ question, mode, selected, onChange, onAnswered, grade, answered,
     <div class="question-card" ref={root}>
       <form onSubmit={submit}>
         {/* Il testo sta fuori dal fieldset: in una <legend> codice e più righe rompono bordo e larghezza. */}
-        <div class="stem" id={stemId}><RichText text={question.stem} /></div>
+        <div class="stem" id={stemId}><RichText text={question.stem} naming /></div>
         <fieldset disabled={busy || result !== null} aria-labelledby={stemId} aria-describedby={question.multiple ? hintId : undefined}>
           {question.multiple && <p class="hint" id={hintId}>Più risposte corrette: selezionale tutte.</p>}
           {order.map((i) => {
@@ -139,7 +146,7 @@ function Card({ question, mode, selected, onChange, onAnswered, grade, answered,
                   checked={chosen.includes(i)} onChange={() => toggle(i)}
                 />
                 <span class="option-body">
-                  <RichText text={option} />
+                  <RichText text={option} naming />
                   {m && <em class="mark">{m.text}</em>}
                 </span>
               </label>

@@ -1,0 +1,347 @@
+{
+  "chapter": 5,
+  "title": "Magnetismo - Forze e Moto di Cariche",
+  "note": "Fisica II/05 - Magnetismo - Forze e Moto di Cariche.md",
+  "questions": [
+    {
+      "id": "c05-q001",
+      "type": "mcq",
+      "sezione": "5.1",
+      "origine": "sezione",
+      "stem": "Si spezza a metà una calamita a barra, separando la parte con il polo nord da quella con il polo sud. Che cosa si ottiene?",
+      "options": [
+        "Un polo nord isolato e un polo sud isolato, che si attraggono",
+        "Due calamite complete, ciascuna con un polo nord e un polo sud",
+        "Due pezzi senza magnetismo, perché i poli si sono separati",
+        "Due calamite complete solo se la frattura è esattamente a metà"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Non si osservano poli magnetici isolati: le linee di $\\vec B$ sono sempre chiuse. Il magnetismo della calamita viene da correnti microscopiche e dai momenti magnetici propri (spin) degli elettroni, distribuiti in tutto il materiale, non da due cariche magnetiche alle estremità, quindi ogni frammento, comunque sia tagliato, ha entrambi i poli."
+    },
+    {
+      "id": "c05-q002",
+      "type": "mcq",
+      "sezione": "5.1",
+      "origine": "sezione",
+      "stem": "Le linee del campo $\\vec B$ di una calamita a barra escono dal polo nord. All'interno della calamita come sono dirette?",
+      "options": [
+        "Dal polo sud al polo nord, richiudendosi su sé stesse",
+        "Dal polo nord al polo sud, come all'esterno",
+        "Non ci sono: partono dal nord e finiscono al sud",
+        "Dai due poli verso il centro della barra, dove si annullano"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Le linee di $\\vec B$ sono chiuse: fuori vanno da nord a sud, dentro completano il percorso da sud a nord. Farle iniziare su un polo e finire sull'altro è il comportamento delle linee elettriche con le cariche, e vorrebbe dire che i poli sono sorgenti isolate."
+    },
+    {
+      "id": "c05-q003",
+      "type": "mcq",
+      "sezione": "5.1",
+      "origine": "sezione",
+      "stem": "Una carica è ferma rispetto a chi la osserva; una seconda carica uguale si muove a velocità costante. Quali campi misura l'osservatore attorno a ciascuna?",
+      "options": [
+        "Attorno alla ferma solo $\\vec E$, attorno all'altra solo $\\vec B$",
+        "Attorno a tutte e due sia $\\vec E$ sia $\\vec B$",
+        "Attorno a tutte e due solo $\\vec E$: per avere $\\vec B$ serve una calamita",
+        "Attorno alla ferma solo $\\vec E$, attorno all'altra $\\vec E$ e $\\vec B$"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il campo magnetico è prodotto da cariche in moto, cioè da correnti; una carica ferma produce solo campo elettrico. Muovendosi la carica non perde il campo elettrico: quello magnetico si aggiunge. Anche il campo di una calamita viene da correnti microscopiche."
+    },
+    {
+      "id": "c05-q004",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "sezione",
+      "stem": "Un protone entra in una regione di campo magnetico uniforme, con velocità perpendicolare a $\\vec B$. Agisce solo la forza magnetica. Che cosa cambia nel suo moto?",
+      "options": [
+        "Cambia la direzione della velocità e l'energia cinetica aumenta",
+        "Cambia il modulo della velocità, la direzione resta la stessa",
+        "Cambia la direzione della velocità, l'energia cinetica resta la stessa",
+        "Non cambia nulla, perché la forza magnetica non compie lavoro"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "$\\vec F = q\\vec v\\times\\vec B$ è sempre perpendicolare a $\\vec v$: non compie lavoro, quindi energia cinetica e modulo di $\\vec v$ non cambiano. Ma una forza c'è, e curva la traiettoria: non compiere lavoro non vuol dire non avere effetto. Ad aumentare l'energia di una carica è il campo elettrico."
+    },
+    {
+      "id": "c05-q005",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "sezione",
+      "stem": "Un elettrone si muove verso destra nel piano del foglio; il campo magnetico è uniforme ed entra nel foglio. In che verso è la forza sull'elettrone in quell'istante?",
+      "options": [
+        "Verso l'alto, nel piano del foglio",
+        "Uscente dal foglio, opposta al campo",
+        "Verso sinistra, opposta alla velocità",
+        "Verso il basso, nel piano del foglio"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Il prodotto $\\vec v\\times\\vec B$, con $\\vec v$ a destra e $\\vec B$ entrante, punta verso l'alto. La carica dell'elettrone è negativa e il verso si rovescia: la forza è verso il basso. Verso l'alto andrebbe un protone. La forza magnetica non è mai parallela né al campo né alla velocità."
+    },
+    {
+      "id": "c05-q006",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "sezione",
+      "stem": "Una particella carica percorre una circonferenza in un campo magnetico uniforme. Se la sua velocità raddoppia, come cambiano il raggio e il periodo?",
+      "options": [
+        "Il raggio raddoppia, il periodo si dimezza",
+        "Il raggio resta uguale, il periodo si dimezza",
+        "Il raggio raddoppia, il periodo resta uguale",
+        "Il raggio quadruplica, il periodo raddoppia"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "$r = mv/|q|B$ è proporzionale a $v$, mentre $T = 2\\pi m/|q|B$ non la contiene: la particella più veloce percorre una circonferenza più lunga nello stesso tempo. Il periodo si dimezzerebbe se il raggio restasse uguale. Che il periodo non dipenda dalla velocità è ciò che fa funzionare il ciclotrone."
+    },
+    {
+      "id": "c05-q007",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "sezione",
+      "stem": "Una particella carica avanza a spirale lungo linee di campo magnetico che davanti a essa si infittiscono. Che cosa può succederle, per effetto della sola forza magnetica?",
+      "options": [
+        "La componente $v_\\parallel$ aumenta, e viene attirata verso il campo più intenso",
+        "La componente $v_\\parallel$ si riduce, e può essere respinta verso il campo più debole",
+        "Il modulo della velocità si riduce, finché la particella si ferma del tutto",
+        "La componente $v_\\perp$ si riduce, e la particella prosegue lungo la linea di campo"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Dove le linee convergono, la forza magnetica ha una componente che spinge verso il campo più debole: $v_\\parallel$ si riduce fino a invertirsi. È lo specchio magnetico. Il modulo di $\\vec v$ non cambia, perché la forza non compie lavoro: ciò che perde $v_\\parallel$ lo guadagna $v_\\perp$. Attenzione: la nota scrive «verso le regioni a campo più intenso». È un errore: sono respinte da quelle regioni, verso il campo più debole."
+    },
+    {
+      "id": "c05-q008",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "sezione",
+      "stem": "Due ioni con la stessa carica, di masse $m$ e $4m$, partono da fermi, sono accelerati dalla stessa differenza di potenziale ed entrano perpendicolarmente nello stesso campo magnetico uniforme. Il raggio dell'orbita dello ione più pesante è:",
+      "options": [
+        "il doppio di quello dell'altro",
+        "il quadruplo di quello dell'altro",
+        "uguale a quello dell'altro",
+        "la metà di quello dell'altro"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Le velocità sono diverse: da $q\\Delta V = \\frac{1}{2}mv^2$ si ha $v = \\sqrt{2q\\Delta V/m}$, e quindi $r = \\frac{mv}{qB} = \\frac{1}{B}\\sqrt{2m\\Delta V/q}$, che va come $\\sqrt{m}$. Il quadruplo si avrebbe con velocità uguali. Raggio uguale vorrebbe dire non poter separare gli isotopi, che è proprio lo scopo dello spettrometro di massa. La nota dice che il raggio «dipende da $m/q$»: a parità di velocità è proporzionale a $m/q$, a parità di differenza di potenziale a $\\sqrt{m/q}$."
+    },
+    {
+      "id": "c05-q009",
+      "type": "mcq",
+      "sezione": "5.3",
+      "origine": "sezione",
+      "stem": "Un filo rettilineo percorso da corrente è in un campo magnetico uniforme e forma con esso un angolo di $30^\\circ$. Rispetto al valore massimo che si può avere ruotando il filo, la forza è:",
+      "options": [
+        "circa l'87%",
+        "un quarto",
+        "nulla",
+        "la metà"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "$F = ilB\\sin\\theta$, con $\\theta$ fra filo e campo: $\\sin 30^\\circ = 1/2$. Il massimo si ha con il filo perpendicolare al campo. L'87% viene dall'uso del coseno. La forza è nulla solo se il filo è parallelo al campo."
+    },
+    {
+      "id": "c05-q010",
+      "type": "mcq",
+      "sezione": "5.3",
+      "origine": "sezione",
+      "stem": "Un filo orizzontale è percorso da una corrente verso nord, in un campo magnetico uniforme diretto verticalmente verso l'alto. La forza sul filo è diretta verso:",
+      "options": [
+        "ovest",
+        "est",
+        "l'alto",
+        "sud"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "$\\vec F = i\\,\\vec l\\times\\vec B$: ruotando le dita della mano destra da nord (corrente) verso l'alto (campo), il pollice indica est. Ovest si ottiene scambiando i fattori del prodotto vettoriale, cioè partendo dal campo. L'alto è parallelo a $\\vec B$ e il sud è parallelo al filo: la forza è perpendicolare a entrambi. Attenzione: la «regola pratica» della nota, con il campo che entra nel palmo della mano destra, dà il verso opposto. Con la destra il campo deve uscire dal palmo."
+    },
+    {
+      "id": "c05-q011",
+      "type": "mcq",
+      "sezione": "5.3",
+      "origine": "sezione",
+      "stem": "Un filo orizzontale percorso da corrente verso est deve essere sostenuto, contro il proprio peso, da un campo magnetico orizzontale. In che verso va diretto il campo?",
+      "options": [
+        "Verso nord",
+        "Verso sud",
+        "Verso est",
+        "Verso ovest"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Serve una forza verso l'alto: $\\vec l\\times\\vec B$, con $\\vec l$ a est e $\\vec B$ a nord, dà proprio l'alto. Con il campo a sud la forza spingerebbe il filo in basso, aggiungendosi al peso. Un campo verso est o ovest è parallelo al filo e non produce forza. Attenzione: la «regola pratica» della nota, con il campo che entra nel palmo della mano destra, dà il verso opposto. Con la destra il campo deve uscire dal palmo."
+    },
+    {
+      "id": "c05-q012",
+      "type": "mcq",
+      "sezione": "5.4",
+      "origine": "sezione",
+      "stem": "Una spira piana percorsa da corrente è in un campo magnetico uniforme. Quando è massimo il momento torcente?",
+      "options": [
+        "Quando il piano della spira è perpendicolare al campo",
+        "In ogni posizione, perché il campo è uniforme",
+        "Quando il piano della spira è parallelo al campo",
+        "Quando il piano della spira è a $45^\\circ$ con il campo"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "In $\\tau = \\mu B\\sin\\theta$ l'angolo è fra il campo e la normale alla spira, cioè $\\vec\\mu$. Il massimo è a $\\theta = 90^\\circ$: la normale è perpendicolare al campo e quindi il piano è parallelo. Con il piano perpendicolare al campo, il flusso è massimo ma il momento è nullo. Il campo uniforme rende nulla la forza totale, non costante il momento."
+    },
+    {
+      "id": "c05-q013",
+      "type": "mcq",
+      "sezione": "5.4",
+      "origine": "sezione",
+      "stem": "Una spira chiusa percorsa da corrente è immersa in un campo magnetico uniforme, con orientamento qualsiasi. Quale affermazione è vera?",
+      "options": [
+        "Il momento torcente è nullo, la forza totale può non esserlo",
+        "Sono sempre nulli sia la forza totale sia il momento torcente",
+        "Non sono mai nulli né la forza totale né il momento torcente",
+        "La forza totale è nulla, il momento torcente può non esserlo"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "In un campo uniforme i contributi $i\\,d\\vec l\\times\\vec B$ sommati lungo un percorso chiuso si annullano: in una spira rettangolare le forze sui lati opposti sono uguali e contrarie. Agiscono però su rette diverse e formano una coppia, $\\vec\\tau = \\vec\\mu\\times\\vec B$, che è nulla solo se $\\vec\\mu$ è parallelo a $\\vec B$."
+    },
+    {
+      "id": "c05-q014",
+      "type": "mcq",
+      "sezione": "5.4",
+      "origine": "sezione",
+      "stem": "Una spira di momento magnetico $\\mu$ è in equilibrio stabile in un campo uniforme $B$. Quanto lavoro deve fare un agente esterno per ruotarla lentamente di $180^\\circ$?",
+      "options": [
+        "$\\mu B$",
+        "$0$",
+        "$2\\mu B$",
+        "$-2\\mu B$"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Con $U = -\\mu B\\cos\\theta$ si passa da $-\\mu B$, per $\\theta = 0$, a $+\\mu B$, per $\\theta = 180^\\circ$: l'aumento è $2\\mu B$. $\\mu B$ è il lavoro per i primi $90^\\circ$. Nelle due posizioni il momento torcente è nullo, ma l'energia no. $-2\\mu B$ è il lavoro compiuto dal campo."
+    },
+    {
+      "id": "c05-q015",
+      "type": "mcq",
+      "sezione": "5.4",
+      "origine": "sezione",
+      "stem": "Si raddoppia il raggio di una spira circolare lasciando uguali la corrente e il campo uniforme in cui è immersa. Il momento torcente massimo:",
+      "options": [
+        "quadruplica",
+        "raddoppia",
+        "resta uguale",
+        "diventa otto volte più grande"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "$\\tau_{max} = \\mu B$ con $\\mu = iS = i\\pi R^2$: conta l'area, che va con il quadrato del raggio. Raddoppia solo la lunghezza del filo, e con essa la forza su ciascun tratto; ma raddoppia anche il braccio, e i due effetti si moltiplicano."
+    },
+    {
+      "id": "c05-q016",
+      "type": "mcq",
+      "sezione": "5.5",
+      "origine": "sezione",
+      "stem": "Un nastro percorso da corrente è in un campo magnetico perpendicolare. Perché la tensione di Hall permette di capire se i portatori sono positivi o negativi?",
+      "options": [
+        "A parità di corrente sono deviati su lati opposti, e il lato rivela il segno",
+        "A parità di corrente sono deviati sullo stesso lato, che si carica con il loro segno",
+        "I portatori negativi non sono deviati, e la tensione di Hall resta nulla",
+        "I portatori negativi sono deviati lungo la corrente, quelli positivi di traverso"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Per la stessa corrente, portatori di segno opposto si muovono in versi opposti: nel prodotto $q\\vec v$ i due segni si compensano e la forza $q\\vec v\\times\\vec B$ è la stessa. Si accumulano quindi sullo stesso lato, che diventa positivo o negativo secondo il loro segno. Se fossero deviati su lati opposti, il lato positivo sarebbe sempre lo stesso e la misura non direbbe nulla."
+    },
+    {
+      "id": "c05-q017",
+      "type": "mcq",
+      "sezione": "5.5",
+      "origine": "sezione",
+      "stem": "Un nastro è percorso da una corrente $i$ in un campo $B$ perpendicolare al nastro. Lo spessore $d$ è misurato lungo $\\vec B$. Quale cambiamento, da solo, raddoppia la tensione di Hall?",
+      "options": [
+        "Raddoppiare lo spessore $d$",
+        "Raddoppiare la densità $n$ dei portatori",
+        "Dimezzare lo spessore $d$",
+        "Raddoppiare la lunghezza del nastro"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "$V_H = Bi/(ned)$: con uno spessore dimezzato, a parità di corrente, i portatori devono essere più veloci e la forza che li devia è doppia. Raddoppiare $d$ o $n$ dimezza la tensione, perché i portatori vanno più piano. La lunghezza del nastro non compare: la tensione di Hall è trasversale."
+    },
+    {
+      "id": "c05-q018",
+      "type": "mcq",
+      "sezione": "5.5",
+      "origine": "sezione",
+      "stem": "Nell'effetto Hall i portatori vengono deviati verso un lato del conduttore. Perché, a regime, l'accumulo di carica si ferma?",
+      "options": [
+        "La carica accumulata crea un campo elettrico trasversale che equilibra la forza magnetica",
+        "I portatori accumulati sul lato annullano il campo magnetico all'interno del conduttore",
+        "La forza magnetica rallenta i portatori, finché la corrente nel conduttore si annulla",
+        "Il lato si riempie di portatori e non ha più posto per accoglierne altri"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "L'accumulo cresce finché la forza elettrica trasversale $qE_H$ è uguale e opposta a $qv_dB$: da lì in poi i portatori procedono dritti, e la tensione di Hall è quella di questo campo. Il campo magnetico resta quello applicato e la corrente continua a scorrere. La forza magnetica non cambia il modulo della velocità."
+    },
+    {
+      "id": "c05-q019",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "sezione",
+      "stem": "Un protone entra in un campo magnetico uniforme con velocità parallela alle linee di campo. Per effetto del solo campo magnetico, il suo moto è:",
+      "options": [
+        "rettilineo accelerato, perché il campo lo spinge in avanti",
+        "rettilineo uniforme, perché la forza è nulla",
+        "circolare uniforme, perché la forza è centripeta",
+        "elicoidale, perché avanza e intanto gira"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "$F = |q|vB\\sin\\theta$ e con $\\theta = 0$ il seno è nullo: nessuna forza, nessuna deviazione. Il campo magnetico non spinge mai lungo le proprie linee; a farlo, su una carica positiva, è il campo elettrico. Il moto è circolare se la velocità è perpendicolare al campo, elicoidale se ha tutte e due le componenti."
+    },
+    {
+      "id": "c05-q020",
+      "type": "mcq",
+      "sezione": "5.2",
+      "origine": "sezione",
+      "stem": "Una particella carica entra in un campo magnetico uniforme con velocità a $30^\\circ$ dalle linee di campo, e descrive un'elica. Come si comportano le due componenti della velocità, parallela e perpendicolare al campo?",
+      "options": [
+        "La parallela cresce nel tempo, la perpendicolare ruota con modulo costante",
+        "La parallela resta costante, la perpendicolare si riduce fino ad annullarsi",
+        "Ruotano entrambe, e l'asse dell'elica è inclinato rispetto al campo",
+        "La parallela resta costante, la perpendicolare ruota con modulo costante"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La forza è perpendicolare a $\\vec B$, quindi non tocca $v_\\parallel$: lungo il campo il moto è uniforme. Dipende solo da $v_\\perp$, che fa ruotare senza cambiarne il modulo, su una circonferenza di raggio $mv_\\perp/|q|B$. I due moti insieme danno un'elica con l'asse parallelo al campo. $v_\\parallel$ cambierebbe in un campo non uniforme, come nella bottiglia magnetica."
+    }
+  ]
+}

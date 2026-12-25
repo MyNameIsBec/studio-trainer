@@ -1,0 +1,585 @@
+{
+  "chapter": 2,
+  "title": "Elettrostatica - Campo e Potenziale",
+  "note": "Fisica II/02 - Elettrostatica - Campo e Potenziale.md",
+  "questions": [
+    {
+      "id": "c02-q001",
+      "type": "mcq",
+      "sezione": "2.1",
+      "origine": "sezione",
+      "stem": "La carica elementare è $e = 1{,}6\\times10^{-19}\\,\\mathrm{C}$. Quale di queste può essere la carica netta di una gocciolina d'olio?",
+      "options": [
+        "$8{,}0\\times10^{-19}\\,\\mathrm{C}$",
+        "$2{,}4\\times10^{-19}\\,\\mathrm{C}$",
+        "$4{,}0\\times10^{-19}\\,\\mathrm{C}$",
+        "$0{,}8\\times10^{-19}\\,\\mathrm{C}$"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "La carica è quantizzata: un corpo può avere solo multipli interi di $e$, e $8{,}0\\times10^{-19}\\,\\mathrm{C} = 5e$. Le altre valgono $1{,}5\\,e$, $2{,}5\\,e$ e $0{,}5\\,e$: richiederebbero mezzo elettrone in più o in meno."
+    },
+    {
+      "id": "c02-q002",
+      "type": "mcq",
+      "sezione": "2.1",
+      "origine": "sezione",
+      "stem": "Una bacchetta carica negativamente viene avvicinata, senza toccarlo, a un conduttore neutro. Si collega il conduttore a terra, si stacca il collegamento e solo dopo si allontana la bacchetta. Che carica resta sul conduttore?",
+      "options": [
+        "Negativa: dalla terra sono saliti degli elettroni",
+        "Negativa: la bacchetta gli ha ceduto degli elettroni",
+        "Nulla: senza contatto non può esserci passaggio di carica",
+        "Positiva: parte dei suoi elettroni è andata a terra"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La bacchetta negativa respinge gli elettroni liberi, che trovano nella terra una via per allontanarsi: staccato il collegamento, sul conduttore ne mancano. Dalla terra salirebbero elettroni se la bacchetta fosse positiva. La bacchetta non cede nulla, perché non c'è contatto; il passaggio di carica avviene con la terra."
+    },
+    {
+      "id": "c02-q003",
+      "type": "mcq",
+      "sezione": "2.1",
+      "origine": "sezione",
+      "stem": "Una bacchetta carica è vicina a un conduttore neutro collegato a terra. Si allontana la bacchetta e solo dopo si stacca il collegamento a terra. Il conduttore alla fine è:",
+      "options": [
+        "carico, con segno opposto a quello della bacchetta",
+        "carico, con lo stesso segno della bacchetta",
+        "neutro, perché la carica torna a ridistribuirsi con la terra",
+        "neutro, perché la terra impedisce ogni separazione di cariche"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Finché il collegamento c'è, tolta la bacchetta non c'è più niente che trattenga la carica indotta: gli elettroni tornano al loro posto attraverso la terra. Per ottenere una carica di segno opposto bisogna staccare la terra quando la bacchetta è ancora vicina. Con la bacchetta vicina la separazione avviene eccome, anche con la terra collegata."
+    },
+    {
+      "id": "c02-q004",
+      "type": "mcq",
+      "sezione": "2.1",
+      "origine": "sezione",
+      "stem": "Una bacchetta carica attira pezzetti di carta neutri, che sono isolanti. Perché?",
+      "options": [
+        "Gli elettroni liberi della carta si spostano tutti sulla faccia vicina alla bacchetta",
+        "Le molecole si polarizzano e la carica opposta alla bacchetta è un po' più vicina",
+        "La bacchetta cede alla carta una carica di segno opposto alla propria",
+        "Un corpo neutro è sempre attratto, perché contiene cariche di un solo segno"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "In un isolante gli elettroni sono legati: si spostano di poco i centri di carica delle molecole. L'attrazione sulla carica opposta, più vicina, supera la repulsione sull'altra. Lo spostamento di elettroni liberi è l'induzione nei conduttori. Senza contatto non passa carica, e per contatto passerebbe carica dello stesso segno. Un corpo neutro contiene cariche dei due segni in quantità uguale."
+    },
+    {
+      "id": "c02-q005",
+      "type": "mcq",
+      "sezione": "2.2",
+      "origine": "sezione",
+      "stem": "Due cariche puntiformi si respingono con una forza $F$. Si raddoppiano una delle due cariche e la distanza. La forza diventa:",
+      "options": [
+        "$F$",
+        "$F/4$",
+        "$2F$",
+        "$F/2$"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La forza è proporzionale al prodotto delle cariche e inversamente proporzionale al quadrato della distanza: $2/2^2 = 1/2$. Resterebbe $F$ se andasse come $1/r$; $F/4$ tiene conto solo della distanza e $2F$ solo della carica."
+    },
+    {
+      "id": "c02-q006",
+      "type": "mcq",
+      "sezione": "2.2",
+      "origine": "sezione",
+      "stem": "Una carica $q_1 = 1\\,\\mathrm{\\mu C}$ e una carica $q_2 = 5\\,\\mathrm{\\mu C}$, puntiformi e ferme, sono a distanza $r$. Come sono le forze che ciascuna subisce per effetto dell'altra?",
+      "options": [
+        "Uguali in modulo e di verso opposto",
+        "Cinque volte più intensa su $q_2$, di verso opposto",
+        "Cinque volte più intensa su $q_1$, di verso opposto",
+        "Uguali in modulo e dello stesso verso"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Nel modulo $k|q_1||q_2|/r^2$ le due cariche entrano in modo simmetrico, come vuole il principio di azione e reazione. Diverso è il campo: quello prodotto da $q_2$ è cinque volte quello prodotto da $q_1$, ma agisce su una carica cinque volte più piccola. Con versi uguali le due cariche spingerebbero sé stesse."
+    },
+    {
+      "id": "c02-q007",
+      "type": "mcq",
+      "sezione": "2.2",
+      "origine": "sezione",
+      "stem": "Nella formula $\\vec F = \\frac{1}{4\\pi\\varepsilon_0}\\frac{q_1q_2}{r^2}\\,\\hat r_{12}$ il versore $\\hat r_{12}$ va da $q_1$ a $q_2$ e $\\vec F$ è la forza su $q_2$. Se $q_1 > 0$ e $q_2 < 0$, la forza su $q_2$ è diretta:",
+      "options": [
+        "lontano da $q_1$, perché il versore punta in quel verso",
+        "verso $q_1$, perché il versore va da $q_2$ a $q_1$",
+        "verso $q_1$, perché il prodotto delle cariche è negativo",
+        "lontano da $q_1$, perché $q_2$ è negativa"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Il prodotto $q_1q_2$ è negativo, quindi $\\vec F$ è opposta a $\\hat r_{12}$: la carica $q_2$ è attirata verso $q_1$. Il versore resta quello definito nel testo, da $q_1$ a $q_2$: è il segno delle cariche a rovesciare la forza. Che la forza sia attrattiva dipende dai due segni insieme, non da quello di una sola carica."
+    },
+    {
+      "id": "c02-q008",
+      "type": "mcq",
+      "sezione": "2.3",
+      "origine": "sezione",
+      "stem": "In un punto si misura il campo elettrico con una carica di prova $q_0$, così piccola da non spostare le sorgenti. Se si usa una carica di prova $2q_0$, che cosa cambia?",
+      "options": [
+        "Raddoppia il campo, la forza resta la stessa",
+        "Raddoppia la forza, il campo resta lo stesso",
+        "Raddoppiano sia la forza sia il campo",
+        "Raddoppia la forza e il campo si dimezza"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il campo è $\\vec E = \\vec F/q_0$: la forza è proporzionale alla carica di prova e il rapporto non ne dipende. Il campo è una proprietà del punto, dovuta alle sorgenti. Dire che si dimezza significa guardare solo $q_0$ al denominatore, dimenticando che cresce anche $\\vec F$."
+    },
+    {
+      "id": "c02-q009",
+      "type": "mcq",
+      "sezione": "2.3",
+      "origine": "sezione",
+      "stem": "Una carica $+q$ sta a sinistra e una $-q$ a destra, a distanza $d$. Nel punto medio il campo elettrico totale è:",
+      "options": [
+        "diretto verso destra, il doppio di quello di una sola carica",
+        "nullo, perché le due cariche sono uguali e opposte",
+        "diretto verso sinistra, il doppio di quello di una sola carica",
+        "diretto verso destra, uguale a quello di una sola carica"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il campo di $+q$ si allontana da essa, cioè va a destra; quello di $-q$ punta verso di essa, cioè ancora a destra. Sono concordi e, a distanze uguali, si sommano in un campo doppio. Nel punto medio si annulla il potenziale, non il campo; il campo si annullerebbe con due cariche dello stesso segno."
+    },
+    {
+      "id": "c02-q010",
+      "type": "mcq",
+      "sezione": "2.3",
+      "origine": "sezione",
+      "stem": "Un anello di raggio $R$ ha carica positiva distribuita in modo uniforme. Come varia il modulo del campo lungo l'asse, allontanandosi dal centro?",
+      "options": [
+        "È massimo al centro e diminuisce sempre, come $1/z^2$",
+        "Parte da zero e cresce sempre, avvicinandosi a un valore limite",
+        "Parte da zero, cresce fino a un massimo e poi diminuisce",
+        "È costante vicino al centro e poi diminuisce, come $1/z^2$"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "In $E_z = \\frac{1}{4\\pi\\varepsilon_0}\\frac{qz}{(R^2+z^2)^{3/2}}$ il campo è nullo per $z = 0$, dove i contributi di punti opposti si annullano, e tende a zero come $1/z^2$ per $z \\gg R$: in mezzo c'è un massimo. L'andamento $1/z^2$ a ogni distanza è quello di una carica puntiforme. Un campo quasi costante vicino al centro è quello del disco, non dell'anello."
+    },
+    {
+      "id": "c02-q011",
+      "type": "mcq",
+      "sezione": "2.3",
+      "origine": "sezione",
+      "stem": "Perché due linee del campo elettrostatico non si possono incrociare in un punto dove il campo è diverso da zero?",
+      "options": [
+        "Perché le linee si respingono come cariche dello stesso segno",
+        "Perché in quel punto il campo avrebbe due direzioni diverse",
+        "Perché in quel punto il campo dovrebbe essere infinito",
+        "Perché ogni linea parte da una sola carica e torna sulla stessa"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La linea di campo è tangente a $\\vec E$ in ogni punto, e in un punto $\\vec E$ ha una sola direzione: è il risultato, unico, della somma vettoriale di tutti i contributi. Le linee sono una rappresentazione, non oggetti che si respingono. Le linee elettrostatiche partono dalle cariche positive e finiscono su quelle negative, non si richiudono."
+    },
+    {
+      "id": "c02-q012",
+      "type": "mcq",
+      "sezione": "2.4",
+      "origine": "sezione",
+      "stem": "Due cariche positive uguali $+q$ sono a distanza $d$. Nel punto medio, ponendo nullo il potenziale all'infinito:",
+      "options": [
+        "il campo e il potenziale sono entrambi nulli",
+        "il campo è diverso da zero e il potenziale è nullo",
+        "il campo e il potenziale sono entrambi diversi da zero",
+        "il campo è nullo e il potenziale è positivo"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "I due campi sono vettori uguali e opposti e si annullano; i potenziali sono scalari, tutti e due positivi, e si sommano. Campo nullo vuol dire che lì il potenziale non varia al primo ordine, non che vale zero. Campo diverso da zero e potenziale nullo è il caso del punto medio fra $+q$ e $-q$."
+    },
+    {
+      "id": "c02-q013",
+      "type": "mcq",
+      "sezione": "2.4",
+      "origine": "sezione",
+      "stem": "Una carica $q_0$ viene portata dall'infinito al punto medio fra una carica $+q$ e una $-q$, tenute ferme. Quanto lavoro compie in tutto la forza elettrostatica?",
+      "options": [
+        "Zero, perché nel punto medio il campo è nullo come all'infinito",
+        "Zero, perché nel punto medio il potenziale è nullo come all'infinito",
+        "Diverso da zero, perché nel punto medio il campo non è nullo",
+        "Non si può dire, perché dipende dal percorso seguito"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Il lavoro dipende solo dalla differenza di potenziale fra gli estremi: $\\frac{q}{d/2}$ e $\\frac{-q}{d/2}$ danno contributi opposti, quindi $V = 0$, come all'infinito. Nel punto medio il campo non è nullo, ma il lavoro totale non si legge dal campo in un solo punto. La forza elettrostatica è conservativa: il percorso non conta."
+    },
+    {
+      "id": "c02-q014",
+      "type": "mcq",
+      "sezione": "2.4",
+      "origine": "sezione",
+      "stem": "Un elettrone è lasciato libero, da fermo, in un punto dove il campo elettrostatico non è nullo. All'inizio si muove verso punti in cui:",
+      "options": [
+        "il potenziale è minore e la sua energia potenziale è minore",
+        "il potenziale è maggiore e la sua energia potenziale è maggiore",
+        "il potenziale è minore e la sua energia potenziale è maggiore",
+        "il potenziale è maggiore e la sua energia potenziale è minore"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "La forza compie lavoro positivo, quindi l'energia potenziale $U = qV$ diminuisce, per qualunque carica. Con $q = -e$ una diminuzione di $U$ corrisponde a un aumento di $V$: l'elettrone si muove contro il campo. Scendere verso potenziali minori è ciò che fa una carica positiva."
+    },
+    {
+      "id": "c02-q015",
+      "type": "mcq",
+      "sezione": "2.4",
+      "origine": "sezione",
+      "stem": "Tre cariche puntiformi uguali $q$ sono ai vertici di un triangolo equilatero di lato $l$. Quanto vale l'energia elettrostatica del sistema, con $k = 1/4\\pi\\varepsilon_0$?",
+      "options": [
+        "$6kq^2/l$",
+        "$2kq^2/l$",
+        "$3kq^2/l$",
+        "$3kq^2/l^2$"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "Si somma sulle coppie, ciascuna contata una volta: con tre cariche le coppie sono tre, tutte a distanza $l$. $6kq^2/l$ conta ogni coppia due volte; $2kq^2/l$ è l'energia di una carica nel potenziale delle altre due, senza la coppia restante. Con $l^2$ si avrebbe una forza, non un'energia."
+    },
+    {
+      "id": "c02-q016",
+      "type": "mcq",
+      "sezione": "2.4",
+      "origine": "sezione",
+      "stem": "Raddoppiando la distanza $r$ da una carica puntiforme isolata, con il potenziale nullo all'infinito, il modulo del campo e il potenziale diventano:",
+      "options": [
+        "il campo un quarto, il potenziale la metà",
+        "il campo la metà, il potenziale un quarto",
+        "il campo un quarto, il potenziale un quarto",
+        "il campo la metà, il potenziale la metà"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il campo va come $1/r^2$, il potenziale come $1/r$: integrando il campo rispetto alla distanza si perde una potenza di $r$. Per la stessa ragione l'energia di due cariche va come $1/r$ e la forza come $1/r^2$."
+    },
+    {
+      "id": "c02-q017",
+      "type": "mcq",
+      "sezione": "2.5",
+      "origine": "sezione",
+      "stem": "Un elettrone e un protone, inizialmente fermi, si trovano nello stesso campo elettrico uniforme. Trascurando ogni altra forza:",
+      "options": [
+        "le forze e le accelerazioni hanno modulo uguale, con versi opposti",
+        "la forza sul protone è maggiore, le accelerazioni sono uguali",
+        "le forze hanno modulo uguale, l'elettrone accelera molto di più",
+        "la forza sull'elettrone è maggiore, perché ha massa minore"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "La forza è $qE$ e le due cariche hanno lo stesso modulo $e$: forze uguali e opposte. L'accelerazione è $eE/m$, e l'elettrone ha una massa circa 1800 volte minore. La massa non entra nella forza elettrica: accelerazioni uguali per masse diverse sono tipiche della gravità."
+    },
+    {
+      "id": "c02-q018",
+      "type": "mcq",
+      "sezione": "2.5",
+      "origine": "sezione",
+      "stem": "Un elettrone entra fra due piastre di deflessione con velocità $v_x$ perpendicolare al campo uniforme $E$. Se la velocità d'ingresso raddoppia, e in entrambi i casi esce senza toccare le piastre, la deflessione all'uscita:",
+      "options": [
+        "diventa un quarto",
+        "diventa la metà",
+        "raddoppia",
+        "resta uguale"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il tempo passato fra le piastre è $L/v_x$ e si dimezza; lo spostamento trasversale $\\frac{1}{2}\\frac{eE}{m}t^2$ dipende dal quadrato del tempo, quindi si riduce a un quarto. La metà si otterrebbe se lo spostamento fosse proporzionale al tempo. L'accelerazione trasversale non dipende da $v_x$, ma la deflessione sì."
+    },
+    {
+      "id": "c02-q019",
+      "type": "mcq",
+      "sezione": "2.5",
+      "origine": "sezione",
+      "stem": "Un elettrone entra in una regione di campo elettrico uniforme con velocità perpendicolare al campo. Come si muove dentro la regione?",
+      "options": [
+        "Su un arco di parabola, con velocità di modulo costante",
+        "Su un arco di parabola, con velocità di modulo crescente",
+        "Su un arco di circonferenza, con velocità di modulo costante",
+        "In linea retta nel verso del campo, con velocità crescente"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "La forza è costante in modulo e direzione, come nel moto di un proiettile: moto uniforme lungo la direzione d'ingresso e accelerato lungo il campo, cioè una parabola. La forza elettrica compie lavoro e il modulo della velocità cresce. La circonferenza percorsa a velocità costante è il caso del campo magnetico, dove la forza resta perpendicolare alla velocità."
+    },
+    {
+      "id": "c02-q020",
+      "type": "mcq",
+      "sezione": "2.6",
+      "origine": "sezione",
+      "stem": "Nel modello classico dell'atomo di idrogeno l'elettrone è su un'orbita circolare di raggio $r$. Con $k = 1/4\\pi\\varepsilon_0$ ed energia potenziale nulla all'infinito, quanto vale l'energia totale, cinetica più potenziale?",
+      "options": [
+        "$-ke^2/r$",
+        "$+ke^2/2r$",
+        "$-3ke^2/2r$",
+        "$-ke^2/2r$"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Da $ke^2/r^2 = m_ev^2/r$ si ricava l'energia cinetica $\\frac{1}{2}m_ev^2 = ke^2/2r$. Sommandola a $U = -ke^2/r$ resta $-ke^2/2r$. $-ke^2/r$ è la sola energia potenziale; $+ke^2/2r$ è la sola energia cinetica; $-3ke^2/2r$ si ottiene sottraendo la cinetica invece di sommarla. La nota chiama «energia totale» $-ke^2/r$, che è la sola energia potenziale."
+    },
+    {
+      "id": "c02-q021",
+      "type": "mcq",
+      "sezione": "2.6",
+      "origine": "sezione",
+      "stem": "Nel modello classico dell'atomo di idrogeno, con orbite circolari, come cambia la velocità dell'elettrone se il raggio dell'orbita è quattro volte più grande?",
+      "options": [
+        "Diventa un quarto",
+        "Raddoppia",
+        "Resta uguale",
+        "Si dimezza"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Da $\\frac{m_ev^2}{r} = \\frac{ke^2}{r^2}$ si ha $v = \\sqrt{ke^2/(m_er)}$: la velocità va come $1/\\sqrt{r}$. A ridursi a un quarto è l'energia cinetica. La forza a distanza maggiore è più debole e basta una velocità minore per restare in orbita."
+    },
+    {
+      "id": "c02-q022",
+      "type": "mcq",
+      "sezione": "2.6",
+      "origine": "sezione",
+      "stem": "Nel modello classico dell'atomo di idrogeno, con orbita circolare, che ruolo ha la forza di Coulomb sull'elettrone?",
+      "options": [
+        "È equilibrata da un'altra forza uguale e opposta: la risultante è nulla",
+        "È tangente all'orbita e compie il lavoro che tiene l'elettrone in moto",
+        "È la forza centripeta: cambia la direzione della velocità, non il modulo",
+        "È la forza centrifuga: allontana l'elettrone e gli impedisce di cadere"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "L'attrazione del protone è l'unica forza ed è diretta verso il centro: produce l'accelerazione centripeta $v^2/r$. Se la risultante fosse nulla l'elettrone andrebbe dritto. Essendo sempre perpendicolare alla velocità non compie lavoro, e non ne serve per mantenere il moto. La forza fra cariche opposte attira, non allontana."
+    },
+    {
+      "id": "c02-q023",
+      "type": "mcq",
+      "sezione": "2.7",
+      "origine": "sezione",
+      "stem": "Un dipolo ha la carica $-q$ a sinistra e $+q$ a destra. Come sono diretti il momento di dipolo $\\vec p$ e il campo $\\vec E$ in un punto dell'asse lontano, a destra di $+q$?",
+      "options": [
+        "Tutti e due verso destra",
+        "$\\vec p$ verso destra, $\\vec E$ verso sinistra",
+        "$\\vec p$ verso sinistra, $\\vec E$ verso destra",
+        "Tutti e due verso sinistra"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Per definizione $\\vec p$ va dalla carica negativa alla positiva, cioè verso destra. A destra del dipolo la carica più vicina è $+q$, e il suo campo, uscente, prevale: $\\vec E$ è verso destra. L'errore frequente è orientare $\\vec p$ come le linee di campo fra le due cariche, che vanno invece da $+q$ a $-q$."
+    },
+    {
+      "id": "c02-q024",
+      "type": "mcq",
+      "sezione": "2.7",
+      "origine": "sezione",
+      "stem": "A grande distanza da un dipolo, lungo una direzione fissata in cui il potenziale non è nullo, si raddoppia la distanza $r$. Potenziale e campo diventano:",
+      "options": [
+        "il potenziale la metà, il campo un quarto",
+        "il potenziale un quarto, il campo un ottavo",
+        "il potenziale un ottavo, il campo un quarto",
+        "il potenziale un quarto, il campo un quarto"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Per il dipolo $V \\propto 1/r^2$ ed $E \\propto 1/r^3$: una potenza in più rispetto alla carica singola, perché la carica totale è nulla e i due contributi quasi si cancellano. La metà e un quarto valgono per una carica puntiforme. Il campo diminuisce più in fretta del potenziale, non il contrario."
+    },
+    {
+      "id": "c02-q025",
+      "type": "mcq",
+      "sezione": "2.7",
+      "origine": "sezione",
+      "stem": "Un dipolo si trova in un campo elettrico uniforme con $\\vec p$ opposto a $\\vec E$. In questa posizione:",
+      "options": [
+        "il momento torcente è nullo e l'equilibrio è instabile",
+        "il momento torcente è nullo e l'equilibrio è stabile",
+        "il momento torcente è massimo e il dipolo si raddrizza",
+        "l'energia potenziale è nulla e l'equilibrio è instabile"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Con $\\theta = 180^\\circ$ si ha $\\tau = pE\\sin\\theta = 0$, ma $U = -pE\\cos\\theta = +pE$ è massima: basta una piccola rotazione perché il dipolo si giri fino ad allinearsi. L'equilibrio stabile è per $\\theta = 0$. Momento massimo ed energia nulla si hanno a $90^\\circ$."
+    },
+    {
+      "id": "c02-q026",
+      "type": "mcq",
+      "sezione": "2.7",
+      "origine": "sezione",
+      "stem": "Un dipolo è disposto con $\\vec p$ perpendicolare a un campo elettrico uniforme. Quali azioni subisce?",
+      "options": [
+        "Forza totale $2qE$ e momento torcente nullo",
+        "Forza totale nulla e momento torcente nullo",
+        "Forza totale $qE$ e momento torcente massimo, $pE$",
+        "Forza totale nulla e momento torcente massimo, $pE$"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Le forze $+q\\vec E$ e $-q\\vec E$ sono uguali e opposte: la somma è nulla, ma agiscono in punti diversi e formano una coppia di momento $pE\\sin 90^\\circ = pE$. Il dipolo ruota senza traslare. Per avere una forza totale serve un campo non uniforme, che agisca in modo diverso sulle due cariche."
+    },
+    {
+      "id": "c02-q027",
+      "type": "mcq",
+      "sezione": "2.8",
+      "origine": "sezione",
+      "stem": "Un protone (carica $e$) e una particella alfa (carica $2e$) partono da fermi e attraversano la stessa differenza di potenziale di $100\\,\\mathrm{V}$, che li accelera. Le energie cinetiche finali sono:",
+      "options": [
+        "$100\\,\\mathrm{eV}$ ciascuno, perché la tensione è la stessa",
+        "$100\\,\\mathrm{eV}$ il protone e $25\\,\\mathrm{eV}$ l'alfa",
+        "$100\\,\\mathrm{eV}$ il protone e $200\\,\\mathrm{eV}$ l'alfa",
+        "$100\\,\\mathrm{eV}$ il protone e $400\\,\\mathrm{eV}$ l'alfa"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "L'energia acquistata è $K = q\\Delta V$: dipende dalla carica e non dalla massa. Con carica $2e$ è doppia. Dire che è la stessa confonde la tensione, uguale per entrambi, con l'energia. Dividere o moltiplicare per 4 significa far entrare la massa, che decide la velocità finale ma non l'energia."
+    },
+    {
+      "id": "c02-q028",
+      "type": "mcq",
+      "sezione": "2.8",
+      "origine": "sezione",
+      "stem": "Un elettrone e un protone, partiti da fermi, sono accelerati da differenze di potenziale di uguale valore, ciascuno nel verso giusto, senza effetti relativistici. Alla fine hanno:",
+      "options": [
+        "la stessa energia cinetica e la stessa velocità",
+        "la stessa energia cinetica, ma l'elettrone è più veloce",
+        "la stessa velocità, ma il protone ha più energia cinetica",
+        "energie cinetiche diverse: è maggiore quella dell'elettrone"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "L'energia $e\\Delta V$ è uguale perché le cariche hanno lo stesso modulo. Da $K = \\frac{1}{2}mv^2$, a parità di energia, è più veloce la particella di massa minore: $v = \\sqrt{2e\\Delta V/m}$. Una stessa energia non significa una stessa velocità quando le masse sono diverse."
+    },
+    {
+      "id": "c02-q029",
+      "type": "mcq",
+      "sezione": "2.8",
+      "origine": "sezione",
+      "stem": "Una particella ha energia $3{,}2\\times10^{-17}\\,\\mathrm{J}$. Quanti elettronvolt sono?",
+      "options": [
+        "$5{,}1\\times10^{-36}\\,\\mathrm{eV}$",
+        "$5{,}0\\times10^{-3}\\,\\mathrm{eV}$",
+        "$20\\,\\mathrm{eV}$",
+        "$200\\,\\mathrm{eV}$"
+      ],
+      "correct": [
+        3
+      ],
+      "spiegazione": "Un elettronvolt è $1{,}6\\times10^{-19}\\,\\mathrm{J}$, quindi si divide: $3{,}2\\times10^{-17}/1{,}6\\times10^{-19} = 200$. Moltiplicando si ottiene $5{,}1\\times10^{-36}$, e invertendo il rapporto $5{,}0\\times10^{-3}$. L'eV è un'unità molto più piccola del joule, perciò il numero in eV deve essere molto più grande."
+    },
+    {
+      "id": "c02-q030",
+      "type": "mcq",
+      "sezione": "2.9",
+      "origine": "sezione",
+      "stem": "In una regione di spazio il potenziale vale $50\\,\\mathrm{V}$ in ogni punto. Il campo elettrico in quella regione è:",
+      "options": [
+        "nullo, perché il potenziale non varia",
+        "uniforme e diverso da zero, perché il potenziale è costante",
+        "diretto verso l'esterno, perché il potenziale è positivo",
+        "impossibile da stabilire senza conoscere le cariche"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "$\\vec E = -\\nabla V$: conta come varia il potenziale, non il suo valore. Se è costante, tutte le derivate sono nulle e $\\vec E = 0$, come dentro un conduttore in equilibrio. Un campo uniforme e non nullo richiede un potenziale che varia in modo lineare. Per ricavare il campo basta il potenziale, qualunque siano le cariche."
+    },
+    {
+      "id": "c02-q031",
+      "type": "mcq",
+      "sezione": "2.9",
+      "origine": "sezione",
+      "stem": "Lungo l'asse $x$ il potenziale è $V(x) = 100 - 20x$, con $V$ in volt e $x$ in metri. La componente $E_x$ del campo vale:",
+      "options": [
+        "$-20\\,\\mathrm{V/m}$ in ogni punto",
+        "$+100\\,\\mathrm{V/m}$ nell'origine",
+        "$+20\\,\\mathrm{V/m}$ in ogni punto",
+        "$-20x\\,\\mathrm{V/m}$, crescente con $x$"
+      ],
+      "correct": [
+        2
+      ],
+      "spiegazione": "$E_x = -dV/dx = -(-20) = +20\\,\\mathrm{V/m}$: il potenziale diminuisce verso le $x$ crescenti e il campo punta da quella parte. $-20$ si ottiene dimenticando il segno meno del gradiente. Il valore $100$ è il potenziale nell'origine e non influisce sul campo. La derivata di una funzione lineare è costante, non dipende da $x$."
+    },
+    {
+      "id": "c02-q032",
+      "type": "mcq",
+      "sezione": "2.9",
+      "origine": "sezione",
+      "stem": "Perché il campo elettrostatico è perpendicolare alle superfici equipotenziali?",
+      "options": [
+        "Perché su una superficie equipotenziale il campo ha sempre lo stesso modulo",
+        "Perché una componente tangente farebbe variare il potenziale lungo la superficie",
+        "Perché su una superficie equipotenziale il campo elettrico deve essere nullo",
+        "Perché le superfici equipotenziali sono sempre superfici di conduttori"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Se $\\vec E$ avesse una componente lungo la superficie, spostando una carica in quella direzione si compirebbe lavoro e $V$ cambierebbe, contro l'ipotesi. Il modulo del campo invece può variare da punto a punto: è maggiore dove le equipotenziali sono più fitte. Il campo può essere diverso da zero, e le equipotenziali esistono anche nel vuoto."
+    },
+    {
+      "id": "c02-q033",
+      "type": "mcq",
+      "sezione": "2.4",
+      "origine": "sezione",
+      "stem": "Una carica di prova si muove nel campo di una carica fissa: si allontana lungo una strada e torna al punto di partenza lungo un'altra. Il lavoro totale della forza elettrostatica è:",
+      "options": [
+        "nullo, perché dipende solo dagli estremi, che coincidono",
+        "nullo, perché la forza è sempre perpendicolare allo spostamento",
+        "positivo, se la strada del ritorno è più corta dell'andata",
+        "negativo, perché lungo la strada la carica perde energia"
+      ],
+      "correct": [
+        0
+      ],
+      "spiegazione": "Il campo elettrostatico è conservativo: $\\oint\\vec E\\cdot d\\vec l = 0$ lungo qualunque linea chiusa. Lungo la strada la forza compie lavoro, positivo in alcuni tratti e negativo in altri, ma la somma è zero; a essere sempre perpendicolare allo spostamento è la forza magnetica. Non c'è attrito, quindi non si perde energia. Per il campo elettrico indotto da un flusso magnetico variabile, invece, la circuitazione può non essere nulla."
+    },
+    {
+      "id": "c02-q034",
+      "type": "mcq",
+      "sezione": "2.4",
+      "origine": "sezione",
+      "stem": "La circuitazione del campo elettrostatico è nulla lungo ogni linea chiusa. Quale disegno di linee di campo è quindi impossibile con sole cariche ferme?",
+      "options": [
+        "Linee che escono da una carica e arrivano all'infinito",
+        "Linee chiuse su sé stesse, come circonferenze concentriche",
+        "Linee parallele ed equidistanti fra due piani carichi",
+        "Linee curve che vanno da una carica positiva a una negativa"
+      ],
+      "correct": [
+        1
+      ],
+      "spiegazione": "Percorrendo una linea di campo chiusa, $\\vec E\\cdot d\\vec l$ sarebbe sempre positivo e la circuitazione non potrebbe essere nulla: una carica guadagnerebbe energia a ogni giro. Gli altri disegni sono quelli di una carica isolata, del condensatore piano e del dipolo. Linee chiuse ha invece il campo magnetico, e può averle il campo elettrico indotto."
+    }
+  ]
+}
