@@ -2,7 +2,7 @@
  * Che cosa fare oggi in una materia, con i minuti che le toccano: ripasso, tappe, pratica. Funzioni pure.
  * Gli esercizi hanno un posto riservato, altrimenti arriverebbero solo a percorso finito.
  */
-import { MAX_MINUTES_PER_DAY, SUBJECTS, type TodayItem, type TodaySubject } from '@so/shared';
+import { SUBJECTS, type TodayItem, type TodaySubject } from '@so/shared';
 import { chapterPriorities } from '../progress/summary.ts';
 import { daysBetween } from '../rome.ts';
 import { dueQuestions, unseenQuestions } from '../theory/leitner.ts';
@@ -22,6 +22,8 @@ const REVIEW_PART = 1 / 3;
 const LESSON_FLOOR = 1 / 4;
 /** Dove ci sono esercizi R, a quelli di calcolo va una parte più piccola: il tempo serve alle tappe. */
 const CALC_BESIDE_R = 1 / 4;
+/** Quando tocca a un esercizio R ogni giorno, uno di calcolo ne prende il posto ogni tanti giorni. */
+const CALC_EVERY = 3;
 const QUIZ_SIZE = 10;
 const REPEAT_AFTER = 7;
 /** Le prove intere si propongono da due settimane prima; a percorso non finito, solo nell'ultima. */
@@ -33,8 +35,8 @@ export interface Options {
   /** Minuti di oggi per la materia, compresi quelli già fatti. */
   minutes: number;
   turns: Turns;
-  /** I minuti di tutte le materie e la parte che di solito tocca a questa: servono all'avviso sulle tappe. */
-  usual?: { total: number; share: number };
+  /** I minuti che di solito toccano alla materia, senza prestiti: servono all'avviso sulle tappe. */
+  usual?: number;
 }
 
 export interface Composed extends Pick<TodaySubject, 'notices' | 'reread'> {
@@ -49,11 +51,8 @@ const isFinal = (daysLeft: number | null): boolean => daysLeft !== null && daysL
 
 interface Lessons {
   steps: { step: Step; reason: string }[];
-  /**
-   * Minuti al giorno, in tutto, con cui le tappe rimaste starebbero nei giorni rimasti, o più del massimo se non basta
-   * nemmeno quello; `null` se ci stanno già o manca la data. Negli ultimi giorni conta solo che ne restano.
-   */
-  wanted: number | null;
+  /** Le tappe rimaste non ci stanno nei giorni rimasti. Negli ultimi giorni basta che ne restino; senza data mai. */
+  tight: boolean;
 }
 
 /** Quanti esercizi al giorno, in media: uno o più se la parte ne contiene, altrimenti uno ogni tanti giorni. */
@@ -70,20 +69,14 @@ function lessonMinutes(minutes: number, hasR: boolean): number {
   if (!hasR) return usual;
   const perDay = pace('r', practice);
   const room = Math.max(0, minutes - MINUTES.r * Math.max(1, perDay));
-  const days = Math.min(1, perDay);
+  const days = perDay >= 1 ? 1 - 1 / CALC_EVERY : perDay;
   return days * Math.min(room, Math.max(minutes * LESSON_FLOOR, room - minutes * REVIEW_PART)) + (1 - days) * usual;
 }
 
-function wantedMinutes({ pending, daysLeft, exercises }: SubjectState, { total, share }: { total: number; share: number }): number | null {
-  if (daysLeft === null || pending.length === 0) return null;
-  if (isFinal(daysLeft)) return total;
-  const left = pending.reduce((n, s) => n + s.minutes, 0);
-  const hasR = exercises.some((e) => e.kind === 'r');
-  const enough = (t: number): boolean => lessonMinutes((t * share) / total, hasR) * (daysLeft - FINAL_DAYS) >= left;
-  if (enough(total)) return null;
-  let wanted = Math.floor(total / 5) * 5 + 5;
-  while (wanted <= MAX_MINUTES_PER_DAY && !enough(wanted)) wanted += 5;
-  return wanted;
+function isTight({ pending, daysLeft, exercises }: SubjectState, share: number): boolean {
+  if (daysLeft === null || pending.length === 0) return false;
+  if (isFinal(daysLeft)) return true;
+  return lessonMinutes(share, exercises.some((e) => e.kind === 'r')) * (daysLeft - FINAL_DAYS) < pending.reduce((n, s) => n + s.minutes, 0);
 }
 
 /**
@@ -108,33 +101,33 @@ function unlocking({ exercises }: SubjectState, enough: number): Lessons['steps'
   return [...taken].map(([step, reason]) => ({ step, reason }));
 }
 
-function lessonsOf(state: SubjectState, usual: { total: number; share: number }): Lessons {
-  const wanted = wantedMinutes(state, usual);
-  if (isFinal(state.daysLeft)) return { steps: unlocking(state, 1), wanted };
+function lessonsOf(state: SubjectState, share: number): Lessons {
+  const tight = isTight(state, share);
+  if (isFinal(state.daysLeft)) return { steps: unlocking(state, 1), tight };
   // Se non ci stanno tutte, prima quelle che servono all'esame.
-  const first = wanted === null ? [] : unlocking(state, Infinity);
+  const first = tight ? unlocking(state, Infinity) : [];
   const chosen = new Set(first.map((x) => x.step));
-  return { steps: [...first, ...state.pending.filter((s) => !chosen.has(s)).map((step) => ({ step, reason: 'prossima tappa del percorso' }))], wanted };
+  return { steps: [...first, ...state.pending.filter((s) => !chosen.has(s)).map((step) => ({ step, reason: 'prossima tappa del percorso' }))], tight };
 }
 
-function paceNotice({ pending, daysLeft }: SubjectState, wanted: number): string {
+/** Lo stesso conto a ogni distanza dall'esame: il numero non salta da un giorno all'altro. */
+function paceNotice({ pending, daysLeft }: SubjectState): string {
   const count = pending.length === 1 ? 'Resta 1 tappa' : `Restano ${pending.length} tappe`;
   const minutes = pending.reduce((n, s) => n + s.minutes, 0);
-  if (isFinal(daysLeft)) {
-    const extra = Math.ceil(minutes / Math.max(1, daysLeft! - 1) / 5) * 5;
-    return `${count} (${minutes} minuti). Da qui all’esame il piano apre solo quelle che servono agli esercizi: per leggerle tutte servirebbero circa ${extra} minuti al giorno in più.`;
-  }
-  const need = wanted > MAX_MINUTES_PER_DAY ? `non ci starebbero tutte nemmeno con ${MAX_MINUTES_PER_DAY} minuti al giorno` : `per farle tutte servirebbero circa ${wanted} minuti al giorno in tutto`;
-  return `${count} (${minutes} minuti): ${need}. Si comincia da quelle che servono agli esercizi d’esame.`;
+  const daily = Math.ceil(minutes / Math.max(1, daysLeft! - 1) / 5) * 5;
+  const plan = isFinal(daysLeft) ? 'Da qui all’esame il piano apre solo quelle che servono agli esercizi.' : 'Si comincia da quelle che servono agli esercizi d’esame.';
+  return `${count} (${minutes} minuti): per ${pending.length === 1 ? 'leggerla' : 'leggerle tutte'} ci vorrebbero circa ${daily} minuti di tappe al giorno. ${plan}`;
 }
 
 // ---- pratica ----------------------------------------------------------------------------------------------------------
+
+const isPressed = ({ daysLeft }: SubjectState, { tight }: Lessons): boolean => tight && daysLeft! <= 2 * FINAL_DAYS;
 
 function practicePart(state: SubjectState, lessons: Lessons): number {
   // A pochi giorni dall'esame, aver provato almeno un esercizio R per tipo viene prima del ripasso.
   const r = groupBy(state.exercises.filter((e) => e.kind === 'r'), (e) => e.group);
   if (isFinal(state.daysLeft) && [...r.values()].some((group) => group.every((e) => e.mastery === 'nuovo'))) return 1;
-  return isFinal(state.daysLeft) ? PRACTICE.final : lessons.steps.length === 0 ? PRACTICE.finished : lessons.wanted !== null && state.daysLeft! <= 2 * FINAL_DAYS ? PRACTICE.pressed : PRACTICE.studying;
+  return isFinal(state.daysLeft) ? PRACTICE.final : lessons.steps.length === 0 ? PRACTICE.finished : isPressed(state, lessons) ? PRACTICE.pressed : PRACTICE.studying;
 }
 
 /** A quanti esercizi di quel tipo tocca oggi. */
@@ -232,6 +225,13 @@ function reserve(state: SubjectState, lessons: Lessons, options: Options): { reh
   const rehearsal = rehearsalItem(state, lessons, options);
   if (rehearsal && rehearsal.minutes >= options.minutes) return { rehearsal, practice: [] };
   const pick = (kind: PracticeKind, part = practicePart(state, lessons)) => candidates(state, kind, options.turns).slice(0, turnsToday(state, kind, options.minutes * part, options.turns));
+  const daily = pace('r', options.minutes * practicePart(state, lessons)) >= 1;
+  const { r: lastR, calc: lastCalc } = options.turns;
+  if (daily && lastR && !isPressed(state, lessons) && !isFinal(state.daysLeft) && state.doneToday('r') + state.doneToday('calc') === 0
+    && (!lastCalc || daysBetween(lastCalc.day, state.today) >= CALC_EVERY)) {
+    const calc = candidates(state, 'calc', options.turns).slice(0, 1);
+    if (calc.length > 0) return { rehearsal, practice: calc };
+  }
   const r = pick('r');
   if (r.length > 0 || state.doneToday('r') > 0) return { rehearsal, practice: r };
   // Negli ultimi giorni solo esercizi d'esame: quelli di calcolo, dove c'è R, sono un ripiego o un ripasso.
@@ -247,7 +247,7 @@ function reserve(state: SubjectState, lessons: Lessons, options: Options): { reh
 export function neededMinutes(input: SubjectInput, options: Options): { minutes: number; big?: number } {
   const state = subjectState(input, options.now);
   if (isEve(state.daysLeft)) return { minutes: 0 };
-  const lessons = lessonsOf(state, options.usual ?? { total: options.minutes, share: options.minutes });
+  const lessons = lessonsOf(state, options.usual ?? options.minutes);
   const { rehearsal, practice } = reserve(state, lessons, options);
   if (rehearsal) return { minutes: state.spent + rehearsal.minutes, big: rehearsal.minutes };
   if (practice.length > 0) return { minutes: state.spent + MINUTES[practice[0]!.kind], big: MINUTES[practice[0]!.kind] };
@@ -270,8 +270,8 @@ export function composeSubject(input: SubjectInput, options: Options): Composed 
     };
   }
 
-  const lessons = lessonsOf(state, options.usual ?? { total: options.minutes, share: options.minutes });
-  const notices = [...input.lessonProblems, ...(lessons.wanted !== null ? [paceNotice(state, lessons.wanted)] : [])];
+  const lessons = lessonsOf(state, options.usual ?? options.minutes);
+  const notices = [...input.lessonProblems, ...(lessons.tight ? [paceNotice(state)] : [])];
   const { rehearsal, practice: turn } = reserve(state, lessons, options);
   if (rehearsal && rehearsal.minutes >= left) {
     // La prova riempie la giornata: accanto resta un po' di ripasso.

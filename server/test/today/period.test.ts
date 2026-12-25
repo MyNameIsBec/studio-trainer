@@ -14,6 +14,7 @@ function simulate({ minutes, exams, days, skip = [] }: Opts) {
   const inputs: SubjectInput[] = [statistica(), fisica()].map((s, i) => ({ ...s, examDate: exams[i] === null ? null : day(exams[i]!) }));
   let saved: SavedToday | null = null;
   const rDays: number[] = [];
+  const calcDays: number[] = [];
   for (let d = 0; d < days; d++) {
     if (skip.includes(d)) continue;
     let clock = Date.parse(NOW) + d * 86_400_000;
@@ -44,6 +45,7 @@ function simulate({ minutes, exams, days, skip = [] }: Opts) {
           if (HELD.test(i.exerciseId)) expect(others, where).toEqual([]);
           input.r.find((e) => e.id === i.exerciseId)!.study!.forEach((ref) => expect(isDone(ref), `${where}: ${i.exerciseId}`).toBe(true));
         }
+        if (i.type === 'numeric' && s.id === 'statistica') calcDays.push(d);
         if (i.type === 'numeric') input.calc.find((e) => `calc:${e.id}` === i.module)!.study.forEach((ref) => expect(isDone(ref), `${where}: ${i.module}`).toBe(true));
       }
     });
@@ -73,7 +75,7 @@ function simulate({ minutes, exams, days, skip = [] }: Opts) {
       else if (item.type === 'numeric') add({ kind: 'numeric', exerciseId: item.module });
     }
   }
-  return { inputs, rDays };
+  return { inputs, rDays, calcDays };
 }
 
 describe('tutto il periodo', { timeout: 60_000 }, () => {
@@ -88,6 +90,14 @@ describe('tutto il periodo', { timeout: 60_000 }, () => {
       const { rDays } = simulate({ minutes, exams: [null, null], days });
       expect(rDays.length, `${minutes} minuti`).toBeGreaterThan(1);
       rDays.slice(1).forEach((d, i) => expect(d - rDays[i]!, `${minutes} minuti, dopo il giorno ${rDays[i]}`).toBeLessThanOrEqual(gap));
+    }
+  });
+
+  test('in Statistica il calcolo non sparisce dietro agli esercizi R', () => {
+    for (const minutes of [60, 90, 120, 150, 180, 240]) for (const exams of [[27, 33], [null, null]] as Opts['exams'][]) {
+      const { rDays, calcDays } = simulate({ minutes, exams, days: 20 });
+      expect(calcDays.length, `${minutes} min, ${exams}`).toBeGreaterThanOrEqual(3);
+      expect(rDays.length, `${minutes} min, ${exams}`).toBeGreaterThanOrEqual(4);
     }
   });
 

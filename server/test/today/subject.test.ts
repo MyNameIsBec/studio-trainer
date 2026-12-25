@@ -121,9 +121,17 @@ describe('vicino all’esame', () => {
     }
   });
 
+  test('il numero dell’avviso non salta da un giorno all’altro', () => {
+    const numbers = [9, 8, 7, 6, 5, 4].map((d) => {
+      const text = compose(statistica({ examDate: day(d) })).notices.join();
+      return Number(/circa (\d+) minuti di tappe al giorno/.exec(text)?.[1]);
+    });
+    expect(numbers).toEqual([35, 40, 45, 50, 65, 85]);
+  });
+
   test('avviso con i minuti che servirebbero solo se le tappe non ci stanno', () => {
     expect(compose(statistica({ examDate: day(40) })).notices).toEqual([]);
-    expect(compose(statistica({ examDate: day(8) })).notices.join()).toMatch(/servirebbero circa \d+ minuti al giorno/);
+    expect(compose(statistica({ examDate: day(8) })).notices.join()).toMatch(/circa \d+ minuti di tappe al giorno/);
     expect(compose(statistica()).notices).toEqual([]);
   });
 });

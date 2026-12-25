@@ -85,7 +85,7 @@ function composeDay(inputs: SubjectInput[], total: number, turns: Turns[], now: 
   const days = inputs.map((i) => (i.examDate === null ? null : daysBetween(today, i.examDate)));
   const { minutes: usual, only, rule } = splitMinutes(total, inputs.map((i, n) => ({ label: SUBJECTS[i.id].label, daysLeft: days[n]! })));
   const plays = days.map((d) => (d === null || d >= 0) && (!only || isEve(d)));
-  const options = (n: number, minutes: number): Options => ({ now, minutes, turns: turns[n]!, usual: { total, share: usual[n]! } });
+  const options = (n: number, minutes: number): Options => ({ now, minutes, turns: turns[n]!, usual: usual[n]! });
   const compose = (n: number, minutes: number): Composed => {
     const c = composeSubject(inputs[n]!, options(n, minutes));
     return plays[n] ? c : { ...c, items: [], reread: [], notices: [] };
