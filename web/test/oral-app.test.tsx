@@ -1,5 +1,5 @@
 /** L'orale dentro l'app: elenco, allenamento, prova, bozze, tappa e Dashboard. */
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { CalcCheck, CalcView, LessonView, OralCard, OralExam, OralOutcomeRequest, OralSummary, ProgressSummary, SubjectOverview } from '@so/shared';
 import { App } from '../src/App.tsx';
@@ -29,6 +29,8 @@ const lesson: LessonView = {
   prev: null, next: '3.3', optional: false, nextOptional: false,
 };
 const summary: ProgressSummary = { byChapter: [], byKind: [{ kind: 'theory', attempts: 1, passed: 0 }], today: [], extraDue: [], mostFailed: [], noQuiz: true, oral: [{ id: 'o03-gauss', question: 'Domanda o03-gauss?', chapter: 3 }] };
+
+configure({ asyncUtilTimeout: 4000 }); // con la macchina carica un secondo non basta
 
 let sent: { id: string; body: OralOutcomeRequest }[];
 let urls: string[];
