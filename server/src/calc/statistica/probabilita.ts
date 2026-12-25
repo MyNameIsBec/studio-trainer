@@ -46,7 +46,7 @@ Si sceglie a caso ${c.one}. Eventi: $A$ = «${c.a}», $B$ = «${c.b}».
 
 ${PROBABILITIES}`,
       fields: [
-        { id: 'ab', label: tex`$P(A \cap B)$: ${c.a} e ${c.b}`, errors: {
+        { id: 'ab', label: tex`$P(A \cap B)$: ${c.a} ${/^[eè]/.test(c.b) ? 'ed' : 'e'} ${c.b}`, errors: {
           condizionata: 'Questa è P(B|A), la quota fra chi ha già A: per l\'intersezione va moltiplicata per P(A).',
           divisa: 'Hai diviso per P(A): dalla condizionata all\'intersezione si moltiplica.' } },
         { id: 'b', label: tex`$P(B)$: ${c.b}`, errors: {

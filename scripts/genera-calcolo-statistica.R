@@ -144,7 +144,7 @@ bayes3 <- function() {
     e <- list(inversa = lik[quale], congiunta = p[quale] * lik[quale])
     if (!evento) e <- c(e, list(altro_evento = p[quale] * b[quale] / pb, denominatore = p[quale] * lik[quale] / pb))
     list(parti = list(
-      pb = parte(pb, tol_prob(pb), list(somma = sum(b), complementare = 1 - pb), list(media = mean(b)), c(scritture(pb), sum(cifre3(p * b)))),
+      pb = parte(pb, tol_prob(pb, .002), list(somma = sum(b), complementare = 1 - pb), list(media = mean(b)), c(scritture(pb), sum(cifre3(p * b)))),
       bayes = parte(v, tol_prob(v), e, list(a_priori = p[quale]), c(scritture(v), scritture(cifre3(p[quale] * lik[quale]) / cifre3(tot))))))
   })
   genera(103, list(list(contesto = "preparazione", dati = list(p = I(c(.5, .3, .2)), b = I(c(.8, .5, .9)), quale = 3, evento = TRUE))), function(i) {
@@ -194,33 +194,37 @@ discreta <- function() {
 }
 
 # Eventi su un conteggio, con gli errori tipici della coda. `F`, `f`: ripartizione e massa.
-evento <- function(tipo, k, F, f) {
+evento <- function(tipo, k, F, f, cifre = c(cifre3, cifre4)) {
   v <- switch(tipo, esatti = f(k), almeno = 1 - F(k - 1), piu = 1 - F(k), massimo = F(k), meno = F(k - 1))
   e <- switch(tipo,
     esatti = list(cumulata = F(k)), almeno = list(estremo = 1 - F(k), complementare = F(k - 1)), piu = list(estremo = 1 - F(k - 1), complementare = F(k)),
     massimo = list(estremo = F(k - 1), complementare = 1 - F(k)), meno = list(estremo = F(k), complementare = 1 - F(k - 1)))
   if (tipo == "esatti" && k == 0) e <- list()
   vicini <- if (tipo %in% c("almeno", "massimo")) list(solo_k = f(k)) else list()
-  # a mano: la somma dei termini dell'evento, o uno meno quelli del complementare, con tre o quattro cifre
+  # a mano: la somma dei termini dell'evento, o uno meno quelli del complementare, arrotondati
   sotto <- switch(tipo, almeno = 0:(k - 1), piu = 0:k, massimo = 0:k, meno = 0:(k - 1), k)
   validi <- scritture(v)
-  for (r in c(cifre3, cifre4)) {
+  for (r in cifre) {
     s <- sum(r(f(sotto)))
     validi <- c(validi, scritture(if (tipo %in% c("almeno", "piu")) 1 - s else s))
   }
   list(v = v, errori = e, vicini = vicini, validi = validi)
 }
-con_tol <- function(e, altri = list()) parte(e$v, tol_prob(e$v, .015), c(e$errori, altri), e$vicini, e$validi)
+con_tol <- function(e, altri = list(), vicini = list(), quota = .015) parte(e$v, tol_prob(e$v, quota), c(e$errori, altri), c(e$vicini, vicini), e$validi)
 
 binomiale <- function() {
   contesti <- list(consegne = c(.03, .15), premium = c(.2, .6), quiz = c(.2, .25), semi = c(.6, .9), difetti = c(.03, .2), chiamate = c(.1, .4), tiri = c(.4, .85))
   risolvi <- function(d) with(d, {
     F <- function(k) pbinom(k, n, p); f <- function(k) dbinom(k, n, p)
-    uno <- evento("esatti", k1, F, f); due <- evento(tipo, k2, F, f)
+    # con dbinom e pbinom il conto è esatto: tolleranza stretta, che distingue le approssimazioni (Normale: con la correzione di continuità)
+    uno <- evento("esatti", k1, F, f, c(cifre4)); due <- evento(tipo, k2, F, f, c(cifre4))
+    N <- function(k) pnorm((k + .5 - n * p) / sqrt(n * p * (1 - p)))
+    circa <- function(tipo, k) list(poisson = evento(tipo, k, function(k) ppois(k, n * p), function(k) dpois(k, n * p))$v,
+      normale = evento(tipo, k, N, function(k) N(k) - ifelse(k == 0, 0, N(k - 1)))$v)
     list(parti = list(
       media = parte(n * p, .01 * n * p, list(varianza = n * p * (1 - p)), validi = scritture(n * p)),
-      esatti = con_tol(uno, list(senza_coefficiente = p^k1 * (1 - p)^(n - k1), scambio = dbinom(k1, n, 1 - p))),
-      coda = con_tol(due)))
+      esatti = con_tol(uno, list(senza_coefficiente = p^k1 * (1 - p)^(n - k1), scambio = dbinom(k1, n, 1 - p)), circa("esatti", k1), .002),
+      coda = con_tol(due, vicini = circa(tipo, k2), quota = .002)))
   })
   genera(105, list(
     list(contesto = "consegne", dati = list(n = 12, p = .061, k1 = 2, tipo = "massimo", k2 = 1)),
@@ -291,12 +295,22 @@ TOL_Z <- .007   # le tavole danno 1,64 o 1,65; 2,57 o 2,58
 tavola_z <- function(q) unique(c(q, round(q, 2), round(q, 3), if (abs(q - 1.6449) < 1e-3) c(1.64, 1.65), if (abs(q - 2.5758) < 1e-3) 2.57))
 
 # Estremi: gli errori sono quelli del margine, più lo scambio.
-estremi <- function(m, margine, errori, vicini, validi, dec) {
-  tol <- tol_estremo(margine, dec, m); medie <- c(m, cifre4(m), if (!originale) cifre3(m))
+# `minima`: tolleranza più larga, dove i dati originali la vogliono.
+estremi <- function(m, margine, errori, vicini, validi, dec, minima = 0) {
+  tol <- max(minima, tol_estremo(margine, dec, m)); medie <- c(m, cifre4(m), if (!originale) cifre3(m))
   lato <- function(s) parte(m + s * margine, tol,
     c(lapply(errori, function(e) m + s * e), list(scambiati = m - s * margine)), lapply(vicini, function(e) m + s * e),
     c(outer(medie, s * validi, "+"), round(outer(medie, s * validi, "+"), dec)))
   list(inf = lato(-1), sup = lato(1))
+}
+
+# Aggiunge l'errore di chi riduce la media a tre cifre, dove sposta gli estremi oltre la tolleranza.
+media_corta <- function(m, margine, e) {
+  for (lato in names(e)) {
+    x <- cifre3(m) + (if (lato == "inf") -1 else 1) * margine
+    if (abs(x - e[[lato]]$v) > e[[lato]]$tol) e[[lato]]$vicini$media_corta <- x
+  }
+  e
 }
 
 media_nota <- function() {
@@ -312,8 +326,8 @@ media_nota <- function() {
     list(parti = c(
       if (!is.null(d$x)) list(media = parte(m, tol_estremo(g, dec, m) / 2, list(), validi = c(m, cifre4(m)))),
       list(q = parte(q, TOL_Z, list(una_coda = q1), list(t = t), tavola_z(q)),
-        se = parte(se, .01 * se, list(scambio = scambio / sqrt(n), senza_radice = sd / n, senza_n = sd), validi = validi_se),
-        margine = parte(g, .02 * g, list(una_coda = q1 * se, scambio = q * scambio / sqrt(n), senza_radice = q * sd / n, solo_se = se), list(t = t * se), validi_g)),
+        se = parte(se, .01 * se, list(scambio = scambio / sqrt(n), senza_radice = sd / n, senza_n = sd), list(meno_uno = sd / sqrt(n - 1)), validi_se),
+        margine = parte(g, .02 * g, list(una_coda = q1 * se, scambio = q * scambio / sqrt(n), senza_radice = q * sd / n, solo_se = se), list(t = t * se, meno_uno = q * sd / sqrt(n - 1)), validi_g)),
       estremi(m, g, list(una_coda = q1 * se, scambio = q * scambio / sqrt(n), solo_se = se), list(t = t * se), validi_g, dec)), altri = list(dec = dec))
   }
   o <- function(contesto, x, var, origine = NULL) c(list(contesto = contesto), if (!is.null(origine)) list(origine = origine),
@@ -346,12 +360,14 @@ media_ignota <- function() {
     qq <- c(q, round(q, 3), round(q, 2)); validi_g <- c(outer(qq, validi_se)); validi_g <- c(validi_g, cifre3(validi_g), cifre4(validi_g))
     dec <- decimali(g)
     list(parti = c(
-      if (!is.null(d$x)) list(media = parte(m, tol_estremo(g, dec, m) / 2, validi = c(m, cifre4(m))),
+      if (!is.null(d$x)) list(media = parte(m, tol_estremo(g, dec, m) / 2, vicini = if (!is.null(d$x) && originale && d$conf == .95) list(media_corta = cifre3(m)) else list(), validi = c(m, cifre4(m))),
         s = parte(s, .01 * s, list(diviso_n = pop, varianza = s^2), validi = ss)),
       list(q = parte(q, .0055, list(z = z, una_coda = q1), list(gradi = qn), qq),
         se = parte(se, .0125 * se, list(varianza = s^2 / sqrt(n), senza_radice = s / n, senza_n = s), list(meno_uno = s / sqrt(n - 1)), validi_se),
         margine = parte(g, .02 * g, list(z = z * se, una_coda = q1 * se, solo_se = se), list(gradi = qn * se), validi_g)),
-      estremi(m, g, list(z = z * se, una_coda = q1 * se, solo_se = se), list(), validi_g, dec)), altri = list(dec = dec))
+      # la procedura del 25 giugno (99%) accetta anche la media ridotta a 40,4; con i sensori del 22 gennaio non si può: z e t sono troppo vicini
+      media_corta(m, g, estremi(m, g, list(z = z * se, una_coda = q1 * se, solo_se = se), list(gradi = qn * se), validi_g, dec, if (originale && d$conf == .99) .05 else 0))),
+      altri = list(dec = dec))
   }
   genera(108, list(
     list(contesto = "procedura", dati = list(x = I(c(38.4, 41.2, 39.7, 42.5, 40.1, 37.9, 43.0, 39.2, 41.8, 40.6, 38.8, 42.1)), n = 12, conf = .99)),
@@ -368,7 +384,7 @@ media_ignota <- function() {
 
 # Le parti comuni a ogni test: statistica, valore critico (in modulo), p-value, decisione.
 # `tol`: tolleranza assoluta della statistica; il p-value accetta ciò che si ottiene da una statistica accettata.
-parti_test <- function(oss, se_validi, diff_validi, tol, coda, alfa, P, Q, errori, vicini_crit = list(), tol_crit, crit_validi, normale = FALSE) {
+parti_test <- function(oss, se_validi, diff_validi, tol, coda, alfa, P, Q, errori, vicini_crit = list(), tol_crit, crit_validi, vicini_oss = list(), vicini_p = list()) {
   code <- function(s, F = P) { sx <- F(s); dx <- 1 - F(s); list(sx = sx, dx = dx, due = 2 * min(sx, dx)) }
   scegli <- function(s, F = P) code(s, F)[[c(sinistra = "sx", destra = "dx", bilaterale = "due")[[coda]]]]
   p <- scegli(oss); tutte <- code(oss)
@@ -380,9 +396,9 @@ parti_test <- function(oss, se_validi, diff_validi, tol, coda, alfa, P, Q, error
   rifiuta <- p < alfa
   # la decisione deve reggere agli arrotondamenti: niente p-value a cavallo di alfa
   if (abs(p - alfa) <= 1.2 * tol_p) tol_p <- 0
-  list(oss = parte(oss, tol, errori, validi = validi),
+  list(oss = parte(oss, tol, errori, vicini_oss, validi),
     crit = parte(crit, tol_crit, list(altra_ipotesi = altro), vicini_crit, crit_validi),
-    p = parte(p, tol_p, ep, if (normale) list(normale = scegli(oss, pnorm)) else list(), vapply(validi, scegli, 1)),
+    p = parte(p, tol_p, ep, lapply(vicini_p, function(F) scegli(oss, F)), vapply(validi, scegli, 1)),
     decisione = intero(as.numeric(rifiuta), list(opposta = as.numeric(!rifiuta))))
 }
 
@@ -405,9 +421,10 @@ test_media <- function(nota) function() {
     parti <- parti_test(oss, se_validi, c(diff, cifre4(d$media) - d$mu0), tol, d$coda, d$alfa, P, Q,
       list(scambio = diff / (scambio / sqrt(n)), senza_radice = diff / (sd / n), senza_n = diff / sd),
       if (nota) list(t = qt(a, n - 1)) else list(gradi = qt(a, n)), if (nota) TOL_Z else .0055,
-      if (nota) tavola_z(crit) else c(crit, round(crit, 2), round(crit, 3)), normale = !nota)
+      if (nota) tavola_z(crit) else c(crit, round(crit, 2), round(crit, 3)),
+      list(meno_uno = diff / (sd / sqrt(n - 1))), if (nota) list() else list(normale = pnorm, gradi = function(q) pt(q, n)))
     if (!nota) parti$crit$errori$z <- qnorm(a)
-    list(parti = c(list(se = parte(se, .01 * se, list(scambio = scambio / sqrt(n), senza_radice = sd / n), if (nota) list() else list(meno_uno = sd / sqrt(n - 1)), se_validi)), parti))
+    list(parti = c(list(se = parte(se, .01 * se, list(scambio = scambio / sqrt(n), senza_radice = sd / n), list(meno_uno = sd / sqrt(n - 1)), se_validi)), parti))
   }
   originali <- if (nota) list(
     list(contesto = "energia", dati = list(media = 3.2833, var = .09, n = 12, mu0 = 3.2, alfa = .05, coda = "destra")),
@@ -439,16 +456,16 @@ varianza <- function() {
     alto <- qchisq(1 - a / 2, g); basso <- qchisq(a / 2, g)
     inf <- g * s2 / alto; sup <- g * s2 / basso
     ss <- c(s2, cifre3(s2), cifre4(s2), cifre3(s)^2, cifre4(s)^2)
-    lato <- function(q, altro, q1) {
+    lato <- function(q, altro, q1, qn) {
       v <- g * s2 / q; val <- c(outer(c(g * ss, cifre3(g * ss)), c(q, cifre3(q), cifre4(q)), "/"))
-      parte(v, .02 * v, list(scambiati = g * s2 / altro, con_n = n * s2 / q, dev = g * s / q, una_coda = g * s2 / q1), validi = c(val, cifre3(val)))
+      parte(v, .02 * v, list(scambiati = g * s2 / altro, con_n = n * s2 / q, dev = g * s / q, una_coda = g * s2 / q1), list(gradi = g * s2 / qn), c(val, cifre3(val)))
     }
     chi <- function(q, altro, q1, qn) parte(q, .005 + .002 * q, list(scambiati = altro, una_coda = q1), list(gradi = qn), c(q, cifre3(q), cifre4(q), round(q, 2)))
     radice <- function(v, altro) parte(sqrt(v), .015 * sqrt(v), list(senza_radice = v, scambiati = sqrt(altro)), validi = c(sqrt(v), sqrt(cifre3(v)), cifre3(sqrt(cifre3(v)))))
     list(parti = c(
       if (!is.null(d$x)) list(s2 = parte(s2, .012 * s2, list(diviso_n = s2 * g / n, dev = s), validi = ss)),
       list(alto = chi(alto, basso, qchisq(1 - a, g), qchisq(1 - a / 2, n)), basso = chi(basso, alto, qchisq(a, g), qchisq(a / 2, n)),
-        inf = lato(alto, basso, qchisq(1 - a, g)), sup = lato(basso, alto, qchisq(a, g)), dev_inf = radice(inf, sup), dev_sup = radice(sup, inf))))
+        inf = lato(alto, basso, qchisq(1 - a, g), qchisq(1 - a / 2, n)), sup = lato(basso, alto, qchisq(a, g), qchisq(a / 2, n)), dev_inf = radice(inf, sup), dev_sup = radice(sup, inf))))
   }
   genera(111, list(
     list(contesto = "energia", dati = list(x = I(c(2.8, 3.4, 3.1, 3.6, 3.0, 3.7, 3.3, 3.5, 2.9, 3.6, 3.1, 3.4)), n = 12, conf = .95)),
@@ -520,7 +537,9 @@ numerosita <- function() {
   risolvi <- function(d) with(d, {
     e <- if (dato == "margine") massimo else massimo / 2
     q <- qnorm((1 + conf) / 2); q1 <- qnorm(conf); r <- q * sigma / e; g <- r^2; n <- ceiling(g)
-    rs <- tavola_z(q) * sigma / e; tre <- setdiff(ceiling(cifre3(rs)^2), n); rs <- c(rs, cifre4(rs))
+    rs <- tavola_z(q) * sigma / e; tre <- setdiff(ceiling(c(cifre3(rs), cifre3(cifre3(tavola_z(q) * sigma) / e))^2), n)
+    # con quattro cifre, da qualunque passaggio si cominci
+    rs <- c(rs, cifre4(rs), cifre4(cifre4(tavola_z(q) * sigma) / e), cifre4(tavola_z(q) * cifre4(sigma / e)), sqrt(cifre4(cifre4(tavola_z(q)^2) * cifre4(sigma^2) / cifre4(e^2))))
     errato <- if (dato == "margine") massimo / 2 else massimo
     list(parti = list(
       q = parte(q, TOL_Z, list(una_coda = q1), validi = tavola_z(q)),
@@ -534,6 +553,8 @@ numerosita <- function() {
     v <- risolvi(d); n <- v$parti$n$v
     # stesso intero con ogni tavola e con passaggi a tre cifre (nella situazione della nota no: 15,7^2 dà 247)
     if (n < 20 || n > 900 || length(v$altri$righe) > 1 || !is.null(v$parti$n$errori$passaggi)) return(NULL)
+    # mai vicino a un intero: basterebbe un arrotondamento per cambiarlo
+    g <- v$parti$grezzo$v; if (min(g - floor(g), ceiling(g) - g) < .1) return(NULL)
     list(contesto = nome, dati = d)
   }, risolvi)
 }

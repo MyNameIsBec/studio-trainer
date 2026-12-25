@@ -96,6 +96,12 @@ function test(diff: number, se: number, d: any, q: (p: number) => number, cdf: (
 const zQuantile = (st: Stile) => (p: number): number => st.z(qnorm(p));
 
 /** `d`: i `dati` della variante. */
+/** Le approssimazioni della Binomiale: Poisson(np), e Normale con la correzione di continuità. */
+export function approssimate({ n, p }: any, kind: string, k: number): { poisson: number; normale: number } {
+  const cdf = (x: number): number => pnorm((x + 0.5 - n * p) / Math.sqrt(n * p * (1 - p)));
+  return { poisson: count(poisson(n * p), kind, k), normale: count((i) => cdf(i) - (i === 0 ? 0 : cdf(i - 1)), kind, k) };
+}
+
 export const RISOLTI: Record<string, (d: any, st: Stile) => Results> = {
   'bayes-due-vie': ({ a, b, bn, chiede }, { r }) => {
     const pb = r(b * a + bn * (1 - a));
@@ -122,7 +128,8 @@ export const RISOLTI: Record<string, (d: any, st: Stile) => Results> = {
     return { k, ge: sum((x) => x >= da), fra: sum((x) => x >= min && x <= max), media: m, var: v, dev: Math.sqrt(v), due: pr[0]! ** 2 };
   },
   'conteggio-prove': ({ n, p, k1, tipo, k2 }, { r }) => {
-    const pmf = (k: number): number => r(binom(n, p)(k));
+    // coefficiente e potenze arrotondati uno per uno, come a mano
+    const pmf = (k: number): number => (k < 0 || k > n ? 0 : r(choose(n, k) * r(p ** k) * r((1 - p) ** (n - k))));
     return { media: n * p, esatti: pmf(k1), coda: count(pmf, tipo, k2) };
   },
   'conteggio-tempo': ({ tasso, volte, tipo1, k1, tipo2, k2 }, { r }) => {
@@ -163,7 +170,7 @@ export const RISOLTI: Record<string, (d: any, st: Stile) => Results> = {
   },
   'numerosita-campione': ({ sigma, dato, massimo, conf }, st) => {
     const q = zQuantile(st)((1 + conf) / 2);
-    const grezzo = st.r((q * sigma) / (dato === 'ampiezza' ? massimo / 2 : massimo)) ** 2;
+    const grezzo = st.r(st.r(q * sigma) / (dato === 'ampiezza' ? massimo / 2 : massimo)) ** 2;
     return { q, grezzo, n: Math.ceil(grezzo) };
   },
 };

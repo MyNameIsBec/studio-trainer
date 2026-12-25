@@ -96,6 +96,7 @@ ${PROBABILITIES}`,
 // ---- eventi su un conteggio ----
 
 type Tail = 'esatti' | 'almeno' | 'piu' | 'massimo' | 'meno';
+const PEOPLE = /^(utenti|studenti|pazienti)/;
 type Noun = readonly [one: string, many: string];
 
 const WORDS: Record<Tail, string> = { esatti: 'esattamente', almeno: 'almeno', piu: 'più di', massimo: 'al massimo', meno: 'meno di' };
@@ -139,10 +140,12 @@ const PROVE: Record<string, { text(n: number, p: string): string; noun: Noun }> 
   tiri: { text: (n, p) => `Una giocatrice di pallacanestro tira ${n} tiri liberi. Ne segna ciascuno con probabilità ${p}, indipendentemente dagli altri.`, noun: ['canestro', 'canestri'] },
 };
 
-const ONE_VALUE = 'Un singolo valore ha una sola probabilità, ma qui i valori possibili sono tanti.';
+const exact = (name: string): string => `Questo è il valore dell'approssimazione ${name}: qui la distribuzione è Binomiale, e il conto esatto si fa con dbinom e pbinom.`;
+const APPROXIMATIONS = { poisson: exact('di Poisson, con λ = np'), normale: exact('Normale, con la correzione di continuità') };
 
 export const binomiale: StatExercise<{ n: number; p: number; k1: number; tipo: Tail; k2: number }> = {
   id: 'conteggio-prove', title: 'Quanti casi su un numero fissato di prove', chapter: 2, study: ['2.11'], source: exam('06 Luglio', 2),
+  added: { 0: 'il valore atteso è una domanda aggiunta', 1: 'il valore atteso e P(X = 8) sono domande aggiunte' },
   law: {
     question: 'Si ripete $n$ volte la stessa prova, ogni volta con la stessa probabilità $p$ di successo e in modo indipendente. Quale distribuzione ha il numero $X$ di successi?',
     options: ['Poisson di parametro $np$', 'Normale di media $np$', 'Binomiale di parametri $n$ e $p$', 'Uniforme sui valori da $0$ a $n$'],
@@ -151,7 +154,7 @@ export const binomiale: StatExercise<{ n: number; p: number; k1: number; tipo: T
       'La Poisson conta eventi in un tempo o in uno spazio, senza un massimo. Approssima la Binomiale solo con $n$ grande e $p$ piccola; qui le prove sono poche e il calcolo esatto è immediato.',
       'La Normale è continua: qui $X$ è un conteggio. L\'approssimazione vale per $np$ e $n(1-p)$ grandi.',
       'Numero di prove fissato, prove indipendenti, stessa probabilità: sono le tre condizioni della Binomiale.',
-      `${ONE_VALUE} I valori vicini a $np$ sono molto più probabili degli estremi.`,
+      'Nella Binomiale i valori non hanno tutti la stessa probabilità: dipende da quante sequenze danno $k$ successi e da $p$.',
     ],
   },
   present: ({ contesto, dati: { n, p, k1, tipo, k2 } }, v) => {
@@ -164,12 +167,12 @@ Sia $X$ il numero di ${c.noun[1]}. Individua la distribuzione di $X$ e calcola i
 
 ${PROBABILITIES}`,
       fields: [
-        { id: 'media', label: `Il valore atteso di $X$`, names: [...c.noun, c.noun[1].split(' ')[0]!], errors: { varianza: 'Questa è la varianza, np(1 − p): il valore atteso è np.' } },
+        { id: 'media', label: `Il valore atteso di $X$`, names: [c.noun[1], c.noun[0], c.noun[1].split(' ')[0]!, ...(PEOPLE.test(c.noun[1]) ? ['persone'] : [])], errors: { varianza: 'Questa è la varianza, np(1 − p): il valore atteso è np.' } },
         { id: 'esatti', label: tex`$P(X = ${k1})$: ${said('esatti', k1, c.noun)}`, errors: {
           ...tailErrors('esatti', k1),
           senza_coefficiente: 'Manca il coefficiente binomiale: così hai la probabilità di una sola sequenza, non di tutte quelle con lo stesso numero di successi.',
-          scambio: 'Hai scambiato p e 1 − p: p è la probabilità del caso che conti.' } },
-        { id: 'coda', label: tex`$P(X ${SIGN[tipo]} ${k2})$: ${said(tipo, k2, c.noun)}`, errors: tailErrors(tipo, k2) },
+          scambio: 'Hai scambiato p e 1 − p: p è la probabilità del caso che conti.', ...APPROXIMATIONS } },
+        { id: 'coda', label: tex`$P(X ${SIGN[tipo]} ${k2})$: ${said(tipo, k2, c.noun)}`, errors: { ...tailErrors(tipo, k2), ...APPROXIMATIONS } },
       ],
       steps: [
         tex`$X \sim \mathrm{Bin}(${n},\ ${num(p)})$: le prove sono ${n}, indipendenti e con la stessa probabilità. Valore atteso: $$E(X) = np = ${n}\cdot ${num(p)} ${eq(v('media'))}$$`,
@@ -230,7 +233,7 @@ Individua una distribuzione adatta al numero $X$ di ${c.noun[1]} e rispondi. Att
 
 ${PROBABILITIES}`,
       fields: [
-        { id: 'lambda', label: tex`Il parametro $\lambda$ per il conteggio **${span}**`, names: [...c.noun, c.noun[1].split(' ')[0]!], errors: {
+        { id: 'lambda', label: tex`Il parametro $\lambda$ per il conteggio **${span}**`, names: [c.noun[1], c.noun[0], c.noun[1].split(' ')[0]!, ...(PEOPLE.test(c.noun[1]) ? ['persone'] : [])], errors: {
           non_riscalato: 'Questa è la media per l\'intervallo del testo: va riscalata a quello della domanda.',
           rovescio: 'Hai riscalato al contrario: in un intervallo più lungo ci si aspettano più eventi, in uno più corto meno.' } },
         field('prima', tipo1, k1, span, { non_riscalato: 'Non hai riscalato λ: hai usato la media per l\'intervallo del testo.' }),

@@ -1,5 +1,5 @@
 /** Intervalli e test sulla media, intervallo per la varianza (Esercizio 4). */
-import { ap, eq, exam, fix, it, num, ROUNDING, tex, type Field, type RLine, type StatExercise } from './lib.ts';
+import { ap, eq, exam, fix, it, num, quantiles, ROUNDING, tex, type Field, type RLine, type StatExercise } from './lib.ts';
 
 /** `of`: gli elementi del campione; `mean`: la grandezza da stimare, con l'articolo; `end`: desinenza degli aggettivi. */
 interface Measure { intro: string; of: string; mean: string; end: 'o' | 'a'; unit: string; decimals: number }
@@ -18,7 +18,14 @@ const MISURE: Record<string, Measure> = {
 };
 
 const NORMAL = 'Le misure sono un campione casuale da una popolazione normale';
-const squared = (u: string): string => `${u}²`;
+/** Come si può scrivere l'unità accanto alla risposta. */
+const UNITS: Record<string, string[]> = {
+  '°C': ['°C', 'C', 'gradi', 'gradi C', 'gradi Celsius'], mg: ['mg', 'milligrammi'], GB: ['GB', 'gigabyte'], s: ['s', 'sec', 'secondi'],
+  Wh: ['Wh', 'wattora'], trentesimi: ['trentesimi', 'punti'], g: ['g', 'gr', 'grammi'], ore: ['ore', 'h', 'ora'],
+  ms: ['ms', 'millisecondi'], minuti: ['minuti', 'min', 'minuto'],
+};
+const unitNames = (m: Measure): string[] => UNITS[m.unit]!;
+const squareNames = (m: Measure): string[] => unitNames(m).flatMap((u) => [`${u}²`, `(${u})²`]);
 const level = (conf: number): string => `${Number((conf * 100).toPrecision(6))}%`;
 const short = (x: number): number => Number(x.toPrecision(12));
 
@@ -34,6 +41,7 @@ interface Interval { x?: number[]; media?: number; n: number; conf: number }
 const SWAPPED = 'Hai scambiato i due estremi.';
 const ONE_TAIL = 'Hai messo tutto α in una coda: in un intervallo si divide fra le due, quindi il quantile è quello di 1 − α/2.';
 const NO_ROOT = 'Hai diviso per n: l\'errore standard ha al denominatore la radice di n.';
+const MINUS_ONE = 'Hai diviso per √(n − 1): con σ nota va √n, i gradi di libertà non c\'entrano.';
 const NO_N = 'Questa è la deviazione standard di una misura, non della media: va divisa per la radice di n.';
 const ONLY_SE = 'Questo è l\'errore standard: va ancora moltiplicato per il quantile.';
 
@@ -44,7 +52,7 @@ function sampleText(m: Measure, { x, media, n }: Interval, extra = ''): string {
 }
 
 const bounds = (m: Measure, errors: Record<string, string>): Field[] => (['inf', 'sup'] as const).map((id) => ({
-  id, label: `Estremo **${id === 'inf' ? 'inferiore' : 'superiore'}** dell'intervallo`, names: [m.unit], errors: { ...errors, scambiati: SWAPPED },
+  id, label: `Estremo **${id === 'inf' ? 'inferiore' : 'superiore'}** dell'intervallo`, names: unitNames(m), errors: { ...errors, scambiati: SWAPPED },
 }));
 const endings = (conf: number, mean: string, margin: number, inf: number, sup: number, dec: number): string =>
   tex`Intervallo al ${level(conf).replace('%', '\\%')}: $$${mean} \pm ${ap(margin)} \;\Rightarrow\; [${fix(inf, dec)};\ ${fix(sup, dec)}]$$`.replace('\\%', '%');
@@ -60,7 +68,7 @@ const MEAN_OPTIONS = [
 export const mediaNota: StatExercise<Interval & { dato: 'varianza' | 'sd'; var?: number; sd?: number }> = {
   id: 'intervallo-media-sigma-nota', title: 'Intervallo per una media: variabilità dichiarata', chapter: 3, study: ['3.9', '3.8'], source: exam('22 Gennaio', 4),
   law: {
-    question: tex`Popolazione normale. Vuoi un intervallo di confidenza per $\mu$ e il testo dà il valore di $\sigma$ (o di $\sigma^2$) **della popolazione**. Quale usi?`,
+    question: tex`Popolazione normale. Vuoi un intervallo di confidenza per $\mu$ e il testo dà il valore di $\sigma$ (o di $\sigma^2$) **della popolazione**. Quale usi? ${quantiles('z', 't')}`,
     options: [MEAN_OPTIONS[1]!, MEAN_OPTIONS[0]!, MEAN_OPTIONS[2]!, tex`Normale: $\bar x \pm z_{1-\alpha/2}\,\sigma$`],
     correct: 1,
     why: [
@@ -83,16 +91,16 @@ export const mediaNota: StatExercise<Interval & { dato: 'varianza' | 'sd'; var?:
       : 'Il testo dà già la deviazione standard: non va fatta la radice.';
     const errors = {
       una_coda: ONE_TAIL, scambio: swap, solo_se: 'Hai sommato e tolto l\'errore standard senza moltiplicarlo per il quantile.',
-      t: 'Hai usato la t di Student: con σ nota si usa la normale.' };
+      t: 'Hai usato la t di Student: con σ nota si usa la normale.', meno_uno: MINUS_ONE };
     return {
       text: `${sampleText(m, dati)}${x ? '\n\n' : ' '}${NORMAL}, di cui è **nota** la ${dato === 'varianza' ? `varianza: $\\sigma^2 = ${num(given)}$` : `deviazione standard: $\\sigma = ${num(given)}$`}.
 
 Costruisci l'intervallo di confidenza al **${level(conf)}** per ${m.mean} $\\mu$. ${ROUNDING} Dai gli estremi con almeno ${dec === 1 ? 'un decimale' : `${dec} decimali`}.`,
       fields: [
-        ...(x ? [{ id: 'media', label: tex`Media campionaria $\bar x$`, names: [m.unit] }] : []),
+        ...(x ? [{ id: 'media', label: tex`Media campionaria $\bar x$`, names: unitNames(m) }] : []),
         { id: 'q', label: tex`Quantile da usare (positivo)`, errors: { una_coda: ONE_TAIL, t: errors.t } },
-        { id: 'se', label: 'Errore standard della media', names: [m.unit], errors: { scambio: swap, senza_radice: NO_ROOT, senza_n: NO_N } },
-        { id: 'margine', label: 'Margine d\'errore (metà ampiezza dell\'intervallo)', names: [m.unit], errors: { ...errors, solo_se: ONLY_SE, senza_radice: NO_ROOT } },
+        { id: 'se', label: 'Errore standard della media', names: unitNames(m), errors: { scambio: swap, senza_radice: NO_ROOT, senza_n: NO_N, meno_uno: MINUS_ONE } },
+        { id: 'margine', label: 'Margine d\'errore (metà ampiezza dell\'intervallo)', names: unitNames(m), errors: { ...errors, solo_se: ONLY_SE, senza_radice: NO_ROOT } },
         ...bounds(m, errors),
       ],
       steps: [
@@ -116,7 +124,7 @@ Costruisci l'intervallo di confidenza al **${level(conf)}** per ${m.mean} $\\mu$
 export const mediaIgnota: StatExercise<Interval & { s?: number }> = {
   id: 'intervallo-media-sigma-ignota', title: 'Intervallo per una media: variabilità da stimare', chapter: 3, study: ['3.10', '3.4'], source: exam('25 Giugno', 4),
   law: {
-    question: tex`Popolazione normale, campione piccolo. Vuoi un intervallo di confidenza per $\mu$ e della variabilità conosci solo quella **del campione**. Quale usi?`,
+    question: tex`Popolazione normale, campione piccolo. Vuoi un intervallo di confidenza per $\mu$ e della variabilità conosci solo quella **del campione**. Quale usi? ${quantiles('z', 't')}`,
     options: [MEAN_OPTIONS[1]!, tex`Normale: $\bar x \pm z_{1-\alpha/2}\,\dfrac{s}{\sqrt n}$`, MEAN_OPTIONS[2]!, tex`$t$ di Student con $n$ gradi di libertà: $\bar x \pm t_{1-\alpha/2}\,\dfrac{s}{\sqrt n}$`],
     correct: 0,
     why: [
@@ -126,30 +134,32 @@ export const mediaIgnota: StatExercise<Interval & { s?: number }> = {
       tex`I gradi di libertà sono $n-1$: uno si perde perché $s$ usa la media stimata dagli stessi dati.`,
     ],
   },
-  present: ({ contesto, dati, altri }, v) => {
+  present: ({ contesto, dati, altri, errori }, v) => {
     const m = MISURE[contesto]!;
     const { x, n, conf } = dati;
+    const SHORT = 'Hai ridotto la media a tre cifre, e l\'intervallo si è spostato: tienila con almeno due decimali.';
+    const keepMean = errori?.media?.media_corta === undefined ? '' : ' Qui l\'intervallo è stretto: tieni la media con almeno due decimali.';
     const mean = x ? v('media') : dati.media!;
     const s = x ? v('s') : dati.s!;
     const dec = altri!.dec as number;
     const p = short((1 + conf) / 2);
     const z = 'Hai usato il quantile della normale: σ è stimata con s, quindi serve la t di Student.';
     const df = `Hai usato ${n} gradi di libertà: sono n − 1 = ${n - 1}.`;
-    const errors = { z, una_coda: ONE_TAIL, solo_se: 'Hai sommato e tolto l\'errore standard senza moltiplicarlo per il quantile.' };
+    const errors = { z, una_coda: ONE_TAIL, gradi: df, media_corta: SHORT, solo_se: 'Hai sommato e tolto l\'errore standard senza moltiplicarlo per il quantile.' };
     return {
       text: `${sampleText(m, dati, ` e la deviazione standard campionaria è $s = ${dati.s === undefined ? '' : num(dati.s)}$`)}${x ? '\n\n' : ' '}${NORMAL}, di cui **non** si conosce la varianza.
 
-Costruisci l'intervallo di confidenza al **${level(conf)}** per ${m.mean} $\\mu$, senza \`t.test\`. ${ROUNDING} Dai gli estremi con almeno ${dec === 1 ? 'un decimale' : `${dec} decimali`}.`,
+Costruisci l'intervallo di confidenza al **${level(conf)}** per ${m.mean} $\\mu$, senza \`t.test\`. ${ROUNDING}${keepMean} Dai gli estremi con almeno ${dec === 1 ? 'un decimale' : `${dec} decimali`}.`,
       fields: [
         ...(x ? [
-          { id: 'media', label: tex`Media campionaria $\bar x$`, names: [m.unit] },
-          { id: 's', label: tex`Deviazione standard campionaria $s$`, names: [m.unit], errors: {
+          { id: 'media', label: tex`Media campionaria $\bar x$`, names: unitNames(m), errors: { media_corta: 'Hai ridotto la media a tre cifre: così gli estremi si spostano troppo. Tienila con almeno due decimali.' } },
+          { id: 's', label: tex`Deviazione standard campionaria $s$`, names: unitNames(m), errors: {
             diviso_n: 'Hai diviso per n: la deviazione standard campionaria divide per n − 1, come sd() in R.', varianza: 'Questa è la varianza s²: manca la radice.' } },
         ] : []),
         { id: 'q', label: 'Quantile da usare (positivo)', errors: { z, una_coda: ONE_TAIL, gradi: df } },
-        { id: 'se', label: 'Errore standard stimato della media', names: [m.unit], errors: {
+        { id: 'se', label: 'Errore standard stimato della media', names: unitNames(m), errors: {
           varianza: 'Hai usato s² al posto di s.', senza_radice: NO_ROOT, senza_n: NO_N, meno_uno: 'Hai diviso per √(n − 1): l\'n − 1 è già dentro s, qui va √n.' } },
-        { id: 'margine', label: 'Margine d\'errore (metà ampiezza dell\'intervallo)', names: [m.unit], errors: { ...errors, solo_se: ONLY_SE, gradi: df } },
+        { id: 'margine', label: 'Margine d\'errore (metà ampiezza dell\'intervallo)', names: unitNames(m), errors: { ...errors, solo_se: ONLY_SE } },
         ...bounds(m, errors),
       ],
       steps: [
@@ -191,6 +201,7 @@ export function testFields({ side, alpha, stat, critical }: TestInfo, n: number,
       due_code: 'Hai sommato le due code: H₁ indica un verso solo, il p-value è una coda.',
       altra_coda: `Hai preso la coda sbagliata: H₁ dice «${side === 'sinistra' ? 'minore' : 'maggiore'}», quindi serve la coda ${side}.`,
       una_coda: 'Questa è una coda sola: H₁ dice «diverso», quindi il p-value va raddoppiato.',
+      gradi: `Hai usato ${n} gradi di libertà: sono n − 1 = ${n - 1}.`,
       complementare: 'Questo è 1 meno il p-value: conta quanto è raro un valore così lontano da H₀, o più lontano.',
       normale: 'Hai usato pnorm: con σ stimata serve pt con n − 1 gradi di libertà.' } },
     { id: 'decisione', label: `Decisione al livello $\\alpha = ${num(alpha)}$: scrivi **1** se rifiuti $H_0$, **0** se non la rifiuti`, errors: {
@@ -241,6 +252,7 @@ const testOf = (known: boolean): StatExercise<MeanTest>['present'] => ({ contest
   };
   const swap = dati.sd === undefined ? 'Hai usato la varianza al posto della deviazione standard: prima va fatta la radice.'
     : known ? 'Il testo dà già la deviazione standard: non va fatta la radice.' : 'Hai usato s² al posto di s.';
+  const minusOne = known ? MINUS_ONE : 'Hai diviso per √(n − 1): l\'n − 1 è già dentro s, qui va √n.';
   return {
     text: `${m.intro} Si esaminano ${n} ${m.of}. ${spread}
 
@@ -248,9 +260,9 @@ Verifica al livello $\\alpha = ${num(alfa)}$ se ${claim}: $$H_0: \\mu = ${num(mu
 
 ${ROUNDING}`,
     fields: [
-      { id: 'se', label: `Errore standard ${known ? '' : 'stimato '}della media`, names: [m.unit], errors: {
-        scambio: swap, senza_radice: NO_ROOT, meno_uno: 'Hai diviso per √(n − 1): l\'n − 1 è già dentro s, qui va √n.' } },
-      ...testFields(info, n, { scambio: swap, senza_radice: NO_ROOT, senza_n: 'Hai diviso per la deviazione standard: al denominatore va l\'errore standard, con la radice di n.' }),
+      { id: 'se', label: `Errore standard ${known ? '' : 'stimato '}della media`, names: unitNames(m), errors: {
+        scambio: swap, senza_radice: NO_ROOT, meno_uno: minusOne } },
+      ...testFields(info, n, { meno_uno: minusOne, scambio: swap, senza_radice: NO_ROOT, senza_n: 'Hai diviso per la deviazione standard: al denominatore va l\'errore standard, con la radice di n.' }),
     ],
     steps: [
       tex`Errore standard: $$\frac{${symbol}}{\sqrt n} = \frac{${shown}}{\sqrt{${n}}} ${eq(v('se'))}$$`,
@@ -272,6 +284,7 @@ const CHI_TEST = tex`$\dfrac{(n-1)s^2}{\sigma_0^2}$, da confrontare con il chi-q
 
 export const testNota: StatExercise<MeanTest> = {
   id: 'test-media-sigma-nota', title: 'Verificare una media: variabilità dichiarata', chapter: 3, study: ['3.18', '3.16', '3.17'], source: exam('06 Luglio', 4),
+  added: { 0: 'la media è già calcolata dal campione', 1: 'la media è già calcolata dal campione' },
   law: {
     question: tex`Vuoi verificare un'ipotesi su $\mu$. La popolazione è normale e il testo dà $\sigma$ (o $\sigma^2$) **della popolazione**. Quale statistica usi?`,
     options: [CHI_TEST, T_TEST, tex`$\dfrac{\bar x - \mu_0}{\sigma}$, da confrontare con la normale standard`, Z_TEST],
@@ -288,6 +301,8 @@ export const testNota: StatExercise<MeanTest> = {
 
 export const testIgnota: StatExercise<MeanTest> = {
   id: 'test-media-sigma-ignota', title: 'Verificare una media: variabilità da stimare', chapter: 3, study: ['3.19', '3.16', '3.17'], source: exam('25 Giugno', 4),
+  added: { 0: 'media e deviazione standard sono già calcolate dal campione', 1: 'media e deviazione standard sono già calcolate dal campione' },
+  studyWarning: 'Attenzione: in §19 la nota scrive p = 0,060 e non rifiuta $H_0$; con quei dati s = 5,94, p = 0,026 e al 5% si rifiuta.',
   law: {
     question: tex`Vuoi verificare un'ipotesi su $\mu$. La popolazione è normale e della variabilità conosci solo quella **del campione**. Quale statistica usi?`,
     options: [Z_TEST.replace(tex`\sigma/`, 's/'), CHI_TEST, T_TEST, T_TEST.replace('n-1', 'n')],
@@ -307,7 +322,7 @@ export const testIgnota: StatExercise<MeanTest> = {
 export const varianza: StatExercise<{ x?: number[]; s?: number; n: number; conf: number }> = {
   id: 'intervallo-varianza', title: 'Intervallo per la variabilità', chapter: 3, study: ['3.13', '3.3'], source: exam('06 Luglio', 4),
   law: {
-    question: tex`Popolazione normale con $\mu$ e $\sigma^2$ ignote. Quale intervallo di confidenza va bene per $\sigma^2$?`,
+    question: tex`Popolazione normale con $\mu$ e $\sigma^2$ ignote. Quale intervallo di confidenza va bene per $\sigma^2$? ${quantiles('chi', 'z', 't')}`,
     options: [
       tex`$s^2 \pm z_{1-\alpha/2}\,\dfrac{s}{\sqrt n}$`,
       tex`$\left[\dfrac{(n-1)s^2}{\chi^2_{\alpha/2}},\ \dfrac{(n-1)s^2}{\chi^2_{1-\alpha/2}}\right]$, con $n-1$ gradi di libertà`,
@@ -326,10 +341,10 @@ export const varianza: StatExercise<{ x?: number[]; s?: number; n: number; conf:
     const m = MISURE[contesto]!;
     const s2 = x ? v('s2') : s! ** 2;
     const [hi, lo] = [short((1 + conf) / 2), short((1 - conf) / 2)];
-    const names = [squared(m.unit)];
+    const names = squareNames(m);
     const errors = {
       scambiati: 'Hai scambiato i quantili: quello grande va al denominatore dell\'estremo inferiore, quello piccolo del superiore.',
-      con_n: 'Al numeratore hai messo n: va n − 1.', dev: 'Al numeratore hai messo s: va la varianza s².', una_coda: ONE_TAIL };
+      con_n: 'Al numeratore hai messo n: va n − 1.', gradi: `Hai usato ${n} gradi di libertà: sono n − 1 = ${n - 1}.`, dev: 'Al numeratore hai messo s: va la varianza s².', una_coda: ONE_TAIL };
     const quantile = { scambiati: 'Questo è l\'altro quantile: il chi-quadrato non è simmetrico, i due valori sono diversi.', una_coda: ONE_TAIL, gradi: `Hai usato ${n} gradi di libertà: sono n − 1 = ${n - 1}.` };
     const root = { senza_radice: 'Questo è l\'estremo per la varianza: manca la radice.', scambiati: SWAPPED };
     return {
@@ -342,8 +357,8 @@ Costruisci gli intervalli di confidenza al **${level(conf)}** per la varianza $\
         { id: 'basso', label: tex`Quantile $\chi^2$ per l'estremo **superiore** di $\sigma^2$`, errors: quantile },
         { id: 'inf', label: tex`Estremo inferiore per $\sigma^2$`, names, errors },
         { id: 'sup', label: tex`Estremo superiore per $\sigma^2$`, names, errors },
-        { id: 'dev_inf', label: tex`Estremo inferiore per $\sigma$`, names: [m.unit], errors: root },
-        { id: 'dev_sup', label: tex`Estremo superiore per $\sigma$`, names: [m.unit], errors: root },
+        { id: 'dev_inf', label: tex`Estremo inferiore per $\sigma$`, names: unitNames(m), errors: root },
+        { id: 'dev_sup', label: tex`Estremo superiore per $\sigma$`, names: unitNames(m), errors: root },
       ],
       steps: [
         x ? tex`Varianza campionaria, dividendo per $n-1$: $s^2 ${eq(s2)}$.` : tex`Varianza campionaria: $s^2 = ${num(s!)}^2 ${eq(s2)}$.`,

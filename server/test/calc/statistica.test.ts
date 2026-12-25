@@ -7,7 +7,7 @@ import { checkPart, expectedText, type CalcInstance, type CalcPart } from '@so/s
 import { loadStatistica, STATISTICA_IDS, variantsFile } from '../../src/calc/statistica/index.ts';
 import type { Variant } from '../../src/calc/statistica/lib.ts';
 import { loadConfig } from '../../src/config.ts';
-import { ESATTO, RISOLTI, type Stile } from './statistica-conti.ts';
+import { approssimate, ESATTO, pt, qt, RISOLTI, type Stile } from './statistica-conti.ts';
 
 const { contentDir } = loadConfig({});
 const problems: string[] = [];
@@ -102,24 +102,27 @@ const table = (low: boolean) => (q: number): number =>
   (Math.abs(q - 1.645) < 0.001 ? (low ? 1.64 : 1.65) : Math.abs(q - 2.576) < 0.001 ? (low ? 2.57 : 2.58) : decimals(2)(q));
 const TABLES: ((q: number) => number)[] = [same, decimals(3), table(true), table(false)];
 
-/** Ogni combinazione di arrotondamenti a tre o quattro cifre. La media scritta nella traccia non si riduce a tre: è un dato. */
-function styles(means: ((x: number) => number)[]): Stile[] {
+/** Ogni combinazione di arrotondamenti dei passaggi. La media scritta nella traccia non si riduce a tre cifre: è un dato. */
+function styles(steps: ((x: number) => number)[], means: ((x: number) => number)[]): Stile[] {
   const out: Stile[] = [];
-  for (const r of [same, digits(4), digits(3)]) for (const m of means) for (const z of TABLES)
+  for (const r of steps) for (const m of means) for (const z of TABLES)
     for (const [t, chi] of [[same, same], [decimals(3), decimals(3)], [decimals(3), decimals(2)], [decimals(2), decimals(2)]] as const)
       for (const s of [same, decimals(2), decimals(3)]) out.push({ r, m, dato: m === THREE ? same : m, z, t, chi, s });
   return out;
 }
 const THREE = digits(3);
-/**
- * Le sole situazioni originali in cui tre cifre non bastano (la traccia ne chiede quattro). Non si possono scartare, e una
- * tolleranza più larga accetterebbe errori veri.
- */
-const TOO_ROUNDED: Record<string, { seeds: number[]; parts: string[] }> = {
+/** Con quattro cifre, come chiede ogni traccia. */
+const CAREFUL = styles([same, digits(4), digits(5)], [same, digits(4), digits(5)]);
+/** Con tre cifre in qualche passaggio: la traccia lo sconsiglia, ma quasi sempre basta lo stesso. */
+const ROUGH = [...styles([same, digits(4)], [THREE]), ...styles([THREE], [same, digits(4), THREE])];
+/** Dove tre cifre possono non bastare; le altre risposte devono essere accettate comunque. */
+const TOO_ROUNDED: Record<string, { seeds?: number[]; parts: string[] }> = {
   // 15,7² = 246,49 dà 247 al posto di 246
   'numerosita-campione': { seeds: [0], parts: ['n'] },
-  // la media 40,44 ridotta a 40,4, e 36,82 a 36,8: l'intervallo si sposta troppo rispetto alla sua ampiezza
-  'intervallo-media-sigma-ignota': { seeds: [0, 1], parts: ['inf', 'sup'] },
+  // la media 36,82 ridotta a 36,8: la traccia chiede due decimali
+  'intervallo-media-sigma-ignota': { seeds: [1], parts: ['inf', 'sup'] },
+  // il conto esatto si fa con dbinom e pbinom: la tolleranza stretta distingue le approssimazioni
+  'conteggio-prove': { parts: ['esatti', 'coda'] },
 };
 
 const comma = (s: string): string => s.replace('.', ',');
@@ -141,39 +144,148 @@ function writings(id: string, p: CalcPart, x: number, dec: number | undefined): 
   return out;
 }
 
-test('una risposta giusta non è mai bocciata: tutte le varianti, tutti gli arrotondamenti ammessi', { timeout: 300_000 }, () => {
-  const all = styles([same, digits(4), digits(5), THREE]);
-  const report: Record<string, { provate: number; bocciate: number; semi: number[] }> = {};
+test('una risposta giusta non è mai bocciata: tutte le varianti, quattro cifre, tutte le tavole', { timeout: 300_000 }, () => {
+  type Count = { provate: number; bocciate: number; avvisi: number };
+  const report: Record<string, { quattro: Count; tre: Count; semi: number[] }> = {};
   const unexpected: string[] = [];
   for (const e of EXERCISES) {
-    const count = (report[e.id] = { provate: 0, bocciate: 0, semi: [] as number[] });
+    const row = (report[e.id] = { quattro: { provate: 0, bocciate: 0, avvisi: 0 }, tre: { provate: 0, bocciate: 0, avvisi: 0 }, semi: [] as number[] });
     const known = TOO_ROUNDED[e.id];
     variants(e.id).forEach((v, seed) => {
       const { parts } = e.instance(seed);
-      const answers = new Map(parts.map((p) => [p.id, new Set<string>()]));
-      // le risposte raggiungibili tenendo quattro cifre: queste non hanno eccezioni
-      const careful = new Set<string>();
-      for (const st of all) {
+      const done = new Set<string>();
+      for (const [kind, all] of [['quattro', CAREFUL], ['tre', ROUGH]] as const) for (const st of all) {
         const mine = RISOLTI[e.id]!(v.dati, st);
         for (const p of parts) for (const w of writings(e.id, p, mine[p.id]!, v.altri?.dec as number | undefined)) {
-          answers.get(p.id)!.add(w);
-          if (known && st.m !== THREE && st.r(1.2345) !== 1.23) careful.add(`${p.id} ${w}`);
+          if (done.has(`${p.id} ${w}`)) continue;
+          done.add(`${p.id} ${w}`);
+          row[kind].provate++;
+          const { state, message } = checkPart(p, w);
+          if (state === 'giusta') { if (message !== 'Giusto.') row[kind].avvisi++; continue; }
+          row[kind].bocciate++;
+          if (kind === 'tre' && !row.semi.includes(seed)) row.semi.push(seed);
+          if (kind === 'quattro' || !known?.parts.includes(p.id) || (known.seeds && !known.seeds.includes(seed)))
+            unexpected.push(`${kind} ${e.id} ${seed} ${p.id}: ${w} invece di ${p.value} (tolleranza ${(p.tol ?? 0) * Math.abs(p.value)})`);
         }
-      }
-      for (const p of parts) for (const w of answers.get(p.id)!) {
-        count.provate++;
-        if (checkPart(p, w).state === 'giusta') continue;
-        count.bocciate++;
-        if (!count.semi.includes(seed)) count.semi.push(seed);
-        if (!known || !known.seeds.includes(seed) || !known.parts.includes(p.id) || careful.has(`${p.id} ${w}`))
-          unexpected.push(`${e.id} ${seed} ${p.id}: ${w} invece di ${p.value} (tolleranza ${(p.tol ?? 0) * Math.abs(p.value)})`);
       }
     });
   }
   if (process.env.SO_RAPPORTO) fs.writeFileSync(process.env.SO_RAPPORTO, JSON.stringify(report));
   expect(unexpected.length, unexpected.slice(0, 40).join('\n')).toBe(0);
-  // un'eccezione che non serve più va tolta
-  for (const [id, { seeds: s }] of Object.entries(TOO_ROUNDED)) expect(report[id]!.semi, id).toEqual(s);
+});
+
+const part = (id: string, seed: number, p: string): CalcPart => byId(id).instance(seed).parts.find((x) => x.id === p)!;
+const answers = (id: string, seed: number, p: string, text: string) => checkPart(part(id, seed, p), text);
+
+test('media a tre cifre: al seme 0 gli estremi che ne derivano sono giusti, al seme 1 la traccia e i messaggi avvisano', () => {
+  const id = 'intervallo-media-sigma-ignota';
+  for (const [p, text] of [['media', '40,4'], ['inf', '38,88'], ['sup', '41,92']] as const) expect(answers(id, 0, p, text).state, p).toBe('giusta');
+  expect(byId(id).instance(1).text).toContain('tieni la media con almeno due decimali');
+  expect(answers(id, 1, 'media', '36,8')).toMatchObject({ state: 'giusta', message: expect.stringContaining('ridotto la media a tre cifre') });
+  expect(answers(id, 1, 'media', '36,82').message).toBe('Giusto.');
+  for (const [p, text] of [['inf', '36,58'], ['sup', '37,02']] as const) {
+    const { state, message } = answers(id, 1, p, text);
+    expect([state, message], p).toEqual(['sbagliata', expect.stringContaining('ridotto la media a tre cifre')]);
+    expect(message).not.toMatch(/normale|Oppure/);
+  }
+  // chi usa davvero la normale legge ancora il suo messaggio
+  expect(answers(id, 1, 'sup', '37,014').message).toMatch(/normale/);
+});
+
+test('ogni traccia chiede quattro cifre nei passaggi e dice da dove vengono i dati', () => {
+  for (const e of EXERCISES) for (const s of seeds(e.id)) {
+    const { text, origin } = e.instance(s);
+    expect(text, `${e.id} ${s}`).toContain('Nei passaggi tieni almeno quattro cifre significative.');
+    expect(origin, `${e.id} ${s}`).toMatch(/^(Dati|Campione) dell'appello del \d+ \w+ 2026|^Numeri della nota «|^Esercizio sul modello /);
+    expect(text).not.toContain('appello del');
+  }
+});
+
+test('provenienza: quello che è aggiunto è detto', () => {
+  const origin = (id: string, seed: number) => byId(id).instance(seed).origin!;
+  expect(origin('intervallo-varianza', 0)).toBe("Dati dell'appello del 6 luglio 2026, Esercizio 4.");
+  expect(origin('intervallo-varianza', 1)).toBe("Dati dell'appello del 10 aprile 2026, Esercizio 4.");
+  expect(origin('bayes-due-vie', 0)).toBe("Dati dell'appello del 10 aprile 2026, Esercizio 2.");
+  expect(origin('bayes-due-vie', 20)).toBe("Esercizio sul modello dell'appello del 10 aprile 2026, Esercizio 2.");
+  expect(origin('numerosita-campione', 0)).toBe('Numeri della nota «Intervalli di Confidenza e Test di Ipotesi», §14.');
+  expect(origin('test-proporzione', 0)).toBe("Campione dell'appello del 25 giugno 2026, Esercizio 4; il valore 0,12 e il livello sono aggiunti.");
+  expect(origin('conteggio-prove', 1)).toMatch(/^Dati dell'appello del 19 febbraio 2026, Esercizio 2; .*P\(X = 8\).* aggiunt/);
+});
+
+test('numerosità: solo l\'intero giusto, con il messaggio giusto, e mai vicino a cambiare', () => {
+  for (const s of seeds('numerosita-campione')) {
+    const [raw, n] = [part('numerosita-campione', s, 'grezzo').value, part('numerosita-campione', s, 'n').value];
+    expect(Math.min(raw - Math.floor(raw), Math.ceil(raw) - raw), `seme ${s}: ${raw}`).toBeGreaterThanOrEqual(0.1);
+    expect(answers('numerosita-campione', s, 'n', String(n - 1)).message).toMatch(/per difetto/);
+    expect(answers('numerosita-campione', s, 'n', String(n + 1)).state).toBe('sbagliata');
+    expect(answers('numerosita-campione', s, 'n', String(n + 1)).message).not.toMatch(/per difetto/);
+  }
+  expect(answers('numerosita-campione', 0, 'n', '247').message).toMatch(/^Un arrotondamento nei passaggi/);
+});
+
+test('Binomiale: Poisson e Normale non passano in silenzio', () => {
+  variants('conteggio-prove').forEach(({ dati }, s) => {
+    for (const [p, kind, k] of [['esatti', 'esatti', dati.k1], ['coda', dati.tipo, dati.k2]] as const)
+      for (const [name, value] of Object.entries(approssimate(dati, kind, k)))
+        expect(answers('conteggio-prove', s, p, String(value)).message, `seme ${s}, ${p}, ${name}`).toMatch(name === 'poisson' ? /Poisson/ : /Normale/);
+  });
+  for (const [p, kind, k] of [['esatti', 'esatti', 2], ['coda', 'massimo', 1]] as const) {
+    const { poisson, normale } = approssimate({ n: 12, p: 0.061 }, kind, k);
+    for (const x of [poisson, normale]) expect(answers('conteggio-prove', 0, p, String(x)).state, p).toBe('sbagliata');
+  }
+  expect(byId('conteggio-prove').law!.why[3]).toContain('quante sequenze danno');
+});
+
+test('i simboli dei quantili sono definiti dove si usano', () => {
+  for (const e of EXERCISES) {
+    const options = e.law!.options.join(' ');
+    for (const [symbol, name] of [[/z_\{?[1\\]/, 'qnorm(p)'], [/t_\{?[1\\]/, 'qt(p, '], [/chi\^2_\{?[1\\]/, 'qchisq(p, ']] as const)
+      if (symbol.test(options)) expect(e.law!.question, e.id).toContain(name);
+  }
+  expect(byId('intervallo-varianza').law!.question).toMatch(/probabilità \$p\$ a sinistra/);
+});
+
+test('gradi di libertà n e √(n − 1): un avviso anche sugli estremi e sul p-value', () => {
+  const says = (id: string, s: number, p: string, value: number, what: RegExp) => {
+    const { state, message } = answers(id, s, p, String(value));
+    // se è quasi lo stesso numero la risposta può passare, e allora non c'è niente da dire
+    if (Math.abs(value - part(id, s, p).value) > 1e-3 * Math.abs(part(id, s, p).value)) expect(message, `${id} ${s} ${p} ${state}`).toMatch(what);
+  };
+  variants('intervallo-media-sigma-ignota').forEach(({ dati: d, attesi: a }, s) => {
+    const m = d.x ? a.media!.v : d.media;
+    const g = qt((1 + d.conf) / 2, d.n) * a.se!.v;
+    says('intervallo-media-sigma-ignota', s, 'inf', m - g, /gradi di libertà/);
+    says('intervallo-media-sigma-ignota', s, 'sup', m + g, /gradi di libertà/);
+  });
+  variants('test-media-sigma-ignota').forEach(({ dati: d, attesi: a }, s) => {
+    const x = Math.abs(a.oss!.v);
+    says('test-media-sigma-ignota', s, 'p', (d.coda === 'bilaterale' ? 2 : 1) * (1 - pt(x, d.n)), /gradi di libertà/);
+  });
+  for (const id of ['intervallo-media-sigma-nota', 'test-media-sigma-nota']) variants(id).forEach(({ dati: d }, s) =>
+    says(id, s, 'se', (d.sd ?? Math.sqrt(d.var)) / Math.sqrt(d.n - 1), /√\(n − 1\)/));
+});
+
+test('Bayes a tre vie: la media semplice non passa per la probabilità totale', () => {
+  expect(answers('bayes-tre-vie', 0, 'pb', '0,7333')).toMatchObject({ state: 'sbagliata', message: expect.stringContaining('media semplice') });
+});
+
+test('unità e nomi scritti come viene naturale', () => {
+  const accepted: Record<string, string[]> = { smartwatch: ['°C', 'C', 'gradi'], pane: ['g', 'grammi'], energia: ['Wh'], schede: ['GB'], studio: ['min', 'minuti'], batterie: ['h', 'ore'] };
+  for (const id of ['intervallo-media-sigma-nota', 'intervallo-media-sigma-ignota', 'test-media-sigma-nota']) variants(id).forEach(({ contesto }, s) => {
+    for (const u of accepted[contesto] ?? []) expect(answers(id, s, 'se', `${part(id, s, 'se').value} ${u}`).state, `${id} ${s} ${u}`).toBe('giusta');
+    if (contesto !== 'voti') expect(answers(id, s, 'se', `${part(id, s, 'se').value} V`).message, `${id} ${s}`).not.toMatch(/numero puro/);
+    expect(answers(id, s, 'q' in variants(id)[s]!.attesi ? 'q' : 'crit', '1,96 V').message).toMatch(/numero puro/);
+  });
+  for (const u of ['Wh²', 'Wh^2', '(Wh)^2', '(Wh)²']) expect(answers('intervallo-varianza', 0, 's2', `0,0888 ${u}`).state, u).toBe('giusta');
+  for (const u of ['persone', 'neolaureati']) expect(answers('numerosita-campione', 0, 'n', `246 ${u}`).state, u).toBe('giusta');
+  for (const e of EXERCISES) for (const p of e.instance(0).parts) for (const t of ['boh', '1 boh', '1 kg']) expect(checkPart(p, t).message, `${e.id} ${p.id}`).not.toContain('N/C');
+});
+
+test('avviso sulla nota sbagliata accanto alla teoria del test t; congiunzione corretta', () => {
+  expect(byId('test-media-sigma-ignota').studyWarning).toMatch(/§19.*0,060.*5,94.*0,026/);
+  const all = seeds('tabella-congiunta').flatMap((s) => byId('tabella-congiunta').instance(s).parts.map((p) => p.label));
+  expect(all.some((l) => l.includes('è abbonato ad Alfa ed è abbonato a Beta'))).toBe(true);
+  expect(all.join()).not.toMatch(/ e è /);
 });
 
 test('numerosità della nota: chi arriva a 247 legge il motivo', () => {

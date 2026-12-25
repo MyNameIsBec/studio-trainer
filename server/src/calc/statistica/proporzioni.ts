@@ -1,6 +1,8 @@
 /** Proporzioni e numerosità del campione (Esercizio 4). */
 import { H1, testFields, testR, testSteps, type Side } from './medie.ts';
-import { ap, eq, exam, fix, it, num, ROUNDING, tex, type StatExercise } from './lib.ts';
+import { ap, eq, exam, fix, it, num, quantiles, ROUNDING, tex, type StatExercise } from './lib.ts';
+
+const INFERENCE = 'Intervalli di Confidenza e Test di Ipotesi';
 
 interface Share { intro: string; of: string; they: string; quota: string }
 
@@ -18,8 +20,9 @@ const ONE_TAIL = 'Hai messo tutto α in una coda: in un intervallo si divide fra
 
 export const proporzione: StatExercise<{ x: number; n: number; conf: number }> = {
   id: 'intervallo-proporzione', title: 'Intervallo per una quota', chapter: 3, study: ['3.12', '3.8'], source: exam('08 Giugno', 4),
+  added: { 0: 'l\'ampiezza in numeri è una domanda aggiunta', 1: 'l\'ampiezza è una domanda aggiunta' },
   law: {
-    question: tex`Su $n$ elementi, con $n$ grande, $x$ hanno una caratteristica e $\hat p = x/n$. Quale intervallo di confidenza per la proporzione $p$ usa l'approssimazione normale?`,
+    question: tex`Su $n$ elementi, con $n$ grande, $x$ hanno una caratteristica e $\hat p = x/n$. Quale intervallo di confidenza per la proporzione $p$ usa l'approssimazione normale? ${quantiles('z', 't')}`,
     options: [
       tex`$\hat p \pm z_{1-\alpha/2}\sqrt{\dfrac{\hat p(1-\hat p)}{n}}$`,
       tex`$\hat p \pm t_{1-\alpha/2;\,n-1}\,\dfrac{s}{\sqrt n}$`,
@@ -69,7 +72,11 @@ Costruisci l'intervallo di confidenza al **${level(conf)}** per la proporzione $
 };
 
 export const testProporzione: StatExercise<{ x: number; n: number; p0: number; alfa: number; coda: Side }> = {
-  id: 'test-proporzione', title: 'Verificare una quota', chapter: 3, study: ['3.31', '3.16', '3.17'], source: exam('25 Giugno', 4),
+  id: 'test-proporzione', title: 'Verificare una quota', chapter: 3, study: ['3.31', '3.16', '3.17'],
+  source: { note: INFERENCE, section: '31. Riepilogo rapido: cosa usare per ogni richiesta d\'esame' },
+  origin: (i) => (i === 0
+    ? 'Campione dell\'appello del 25 giugno 2026, Esercizio 4; il valore 0,12 e il livello sono aggiunti.'
+    : 'Esercizio sul modello dell\'appello del 25 giugno 2026, Esercizio 4, con un\'ipotesi da verificare aggiunta.'),
   law: {
     question: tex`Vuoi verificare $H_0: p = p_0$ con $n$ grande e l'approssimazione normale. Quale statistica usi?`,
     options: [
@@ -118,20 +125,21 @@ Usa l'approssimazione normale, **senza** correzione di continuità. ${ROUNDING}`
   },
 };
 
-/** `of`: chi o che cosa si osserva; `sd`: di che cosa è la deviazione standard. */
-const STIME: Record<string, { intro: string; of: string; unit: string }> = {
-  stipendi: { intro: 'Si vuole stimare lo stipendio medio annuo dei neolaureati.', of: 'neolaureati', unit: 'euro' },
-  sonno: { intro: 'Si vuole stimare quanto dormono in media gli studenti in una notte.', of: 'studenti', unit: 'minuti' },
+/** `of`: chi o che cosa si osserva; `people`: sono persone. */
+const STIME: Record<string, { intro: string; of: string; unit: string; people?: true }> = {
+  stipendi: { intro: 'Si vuole stimare lo stipendio medio annuo dei neolaureati.', of: 'neolaureati', people: true, unit: 'euro' },
+  sonno: { intro: 'Si vuole stimare quanto dormono in media gli studenti in una notte.', of: 'studenti', people: true, unit: 'minuti' },
   peso: { intro: 'Un magazzino vuole stimare il peso medio dei colli in arrivo.', of: 'colli', unit: 'kg' },
-  attesa: { intro: 'Un ufficio vuole stimare l\'attesa media allo sportello.', of: 'utenti', unit: 'minuti' },
+  attesa: { intro: 'Un ufficio vuole stimare l\'attesa media allo sportello.', of: 'utenti', people: true, unit: 'minuti' },
   spesa: { intro: 'Un supermercato vuole stimare la spesa media per scontrino.', of: 'scontrini', unit: 'euro' },
 };
 
 export const numerosita: StatExercise<{ sigma: number; dato: 'margine' | 'ampiezza'; massimo: number; conf: number }> = {
   id: 'numerosita-campione', title: 'Quante osservazioni servono', chapter: 3, study: ['3.14', '3.9'],
-  source: { note: 'Intervalli di Confidenza e Test di Ipotesi', section: '14. Dimensione Campionaria' },
+  source: { note: INFERENCE, section: '14. Dimensione Campionaria' },
+  origin: (i) => `${i === 0 ? 'Numeri' : 'Esercizio sul modello'} della nota «${INFERENCE}», §14.`,
   law: {
-    question: tex`Con $\sigma$ nota vuoi un intervallo per $\mu$ con margine d'errore al massimo $E$ (l'intervallo è $\bar x \pm E$). Quale formula dà $n$?`,
+    question: tex`Con $\sigma$ nota vuoi un intervallo per $\mu$ con margine d'errore al massimo $E$ (l'intervallo è $\bar x \pm E$). Quale formula dà $n$? ${quantiles('z')}`,
     options: [tex`$n = \dfrac{z_{1-\alpha/2}\,\sigma}{E}$`, tex`$n = \left(\dfrac{z_{1-\alpha/2}\,\sigma}{E}\right)^2$`, tex`$n = \left(\dfrac{z_{1-\alpha/2}\,\sigma^2}{E}\right)^2$`, tex`$n = \left(\dfrac{E}{z_{1-\alpha/2}\,\sigma}\right)^2$`],
     correct: 1,
     why: [
@@ -157,7 +165,7 @@ Quante osservazioni servono, come minimo, perché l'intervallo di confidenza al 
         { id: 'grezzo', label: 'Il valore che dà la formula, **prima** di arrotondare', errors: {
           senza_quadrato: 'Questa è la radice di n: manca il quadrato.', una_coda: ONE_TAIL, varianza: 'Hai usato la varianza: nella formula va la deviazione standard σ.',
           margine: width ? 'Hai usato tutta l\'ampiezza come margine: E è metà ampiezza.' : 'Hai dimezzato E: il testo dà già il margine, cioè metà ampiezza.' } },
-        { id: 'n', label: tex`La numerosità $n$ da usare, un numero intero`, names: [c.of, 'osservazioni'], errors: {
+        { id: 'n', label: tex`La numerosità $n$ da usare, un numero intero`, names: [c.of, 'osservazioni', ...(c.people ? ['persone'] : [])], errors: {
           difetto: 'Hai arrotondato per difetto: con quel numero il margine supera di poco il massimo. Si arrotonda sempre per eccesso.',
           passaggi: 'Un arrotondamento nei passaggi ha spostato il risultato. Con quattro cifre la formula dà un altro intero: riguarda la risposta precedente.' } },
       ],
