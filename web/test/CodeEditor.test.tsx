@@ -63,7 +63,26 @@ test('nome per i lettori di schermo e selezione, con le righe che la precedono',
   const view = EditorView.findFromDOM(container.querySelector('.cm-editor') as HTMLElement)!;
   expect(view.contentDOM.getAttribute('aria-label')).toBe('Codice R');
   view.dispatch({ selection: { anchor: 2, head: 4 } });
-  expect(selected).toEqual({ text: 'bb', linesAbove: 1 });
+  expect(selected).toEqual({ text: 'bb', before: 'a\n', linesAbove: 1 });
   view.dispatch({ selection: { anchor: 0 } });
   expect(selected).toBeNull();
+});
+
+test('Ctrl+Invio esegue la selezione; senza, la riga del cursore e poi passa alla successiva', () => {
+  const ran: unknown[] = [];
+  const { container } = render(<CodeEditor value={'a <- 1\nbb <- 2\n\nc'} language="r" onChange={() => {}} onRun={(s) => ran.push(s)} />);
+  const view = EditorView.findFromDOM(container.querySelector('.cm-editor') as HTMLElement)!;
+  const enter = () => fireEvent.keyDown(view.contentDOM, { key: 'Enter', keyCode: 13, ctrlKey: true });
+  view.dispatch({ selection: { anchor: 9 } });
+  enter();
+  expect(ran).toEqual([{ text: 'bb <- 2', before: 'a <- 1\n', linesAbove: 1 }]);
+  expect(view.state.selection.main.head).toBe(15);
+  // riga vuota: non si esegue nulla, si passa oltre
+  enter();
+  expect(ran).toHaveLength(1);
+  expect(view.state.selection.main.head).toBe(16);
+  view.dispatch({ selection: { anchor: 0, head: 1 } });
+  enter();
+  expect(ran[1]).toEqual({ text: 'a', before: '', linesAbove: 0 });
+  expect(view.state.doc.toString()).toBe('a <- 1\nbb <- 2\n\nc');
 });

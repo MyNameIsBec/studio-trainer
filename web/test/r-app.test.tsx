@@ -5,14 +5,21 @@ import { SUBJECTS, type CodeExerciseView, type ExerciseSummary, type GradeReport
 
 // Come l'editor vero, riferisce la selezione: qui quella fatta nella textarea.
 vi.mock('../src/components/CodeEditor', () => ({
-  CodeEditor: (p: { value: string; readOnly?: boolean; label?: string; onChange(v: string): void; onSelection?(s: { text: string; linesAbove: number } | null): void }) => (
+  CodeEditor: (p: {
+    value: string; readOnly?: boolean; label?: string; onChange(v: string): void;
+    onSelection?(s: { text: string; before: string; linesAbove: number } | null): void;
+    onRun?(s: { text: string; before: string; linesAbove: number }): void;
+  }) => (
     <textarea
       aria-label={p.readOnly ? 'Soluzione' : p.label} value={p.value} readOnly={p.readOnly}
       onInput={(e) => p.onChange((e.target as HTMLTextAreaElement).value)}
+      // Il tasto vero è provato con l'editor: qui basta che la pagina esegua ciò che riceve.
+      onKeyDown={(e) => { if (e.ctrlKey && e.key === 'Enter') p.onRun?.({ text: 'b', before: 'a\n', linesAbove: 1 }); }}
       onSelect={(e) => {
         const t = e.target as HTMLTextAreaElement;
         const text = t.value.slice(t.selectionStart, t.selectionEnd);
-        p.onSelection?.(text.trim() ? { text, linesAbove: t.value.slice(0, t.selectionStart).split('\n').length - 1 } : null);
+        const before = t.value.slice(0, t.selectionStart);
+        p.onSelection?.(text.trim() ? { text, before, linesAbove: before.split('\n').length - 1 } : null);
       }}
     />
   ),
@@ -65,7 +72,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     urls.push(url);
     if (init?.method === 'POST') {
-      sent.push({ url, source: (JSON.parse(init.body as string) as { source: string }).source });
+      sent.push({ url, ...(JSON.parse(init.body as string) as { source: string }) });
       if (url.endsWith('/run') && hold === 'wait') {
         const answer = run;
         await new Promise<void>((done) => { hold = done; });
@@ -123,7 +130,7 @@ test('Esegui mostra uscita e grafici, senza correggere; la bozza è di Statistic
   expect(localStorage.getItem(`statistica:draft:r:${ID}`)).toBe('mean(d$depth)');
 });
 
-test('Esegui la selezione: solo quelle righe, con i numeri di riga dello script', async () => {
+test('Esegui la selezione: si manda la selezione con ciò che la precede', async () => {
   const ta = await openExercise();
   expect((screen.getByRole('button', { name: 'Esegui la selezione' }) as HTMLButtonElement).disabled).toBe(true);
   fireEvent.input(ta, { target: { value: 'a <- 1\nb <- 2\nb\n' } });
@@ -131,7 +138,54 @@ test('Esegui la selezione: solo quelle righe, con i numeri di riga dello script'
   fireEvent.select(ta);
   await waitFor(() => expect((screen.getByRole('button', { name: 'Esegui la selezione' }) as HTMLButtonElement).disabled).toBe(false));
   click('Esegui la selezione');
-  await waitFor(() => expect(sent.map((s) => s.source)).toEqual(['\nb <- 2']));
+  await waitFor(() => expect(sent.map(({ url: _, ...body }) => body)).toEqual([{ before: 'a <- 1\n', code: 'b <- 2' }]));
+  expect(screen.queryByText(/parte da zero/)).toBeNull();
+  expect(screen.getByText(/Ctrl\+Invio/)).toBeTruthy();
+});
+
+test('Ctrl+Invio esegue ciò che l’editor indica', async () => {
+  const ta = await openExercise();
+  fireEvent.keyDown(ta, { key: 'Enter', ctrlKey: true });
+  await waitFor(() => expect(sent.map(({ url: _, ...body }) => body)).toEqual([{ before: 'a\n', code: 'b' }]));
+});
+
+/** Seleziona la quarta riga di uno script di quattro e la esegue. */
+async function runFourthLine(answer: RRunView) {
+  const ta = await openExercise();
+  run = answer;
+  fireEvent.input(ta, { target: { value: 'a\nb\nc\nd' } });
+  ta.setSelectionRange(6, 7);
+  fireEvent.select(ta);
+  await waitFor(() => expect((screen.getByRole('button', { name: 'Esegui la selezione' }) as HTMLButtonElement).disabled).toBe(false));
+  click('Esegui la selezione');
+}
+
+test('errori nelle righe prima della selezione: in un riquadro a parte', async () => {
+  await runFourthLine({ stdout: '[1] 42\n', plots: [], durationMs: 3, beforeError: { message: 'primo guaio', line: 2, more: 2 } });
+  const box = (await screen.findByText(/Nelle righe prima della selezione: riga 2/)).closest('div')!;
+  expect(box.textContent).toContain('primo guaio');
+  expect(box.textContent).toContain('altri 2 errori');
+  expect(screen.getByText('[1] 42')).toBeTruthy();
+  expect(screen.queryByText(/non è stata eseguita/)).toBeNull();
+});
+
+test('selezione non eseguita: si dice, senza un risultato vuoto', async () => {
+  await runFourthLine({ stdout: '', plots: [], durationMs: 3, beforeError: { message: 'tempo scaduto', line: 1, stopped: true } });
+  expect(await screen.findByText(/La selezione non è stata eseguita/)).toBeTruthy();
+  expect(screen.getByText('tempo scaduto')).toBeTruthy();
+  expect(screen.queryByText(/Nessun output/)).toBeNull();
+  expect(announced()).toContain('Selezione non eseguita');
+});
+
+test('istruzione non chiusa più in alto della selezione: si dice da quale riga', async () => {
+  await runFourthLine({ stdout: '', plots: [], durationMs: 3, skippedFrom: 2 });
+  expect(await screen.findByText(/Da riga 2 c’è un’istruzione non chiusa: forse manca una parentesi/)).toBeTruthy();
+});
+
+test('selezione a metà riga: la riga tagliata non è un avviso', async () => {
+  await runFourthLine({ stdout: '[1] 1\n', plots: [], durationMs: 3, skippedFrom: 4 });
+  await screen.findByText('[1] 1');
+  expect(screen.queryByText(/istruzione non chiusa/)).toBeNull();
 });
 
 test('errore con la riga, guasto del computer, nessun output', async () => {

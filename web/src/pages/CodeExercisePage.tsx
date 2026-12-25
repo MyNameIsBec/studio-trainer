@@ -88,7 +88,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
   const [report, setReport] = useState<GradeReport | null>(null);
   const [busy, setBusy] = useState<'run' | 'grade' | null>(null);
   /** Solo R: l'ultimo «Esegui» e la parte di codice selezionata. */
-  const [output, setOutput] = useState<{ view: RRunView; selection: boolean } | null>(null);
+  const [output, setOutput] = useState<{ view: RRunView; selectionLine: number | null } | null>(null);
   const [selected, setSelected] = useState<CodeSelection | null>(null);
   /** Solo R: dopo un «Esegui» la correzione in vista è di prima; e ciò che sentono i lettori di schermo. */
   const [stale, setStale] = useState(false);
@@ -192,17 +192,19 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       if (request.current === n) setActionError(`Correzione non riuscita: ${(e as Error).message}`);
     } finally { if (request.current === n) setBusy(null); }
   };
-  // Le righe vuote davanti tengono i numeri di riga dello script negli errori.
+  // Di una selezione si manda anche ciò che la precede: R lo esegue in silenzio, e le righe restano quelle dell'editor.
   const execute = async (part: CodeSelection | null) => {
     const n = ++request.current;
     setBusy('run'); setActionError(null); setOutput(null); setAnnounce('');
     try {
-      const view = await api.runR(id, part ? '\n'.repeat(part.linesAbove) + part.text : code);
+      const view = await api.runR(id, part ? { before: part.before, code: part.text } : { source: code });
       if (request.current !== n) return;
-      setOutput({ view, selection: part !== null }); setStale(true);
-      const { error } = view;
-      setAnnounce(!error ? 'Esecuzione finita' : view.infrastructure ? 'R non si è potuto avviare'
-        : `Esecuzione finita con un errore${error.line === undefined ? '' : ` alla riga ${error.line}`}`);
+      setOutput({ view, selectionLine: part && part.linesAbove + 1 }); setStale(true);
+      const { error, beforeError } = view;
+      setAnnounce(beforeError?.stopped ? 'Selezione non eseguita: errore nelle righe precedenti'
+        : view.infrastructure ? 'R non si è potuto avviare'
+          : (error ? `Esecuzione finita con un errore${error.line === undefined ? '' : ` alla riga ${error.line}`}` : 'Esecuzione finita')
+            + (beforeError ? '; ci sono errori nelle righe prima della selezione' : ''));
     } catch (e) {
       if (request.current === n) setActionError(`Esecuzione non riuscita: ${(e as Error).message}`);
     } finally { if (request.current === n) setBusy(null); }
@@ -259,7 +261,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
         <div>
           <CodeEditor
             value={code} language={view.language} onChange={(v) => { if (v !== shown.current) edit(v); }}
-            {...(r && { label: 'Codice R', onSelection: setSelected })}
+            {...(r && { label: 'Codice R', onSelection: setSelected, onRun: (part: CodeSelection) => { if (busy === null) execute(part); } })}
           />
         </div>
         {sheet && <CheatSheet key={draftKey} keys={promemoriaFor(view.kind, view.family)} />}
@@ -278,13 +280,13 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       </div>
       {r && (
         <p class="hint" id="r-selezione">
-          «Esegui» prova il codice senza correggerlo. Ogni esecuzione parte da zero: la selezione deve comprendere anche le righe che creano gli oggetti che usa.
+          «Esegui» prova il codice senza correggerlo. Ctrl+Invio esegue la selezione, o la riga del cursore: le righe sopra vengono eseguite prima, in silenzio.
         </p>
       )}
       {r && <p class="sr-only" role="status">{busy ? 'R sta lavorando…' : announce}</p>}
       <HintPanel key={draftKey} kind={kind} id={id} count={view.hintCount} />
       {actionError && <p class="error" role="alert">{actionError}</p>}
-      {output && <RRunOutput output={output.view} selection={output.selection} />}
+      {output && <RRunOutput output={output.view} selectionLine={output.selectionLine} />}
       {r && report?.infrastructure && (
         <p class="warnings" role="alert">La correzione non si è potuta fare per un problema del computer: non dipende dal tuo codice e il tentativo non è stato registrato.</p>
       )}

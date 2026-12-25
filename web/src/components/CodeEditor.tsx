@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { basicSetup } from 'codemirror';
-import { EditorState } from '@codemirror/state';
+import { EditorState, Prec } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
 import { StreamLanguage, indentUnit, type LanguageSupport } from '@codemirror/language';
@@ -29,14 +29,28 @@ function measureOnScreen(host: HTMLElement, v: EditorView): void {
   host.style.cssText = '';
 }
 
-/** Il testo selezionato e quante righe lo precedono. */
-export interface CodeSelection { text: string; linesAbove: number }
+/** Il testo scelto, tutto ciò che lo precede e quante righe sono. */
+export interface CodeSelection { text: string; before: string; linesAbove: number }
+
+const selectionOf = (state: EditorState, from: number, to: number): CodeSelection =>
+  ({ text: state.sliceDoc(from, to), before: state.sliceDoc(0, from), linesAbove: state.doc.lineAt(from).number - 1 });
+
+/** Come in RStudio: si esegue la selezione; senza, la riga del cursore, e si passa alla successiva. */
+function runFrom(v: EditorView, onRun: (s: CodeSelection) => void): void {
+  const { from, to, empty, head } = v.state.selection.main;
+  if (!empty) return onRun(selectionOf(v.state, from, to));
+  const line = v.state.doc.lineAt(head);
+  if (line.text.trim()) onRun(selectionOf(v.state, line.from, line.to));
+  if (line.number < v.state.doc.lines) v.dispatch({ selection: { anchor: line.to + 1 }, scrollIntoView: true });
+}
 
 export function CodeEditor(p: {
   value: string; language: Language; onChange(v: string): void; readOnly?: boolean;
   /** Nome dell'editor per i lettori di schermo. */
   label?: string;
   onSelection?(s: CodeSelection | null): void;
+  /** Se c'è, Ctrl+Invio (Cmd su Mac) esegue la selezione o la riga del cursore. */
+  onRun?(s: CodeSelection): void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -44,6 +58,8 @@ export function CodeEditor(p: {
   onChange.current = p.onChange;
   const onSelection = useRef(p.onSelection);
   onSelection.current = p.onSelection;
+  const onRun = useRef(p.onRun);
+  onRun.current = p.onRun;
 
   useEffect(() => {
     const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
@@ -52,6 +68,8 @@ export function CodeEditor(p: {
       state: EditorState.create({
         doc: p.value,
         extensions: [
+          // prima di basicSetup, che con Ctrl+Invio aggiunge una riga vuota
+          ...(p.onRun ? [Prec.highest(keymap.of([{ key: 'Mod-Enter', run: (v) => { runFrom(v, (s) => onRun.current?.(s)); return true; } }]))] : []),
           basicSetup,
           keymap.of([indentWithTab]), // Esc e poi Tab esce: lo gestisce già CodeMirror
           indentUnit.of('    '), // come gli scheletri
@@ -63,8 +81,7 @@ export function CodeEditor(p: {
             if (u.docChanged) onChange.current(u.state.doc.toString());
             if (!onSelection.current || !(u.selectionSet || u.docChanged)) return;
             const { from, to } = u.state.selection.main;
-            const text = u.state.sliceDoc(from, to);
-            onSelection.current(text.trim() ? { text, linesAbove: u.state.doc.lineAt(from).number - 1 } : null);
+            onSelection.current(u.state.sliceDoc(from, to).trim() ? selectionOf(u.state, from, to) : null);
           }),
         ],
       }),

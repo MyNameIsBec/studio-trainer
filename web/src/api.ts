@@ -56,7 +56,8 @@ function createApi(base: string) {
     getExercise: (kind: CodeKind, id: string) => getJson<CodeExerciseView>(ex(kind, id)),
     grade: (kind: CodeKind, id: string, source: string) => postJson<GradeReport>(`${ex(kind, id)}/grade`, { source }),
     /** «Esegui» di un esercizio R: non corregge e non registra tentativi. */
-    runR: (id: string, source: string) => postJson<RRunView>(`${ex('r', id)}/run`, { source }),
+    /** `before`: con una selezione, tutto ciò che la precede nel file (R lo esegue in silenzio). */
+    runR: (id: string, body: { source: string } | { before: string; code: string }) => postJson<RRunView>(`${ex('r', id)}/run`, body),
     solution: (kind: CodeKind, id: string) => getJson<SolutionView>(`${ex(kind, id)}/solution`),
     hint: (kind: CodeKind, id: string, n: number) => getJson<Hint>(`${ex(kind, id)}/hints/${n}`),
     promemoria: (key: PromemoriaKey) => getJson<Promemoria>(`${base}/promemoria/${key}`),

@@ -317,3 +317,4 @@ body:has(.simulation > div:not([hidden]) .exam-bar) header :is(nav, .subject) { 
 @media (max-width: 30rem) { .r-page .compare { grid-template-columns: minmax(0, 1fr); } }
 .todo { border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.5rem 0; overflow-wrap: anywhere; }
 .todo code { font-size: 0.9rem; }
+.r-before { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.25rem 0; }
