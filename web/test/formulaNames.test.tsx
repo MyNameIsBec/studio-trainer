@@ -45,6 +45,12 @@ test.each([
   ['v_\\parallel', 'v pedice parallelo'],
   ['30^\\circ', '30 gradi'],
   ['\\vec E', 'vettore E'],
+  ['10\\,\\Omega', '10 ohm'],
+  ['P(\\Omega)', 'P (omega maiuscola)'],
+  ['e^{-t/\\tau}C', 'e alla meno t fratto tau, fine esponente C'],
+  ['v_{x+1}y', 'v pedice x più 1, fine pedice y'],
+  ['V_{max}', 'V pedice max'],
+  ['\\mathcal{E}/R', 'f.e.m. E fratto R'],
   ['\\comandoignoto{x}', '\\comandoignoto{x}'],
 ])('%s si legge «%s»', (tex, spoken) => expect(spokenFormula(tex)).toBe(spoken));
 

@@ -256,7 +256,7 @@
       "correct": [
         1
       ],
-      "spiegazione": "Sulla parete interna ci deve essere $-Q$, altrimenti il campo nel materiale non sarebbe nullo: vale con o senza terra. Il collegamento porta il conduttore al potenziale dell'infinito e lascia andare via la carica $+Q$ esterna, che resterebbe se il conduttore fosse isolato e neutro. Così all'esterno il campo è nullo. Nella nota sulla superficie esterna c'è $+Q$ perché lì il conduttore è neutro e isolato."
+      "spiegazione": "Sulla parete interna ci deve essere $-Q$, altrimenti il campo nel materiale non sarebbe nullo: vale con o senza terra. Il collegamento porta il conduttore al potenziale dell'infinito e lascia andare via la carica $+Q$ esterna, che resterebbe se il conduttore fosse isolato e neutro. Così all'esterno il campo è nullo. La nota mette $+Q$ sulla superficie esterna: sottintende, senza dirlo, un conduttore neutro e isolato."
     },
     {
       "id": "c03-q016",

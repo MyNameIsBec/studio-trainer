@@ -33,6 +33,14 @@ export function spokenFormula(tex: string): string {
     return inside.join('');
   };
 
+  /** Un esponente o un pedice: se dentro c'è un'operazione, si dice dove finisce. Un solo segno davanti (10^{-19}) non conta. */
+  const script = (end: string): string => {
+    const from = at;
+    const inside = one();
+    const source = tokens.slice(from, at).join('').replace(/^\s*\{\s*[-+]/, '');
+    return /[-+=/<>*]|\\(?:times|cdot|pm)\b/.test(source) ? `${inside}, ${end}` : inside;
+  };
+
   /** Un gruppo fra graffe, o il solo elemento che segue. */
   const one = (): string => {
     skipSpaces();
@@ -44,10 +52,15 @@ export function spokenFormula(tex: string): string {
       return inside;
     }
     if (t === '^') {
-      const power = one();
+      const power = script('fine esponente');
       return POWERS[power] ?? `alla ${power}`;
     }
-    if (t === '_') return `pedice ${one()}`;
+    if (t === '_') {
+      skipSpaces();
+      // "max", "eq", "int": è una parola, non un prodotto.
+      const word = /^\{[a-zA-Z]{2,}\}/.test(tokens.slice(at).join(''));
+      return `pedice ${word ? plain() : script('fine pedice')}`;
+    }
     if (!t.startsWith('\\')) return SIGNS[t] ?? t.replace('{,}', ',');
     const name = t.slice(1);
     if (/^[,;!: ]$/.test(name) || name === 'left' || name === 'right') return '';
@@ -58,7 +71,9 @@ export function spokenFormula(tex: string): string {
     }
     if (ACCENTS[name]) return `${ACCENTS[name]} ${one()}`;
     if (name === 'mathrm' || name === 'text') return plain();
-    if (name === 'mathcal') return one();
+    // La f.e.m. si scrive con la E corsiva: detta solo «E» sarebbe il campo elettrico.
+    if (name === 'mathcal') return one().replace(/^E$/, 'f.e.m. E');
+    if (name === 'Omega' && /^\d/.test(tokens.slice(0, at - 1).findLast((x) => !/^(?:\s+|\\[,;!: ])$/.test(x)) ?? '')) return 'ohm';
     if (!Object.hasOwn(WORDS, name)) throw new Unknown();
     return WORDS[name]!;
   };
