@@ -585,7 +585,7 @@
       "sezione": "2.13",
       "origine": "sezione",
       "topic": "probabilita",
-      "stem": "Si contano: (1) i pezzi difettosi in una scatola da 12, ciascuno difettoso con probabilità 0,05; (2) i graffi su una lastra, in media 0,6 per lastra. Quali modelli si usano?",
+      "stem": "Si contano: (1) i pezzi difettosi in una scatola da 12, ciascuno difettoso con probabilità 0,05 indipendentemente dagli altri; (2) i graffi su una lastra, in media 0,6 per lastra. Quali modelli si usano?",
       "options": [
         "Poisson in entrambi i casi, perché la media è 0,6 e la distribuzione è la stessa",
         "(1) Poisson, perché i difetti sono rari; (2) binomiale, perché 0,6 è una probabilità",

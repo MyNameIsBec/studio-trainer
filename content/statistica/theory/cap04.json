@@ -99,17 +99,17 @@
       "sezione": "4.2",
       "origine": "sezione",
       "topic": "regressione",
-      "stem": "Per le auto di `mtcars` le correlazioni con le miglia per gallone sono: peso −0,868, rapporto al ponte 0,681, tempo sul quarto di miglio 0,419. Quale lettura è corretta?",
+      "stem": "Per le auto di `mtcars` le correlazioni con le miglia per gallone sono: cilindrata −0,848, rapporto al ponte 0,681, tempo sul quarto di miglio 0,419. Quale lettura è corretta?",
       "options": [
-        "Il legame più forte è con il peso, e va in senso contrario",
+        "Il legame più forte è con la cilindrata, e va in senso contrario",
         "Il legame più forte è con il rapporto al ponte, perché r è il più alto",
-        "Il legame più debole è con il peso, perché r è negativo",
-        "Il legame con il peso è circa il doppio di quello con il tempo, e va nello stesso senso"
+        "Il legame più debole è con la cilindrata, perché r è negativo",
+        "Il legame con la cilindrata è circa il doppio di quello con il tempo, e va nello stesso senso"
       ],
       "correct": [
         0
       ],
-      "spiegazione": "L’intensità del legame lineare è il valore assoluto di r: 0,868 è il più vicino a 1. Il segno dice solo la direzione: qui, più peso e meno miglia per gallone. Un r negativo non è «meno» di uno positivo. 0,868 è circa il doppio di 0,419, ma r non è una scala di proporzioni, e le due direzioni sono opposte."
+      "spiegazione": "L’intensità del legame lineare è il valore assoluto di r: 0,848 è il più vicino a 1. Il segno dice solo la direzione: qui, più cilindrata e meno miglia per gallone. Un r negativo non è «meno» di uno positivo. 0,848 è circa il doppio di 0,419, ma r non è una scala di proporzioni, e le due direzioni sono opposte."
     },
     {
       "id": "c04-q006",
@@ -351,7 +351,7 @@
       "sezione": "4.7",
       "origine": "sezione",
       "topic": "regressione",
-      "stem": "Per 15 donne, in `women`, i residui di `lm(weight ~ height)` formano una U. Quale istruzione aggiunge al modello il termine quadratico?",
+      "stem": "Le 15 righe di `women` danno altezza e peso medi di gruppi di donne. I residui di `lm(weight ~ height)` formano una U. Quale istruzione aggiunge al modello il termine quadratico?",
       "options": [
         "`lm(height ~ weight + I(weight^2), data = women)`",
         "`lm(weight ~ height, data = women, subset = -15)`",
@@ -757,7 +757,7 @@
       "correct": [
         2
       ],
-      "spiegazione": "Il test non trova prove contro la normalità, e si ferma lì: non guarda in che ordine i residui compaiono. Qui sono negativi per le ore più basse e più alte e positivi al centro, e il termine quadratico è molto significativo (p = 0,0002): si vede nel grafico dei residui contro i valori stimati. Il test va fatto sui residui, com’è stato fatto. Attenzione: la nota scrive per il 6 luglio che i residui sono «sostanzialmente regolari»; anche lì il grafico mostra una curvatura, che il test di normalità non segnala."
+      "spiegazione": "Il test non trova prove contro la normalità, e si ferma lì: non guarda in che ordine i residui compaiono. Qui sono negativi per le ore più basse e più alte e positivi al centro, e il termine quadratico è molto significativo (p = 0,0002): si vede nel grafico dei residui contro i valori stimati. Il test va fatto sui residui, com’è stato fatto. Attenzione: la nota scrive per il 6 luglio che i residui sono «sostanzialmente regolari» e attribuisce il rifiuto di Shapiro-Wilk (p = 0,0001) alla numerosità; il grafico mostra però una curvatura, che la numerosità non spiega."
     }
   ]
 }
