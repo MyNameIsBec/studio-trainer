@@ -25,15 +25,24 @@ describe('minuti divisi fra le materie', () => {
       expect(now).toBeLessThanOrEqual(90);
     }
   });
-  test('vigilia e giorno dell’esame: tutto a quella materia, anche se dell’altra manca la data', () => {
-    for (const other of [null, 2, 15]) for (const near of [0, 1]) {
-      expect(split(120, near, other).minutes).toEqual([120, 0]);
-      expect(split(120, other, near).minutes).toEqual([0, 120]);
+  test('vigilia e giorno dell’esame, con l’altro lontano o senza data: solo un ripasso leggero', () => {
+    for (const other of [null, 6, 15]) for (const near of [0, 1]) {
+      expect(split(120, near, other)).toMatchObject({ minutes: [30, 0], only: true, rule: expect.stringContaining('solo un ripasso leggero') });
+      expect(split(120, other, near).minutes).toEqual([0, 30]);
     }
-    expect(split(120, 1, 15).only).toBe(true);
   });
-  test('esami oggi e domani, o lo stesso giorno: metà ciascuno', () => {
-    for (const [a, b] of [[0, 1], [1, 0], [0, 0], [1, 1]]) expect(split(120, a!, b!)).toMatchObject({ minutes: [60, 60], only: true });
+  test('l’altro esame è entro 5 giorni: prima il ripasso leggero, il resto va lì', () => {
+    for (const other of [2, 5]) {
+      expect(split(120, 1, other)).toMatchObject({ minutes: [30, 90], only: false, rule: expect.stringMatching(/Statistica è domani: prima un ripasso leggero, poi il resto del tempo a Fisica II/) });
+      expect(split(120, other, 0)).toMatchObject({ minutes: [90, 30], rule: expect.stringContaining('poi, dopo l’esame, il resto del tempo a Statistica') });
+    }
+    expect(split(15, 1, 3)).toMatchObject({ minutes: [15, 0], only: true });
+  });
+  test('esami oggi e domani, o lo stesso giorno: ripasso leggero, metà ciascuno', () => {
+    for (const [a, b] of [[0, 1], [1, 0], [0, 0], [1, 1]]) {
+      expect(split(120, a!, b!)).toMatchObject({ minutes: [30, 30], only: true });
+      expect(split(15, a!, b!).minutes.reduce((x, y) => x + y)).toBe(15);
+    }
   });
   test('esame passato: la materia esce e tutto va all’altra', () => {
     expect(split(120, -1, 10)).toMatchObject({ minutes: [120, 0].reverse(), rule: null });

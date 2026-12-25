@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { SUBJECTS, type LessonView, type OralCard, type OralExam, type OralSummary, type OralView, type ProgressSummary, type SubjectOverview } from '@so/shared';
 import { buildApp } from '../../src/app.ts';
 import { loadConfig, type Config } from '../../src/config.ts';
+import { oralExams } from '../../src/oral/exams.ts';
 import { openStore, type ProgressStore } from '../../src/store/db.ts';
 import { openSubject, type SubjectContext } from '../../src/subjects/context.ts';
 import { loadTheoryBank } from '../../src/theory/bank.ts';
@@ -119,6 +120,21 @@ test('lo stesso esito inviato due volte si registra una volta sola', async () =>
   await outcome('o01-molla', [0, 1, 2], 'giro-1');
   await outcome('o03-energia', [0, 1, 2], 'giro-2');
   expect(store().listAttempts()).toHaveLength(3);
+});
+
+test('gli esiti di una prova intera si riconoscono, una volta sola ciascuno; gli altri no', async () => {
+  const inExam = (id: string, run: string) => send(id, { run, exam: 'p1', said: [0, 1, 2], durationMs: 1 });
+  const exams = () => oralExams(store().listAttempts(), '2026-12-20');
+  await outcome('o01-molla', [0, 1, 2], 'sola');
+  expect(exams()).toEqual({ lastDay: null, halfway: false });
+  await inExam('o01-molla', 'a');
+  await inExam('o01-molla', 'a');
+  await inExam('o03-energia', 'b');
+  expect(store().listAttempts()).toHaveLength(3);
+  expect(exams()).toEqual({ lastDay: null, halfway: true });
+  await inExam('o03-dielettrico', 'c');
+  expect(exams()).toEqual({ lastDay: '2026-12-20', halfway: false });
+  expect((await send('o01-molla', { run: 'r', exam: 'p:1', said: [], durationMs: 1 })).statusCode).toBe(400);
 });
 
 test('esiti non validi: rifiutati, niente di salvato', async () => {

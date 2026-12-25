@@ -14,7 +14,8 @@ const statItems: TodayItem[] = [
 const fisItems: TodayItem[] = [
   { type: 'theory', chapter: 1, review: false, count: 5, ids: [], minutes: 5, reason: 'domande nuove' },
   { type: 'numeric', module: 'calc:nube', title: 'Nube', minutes: 15, reason: 'esercizio nuovo' },
-  { type: 'rehearsal', title: 'Orale di prova', path: '/fisica/orale', minutes: 30, reason: 'manca poco' },
+  { type: 'oral', id: 'o02-gauss', title: 'Che cosa dice Gauss?', chapter: 2, review: true, minutes: 5, reason: 'ripasso' },
+  { type: 'rehearsal', title: 'Prova d’orale', path: '/fisica/orale/prova', minutes: 30, reason: 'manca poco' },
 ];
 const stat = (over: Partial<TodaySubject> = {}): TodaySubject => ({ id: 'statistica', examDate: '2027-01-20', daysLeft: 26, items: statItems, doneMinutes: 3, notices: [], reread: [], ...over });
 const fis = (over: Partial<TodaySubject> = {}): TodaySubject => ({ id: 'fisica', examDate: '2027-01-25', daysLeft: 31, items: fisItems, doneMinutes: 0, notices: [], reread: [], ...over });
@@ -60,7 +61,7 @@ test('in «/» le due materie, con i link giusti; Sistemi Operativi non è compr
   const region = screen.getByRole('region', { name: 'Oggi' });
   expect(hrefs(region)).toEqual(expect.arrayContaining([
     '/statistica/teoria/capitolo/2?ripasso=1&n=12', '/statistica/studia/3/3.2', '/statistica/studia/4/4.1', '/statistica/r/2026-01-22-e1',
-    '/fisica/teoria/capitolo/1?nuove=1&n=5', '/fisica/calcolo/nube', '/fisica/orale',
+    '/fisica/teoria/capitolo/1?nuove=1&n=5', '/fisica/calcolo/nube', '/fisica/orale/o02-gauss', '/fisica/orale/prova',
   ]));
   expect(region.textContent).toContain('120 minuti');
   expect(region.textContent).toMatch(/Sistemi Operativi non è compreso.*altra app/);

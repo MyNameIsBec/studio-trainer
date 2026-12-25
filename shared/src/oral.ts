@@ -52,6 +52,8 @@ export interface OralCard extends Pick<OralQuestion, 'points' | 'answer' | 'foll
 export interface OralOutcomeRequest {
   /** Uguale se lo stesso esito si invia due volte: si registra una volta sola. */
   run: string;
+  /** Il giro della prova intera, se la domanda ne fa parte. */
+  exam?: string;
   /** Indici dei punti detti. */
   said: number[];
   durationMs: number;

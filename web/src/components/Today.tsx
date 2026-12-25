@@ -7,6 +7,7 @@ import {
 } from '@so/shared';
 import { getToday, saveToday } from '../api.ts';
 import { calcPath } from '../pages/calc/client.ts';
+import { oralPath } from '../pages/oral/client.ts';
 import { KIND_PATH } from '../pages/ExerciseList.tsx';
 
 type Lesson = Extract<TodayItem, { type: 'lesson' }>;
@@ -26,6 +27,7 @@ function linkOf(item: TodayItem, subject: SubjectProfile): { href: string; label
     case 'lesson': return { href: lessonPath(item.chapter, item.sezione, false, prefix), label: `Tappa ${sectionName(item)}: ${item.title}` };
     case 'code': return { href: `${prefix}${KIND_PATH[item.kind]}/${encodeURIComponent(item.exerciseId)}`, label: `Esercizio in R: ${item.title}` };
     case 'numeric': return { href: calcPath(prefix, item.module.replace(/^calc:/, '')), label: `Calcolo: ${item.title}` };
+    case 'oral': return { href: oralPath(prefix, item.id), label: `Orale${item.review ? ', da ripetere' : ''}: ${item.title}` };
     case 'rehearsal': return { href: item.path, label: item.title };
   }
 }

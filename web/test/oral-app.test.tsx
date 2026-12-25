@@ -427,6 +427,9 @@ test('prova: esercizio e tre domande, poi il riepilogo con ciò che è mancato e
   const review = within(screen.getByRole('region', { name: 'Da rivedere' })).getAllByRole('link').map((a) => a.getAttribute('href'));
   expect(review).toEqual(['/fisica/studia/5/5.3?passo=leggi', '/fisica/studia/3/3.2?passo=leggi']);
   expect(sent.map((s) => s.id)).toEqual(['o02-coulomb', 'o03-gauss']);
+  // Lo stesso giro per tutta la prova: così il piano di oggi la riconosce.
+  expect(sent[0]!.body.exam).toMatch(/.{8,}/);
+  expect(sent[1]!.body.exam).toBe(sent[0]!.body.exam);
 
   click('Nuova prova');
   await screen.findByRole('textbox', { name: 'Quota' });

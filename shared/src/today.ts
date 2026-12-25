@@ -10,8 +10,11 @@ export type PlannedSubject = Exclude<SubjectId, 'so'>;
 /** Una prova lunga: l'esame intero di Statistica o l'orale di Fisica. `path` è l'indirizzo della sua pagina. */
 export interface RehearsalItem { type: 'rehearsal'; title: string; path: string; minutes: number; reason: string; done?: boolean; tried?: boolean }
 
+/** Una domanda d'orale: `review` se è da ripetere, altrimenti nuova. */
+export interface OralTodayItem { type: 'oral'; id: string; title: string; chapter: number; review: boolean; minutes: number; reason: string; done?: boolean; tried?: boolean }
+
 /** Le voci di Sistemi Operativi che valgono anche qui; un esercizio di calcolo è `numeric` con `module` "calc:<id>". */
-export type TodayItem = Extract<PlanItem, { type: 'theory' | 'lesson' | 'code' | 'numeric' }> | RehearsalItem;
+export type TodayItem = Extract<PlanItem, { type: 'theory' | 'lesson' | 'code' | 'numeric' }> | RehearsalItem | OralTodayItem;
 
 export interface TodaySubject {
   id: PlannedSubject;
@@ -43,6 +46,3 @@ export interface TodaySettingsChange {
   minutesPerDay?: number;
   examDates?: Partial<Record<PlannedSubject, string | null>>;
 }
-
-/** L'appello ("2026-07-06") da cui viene un esercizio in R, dal suo id; `null` se l'id non lo dice. */
-export const parseExerciseDate = (id: string): string | null => /^(\d{4}-\d{2}-\d{2})-e\d$/.exec(id)?.[1] ?? null;

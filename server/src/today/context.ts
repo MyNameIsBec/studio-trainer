@@ -1,21 +1,17 @@
 /** Lo stato di una materia visto dal piano di oggi: tappe, esercizi, tempo già usato. Funzioni pure. */
 import {
-  parseExerciseDate, parseStudyRef, resumeStep,
+  parseRExerciseId, parseStudyRef, R_EXAM_MIN, resumeStep,
   type Attempt, type CalcSummary, type ChapterPath, type ExerciseSummary, type HelpEvent, type Mastery, type PathStep, type PlannedSubject,
 } from '@so/shared';
 import { CODE_MINUTES, keyOf, masteryOf, NUMERIC_MINUTES, REVIEW_AFTER, type PlanQuestion } from '../progress/plan-context.ts';
+import { oralRecordId, type OralItem } from '../oral/bank.ts';
+import type { OralExams } from '../oral/exams.ts';
 import { daysBetween, romeDay } from '../rome.ts';
-import type { LeitnerState } from '../theory/leitner.ts';
+import { dueQuestions, type LeitnerState } from '../theory/leitner.ts';
+import type { WrittenExams } from './rehearsal.ts';
 
-/** Una prova lunga che un'altra parte dell'app sa offrire: l'esame intero di Statistica, l'orale di Fisica. */
-export interface Rehearsal {
-  title: string;
-  /** Indirizzo della pagina, con il prefisso della materia. */
-  path: string;
-  minutes: number;
-  /** Il giorno (Roma) dell'ultima consegnata; `null` se non ce ne sono. */
-  lastDay: string | null;
-}
+/** Una domanda d'orale, per ciò che serve al piano. */
+export type OralQuestionInfo = Pick<OralItem, 'id' | 'question' | 'chapter' | 'study' | 'outside'>;
 
 export interface SubjectInput {
   id: PlannedSubject;
@@ -29,7 +25,10 @@ export interface SubjectInput {
   boxes: Map<string, LeitnerState>;
   lessons: ChapterPath[];
   lessonProblems: string[];
-  rehearsal?: Rehearsal;
+  /** Prove scritte intere (Statistica). */
+  exams?: WrittenExams;
+  /** Domande e prove d'orale (Fisica). */
+  oral?: { questions: OralQuestionInfo[]; exams: OralExams };
 }
 
 /** Quando un tipo di voce è stato proposto l'ultima volta prima di oggi; `again`: era un rifacimento. */
@@ -63,8 +62,8 @@ export interface Exercise {
 }
 
 export const MINUTES: Record<PracticeKind, number> = { r: CODE_MINUTES.r, calc: NUMERIC_MINUTES };
-/** Quanti appelli, fra i più recenti, restano da parte come prove vere. */
-const HELD_EXAMS = 2;
+/** Rispondere e confrontarsi con i punti chiave. */
+export const ORAL_MINUTES = 5;
 
 /** `Map.groupBy`, che i tipi del progetto non conoscono ancora. */
 export function groupBy<T, K>(list: Iterable<T>, key: (x: T) => K): Map<K, T[]> {
@@ -97,7 +96,7 @@ export function subjectState(input: SubjectInput, now: string) {
     const found = r && steps.find((s) => s.chapter === r.chapter && s.sezioni.includes(r.sezione));
     return found && !isDone(found) ? [found] : [];
   }))].sort((a, b) => a.order - b.order);
-  const recentExams = [...new Set(input.r.flatMap((e) => parseExerciseDate(e.id) ?? []))].sort().slice(-HELD_EXAMS);
+  const held = new Set(input.exams?.held.map((a) => a.key));
 
   const exercise = (kind: PracticeKind, key: string, e: ExerciseSummary | CalcSummary, group: string): Exercise => {
     const mine = history.get(key) ?? [];
@@ -110,15 +109,13 @@ export function subjectState(input: SubjectInput, now: string) {
       failed: last !== undefined && last.outcome !== 'pass',
       since: last ? daysBetween(romeDay(last.at), today) : 0,
       today: [...mine, ...help.filter((h) => h.what === 'solution')].some((x) => romeDay(x.at) === today),
-      held: kind === 'r' && recentExams.includes(parseExerciseDate(e.id) ?? ''),
+      held: kind === 'r' && held.has(parseRExerciseId(e.id)?.appello ?? ''),
     };
   };
   const exercises = [
     ...input.r.map((e) => exercise('r', keyOf('r', e.id), e, e.family)),
     ...input.calc.map((e) => exercise('calc', keyOf('numeric', `calc:${e.id}`), e, String(e.chapter))),
   ];
-  // Finiti gli altri, anche gli esercizi degli ultimi appelli diventano pratica.
-  if (!exercises.some((e) => e.kind === 'r' && !e.held && e.mastery === 'nuovo')) for (const e of exercises) e.held = false;
 
   // Ciò che oggi è già fatto non è più tempo libero: gli esercizi una volta sola, le domande di una tappa con la tappa.
   const todays = attempts.filter((a) => a.simulationId === null && romeDay(a.at) === today);
@@ -127,13 +124,30 @@ export function subjectState(input: SubjectInput, now: string) {
   const asked = lessonsToday.reduce((n, s) => n + Math.min(5, s.questions), 0);
   const triedToday = new Set(todays.map((a) => keyOf(a.kind, a.exerciseId)));
   const doneToday = (kind: PracticeKind): number => exercises.filter((e) => e.kind === kind && triedToday.has(e.key)).length;
+  // Le risposte d'orale hanno il loro giro in `simulationId`: contano anche quelle di una prova.
+  const oralToday = attempts.filter((a) => a.exerciseId.startsWith(oralRecordId('')) && romeDay(a.at) === today).length;
+  const answered = new Set(attempts.map((a) => a.exerciseId));
+  const spoken = (input.oral?.questions ?? []).map((q) => ({ ...q, record: oralRecordId(q.id), steps: missingFor(q.study) }));
+  const byRecord = new Map(spoken.map((q) => [q.record, q]));
+  const stepDay = (study: string[]): string => {
+    const r = parseStudyRef(study[0]!);
+    return steps.find((s) => s.chapter === r?.chapter && s.sezioni.includes(r.sezione))?.at ?? '';
+  };
+  const oral = {
+    doneToday: oralToday,
+    due: dueQuestions([...byRecord.keys()], input.boxes, now).map((record) => byRecord.get(record)!),
+    /** Mai provate, con le tappe fatte: prima quelle della tappa più recente, per ultime quelle che le lezioni non spiegano. */
+    fresh: spoken.filter((q) => q.steps.length === 0 && !answered.has(q.record))
+      .map((q) => ({ q, at: stepDay(q.study) }))
+      .sort((a, b) => Number(a.q.outside === 'manca') - Number(b.q.outside === 'manca') || (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).map(({ q }) => q),
+  };
   const spent = Math.max(0, todays.filter((a) => a.kind === 'theory' && known.has(a.exerciseId)).length - asked)
     + lessonsToday.reduce((n, s) => n + s.minutes, 0)
     + doneToday('r') * MINUTES.r + doneToday('calc') * MINUTES.calc
-    + (input.rehearsal?.lastDay === today ? input.rehearsal.minutes : 0);
+    + oralToday * ORAL_MINUTES + (input.exams?.lastDay === today ? R_EXAM_MIN : 0);
 
   return {
-    input, now, today, pending, exercises, spent, doneToday,
+    input, now, today, pending, exercises, spent, doneToday, oral,
     daysLeft: input.examDate === null ? null : daysBetween(today, input.examDate),
   };
 }

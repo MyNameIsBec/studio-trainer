@@ -2,13 +2,15 @@ import { describe, expect, test } from 'vitest';
 import type { TodayItem, TodayView } from '@so/shared';
 import { parseSavedToday, todayPlan, type SavedToday } from '../../src/today/day.ts';
 import type { SubjectInput } from '../../src/today/subject.ts';
-import { at, attempt, day, due, fisica, NOW, paths, statistica, step } from './fixtures.ts';
+import { at, attempt, day, due, exams, fisica, NOW, oral, paths, statistica, step } from './fixtures.ts';
 
 type Over = { s?: Partial<SubjectInput>; f?: Partial<SubjectInput>; minutes?: number; now?: string };
 const plan = ({ s, f, minutes = 120, now = NOW }: Over = {}, saved: SavedToday | null = null) => todayPlan([statistica(s), fisica(f)], minutes, saved, now);
 const sum = (items: TodayItem[]) => items.reduce((n, i) => n + i.minutes, 0);
 const minutesOf = (v: TodayView) => v.subjects.map((x) => sum(x.items));
 const ids = (v: TodayView) => v.subjects.map((x) => x.items.map((i) => (i.type === 'lesson' ? i.sezione : i.type === 'code' ? i.exerciseId : i.type === 'numeric' ? i.module : i.type)));
+/** Due tipi di esercizio R già provati. */
+const TWO = ['e1', 'e2'].map((e) => attempt({ exerciseId: `2026-01-22-${e}`, at: at(-9) }));
 const LATER = '2027-01-04T15:00:00.000Z';
 
 describe('due materie, un totale', () => {
@@ -48,14 +50,46 @@ describe('due materie, un totale', () => {
     expect(view.subjects[0]).toMatchObject({ daysLeft: -1, items: [] });
     expect(minutesOf(view)[1]).toBe(120);
   });
-  test('una prova da 180 minuti prende la giornata a tutte e due', () => {
-    const rehearsal = { title: 'Prova intera', path: '/statistica/prove', minutes: 180, lastDay: null };
-    const input: Over = { s: { lessons: paths(5, 10, true), examDate: day(10), rehearsal }, f: { examDate: day(20) } };
-    const first = plan(input);
-    expect(first.view.subjects[0]!.items[0]!.type).toBe('rehearsal');
-    expect(first.view.subjects[1]!.items).toEqual([]);
-    const done = plan({ ...input, s: { ...input.s, rehearsal: { ...rehearsal, lastDay: day(0) } } }, first.save).view;
-    expect(done.subjects[0]!.items[0]).toMatchObject({ type: 'rehearsal', done: true });
+  test('vigilia con l’altro esame vicino: viene prima, poi il resto del tempo all’altra; nessuna prova da 180 minuti', () => {
+    const { view } = plan({ s: { examDate: day(3), lessons: paths(5, 10, true) }, f: { examDate: day(1), boxes: due(60) } });
+    expect(view.subjects.map((s) => s.id)).toEqual(['fisica', 'statistica']);
+    expect(minutesOf(view)[0]).toBe(30);
+    expect(minutesOf(view)[1]).toBeGreaterThan(60);
+    expect(minutesOf(view)[1]).toBeLessThanOrEqual(90);
+    expect(view.subjects[1]!.items.some((i) => i.type === 'rehearsal')).toBe(false);
+  });
+  test('una prova da 180 minuti sta da sola, e lo dice; consegnata, è fatta', () => {
+    const s = { lessons: paths(5, 10, true), examDate: day(7), attempts: TWO };
+    const f = { examDate: day(20) };
+    const first = plan({ s, f });
+    expect(first.view.subjects.map((x) => x.items.map((i) => i.type))).toEqual([['rehearsal'], []]);
+    expect(first.view.subjects[0]!.notices.join()).toContain('180 minuti, più dei 120');
+    const [item] = plan({ s: { ...s, exams: exams({ lastDay: day(0) }) }, f, now: LATER }, first.save).view.subjects[0]!.items;
+    expect(item).toMatchObject({ type: 'rehearsal', done: true });
+  });
+  test('prova cominciata, anche da un’altra pagina: la voce diventa «riprendila»; il giorno dopo si ripropone quella', () => {
+    const s = { lessons: paths(5, 10, true), examDate: day(7), attempts: TWO };
+    const first = plan({ s });
+    const going = exams({ open: { id: 'p1', label: 'Appello X', left: 100 } });
+    const view = (now: string) => plan({ s: { ...s, exams: going }, now }, first.save).view.subjects[0]!.items[0];
+    for (const now of [LATER, '2027-01-05T09:00:00.000Z']) expect(view(now)).toMatchObject({ title: 'Riprendi la prova: Appello X', path: '/statistica/prove/p1', minutes: 100 });
+  });
+  test('domanda d’orale: fatta quando c’è l’esito, comunque sia andata e da qualunque pagina', () => {
+    const f = { lessons: paths(8, 6, true), oral: oral({ lastDay: day(-1) }) };
+    const first = plan({ f });
+    const item = first.view.subjects[1]!.items.find((i) => i.type === 'oral')!;
+    const attempts = [attempt({ kind: 'theory', exerciseId: `orale:${item.type === 'oral' && item.id}`, outcome: 'fail', at: at(0), simulationId: 'prova:x:y' })];
+    const { view } = plan({ f: { ...f, attempts }, now: LATER }, first.save);
+    expect(view.subjects[1]!.items.filter((i) => i.done)).toEqual([{ ...item, done: true }]);
+    expect(view.subjects[1]!.doneMinutes).toBe(5);
+  });
+  test('prova d’orale a metà: «continua»; finita: fatta', () => {
+    const f = { lessons: paths(8, 6, true), oral: oral(), examDate: day(6) };
+    const first = plan({ f, s: { examDate: day(30) } });
+    const at1 = (o: ReturnType<typeof oral>) => plan({ f: { ...f, oral: o }, s: { examDate: day(30) }, now: LATER }, first.save).view.subjects[1]!.items.find((i) => i.type === 'rehearsal');
+    expect(at1(oral())).toMatchObject({ title: 'Prova d’orale', path: '/fisica/orale/prova' });
+    expect(at1(oral({ halfway: true }))).toMatchObject({ title: 'Continua la prova d’orale' });
+    expect(at1(oral({ lastDay: day(0) }))).toMatchObject({ done: true });
   });
 });
 

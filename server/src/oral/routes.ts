@@ -8,6 +8,7 @@ import type { Lessons } from '../study/lessons.ts';
 import type { TheoryBank } from '../theory/bank.ts';
 import { daysToDue, dueQuestions, nextState, type LeitnerState } from '../theory/leitner.ts';
 import { oralRecordId, type OralBank } from './bank.ts';
+import { examRunId } from './exams.ts';
 import { oralView, pickExam, pickNext } from './select.ts';
 
 export interface OralRoutesDeps {
@@ -24,6 +25,7 @@ const NOT_FOUND = { error: 'domanda non trovata' };
 const NextQuery = z.object({ chapter: z.coerce.number().int().min(1).optional(), not: z.string().max(100).optional() });
 const OutcomeBody = z.object({
   run: z.string().min(1).max(100),
+  exam: z.string().regex(/^[^:]{1,100}$/).optional(),
   said: z.array(z.number().int().min(0)).refine((s) => new Set(s).size === s.length),
   durationMs: z.number().int().min(0),
 }) satisfies z.ZodType<OralOutcomeRequest>;
@@ -82,7 +84,8 @@ export function registerOralRoutes(app: FastifyInstance, { oral, store, bank, ca
     if (!q) return reply.code(404).send(NOT_FOUND);
     const body = OutcomeBody.safeParse(req.body);
     if (!body.success || body.data.said.some((i) => i >= q.points.length)) return reply.code(400).send({ error: 'esito non valido: attesi { run, said, durationMs }' });
-    const { run, said, durationMs } = body.data;
+    const { said, durationMs, exam } = body.data;
+    const run = exam === undefined ? body.data.run : examRunId(exam, body.data.run);
     const { passed } = oralVerdict(q.points, said);
     const record = oralRecordId(q.id);
     const at = now();

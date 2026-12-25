@@ -35,6 +35,8 @@ export interface OralWorkProps {
   view: OralView;
   /** Dove sta la bozza, senza la materia. */
   storageKey: string;
+  /** Il giro della prova intera di cui la domanda fa parte. */
+  exam?: string;
   /** Livello del titolo con la domanda: 1 da sola, 2 dentro la prova. */
   level: 1 | 2;
   /** Una bozza finita un altro giorno non serve più; nella prova invece l'esito resta. */
@@ -45,7 +47,7 @@ export interface OralWorkProps {
   onDone?(done: boolean): void;
 }
 
-export function OralWork({ view, storageKey, level, keepOutcome = false, onCompared, onDone }: OralWorkProps) {
+export function OralWork({ view, storageKey, exam, level, keepOutcome = false, onCompared, onDone }: OralWorkProps) {
   const { id: subject } = useSubject();
   const { value: draft, update, saved } = useStored<OralDraft>(subjectKey(subject, storageKey), newOralDraft, (d) => isOld(d) && !(keepOutcome && d.outcome));
   const { run } = draft;
@@ -53,10 +55,10 @@ export function OralWork({ view, storageKey, level, keepOutcome = false, onCompa
   useEffect(() => { onCompared?.(seen); }, [seen]);
   useEffect(() => { onDone?.(done); }, [done]);
   // Un giro nuovo, anche da un'altra scheda, riparte da capo; ciò che resta di quello prima (tempo, invii) non lo tocca.
-  return <Round key={run} view={view} level={level} draft={draft} saved={saved} update={(change) => update((now) => (now.run !== run ? {} : typeof change === 'function' ? change(now) : change))} />;
+  return <Round key={run} exam={exam} view={view} level={level} draft={draft} saved={saved} update={(change) => update((now) => (now.run !== run ? {} : typeof change === 'function' ? change(now) : change))} />;
 }
 
-function Round({ view, level, draft, saved, update }: Pick<OralWorkProps, 'view' | 'level'> & { draft: OralDraft; saved: boolean; update(change: Change<OralDraft>): void }) {
+function Round({ view, exam, level, draft, saved, update }: Pick<OralWorkProps, 'view' | 'exam' | 'level'> & { draft: OralDraft; saved: boolean; update(change: Change<OralDraft>): void }) {
   const { prefix } = useSubject();
   const { card, outcome } = draft;
   const locked = outcome !== undefined || draft.sent === true;
@@ -91,7 +93,7 @@ function Round({ view, level, draft, saved, update }: Pick<OralWorkProps, 'view'
     update((now) => { last = now; return { sent: true }; });
     const { run, said, elapsedMs } = last;
     try {
-      const done = await oralApi.outcome(prefix, view.id, { run, said, durationMs: Math.round(elapsedMs) });
+      const done = await oralApi.outcome(prefix, view.id, { run, ...(exam !== undefined && { exam }), said, durationMs: Math.round(elapsedMs) });
       // Anche se intanto si è cambiata pagina: l'esito è registrato e la bozza deve saperlo.
       update({ outcome: done, day: today() });
     } catch (e) {

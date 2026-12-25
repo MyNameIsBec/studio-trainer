@@ -1,5 +1,8 @@
 /** Due materie in piccolo, con la forma di quelle vere: Statistica (R e calcolo) e Fisica (solo calcolo). */
 import type { Attempt, CalcSummary, ChapterPath, ExerciseSummary, PathStep } from '@so/shared';
+import type { OralExams } from '../../src/oral/exams.ts';
+import type { OralQuestionInfo } from '../../src/today/context.ts';
+import type { WrittenExams } from '../../src/today/rehearsal.ts';
 import type { SubjectInput } from '../../src/today/subject.ts';
 
 export const NOW = '2027-01-04T09:00:00.000Z';
@@ -26,8 +29,18 @@ export const questions = (chapters: number) => Array.from({ length: chapters * 2
 /** Domande scadute. */
 export const due = (n: number): SubjectInput['boxes'] => new Map(Array.from({ length: n }, (_, i) => [`q${i}`, { box: 1 as const, lastReview: at(-3) }]));
 
+export const exams = (over: Partial<WrittenExams> = {}): WrittenExams => ({
+  held: ['2026-06-25', '2026-07-06'].map((key) => ({ key, label: `Appello ${key}` })), mixed: true, lastDay: null, open: null, ...over,
+});
+/** Due domande d'orale per capitolo. */
+export const oralQuestions = (chapters: number): OralQuestionInfo[] => Array.from({ length: chapters * 2 }, (_, i) => {
+  const chapter = Math.floor(i / 2) + 1;
+  return { id: `o${i}`, question: `Orale ${i}?`, chapter, study: [`${chapter}.${(i % 2) + 1}`] };
+});
+export const oral = (over: Partial<OralExams> = {}): SubjectInput['oral'] => ({ questions: oralQuestions(8), exams: { lastDay: null, halfway: false, ...over } });
+
 export const statistica = (over: Partial<SubjectInput> = {}): SubjectInput => ({
-  id: 'statistica', examDate: null, attempts: [], help: [], r: rExercises, calc: calcExercises(3), questions: questions(5), boxes: new Map(), lessons: paths(5, 10), lessonProblems: [], ...over,
+  id: 'statistica', examDate: null, attempts: [], help: [], r: rExercises, calc: calcExercises(3), questions: questions(5), boxes: new Map(), lessons: paths(5, 10), lessonProblems: [], exams: exams(), ...over,
 });
 export const fisica = (over: Partial<SubjectInput> = {}): SubjectInput => ({
   id: 'fisica', examDate: null, attempts: [], help: [], r: [], calc: calcExercises(8), questions: questions(8), boxes: new Map(), lessons: paths(8, 6), lessonProblems: [], ...over,

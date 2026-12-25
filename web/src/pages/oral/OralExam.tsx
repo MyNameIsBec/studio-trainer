@@ -101,7 +101,7 @@ function Steps({ fresh, state, update, onNew, busy }: { fresh: boolean; state: E
       </ol>
       {step.kind === 'esercizio'
         ? <Exercise key="esercizio" exercise={exam.exercise!} elapsedMs={state.exerciseMs} save={(exerciseMs) => update({ exerciseMs })} onDone={() => markDone(at)} />
-        : <OralWork key={step.view.id} view={step.view} storageKey={examDraftKey(run, step.view.id)} level={2} keepOutcome onDone={(yes) => markDone(at, yes)} />}
+        : <OralWork key={step.view.id} view={step.view} storageKey={examDraftKey(run, step.view.id)} exam={run} level={2} keepOutcome onDone={(yes) => markDone(at, yes)} />}
       <div class="actions oral-next">
         <button type="button" class={done.has(at) ? 'primary' : undefined} onClick={() => go(next ? { at: at + 1 } : { finished: true })}>
           {done.has(at) ? (next ? `Avanti: ${nameOf(next)}` : 'Concludi la prova') : (next ? `Salta: ${nameOf(next)}` : 'Salta e concludi')}

@@ -19,7 +19,9 @@ const calc: CalcExercise[] = [1, 2, 3].map((n) => ({
   instance: () => ({ text: 'Quanto fa?', parts: [{ id: 'x', label: 'x', value: 2, unit: '' }], steps: [] }),
 }));
 const rModule: CodeExerciseModule = {
-  kind: 'r', list: () => rExercises, view: () => null, solution: () => null, hint: () => null, chapterOf: () => 1, grade: () => Promise.reject(new Error('non serve')),
+  kind: 'r', list: () => rExercises,
+  view: (id) => ({ ...rExercises.find((e) => e.id === id)!, trace: '', originalTrace: '', starter: '', language: 'r', fileName: 'x.R', hintCount: 0, source: { note: '', section: '', link: '' } }),
+  solution: () => null, hint: () => null, chapterOf: () => 1, grade: () => Promise.reject(new Error('non serve')),
 };
 let tmp: string;
 let soStore: ProgressStore;
@@ -103,4 +105,32 @@ test('niente finisce nei progressi di Sistemi Operativi', async () => {
   await put({ minutesPerDay: 60, examDates: { fisica: '2027-01-25' } });
   await get();
   for (const key of ['study', 'plan-day', 'today-minutes', 'today-day']) expect(soStore.getSetting(key)).toBeNull();
+});
+
+test('Statistica: la prova consegnata segna la voce, quella in corso diventa «riprendila»', async () => {
+  const [stat] = subjects;
+  for (const e of ['e1', 'e2', 'e3', 'e4']) stat!.store.addAttempt({ kind: 'r', exerciseId: `2026-01-22-${e}`, chapter: 1, outcome: 'pass', durationMs: 0, at: '2026-12-30T10:00:00.000Z', simulationId: null });
+  await put({ examDates: { statistica: '2027-01-12' } });
+  const rehearsal = async () => (await get()).subjects.flatMap((s) => s.items.filter((i) => i.type === 'rehearsal'));
+  expect(await rehearsal()).toMatchObject([{ title: expect.stringContaining('2026-06-25'), path: '/statistica/prove', minutes: 180 }]);
+  const start = await app.inject({ method: 'POST', url: '/api/statistica/exams', payload: { kind: 'appello', key: '2026-06-25', durationMin: 180 } });
+  expect(start.statusCode, start.body).toBeLessThan(300);
+  const { id } = start.json().spec as { id: string };
+  vi.setSystemTime(new Date('2027-01-04T10:00:00.000Z'));
+  expect(await rehearsal()).toMatchObject([{ title: expect.stringMatching(/^Riprendi la prova: .*2026-06-25/), path: `/statistica/prove/${id}`, minutes: 120 }]);
+  expect((await app.inject({ method: 'POST', url: `/api/statistica/exams/${id}/submit`, payload: { work: {} } })).statusCode).toBeLessThan(300);
+  expect(await rehearsal()).toMatchObject([{ done: true }]);
+  // La prossima è quella del 6 luglio, a 4 giorni.
+  vi.setSystemTime(new Date('2027-01-08T09:00:00.000Z'));
+  expect(await rehearsal()).toMatchObject([{ title: expect.stringContaining('2026-07-06') }]);
+});
+
+test('Fisica: le domande d’orale vere entrano nel piano e l’esito le segna', async () => {
+  const fis = subjects[1]!;
+  const [q] = fis.oral!.list();
+  fis.store.setBox(`orale:${q!.id}`, { box: 1, lastReview: '2027-01-01T09:00:00.000Z' });
+  const item = async () => (await get()).subjects[1]!.items.find((i) => i.type === 'oral');
+  expect(await item()).toMatchObject({ id: q!.id, review: true, minutes: 5 });
+  expect((await app.inject({ method: 'POST', url: `/api/fisica/oral/${q!.id}/outcome`, payload: { run: 'g', said: [], durationMs: 1 } })).statusCode).toBe(200);
+  expect(await item()).toMatchObject({ id: q!.id, done: true });
 });

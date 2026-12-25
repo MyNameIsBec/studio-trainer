@@ -9,7 +9,7 @@ type Boxes = Map<string, LeitnerState>;
 
 /** Anche un capitolo che va benissimo può uscire. */
 const MIN_WEIGHT = 0.1;
-const QUESTIONS = 3;
+export const QUESTIONS = 3;
 
 export const oralBrief = ({ id, question, minutes, outside }: OralQuestion) => ({ id, question, minutes, ...(outside && { outside }) });
 export const oralView = (q: OralItem): OralView => ({ ...oralBrief(q), chapter: q.chapter });
