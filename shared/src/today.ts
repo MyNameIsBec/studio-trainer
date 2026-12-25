@@ -43,3 +43,6 @@ export interface TodaySettingsChange {
   minutesPerDay?: number;
   examDates?: Partial<Record<PlannedSubject, string | null>>;
 }
+
+/** L'appello ("2026-07-06") da cui viene un esercizio in R, dal suo id; `null` se l'id non lo dice. */
+export const parseExerciseDate = (id: string): string | null => /^(\d{4}-\d{2}-\d{2})-e\d$/.exec(id)?.[1] ?? null;

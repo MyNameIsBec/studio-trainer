@@ -89,7 +89,7 @@ export const subjectLessons = (config: Config, { profile, store, bank, modules, 
 
 const ExamDate = z.looseObject({ examDate: z.iso.date().nullable() });
 
-function examDateOf(store: ProgressStore): string | null {
+export function examDateOf(store: ProgressStore): string | null {
   try {
     return ExamDate.parse(JSON.parse(store.getSetting(SETTINGS_KEY) ?? 'null')).examDate;
   } catch {
@@ -98,7 +98,7 @@ function examDateOf(store: ProgressStore): string | null {
 }
 
 /** Le tappe, e ciò che delle note non si legge. */
-function pathsOf(lessons: Lessons | undefined): { paths: ChapterPath[]; problems: string[] } {
+export function pathsOf(lessons: Lessons | undefined): { paths: ChapterPath[]; problems: string[] } {
   try {
     const paths = lessons?.paths() ?? [];
     return { paths, problems: [...new Set(paths.flatMap((p) => p.problem ?? []))] };

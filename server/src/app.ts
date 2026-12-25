@@ -12,6 +12,7 @@ import { registerPromemoriaRoutes } from './routes/promemoria.ts';
 import { registerProgressRoutes } from './routes/progress.ts';
 import { registerStudyRoutes } from './routes/study.ts';
 import { registerSimulationRoutes } from './routes/simulation.ts';
+import { registerTodayRoutes } from './routes/today.ts';
 import { registerTheoryRoutes } from './routes/theory.ts';
 import { registerExerciseRoutes } from './exercises/routes.ts';
 import type { CodeExerciseModule } from './exercises/types.ts';
@@ -67,6 +68,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   const others = (deps.subjects ?? []).map((s): SubjectContext => ({ ...s, lessons: s.lessons ?? subjectLessons(config, s) }));
   for (const s of others) mountSubject(app, s);
+  registerTodayRoutes(app, others);
   const all = [{ profile: SUBJECTS.so, store, bank, modules, lessons }, ...others];
   app.get('/api/subjects', async () => all.map((s) => subjectOverview(config, s)));
 

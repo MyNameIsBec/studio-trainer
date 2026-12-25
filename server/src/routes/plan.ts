@@ -62,7 +62,7 @@ function lessonsOf(lessons: PlanRoutesDeps['lessons']): Pick<PlanInput, 'lessons
   }
 }
 
-function questionsOf(bank: TheoryBank): PlanQuestion[] {
+export function questionsOf(bank: TheoryBank): PlanQuestion[] {
   return [
     ...bank.chapters().flatMap(({ chapter }) => bank.byChapter(chapter).map(({ id, sezione, topic }) => ({ id, chapter, sezione, topic }))),
     ...bank.extraSets().flatMap(({ key, chapter }) => bank.byExtra(key).map(({ id, sezione, topic }) => ({ id, chapter, sezione, topic, set: key }))),
