@@ -67,12 +67,12 @@
       "origine": "esame",
       "topic": "intervalli-test",
       "exercise": "2026-02-05-e4",
-      "stem": "L’intervallo al 95% per la caffeina media è [79,48; 80,74] mg. Che cosa non si può affermare?",
+      "stem": "L’intervallo al 95% per la caffeina media è [79,48; 80,74] mg. Quale affermazione è sbagliata?",
       "options": [
-        "Che, a parità di altre condizioni, con più bottiglie l’intervallo sarebbe più stretto",
-        "Che un test bilaterale al 5% non rifiuterebbe l’ipotesi di una media uguale a 80 mg",
-        "Che il 95% delle bottiglie contiene fra 79,48 e 80,74 mg di caffeina",
-        "Che una media di 79,6 mg è compatibile con i dati, al livello di confidenza del 95%"
+        "A parità di altre condizioni, con più bottiglie l’intervallo sarebbe più stretto",
+        "Un test bilaterale al 5% non rifiuterebbe l’ipotesi di una media uguale a 80 mg",
+        "Il 95% delle bottiglie contiene fra 79,48 e 80,74 mg di caffeina",
+        "Una media di 79,6 mg è compatibile con i dati, al livello di confidenza del 95%"
       ],
       "correct": [
         2
