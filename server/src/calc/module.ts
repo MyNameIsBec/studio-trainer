@@ -3,6 +3,7 @@ import {
   checkPart, expectedText, needsUnit,
   type CalcCheck, type CalcExercise, type CalcInstance, type CalcLawResult, type CalcSummary, type CalcView,
 } from '@so/shared';
+import { stillInNote } from '../study/errata.ts';
 
 export interface CalcModule {
   list(): CalcSummary[];
@@ -50,15 +51,21 @@ function validate(exercises: CalcExercise[]): Map<string, CalcExercise> {
   return byId;
 }
 
-export function createCalcModule(exercises: CalcExercise[]): CalcModule {
+/** `noteOf`: il testo della nota di un capitolo, `null` se non si legge. */
+export function createCalcModule(exercises: CalcExercise[], noteOf: (chapter: number) => string | null = () => null): CalcModule {
   const byId = validate(exercises);
   const summary = ({ id, title, chapter, study }: CalcExercise): CalcSummary => ({ id, title, chapter, study });
+  const warningOf = ({ chapter, studyWarning, studyQuote }: CalcExercise): string | undefined => {
+    const note = studyWarning && studyQuote ? noteOf(chapter) : null;
+    return note === null || stillInNote(studyQuote!, note) ? studyWarning : undefined;
+  };
   return {
     list: () => exercises.map(summary),
     view(id, seed) {
       const e = byId.get(id);
       if (!e) return null;
       const { text, parts, origin } = e.instance(seed);
+      const studyWarning = warningOf(e);
       // Campo per campo: ciò che si aggiunge all'esercizio non deve finire allo studente da sé.
       return {
         ...summary(e), seed, text,
@@ -67,7 +74,7 @@ export function createCalcModule(exercises: CalcExercise[]): CalcModule {
         ...(e.richiamo ? { richiamo: e.richiamo } : {}),
         ...(e.variants ? { variants: e.variants } : {}),
         ...(origin ? { origin } : {}),
-        ...(e.studyWarning ? { studyWarning: e.studyWarning } : {}),
+        ...(studyWarning ? { studyWarning } : {}),
       };
     },
     check(id, seed, answers, law) {

@@ -5,6 +5,7 @@ import { expect, test } from 'vitest';
 import { SUBJECTS } from '@so/shared';
 import { loadConfig } from '../../src/config.ts';
 import { loadErrata, missingQuotes, stillInNote } from '../../src/study/errata.ts';
+import { loadStatistica } from '../../src/calc/statistica/index.ts';
 import { buildSteps } from '../../src/study/lessons.ts';
 
 const subject = SUBJECTS.statistica;
@@ -54,4 +55,14 @@ test('citazioni che non sono più nelle note: si avverte, senza fallire', () => 
     return [`- ${voce}\n  non c’è più: ${missing.map((q) => `«${q}»`).join(', ')}\n  ${outcome}`];
   });
   if (lines.length > 0) console.warn(`Note di Statistica cambiate rispetto a errata.json:\n${lines.join('\n')}`);
+});
+
+test('gli avvisi accanto agli esercizi citano ciò che cita la lezione: spariscono insieme', () => {
+  const warned = loadStatistica(contentDir).filter((e) => e.studyWarning);
+  expect(warned.map((e) => e.id)).toEqual(['intervallo-media-sigma-ignota', 'test-media-sigma-ignota']);
+  for (const { id, study, studyQuote } of warned) {
+    const lesson = errata.filter((v) => v.sezioni!.includes(study[0]!)).map((v) => v.nota).join(' ');
+    expect(studyQuote, id).toMatch(/«[^»]+»/);
+    for (const [quote] of studyQuote!.matchAll(/«[^»]+»/g)) expect(lesson, id).toContain(quote);
+  }
 });

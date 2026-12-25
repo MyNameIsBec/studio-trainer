@@ -70,6 +70,6 @@ La media **scritta** nella traccia dei test (per esempio 40,4417) è un dato: ri
 - `study`: solo le sezioni necessarie. L'esercizio è pronto quando si è arrivati all'ultima, quindi una sezione di riepilogo in fondo alla nota lo rimanderebbe a fine capitolo.
 - `names`: come si può scrivere l'unità; il primo è quello della domanda e compare nei messaggi. Senza `names` il valore è un numero puro.
 - I simboli dei quantili si definiscono nella domanda della scelta con `quantiles(...)`.
-- `studyWarning`: un errore della nota che lo studente leggerebbe seguendo il collegamento alla teoria.
+- `studyWarning`: un errore della nota che lo studente leggerebbe seguendo il collegamento alla teoria. `studyQuote` ripete le citazioni di `errata.json`: quando nella nota non ce n'è più nessuna, l'avviso sparisce.
 - Righe di R: `['codice', 'parte']`; il valore accanto lo aggiunge `lib.ts`. Il test le esegue tutte.
 - Quello che cambia il risultato va fissato nella traccia: correzione di continuità, segno della statistica, valore critico in valore assoluto, che cosa si intende per ampiezza.

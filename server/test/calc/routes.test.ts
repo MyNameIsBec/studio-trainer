@@ -123,5 +123,12 @@ test('esercizio con un elenco di varianti: la vista dice quante sono', () => {
   expect(listed.view('b', 3)).not.toHaveProperty('variants');
   const told = createCalcModule([{ ...base, id: 'c', studyWarning: 'Attenzione', instance: () => ({ ...base.instance(), origin: 'Da un appello.' }) }]);
   expect(told.view('c', 3)).toMatchObject({ origin: 'Da un appello.', studyWarning: 'Attenzione' });
+  const quoted = { ...base, id: 'd', chapter: 3, studyWarning: 'Attenzione', studyQuote: '«p = 0.060» «s = 7.74»' };
+  const shown = (note: string | null) => createCalcModule([quoted], (chapter) => (chapter === 3 ? note : null)).view('d', 0)!.studyWarning;
+  expect(shown('Qui **p = 0.060**, e basta')).toBe('Attenzione');
+  // corretta la nota, l'avviso sparisce; se la nota non si legge resta
+  expect(shown('Qui p = 0.026 e s = 5.94')).toBeUndefined();
+  expect(shown(null)).toBe('Attenzione');
+  expect(createCalcModule([quoted]).view('d', 0)).not.toHaveProperty('studyQuote');
   for (const field of ['origin', 'studyWarning']) expect(listed.view('b', 3)).not.toHaveProperty(field);
 });

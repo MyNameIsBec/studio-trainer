@@ -34,8 +34,16 @@ const bank = loadTheoryBank(path.join(config.contentDir, 'theory'));
 const r = await openRModules(subjectContentDir(config, 'statistica'), executor);
 for (const problem of r.problems) console.error(problem);
 if (r.modules.some((m) => m.missingTools?.length)) console.error('Manca R: gli esercizi di Statistica si vedono ma non si eseguono, tutto il resto funziona; installa R e riprova.');
+/** Riletta a ogni richiesta: chi corregge la nota non deve riavviare. */
+const statisticaNote = (chapter: number): string | null => {
+  try {
+    return fs.readFileSync(path.join(config.vaultDir, SUBJECTS.statistica.chapters[chapter - 1]!.note), 'utf8');
+  } catch {
+    return null;
+  }
+};
 const subjects = [
-  openSubject(config, SUBJECTS.statistica, r.modules, createCalcModule(loadStatistica(config.contentDir)), r.problems),
+  openSubject(config, SUBJECTS.statistica, r.modules, createCalcModule(loadStatistica(config.contentDir), statisticaNote), r.problems),
   openSubject(config, SUBJECTS.fisica, [], createCalcModule(FISICA)),
 ];
 const app = buildApp({ config, store, executor, modules, bank, subjects });

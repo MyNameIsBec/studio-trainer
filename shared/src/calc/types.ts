@@ -71,6 +71,8 @@ export interface CalcExercise {
   richiamo?: string;
   /** Un'avvertenza sulle sezioni di `study` (markdown), per esempio un errore della nota: si legge accanto ai collegamenti. */
   studyWarning?: string;
+  /** Le parole sbagliate della nota di `chapter`, fra «»: quando non ce n'è più nessuna l'avviso sparisce. Senza, resta sempre. */
+  studyQuote?: string;
   /** Quante istanze diverse ci sono, se vengono da un elenco: il seme sceglie con `variantIndex`. */
   variants?: number;
   /** Stesso seme, stessa istanza. Il seme 0 dà i dati originali della nota. */

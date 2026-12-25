@@ -124,6 +124,7 @@ Costruisci l'intervallo di confidenza al **${level(conf)}** per ${m.mean} $\\mu$
 export const mediaIgnota: StatExercise<Interval & { s?: number }> = {
   id: 'intervallo-media-sigma-ignota', title: 'Intervallo per una media: variabilità da stimare', chapter: 3, study: ['3.10', '3.4'], source: exam('25 Giugno', 4),
   studyWarning: 'Attenzione: in §10 la nota scrive l\'intervallo [992,11; 1000,49]; con quei dati è [991,55; 1000,05].',
+  studyQuote: '«`992.1096 1000.4904`» «$[992.11, 1000.49]$»',
   law: {
     question: tex`Popolazione normale, campione piccolo. Vuoi un intervallo di confidenza per $\mu$ e della variabilità conosci solo quella **del campione**. Quale usi? ${quantiles('z', 't')}`,
     options: [MEAN_OPTIONS[1]!, tex`Normale: $\bar x \pm z_{1-\alpha/2}\,\dfrac{s}{\sqrt n}$`, MEAN_OPTIONS[2]!, tex`$t$ di Student con $n$ gradi di libertà: $\bar x \pm t_{1-\alpha/2}\,\dfrac{s}{\sqrt n}$`],
@@ -304,6 +305,7 @@ export const testIgnota: StatExercise<MeanTest> = {
   id: 'test-media-sigma-ignota', title: 'Verificare una media: variabilità da stimare', chapter: 3, study: ['3.19', '3.16', '3.17'], source: exam('25 Giugno', 4),
   added: { 0: 'media e deviazione standard sono già calcolate dal campione', 1: 'media e deviazione standard sono già calcolate dal campione' },
   studyWarning: 'Attenzione: in §19 la nota scrive p = 0,060 e non rifiuta $H_0$; con quei dati s = 5,94, p = 0,026 e al 5% si rifiuta.',
+  studyQuote: '«`t = -1.7152, df = 9, p-value = 0.06018`» «`s <- sd(x) # 7.74`» «p-value = 0.060 > 0.05 → non si rifiuta $H_0$»',
   law: {
     question: tex`Vuoi verificare un'ipotesi su $\mu$. La popolazione è normale e della variabilità conosci solo quella **del campione**. Quale statistica usi?`,
     options: [Z_TEST.replace(tex`\sigma/`, 's/'), CHI_TEST, T_TEST, T_TEST.replace('n-1', 'n')],
