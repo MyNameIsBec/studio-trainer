@@ -1,0 +1,83 @@
+{
+ "chapter": 3,
+ "title": "Intervalli di Confidenza e Test di Ipotesi",
+ "note": "Statistica/Intervalli di Confidenza e Test di Ipotesi.md",
+ "questions": [
+  {
+   "id": "c03-q640",
+   "type": "mcq",
+   "sezione": "3.16",
+   "origine": "esame",
+   "topic": "intervalli-test",
+   "exercise": "2026-06-25-e4",
+   "stem": "Il test su μ = 40 dà t = 0,904 e p-value 0,385. Quale conclusione va scritta?",
+   "options": [
+    "Il tempo medio è 40 secondi, con una probabilità del 38,5%",
+    "Non si rifiuta H₀: i dati sono compatibili con un tempo medio di 40 secondi, ma non lo dimostrano",
+    "Si accetta H₀: è dimostrato che il tempo medio della procedura è di 40 secondi esatti",
+    "Si rifiuta H₀, perché la media osservata, 40,44 secondi, è diversa da 40"
+   ],
+   "correct": [
+    1
+   ],
+   "spiegazione": "Il p-value è la probabilità, se μ fosse davvero 40, di osservare una media almeno così distante: 38,5%, quindi nulla di strano. Non è la probabilità che μ sia 40. Non rifiutare non equivale a dimostrare: anche 39,5 o 41 sarebbero compatibili con questi dati. E una media campionaria diversa da 40 è normale, perché il campione oscilla."
+  },
+  {
+   "id": "c03-q641",
+   "type": "mcq",
+   "sezione": "3.11",
+   "origine": "esame",
+   "topic": "intervalli-test",
+   "exercise": "2026-06-25-e4",
+   "stem": "L'intervallo per μ usa il quantile 3,106 della t con 11 gradi di libertà, e non 2,576 della normale. Perché?",
+   "options": [
+    "Perché la varianza è stimata dal campione: questa incertezza in più allarga l'intervallo",
+    "Perché i tempi non sono normali, e la t di Student si usa quando manca la normalità",
+    "Perché il livello di confidenza è il 99%: al 95% i due quantili sarebbero uguali",
+    "Perché n è minore di 30: con un campione così piccolo la t si usa anche se la varianza della popolazione è nota"
+   ],
+   "correct": [
+    0
+   ],
+   "spiegazione": "Se σ è ignota la si sostituisce con s, che cambia da un campione all'altro: la t ha code più pesanti proprio per questo, e si avvicina alla normale quando n cresce. Con σ nota e dati normali si userebbe la normale anche con 12 osservazioni. La t richiede la normalità dei dati, non la sostituisce. Al 95% i quantili sarebbero 2,201 e 1,960, ancora diversi."
+  },
+  {
+   "id": "c03-q642",
+   "type": "mcq",
+   "sezione": "3.8",
+   "origine": "esame",
+   "topic": "intervalli-test",
+   "exercise": "2026-06-25-e4",
+   "stem": "Che differenza c'è tra il livello di confidenza del 99% e il livello di significatività α = 0,05?",
+   "options": [
+    "Sono la stessa cosa: tutti e due indicano la probabilità che la conclusione tratta dal campione sia giusta",
+    "Il primo è la probabilità che μ stia nell'intervallo, il secondo la probabilità che H₀ sia vera",
+    "Il primo si calcola dai dati dopo il campionamento, il secondo si sceglie prima",
+    "Il primo dice quanto spesso il metodo produce intervalli che contengono μ, il secondo quanto spesso si rifiuta una H₀ vera"
+   ],
+   "correct": [
+    3
+   ],
+   "spiegazione": "Entrambi si fissano prima e descrivono come si comporta il metodo su molti campioni. Il livello di confidenza è la frequenza con cui gli intervalli contengono il parametro; α è la frequenza con cui il test rifiuta un'ipotesi vera. Nessuno dei due è la probabilità che μ stia in questo intervallo o che H₀ sia vera: μ è fisso. Ciò che si calcola dai dati è il p-value."
+  },
+  {
+   "id": "c03-q643",
+   "type": "mcq",
+   "sezione": "3.8",
+   "origine": "esame",
+   "topic": "intervalli-test",
+   "exercise": "2026-06-25-e4",
+   "stem": "L'intervallo al 99% per μ è [38,92; 41,96] e contiene 40. Quale affermazione sul test al 5% è corretta?",
+   "options": [
+    "Si può già concludere che il test al 5% non rifiuta, perché 40 è dentro l'intervallo",
+    "Non basta: al test al 5% corrisponde l'intervallo al 95%, più stretto, da controllare a parte",
+    "L'intervallo e il test non hanno alcun legame: il primo stima μ e il secondo decide su un'ipotesi",
+    "Il test al 5% rifiuta, perché 40 non è il centro dell'intervallo"
+   ],
+   "correct": [
+    1
+   ],
+   "spiegazione": "Un test bilaterale al livello α rifiuta un valore quando sta fuori dall'intervallo di livello 1 − α. Per α = 0,05 serve l'intervallo al 95%, [39,37; 41,52]: contiene 40, quindi non si rifiuta. Da quello al 99% si ricava solo che non si rifiuta all'1%: un valore tra i due intervalli, come 39,1, sarebbe rifiutato al 5% ma non all'1%."
+  }
+ ]
+}

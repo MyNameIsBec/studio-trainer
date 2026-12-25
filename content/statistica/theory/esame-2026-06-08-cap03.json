@@ -1,0 +1,64 @@
+{
+ "chapter": 3,
+ "title": "Intervalli di Confidenza e Test di Ipotesi",
+ "note": "Statistica/Intervalli di Confidenza e Test di Ipotesi.md",
+ "questions": [
+  {
+   "id": "c03-q610",
+   "type": "mcq",
+   "sezione": "3.8",
+   "origine": "esame",
+   "topic": "intervalli-test",
+   "exercise": "2026-06-08-e4",
+   "stem": "L'intervallo di confidenza al 95% per la proporzione di studenti che usano R è [0,493; 0,707]. Quale interpretazione è corretta?",
+   "options": [
+    "Il vero p ha il 95% di probabilità di trovarsi tra 0,493 e 0,707",
+    "Prendendo nuovi campioni di 80 studenti, la proporzione osservata sarà tra 0,493 e 0,707 nel 95% dei casi",
+    "Il 95% degli studenti usa R tra il 49,3% e il 70,7% del tempo",
+    "Costruendo l'intervallo in questo modo su molti campioni, circa il 95% conterrebbe il vero p"
+   ],
+   "correct": [
+    3
+   ],
+   "spiegazione": "Il vero p è un numero fisso: questo intervallo lo contiene oppure no. Il 95% è la frequenza con cui il metodo riesce, su molti campioni ripetuti. L'intervallo riguarda la proporzione nella popolazione, non quella di un nuovo campione, che oscilla anche per conto suo, e nemmeno i comportamenti dei singoli studenti."
+  },
+  {
+   "id": "c03-q611",
+   "type": "mcq",
+   "sezione": "3.12",
+   "origine": "esame",
+   "topic": "intervalli-test",
+   "exercise": "2026-06-08-e4",
+   "stem": "L'intervallo al 95% [0,493; 0,707] contiene 0,5. Un collega scrive: «Quindi usa R esattamente la metà degli studenti». Che cosa si può dire davvero?",
+   "options": [
+    "Il collega ha ragione: un valore che cade dentro l'intervallo di confidenza è confermato dai dati",
+    "0,5 è compatibile con i dati, ma lo sono anche tutti gli altri valori dell'intervallo",
+    "È falso: la stima è 0,60, quindi p è certamente maggiore di 0,5",
+    "Non si può dire nulla su 0,5 senza rifare il campione con n più grande"
+   ],
+   "correct": [
+    1
+   ],
+   "spiegazione": "Stare dentro l'intervallo significa che il valore non è escluso dai dati, non che è quello vero: 0,55 e 0,65, più vicini alla stima, sono anzi più compatibili di 0,5, che sta quasi al bordo. La stima puntuale 0,60 da sola non esclude 0,5, perché ha un errore standard di 0,055. Qualcosa però si può dire già ora: al livello del 5% non ci sono prove sufficienti che p sia diverso da 0,5."
+  },
+  {
+   "id": "c03-q612",
+   "type": "mcq",
+   "sezione": "3.14",
+   "origine": "esame",
+   "topic": "intervalli-test",
+   "exercise": "2026-06-08-e4",
+   "stem": "A parità di proporzione osservata, si vuole un intervallo largo la metà. Di quanto deve aumentare il campione di 80 studenti?",
+   "options": [
+    "A 160, il doppio: l'ampiezza è inversamente proporzionale a n",
+    "A 113 circa: basta moltiplicare n per la radice di 2",
+    "A 320, il quadruplo: l'ampiezza è inversamente proporzionale alla radice di n",
+    "Non serve aumentarlo: basta alzare il livello di confidenza"
+   ],
+   "correct": [
+    2
+   ],
+   "spiegazione": "L'ampiezza è 2 · z · √(p̂(1 − p̂)/n): n è sotto radice, quindi per dividerla per 2 bisogna moltiplicare n per 4. Raddoppiando n l'ampiezza si riduce solo di circa il 29%. Alzare il livello di confidenza fa l'effetto opposto: il quantile z cresce e l'intervallo si allarga."
+  }
+ ]
+}

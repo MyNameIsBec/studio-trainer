@@ -1,0 +1,45 @@
+{
+ "chapter": 4,
+ "title": "Regressione Lineare con R",
+ "note": "Statistica/Regressione Lineare con R.md",
+ "questions": [
+  {
+   "id": "c04-q610",
+   "type": "mcq",
+   "sezione": "4.3",
+   "origine": "esame",
+   "topic": "regressione",
+   "exercise": "2026-06-08-e1",
+   "stem": "La retta stimata è Life Exp = 72,39 − 1,296 · Illiteracy. Quale interpretazione della pendenza è corretta?",
+   "options": [
+    "Se uno stato riduce l'analfabetismo di un punto, la sua aspettativa di vita aumenterà di 1,3 anni",
+    "A un aumento dell'1,296% dell'analfabetismo corrisponde un anno di vita in meno",
+    "Al crescere dell'analfabetismo l'aspettativa di vita scende dell'1,296% per ogni punto",
+    "Tra stati che differiscono di un punto di analfabetismo, l'aspettativa di vita differisce in media di 1,3 anni"
+   ],
+   "correct": [
+    3
+   ],
+   "spiegazione": "La pendenza è la variazione media della risposta, in anni, per un'unità in più dell'esplicativa, cioè un punto percentuale. Non è una percentuale, e non va letta al contrario. Sono dati osservati, uno per stato: descrivono un'associazione e non garantiscono che cosa accadrebbe intervenendo sull'analfabetismo, perché altre cause, come la povertà, possono agire su entrambe le variabili."
+  },
+  {
+   "id": "c04-q611",
+   "type": "mcq",
+   "sezione": "4.6",
+   "origine": "esame",
+   "topic": "regressione",
+   "exercise": "2026-06-08-e1",
+   "stem": "Nel modello di `Life Exp` su `Illiteracy` si trova R² = 0,346, con p-value della pendenza 0,000007. Come vanno letti insieme?",
+   "options": [
+    "La relazione lineare è significativa, ma circa due terzi della variabilità restano non spiegati",
+    "I due risultati si contraddicono: con un p-value così piccolo R² dovrebbe essere molto più vicino a 1",
+    "Il modello è corretto nel 34,6% degli stati, e questa quota è significativa",
+    "La pendenza non è affidabile, perché R² è inferiore a 0,5"
+   ],
+   "correct": [
+    0
+   ],
+   "spiegazione": "Il p-value riguarda l'ipotesi che la pendenza sia zero: qui è molto poco compatibile con i dati. R² misura un'altra cosa, la quota di variabilità della risposta spiegata dalla retta: il 34,6%. Una pendenza può essere molto significativa e la retta spiegare solo una parte della variabilità. R² non è una quota di osservazioni ben previste, e non ha una soglia oltre la quale la pendenza diventa affidabile."
+  }
+ ]
+}

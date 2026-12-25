@@ -1,0 +1,83 @@
+{
+ "chapter": 5,
+ "title": "ANOVA con R",
+ "note": "Statistica/ANOVA con R.md",
+ "questions": [
+  {
+   "id": "c05-q640",
+   "type": "mcq",
+   "sezione": "5.4",
+   "origine": "esame",
+   "topic": "anova",
+   "exercise": "2026-06-25-e3",
+   "stem": "Nel campione il raffreddamento riduce l'assorbimento di 3,6 unità nel Quebec e di 10,1 nel Mississippi. L'interazione ha p-value 0,064. Quale commento è corretto, al livello del 5%?",
+   "options": [
+    "L'interazione c'è: 10,1 è quasi il triplo di 3,6 e il p-value è vicino a 0,05",
+    "L'interazione non c'è: il raffreddamento ha lo stesso effetto nelle due origini",
+    "La differenza c'è nel campione, ma non basta per affermare che ci sia un'interazione nella popolazione",
+    "Il raffreddamento non ha effetto, perché il p-value dell'interazione è maggiore di 0,05"
+   ],
+   "correct": [
+    2
+   ],
+   "spiegazione": "Le medie descrivono il campione; il test chiede se una differenza così può venire dal caso, e con p = 0,064 al 5% non si rifiuta. Non rifiutare non vuol dire dimostrare che l'effetto sia uguale, tanto più con un valore vicino alla soglia. L'effetto del trattamento si legge in un'altra riga, dove il p-value è 0,0002."
+  },
+  {
+   "id": "c05-q641",
+   "type": "mcq",
+   "sezione": "5.4",
+   "origine": "esame",
+   "topic": "anova",
+   "exercise": "2026-06-25-e3",
+   "stem": "Che cosa significa, in questa ANOVA, l'effetto principale di `Treatment` (p-value 0,0002)?",
+   "options": [
+    "Che il raffreddamento riduce l'assorbimento della stessa quantità in ogni singola pianta",
+    "Che, facendo la media sulle due origini, piante raffreddate e non raffreddate hanno assorbimento medio diverso",
+    "Che c'è una probabilità dello 0,02% che il raffreddamento non abbia alcun effetto sull'assorbimento delle piante",
+    "Che il trattamento conta più dell'origine, che ha un p-value diverso"
+   ],
+   "correct": [
+    1
+   ],
+   "spiegazione": "L'effetto principale confronta le medie dei livelli di un fattore, mediate sui livelli dell'altro: 30,6 contro 23,8. Non dice che l'effetto sia uguale per tutte le piante. Il p-value è la probabilità di dati così estremi se l'effetto fosse nullo, non la probabilità che sia nullo. L'origine ha un F più grande (52,5 contro 15,4), quindi semmai conta di più."
+  },
+  {
+   "id": "c05-q642",
+   "type": "mcq",
+   "sezione": "5.3",
+   "origine": "esame",
+   "topic": "anova",
+   "exercise": "2026-06-25-e3",
+   "stem": "Tra le quattro combinazioni, Quebec-raffreddate e Mississippi-non raffreddate hanno medie 31,8 e 26,0 e p-value di Tukey 0,096. Come si commenta?",
+   "options": [
+    "Le due medie sono uguali nella popolazione: il test lo ha accertato",
+    "Il test è sbagliato: una differenza di 5,8 unità è troppo grande per non essere significativa",
+    "Le due combinazioni differiscono, perché l'ANOVA ha trovato significativi entrambi i fattori",
+    "Le medie osservate sono diverse, ma al 5% la differenza non è significativa"
+   ],
+   "correct": [
+    3
+   ],
+   "spiegazione": "Se una differenza è significativa dipende anche dalla dispersione e dal numero di osservazioni: l'intervallo di Tukey va da −0,7 a 12,3 e contiene lo zero. Questo non prova che le medie siano uguali. La significatività dei fattori riguarda le medie marginali e non si trasferisce a ogni coppia di celle, tanto più che qui i due effetti vanno in direzioni opposte."
+  },
+  {
+   "id": "c05-q643",
+   "type": "mcq",
+   "sezione": "5.6",
+   "origine": "esame",
+   "topic": "anova",
+   "exercise": "2026-06-25-e3",
+   "stem": "I residui dell'ANOVA non risultano normali e le deviazioni standard delle celle vanno da 4,1 a 9,6. Che cosa si scrive?",
+   "options": [
+    "I risultati vanno buttati: senza normalità e varianze uguali un'ANOVA non dice nulla",
+    "Niente: con 84 osservazioni le ipotesi del modello non contano più e non occorre nominarle",
+    "Le ipotesi non sono ben rispettate: i p-value sono approssimati e quello dell'interazione, vicino a 0,05, va letto con prudenza",
+    "I p-value sono comunque esatti, perché le quattro celle hanno la stessa numerosità"
+   ],
+   "correct": [
+    2
+   ],
+   "spiegazione": "Con celle di uguale numerosità l'ANOVA è abbastanza robusta: effetti molto netti, come quello dell'origine, restano credibili. I p-value però sono approssimati, e un valore vicino alla soglia può spostarsi da una parte o dall'altra. Verificare le ipotesi e dirlo fa parte del commento. Qui c'è anche un altro limite: ogni pianta è misurata sette volte."
+  }
+ ]
+}

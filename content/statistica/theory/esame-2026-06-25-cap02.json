@@ -1,0 +1,64 @@
+{
+ "chapter": 2,
+ "title": "Probabilità e Teorema di Bayes",
+ "note": "Statistica/Probabilità e Teorema di Bayes.md",
+ "questions": [
+  {
+   "id": "c02-q640",
+   "type": "mcq",
+   "sezione": "2.2",
+   "origine": "esame",
+   "topic": "probabilita",
+   "exercise": "2026-06-25-e2",
+   "stem": "P(tavolo di gruppo) è 0,30; sapendo che la prenotazione non è stata annullata diventa 0,311. Perché cambia così poco?",
+   "options": [
+    "Perché il tipo di prenotazione e l'annullamento sono indipendenti, e la differenza è un arrotondamento",
+    "Perché quasi tutte le prenotazioni, di entrambi i tipi, non vengono annullate: l'informazione distingue poco",
+    "Perché il teorema di Bayes corregge sempre di poco la probabilità iniziale",
+    "Perché i tavoli di gruppo sono meno dei posti singoli, e gli eventi rari non si aggiornano"
+   ],
+   "correct": [
+    1
+   ],
+   "spiegazione": "Le probabilità di non annullare sono 0,92 e 0,97: simili, quindi sapere che non c'è stato annullamento sposta poco. Non c'è però indipendenza, che richiederebbe due tassi uguali. Con l'informazione opposta il cambiamento è grande: tra le prenotazioni annullate i tavoli sono solo 0,009/0,065 = 13,8%."
+  },
+  {
+   "id": "c02-q641",
+   "type": "mcq",
+   "sezione": "2.12",
+   "origine": "esame",
+   "topic": "probabilita",
+   "exercise": "2026-06-25-e2",
+   "stem": "Quale motivo giustifica la distribuzione di Poisson per il numero di messaggi in un'ora?",
+   "options": [
+    "Ci sono solo due esiti possibili, messaggio o nessun messaggio, ripetuti un numero fisso di volte",
+    "Il tempo tra un messaggio e l'altro è una variabile continua, sempre positiva",
+    "La media, 4, è un numero intero, come richiede il parametro della distribuzione",
+    "Si contano arrivi in un intervallo di tempo, con media nota e senza un massimo fissato"
+   ],
+   "correct": [
+    3
+   ],
+   "spiegazione": "La Poisson descrive il numero di eventi in un intervallo di tempo, quando arrivano in modo indipendente e con frequenza media costante. Due esiti per un numero fisso di prove è la situazione della binomiale: qui non c'è un n. Il tempo di attesa tra due messaggi segue un'esponenziale, ma non è ciò che si chiede. Il parametro λ può essere qualunque numero positivo."
+  },
+  {
+   "id": "c02-q642",
+   "type": "mcq",
+   "sezione": "2.12",
+   "origine": "esame",
+   "topic": "probabilita",
+   "exercise": "2026-06-25-e2",
+   "stem": "In media arrivano 4 messaggi all'ora. Uno studente calcola la probabilità di non riceverne in mezz'ora come metà di quella di non riceverne in un'ora. È corretto?",
+   "options": [
+    "No: si dimezza la media, λ = 2, e la probabilità diventa e⁻² = 0,135, più grande di e⁻⁴ = 0,018",
+    "Sì: la probabilità è proporzionale alla durata dell'intervallo, come la media",
+    "No: la probabilità è la stessa nei due casi, perché la frequenza dei messaggi è costante nel tempo",
+    "Sì, ma solo perché i messaggi arrivano in modo indipendente nelle due mezz'ore che formano l'ora"
+   ],
+   "correct": [
+    0
+   ],
+   "spiegazione": "A essere proporzionale alla durata è la media, non la probabilità. In un intervallo più breve è più facile non ricevere nulla: 0,135 contro 0,018. Con l'indipendenza delle due mezz'ore si ha 0,135 · 0,135 = 0,018: la probabilità su un'ora è il quadrato di quella su mezz'ora, non il doppio."
+  }
+ ]
+}

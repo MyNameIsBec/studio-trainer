@@ -1,0 +1,84 @@
+{
+ "chapter": 5,
+ "title": "ANOVA con R",
+ "note": "Statistica/ANOVA con R.md",
+ "questions": [
+  {
+   "id": "c05-q610",
+   "type": "mcq",
+   "sezione": "5.8",
+   "origine": "esame",
+   "topic": "anova",
+   "exercise": "2026-06-08-e3",
+   "stem": "Con il modello `Life Exp ~ state.region * low_income` il reddito ha p-value 0,190; con `low_income * state.region` ha p-value 0,0001. Perché?",
+   "options": [
+    "Uno dei due modelli è scritto male: in un'ANOVA corretta l'ordine in cui si scrivono i fattori non può cambiare i p-value",
+    "Le celle hanno numerosità diverse e i due fattori sono associati: il secondo è valutato al netto del primo",
+    "Nel secondo modello l'interazione è significativa e altera l'effetto del reddito",
+    "`aov()` usa come risposta il primo fattore scritto dopo la tilde"
+   ],
+   "correct": [
+    1
+   ],
+   "spiegazione": "Le somme dei quadrati di `aov()` sono sequenziali: il primo fattore prende tutta la variabilità che riesce a spiegare, il secondo solo quella che resta. Con celle uguali non cambierebbe nulla, ma qui 10 dei 13 stati `low` sono nel Sud, quindi i due fattori spiegano in parte la stessa cosa. I modelli stimano gli stessi valori e l'interazione ha p-value 0,897 in entrambi. La risposta sta prima della tilde e non cambia."
+  },
+  {
+   "id": "c05-q611",
+   "type": "mcq",
+   "sezione": "5.4",
+   "origine": "esame",
+   "topic": "anova",
+   "exercise": "2026-06-08-e3",
+   "stem": "L'interazione tra regione e reddito ha p-value 0,897. Qual è la frase giusta per il commento?",
+   "options": [
+    "Il p-value vicino a 1 dimostra che l'effetto del reddito è identico in tutte le regioni",
+    "Regione e reddito sono indipendenti tra loro",
+    "Né la regione né il reddito hanno effetto sull'aspettativa di vita",
+    "Non ci sono prove che l'effetto del reddito cambi da una regione all'altra"
+   ],
+   "correct": [
+    3
+   ],
+   "spiegazione": "L'ipotesi nulla è che l'interazione non ci sia. Un p-value alto non la dimostra: dice che i dati non danno prove contrarie, e qui alcune celle hanno uno o due stati, quindi il test può accorgersi solo di effetti grandi. L'interazione riguarda come i fattori agiscono sulla risposta, non se sono associati tra loro (qui lo sono), e non dice nulla sugli effetti principali: la regione è significativa."
+  },
+  {
+   "id": "c05-q612",
+   "type": "mcq",
+   "sezione": "5.3",
+   "origine": "esame",
+   "topic": "anova",
+   "exercise": "2026-06-08-e3",
+   "stem": "L'ANOVA (con la regione scritta per prima) dà per `state.region` un p-value di 0,00006. Che cosa aggiunge il test di Tukey?",
+   "options": [
+    "Conferma l'ANOVA: se questa è significativa, tutte le coppie di regioni differiscono",
+    "Dice quali regioni differiscono, tenendo sotto controllo l'errore complessivo dei sei confronti",
+    "Verifica se i residui sono normali, un'ipotesi che l'ANOVA dà per scontata",
+    "Ripete sei test t al 5%, per avere p-value più piccoli di quelli dell'ANOVA"
+   ],
+   "correct": [
+    1
+   ],
+   "spiegazione": "L'ANOVA dice solo che almeno una media è diversa. Tukey confronta le coppie e corregge i p-value: sei test separati al 5% avrebbero una probabilità complessiva di falso allarme ben maggiore del 5%. Qui differiscono solo le tre coppie che comprendono il Sud. La normalità dei residui si controlla a parte, per esempio con il QQ-plot."
+  },
+  {
+   "id": "c05-q613",
+   "type": "mcq",
+   "sezione": "5.8",
+   "origine": "esame",
+   "topic": "anova",
+   "exercise": "2026-06-08-e3",
+   "stem": "Nel North Central nessuno stato è a basso reddito, quindi una combinazione dei due fattori è vuota. Quali conseguenze ha? (Più risposte)",
+   "options": [
+    "La media di quella combinazione è `NA` e Tukey non può confrontarla con le altre",
+    "L'interazione ha 2 gradi di libertà invece di 3",
+    "La media di quella combinazione va posta uguale a 0, come il numero dei suoi stati",
+    "L'intero North Central va tolto dall'analisi"
+   ],
+   "correct": [
+    0,
+    1
+   ],
+   "spiegazione": "Senza osservazioni una media non si può calcolare: è mancante, non zero, che sarebbe un'aspettativa di vita di zero anni. Con 4 regioni e 2 classi l'interazione avrebbe (4 − 1)(2 − 1) = 3 gradi di libertà; la cella vuota ne toglie uno. Il North Central resta nell'analisi con i suoi 12 stati `standard`: contribuisce al confronto tra le regioni."
+  }
+ ]
+}
