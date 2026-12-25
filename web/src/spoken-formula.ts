@@ -27,10 +27,10 @@ export function spokenFormula(tex: string): string {
     skipSpaces();
     const end = tokens.indexOf('}', at);
     if (tokens[at] !== '{' || end < 0) throw new Unknown();
-    const inside = tokens.slice(at + 1, end).map((t) => (/^\\[,; ]$/.test(t) ? ' ' : t === '\\mu' ? 'micro' : t === '\\Omega' ? 'ohm' : t));
+    const inside = tokens.slice(at + 1, end).map((t) => (/^\\[,; ]$/.test(t) ? ' ' : t === '\\mu' ? 'micro' : t === '\\Omega' ? 'ohm' : t === '\\cdot' ? ' per ' : t));
     if (inside.some((t) => /[\\{]/.test(t))) throw new Unknown();
     at = end + 1;
-    return inside.join('');
+    return inside.join('').replace(/ {2,}/g, ' ').replace(/\^([23])/g, (_, n: string) => ` ${POWERS[n]!}`);
   };
 
   /** Un esponente o un pedice: se dentro c'è un'operazione, si dice dove finisce. Un solo segno davanti (10^{-19}) non conta. */
@@ -64,7 +64,7 @@ export function spokenFormula(tex: string): string {
     if (!t.startsWith('\\')) return SIGNS[t] ?? t.replace('{,}', ',');
     const name = t.slice(1);
     if (/^[,;!: ]$/.test(name) || name === 'left' || name === 'right') return '';
-    if (name === 'frac') return `frazione ${one()} fratto ${one()}, fine frazione`;
+    if (name === 'frac' || name === 'dfrac') return `frazione ${one()} fratto ${one()}, fine frazione`;
     if (name === 'sqrt') {
       const inside = one();
       return `radice di ${inside}${inside.includes(' ') ? ', fine radice' : ''}`;

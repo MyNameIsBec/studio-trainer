@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { OralCard, OralExam, OralOutcome, OralOutcomeRequest, OralSummary, OralView } from '@so/shared';
 import { getJson, postJson } from '../../api.ts';
-import { readText, writeText } from '../../storedDraft.ts';
+import { readText, removeKey, writeText } from '../../storedDraft.ts';
 
 const url = (prefix: string, rest = ''): string => `/api${prefix}/oral${rest}`;
 const query = (values: Record<string, string | number | undefined>): string => {
@@ -35,8 +35,10 @@ export interface OralDraft {
   /** Punti spuntati e approfondimenti scoperti, per posizione. */
   said: number[];
   open: number[];
+  /** L'esito è partito: può essere già registrato, quindi le spunte non cambiano più. */
+  sent?: boolean;
   outcome?: OralOutcome;
-  /** Il giorno in cui si è registrato l'esito. */
+  /** Il giorno del confronto, poi quello in cui si è registrato l'esito. */
   day?: string;
 }
 
@@ -57,17 +59,29 @@ export const draftKey = (id: string): string => `orale:${id}`;
 export const EXAM_KEY = 'orale:prova';
 export const examDraftKey = (run: string, id: string): string => `orale:prova:${run}:${id}`;
 
+/** La risposta è stata scoperta un altro giorno: riaprendo si risponde da capo, senza trovarla in vista. */
+export const isOld = (d: OralDraft): boolean => d.card !== undefined && d.day !== today();
+
+/** Chi riceve una domanda a caso, o la successiva, vuole rispondere: una bozza con la risposta già scoperta si toglie. */
+export function dropSeen(key: string): void {
+  if (readJson<OralDraft>(key)?.card) removeKey(key);
+}
+
 /** Vero se nell'allenamento la domanda è rimasta a metà. */
 export function isPending(key: string): boolean {
   const draft = readJson<OralDraft>(key);
-  return draft !== null && !draft.outcome && (draft.text.trim() !== '' || draft.card !== undefined);
+  return draft !== null && !draft.outcome && !isOld(draft) && (draft.text.trim() !== '' || draft.card !== undefined);
 }
+
+/** Chi, in questa scheda, segue un valore salvato: l'evento `storage` arriva solo alle altre schede. */
+const followers = new Set<(key: string) => void>();
 
 /**
  * Un valore che resta nel browser. `update` parte sempre dall'ultima versione, anche se la chiama un cronometro;
  * se la stessa cosa è aperta in due schede, vale ciò che si è scritto per ultimo. `stale`: ciò che era salvato non serve più.
+ * A pagina chiusa `update` vale ancora, per un esito arrivato tardi, ma solo se intanto non si è ricominciato (`run` diverso).
  */
-export function useStored<T>(key: string, initial: () => T, stale: (saved: T) => boolean = () => false): { value: T; update(change: Partial<T>): void; replace(value: T): void; saved: boolean } {
+export function useStored<T extends { run: string }>(key: string, initial: () => T, stale: (saved: T) => boolean = () => false): { value: T; update(change: Change<T>): void; replace(value: T): void; saved: boolean } {
   const [value, setValue] = useState<T>(() => {
     const old = readJson<T>(key);
     return old === null || stale(old) ? initial() : old;
@@ -75,28 +89,38 @@ export function useStored<T>(key: string, initial: () => T, stale: (saved: T) =>
   const [saved, setSaved] = useState(true);
   const latest = useRef(value);
   const mounted = useRef(true);
-  useEffect(() => () => { mounted.current = false; }, []);
+  const follow = useRef((changed: string) => {
+    const other = changed === key ? readJson<T>(key) : null;
+    if (other !== null) { latest.current = other; setValue(other); }
+  });
   const replace = (next: T) => {
     latest.current = next;
     const ok = writeText(key, JSON.stringify(next));
+    for (const f of followers) if (f !== follow.current) f(key);
     if (!mounted.current) return; // il cronometro salva anche mentre la pagina si chiude
     setSaved(ok);
     setValue(next);
   };
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== key || e.newValue === null) return;
-      const other = readJson<T>(key);
-      if (other !== null) { latest.current = other; setValue(other); }
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, [key]);
-  return {
-    value, saved, replace,
-    update: (change) => replace({ ...latest.current, ...change }),
+  const update = (change: Change<T>) => {
+    if (!mounted.current) {
+      const now = readJson<T>(key);
+      if (now?.run !== latest.current.run) return;
+      latest.current = now;
+    }
+    replace({ ...latest.current, ...(typeof change === 'function' ? change(latest.current) : change) });
   };
+  useEffect(() => {
+    // Fra il primo disegno e adesso può essere arrivato l'esito di un invio cominciato prima.
+    if (readJson<T>(key)?.run === latest.current.run) follow.current(key);
+    const onStorage = (e: StorageEvent) => { if (e.key !== null && e.newValue !== null) follow.current(e.key); };
+    followers.add(follow.current);
+    window.addEventListener('storage', onStorage);
+    return () => { mounted.current = false; followers.delete(follow.current); window.removeEventListener('storage', onStorage); };
+  }, []);
+  return { value, saved, replace, update };
 }
+
+type Change<T> = Partial<T> | ((now: T) => Partial<T>);
 
 /** Col computer sospeso il tempo non passa. */
 const MAX_STEP_MS = 90_000;

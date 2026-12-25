@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import type { OralSummary } from '@so/shared';
 import { subjectKey, useSubject } from '../../subject.ts';
-import { draftKey, EXAM_KEY, isPending, oralApi, oralExamPath, oralPath, readJson } from './client.ts';
+import { draftKey, dropSeen, EXAM_KEY, isPending, oralApi, oralExamPath, oralPath, readJson } from './client.ts';
 import type { ExamState } from './OralExam.tsx';
 import { NOT_LISTENING, OUTSIDE, RULE } from './OralWork.tsx';
 
@@ -20,7 +20,10 @@ export function OralIndex() {
 
   const random = (chapter?: number) => {
     setError(null);
-    oralApi.next(prefix, chapter).then((q) => route(oralPath(prefix, q.id, { chapter })), (e: Error) => setError(`Domanda non trovata: ${e.message}`));
+    oralApi.next(prefix, chapter).then((q) => {
+      dropSeen(subjectKey(subject, draftKey(q.id)));
+      route(oralPath(prefix, q.id, { chapter }));
+    }, (e: Error) => setError(`Domanda non trovata: ${e.message}`));
   };
   const exam = readJson<ExamState>(subjectKey(subject, EXAM_KEY));
   const due = list?.filter((q) => q.due) ?? [];

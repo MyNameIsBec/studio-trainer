@@ -6,7 +6,7 @@ import { subjectKey, useSubject } from '../../subject.ts';
 import { calcApi, calcPath, firstResult } from '../calc/client.ts';
 import { Work } from '../calc/CalcPage.tsx';
 import { clock, EXAM_KEY, examDraftKey, newOralDraft, oralApi, oralIndexPath, oralPath, readJson, useElapsed, useStored, type OralDraft } from './client.ts';
-import { Missed, NOT_LISTENING, OralWork, SectionLinks } from './OralWork.tsx';
+import { Missed, NOT_LISTENING, OralWork, outcomeNote, SectionLinks } from './OralWork.tsx';
 
 export interface ExamState {
   run: string;
@@ -63,11 +63,18 @@ export function OralExamPage() {
 }
 
 function Running({ storageKey, initial, onNew, busy }: { storageKey: string; initial(): ExamState; onNew(): void; busy: boolean }) {
-  const { id: subject, prefix } = useSubject();
   const { value: state, update, replace } = useStored<ExamState>(storageKey, initial);
-  const { exam, at, run, finished } = state;
   // Si salva subito: una ricarica non deve cambiare esercizio e domande.
   useEffect(() => { replace(state); }, []);
+  // Un'altra scheda può averne cominciata un'altra: esercizio, domande e ciò che è fatto ripartono con quella.
+  const { run } = state;
+  return <Steps key={run} state={state} update={(change) => update((now) => (now.run === run ? change : {}))} onNew={onNew} busy={busy} />;
+}
+
+function Steps({ state, update, onNew, busy }: { state: ExamState; update(change: Partial<ExamState>): void; onNew(): void; busy: boolean }) {
+  const { id: subject, prefix } = useSubject();
+  const { exam, at, run, finished } = state;
+  const [asking, setAsking] = useState(false);
   const steps = stepsOf(exam);
   const step = steps[Math.min(at, steps.length - 1)];
   const [done, setDone] = useState<ReadonlySet<number>>(new Set());
@@ -94,12 +101,28 @@ function Running({ storageKey, initial, onNew, busy }: { storageKey: string; ini
       </ol>
       {step.kind === 'esercizio'
         ? <Exercise key="esercizio" exercise={exam.exercise!} elapsedMs={state.exerciseMs} save={(exerciseMs) => update({ exerciseMs })} onDone={() => markDone(at)} />
-        : <OralWork key={step.view.id} view={step.view} storageKey={examDraftKey(run, step.view.id)} level={2} onDone={() => markDone(at)} />}
+        : <OralWork key={step.view.id} view={step.view} storageKey={examDraftKey(run, step.view.id)} level={2} keepOutcome onDone={() => markDone(at)} />}
       <div class="actions oral-next">
         <button type="button" class={done.has(at) ? 'primary' : undefined} onClick={() => go(next ? { at: at + 1 } : { finished: true })}>
           {done.has(at) ? (next ? `Avanti: ${nameOf(next)}` : 'Concludi la prova') : (next ? `Salta: ${nameOf(next)}` : 'Salta e concludi')}
         </button>
         {at > 0 && <button type="button" onClick={() => go({ at: at - 1 })}>Torna indietro</button>}
+      </div>
+      {!asking && <p><button type="button" onClick={() => setAsking(true)}>Abbandona e comincia una nuova prova</button></p>}
+      {asking && <ConfirmRestart busy={busy} onCancel={() => setAsking(false)} onConfirm={onNew} />}
+    </div>
+  );
+}
+
+function ConfirmRestart({ busy, onCancel, onConfirm }: { busy: boolean; onCancel(): void; onConfirm(): void }) {
+  const cancel = useRef<HTMLButtonElement>(null);
+  useEffect(() => { cancel.current?.focus(); }, []);
+  return (
+    <div class="confirm" role="alertdialog" aria-label="Abbandonare la prova?">
+      <p>Le risposte non ancora registrate si perdono; gli esiti già registrati restano.</p>
+      <div class="actions">
+        <button type="button" ref={cancel} onClick={onCancel}>Continua questa prova</button>
+        <button type="button" disabled={busy} onClick={onConfirm}>{busy ? 'Preparo…' : 'Sì, comincia una nuova prova'}</button>
       </div>
     </div>
   );
@@ -171,7 +194,7 @@ function Report({ state, draftOf, onResume, onNew, busy }: { state: ExamState; d
           )}
           {outcome && (
             <>
-              <p>{outcome.passed ? '✓ Va bene.' : '✗ Da ripetere: torna domani nel ripasso.'} {clock(draft!.elapsedMs)} su {view.minutes} min indicativi.</p>
+              <p>{outcome.passed ? '✓ Va bene.' : '✗ Da ripetere.'} {outcomeNote(draft!)} {clock(draft!.elapsedMs)} su {view.minutes} min indicativi.</p>
               {missed.length > 0 ? <><p>Che cosa è mancato:</p><Missed points={missed} /></> : <p>Hai detto tutti i punti.</p>}
               <p><a href={oralPath(prefix, view.id)}>Rispondi di nuovo in allenamento</a></p>
             </>
