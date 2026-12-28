@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { mulberry32, type CheckResult, type GradeReport, type ProcEvent, type ProgramCase, type ProgramChecker, type ProgramRun } from '@so/shared';
 import { didNotStart, type Executor } from '../runner/executor.ts';
 import { COMPILE_TIMEOUT_MS, C_RUN_TIMEOUT_MS, JAVA_TIMEOUT_MS, MAX_OUTPUT_BYTES } from '../runner/limits.ts';
+import { javacOptions, javaOptions, LINUX_ONLY, WINDOWS } from '../runner/platform.ts';
 import { JAVA_BIN, neverStarted } from '../runner/sandbox.ts';
 import { withWorkDir } from '../runner/workdir.ts';
 import type { NativeHelpers } from './native.ts';
@@ -129,7 +130,7 @@ async function runOnce(ex: ProgramExercise, checker: ProgramChecker, c: ProgramC
     } else if (isC) {
       cmd = join(work, 'prog'); args = c.args;
     } else {
-      cmd = join(javaBin, 'java'); args = ['-cp', '.', ex.mainClass!, ...c.args];
+      cmd = join(javaBin, 'java'); args = [...javaOptions(), '-cp', '.', ex.mainClass!, ...c.args];
     }
     const profile = isC ? 'c' : 'java';
     const r = await deps.executor.exec(cmd, args, {
@@ -195,7 +196,7 @@ async function compile(ex: ProgramExercise, source: string, root: string, build:
     }
     r = await executor.exec('gcc', ['-Wall', '-pthread', '-o', 'prog', ...files], { root, cwd: build, profile: 'c', timeoutMs: COMPILE_TIMEOUT_MS });
   } else {
-    r = await executor.exec(join(javaBin, 'javac'), [ex.fileName], { root, cwd: build, profile: 'java', timeoutMs: COMPILE_TIMEOUT_MS });
+    r = await executor.exec(join(javaBin, 'javac'), [...javacOptions(), '-encoding', 'UTF-8', ex.fileName], { root, cwd: build, profile: 'java', timeoutMs: COMPILE_TIMEOUT_MS });
   }
   const output = [r.stdout, r.stderr].filter((s) => s.trim() !== '').join('\n');
   if (r.status === 'timeout') return { ok: false, output: `${output}\nCompilazione interrotta: oltre ${COMPILE_TIMEOUT_MS / 1000} s`.trim() };
@@ -232,6 +233,10 @@ export async function gradeProgram(ex: ProgramExercise, checker: ProgramChecker,
       checks: [...staticChecks, check('java disponibile', false,
         'Java non disponibile: serve un JDK con java e javac nella stessa cartella, raggiungibile dal PATH del server')],
     });
+  }
+
+  if (ex.language === 'c' && WINDOWS) {
+    return done({ outcome: 'error', infrastructure: true, warnings: [], checks: [...staticChecks, check('Linux', false, LINUX_ONLY)] });
   }
 
   if (ex.language === 'c' && deps.helpers === null) {

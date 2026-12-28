@@ -1,5 +1,5 @@
 import type {
-  Attempt, ChapterPath, CodeExerciseView, CodeKind, ExamMode, ExerciseSummary, GradeReport, LessonStatus, LessonView, PretestResult,
+  Attempt, BundledNote, ChapterPath, CodeExerciseView, CodeKind, ExamMode, ExerciseSummary, GradeReport, LessonStatus, LessonView, PretestResult,
   ProgressSummary, SimulationOverview, SimulationReport, SimulationReview, SimulationSubmission, SimulationView, SolutionView, StudyPlan, StudySettings,
   SubmittedSimulation,
   Hint, Promemoria, PromemoriaKey, RRunView, SubjectId, SubjectOverview,
@@ -103,6 +103,8 @@ const APIS: Record<SubjectId, typeof api> = {
 export const subjectApi = (id: SubjectId): typeof api => APIS[id];
 
 /** Tutte le materie, per la pagina iniziale. */
+/** `file`: il percorso o il nome della nota, come nei collegamenti a Obsidian. */
+export const readNote = (file: string): Promise<BundledNote> => getJson<BundledNote>(`/api/note?file=${encodeURIComponent(file)}`);
 export const listSubjects = (): Promise<SubjectOverview[]> => getJson<SubjectOverview[]>('/api/subjects');
 
 /** «Oggi» di Statistica e Fisica II insieme. */

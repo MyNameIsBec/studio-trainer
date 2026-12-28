@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { WINDOWS } from '../runner/platform.ts';
 
 export interface NativeHelpers { reaper: string; fdcheck: string }
 
@@ -22,6 +23,8 @@ const exists = (p: string): Promise<boolean> => stat(p).then(() => true, () => f
  * null se manca gcc (anche con gli helper già pronti: servirebbe comunque per il codice dello studente).
  */
 export async function ensureNativeHelpers(dataDir: string): Promise<NativeHelpers | null> {
+  // Un gcc per Windows (MinGW) non ha fork, wait e pipe POSIX.
+  if (WINDOWS) return null;
   try {
     await run('gcc', ['--version']);
   } catch (e) {

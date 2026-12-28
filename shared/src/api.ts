@@ -169,6 +169,9 @@ export interface TheoryChaptersView {
   extraSets: { key: string; chapter: number; title: string; count: number; correctPct: number | null }[];
 }
 
+/** Una nota inclusa nell'app (`GET /api/note?file=`), oppure `vault: true`: c'è il vault, la apre Obsidian. */
+export type BundledNote = { vault: true } | { vault: false; title: string; prefix: string; text: string };
+
 /** Riepilogo della dashboard (`GET /api/progress/summary`). */
 export interface ProgressSummary {
   /** I 13 capitoli, su tutti i tentativi; `passRate` è `null` se non ce ne sono. */

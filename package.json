@@ -12,6 +12,7 @@
     "dev": "node --watch server/src/main.ts & npm run dev -w web",
     "test": "vitest run",
     "typecheck": "tsc -p shared && tsc -p server && tsc -p web",
+    "note": "node scripts/copia-note.ts",
     "verify:monitors": "node scripts/verify-monitors.ts",
     "verify:r": "node scripts/verify-r.ts",
     "verify:calcolo": "Rscript scripts/genera-calcolo-statistica.R --controlla"

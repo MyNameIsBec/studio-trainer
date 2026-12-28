@@ -256,7 +256,7 @@ export function CodeExercisePage({ kind, id, step }: { kind: CodeKind; id: strin
       </details>
       {/* In R la nota di origine è l'esame svolto: la si propone solo a correzione fatta. */}
       {r
-        ? graded && <p><a href={view.source.link}>Leggi la soluzione svolta in Obsidian: {view.source.section}</a></p>
+        ? graded && <p><a href={view.source.link}>Leggi la soluzione svolta nella nota: {view.source.section}</a></p>
         : <p><a href={view.source.link}>Ripassa la nota: {view.source.note} §{view.source.section}</a></p>}
       <StudyLinks intro="Ti serve:" links={view.studyLinks ?? []} />
       <div class="editor-tools">

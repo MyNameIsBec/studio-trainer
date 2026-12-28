@@ -1,7 +1,9 @@
 # Studio Trainer
 
 App di studio che gira sul tuo computer, per tre esami: Sistemi Operativi, Statistica (con R) e Fisica II. Le lezioni si
-costruiscono dalle note del vault Obsidian, che l'app legge soltanto.
+costruiscono dalle note del vault Obsidian, che l'app legge soltanto; dove il vault non c'è usa la copia in `content/note`.
+
+**Su Windows:** vedi [LEGGIMI-WINDOWS.md](LEGGIMI-WINDOWS.md).
 
 ## Installare e avviare
 
@@ -37,7 +39,7 @@ Sono variabili d'ambiente, per esempio `SO_PORT=5280 npm start`.
 |---|---|---|
 | `SO_PORT` | porta del server | 5180 |
 | `SO_DATA_DIR` | cartella dei progressi | `data/`, qui dentro |
-| `SO_VAULT_DIR` | radice del vault Obsidian | `~/Documents/AppuntiObsidian` |
+| `SO_VAULT_DIR` | radice del vault Obsidian | `~/Documents/AppuntiObsidian`; se non c'è, `content/note` |
 | `SO_CONTENT_DIR` | cartella di esercizi e domande | `content/`, qui dentro |
 
 ## I tuoi dati
@@ -61,6 +63,15 @@ Per tornare alla copia, ferma l'app, sposta `data` altrove e rimetti la copia al
 Se un archivio è guasto l'app non lo tocca: dice quale file è e che cosa fare. Se è di Statistica o di Fisica, le altre
 materie funzionano.
 
+## Le note incluse
+
+`content/note` è una copia: dopo aver cambiato le note del vault, aggiornala e mettila su GitHub, così la vedono anche gli
+altri computer.
+
+```bash
+npm run note
+```
+
 ## Test
 
 ```bash
@@ -76,6 +87,12 @@ una cartella di `server/test`. Quelli lenti lanciano processi veri: `monitor`, `
 
 Con poca memoria (8 GB): un gruppo per volta, `--maxWorkers=2`, e niente Java insieme al resto. Un test che fallisce solo
 sotto carico va rilanciato da solo prima di crederci.
+
+Per provare l'app intera su un computer (note, R, Java; su Linux anche bash e C), in circa un minuto:
+
+```bash
+npm run build -w web && node scripts/prova-avvio.ts
+```
 
 I contenuti hanno controlli propri:
 

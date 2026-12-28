@@ -15,7 +15,8 @@ async function unlock(dir: string): Promise<void> {
 /** Non lancia mai: il codice corretto può togliersi i permessi (`chmod 444 .`), e il report non deve andare perso. */
 async function cleanUp(root: string): Promise<void> {
   try {
-    await rm(root, { recursive: true, force: true });
+    // Windows tiene occupati per un istante i file di un programma appena chiuso.
+    await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   } catch {
     await unlock(root);
     await rm(root, { recursive: true, force: true }).catch((e) => console.error(`Cartella temporanea non rimossa: ${root}`, e));

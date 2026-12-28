@@ -1,16 +1,18 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { copyFile, lstat, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { copyFile, lstat, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { delimiter, join } from 'node:path';
 import { installCommand, missingPackages, type RRunView } from '@so/shared';
 import { NO_BWRAP_WARNING } from '../exercises/sandbox-warning.ts';
+import { resolveRscript, WINDOWS } from '../runner/platform.ts';
 import { didNotStart, type Executor } from '../runner/executor.ts';
 import { MAX_OUTPUT_BYTES, R_TIMEOUT_MS } from '../runner/limits.ts';
 import type { RunResult } from '../runner/process.ts';
 import { withWorkDir } from '../runner/workdir.ts';
 import { normalizeSource } from '../script/normalize.ts';
 
-const RSCRIPT = '/usr/bin/Rscript';
+const RSCRIPT = resolveRscript(process.env);
 const DETECT_TIMEOUT_MS = 20000;
 const MAX_PLOTS_SHOWN = 12;
 const MAX_PLOT_BYTES = 1024 * 1024;
@@ -20,10 +22,11 @@ const PNG_START = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 /** I pacchetti usati dagli esercizi e dagli appelli. */
 export const NEEDED_PACKAGES = ['MASS', 'dplyr', 'labstatR', 'moments'];
 const MISSING_MARK = 'manca ';
-const DETECT = `writeLines(.libPaths())
+const LIB_MARK = 'cartella ';
+const DETECT = `writeLines(paste0("${LIB_MARK}", .libPaths()))
 for (p in c(${NEEDED_PACKAGES.map((p) => `"${p}"`).join(', ')})) if (!length(find.package(p, quiet = TRUE))) writeLines(paste0("${MISSING_MARK}", p))`;
 
-export const NO_R = 'Manca R (/usr/bin/Rscript): installalo e riprova';
+export const NO_R = WINDOWS ? 'Manca R: installalo e riavvia l’app' : 'Manca R (/usr/bin/Rscript): installalo e riprova';
 
 /** R del computer: le cartelle dei pacchetti, comprese quelle dell'utente (nella sandbox HOME è un'altra). */
 export interface RInstall {
@@ -34,17 +37,22 @@ export interface RInstall {
 export interface RDeps { executor: Executor; install: RInstall | null }
 
 /** Chiede a R, fuori dalla sandbox, dove sono i pacchetti e quali mancano; null se R non c'è. */
-export function detectR(): Promise<RInstall | null> {
-  return new Promise((resolve) => {
-    execFile(RSCRIPT, ['--vanilla', '-e', DETECT], { timeout: DETECT_TIMEOUT_MS }, (err, stdout) => {
-      if (err) return resolve(null);
-      const lines = stdout.split('\n');
-      resolve({
-        libs: lines.filter((l) => l.startsWith('/')),
-        missing: lines.filter((l) => l.startsWith(MISSING_MARK)).map((l) => l.slice(MISSING_MARK.length)),
+export async function detectR(): Promise<RInstall | null> {
+  // Da un file: su Windows `Rscript -e` perde le virgolette e gli a capo.
+  const dir = await mkdtemp(join(tmpdir(), 'so-r-'));
+  try {
+    const script = join(dir, 'pacchetti.R');
+    await writeFile(script, DETECT);
+    return await new Promise((resolve) => {
+      execFile(RSCRIPT, ['--vanilla', script], { timeout: DETECT_TIMEOUT_MS, windowsHide: true }, (err, stdout) => {
+        if (err) return resolve(null);
+        const after = (mark: string): string[] => stdout.split(/\r?\n/).filter((l) => l.startsWith(mark)).map((l) => l.slice(mark.length));
+        resolve({ libs: after(LIB_MARK), missing: after(MISSING_MARK) });
       });
     });
-  });
+  } finally {
+    await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
 }
 
 /** Quali di questi pacchetti nomina il codice: `library(p)`, `p::f`, `data(d, package = "p")`. I commenti non contano. */
@@ -63,7 +71,7 @@ export async function execHarness(mode: 'esegui' | 'correggi', root: string, wor
   return deps.executor.exec(RSCRIPT, ['--vanilla', join(root, 'harness.R'), mode, root], {
     root, cwd: work, profile: 'r', timeoutMs: R_TIMEOUT_MS,
     env: {
-      R_LIBS_USER: deps.install.libs.join(':'),
+      R_LIBS_USER: deps.install.libs.join(delimiter),
       // oltre, R dà un errore normale invece di essere ucciso con tutti gli oggetti
       R_MAX_VSIZE: '512Mb', OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1',
     },
@@ -176,7 +184,7 @@ export async function executeR(source: string, wanted: string[], deps: RDeps, pa
     const progress = meta ? null : await readJson<Progress>(join(root, 'progress.json'));
     // R si è fermato prima di arrivare alla selezione
     const early = selection && (meta ? meta.before === true : progress?.before !== false);
-    const hidden = selection ? (await readRegular(join(root, 'hidden.txt'), MAX_OUTPUT_BYTES))?.toString('utf8').split('\n') ?? [] : [];
+    const hidden = selection ? (await readRegular(join(root, 'hidden.txt'), MAX_OUTPUT_BYTES))?.toString('utf8').split(/\r?\n/) ?? [] : [];
     const images = early ? [] : (await readdir(join(root, 'plots')).catch(() => []))
       .filter((f) => f.endsWith('.png') && !hidden.includes(f)).sort();
     const pages = images.length;

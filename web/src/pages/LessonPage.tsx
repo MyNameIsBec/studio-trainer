@@ -208,7 +208,7 @@ function Lesson({ view, requested, passo, onRestart }: { view: LessonView; reque
             {view.check.length === 0
               ? <Forward onClick={finishReading}>Letto, continua</Forward>
               : <Forward onClick={toCheck}>{reread === null ? 'Passa alla verifica' : 'Torna alla verifica'}</Forward>}
-            <a href={view.link}>Apri la nota in Obsidian</a>
+            <a href={view.link}>Apri la nota</a>
           </div>
         </section>
       )}

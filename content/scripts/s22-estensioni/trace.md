@@ -10,7 +10,7 @@ Scrivi uno script bash `script.sh` che, data una cartella e due estensioni, cont
 
 - La ricerca è **ricorsiva** (si scende nelle sottocartelle).
 - Si contano solo i **file regolari** il cui nome **termina** con `.EXT`: una cartella chiamata `x.txt` non conta; `a.txt.bak` non conta per `txt`.
-- Le maiuscole sono distinte: `B.TXT` non conta per `txt`.
+- Le maiuscole sono distinte: `MAIUSCOLO.TXT` non conta per `txt`.
 
 ## File prodotto
 

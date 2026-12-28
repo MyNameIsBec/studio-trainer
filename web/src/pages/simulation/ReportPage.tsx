@@ -58,7 +58,7 @@ export function ReportPage({ data: { report, view, submission } }: { data: Submi
         <h2>Da ripassare</h2>
         {report.weak.length === 0
           ? <p>Nessun capitolo sotto il 60%.</p>
-          : <ul>{report.weak.map((w) => <li key={w.chapter}><a href={`/studia/${w.chapter}`}>{w.chapter}. {w.title}</a> · <a href={w.link}>in Obsidian</a> <span class="stats">{Math.round(w.ratio * 100)}% corretto</span></li>)}</ul>}
+          : <ul>{report.weak.map((w) => <li key={w.chapter}><a href={`/studia/${w.chapter}`}>{w.chapter}. {w.title}</a> · <a href={w.link}>nella nota</a> <span class="stats">{Math.round(w.ratio * 100)}% corretto</span></li>)}</ul>}
       </section>
       {codeParts(view).map((p) => {
         const r = reportOf(p);

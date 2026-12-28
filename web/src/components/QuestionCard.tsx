@@ -176,7 +176,7 @@ function Card({ question, mode, selected, onChange, onAnswered, grade, answered,
                 {!full.correct && !question.extra && (onReread
                   ? <button type="button" onClick={onReread}>Rileggi il passaggio</button>
                   : <a href={lessonPath(question.chapter, full.sezione, true, prefix)}>Ripassa: {sectionLabel(full.sezione)}</a>)}
-                <a href={full.link}>{question.extra ? sectionLabel(full.sezione) : `${sectionLabel(full.sezione)} in Obsidian`}</a>
+                <a href={full.link}>{question.extra ? sectionLabel(full.sezione) : `${sectionLabel(full.sezione)} nella nota`}</a>
               </p>
             </div>
           )}

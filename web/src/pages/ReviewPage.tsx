@@ -209,7 +209,7 @@ function Left({ data, round, answers, onRestart }: {
                   <RichText text={q.stem} />
                   <p class="actions">
                     {!q.extra && <a href={lessonPath(q.chapter, sezione, true)}>Ripassa: {sectionLabel(sezione)}</a>}
-                    {r && <a href={r.link}>{q.extra ? sectionLabel(sezione) : 'in Obsidian'}</a>}
+                    {r && <a href={r.link}>{q.extra ? sectionLabel(sezione) : 'nella nota'}</a>}
                   </p>
                 </li>
               );

@@ -91,7 +91,7 @@ test('solo le domande sbagliate, senza risposta in vista; in testa quanto c’è
   expect(left().textContent).toContain('Testo coda1');
   expect(left().textContent).not.toContain('Testo q2');
   expect(within(left()).getByRole('link', { name: 'Ripassa: Sezione 10.2' }).getAttribute('href')).toBe('/studia/10/10.2?passo=leggi');
-  expect(within(left()).getByRole('link', { name: 'in Obsidian' }).getAttribute('href')).toBe('obsidian://nota-coda1');
+  expect(within(left()).getByRole('link', { name: 'nella nota' }).getAttribute('href')).toBe('obsidian://nota-coda1');
   expect(within(left()).getByRole('link', { name: 'Titolo s1' }).getAttribute('href')).toBe('/script/s1');
   expect(within(left()).getByRole('link', { name: /§12\.3/ }).getAttribute('href')).toBe('/studia/12/12.3?passo=leggi');
   // il non corretto ha un elenco suo, con il link: non è un errore, ma è ancora da fare

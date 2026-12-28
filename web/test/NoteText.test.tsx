@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -13,6 +12,7 @@ const mermaid = vi.hoisted(() => ({
 }));
 vi.mock('mermaid', () => ({ default: mermaid }));
 
+import { loadConfig } from '../../server/src/config.ts';
 import { NoteText } from '../src/components/NoteText.tsx';
 
 beforeEach(() => vi.stubGlobal('localStorage', memoryStorage()));
@@ -216,7 +216,7 @@ describe('formule e diagrammi', () => {
 
 test('le 13 note reali e il laboratorio si leggono senza token sconosciuti né formule rotte', async () => {
   for (const { n, note } of [...CHAPTERS, { n: 'lab', note: LAB_NOTE }]) {
-    const text = fs.readFileSync(path.join(os.homedir(), 'Documents/AppuntiObsidian', note), 'utf8');
+    const text = fs.readFileSync(path.join(loadConfig(process.env).vaultDir, note), 'utf8');
     const { container: c, unmount } = render(<NoteText text={text} />);
     await waitFor(() => expect(c.querySelector('.formula-pending'), `cap. ${n}`).toBeNull(), { timeout: 5000 });
     expect([...c.querySelectorAll('.formula-source')].map((e) => e.textContent), `cap. ${n}`).toEqual([]);

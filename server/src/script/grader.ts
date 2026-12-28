@@ -3,6 +3,7 @@ import { join, resolve, sep } from 'node:path';
 import type { CheckResult, GradeReport } from '@so/shared';
 import { didNotStart, type Executor } from '../runner/executor.ts';
 import { MAX_OUTPUT_BYTES, SCRIPT_TIMEOUT_MS } from '../runner/limits.ts';
+import { LINUX_ONLY, WINDOWS } from '../runner/platform.ts';
 import { withWorkDir } from '../runner/workdir.ts';
 import { normalizeOutput, normalizeSource } from './normalize.ts';
 
@@ -223,6 +224,10 @@ export async function gradeScript(ex: ScriptExercise, exDir: string, source: str
   const started = Date.now();
   const norm = normalizeSource(source);
   const base = { exerciseId: ex.id, kind: 'script' as const, notices: norm.notices };
+
+  if (WINDOWS) {
+    return { ...base, outcome: 'error', infrastructure: true, warnings: [], durationMs: Date.now() - started, checks: [check('Linux', false, LINUX_ONLY)] };
+  }
 
   if (!executor.caps.bwrap && ex.cases.some((c) => (c.setup?.processes?.length ?? 0) > 0)) {
     return {

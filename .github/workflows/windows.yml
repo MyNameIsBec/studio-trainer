@@ -1,0 +1,59 @@
+# Prova la versione per Windows su un Windows vero: qui il vault non c'è, come sul computer di chi la usa.
+name: Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows]
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: lts/*, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Pagine
+        run: npx vitest run --project web --maxWorkers=2
+      - name: Pacchetti di R
+        shell: pwsh
+        run: |
+          $r = Get-ChildItem "C:\Program Files\R\*\bin\Rscript.exe" | Select-Object -Last 1
+          if (-not $r) { choco install r.project -y --no-progress; $r = Get-ChildItem "C:\Program Files\R\*\bin\Rscript.exe" | Select-Object -Last 1 }
+          'dir.create(Sys.getenv("R_LIBS_USER"), recursive = TRUE, showWarnings = FALSE); install.packages(c("MASS", "dplyr", "labstatR", "moments"), lib = Sys.getenv("R_LIBS_USER"), repos = "https://cloud.r-project.org")' | Set-Content pacchetti.R
+          & $r.FullName pacchetti.R
+          Remove-Item pacchetti.R
+      - name: Costruisce le pagine
+        run: npm run build -w web
+      - name: Avvio e correzioni vere
+        run: node scripts/prova-avvio.ts --monitor 13
+      - name: Il file da doppio clic
+        shell: pwsh
+        run: |
+          $env:SO_PORT = "5298"
+          $p = Start-Process cmd -ArgumentList '/c', '"Avvia Studio Trainer.cmd"' -PassThru -RedirectStandardOutput avvio.txt -RedirectStandardError errori.txt
+          $ok = $false
+          foreach ($i in 1..60) { Start-Sleep 2; try { if ((Invoke-WebRequest http://localhost:5298/api/health).StatusCode -eq 200) { $ok = $true; break } } catch {} }
+          Get-Content avvio.txt, errori.txt
+          taskkill /PID $p.Id /T /F
+          if (-not $ok) { throw "L'app non si e' avviata" }
+          exit 0
+  # Lo script per WSL su un Ubuntu vero, con i pacchetti della guida. Non è WSL, ma è lo stesso Linux.
+  wsl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: lts/* }
+      - run: sudo apt-get update && sudo apt-get install -y build-essential default-jdk bubblewrap r-base curl
+      - run: |
+          bash scripts/wsl.sh > avvio.txt 2>&1 &
+          for i in $(seq 90); do curl -sf localhost:5180/api/health && break; sleep 2; done
+          cat avvio.txt
+          curl -sf localhost:5180/api/health

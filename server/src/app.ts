@@ -9,6 +9,7 @@ import type { RModule } from './r/module.ts';
 import { registerRRunRoute } from './r/routes.ts';
 import type { Config } from './config.ts';
 import { registerOralRoutes } from './oral/routes.ts';
+import { registerNoteRoute } from './routes/note.ts';
 import { registerPlanRoutes } from './routes/plan.ts';
 import { registerPromemoriaRoutes } from './routes/promemoria.ts';
 import { registerProgressRoutes } from './routes/progress.ts';
@@ -68,6 +69,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   app.get('/api/health', async () => ({ ok: true }));
 
+  registerNoteRoute(app, config);
   registerPromemoriaRoutes(app, path.join(config.contentDir, 'promemoria'));
   const modules = deps.modules ?? [];
   const { bank } = deps;

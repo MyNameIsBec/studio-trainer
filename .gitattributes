@@ -1,0 +1,4 @@
+# Gli esercizi confrontano i file riga per riga: su Windows git non deve trasformare gli a capo.
+* text=auto eol=lf
+# Già con gli a capo di Windows: così è giusto anche nello ZIP scaricato da GitHub.
+*.cmd -text

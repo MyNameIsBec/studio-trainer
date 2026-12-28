@@ -1,6 +1,5 @@
 import { execFile } from 'node:child_process';
-import { accessSync, constants, realpathSync, statSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { envValue, resolveJavaBin, WINDOWS, windowsEnv } from './platform.ts';
 
 export interface SandboxCaps { bwrap: boolean; systemdRun: boolean; prlimit: boolean }
 export interface SandboxLimits { tasksMax: number; memoryMax: string; fileSizeBytes: number; cpuSeconds: number }
@@ -26,6 +25,7 @@ function probe(cmd: string, args: string[]): Promise<boolean> {
 
 /** Rileva gli strati disponibili; ogni sonda usa le stesse opzioni che wrapCommand emetterà. */
 export async function detectSandbox(): Promise<SandboxCaps> {
+  if (WINDOWS) return { bwrap: false, systemdRun: false, prlimit: false };
   const [bwrapVersion, bwrapWorks, systemdRun, prlimit] = await Promise.all([
     probe('bwrap', ['--version']),
     // --version passa anche dove i namespace utente sono disabilitati: si prova un avvio vero.
@@ -37,6 +37,7 @@ export async function detectSandbox(): Promise<SandboxCaps> {
 }
 
 export function describeSandbox(caps: SandboxCaps): string {
+  if (WINDOWS) return 'Su Windows il codice che scrivi gira senza sandbox: può modificare i tuoi file.';
   const yn = (b: boolean): string => (b ? 'sì' : 'no');
   return `Sandbox: bwrap=${yn(caps.bwrap)} systemd-run=${yn(caps.systemdRun)} prlimit=${yn(caps.prlimit)}`;
 }
@@ -73,6 +74,8 @@ export function wrapCommand(
   return { cmd: argv[0]!, args: argv.slice(1) };
 }
 
+export { resolveJavaBin } from './platform.ts';
+
 /** Un comando mancante non dà `spawn-error`: lo segnala, con il proprio nome, lo strato che doveva avviarlo. */
 const WRAPPER_FAILURE = /^(bwrap|prlimit|env|systemd-run): |^Failed to (start transient|connect to (the )?bus)/m;
 
@@ -83,42 +86,16 @@ export function neverStarted(r: { status: string; exitCode: number | null; stder
 
 const BASE_PATH = '/usr/local/bin:/usr/bin:/bin';
 
-const isExecutable = (p: string): boolean => {
-  try {
-    accessSync(p, constants.X_OK);
-    return statSync(p).isFile();
-  } catch {
-    return false;
-  }
-};
-
-/**
- * Cartella di un JDK usabile dalla sandbox: per ogni cartella del PATH (in ordine) che contiene `java`, si prende
- * il realpath di `java` e si accetta la sua cartella solo se contiene anche `javac`. Così si scartano gli shim
- * (es. mise, che nella sandbox girerebbe con HOME=<root> e fallirebbe) e i JRE senza compilatore.
- */
-export function resolveJavaBin(pathEnv: string): string | null {
-  for (const d of pathEnv.split(':')) {
-    if (!d) continue;
-    const java = join(d, 'java');
-    if (!isExecutable(java)) continue;
-    let real: string;
-    try { real = realpathSync(java); } catch { continue; }
-    const bin = dirname(real);
-    if (isExecutable(join(bin, 'java')) && isExecutable(join(bin, 'javac'))) return bin;
-  }
-  return null;
-}
-
 /**
  * JDK del server (calcolato una volta all'avvio); null se non c'è. Chi lancia `java`/`javac` li prende da qui per
  * percorso assoluto: nel PATH della sandbox /usr/bin viene prima e può contenere un altro JDK.
  */
-export const JAVA_BIN: string | null = resolveJavaBin(process.env.PATH ?? '');
+export const JAVA_BIN: string | null = resolveJavaBin(envValue(process.env, 'PATH') ?? '', process.env, process.platform, process.env.SO_JVM_DIR ?? '/usr/lib/jvm');
 
 const SANDBOX_PATH = JAVA_BIN && !BASE_PATH.split(':').includes(JAVA_BIN) ? `${BASE_PATH}:${JAVA_BIN}` : BASE_PATH;
 
 /** Ambiente minimo: nessuna variabile del server viene ereditata. */
 export function cleanEnv(root: string, extra: Record<string, string> = {}): Record<string, string> {
+  if (WINDOWS) return { ...windowsEnv(root, process.env, JAVA_BIN), ...extra };
   return { PATH: SANDBOX_PATH, HOME: root, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8', ...extra };
 }

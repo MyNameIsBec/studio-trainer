@@ -32,7 +32,8 @@ const slotsOf = (mode: ExamMode, opts: ComposeOptions): ProgramSlot[] =>
   [...EXAM_MODES[mode].programs, ...(opts.withC ? ['fork-pipe' as const] : [])];
 
 /** Tutti gli slot e tutti i programmi delle prove vere sono in C; i monitor sono in Java. */
-const missingToolsFor = ({ missingTools = [] }: SimulationPool, parts: { c: boolean; monitor: boolean }): string[] => [
+const missingToolsFor = ({ missingTools = [] }: SimulationPool, parts: { script: boolean; c: boolean; monitor: boolean }): string[] => [
+  ...(parts.script && missingTools.includes('bash') ? ['gli script bash non si possono correggere su Windows'] : []),
   ...(parts.c && missingTools.includes('gcc') ? ['manca gcc'] : []),
   ...(parts.monitor && missingTools.includes('jdk') ? ['manca il JDK'] : []),
 ];
@@ -57,7 +58,7 @@ export function missingContent(pool: SimulationPool, mode: ExamMode, opts: Compo
   // Nessuna modalità ha due slot che pescano dagli stessi esercizi: basta un candidato per slot.
   for (const slot of slotsOf(mode, opts)) if (!pool.programs.some(SLOTS[slot].accepts)) out.push(SLOTS[slot].missing);
   if (m.monitor && pool.monitors.length === 0) out.push('nessun monitor Java');
-  out.push(...missingToolsFor(pool, { c: slotsOf(mode, opts).length > 0, monitor: m.monitor }));
+  out.push(...missingToolsFor(pool, { script: m.script, c: slotsOf(mode, opts).length > 0, monitor: m.monitor }));
   const topics = usableTopics(pool, mode).length;
   if (topics < m.theoryBlocks) {
     out.push(`troppo poche domande di teoria (argomenti con almeno ${THEORY_BLOCK_SIZE} domande: ${topics}, ne servono ${m.theoryBlocks})`);
@@ -111,7 +112,7 @@ export function missingForPastExam(pool: SimulationPool, exam: PastExam): string
   const absent = exam.programs.filter((id) => !pool.programs.some((p) => p.id === id));
   if (absent.length > 0) out.push(`un esercizio C non è nei contenuti (${absent.join(', ')})`);
   if (exam.monitor !== null && !pool.monitors.some((m) => m.id === exam.monitor)) out.push('il monitor Java non è ancora disponibile');
-  out.push(...missingToolsFor(pool, { c: exam.programs.length > 0, monitor: exam.monitor !== null }));
+  out.push(...missingToolsFor(pool, { script: exam.script !== null, c: exam.programs.length > 0, monitor: exam.monitor !== null }));
   for (const topic of exam.topics) {
     if (questionsOn(pool, topic).length < THEORY_BLOCK_SIZE) {
       out.push(`troppo poche domande di teoria su «${EXAM_TOPICS.find((t) => t.id === topic)!.label}»`);

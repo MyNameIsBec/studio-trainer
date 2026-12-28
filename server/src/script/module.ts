@@ -5,6 +5,7 @@ import { obsidianLink, type CodeExerciseView, type ExerciseSummary } from '@so/s
 import { BaseExerciseSchema, loadExerciseDirs } from '../exercises/content.ts';
 import { withSandboxWarning } from '../exercises/sandbox-warning.ts';
 import type { CodeExerciseModule } from '../exercises/types.ts';
+import { WINDOWS } from '../runner/platform.ts';
 import type { Executor } from '../runner/executor.ts';
 import { gradeScript, type ScriptExercise } from './grader.ts';
 
@@ -39,6 +40,7 @@ export function createScriptModule(contentDir: string, executor: Executor): Code
   }
   return {
     kind: 'script',
+    missingTools: WINDOWS ? ['bash'] : [],
     list(): ExerciseSummary[] {
       return [...items.values()].map(({ ex }) => ({
         id: ex.id, kind: 'script', title: ex.title, chapter: ex.chapter, family: ex.family,

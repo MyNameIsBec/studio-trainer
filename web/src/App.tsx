@@ -17,11 +17,13 @@ import { StudyIndexPage } from './pages/StudyIndexPage.tsx';
 import { ExamPage } from './pages/exam/ExamPage.tsx';
 import { StartPage as ExamStartPage } from './pages/exam/StartPage.tsx';
 import { isModule } from './pages/numeric/instance.ts';
+import { NotePage } from './pages/NotePage.tsx';
 import { NumericIndex, NumericPage } from './pages/numeric/NumericPage.tsx';
 import { ReviewPage } from './pages/ReviewPage.tsx';
 import { SimulationPage } from './pages/SimulationPage.tsx';
 import { SubjectHome, SubjectsHome, Unavailable } from './pages/SubjectsHome.tsx';
 import { TheoryPage } from './pages/TheoryPage.tsx';
+import { openNotes } from './open-note.ts';
 import { SubjectProvider, useSubject } from './subject.ts';
 
 /** Il menu di ogni materia, con gli indirizzi senza prefisso: solo ciò che la materia ha davvero. */
@@ -70,6 +72,7 @@ const quizOptions = ({ query }: RouteProps) => ({ ripasso: query.ripasso === '1'
 
 /** Le pagine che ogni materia ha, sotto il suo prefisso. */
 const COMMON_PAGES: Page[] = [
+  { path: '/nota', component: (p) => <NotePage file={p.query.file ?? ''} /> },
   { path: '/dashboard', component: () => <DashboardPage /> },
   { path: '/studia', component: () => <StudyIndexPage /> },
   { path: '/studia/:chapter', component: (p) => <StudyIndexPage key={p.chapter} chapter={p.chapter} /> },
@@ -167,7 +170,12 @@ function Header({ subject, overview }: { subject: SubjectProfile | null; overvie
 }
 
 function Shell() {
-  const { path } = useLocation();
+  const { path, route } = useLocation();
+  useEffect(() => {
+    const open = openNotes(route, (url) => { window.location.href = url; });
+    document.addEventListener('click', open);
+    return () => document.removeEventListener('click', open);
+  }, []);
   const subject = path === '/' ? null : subjectOfPath(path);
   const overview = useOverview(subject?.id, path);
   return (

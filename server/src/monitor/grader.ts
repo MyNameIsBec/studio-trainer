@@ -1,9 +1,10 @@
 import { copyFile, mkdir, readdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import type { CheckResult, GradeReport } from '@so/shared';
 import { didNotStart, type Executor } from '../runner/executor.ts';
 import { COMPILE_TIMEOUT_MS, JAVA_TIMEOUT_MS, MAX_OUTPUT_BYTES } from '../runner/limits.ts';
 import { truncateUtf8, type RunResult } from '../runner/process.ts';
+import { javacOptions, javaOptions } from '../runner/platform.ts';
 import { JAVA_BIN, neverStarted } from '../runner/sandbox.ts';
 import { withWorkDir } from '../runner/workdir.ts';
 import { newHarnessKey, readHarnessResult, type HarnessResult } from './harness-result.ts';
@@ -85,7 +86,7 @@ export async function compileMonitor(build: string, ex: MonitorExercise, exDir: 
   for (const f of libFiles) await copyFile(join(libSrc, f), join(trusted, f));
   for (const f of [`${ex.testClass}.java`, `${ex.className}.java`]) await copyFile(join(exDir, f), join(trusted, f));
   const compileTrusted = async (args: string[]): Promise<void> => {
-    const r = await deps.executor.exec(javac, ['-encoding', 'UTF-8', '-proc:none', ...args],
+    const r = await deps.executor.exec(javac, [...javacOptions(), '-encoding', 'UTF-8', '-proc:none', ...args],
       { root: build, cwd: trusted, profile: 'java', timeoutMs: COMPILE_TIMEOUT_MS });
     if (r.status !== 'ok' || r.exitCode !== 0) {
       throw new Error(`${ex.id}: compilazione della libreria del harness fallita (${r.status}): ${r.stderr || r.stdout}`);
@@ -96,7 +97,7 @@ export async function compileMonitor(build: string, ex: MonitorExercise, exDir: 
 
   const file = `${ex.className}.java`;
   await writeFile(join(work, file), source);
-  const r = await deps.executor.exec(javac, ['-encoding', 'UTF-8', '-proc:none', '-cp', lib, file],
+  const r = await deps.executor.exec(javac, [...javacOptions(), '-encoding', 'UTF-8', '-proc:none', '-cp', lib, file],
     { root: build, cwd: work, profile: 'java', timeoutMs: COMPILE_TIMEOUT_MS });
   const output = [r.stdout, r.stderr].filter((s) => s.trim() !== '').join('\n');
   if (r.status === 'timeout') return { ok: false, output: `${output}\nCompilazione interrotta: oltre ${COMPILE_TIMEOUT_MS / 1000} s`.trim() };
@@ -122,10 +123,10 @@ export async function runHarness(build: string, ex: MonitorExercise, seed: numbe
     const resultPath = join(root, 'harness-result.json');
     const extra = Object.entries(deps.jvmProperties ?? {}).map(([k, v]) => `-D${k}=${v}`);
     const run = await deps.executor.exec(join(deps.javaBin, 'java'), [
-      '-Xmx256m', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1',
+      ...javaOptions(), '-Xmx256m', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1',
       // proprietà del correttore dopo quelle aggiuntive: a parità di nome vince l'ultima
       ...extra, `-Dso.risultato=${resultPath}`, `-Dso.eventi=${ex.requiredEvents.join(',')}`,
-      '-cp', `${lib}:.`, ex.testClass, String(seed), String(deps.rounds ?? ROUNDS),
+      '-cp', `${lib}${delimiter}.`, ex.testClass, String(seed), String(deps.rounds ?? ROUNDS),
     ], { root, cwd: work, profile: 'java', timeoutMs: JAVA_TIMEOUT_MS, stdin: `${key}\n` });
     return { h: await readHarnessResult(resultPath, key), run };
   });

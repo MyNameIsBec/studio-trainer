@@ -67,7 +67,7 @@ test('TheoryPage: risponde, vede la spiegazione, segnala', async () => {
   expect(screen.getByRole('radio', { name: /tre/ }).matches(':disabled')).toBe(true);
   // si ripassa nell'app; Obsidian resta come seconda scelta
   expect(screen.getByRole('link', { name: 'Ripassa: Sezione 7.5.3' }).getAttribute('href')).toBe('/studia/7/7.5.3?passo=leggi');
-  expect(screen.getByRole('link', { name: 'Sezione 7.5.3 in Obsidian' }).getAttribute('href')).toBe(result.link);
+  expect(screen.getByRole('link', { name: 'Sezione 7.5.3 nella nota' }).getAttribute('href')).toBe(result.link);
 
   const region = container.querySelector('[aria-live]')!; // c'è già, vuota: la conferma verrà annunciata
   expect(region.textContent).toBe('');

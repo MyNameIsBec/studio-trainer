@@ -159,7 +159,7 @@ function GradedExercise({ exercise, mixed }: { exercise: RGradedExercise; mixed:
       <Compare exercise={exercise} />
       <p class="actions">
         <a href={`${prefix}${KIND_PATH.r}/${encodeURIComponent(id)}`}>Rifai l’esercizio {slot}</a>
-        <a href={source.link}>Soluzione svolta in Obsidian: {source.section}</a>
+        <a href={source.link}>Soluzione svolta nella nota: {source.section}</a>
       </p>
     </section>
   );

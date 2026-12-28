@@ -1,5 +1,6 @@
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import type { Readable } from 'node:stream';
+import { WINDOWS } from './platform.ts';
 
 export type RunStatus = 'ok' | 'timeout' | 'spawn-error';
 export interface RunSpec {
@@ -55,7 +56,13 @@ function collect(stream: Readable, max: number): Collector {
 
 function finish(c: Collector, max: number): { text: string; truncated: boolean } {
   const r = truncateUtf8(Buffer.concat(c.chunks), max);
-  return { text: r.text, truncated: r.truncated || c.overflow };
+  // Su Windows gli a capo sono \r\n: i correttori confrontano con \n.
+  return { text: WINDOWS ? r.text.replaceAll('\r\n', '\n') : r.text, truncated: r.truncated || c.overflow };
+}
+
+/** Su Windows non ci sono gruppi di processi: `taskkill /T` segue i figli, finché il padre è vivo. */
+function killTree(pid: number): void {
+  execFile('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true }, () => { /* già terminato */ });
 }
 
 function killGroup(pid: number | undefined): void {
@@ -72,7 +79,7 @@ export function runProcess(spec: RunSpec): Promise<RunResult> {
     });
     let child;
     try {
-      child = spawn(spec.cmd, spec.args, { cwd: spec.cwd, env: spec.env, detached: true, stdio: ['pipe', 'pipe', 'pipe'] });
+      child = spawn(spec.cmd, spec.args, { cwd: spec.cwd, env: spec.env, detached: !WINDOWS, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
     } catch {
       resolve(empty());
       return;
@@ -85,7 +92,7 @@ export function runProcess(spec: RunSpec): Promise<RunResult> {
     child.stdin.on('error', () => { /* EPIPE: il processo non legge lo stdin */ });
     child.stdin.end(spec.stdin ?? '');
 
-    const timer = setTimeout(() => { timedOut = true; killGroup(child.pid); }, spec.timeoutMs);
+    const timer = setTimeout(() => { timedOut = true; if (WINDOWS && child.pid !== undefined) killTree(child.pid); else killGroup(child.pid); }, spec.timeoutMs);
 
     child.once('error', () => {
       if (settled) return;
@@ -98,7 +105,7 @@ export function runProcess(spec: RunSpec): Promise<RunResult> {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      killGroup(child.pid); // elimina i discendenti rimasti che tengono aperte le pipe
+      if (!WINDOWS) killGroup(child.pid); // elimina i discendenti rimasti che tengono aperte le pipe
       const cap = new Promise<void>((res) => setTimeout(res, PIPE_CLOSE_CAP_MS).unref());
       // Dopo il cap cede un giro dell'event loop, così i dati già arrivati vengono comunque letti.
       void Promise.race([Promise.all([out.closed, err.closed]), cap]).then(() => new Promise<void>((r) => setImmediate(r))).then(() => {

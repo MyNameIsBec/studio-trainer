@@ -1,15 +1,15 @@
 /** Le tabelle delle note vere di Statistica e Fisica II, come si disegnano nella lezione. */
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { cleanup, render } from '@testing-library/preact';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { SUBJECTS } from '@so/shared';
+import { loadConfig } from '../../server/src/config.ts';
 import { buildSteps } from '../../server/src/study/lessons.ts';
 import { NoteText } from '../src/components/NoteText.tsx';
 import { memoryStorage } from './storage.ts';
 
-const VAULT = process.env.SO_VAULT_DIR ?? path.join(os.homedir(), 'Documents/AppuntiObsidian');
+const VAULT = loadConfig(process.env).vaultDir;
 const NOTES = [SUBJECTS.statistica, SUBJECTS.fisica].flatMap((subject) => subject.chapters.map((chapter) => ({ subject, chapter, name: `${subject.id} ${chapter.n}` })));
 
 beforeEach(() => { vi.stubGlobal('localStorage', memoryStorage()); });

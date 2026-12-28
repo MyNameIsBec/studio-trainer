@@ -1,7 +1,7 @@
 import type { CodeExerciseView, CodeKind, ExerciseSummary, GradeReport, SolutionView } from '@so/shared';
 
 /** Programmi del computer senza i quali gli esercizi si vedono ma non si correggono. */
-export type Tool = 'gcc' | 'jdk' | 'r';
+export type Tool = 'bash' | 'gcc' | 'jdk' | 'r';
 
 export interface CodeExerciseModule {
   kind: CodeKind;

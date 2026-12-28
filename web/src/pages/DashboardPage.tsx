@@ -33,7 +33,7 @@ function TodayList({ today }: { today: ProgressSummary['today'] }) {
             <small class="counts">{t.recentPassed} su {t.recentAttempts} superati{t.recentAttempts < MIN_EVIDENCE && ', pochi tentativi'}</small>
           )}
           {t.due > 0 && <small><a href={`${prefix}/teoria/capitolo/${t.chapter}?ripasso=1`} aria-label={`Ripassa le domande del capitolo ${t.chapter}`}>Ripassa</a></small>}
-          <small><a href={t.noteLink} aria-label={`Nota in Obsidian del capitolo ${t.chapter}`}>nota in Obsidian</a></small>
+          <small><a href={t.noteLink} aria-label={`Nota del capitolo ${t.chapter}`}>apri la nota</a></small>
         </li>
       ))}
     </ol>

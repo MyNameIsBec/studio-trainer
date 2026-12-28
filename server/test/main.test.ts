@@ -17,7 +17,7 @@ afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 function launch(port: number | string, dataDir = path.join(tmp, 'data')): Promise<{ code: number | null; out: string; err: string }> {
   return new Promise((resolve) => {
     const child = spawn(process.execPath, [path.join(import.meta.dirname, '../src/main.ts')], {
-      env: { PATH: path.join(tmp, 'vuota'), HOME: tmp, SO_PORT: String(port), SO_DATA_DIR: dataDir },
+      env: { SO_JVM_DIR: '/nessuna', PATH: path.join(tmp, 'vuota'), HOME: tmp, SO_PORT: String(port), SO_DATA_DIR: dataDir },
     });
     let out = '', err = '';
     child.stdout.on('data', (d) => { out += d; if (out.includes('Studio Trainer: http')) child.kill(); });

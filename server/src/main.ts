@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { installCommand, missingPackages, SUBJECTS } from '@so/shared';
@@ -11,6 +12,7 @@ import { createProgramModule } from './program/module.ts';
 import { ensureNativeHelpers } from './program/native.ts';
 import type { RModule } from './r/module.ts';
 import { createExecutor } from './runner/executor.ts';
+import { LINUX_ONLY, startWith, WINDOWS } from './runner/platform.ts';
 import { JAVA_BIN, describeSandbox, detectSandbox } from './runner/sandbox.ts';
 import { createScriptModule } from './script/module.ts';
 import { openProgress, StoreError } from './store/file.ts';
@@ -32,13 +34,14 @@ const config = orStop(() => loadConfig(process.env), ConfigError);
 orStop(() => {
   fs.mkdirSync(config.dataDir, { recursive: true });
   fs.accessSync(config.dataDir, fs.constants.W_OK | fs.constants.X_OK);
-}, Error, (e) => `Non posso scrivere nella cartella dei dati ${config.dataDir} (${(e as NodeJS.ErrnoException).code}). Controlla i suoi permessi, oppure scegline un’altra con SO_DATA_DIR=/percorso npm start.`);
+}, Error, (e) => `Non posso scrivere nella cartella dei dati ${config.dataDir} (${(e as NodeJS.ErrnoException).code}). Controlla i suoi permessi, oppure scegline un’altra con ${startWith('SO_DATA_DIR', WINDOWS ? 'C:\\percorso' : '/percorso')}.`);
 const store = orStop(() => openProgress(progressFile(config, 'so'), SUBJECTS.so.label), StoreError);
 const caps = await detectSandbox();
 console.log(describeSandbox(caps));
 const executor = createExecutor(caps);
 const helpers = await ensureNativeHelpers(config.dataDir);
-if (helpers === null) console.error('Manca gcc: gli esercizi C non si possono correggere, tutto il resto funziona; installa gcc e riavvia l’app.');
+if (WINDOWS) console.error(LINUX_ONLY);
+else if (helpers === null) console.error('Manca gcc: gli esercizi C non si possono correggere, tutto il resto funziona; installa gcc e riavvia l’app.');
 if (JAVA_BIN === null) console.error('Manca il JDK: gli esercizi Java (monitor e thread) non si possono correggere, tutto il resto funziona; installa un JDK (java e javac) e riavvia l’app.');
 const modules = [
   createScriptModule(config.contentDir, executor),
@@ -69,7 +72,10 @@ try {
   await app.listen({ host: config.host, port: config.port });
 } catch (e) {
   if ((e as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw e;
-  console.error(`La porta ${config.port} è già occupata, forse da Studio Trainer già avviato: apri http://localhost:${config.port}, oppure scegli un’altra porta con SO_PORT=${config.port + 100} npm start.`);
+  console.error(`La porta ${config.port} è già occupata, forse da Studio Trainer già avviato: apri http://localhost:${config.port}, oppure scegli un’altra porta con ${startWith('SO_PORT', config.port + 100)}.`);
   process.exit(1);
 }
-console.log(`Studio Trainer: http://localhost:${config.port}`);
+const url = `http://localhost:${config.port}`;
+console.log(`Studio Trainer: ${url}`);
+// Lo chiede «Avvia Studio Trainer.cmd».
+if (WINDOWS && process.env.SO_BROWSER === '1') execFile('cmd', ['/c', 'start', '', url], { windowsHide: true }, () => { /* si apre a mano */ });

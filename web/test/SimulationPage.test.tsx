@@ -283,7 +283,7 @@ test('report: esiti, risposta data e giusta, spiegazioni, codice consegnato, lin
   fireEvent.click(button('Consegna definitivamente'));
   const weak = (await screen.findByRole('heading', { name: 'Da ripassare' })).closest('section')!;
   expect(within(weak).getByRole('link', { name: '4. Thread' }).getAttribute('href')).toBe('/studia/4');
-  expect(within(weak).getByRole('link', { name: 'in Obsidian' }).getAttribute('href')).toBe('obsidian://capitolo-4');
+  expect(within(weak).getByRole('link', { name: 'nella nota' }).getAttribute('href')).toBe('obsidian://capitolo-4');
   expect(screen.getAllByText('Non superato')).toHaveLength(2);
   expect(screen.getAllByText('perché è sbagliato')).toHaveLength(2);
   expect(screen.getByText('mio codice')).toBeTruthy();
